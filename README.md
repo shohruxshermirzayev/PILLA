@@ -73,6 +73,15 @@ Docker'siz baza faqat ishlab chiqish uchun: bitta ulanish orqali ishlaydi. Testl
 | `pnpm typecheck` | Turlar tekshiruvi |
 | `pnpm templates` | Kontent shablonlarini qayta yaratadi |
 
+## Avtomatik tekshiruv (CI)
+
+`.github/workflows/ci.yml` har bir tarmoqqa har bir yuklashda ikki ishni bajaradi:
+
+1. Yig'ish, lint, turlar tekshiruvi, birlik testlari, baza va API testlari (jarayon ichidagi PostgreSQL), sxema va migratsiyalar mosligi.
+2. Xuddi shu baza testlari haqiqiy PostgreSQL 18 serveri ustida, migratsiyalar va serverning ishga tushishi.
+
+Baza testlarini lokal ravishda haqiqiy PostgreSQL ustida yuritish uchun: `TEST_DATABASE_URL=postgresql://... pnpm test:e2e`. Har bir test fayli serverda vaqtinchalik baza yaratadi va oxirida o'chiradi.
+
 ## Qoidalar
 
 - Maxfiy kalitlar faqat `.env` da; repozitoriyga tushmaydi.

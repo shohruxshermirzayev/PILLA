@@ -4,7 +4,7 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from './../src/app.module.js';
 import { configureApp } from './../src/app.setup.js';
-import { createTestDatabase } from './support/test-database.js';
+import { createTestDatabase, type TestDatabaseHandle } from './support/test-database.js';
 
 /** To'liq ilovani yig'adi; baza o'rniga berilgan qiymat qo'yiladi. */
 async function createApp(database: unknown): Promise<NestExpressApplication> {
@@ -21,15 +21,17 @@ async function createApp(database: unknown): Promise<NestExpressApplication> {
 describe('Salomatlik tekshiruvi (e2e)', () => {
   describe('baza ishlayotganda', () => {
     let app: NestExpressApplication;
+    let database: TestDatabaseHandle;
 
     beforeAll(async () => {
-      const { db } = await createTestDatabase();
-      // Ilova to'xtaganda baza ulanishini o'zi yopadi.
-      app = await createApp(db);
+      database = await createTestDatabase();
+      app = await createApp(database.db);
     });
 
     afterAll(async () => {
+      // Ilova baza ulanishini o'zi yopadi; `close` qolganini (vaqtinchalik bazani) tozalaydi.
       await app.close();
+      await database.close();
     });
 
     it('GET /api/v1/health — 200, holat "ok", baza "up"', async () => {

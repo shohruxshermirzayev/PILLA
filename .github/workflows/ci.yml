@@ -1,0 +1,117 @@
+# Avtomatik tekshiruv (docs/16-test-va-sifat-nazorati.md).
+# Har bir tarmoqqa har bir yuklash shu tekshiruvlardan o'tadi; natija pull request
+# sahifasida ham ko'rinadi. Begona nusxalardan (fork) kelgan pull requestlar uchun
+# ishga tushmaydi: ochiq repozitoriyda begona kod bizning hisobimizda bajarilmasin.
+
+name: CI
+
+on:
+  push:
+  workflow_dispatch:
+
+# Bir tarmoqda yangi yuklash bo'lsa, eskisining tekshiruvi to'xtatiladi.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Yig'ish, lint, turlar, testlar
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+
+      - name: pnpm
+        run: corepack enable pnpm
+
+      - name: Bog'liqliklar
+        run: pnpm install --frozen-lockfile
+
+      # Umumiy paket ilovalardan oldin yig'iladi; veb yig'ish tarjima tekshiruvidan boshlanadi.
+      - name: Yig'ish
+        run: pnpm build
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Turlar
+        run: pnpm typecheck
+
+      - name: Birlik testlari
+        run: pnpm test
+
+      # Jarayon ichidagi PostgreSQL (PGlite) ustida.
+      - name: Baza va API testlari
+        run: pnpm test:e2e
+
+      - name: Sxema va migratsiyalar mosligi
+        run: pnpm --filter @pilla/api db:check
+
+  postgres:
+    # Xuddi shu testlar ishchi muhitdagidek haqiqiy PostgreSQL serveri ustida (D-25).
+    name: Haqiqiy PostgreSQL ustida
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: pilla
+          POSTGRES_PASSWORD: pilla-ci
+          POSTGRES_DB: pilla
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U pilla -d pilla"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      # Faqat shu bir martalik CI konteyneri uchun; maxfiy qiymat emas.
+      DATABASE_URL: postgresql://pilla:pilla-ci@localhost:5432/pilla
+      TEST_DATABASE_URL: postgresql://pilla:pilla-ci@localhost:5432/pilla
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+
+      - name: pnpm
+        run: corepack enable pnpm
+
+      - name: Bog'liqliklar
+        run: pnpm install --frozen-lockfile
+
+      - name: Yig'ish (umumiy paket va server)
+        run: |
+          pnpm --filter @pilla/shared build
+          pnpm --filter @pilla/api build
+
+      # Har bir test fayli serverda o'z vaqtinchalik bazasini yaratadi va oxirida o'chiradi.
+      - name: Baza va API testlari
+        run: pnpm --filter @pilla/api test:e2e
+
+      - name: Migratsiyalar (bo'sh bazaga, keyin takroran)
+        run: |
+          pnpm --filter @pilla/api db:migrate
+          pnpm --filter @pilla/api db:migrate
+
+      - name: Server ishga tushadi va bazani ko'radi
+        working-directory: apps/api
+        run: |
+          PORT=4000 node dist/main > api.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:4000/api/v1/health > health.json && break
+            sleep 1
+          done
+          cat health.json
+          grep -q '"database":"up"' health.json || { cat api.log; exit 1; }

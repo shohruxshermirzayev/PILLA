@@ -1,12 +1,13 @@
 import { PERMISSIONS, ROLE_PERMISSIONS, ROLES, type PermissionScope } from '@pilla/shared';
 import { eq, sql } from 'drizzle-orm';
 import { auditLogs, permissions, rolePermissions, roles, userRoles, users } from '../src/database/schema/index.js';
-import { createTestDatabase, databaseError, type TestDatabase } from './support/test-database.js';
+import type { Database } from '../src/database/database.types.js';
+import { createTestDatabase, databaseError, executeRows } from './support/test-database.js';
 
 const UUID_V7 = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 describe('Baza: hisob, ruxsatlar va audit (migratsiyalar)', () => {
-  let db: TestDatabase;
+  let db: Database;
   let close: () => Promise<void>;
   let counter = 0;
 
@@ -248,10 +249,8 @@ describe('Baza: hisob, ruxsatlar va audit (migratsiyalar)', () => {
       const error = await databaseError(() => db.execute(sql`truncate table audit_logs`));
       expect(error).toContain('append-only table "audit_logs": TRUNCATE is not allowed');
 
-      const [{ total }] = (await db.execute(sql`select count(*)::int as total from audit_logs`)).rows as [
-        { total: number },
-      ];
-      expect(total).toBeGreaterThan(0);
+      const [row] = await executeRows<{ total: number }>(db, sql`select count(*)::int as total from audit_logs`);
+      expect(row!.total).toBeGreaterThan(0);
     });
 
     it.each(['login', 'Auth.Login', 'auth.', 'auth login'])('amal nomi "soha.amal" ko\'rinishida bo\'lishi shart: %s', async (action) => {

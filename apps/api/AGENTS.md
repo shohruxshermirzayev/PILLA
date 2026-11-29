@@ -31,4 +31,6 @@ Spetsifikatsiya: `docs/` (asosiylari: 04, 08, 09, 10, 13). Xulq o'zgarsa, avval 
   Yangi shunday jadvalga `pilla_forbid_mutation()` funksiyasi uchun ikki trigger qo'shing (namuna: `drizzle/0001_...sql`).
 - Ilovadagi qoidalar (username, telefon formati) bazada `CHECK` bilan takrorlanadi.
 - Rollar va ruxsatlar manbai `@pilla/shared` (`access.ts`); bazadagi ro'yxat migratsiya bilan to'ldiriladi va test ikkalasi bir xilligini tekshiradi.
-- Baza testlari `test/*.e2e-spec.ts` da, jarayon ichidagi PostgreSQL (PGlite) ustida: `createTestDatabase()` (`test/support/test-database.ts`). Docker kerak emas.
+- Baza testlari `test/*.e2e-spec.ts` da: `createTestDatabase()` (`test/support/test-database.ts`). Standart holatda jarayon ichidagi PostgreSQL (PGlite), Docker kerak emas.
+  `TEST_DATABASE_URL` berilsa, shu serverda vaqtinchalik baza yaratiladi va o'chiriladi; CI shu yo'l bilan haqiqiy PostgreSQL 18 ustida ham tekshiradi.
+  Test har ikki yo'lda o'tishi kerak: xom SQL natijasini `executeRows()` bilan o'qing, drayverga xos turlarga tayanmang.
