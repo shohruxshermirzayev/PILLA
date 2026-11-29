@@ -10,9 +10,9 @@ Spetsifikatsiya [docs/](docs/README.md) papkasida. Kod shu hujjatlarga mos yozil
 ```
 apps/
   web/                 Next.js: interfeys (uz, ru, en; yorug' va qorong'i mavzu)
-  api/                 NestJS: REST API, WebSocket, fon vazifalari
+  api/                 NestJS: REST API, WebSocket, fon vazifalari; baza sxemasi va migratsiyalar
 packages/
-  shared/              Umumiy turlar va qoidalar (telefon, username, o'zbek matni)
+  shared/              Umumiy turlar va qoidalar (telefon, username, o'zbek matni, rollar va ruxsatlar)
 tools/
   content-templates/   Kontent shablonlarini yaratadigan skript
 content-templates/     Mijoz to'ldiradigan Excel va Word shablonlari
@@ -27,7 +27,7 @@ docs/                  Spetsifikatsiya
 |---|---|---|
 | Node.js | 22 yoki yangiroq | `.node-version` da 24 |
 | pnpm | `package.json` dagi `packageManager` | `corepack enable pnpm` (bir marta; `sudo` kerak bo'lishi mumkin) |
-| Docker | Compose v2 bilan | Baza, Redis va MinIO uchun |
+| Docker | Compose v2 bilan | Ixtiyoriy: haqiqiy PostgreSQL, Redis va MinIO uchun. Docker'siz ham ishlash mumkin |
 
 ## Boshlash
 
@@ -35,10 +35,28 @@ docs/                  Spetsifikatsiya
 corepack enable pnpm        # bir marta
 pnpm install
 cp .env.example .env        # qiymatlarni ko'rib chiqing
-docker compose -f infra/docker/compose.dev.yml --env-file .env up -d
 pnpm build                  # umumiy paket ilovalardan oldin yig'ilishi kerak
+```
+
+Keyin bazani ishga tushiring. Ikki yo'l bor.
+
+**Docker'siz** (hech narsa o'rnatish shart emas). `.env` da `DATABASE_URL` ni izohdagi ikkinchi qatorga almashtiring, so'ng:
+
+```bash
+pnpm db:dev                 # alohida terminalda; ishlab turadi
+pnpm db:migrate             # jadvallarni yaratadi
 pnpm dev                    # web: http://localhost:3000, api: http://localhost:4000/api/v1/health
 ```
+
+**Docker bilan** (haqiqiy PostgreSQL 18, Redis, MinIO):
+
+```bash
+docker compose -f infra/docker/compose.dev.yml --env-file .env up -d
+pnpm db:migrate
+pnpm dev
+```
+
+Docker'siz baza faqat ishlab chiqish uchun: bitta ulanish orqali ishlaydi. Testlar esa hech qanday baza serverini talab qilmaydi.
 
 ## Buyruqlar
 
@@ -47,6 +65,10 @@ pnpm dev                    # web: http://localhost:3000, api: http://localhost:
 | `pnpm dev` | Barcha ilovalarni kuzatuv rejimida ishga tushiradi |
 | `pnpm build` | Hammasini yig'adi |
 | `pnpm test` | Birlik testlari |
+| `pnpm test:e2e` | Baza va API testlari (jarayon ichidagi PostgreSQL ustida) |
+| `pnpm db:dev` | Docker'siz mahalliy bazani ishga tushiradi |
+| `pnpm db:generate` | Sxema o'zgarishidan yangi migratsiya yaratadi |
+| `pnpm db:migrate` | Migratsiyalarni bazaga qo'llaydi |
 | `pnpm lint` | Kod uslubi tekshiruvi |
 | `pnpm typecheck` | Turlar tekshiruvi |
 | `pnpm templates` | Kontent shablonlarini qayta yaratadi |

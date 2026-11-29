@@ -13,6 +13,10 @@
     "lint": "pnpm -r --if-present lint",
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test",
-    "templates": "pnpm --filter @pilla/content-templates generate"
+    "templates": "pnpm --filter @pilla/content-templates generate",
+    "db:dev": "pnpm --filter @pilla/api db:dev",
+    "db:generate": "pnpm --filter @pilla/api db:generate",
+    "db:migrate": "pnpm --filter @pilla/api db:migrate",
+    "test:e2e": "pnpm -r --if-present test:e2e"
   }
 }
