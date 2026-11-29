@@ -32,7 +32,8 @@ Bu hujjat tasdiqlanmaguncha yangi funksiya kodi yozilmaydi.
 | Baza va API testlari: 42 ta, jarayon ichidagi PostgreSQL 19 (PGlite) | O'tdi | Shu |
 | Xuddi shu 42 ta test tarmoq orqali `pg` drayveri bilan (TCP server) | O'tdi | Shu |
 | Bosh sahifa brauzerda: 3 til, 2 mavzu, 360 px, 44 px tugmalar | Tekshirilgan | Shu |
-| GitHub Actions CI | **Hali natija yo'q**: tarmoq hozirgina yuklandi (5-bo'lim oxiri) | — |
+| GitHub Actions CI, 1-ish: yig'ish, lint, turlar, birlik va baza testlari, sxema mosligi | O'tdi ([run 46253796396](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46253796396)) | 2026-11-29 |
+| GitHub Actions CI, 2-ish: baza testlari haqiqiy PostgreSQL 18 serverida, migratsiya ikki marta, server salomatligi | O'tdi (o'sha run) | 2026-11-29 |
 | Docker compose fayli | **Ishga tushirilmagan**: kompyuterda Docker yo'q | — |
 
 ## 2. Mavjud texnologiyalar
@@ -118,7 +119,7 @@ Kirish va Admin tasdig'i; 4 rol va RLS; 5 modulning hech biri; Student, Expert, 
 | R-09 | Supabase Auth faqat email yoki telefon bilan ishlaydi, 2-versiya esa username bilan kirishni talab qiladi | O'rta | Username → ichki identifikatorga moslash (server tomonda), parol Supabase Auth'da | PROPOSED, prototipda tekshiriladi |
 | R-10 | Hajm: bitta dasturchi uchun spetsifikatsiya juda katta | Yuqori | Fazalar; har faza oxirida ishlaydigan natija; Phase 4 (AI) ni kichik, o'lchanadigan bosqichlarda | PROPOSED |
 | R-11 | Video oqim xizmatlari asosan chet elda (R-01 bilan bog'liq) | Yuqori | Videoni O'zbekistondagi serverda HLS ga o'girib, o'z omborimizdan berish; yoki huquqshunos ruxsati bilan tashqi xizmat | UNRESOLVED |
-| R-12 | Docker compose va haqiqiy serverdagi sozlama sinovdan o'tmagan | O'rta | CI'dagi PostgreSQL ishi; server tanlangach deploy sinovi | Ochiq |
+| R-12 | Docker compose va haqiqiy serverdagi sozlama sinovdan o'tmagan | O'rta | PostgreSQL 18 ustidagi ishlash CI'da tasdiqlangan; compose fayli va deploy server tanlangach sinaladi | Qisman yopilgan |
 
 ## 7. Maqsadli arxitektura (PROPOSED, A varianti bo'yicha)
 
