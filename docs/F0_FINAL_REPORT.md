@@ -55,9 +55,9 @@ F0 — 1-versiya rejasidagi poydevor fazasi ([v1/18-yol-xaritasi.md](v1/18-yol-x
 | Muammo | Kompyuterda Docker yo'q edi (2026-11-29 da tekshirilgan). Shu sababli compose fayli ishga tushirilmagan va lokal Supabase (2-versiya) ishlatib bo'lmaydi |
 | Ta'siri | F0: compose bandi NOT VERIFIED. Migratsiya (M0) Docker'siz boshlanmaydi |
 | Vaqtinchalik yechim | Baza testlari Docker'siz (PGlite) va CI'da haqiqiy PostgreSQL bilan tekshirilgan |
-| Qilingan ish (2026-11-29) | Egasining so'rovi bilan Homebrew orqali o'rnatildi: **Colima 0.10.3, Docker CLI 29.10.1, Docker Compose 5.8.1** |
+| Qilingan ish (2026-11-29) | Egasining so'rovi bilan Homebrew orqali o'rnatildi: **Colima 0.10.3, Docker CLI 29.10.1, Docker Compose 5.8.1**; keyinroq **Supabase CLI 3.4.0** (22 urinishda, davom ettirish bilan yuklandi; Homebrew sha256 tekshiruvi o'tdi) |
 | Muvaffaqiyatsiz | Colima virtual mashina tasviri (317 MB) 12 daqiqa yuklangandan keyin uzildi ("unexpected EOF"). Supabase CLI (49 MB) yuklanishi ham uzildi ("HTTP/2 stream reset"). Sabab: internet tezligi ~49 KB/s va ulanish beqaror |
-| Hozirgi holat | Ikkala fayl uzilsa davom ettiradigan skript bilan fonda yuklanmoqda (checksum tekshiruvi bilan). Docker serveri **ishlamayapti** |
+| Hozirgi holat | Colima virtual mashina tasviri (317 MB) fonda, davom ettirish bilan yuklanmoqda; tugagach sha512 tekshiriladi va `colima start --disk-image` bilan ishga tushiriladi. Docker serveri **ishlamayapti** |
 | Statik tekshiruv | `docker-compose config`: compose fayli sintaktik to'g'ri; majburiy parollar berilmasa to'xtaydi |
 | CI'da ishga tushirish (internetga bog'liq emas) | `.github/workflows/ci.yml` dagi `compose` ishi. 1-urinish ([46264036051](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46264036051)): `compose up` yiqildi. Tashxis ([46266338214](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46266338214)): hech qaysi konteyner yaratilmagan → sabab MinIO tasviri. 3-urinish ([46266581710](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46266581710)): PostgreSQL va Redis bilan **muvaffaqiyatli**, MinIO yo'qligi ogohlantirish sifatida qayd etilgan |
 | Kerakli yuklash hajmi | Colima tasviri 317 MB + compose konteynerlari ~200 MB + Supabase konteynerlari ~2–3 GB. ~49 KB/s da bu 15 soatdan ortiq; tezroq internetda (masalan, 10 MB/s) 5–10 daqiqa |

@@ -70,7 +70,7 @@ To'liq Multi-Agent tizimi, RAG va mentor bu rejaga kirmaydi: ular Phase 4 da M6 
 
 | ID | Xavf | Chora |
 |---|---|---|
-| X-01 | Supabase tasviridagi PostgreSQL versiyasi 18 dan past bo'lsa, `uuidv7()` yo'q | M0 da versiyani aniqlash; kerak bo'lsa sof SQL `uuidv7` funksiyasi yoki `gen_random_uuid()` (qaror hujjatlanadi) |
+| X-01 | Supabase tasviridagi PostgreSQL versiyasi 18 dan past bo'lsa, `uuidv7()` yo'q. **Statik dalil (2026-11-29):** Supabase CLI 3.4.0 faqat PostgreSQL 14/15/17 tasvirlarini biladi ([M0_READINESS.md](M0_READINESS.md) §1) | M0 `supabase-probe` bilan qat'iy tasdiqlash; taklif D-38 (sof SQL `uuidv7()` funksiyasi) |
 | X-02 | Supabase Auth faqat email yoki telefon bilan ishlaydi; talab — username bilan kirish (D-31) | M5 dan keyingi kirish ishida prototip va test |
 | X-03 | Lokal Supabase ~10 konteyner, xotira talab qiladi | Colima uchun 4 CPU, 8 GB RAM |
 | X-04 | Ikki tizim parallel yashagan davrda chalkashlik | Har bir hujjat va README qaysi yo'l amaldagi ekanini aniq aytadi |

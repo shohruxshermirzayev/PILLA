@@ -11,9 +11,9 @@ M0 — migratsiyaning tayyorgarlik bosqichi: lokal Docker va Supabase CLI ishlas
 | 1 | Docker CLI | TAYYOR | `docker --version` → 29.10.1 (Homebrew) |
 | 2 | Docker Compose | TAYYOR | `docker-compose version` → 5.8.1. Eslatma: `docker compose` plagini sozlanmagan; `docker-compose` buyrug'i ishlatiladi |
 | 3 | Colima (Docker serveri) | **TAYYOR EMAS** | Colima 0.10.3 o'rnatilgan, lekin virtual mashina tasviri (317 MB) yuklanmagan; birinchi urinish 12 daqiqada uzilgan ("unexpected EOF"). Docker serveri ishlamaydi |
-| 4 | Supabase CLI | **TAYYOR EMAS** | 3.4.0 yuklanmoqda: ~27,5 / 49 MB (davom ettirish rejimida, qayta boshlanmaydi) |
-| 5 | Supabase konteynerlari (~2–3 GB) | **TAYYOR EMAS** | Yuklash boshlanmagan; ~49 KB/s da 12–17 soat |
-| 6 | Supabase PostgreSQL versiyasi | **ANIQLANMAGAN** | CLI manbasida fayl yo'llari o'zgargan, GitHub API soatlik limitga yetgan. Muhimligi: migratsiyalar `uuidv7()` ishlatadi (PostgreSQL 18+), X-01 |
+| 4 | Supabase CLI | TAYYOR | 3.4.0 o'rnatildi (Homebrew sha256 tekshiruvi o'tdi; `supabase --version` → 3.4.0), 2026-11-29 |
+| 5 | Supabase konteynerlari (~2–3 GB) | **TAYYOR EMAS** | Yuklash boshlanmagan (Docker serveri yo'q); ~49 KB/s da 12–17 soat. Kerakli tasvirlar (CLI 3.4.0): postgres 17.12, gotrue 2.198, postgrest 16.6, realtime 2.177, storage-api 1.98, studio, kong 2.8.1 va boshqalar |
+| 6 | Supabase PostgreSQL versiyasi | **QISMAN ANIQLANDI (statik)** | O'rnatilgan CLI binari ichidagi tasvir nomlari (`strings`): faqat `supabase/postgres` 14, 15 va 17 (eng yangisi `17.12.0.002`); **18 yo'q**. Demak `uuidv7()` (PostgreSQL 18+) Supabase'da bo'lmaydi — X-01 xavfi tasdiqlanmoqda. Qat'iy dalil M0 dagi `supabase-probe` (`select version()`) bilan |
 | 7 | `f0-final` orqaga qaytish tegi | **YO'Q** | `git tag -l` bo'sh. M0 ning birinchi amali sifatida yaratiladi |
 | 8 | Eski tizim yashil holatda | TAYYOR | 1-bo'lim oxiridagi testlar; CI |
 | 9 | Disk joyi | TAYYOR | ~337 GB bo'sh |
@@ -65,7 +65,8 @@ Kamchiligi: har bir tekshiruv uchun push kerak, fikr-mulohaza sekinroq (~5 daqiq
 | ID | Kamchilik | Ta'siri | Taklif |
 |---|---|---|---|
 | K-01 | `compose.dev.yml` da `minio/minio:latest` — versiya qotirilmagan | Turli vaqtda turli versiya; takrorlanmaslik | Eski faylni o'zgartirmaslik uchun hozircha qoldiriladi; migratsiyada Supabase Storage bilan almashtiriladi |
-| K-02 | Supabase CLI versiyasi hali hech qayerda qotirilmagan | CI va lokal farq qilishi mumkin | M0 4-amalida versiya qotiriladi (3.4.0 yoki o'sha paytdagi barqaror versiya) |
+| K-02 | Supabase CLI versiyasi hali hech qayerda qotirilmagan | CI va lokal farq qilishi mumkin | Lokal 3.4.0 o'rnatilgan; M0 4-amalida CI'da ham 3.4.0 qotiriladi |
+| K-06 | Mavjud migratsiyalar `DEFAULT uuidv7()` ishlatadi, Supabase PostgreSQL 17 da bu funksiya yo'q | Migratsiyani Supabase'ga 1:1 ko'chirib bo'lmaydi (M2) | PROPOSED (D-38): migratsiyaga sof SQL `uuidv7()` funksiyasi qo'shish — vaqt bo'yicha tartiblangan identifikator saqlanadi, PostgreSQL 17 va 18 da bir xil ishlaydi. Muqobillar: `gen_random_uuid()` (v4, tartiblanmagan) yoki kengaytma (Supabase tasvirida borligi tekshirilmagan) |
 | K-03 | `docker compose` plagini sozlanmagan (Homebrew) | Hujjatdagi `docker compose ...` buyruqlari lokal ishlamaydi | `docker-compose` ishlatish yoki `~/.docker/config.json` ga plagin yo'lini qo'shish (foydalanuvchi sozlamasi — o'zim o'zgartirmadim) |
 | K-04 | `minio/minio:latest` Docker Hub'da yo'q — compose fayli yozilgan holida ishga tushmaydi | Lokal muhitda fayl ombori yo'q (hozircha hech qanday kod uni ishlatmaydi) | PROPOSED: eski faylni tuzatmaslik; fayl ombori migratsiyada Supabase Storage bilan almashtiriladi (D-26). Agar migratsiyagacha kerak bo'lsa — mavjud, qotirilgan S3-mos tasvir tanlash (egasining qarori) |
 | K-05 | Yuklash skriptidagi xato (curl `--retry` + `-C -`) faylni qisqartirgan | ~36 MB qayta yuklashga to'g'ri keldi | Tuzatildi: tashqi sikl, kichrayish himoyasi ([F0_FINAL_REPORT.md](F0_FINAL_REPORT.md) §5) |
