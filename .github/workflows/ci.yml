@@ -121,3 +121,65 @@ jobs:
           done
           cat health.json
           grep -q '"database":"up"' health.json || { cat api.log; exit 1; }
+
+  compose:
+    # infra/docker/compose.dev.yml ni haqiqatan ishga tushiradi (F0 tekshiruvi, docs/F0_FINAL_REPORT.md §5).
+    # Lokal internet sekin bo'lgani uchun bu tekshiruv GitHub serverlarida bajariladi.
+    name: Docker Compose muhiti
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      COMPOSE: docker compose -f infra/docker/compose.dev.yml --env-file .env
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+
+      - name: pnpm
+        run: corepack enable pnpm
+
+      - name: Bog'liqliklar
+        run: pnpm install --frozen-lockfile
+
+      - name: Muhit fayli (namunadan)
+        run: cp .env.example .env
+
+      - name: Statik tekshiruv
+        run: $COMPOSE config --quiet
+
+      - name: Xizmatlarni ishga tushirish
+        run: $COMPOSE up -d --wait --wait-timeout 180
+
+      - name: Holat
+        run: $COMPOSE ps
+
+      - name: PostgreSQL, Redis va MinIO javob beradi
+        run: |
+          $COMPOSE exec -T postgres pg_isready -U pilla -d pilla
+          $COMPOSE exec -T redis redis-cli ping | grep -q PONG
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:9000/minio/health/live && break; sleep 2; done
+          curl -sf http://127.0.0.1:9000/minio/health/live
+
+      - name: Yig'ish (umumiy paket va server)
+        run: |
+          pnpm --filter @pilla/shared build
+          pnpm --filter @pilla/api build
+
+      - name: Migratsiyalar compose PostgreSQL'iga
+        run: pnpm --filter @pilla/api db:migrate
+
+      - name: Baza va API testlari compose PostgreSQL'ida
+        env:
+          TEST_DATABASE_URL: postgresql://pilla:change-me-local-only@127.0.0.1:5432/pilla
+        run: pnpm --filter @pilla/api test:e2e
+
+      - name: Loglar (xato bo'lsa)
+        if: failure()
+        run: $COMPOSE logs --no-color | tail -200
+
+      - name: To'xtatish
+        if: always()
+        run: $COMPOSE down -v
