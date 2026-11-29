@@ -10,6 +10,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Sanalar Toshkent vaqti 
 - Phase 0 auditi ([PHASE0_AUDIT.md](PHASE0_AUDIT.md)).
 - Talablarni moslashtirish auditi ([REQUIREMENTS_ALIGNMENT_AUDIT.md](REQUIREMENTS_ALIGNMENT_AUDIT.md)) va uning hujjat tuzatishlari: 1-versiya hujjatlariga "ESKIRGAN" belgisi, agentlarning o'zaro baholashi, bildirishnoma arxitekturasi, D-27 va D-36 (egasining qarori va ish tartibi).
 - GitHub Actions CI: yig'ish, lint, turlar, birlik testlari, baza testlari (PGlite va haqiqiy PostgreSQL 18).
+- CI `compose` ishi: `infra/docker/compose.dev.yml` dagi PostgreSQL va Redis GitHub serverida ishga tushiriladi, migratsiyalar va 42 ta baza testi ular ustida. Topilma: `minio/minio` tasviri Docker Hub'da yo'q (K-04).
+- [M0_READINESS.md](M0_READINESS.md): M0 tayyorgarligi tahlili, tarmoq va PR rejasi, himoya choralari.
 
 ### O'zgartirildi
 

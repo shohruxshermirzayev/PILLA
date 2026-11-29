@@ -9,8 +9,9 @@ F0 — 1-versiya rejasidagi poydevor fazasi ([v1/18-yol-xaritasi.md](v1/18-yol-x
 | Holat | Soni | Bandlar |
 |---|---|---|
 | VERIFIED | 7 | Repozitoriy va CI, kontent shablonlari, umumiy qoidalar, server skeleti, baza poydevori, tarjima tizimi (3 til), bosh sahifa |
+| QISMAN VERIFIED | 1 | Docker compose: PostgreSQL va Redis CI'da ishga tushgan; MinIO ishlamaydi; lokal tekshirilmagan (5-bo'lim) |
 | VERIFIED, lekin 2-versiyaga zid | 4 | Server (NestJS), baza (Drizzle), palitra, 3 til (uz-Cyrl yo'q) |
-| NOT VERIFIED | 1 | Docker compose muhiti: faqat statik tekshiruv o'tgan (5-bo'lim) |
+| NOT VERIFIED | 1 | Lokal Docker (Colima): virtual mashina tasviri yuklanmagan (5-bo'lim) |
 | NOT IMPLEMENTED | 1 | 6 asosiy ekrandan 5 tasi |
 
 ## 2. Bandlar va dalillar
@@ -26,7 +27,7 @@ F0 — 1-versiya rejasidagi poydevor fazasi ([v1/18-yol-xaritasi.md](v1/18-yol-x
 | Tarjima tizimi | VERIFIED, CONFLICTING | [apps/web/messages](../apps/web/messages) (uz, ru, en; 67 kalit), [i18n-check.mjs](../apps/web/scripts/i18n-check.mjs) yig'ishda ishlaydi. uz-Cyrl yo'q (C-05) |
 | Bosh sahifa, 2 mavzu, mavzu va til almashtirgich | VERIFIED, CONFLICTING | [apps/web/src/app/[locale]/(site)](../apps/web/src/app/%5Blocale%5D/(site)); brauzerda tekshirilgan: 360 px da gorizontal toshish yo'q, telefonda barcha tugmalar ≥ 44 px, mavzu almashinuvi ishlaydi, shriftlarda `oʻ`/`gʻ` va kirill bor. Skrinshotlar: [v1/design/](v1/design). 1-versiya palitrasi va matni (C-06, C-07) |
 | 6 asosiy ekran | NOT IMPLEMENTED (1/6) | Faqat bosh sahifa. Ro'yxatdan o'tish, boshqaruv paneli, dars sahifasi, yo'l sahifasi, Admin paneli — yo'q |
-| Docker compose muhiti | NOT VERIFIED | [infra/docker/compose.dev.yml](../infra/docker/compose.dev.yml): `docker-compose config` bilan statik tekshirilgan, lekin konteynerlar hech qachon ishga tushirilmagan (5-bo'lim) |
+| Docker compose muhiti | **QISMAN VERIFIED** | [infra/docker/compose.dev.yml](../infra/docker/compose.dev.yml). **PostgreSQL 18 va Redis — VERIFIED (GitHub Actions'da):** `docker compose up --wait` bilan ishga tushgan, `pg_isready` va `PONG` javob bergan, migratsiyalar qo'llangan, 42 ta baza testi compose PostgreSQL'ida o'tgan (run [46266581710](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46266581710)). **MinIO — ishlamaydi:** tasvir Docker Hub'da yo'q. **Lokal — NOT VERIFIED:** Docker serveri ishlamaydi (5-bo'lim) |
 | Docker'siz mahalliy baza (`pnpm db:dev`) | VERIFIED | [dev-database.mjs](../apps/api/scripts/dev-database.mjs); migratsiya va server haqiqiy TCP ulanish orqali ishlagan (2026-11-29) |
 
 ## 3. Testlar (2026-11-29, `e03019e`, lokal)
@@ -57,8 +58,11 @@ F0 — 1-versiya rejasidagi poydevor fazasi ([v1/18-yol-xaritasi.md](v1/18-yol-x
 | Qilingan ish (2026-11-29) | Egasining so'rovi bilan Homebrew orqali o'rnatildi: **Colima 0.10.3, Docker CLI 29.10.1, Docker Compose 5.8.1** |
 | Muvaffaqiyatsiz | Colima virtual mashina tasviri (317 MB) 12 daqiqa yuklangandan keyin uzildi ("unexpected EOF"). Supabase CLI (49 MB) yuklanishi ham uzildi ("HTTP/2 stream reset"). Sabab: internet tezligi ~49 KB/s va ulanish beqaror |
 | Hozirgi holat | Ikkala fayl uzilsa davom ettiradigan skript bilan fonda yuklanmoqda (checksum tekshiruvi bilan). Docker serveri **ishlamayapti** |
-| Statik tekshiruv | `docker-compose config`: compose fayli sintaktik to'g'ri; majburiy parollar berilmasa to'xtaydi. Bu ishga tushirish emas: konteynerlar ishga tushirilmagan |
+| Statik tekshiruv | `docker-compose config`: compose fayli sintaktik to'g'ri; majburiy parollar berilmasa to'xtaydi |
+| CI'da ishga tushirish (internetga bog'liq emas) | `.github/workflows/ci.yml` dagi `compose` ishi. 1-urinish ([46264036051](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46264036051)): `compose up` yiqildi. Tashxis ([46266338214](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46266338214)): hech qaysi konteyner yaratilmagan → sabab MinIO tasviri. 3-urinish ([46266581710](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46266581710)): PostgreSQL va Redis bilan **muvaffaqiyatli**, MinIO yo'qligi ogohlantirish sifatida qayd etilgan |
 | Kerakli yuklash hajmi | Colima tasviri 317 MB + compose konteynerlari ~200 MB + Supabase konteynerlari ~2–3 GB. ~49 KB/s da bu 15 soatdan ortiq; tezroq internetda (masalan, 10 MB/s) 5–10 daqiqa |
+| Yuklash hodisasi (Claude xatosi) | Birinchi davom ettirish skriptida curl'ning ichki `--retry` opsiyasi `-C -` bilan birga ishlatilgan; bu faylni eski joydan qayta yozib qisqartirdi (38,5 MB → 2,3 MB). Aniqlangach skript to'xtatildi va tuzatildi: qayta urinishni faqat tashqi sikl qiladi, fayl kichraysa skript to'xtaydi. Yo'qotilgan baytlarni kamaytirish uchun Homebrew'ning birinchi urinishidan qolgan 10,3 MB qismdan davom ettirildi. Yakuniy fayl Homebrew sha256 tekshiruvidan o'tadi |
+| **Yangi topilma: MinIO** | `minio/minio:latest` tasviri (va `minio/minio` repozitoriysi) Docker Hub'da **mavjud emas** (2026-11-29, Docker Hub API: "object not found"). Shu sababli compose fayli yozilgan holida ishga tushmaydi: `docker compose up` birorta konteyner yaratmasdan yiqiladi. Buni statik tekshiruv aniqlay olmaydi; faqat CI'dagi haqiqiy ishga tushirish ko'rsatdi (run [46264036051](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46264036051), [46266338214](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46266338214)) |
 
 ### O'rnatish bo'yicha ko'rsatma (Mac, Apple Silicon)
 
@@ -98,4 +102,4 @@ TEST_DATABASE_URL=postgresql://pilla:change-me-local-only@127.0.0.1:5432/pilla p
 docker compose -f infra/docker/compose.dev.yml --env-file .env down
 ```
 
-Natija shu hisobotga yoziladi; shundan keyingina compose bandi VERIFIED bo'ladi.
+Natija shu hisobotga yoziladi; shundan keyingina compose bandi lokal ham VERIFIED bo'ladi. MinIO xizmati K-04 hal qilinmaguncha ishga tushmaydi ([M0_READINESS.md](M0_READINESS.md) §5).

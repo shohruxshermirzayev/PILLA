@@ -26,6 +26,8 @@ Tadqiqot jadvali talab qilsa, Phase 5 Phase 3 dan keyin, Phase 4 dan oldin bajar
 | `f0-poydevor` uchun pull request (birlashtirilmaydi, D-36) | ✅ |
 | [ARCHITECTURE_MIGRATION_PLAN.md](ARCHITECTURE_MIGRATION_PLAN.md) — reja (bajarilmagan) | ✅ |
 | [F0_FINAL_REPORT.md](F0_FINAL_REPORT.md) — F0 holatining dalillari | ✅ |
+| [M0_READINESS.md](M0_READINESS.md) — M0 tayyorgarligi, tarmoq va PR rejasi, himoya choralari | ✅ |
+| Compose CI'da: PostgreSQL va Redis ishlaydi; MinIO tasviri yo'q (K-04) | ✅ (qisman) |
 | Egasining tasdig'i | ⏳ |
 
 Tasdiq: D-26, D-27, D-36.
