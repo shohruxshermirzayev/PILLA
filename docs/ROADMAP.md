@@ -1,0 +1,66 @@
+# Yo'l xaritasi
+
+Muddatlar taxminiy: bitta dasturchi Claude bilan to'liq band ishlagan holat. Har faza oxirida qayta baholanadi. Holat: ✅ bajarildi · 🔄 jarayonda · ⏳ boshlanmagan.
+
+| Faza | Mazmuni | Muddat | Holat |
+|---|---|---|---|
+| 0 | Audit, arxitektura, hujjatlar | 1 hafta | ✅ (2026-11-29) |
+| 1 | Poydevor | 4–6 hafta | 🔄 |
+| 2 | Asosiy platforma | 5–7 hafta | ⏳ |
+| 3 | O'quv funksiyalari | 8–12 hafta | ⏳ |
+| 4 | AI ekotizimi | 10–14 hafta | ⏳ |
+| 5 | Ilmiy tadqiqot | 3–4 hafta | ⏳ |
+| 6 | To'lov va infratuzilma | 4–6 hafta | ⏳ |
+| 7 | Professional QA | 4–6 hafta | ⏳ |
+| 8 | Deploy va hujjatlar | 2–3 hafta | ⏳ |
+| | **Jami** | **≈ 41–59 hafta** | |
+
+Tadqiqot jadvali talab qilsa, Phase 5 Phase 3 dan keyin, Phase 4 dan oldin bajariladi.
+
+## Phase 0 — Audit va arxitektura ✅
+
+[PHASE0_AUDIT.md](PHASE0_AUDIT.md), ushbu hujjatlar to'plami. Tasdiq: D-26, D-27.
+
+## Phase 1 — Poydevor 🔄
+
+| Ish | Docker kerakmi | Holat |
+|---|---|---|
+| §24 hujjatlari | Yo'q | ✅ |
+| Yangi dizayn tokenlari (to'q ko'k, indigo, oltin) | Yo'q | ⏳ |
+| 4 til: uz, uz-Cyrl, ru, en; transliteratsiya | Yo'q | ⏳ |
+| 4 rol: umumiy paketdagi ro'yxat | Yo'q | ⏳ |
+| Supabase loyihasi (`supabase/`), migratsiyalar, RLS siyosatlari | Lokal sinov uchun ha | ⏳ |
+| RLS testlari (PGlite + CI'da haqiqiy Supabase) | CI'da | ⏳ |
+| Kirish: ro'yxatdan o'tish, Admin tasdig'i, username bilan kirish, parol tiklash, Admin/Expert uchun 2FA | Ha | ⏳ |
+| NestJS va Drizzle'ni olib tashlash (D-28, D-29) | Yo'q | ⏳ |
+| Sinov serveri | Server (Q-01) | ⏳ |
+
+Phase 1 yakuni: talaba ro'yxatdan o'tadi, Admin tasdiqlaydi, talaba kiradi va faqat o'z ma'lumotini ko'radi; 4 tilda; RLS testlari CI'da haqiqiy Supabase ustida o'tadi.
+
+## Phase 2 — Asosiy platforma ⏳
+
+Bosh sahifa (yangi dizayn), Student, Expert, Admin, Technical Admin panellari, 5 modul tuzilmasi, kontent boshqaruvi.
+
+## Phase 3 — O'quv funksiyalari ⏳
+
+Ma'ruzalar, testlar va Milliy sertifikat simulyatori, vazifalar va muddatlar, loyihalar, portfolio, sertifikatlar, reyting va gamifikatsiya, bildirishnomalar, chat, yordam markazi.
+
+## Phase 4 — AI ekotizimi ⏳
+
+Provayder qatlami → bitta agentli mentor RAG bilan → Auditor → orkestrator va qolgan agentlar → xotira va adaptiv reja → multimodal (hujjat, rasm) → ovoz → video tahlil → virtual pedagogik laboratoriya.
+
+## Phase 5 — Ilmiy tadqiqot ⏳
+
+Rozilik, ishtirokchilar, tajriba va nazorat guruhlari, ekvivalent shakllar, o'lchov nuqtalari, ta'sir yozuvlari, psevdonimlashtirilgan eksport.
+
+## Phase 6 — To'lov va infratuzilma ⏳
+
+Click, Payme, video saqlash va oqim, monitoring, zaxira, xavfsizlikni kuchaytirish.
+
+## Phase 7 — QA ⏳
+
+To'liq regressiya, xavfsizlik ko'rigi, yuklama sinovi (o'lchangan natija hujjatlanadi), qulaylik, foydalanuvchi sinovi.
+
+## Phase 8 — Deploy ⏳
+
+Ishchi sozlama, deploy, monitoring, zaxirani tiklash sinovi, foydalanuvchi, Admin va texnik hujjatlar.

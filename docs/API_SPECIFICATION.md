@@ -1,0 +1,79 @@
+# API spetsifikatsiyasi
+
+Holat: rejalashtirilgan. Har bir manzil amalga oshirilganda shu hujjat yangilanadi.
+
+## 1. Uch qatlam
+
+| Qatlam | Qachon ishlatiladi | Ruxsat |
+|---|---|---|
+| **Supabase (PostgREST) foydalanuvchi sessiyasi bilan** | Oddiy o'qish va yozish: o'z profili, darslar, natijalar, xabarlar | RLS |
+| **Next.js server amallari** (`/api/...`, server actions) | Bir nechta jadvalni o'zgartiradigan, tashqi xizmat yoki service role talab qiladigan amallar | Server kodi + RLS |
+| **FastAPI** (`/ai/...`, faqat Next.js serveridan) | AI, RAG, hujjat tahlili, statistik hisob | Ichki token + foydalanuvchi identifikatori; brauzerdan to'g'ridan-to'g'ri yopiq |
+
+## 2. Umumiy qoidalar
+
+| Qoida | Tavsif |
+|---|---|
+| Format | JSON, UTF-8; vaqt ISO 8601 (UTC) |
+| Kirish | Supabase sessiyasi (HttpOnly cookie); server uni tekshiradi |
+| Tekshirish | Har bir kirish Zod sxemasi bilan |
+| Xato | `{ "error": { "code": "AUTH_PENDING_APPROVAL", "request_id": "..." } }`; matnni interfeys foydalanuvchi tilida ko'rsatadi |
+| Takrorlanmaslik | To'lov va topshirish amallarida `Idempotency-Key` |
+| Tezlik chegarasi | Kirish, ro'yxat, parol tiklash, AI, yuklash uchun alohida |
+| Ruxsat yo'q | 404 (obyekt mavjudligi oshkor bo'lmaydi) |
+
+| HTTP | Qachon |
+|---|---|
+| 400 / 422 | Noto'g'ri so'rov / maydon tekshiruvi |
+| 401 | Kirilmagan |
+| 403 | Hisob tasdiqlanmagan yoki bloklangan |
+| 404 | Topilmadi yoki ruxsat yo'q |
+| 409 | Ziddiyat (band username, holat mos emas) |
+| 429 | Tezlik chegarasi |
+| 503 | Bog'liq xizmat (AI provayder, baza) ishlamayapti |
+
+## 3. Next.js server manzillari (Phase 1–3)
+
+| Usul | Manzil | Vazifa | Faza |
+|---|---|---|---|
+| POST | `/api/auth/register` | Ariza: Auth foydalanuvchisi + `pending` profil | 1 |
+| GET | `/api/auth/username-available` | Username bandligi | 1 |
+| POST | `/api/auth/login` | Username + parol → sessiya | 1 |
+| POST | `/api/auth/logout` | Chiqish | 1 |
+| POST | `/api/auth/recover/email` | Email orqali tiklash havolasi | 1 |
+| POST | `/api/admin/recovery-codes` | Admin yordamida tiklash kodi | 1 |
+| POST | `/api/admin/registrations/:id/decision` | Tasdiqlash, rad etish, ma'lumot so'rash | 1 |
+| POST | `/api/admin/users/:id/roles` | Rol berish yoki olish | 1 |
+| POST | `/api/admin/access-grants` | Tech Admin uchun vaqtinchalik kirish | 1 |
+| POST | `/api/files/upload-url`, `/api/files/:id/url` | Imzolangan havolalar | 2 |
+| POST | `/api/projects/:id/orders` | Buyurtma | 6 |
+| POST | `/api/payments/callback/:provider` | Click/Payme qaytuvi (imzo, summa, takrorlanmaslik) | 6 |
+| POST | `/api/projects/:id/files/:fileId/download` | Huquq tekshiruvi → qisqa muddatli havola | 6 |
+| POST | `/api/certificates/:id/issue`, `/revoke`, `/reissue` | Sertifikat | 3 |
+| GET | `/verify/:code` | Sertifikatni ochiq tekshirish | 3 |
+| POST | `/api/research/exports` | Psevdonimlashtirilgan eksport | 5 |
+
+## 4. FastAPI manzillari (Phase 4)
+
+| Usul | Manzil | Vazifa |
+|---|---|---|
+| POST | `/ai/runs` | Orkestratorga vazifa (oqim bilan javob) |
+| GET | `/ai/runs/:id` | Holat, agent qadamlari, xarajat |
+| POST | `/ai/runs/:id/cancel` | Bekor qilish |
+| POST | `/ai/kb/ingest` | Manbani qayta ishlash (navbatga) |
+| POST | `/ai/kb/search` | Faqat tasdiqlangan manbalardan qidiruv |
+| POST | `/ai/assess/preliminary` | Dastlabki tahlil (Expert uchun) |
+| POST | `/ai/lab/sessions` | Virtual laboratoriya seansi |
+| GET | `/ai/health` | Provayderlar holati |
+
+Har bir AI javobida: manbalar ro'yxati, Auditor xulosasi (toifa), "AI tomonidan yaratilgan" belgisi.
+
+## 5. Real vaqt (Supabase Realtime)
+
+| Kanal | Hodisa |
+|---|---|
+| `conversation:{id}` | Yangi xabar, o'qildi |
+| `user:{id}` | Bildirishnoma |
+| `admin:queues` | Yangi ariza, moderatsiya, tiket |
+
+Realtime kanallari ham RLS bilan himoyalangan.

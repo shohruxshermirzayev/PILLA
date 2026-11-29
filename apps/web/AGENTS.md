@@ -10,11 +10,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # apps/web — PILLA veb-ilovasi
 
-Spetsifikatsiya: `docs/` (asosiylari: 05, 11, 12). Xulq o'zgarsa, avval hujjat yangilanadi.
+Spetsifikatsiya: `docs/` (asosiylari: `UX_UI_DESIGN_SYSTEM.md`, `LOCALIZATION_AND_ACCESSIBILITY.md`, `ROLE_PERMISSION_MATRIX.md`). Xulq o'zgarsa, avval hujjat yangilanadi.
 
 ## Loyiha qoidalari
 
-- Interfeys matni kodda qattiq yozilmaydi: har bir matn `messages/uz.json`, `ru.json` va `en.json` ga **birga** qo'shiladi.
+- Interfeys matni kodda qattiq yozilmaydi: har bir matn barcha til fayllariga (`messages/*.json`) **birga** qo'shiladi. Tillar: uz (lotin, asosiy), uz-Cyrl, ru, en.
   `pnpm i18n:check` yo'q kalitni, bo'sh qiymatni va mos kelmagan o'zgaruvchini topadi; yig'ish shu tekshiruvdan boshlanadi.
 - O'zbekcha matnda `oʻ`/`gʻ` (U+02BB) va tutuq belgisi (U+02BC) ishlatiladi. Oddiy apostrof bilan yozib, `pnpm i18n:fix` ni ishga tushiring.
 - Ilova ichidagi havolalar uchun `@/i18n/navigation` dagi `Link`, `useRouter`, `usePathname` ishlatiladi (`next/link` emas): til prefiksini o'zi qo'shadi.

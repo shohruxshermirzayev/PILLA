@@ -1,91 +1,68 @@
 # PILLA
 
-Bo'lajak pedagogning rivojlanishini dalillar asosida kuzatadigan ta'lim va tadqiqot platformasi.
-**From Learner to Educator.**
+Pedagogika oliy ta'lim muassasalarining boshlang'ich ta'lim yo'nalishi talabalari uchun ta'lim va tadqiqot platformasi. Maqsadi: boshlang'ich ta'limda ona tili fanini o'qitish metodikasini takomillashtirish va natijani ilmiy jihatdan o'lchash.
 
-Spetsifikatsiya [docs/](docs/README.md) papkasida. Kod shu hujjatlarga mos yoziladi; xulq o'zgarsa, avval hujjat yangilanadi.
+**Holat:** Phase 1 (poydevor) boshlandi. Reja: [docs/ROADMAP.md](docs/ROADMAP.md). Loyiha haqida: [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md). Qarorlar: [docs/DECISIONS.md](docs/DECISIONS.md).
 
-## Tuzilish
+## Arxitektura (maqsad)
+
+Next.js (interfeys va server amallari) · O'zbekistondagi serverda o'zimiz o'rnatgan Supabase (PostgreSQL + RLS, Auth, Storage, Realtime) · Python FastAPI (AI agentlar, RAG). Batafsil: [docs/SYSTEM_ARCHITECTURE.md](docs/SYSTEM_ARCHITECTURE.md).
+
+## Hozirgi tuzilish
 
 ```
 apps/
-  web/                 Next.js: interfeys (uz, ru, en; yorug' va qorong'i mavzu)
-  api/                 NestJS: REST API, WebSocket, fon vazifalari; baza sxemasi va migratsiyalar
+  web/                 Next.js: bosh sahifa (uz, ru, en; yorug' va qorong'i mavzu)
+  api/                 NestJS + Drizzle: 1-versiya baza poydevori (Phase 1 da supabase/ ga ko'chiriladi)
 packages/
-  shared/              Umumiy turlar va qoidalar (telefon, username, o'zbek matni, rollar va ruxsatlar)
+  shared/              Umumiy qoidalar: telefon, username, o'zbek matni, rollar
 tools/
   content-templates/   Kontent shablonlarini yaratadigan skript
 content-templates/     Mijoz to'ldiradigan Excel va Word shablonlari
-infra/
-  docker/              Mahalliy xizmatlar: PostgreSQL, Redis, MinIO
-docs/                  Spetsifikatsiya
+infra/docker/          Mahalliy xizmatlar (sinovdan o'tmagan)
+docs/                  Hujjatlar (2-versiya); docs/v1 — 1-versiya tarixi
 ```
 
 ## Talablar
 
 | Vosita | Versiya | Izoh |
 |---|---|---|
-| Node.js | 22 yoki yangiroq | `.node-version` da 24 |
+| Node.js | 22+ | `.node-version` da 24 |
 | pnpm | `package.json` dagi `packageManager` | `corepack enable pnpm` (bir marta; `sudo` kerak bo'lishi mumkin) |
-| Docker | Compose v2 bilan | Ixtiyoriy: haqiqiy PostgreSQL, Redis va MinIO uchun. Docker'siz ham ishlash mumkin |
+| Docker | OrbStack yoki Docker Desktop | Phase 1 dan majburiy: lokal Supabase |
 
-## Boshlash
+## Boshlash (hozirgi holat)
 
 ```bash
-corepack enable pnpm        # bir marta
+corepack enable pnpm
 pnpm install
-cp .env.example .env        # qiymatlarni ko'rib chiqing
-pnpm build                  # umumiy paket ilovalardan oldin yig'ilishi kerak
-```
-
-Keyin bazani ishga tushiring. Ikki yo'l bor.
-
-**Docker'siz** (hech narsa o'rnatish shart emas). `.env` da `DATABASE_URL` ni izohdagi ikkinchi qatorga almashtiring, so'ng:
-
-```bash
-pnpm db:dev                 # alohida terminalda; ishlab turadi
-pnpm db:migrate             # jadvallarni yaratadi
+pnpm build
 pnpm dev                    # web: http://localhost:3000, api: http://localhost:4000/api/v1/health
+pnpm test && pnpm test:e2e  # testlar Docker'siz ishlaydi
 ```
 
-**Docker bilan** (haqiqiy PostgreSQL 18, Redis, MinIO):
-
-```bash
-docker compose -f infra/docker/compose.dev.yml --env-file .env up -d
-pnpm db:migrate
-pnpm dev
-```
-
-Docker'siz baza faqat ishlab chiqish uchun: bitta ulanish orqali ishlaydi. Testlar esa hech qanday baza serverini talab qilmaydi.
+API'ni bazaga ulab ishga tushirish uchun Docker'siz mahalliy baza bor: `.env.example` ni `.env` ga nusxalang, izohdagi ikkinchi `DATABASE_URL` qatorini tanlang, so'ng alohida terminalda `pnpm db:dev`, keyin `pnpm db:migrate`. Bu 1-versiya poydevori uchun; Phase 1 da Supabase CLI bilan almashtiriladi.
 
 ## Buyruqlar
 
 | Buyruq | Vazifa |
 |---|---|
-| `pnpm dev` | Barcha ilovalarni kuzatuv rejimida ishga tushiradi |
-| `pnpm build` | Hammasini yig'adi |
+| `pnpm dev` | Ilovalarni kuzatuv rejimida ishga tushiradi |
+| `pnpm build` | Hammasini yig'adi (veb yig'ish tarjima tekshiruvidan boshlanadi) |
 | `pnpm test` | Birlik testlari |
-| `pnpm test:e2e` | Baza va API testlari (jarayon ichidagi PostgreSQL ustida) |
-| `pnpm db:dev` | Docker'siz mahalliy bazani ishga tushiradi |
-| `pnpm db:generate` | Sxema o'zgarishidan yangi migratsiya yaratadi |
-| `pnpm db:migrate` | Migratsiyalarni bazaga qo'llaydi |
-| `pnpm lint` | Kod uslubi tekshiruvi |
-| `pnpm typecheck` | Turlar tekshiruvi |
+| `pnpm test:e2e` | Baza va API testlari (jarayon ichidagi PostgreSQL) |
+| `pnpm db:dev`, `pnpm db:generate`, `pnpm db:migrate` | 1-versiya mahalliy bazasi va migratsiyalari |
+| `pnpm lint`, `pnpm typecheck` | Uslub va turlar |
 | `pnpm templates` | Kontent shablonlarini qayta yaratadi |
 
 ## Avtomatik tekshiruv (CI)
 
-`.github/workflows/ci.yml` har bir tarmoqqa har bir yuklashda ikki ishni bajaradi:
-
-1. Yig'ish, lint, turlar tekshiruvi, birlik testlari, baza va API testlari (jarayon ichidagi PostgreSQL), sxema va migratsiyalar mosligi.
-2. Xuddi shu baza testlari haqiqiy PostgreSQL 18 serveri ustida, migratsiyalar va serverning ishga tushishi.
-
-Baza testlarini lokal ravishda haqiqiy PostgreSQL ustida yuritish uchun: `TEST_DATABASE_URL=postgresql://... pnpm test:e2e`. Har bir test fayli serverda vaqtinchalik baza yaratadi va oxirida o'chiradi.
+`.github/workflows/ci.yml` har bir tarmoqqa har bir yuklashda: yig'ish, lint, turlar, birlik testlari, baza testlari (PGlite va haqiqiy PostgreSQL 18), sxema mosligi, server salomatligi. Baza testlarini lokal ravishda haqiqiy PostgreSQL ustida yuritish: `TEST_DATABASE_URL=postgresql://... pnpm test:e2e`.
 
 ## Qoidalar
 
-- Maxfiy kalitlar faqat `.env` da; repozitoriyga tushmaydi.
-- Tashqi telemetriya va pullik bulut xizmatlari ulanmaydi: ma'lumot o'z serverimizda qoladi.
-- Interfeys matni uch tilda birga yoziladi; kodda qattiq yozilgan matn bo'lmaydi.
-- Har bir ruxsat serverda tekshiriladi.
-- Ish tugallangan hisoblanishi uchun [docs/16](docs/16-test-va-sifat-nazorati.md) §6 dagi mezonlar bajarilishi kerak.
+- Repozitoriy **ochiq**: maxfiy kalit, haqiqiy foydalanuvchi ma'lumoti yoki talaba fayli hech qachon commit qilinmaydi. Kalitlar faqat serverdagi `.env` da.
+- Tashqi telemetriya yo'q; ma'lumot O'zbekistondagi serverda.
+- Interfeys matni barcha tillarga birga qo'shiladi.
+- Ruxsat serverda va bazada (RLS) tekshiriladi.
+- Ish tugallangan hisoblanishi uchun [docs/QA_TEST_PLAN.md](docs/QA_TEST_PLAN.md) §4 dagi mezonlar bajariladi.

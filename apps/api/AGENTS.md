@@ -1,6 +1,8 @@
 # apps/api — PILLA server ilovasi
 
-Spetsifikatsiya: `docs/` (asosiylari: 04, 08, 09, 10, 13). Xulq o'zgarsa, avval hujjat yangilanadi.
+**Diqqat:** bu ilova 1-versiya poydevori; Phase 1 da baza `supabase/` ga ko'chiriladi va ilova olib tashlanadi (docs/DECISIONS.md: D-28, D-29). Yangi funksiya bu yerga qo'shilmaydi.
+
+Spetsifikatsiya: `docs/` (2-versiya). Xulq o'zgarsa, avval hujjat yangilanadi.
 
 ## NestJS 12 haqida
 
@@ -12,10 +14,10 @@ Spetsifikatsiya: `docs/` (asosiylari: 04, 08, 09, 10, 13). Xulq o'zgarsa, avval 
 
 ## Loyiha qoidalari
 
-- Tashqi telemetriya va bulut xizmatlari ulanmaydi: ma'lumot o'z serverimizda qoladi (docs/01 §5, docs/13 §10).
+- Tashqi telemetriya va bulut xizmatlari ulanmaydi: ma'lumot o'z serverimizda qoladi (docs/SECURITY_AND_PRIVACY.md).
   Generator qo'shgan `@nestjs/observe` shu sababli olib tashlangan; qayta qo'shilmaydi.
-- Har bir so'rovda ruxsat serverda tekshiriladi (docs/04 §6).
-- Server xato matnini emas, xato kodini qaytaradi (docs/10 §2).
+- Har bir so'rovda ruxsat serverda tekshiriladi (docs/ROLE_PERMISSION_MATRIX.md).
+- Server xato matnini emas, xato kodini qaytaradi (docs/API_SPECIFICATION.md §2).
 - Parol, kod, token va telefon raqami logga yozilmaydi.
 - Barcha manzillar `/api/v1` ostida.
 

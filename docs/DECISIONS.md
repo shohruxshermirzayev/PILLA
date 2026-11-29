@@ -1,0 +1,52 @@
+# Qarorlar jurnali (2-versiya)
+
+1-versiya qarorlari (D-01–D-25): [v1/00-qarorlar-jurnali.md](v1/00-qarorlar-jurnali.md). Raqamlash davom etadi.
+
+Holat: **CONFIRMED** — buyurtmachi aytgan yoki tasdiqlagan; **PROPOSED** — Claude taklifi, e'tiroz bo'lmasa amal qiladi; **SUPERSEDED** — bekor qilingan.
+
+## Qabul qilingan qarorlar
+
+| ID | Qaror | Holat | Sana |
+|---|---|---|---|
+| D-26 | Ma'lumot O'zbekistondagi pullik serverda, o'zimiz o'rnatgan (self-hosted) Supabase'da saqlanadi: PostgreSQL, Auth, Storage, Realtime | CONFIRMED | 2026-11-29 |
+| D-27 | 2-versiya spetsifikatsiya va [Phase 0 auditi](PHASE0_AUDIT.md) tasdiqlandi. 2-versiya 1-versiyaga zid joylarda amal qiladi (pastdagi jadval) | CONFIRMED | 2026-11-29 |
+| D-28 | NestJS server olib tashlanadi. Biznes amallari Next.js server tomonida (route handlers, server actions); AI va ilmiy hisob-kitob Python FastAPI'da (Phase 4) | PROPOSED | 2026-11-29 |
+| D-29 | Baza sxemasining manbai: `supabase/migrations/` dagi qo'lda ko'rib chiqiladigan SQL migratsiyalar (Supabase CLI formati). Drizzle olib tashlanadi; turlar `supabase gen types` bilan yaratiladi | PROPOSED | 2026-11-29 |
+| D-30 | Ma'lumotga kirish foydalanuvchi sessiyasi bilan (supabase-js), RLS har doim ishlaydi. Service role kaliti faqat serverda, faqat aniq ro'yxatdagi Admin amallarida va audit bilan | PROPOSED | 2026-11-29 |
+| D-31 | Username bilan kirish: server username'ni Supabase Auth identifikatoriga moslaydi. Ochiq ro'yxatdan o'tish (Supabase signup) o'chiq; ro'yxat server orqali, profil `pending` holatda yaratiladi; Admin tasdiqlamaguncha RLS hech qanday ma'lumot bermaydi | PROPOSED | 2026-11-29 |
+| D-32 | SQL va RLS testlari Vitest'da: lokal — jarayon ichidagi PostgreSQL (PGlite) va Supabase `auth` sxemasining test o'rnini bosuvchisi; CI — haqiqiy Supabase (`supabase start`) | PROPOSED | 2026-11-29 |
+| D-33 | Interfeys tillari: `uz` (lotin, asosiy), `uz-Cyrl`, `ru`, `en`. O'zbek kirill matni lotin matnidan transliteratsiya bilan yaratiladi va inson tomonidan ko'rib chiqiladi | PROPOSED | 2026-11-29 |
+| D-34 | Ranglar 2-versiya bo'yicha: to'q ko'k, indigo, ko'k, nozik oltin; shishasimon effekt cheklangan joylarda. Shriftlar (Literata, Onest) saqlanadi: kirill va `oʻ`/`gʻ` belgilari tekshirilgan | PROPOSED | 2026-11-29 |
+| D-35 | Telegram-bot va SMS hozircha yo'q. Bildirishnoma kanallari: platforma ichida, email (sozlansa), brauzer push (rozilik bilan) | CONFIRMED | 2026-11-29 |
+
+## 2-versiya bilan bekor qilingan 1-versiya qarorlari
+
+| 1-versiya | Nima edi | Endi |
+|---|---|---|
+| D-02 | Tadqiqot barcha foydalanuvchilarni qamraydi | Faqat rozilik bergan va Admin belgilagan ishtirokchilar; tajriba va nazorat guruhlari |
+| D-03 | L moduli: alifbodan matngacha, mazmun + metodika | L: fonetikadan punktuatsiyagacha + Milliy sertifikatga tayyorlov |
+| D-04 | Faqat lotin yozuvi | Interfeysda o'zbek kirill ham (D-33) |
+| D-06 | Telegram orqali tasdiqlash va tiklash | Admin tasdig'i; email (ixtiyoriy) yoki Admin yordamida tiklash |
+| D-07 | Mentor roli | Expert roli; Technical Administrator qo'shildi |
+| D-09 | NestJS, Drizzle, MinIO, Redis | D-26, D-28, D-29 |
+| D-10 | Universitet serveri yoki VPS | O'zbekistondagi pullik server (D-26) |
+| D-20 | Tut rangi va yashil palitra | D-34 |
+| D-23, D-24 | Drizzle; PostgreSQL 18 | D-29; PostgreSQL versiyasi Supabase tasviri bilan belgilanadi |
+| D-25 | PGlite testlari va `pnpm db:dev` | D-32 (PGlite qoladi, CI haqiqiy Supabase'da) |
+| 1-versiya A5 | Ball va reyting yo'q | Reyting, XP, darajalar (akademik bahodan alohida) |
+
+Saqlanadigan 1-versiya qarorlari: D-08 (bitta dasturchi Claude bilan), D-11–D-14 (to'lov qoidalari va test rejimi), D-15–D-16 (kontent noldan, muharrir erta), D-21 (tashqi telemetriya yo'q), D-22 (paketlar xavfsizligi).
+
+## Ochiq savollar
+
+| ID | Savol | Qachongacha | Ishchi taxmin |
+|---|---|---|---|
+| Q-01 | Server: provayder, quvvat, narx | Phase 1 oxiri (sinov muhiti) | 8 vCPU, 16–32 GB RAM, 300+ GB SSD |
+| Q-02 | Huquqshunos xulosasi: ma'lumot lokalizatsiyasi, AI provayderlariga uzatish, voyaga yetmaganlar | Phase 1 oxiri | Eng qat'iy talqin bo'yicha quriladi |
+| Q-03 | Email yuborish xizmati | Phase 1 (parol tiklash) | SMTP sozlamasi; ishlab chiqishda lokal pochta tutqich |
+| Q-04 | AI provayderlari kalitlari va oylik budjet | Phase 4 | Budjet chegarasi majburiy |
+| Q-05 | Video saqlash va oqim yechimi | Phase 6 | O'z serverimizda HLS |
+| Q-06 | Click/Payme merchant | Phase 6 | To'lov test rejimida |
+| Q-07 | Tadqiqot gipotezalari, vositalari, guruh hajmlari | Phase 5 | Platforma statistik xulosa chiqarmaydi, eksport qiladi |
+| Q-08 | Nazorat guruhi platformada qanday ishtirok etadi | Phase 5 | Faqat diagnostika topshiradi ("assessment only") |
+| Q-09 | Domen | Phase 1 oxiri | — |
