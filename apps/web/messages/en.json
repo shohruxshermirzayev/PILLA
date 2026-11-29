@@ -1,0 +1,121 @@
+{
+  "Metadata": {
+    "title": "PILLA — From Learner to Educator",
+    "description": "An education and research platform that tracks a future teacher's development through evidence of real work."
+  },
+  "Common": {
+    "brand": "PILLA",
+    "tagline": "From Learner to Educator",
+    "skipToContent": "Skip to main content",
+    "home": "Home",
+    "settings": "Language and theme"
+  },
+  "Nav": {
+    "label": "Main navigation",
+    "modules": "Modules",
+    "journey": "Journey",
+    "research": "Research"
+  },
+  "Locale": {
+    "label": "Language",
+    "uz": "Oʻzbekcha",
+    "ru": "Русский",
+    "en": "English"
+  },
+  "Theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "Home": {
+    "hero": {
+      "title": "From Learner to Educator",
+      "subtitle": "PILLA tracks a future teacher's growth through evidence: from receiving knowledge to creating it and teaching others.",
+      "primary": "Explore the modules",
+      "secondary": "See the journey",
+      "threadAlt": "A single silk thread draws five stages: seed, silkworm, cocoon, chrysalis, and butterfly."
+    },
+    "modules": {
+      "title": "Five modules, one path",
+      "subtitle": "The first letters of the modules' Uzbek names spell the platform's name.",
+      "pedagogy": {
+        "name": "Pedagogical Observation",
+        "description": "Diagnostics, a competency profile, and growth over time."
+      },
+      "integration": {
+        "name": "Integration",
+        "description": "Interdisciplinary lessons, lesson plans, and teaching resources."
+      },
+      "linguistics": {
+        "name": "Linguistics",
+        "description": "Uzbek from the alphabet to full texts, with the method for teaching each topic."
+      },
+      "projects": {
+        "name": "Projects",
+        "description": "A project library, collaboration, and version history."
+      },
+      "practice": {
+        "name": "Practice",
+        "description": "A diary, portfolio, video observation, and mentor feedback."
+      }
+    },
+    "journey": {
+      "title": "The journey",
+      "subtitle": "You advance through completed real work, not through points.",
+      "stage": "Stage {number}",
+      "learner": {
+        "name": "Learner",
+        "symbol": "Seed",
+        "description": "Takes the diagnostic and starts the core lessons."
+      },
+      "developing": {
+        "name": "Developing learner",
+        "symbol": "Silkworm",
+        "description": "Builds knowledge, practises, and keeps a practice diary."
+      },
+      "creator": {
+        "name": "Creator",
+        "symbol": "Cocoon",
+        "description": "Creates an original project and a lesson plan."
+      },
+      "practitioner": {
+        "name": "Practitioner",
+        "symbol": "Chrysalis",
+        "description": "Applies knowledge in a real classroom and reflects on it."
+      },
+      "educator": {
+        "name": "Mentor",
+        "symbol": "Butterfly",
+        "description": "Gives feedback to others and shares experience."
+      }
+    },
+    "research": {
+      "title": "Grounded in research",
+      "body": "The platform is part of an academic study. Results are analysed only with your consent and under a code instead of your name.",
+      "points": {
+        "evidence": {
+          "title": "Evidence over points",
+          "description": "Every achievement is backed by work that can be checked."
+        },
+        "privacy": {
+          "title": "Privacy",
+          "description": "Personal data stays on our own server and does not appear in research reports."
+        },
+        "growth": {
+          "title": "You see your growth",
+          "description": "Your starting point and today's result are shown side by side."
+        }
+      }
+    }
+  },
+  "Footer": {
+    "rights": "© PILLA. All rights reserved.",
+    "status": "The platform is under development."
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "description": "The page you are looking for does not exist or has been moved.",
+    "back": "Back to the home page"
+  }
+}

@@ -1,0 +1,177 @@
+@import "tailwindcss";
+
+/*
+ * PILLA dizayn tokenlari (docs/11-dizayn-tizimi.md).
+ * Ranglar mavzudan olingan: tut mevasi (matn va qorong'i yuzalar), tut bargi
+ * (asosiy amal), ipak tolasi (urg'u), pilla oqi (fon), qanot (maxsus urg'u).
+ *
+ * Mavzu uch holatda: tizim sozlamasi (standart), yorug', qorong'i.
+ * `data-theme` atributi <html> da; qiymatni sahifa chizilishidan oldin
+ * src/lib/theme.ts dagi skript o'rnatadi.
+ */
+
+:root {
+  color-scheme: light;
+
+  --bg: #fbfaf6;
+  --surface: #ffffff;
+  --surface-2: #f3f0f2;
+  --border: #e6e1e4;
+  --text: #2a1b2e;
+  --text-muted: #63566a;
+  --primary: #1f6f54;
+  --primary-hover: #185a44;
+  --primary-fg: #ffffff;
+  --accent: #b8892b;
+  --wing: #6b4fbb;
+  --success: #2e7d4f;
+  --warning: #b26a00;
+  --danger: #b3261e;
+  --info: #2b6cb0;
+  --focus: #6b4fbb;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --bg: #1a121d;
+    --surface: #231927;
+    --surface-2: #2d2132;
+    --border: #3b2e40;
+    --text: #f1ecf2;
+    --text-muted: #b5a8b9;
+    --primary: #63c7a0;
+    --primary-hover: #7bd3b0;
+    --primary-fg: #0e241b;
+    --accent: #e3bd6e;
+    --wing: #b3a2ee;
+    --success: #6fcf97;
+    --warning: #f2b866;
+    --danger: #f28b82;
+    --info: #7fb3e6;
+    --focus: #b3a2ee;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #1a121d;
+  --surface: #231927;
+  --surface-2: #2d2132;
+  --border: #3b2e40;
+  --text: #f1ecf2;
+  --text-muted: #b5a8b9;
+  --primary: #63c7a0;
+  --primary-hover: #7bd3b0;
+  --primary-fg: #0e241b;
+  --accent: #e3bd6e;
+  --wing: #b3a2ee;
+  --success: #6fcf97;
+  --warning: #f2b866;
+  --danger: #f28b82;
+  --info: #7fb3e6;
+  --focus: #b3a2ee;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--border);
+  --color-ink: var(--text);
+  --color-muted: var(--text-muted);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-fg: var(--primary-fg);
+  --color-thread: var(--accent);
+  --color-wing: var(--wing);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+
+  --font-sans: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-literata), ui-serif, Georgia, serif;
+
+  /* Klassik tipografik shkala. */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.3125rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 2.25rem;
+  --text-4xl: 3rem;
+  --text-5xl: 3.75rem;
+  --text-6xl: 4.5rem;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/*
+ * Ipak tolasi: sahifa ochilganda bir marta chiziladi. Bu sahifadagi yagona
+ * rejali animatsiya. "Harakatni kamaytirish" yoqilgan bo'lsa, chiziq darhol
+ * to'liq ko'rinadi.
+ */
+.thread-path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: thread-draw 3.2s cubic-bezier(0.65, 0.05, 0.25, 1) 0.15s forwards;
+}
+
+@media (max-width: 639px) {
+  /* Kichik ekranda chizma kichrayadi; chiziq yo'qolib ketmasligi uchun qalinlashadi. */
+  .thread-path {
+    stroke-width: 4.5;
+  }
+}
+
+@keyframes thread-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thread-path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}

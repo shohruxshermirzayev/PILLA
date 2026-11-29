@@ -1,0 +1,121 @@
+{
+  "Metadata": {
+    "title": "PILLA — oʻrganuvchidan oʻrgatuvchiga",
+    "description": "Boʻlajak pedagogning rivojlanishini dalillar asosida kuzatadigan taʼlim va tadqiqot platformasi."
+  },
+  "Common": {
+    "brand": "PILLA",
+    "tagline": "From Learner to Educator",
+    "skipToContent": "Asosiy mazmunga oʻtish",
+    "home": "Bosh sahifa",
+    "settings": "Til va mavzu"
+  },
+  "Nav": {
+    "label": "Asosiy navigatsiya",
+    "modules": "Modullar",
+    "journey": "Rivojlanish yoʻli",
+    "research": "Tadqiqot"
+  },
+  "Locale": {
+    "label": "Til",
+    "uz": "Oʻzbekcha",
+    "ru": "Русский",
+    "en": "English"
+  },
+  "Theme": {
+    "label": "Mavzu",
+    "light": "Yorugʻ",
+    "dark": "Qorongʻi",
+    "system": "Tizim"
+  },
+  "Home": {
+    "hero": {
+      "title": "Oʻrganuvchidan oʻrgatuvchiga",
+      "subtitle": "PILLA boʻlajak pedagogning oʻsishini dalillar asosida kuzatadi: bilim olishdan uni yaratish va boshqalarga oʻrgatishgacha.",
+      "primary": "Modullar bilan tanishish",
+      "secondary": "Rivojlanish yoʻlini koʻrish",
+      "threadAlt": "Bitta ipak tolasi besh bosqichni chizadi: urugʻ, qurt, pilla, gʻumbak va kapalak."
+    },
+    "modules": {
+      "title": "Besh modul, bitta yoʻl",
+      "subtitle": "Modullarning bosh harflari platforma nomini tashkil qiladi.",
+      "pedagogy": {
+        "name": "Pedagogik kuzatuv",
+        "description": "Diagnostika, kompetensiya profili va vaqt boʻyicha oʻsish dinamikasi."
+      },
+      "integration": {
+        "name": "Integratsiya",
+        "description": "Fanlararo darslar, dars ishlanmalari va oʻqitish resurslari."
+      },
+      "linguistics": {
+        "name": "Lingvistika",
+        "description": "Oʻzbek tili alifbodan matngacha, har bir mavzuni oʻqitish metodikasi bilan."
+      },
+      "projects": {
+        "name": "Loyihalar",
+        "description": "Loyiha kutubxonasi, hamkorlikda ishlash va versiyalar tarixi."
+      },
+      "practice": {
+        "name": "Amaliyot",
+        "description": "Kundalik, portfolio, video kuzatuv va mentor fikri."
+      }
+    },
+    "journey": {
+      "title": "Rivojlanish yoʻli",
+      "subtitle": "Bosqichdan bosqichga ballar emas, bajarilgan haqiqiy ish olib oʻtadi.",
+      "stage": "{number}-bosqich",
+      "learner": {
+        "name": "Oʻrganuvchi",
+        "symbol": "Urugʻ",
+        "description": "Diagnostikadan oʻtadi va asosiy darslarni boshlaydi."
+      },
+      "developing": {
+        "name": "Rivojlanayotgan oʻrganuvchi",
+        "symbol": "Qurt",
+        "description": "Bilim toʻplaydi, mashq qiladi, amaliyot kundaligini yuritadi."
+      },
+      "creator": {
+        "name": "Yaratuvchi",
+        "symbol": "Pilla",
+        "description": "Oʻz loyihasini va dars ishlanmasini yaratadi."
+      },
+      "practitioner": {
+        "name": "Amaliyotchi",
+        "symbol": "Gʻumbak",
+        "description": "Bilimni real taʼlim vaziyatida qoʻllaydi va tahlil qiladi."
+      },
+      "educator": {
+        "name": "Mentor",
+        "symbol": "Kapalak",
+        "description": "Boshqalarga fikr beradi va tajribasini ulashadi."
+      }
+    },
+    "research": {
+      "title": "Ilmiy tadqiqotga asoslangan",
+      "body": "Platforma ilmiy tadqiqot doirasida ishlaydi. Natijalar faqat sizning roziligingiz bilan va ism oʻrniga kod ostida tahlil qilinadi.",
+      "points": {
+        "evidence": {
+          "title": "Dalil ballardan ustun",
+          "description": "Har bir yutuq ortida tekshirsa boʻladigan ish turadi."
+        },
+        "privacy": {
+          "title": "Maxfiylik",
+          "description": "Shaxsiy maʼlumot oʻz serverimizda saqlanadi va tadqiqot hisobotlarida koʻrinmaydi."
+        },
+        "growth": {
+          "title": "Oʻsishni koʻrasiz",
+          "description": "Boshlangʻich holatingiz bilan bugungi natijangiz yonma-yon turadi."
+        }
+      }
+    }
+  },
+  "Footer": {
+    "rights": "© PILLA. Barcha huquqlar himoyalangan.",
+    "status": "Platforma ishlab chiqilmoqda."
+  },
+  "NotFound": {
+    "title": "Sahifa topilmadi",
+    "description": "Siz qidirgan sahifa mavjud emas yoki koʻchirilgan.",
+    "back": "Bosh sahifaga qaytish"
+  }
+}
