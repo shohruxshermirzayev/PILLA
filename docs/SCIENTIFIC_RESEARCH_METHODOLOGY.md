@@ -22,6 +22,26 @@ Holat: loyiha (Phase 5). Bu hujjat platforma tadqiqot uchun **nimani ta'minlashi
 
 Nazorat guruhi platformada faqat diagnostika topshiradimi yoki diagnostika boshqa yo'l bilan kiritiladimi — Q-08. Ishchi taxmin: nazorat guruhi uchun "faqat diagnostika" rejimi.
 
+## 2a. Rozilik mexanizmi
+
+Ikki xil rozilik bor va ular aralashtirilmaydi.
+
+| Rozilik | Qachon | Majburiymi | Nimaga |
+|---|---|---|---|
+| Foydalanish shartlari va shaxsiy ma'lumotlarni qayta ishlash | Ro'yxatdan o'tishda | Ha, platformadan foydalanish uchun | Platforma xizmatlari |
+| Tadqiqotda ixtiyoriy ishtirok | Admin taklif qilgandan keyin, alohida sahifada | Yo'q | Faqat dissertatsiya statistikasi |
+
+| Qism | Tavsif |
+|---|---|
+| Rozilik matni | `research.consent_documents`: versiya, 4 tildagi matn, nashr sanasi. Matn o'zgarsa yangi versiya; eski roziliklar eski versiyaga bog'liq qoladi |
+| Rozilik yozuvi | `research.consents`: ishtirokchi, hujjat versiyasi, berilgan vaqt, qaytarib olingan vaqt; faqat qo'shiladi (o'zgarish yangi yozuv) |
+| Taklif | Admin ishtirokchini belgilaydi → talabaga bildirishnoma → talaba matnni o'qib, rozilik beradi yoki rad etadi |
+| Rad etish | Hech qanday oqibatsiz: platformadan to'liq foydalanish davom etadi |
+| Qaytarib olish | Talaba sozlamalarda istalgan vaqtda; shundan keyingi eksportlarga kirmaydi; avval berilgan eksportlarga ta'siri rozilik matnida aytiladi |
+| Guruhga biriktirish | Faqat amaldagi rozilik bo'lsa; Admin tajriba yoki nazorat guruhini tanlaydi |
+| Audit | Taklif, rozilik, rad etish, qaytarib olish, biriktirish, eksport — barchasi auditda |
+| Voyaga yetmaganlar | 18 yoshga to'lmagan talaba uchun tartib huquqshunos bilan aniqlanadi (Q-02) |
+
 ## 3. Boshqaruv vositalari
 
 | Vosita | Mazmuni |

@@ -1,3 +1,5 @@
+> **ESKIRGAN (1-versiya).** Bu hujjat 2-versiya spetsifikatsiya bilan almashtirilgan va tarix sifatida saqlanadi. Amaldagi hujjat: [FUNCTIONAL_SPECIFICATION.md](../FUNCTIONAL_SPECIFICATION.md). Farqlar: [REQUIREMENTS_ALIGNMENT_AUDIT.md](../REQUIREMENTS_ALIGNMENT_AUDIT.md).
+
 # 02. Funksional talablar
 
 Har bir talabning raqami, holati va fazasi bor. Fazalar [18-hujjat](18-yol-xaritasi.md)da tushuntirilgan. Modullarning batafsil tavsifi [06-hujjat](06-modullar-spetsifikatsiyasi.md)da.

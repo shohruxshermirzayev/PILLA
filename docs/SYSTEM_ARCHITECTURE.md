@@ -61,6 +61,17 @@ flowchart LR
 5. Uzoq vazifalar navbatga qo'yiladi; foydalanuvchi so'rovi kutib qolmaydi.
 6. Tashqi telemetriya yo'q; log va xatolar o'z serverimizda (D-21).
 
+## 3a. Bildirishnomalar
+
+| Kanal | Qanday ishlaydi |
+|---|---|
+| Platforma ichida | Har bir hodisa bitta `notifications` yozuvi (matn emas, tur va parametrlar); Supabase Realtime orqali darhol; ko'rsatishda foydalanuvchi tilida |
+| Email | Fon vazifasi, SMTP (Q-03); faqat tasdiqlangan emailga; har bir turni foydalanuvchi o'chira oladi, xavfsizlik xabarlari o'chirilmaydi |
+| Brauzer push | Service worker va Web Push (VAPID kalitlari faqat serverda); aniq rozilik so'raladi; obunalar `push_subscriptions` da; qo'llamaydigan brauzerda o'tkazib yuboriladi |
+| Telegram, SMS | Yo'q (D-35) |
+
+Har bir yuborish `notification_deliveries` da qayd etiladi (kanal, holat, vaqt).
+
 ## 4. Repozitoriy tuzilishi (maqsad)
 
 ```

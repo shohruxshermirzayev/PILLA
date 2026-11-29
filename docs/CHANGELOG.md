@@ -8,6 +8,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Sanalar Toshkent vaqti 
 
 - 2-versiya hujjatlar to'plami (`docs/`, 23 ta hujjat) va qarorlar jurnali ([DECISIONS.md](DECISIONS.md)).
 - Phase 0 auditi ([PHASE0_AUDIT.md](PHASE0_AUDIT.md)).
+- Talablarni moslashtirish auditi ([REQUIREMENTS_ALIGNMENT_AUDIT.md](REQUIREMENTS_ALIGNMENT_AUDIT.md)) va uning hujjat tuzatishlari: 1-versiya hujjatlariga "ESKIRGAN" belgisi, agentlarning o'zaro baholashi, bildirishnoma arxitekturasi, D-27 va D-36 (egasining qarori va ish tartibi).
 - GitHub Actions CI: yig'ish, lint, turlar, birlik testlari, baza testlari (PGlite va haqiqiy PostgreSQL 18).
 
 ### O'zgartirildi

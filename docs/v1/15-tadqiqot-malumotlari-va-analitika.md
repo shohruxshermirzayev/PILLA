@@ -1,3 +1,5 @@
+> **ESKIRGAN (1-versiya).** Bu hujjat 2-versiya spetsifikatsiya bilan almashtirilgan va tarix sifatida saqlanadi. Amaldagi hujjat: [SCIENTIFIC_RESEARCH_METHODOLOGY.md](../SCIENTIFIC_RESEARCH_METHODOLOGY.md). Farqlar: [REQUIREMENTS_ALIGNMENT_AUDIT.md](../REQUIREMENTS_ALIGNMENT_AUDIT.md).
+
 # 15. Tadqiqot ma'lumotlari va analitika
 
 ## 1. Maqsad va chegara

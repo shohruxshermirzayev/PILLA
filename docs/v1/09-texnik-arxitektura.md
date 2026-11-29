@@ -1,3 +1,5 @@
+> **ESKIRGAN (1-versiya).** Bu hujjat 2-versiya spetsifikatsiya bilan almashtirilgan va tarix sifatida saqlanadi. Amaldagi hujjat: [SYSTEM_ARCHITECTURE.md](../SYSTEM_ARCHITECTURE.md). Farqlar: [REQUIREMENTS_ALIGNMENT_AUDIT.md](../REQUIREMENTS_ALIGNMENT_AUDIT.md).
+
 # 09. Texnik arxitektura
 
 ## 1. Yondashuv

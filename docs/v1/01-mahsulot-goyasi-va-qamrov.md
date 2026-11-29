@@ -1,3 +1,5 @@
+> **ESKIRGAN (1-versiya).** Bu hujjat 2-versiya spetsifikatsiya bilan almashtirilgan va tarix sifatida saqlanadi. Amaldagi hujjat: [PROJECT_OVERVIEW.md](../PROJECT_OVERVIEW.md), [BUSINESS_REQUIREMENTS.md](../BUSINESS_REQUIREMENTS.md). Farqlar: [REQUIREMENTS_ALIGNMENT_AUDIT.md](../REQUIREMENTS_ALIGNMENT_AUDIT.md).
+
 # 01. Mahsulot g'oyasi va qamrov
 
 ## 1. PILLA nima

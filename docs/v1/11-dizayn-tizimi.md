@@ -1,3 +1,5 @@
+> **ESKIRGAN (1-versiya).** Bu hujjat 2-versiya spetsifikatsiya bilan almashtirilgan va tarix sifatida saqlanadi. Amaldagi hujjat: [UX_UI_DESIGN_SYSTEM.md](../UX_UI_DESIGN_SYSTEM.md). Farqlar: [REQUIREMENTS_ALIGNMENT_AUDIT.md](../REQUIREMENTS_ALIGNMENT_AUDIT.md).
+
 # 11. Dizayn tizimi
 
 Bu hujjat vizual yo'nalish va qoidalarni belgilaydi. Rang va shrift qiymatlari F0 da bosh sahifa bilan birga aniqlashtirildi (D-20) va `apps/web/src/app/globals.css` dagi tokenlar bilan bir xil. Ular mijoz bosh sahifani ko'rib tasdiqlagach yakuniy hisoblanadi.

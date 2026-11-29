@@ -64,6 +64,16 @@ Har bir vazifaning holati (`agent_tasks`: queued, running, waiting_review, done,
 
 Agentlar erkin suhbatlashmaydi: xabar formati JSON sxemasi bilan belgilangan (vazifa, kirish, natija, dalillar, ishonch toifasi, ochiq savollar).
 
+## 4a. O'zaro baholash va qayta ishlash
+
+| Qadam | Tavsif |
+|---|---|
+| Tekshiruvchi tayinlash | Muhim natija uchun orkestrator ikkinchi agentni tekshiruvchi qiladi: Dars rejasi → Metodika va Tilshunoslik; Test → Tilshunoslik; Video tahlil → Metodika; Tadqiqot → Auditor |
+| Xulosa | Tekshiruvchi tuzilgan javob qaytaradi: `qabul`, `tuzatish kerak` (sabab va dalil bilan) yoki `rad` |
+| Qayta ishlash | `tuzatish kerak` bo'lsa natija muallif agentga qaytadi; bitta natija uchun ko'pi bilan 2 marta |
+| Ziddiyat | Agentlar zid xulosa bersa, ikkala versiya va dalillar saqlanadi va Auditorga uzatiladi |
+| Eskalatsiya | Auditor ham hal qila olmasa — inson (Expert yoki Admin) navbati |
+
 ## 5. Auditor-agent
 
 - Faktlar izchilligini, manba mavjudligini, asossiz da'volarni, agentlar o'rtasidagi ziddiyatlarni tekshiradi.
@@ -99,4 +109,4 @@ AI hech qachon mustaqil ravishda rasmiy baho, sertifikat, tadqiqot xulosasi yoki
 6. Hujjat va rasm tahlili.
 7. Ovoz.
 8. Video tahlil.
-9. Virtual pedagogik laboratoriya (matn va ovoz; 3D avatar faqat asoslansa).
+9. Virtual pedagogik laboratoriya (matn va ovoz; 3D avatar faqat asoslansa). Simulyatsiya parametrlari: o'quvchi yoshi (1–4-sinf), bilim darajasi, xulq turi, alohida ehtiyojlar. Baholanadi: tushuntirish aniqligi, sinfni boshqarish, savol berish, faollik, tabaqalashtirish, dars maqsadiga erishish, vaqt va baholash usullari — rubrika bilan. Simulyatsiya haqiqiy bolalarni to'liq aks ettirmasligi ochiq aytiladi.

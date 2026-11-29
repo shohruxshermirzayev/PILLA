@@ -4,8 +4,8 @@ Muddatlar taxminiy: bitta dasturchi Claude bilan to'liq band ishlagan holat. Har
 
 | Faza | Mazmuni | Muddat | Holat |
 |---|---|---|---|
-| 0 | Audit, arxitektura, hujjatlar | 1 hafta | ✅ (2026-11-29) |
-| 1 | Poydevor | 4–6 hafta | 🔄 |
+| 0 | Audit, arxitektura, hujjatlar, F0 yakuniy hisoboti, migratsiya rejasi | 1 hafta | 🔄 (egasining tasdig'i kutilmoqda) |
+| 1 | Poydevor | 4–6 hafta | ⏳ (D-36: hozircha boshlanmaydi) |
 | 2 | Asosiy platforma | 5–7 hafta | ⏳ |
 | 3 | O'quv funksiyalari | 8–12 hafta | ⏳ |
 | 4 | AI ekotizimi | 10–14 hafta | ⏳ |
@@ -17,22 +17,34 @@ Muddatlar taxminiy: bitta dasturchi Claude bilan to'liq band ishlagan holat. Har
 
 Tadqiqot jadvali talab qilsa, Phase 5 Phase 3 dan keyin, Phase 4 dan oldin bajariladi.
 
-## Phase 0 — Audit va arxitektura ✅
+## Phase 0 — Audit va arxitektura 🔄
 
-[PHASE0_AUDIT.md](PHASE0_AUDIT.md), ushbu hujjatlar to'plami. Tasdiq: D-26, D-27.
+| Ish | Holat |
+|---|---|
+| [PHASE0_AUDIT.md](PHASE0_AUDIT.md), §24 hujjatlar to'plami | ✅ |
+| [REQUIREMENTS_ALIGNMENT_AUDIT.md](REQUIREMENTS_ALIGNMENT_AUDIT.md) va hujjat tuzatishlari | ✅ |
+| `f0-poydevor` uchun pull request (birlashtirilmaydi, D-36) | ✅ |
+| [ARCHITECTURE_MIGRATION_PLAN.md](ARCHITECTURE_MIGRATION_PLAN.md) — reja (bajarilmagan) | ✅ |
+| [F0_FINAL_REPORT.md](F0_FINAL_REPORT.md) — F0 holatining dalillari | ✅ |
+| Egasining tasdig'i | ⏳ |
 
-## Phase 1 — Poydevor 🔄
+Tasdiq: D-26, D-27, D-36.
+
+## Phase 1 — Poydevor ⏳
+
+D-36 bo'yicha hozircha boshlanmaydi. Lokal `phase-1` tarmog'ida to'xtatilgan, tugallanmagan ish bor (transliteratsiya, yangi palitra); u yuklanmagan va tasdiqdan keyin davom ettiriladi.
 
 | Ish | Docker kerakmi | Holat |
 |---|---|---|
-| §24 hujjatlari | Yo'q | ✅ |
-| Yangi dizayn tokenlari (to'q ko'k, indigo, oltin) | Yo'q | ⏳ |
-| 4 til: uz, uz-Cyrl, ru, en; transliteratsiya | Yo'q | ⏳ |
+| Yangi dizayn tokenlari (to'q ko'k, indigo, oltin) | Yo'q | ⏳ (lokal tugallanmagan ish bor) |
+| 4 til: uz, uz-Cyrl, ru, en; transliteratsiya | Yo'q | ⏳ (lokal tugallanmagan ish bor) |
 | 4 rol: umumiy paketdagi ro'yxat | Yo'q | ⏳ |
 | Supabase loyihasi (`supabase/`), migratsiyalar, RLS siyosatlari | Lokal sinov uchun ha | ⏳ |
 | RLS testlari (PGlite + CI'da haqiqiy Supabase) | CI'da | ⏳ |
 | Kirish: ro'yxatdan o'tish, Admin tasdig'i, username bilan kirish, parol tiklash, Admin/Expert uchun 2FA | Ha | ⏳ |
-| NestJS va Drizzle'ni olib tashlash (D-28, D-29) | Yo'q | ⏳ |
+| Arxitektura migratsiyasi [ARCHITECTURE_MIGRATION_PLAN.md](ARCHITECTURE_MIGRATION_PLAN.md) bo'yicha; eski kod saqlanadi, olib tashlash alohida tasdiq bilan | Ha | ⏳ |
+| `.env.example` va kontent shablonlarini moslash (audit C-03, C-08) | Yo'q | ⏳ |
+| Lokal Supabase muhiti (D-37) | — | ⏳ ([F0_FINAL_REPORT.md](F0_FINAL_REPORT.md) §5) |
 | Sinov serveri | Server (Q-01) | ⏳ |
 
 Phase 1 yakuni: talaba ro'yxatdan o'tadi, Admin tasdiqlaydi, talaba kiradi va faqat o'z ma'lumotini ko'radi; 4 tilda; RLS testlari CI'da haqiqiy Supabase ustida o'tadi.

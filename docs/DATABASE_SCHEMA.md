@@ -87,7 +87,7 @@ Baza: Supabase PostgreSQL (D-26). Manba: `supabase/migrations/` dagi SQL (D-29).
 
 | Jadval | Holat |
 |---|---|
-| `studies`, `participants` (psevdonim, rozilik holati), `consents`, `cohorts` (experimental, control), `cohort_assignments` | ⏳ |
+| `studies`, `participants` (psevdonim, rozilik holati), `consent_documents` (versiya, 4 til), `consents` (faqat qo'shiladi), `cohorts` (experimental, control), `cohort_assignments` | ⏳ |
 | `measurement_points`, `instrument_forms`, `intervention_exposure`, `data_quality_flags`, `exports` | ⏳ |
 
 ## 4. Mavjud migratsiyalar (1-versiya, Drizzle)

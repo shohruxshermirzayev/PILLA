@@ -1,3 +1,5 @@
+> **ESKIRGAN (1-versiya).** Bu hujjat 2-versiya spetsifikatsiya bilan almashtirilgan va tarix sifatida saqlanadi. Amaldagi hujjat: [PHASE0_AUDIT.md](../PHASE0_AUDIT.md), [REQUIREMENTS_ALIGNMENT_AUDIT.md](../REQUIREMENTS_ALIGNMENT_AUDIT.md). Farqlar: [REQUIREMENTS_ALIGNMENT_AUDIT.md](../REQUIREMENTS_ALIGNMENT_AUDIT.md).
+
 # 19. Ko'rib chiqish va tekshiruv
 
 Bu hujjat spetsifikatsiyaning o'z-o'zini tekshiruvi: ziddiyatlar, yetishmayotgan narsalar, xavflar va tasdiqlash uchun savollar.

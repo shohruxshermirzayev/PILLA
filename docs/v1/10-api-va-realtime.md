@@ -1,3 +1,5 @@
+> **ESKIRGAN (1-versiya).** Bu hujjat 2-versiya spetsifikatsiya bilan almashtirilgan va tarix sifatida saqlanadi. Amaldagi hujjat: [API_SPECIFICATION.md](../API_SPECIFICATION.md). Farqlar: [REQUIREMENTS_ALIGNMENT_AUDIT.md](../REQUIREMENTS_ALIGNMENT_AUDIT.md).
+
 # 10. API va real vaqt aloqasi
 
 Bu hujjat API ning qoidalari va asosiy manzillarini beradi. To'liq ro'yxat dasturlash paytida OpenAPI hujjatida avtomatik hosil bo'ladi.

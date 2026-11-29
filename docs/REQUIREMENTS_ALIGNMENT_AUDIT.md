@@ -1,6 +1,6 @@
 # Talablarni moslashtirish auditi
 
-**Sana:** 2026-11-29 · **Tarmoq:** `f0-poydevor` (`e03019e`) · **Holat:** egasining tasdig'i kutilmoqda
+**Sana:** 2026-11-29 · **Tarmoq:** `f0-poydevor` (`e03019e`) · **Holat:** egasi qabul qildi (D-27, D-36); 8-bo'limdagi hujjat tuzatishlari kiritilgan. `main` ga birlashtirish va eski kodni olib tashlash — alohida tasdiq bilan
 
 Bu hisobot "Requirements Alignment & Repository Audit" topshirig'i bo'yicha. Unda kod o'zgartirilmadi va mavjud hujjatlar tahrirlanmadi. Taklif qilingan tuzatishlar 8-bo'limda; ular tasdiqdan keyin kiritiladi.
 

@@ -1,3 +1,5 @@
+> **ESKIRGAN (1-versiya).** Bu hujjat 2-versiya spetsifikatsiya bilan almashtirilgan va tarix sifatida saqlanadi. Amaldagi hujjat: [DEPLOYMENT_GUIDE.md](../DEPLOYMENT_GUIDE.md), [BACKUP_AND_RECOVERY.md](../BACKUP_AND_RECOVERY.md). Farqlar: [REQUIREMENTS_ALIGNMENT_AUDIT.md](../REQUIREMENTS_ALIGNMENT_AUDIT.md).
+
 # 17. Deploy, zaxira va xizmat ko'rsatish
 
 ## 1. Hosting

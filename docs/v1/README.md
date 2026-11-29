@@ -1,3 +1,5 @@
+> **ESKIRGAN (1-versiya).** Bu hujjat 2-versiya spetsifikatsiya bilan almashtirilgan va tarix sifatida saqlanadi. Amaldagi hujjat: [PROJECT_OVERVIEW.md](../PROJECT_OVERVIEW.md). Farqlar: [REQUIREMENTS_ALIGNMENT_AUDIT.md](../REQUIREMENTS_ALIGNMENT_AUDIT.md).
+
 # PILLA — spetsifikatsiya hujjatlari
 
 **Holat:** tasdiqlangan (D-19) · **Versiya:** 1.0 · **Sana:** 2026-11-29

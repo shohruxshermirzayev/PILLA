@@ -1,3 +1,5 @@
+> **ESKIRGAN (1-versiya).** Bu hujjat 2-versiya spetsifikatsiya bilan almashtirilgan va tarix sifatida saqlanadi. Amaldagi hujjat: [DATABASE_SCHEMA.md](../DATABASE_SCHEMA.md), [ERD.md](../ERD.md). Farqlar: [REQUIREMENTS_ALIGNMENT_AUDIT.md](../REQUIREMENTS_ALIGNMENT_AUDIT.md).
+
 # 08. Ma'lumotlar bazasi
 
 Ma'lumotlar bazasi: PostgreSQL 18 yoki yangiroq (D-24). Bu hujjat jadvallarning mantiqiy tuzilishini beradi; aniq ustun turlari va indekslar migratsiyalarda yoziladi (`apps/api/drizzle/`), sxema kodi esa `apps/api/src/database/schema/` da.

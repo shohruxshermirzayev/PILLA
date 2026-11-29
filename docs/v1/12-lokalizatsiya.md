@@ -1,3 +1,5 @@
+> **ESKIRGAN (1-versiya).** Bu hujjat 2-versiya spetsifikatsiya bilan almashtirilgan va tarix sifatida saqlanadi. Amaldagi hujjat: [LOCALIZATION_AND_ACCESSIBILITY.md](../LOCALIZATION_AND_ACCESSIBILITY.md). Farqlar: [REQUIREMENTS_ALIGNMENT_AUDIT.md](../REQUIREMENTS_ALIGNMENT_AUDIT.md).
+
 # 12. Lokalizatsiya
 
 ## 1. Tillar

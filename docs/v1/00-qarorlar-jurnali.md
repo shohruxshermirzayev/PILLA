@@ -1,3 +1,5 @@
+> **ESKIRGAN (1-versiya).** Bu hujjat 2-versiya spetsifikatsiya bilan almashtirilgan va tarix sifatida saqlanadi. Amaldagi hujjat: [DECISIONS.md](../DECISIONS.md). Farqlar: [REQUIREMENTS_ALIGNMENT_AUDIT.md](../REQUIREMENTS_ALIGNMENT_AUDIT.md).
+
 # 00. Qarorlar jurnali
 
 Bu hujjat kashfiyot bosqichida qabul qilingan qarorlarni saqlaydi. Qaror qo'shilsa yoki o'zgarsa, avval shu hujjat, keyin tegishli hujjatlar yangilanadi.

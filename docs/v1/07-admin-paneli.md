@@ -1,3 +1,5 @@
+> **ESKIRGAN (1-versiya).** Bu hujjat 2-versiya spetsifikatsiya bilan almashtirilgan va tarix sifatida saqlanadi. Amaldagi hujjat: [FUNCTIONAL_SPECIFICATION.md](../FUNCTIONAL_SPECIFICATION.md), [ROLE_PERMISSION_MATRIX.md](../ROLE_PERMISSION_MATRIX.md). Farqlar: [REQUIREMENTS_ALIGNMENT_AUDIT.md](../REQUIREMENTS_ALIGNMENT_AUDIT.md).
+
 # 07. Admin paneli
 
 Admin paneli bitta odam butun platformani boshqara oladigan qilib loyihalanadi. Asosiy g'oya: Admin ish qidirmaydi, ish uning oldiga navbat bo'lib keladi.

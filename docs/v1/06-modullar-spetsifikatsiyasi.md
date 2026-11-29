@@ -1,3 +1,5 @@
+> **ESKIRGAN (1-versiya).** Bu hujjat 2-versiya spetsifikatsiya bilan almashtirilgan va tarix sifatida saqlanadi. Amaldagi hujjat: [MODULE_SPECIFICATIONS.md](../MODULE_SPECIFICATIONS.md). Farqlar: [REQUIREMENTS_ALIGNMENT_AUDIT.md](../REQUIREMENTS_ALIGNMENT_AUDIT.md).
+
 # 06. Modullar spetsifikatsiyasi
 
 ## 1. Umumiy qurilish bloklari

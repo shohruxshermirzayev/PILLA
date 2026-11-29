@@ -1,3 +1,5 @@
+> **ESKIRGAN (1-versiya).** Bu hujjat 2-versiya spetsifikatsiya bilan almashtirilgan va tarix sifatida saqlanadi. Amaldagi hujjat: [ROADMAP.md](../ROADMAP.md). Farqlar: [REQUIREMENTS_ALIGNMENT_AUDIT.md](../REQUIREMENTS_ALIGNMENT_AUDIT.md).
+
 # 18. Yo'l xaritasi
 
 ## 1. Yondashuv
@@ -42,7 +44,7 @@ Muddatlar **taxminiy**: bitta dasturchi Claude bilan to'liq band ishlagan holda.
 | Baza asosi: foydalanuvchilar, rollar, ruxsatlar, audit | Bajarildi: 6 jadval, 2 migratsiya, 42 ta baza va API testi (D-23–D-25) |
 | Mahalliy baza Docker'siz (`pnpm db:dev`) | Bajarildi va tekshirildi: migratsiya va ilova haqiqiy tarmoq ulanishi orqali ishladi |
 | Docker muhiti | Fayl yozilgan, ishga tushirib tekshirilmagan: kompyuterda Docker yo'q |
-| Avtomatik testlar serverda (CI) | Yozilgan (`.github/workflows/ci.yml`), lokal ikkala baza yo'lida sinalgan; GitHub'da hali ishga tushmagan |
+| Avtomatik testlar serverda (CI) | Ishlaydi: GitHub Actions, masalan run 46254951584 (ikkala ish o'tgan). Da'volar tekshiruvi: [REQUIREMENTS_ALIGNMENT_AUDIT.md](../REQUIREMENTS_ALIGNMENT_AUDIT.md) §2 |
 
 ### F1 — Hisoblar va Admin asosi (2–3 hafta)
 

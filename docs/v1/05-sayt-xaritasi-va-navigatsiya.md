@@ -1,3 +1,5 @@
+> **ESKIRGAN (1-versiya).** Bu hujjat 2-versiya spetsifikatsiya bilan almashtirilgan va tarix sifatida saqlanadi. Amaldagi hujjat: [UX_UI_DESIGN_SYSTEM.md](../UX_UI_DESIGN_SYSTEM.md), [FUNCTIONAL_SPECIFICATION.md](../FUNCTIONAL_SPECIFICATION.md). Farqlar: [REQUIREMENTS_ALIGNMENT_AUDIT.md](../REQUIREMENTS_ALIGNMENT_AUDIT.md).
+
 # 05. Sayt xaritasi va navigatsiya
 
 Barcha manzillar til prefiksi bilan boshlanadi: `/uz/...`, `/ru/...`, `/en/...`. Quyida prefiks tushirib qoldirilgan.
