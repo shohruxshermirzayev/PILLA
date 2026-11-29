@@ -28,6 +28,9 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version-file: .node-version
+          # v5 package.json dagi packageManager maydonini ko'rib pnpm keshini o'zi yoqadi,
+          # lekin bu bosqichda pnpm hali o'rnatilmagan bo'ladi.
+          package-manager-cache: false
 
       - name: pnpm
         run: corepack enable pnpm
@@ -84,6 +87,9 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version-file: .node-version
+          # v5 package.json dagi packageManager maydonini ko'rib pnpm keshini o'zi yoqadi,
+          # lekin bu bosqichda pnpm hali o'rnatilmagan bo'ladi.
+          package-manager-cache: false
 
       - name: pnpm
         run: corepack enable pnpm
