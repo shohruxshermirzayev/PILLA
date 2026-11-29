@@ -54,7 +54,7 @@ flowchart TB
 | `web` | Next.js, React, TypeScript | Interfeys; sahifalarni serverda tayyorlash; uch til |
 | `api` | NestJS, TypeScript | Biznes mantiq, ruxsatlar, REST API, WebSocket |
 | `worker` | NestJS (o'sha kod), BullMQ | Eksport, sertifikat PDF, bildirishnoma, ko'rsatkichlarni hisoblash, video ishlash, Telegram-bot |
-| `postgres` | PostgreSQL | Asosiy ma'lumotlar bazasi |
+| `postgres` | PostgreSQL 18+ (D-24) | Asosiy ma'lumotlar bazasi |
 | `redis` | Redis | Seanslar keshi, urinishlar cheklovi, vazifalar navbati, WebSocket tarqatish |
 | `minio` | MinIO | Fayllar ombori (S3 bilan mos) |
 | `caddy` | Caddy | HTTPS sertifikati, so'rovlarni yo'naltirish, siqish |
@@ -69,7 +69,7 @@ Telegram-bot **uzun so'rov** (long polling) usulida ishlaydi: server Telegram'ga
 | Interfeys | Next.js (App Router) | Serverda tayyorlash, til prefikslari, tez yuklanish | Oddiy React SPA: sekin birinchi yuklanish |
 | Uslublar | Tailwind CSS, shadcn/ui asosida o'z komponentlar | To'liq nazorat, o'z dizayn tizimi | Tayyor UI kutubxonasi: brendga moslash qiyin |
 | Server | NestJS | Modullar, ruxsat qo'riqchilari, WebSocket tayyor | Next.js ichida API: fon vazifalari va WebSocket uchun noqulay |
-| Baza bilan ishlash | Prisma | Migratsiyalar, turlar | Qo'lda SQL: sekinroq ishlab chiqish |
+| Baza bilan ishlash | Drizzle (D-23) | NestJS ning o'z integratsiyasi; oddiy SQL migratsiyalar (trigger va tahliliy so'rovlar uchun qulay) | Prisma: NestJS integratsiyasi yo'q, joriy versiyasi sinov bosqichida |
 | Tekshirish | Zod (umumiy sxemalar) | Interfeys va serverda bir xil qoida | — |
 | Real vaqt | Socket.IO | Qayta ulanish, xonalar | Oddiy WebSocket: ko'p narsani qo'lda yozish kerak |
 | Navbat | BullMQ | Qayta urinish, rejalashtirish | — |

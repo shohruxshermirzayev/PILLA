@@ -1,19 +1,28 @@
 # 08. Ma'lumotlar bazasi
 
-Ma'lumotlar bazasi: PostgreSQL. Bu hujjat jadvallarning mantiqiy tuzilishini beradi; aniq ustun turlari va indekslar dasturlash paytida migratsiyalarda yoziladi.
+Ma'lumotlar bazasi: PostgreSQL 18 yoki yangiroq (D-24). Bu hujjat jadvallarning mantiqiy tuzilishini beradi; aniq ustun turlari va indekslar migratsiyalarda yoziladi (`apps/api/drizzle/`), sxema kodi esa `apps/api/src/database/schema/` da.
+
+**Amalga oshirilgan (F0):** `users`, `roles`, `permissions`, `role_permissions`, `user_roles`, `audit_logs`. Qolgan jadvallar o'z fazasida qo'shiladi.
+
+Amalga oshirishda aniqlashtirilgan joylar:
+
+- `roles` va `permissions` da kalit `id` emas, kodning o'zi (`code`): ro'yxat kichik va kodlar barqaror.
+- `users.stage_id` o'rniga `users.stage_number` (1–5): bosqich raqami yetarli, `stages` jadvali F3 da qo'shiladi.
+- `users.phone` va `users.password_hash` faqat o'chirilgan hisobda bo'sh bo'ladi: raqam bo'shaydi va egasi qayta ro'yxatdan o'ta oladi.
+- `user_roles` yozuvi o'chirilmaydi: rol olib tashlanganda `revoked_at` va `revoked_by` to'ldiriladi.
 
 ## 1. Umumiy qoidalar
 
 | Qoida | Tavsif |
 |---|---|
 | Nomlar | Jadval va ustunlar ingliz tilida, `snake_case`, jadvallar ko'plikda |
-| Kalit | `id` — UUID v7 (vaqt bo'yicha tartiblangan) |
+| Kalit | `id` — UUID v7 (vaqt bo'yicha tartiblangan), bazaning `uuidv7()` funksiyasi bilan |
 | Vaqt | `timestamptz`, UTC da saqlanadi; ko'rsatishda Toshkent vaqti |
 | Vaqt ustunlari | Har jadvalda `created_at`; o'zgaradigan jadvallarda `updated_at` |
 | O'chirish | Foydalanuvchi kontenti yumshoq o'chiriladi (`deleted_at`); tadqiqot ma'lumoti o'chirilmaydi |
 | Ko'p tilli matn | `jsonb`: `{"uz": "...", "ru": "...", "en": "..."}`; `uz` majburiy |
 | Pul | Butun son, so'mda (`amount_uzs`) |
-| Faqat qo'shiladigan jadvallar | `activity_events`, `audit_logs`, `attempt_answers`, `stage_transitions`, `payment_transactions`, `downloads`: yangilash va o'chirish taqiqlangan |
+| Faqat qo'shiladigan jadvallar | `activity_events`, `audit_logs`, `attempt_answers`, `stage_transitions`, `payment_transactions`, `downloads`: yangilash, o'chirish va tozalash bazadagi trigger bilan taqiqlangan (`pilla_forbid_mutation()`) |
 | Versiyalanadigan obyektlar | Dars, savol, baholash vositasi, rubrika, kompetensiyalar ramkasi, bosqich mezonlari, rozilik hujjati |
 
 ## 2. Asosiy bog'lanishlar

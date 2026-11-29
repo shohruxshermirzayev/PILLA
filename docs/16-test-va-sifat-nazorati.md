@@ -21,7 +21,7 @@ Ustuvorlik xavf bo'yicha: eng ko'p test xato qimmatga tushadigan joylarda.
 | Tur | Nimani tekshiradi | Vosita | Qachon ishlaydi |
 |---|---|---|---|
 | Birlik testlari | Alohida funksiyalar: hisoblash, me'yorlashtirish, qoidalar | Vitest | Har o'zgarishda |
-| Integratsiya testlari | API va haqiqiy baza birga | Vitest va sinov bazasi (konteynerda) | Har o'zgarishda |
+| Integratsiya testlari | API va haqiqiy baza birga | Vitest va jarayon ichidagi PostgreSQL (PGlite, D-25); serverda (CI) haqiqiy PostgreSQL ustida ham | Har o'zgarishda |
 | Ruxsat testlari | Har rol, har amal, har qamrov | Matritsadan avtomatik yaratiladi | Har o'zgarishda |
 | Boshdan oxirigacha | Foydalanuvchi yo'llari brauzerda | Playwright | Har birlashtirishda |
 | Ko'rinish testlari | Asosiy sahifalar: 3 til × 2 mavzu × 2 o'lcham | Playwright ekran suratlari | Har birlashtirishda |

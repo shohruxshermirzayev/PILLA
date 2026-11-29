@@ -28,6 +28,9 @@ Bu hujjat kashfiyot bosqichida qabul qilingan qarorlarni saqlaydi. Qaror qo'shil
 | D-20 | Dizayn F0 da aniqlashtirildi: matn va qorong'i yuzalar tut rangida, shriftlar Literata va Onest, bosh sahifaning asosiy elementi ipak tolasi chizmasi ([11-hujjat](11-dizayn-tizimi.md)). Mijoz bosh sahifani ko'rib tasdiqlashi kerak | [C] | 2026-11-29 |
 | D-21 | NestJS generatori skeletga qo'shgan tashqi telemetriya xizmati (`@nestjs/observe`) olib tashlandi: loglar va xatolar chet eldagi serverga yuborilmaydi | [C] | 2026-11-29 |
 | D-22 | Paketlar xavfsizligi: bir kundan yangi chiqqan paket versiyasi o'rnatilmaydi; o'rnatish skriptlari faqat `pnpm-workspace.yaml` dagi ro'yxat bo'yicha ishlaydi | [C] | 2026-11-29 |
+| D-23 | Baza bilan ishlash kutubxonasi: Drizzle (dastlabki taklifdagi Prisma o'rniga). Sabablar: NestJS 12 ning o'z Drizzle integratsiyasi bor, Prisma uchun yo'q; Prisma'ning joriy "oxirgi" versiyasi hali sinov bosqichida; triggerlar va tahliliy so'rovlar uchun o'zimiz ko'rib chiqadigan SQL migratsiyalar kerak. O-14 yopildi | [C] | 2026-11-29 |
+| D-24 | PostgreSQL 18 yoki yangiroq: identifikatorlar bazaning `uuidv7()` funksiyasi bilan yaratiladi | [C] | 2026-11-29 |
+| D-25 | Baza testlari jarayon ichidagi PostgreSQL (PGlite) ustida yuradi va Docker talab qilmaydi; mahalliy ishlab chiqish ham Docker'siz mumkin (`pnpm db:dev`). Ishchi serverda haqiqiy PostgreSQL ishlatiladi; avtomatik testlar serverda (CI) haqiqiy PostgreSQL ustida ham yuritilishi kerak | [C] | 2026-11-29 |
 
 **D-18 bo'yicha izoh.** Buyurtmachining "10 juda katta tezlikda tayyorlab topshirishimiz kerak" degan gapi 10-savolga (o'quv kontenti) ishora ekani A9 savolida tasdiqlandi. Kontentni tezlashtirish rejasi [18-hujjat](18-yol-xaritasi.md)ning 4-bo'limida.
 
@@ -48,7 +51,6 @@ Bu hujjat kashfiyot bosqichida qabul qilingan qarorlarni saqlaydi. Qaror qo'shil
 | O-11 | Tayinlangan mentorlar kimlar bo'ladi | Amaliyot moduli yuklamasi | Boshida faqat Admin |
 | O-12 | Video fayllar uchun disk hajmi | Amaliyot moduli, server | Bitta video 200 MB gacha, tashqi havola ham mumkin |
 | O-13 | O'quv kontenti rus va ingliz tillariga tarjima qilinadimi | Kontent hajmi | O'zbekcha majburiy, rus va ingliz ixtiyoriy |
-| O-14 | Baza bilan ishlash kutubxonasi: Prisma (D-09) yoki NestJS 12 ning o'z Drizzle integratsiyasi | Server kodi, migratsiyalar | Docker o'rnatilgach ikkalasi sinab ko'riladi; tanlov dalil bilan qilinadi |
 
 ## 3. Tasdiqlangan asosiy takliflar
 
@@ -73,3 +75,4 @@ Quyidagilar Claude tomonidan taklif qilingan va hujjatlarda **[C]** bilan belgil
 | 2026-11-29 | Birinchi versiya: D-01–D-18, O-01–O-13 |
 | 2026-11-29 | D-19: spetsifikatsiya tasdiqlandi (A1–A9) |
 | 2026-11-29 | F0 boshlandi: D-20–D-22, O-14 |
+| 2026-11-29 | Baza asosi: D-23–D-25; O-14 yopildi (Drizzle tanlandi) |

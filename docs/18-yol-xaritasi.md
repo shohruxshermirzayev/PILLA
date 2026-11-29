@@ -39,7 +39,8 @@ Muddatlar **taxminiy**: bitta dasturchi Claude bilan to'liq band ishlagan holda.
 | Umumiy qoidalar: telefon, username, o'zbek apostroflari (testlari bilan) | Bajarildi |
 | Server skeleti: salomatlik manzili (testlari bilan) | Bajarildi |
 | Asosiy ekranlar | 6 tadan 1 tasi: bosh sahifa |
-| Baza asosi: foydalanuvchilar, rollar, ruxsatlar, audit | Boshlanmagan: Docker kerak; O-14 |
+| Baza asosi: foydalanuvchilar, rollar, ruxsatlar, audit | Bajarildi: 6 jadval, 2 migratsiya, 42 ta baza va API testi (D-23–D-25) |
+| Mahalliy baza Docker'siz (`pnpm db:dev`) | Bajarildi va tekshirildi: migratsiya va ilova haqiqiy tarmoq ulanishi orqali ishladi |
 | Docker muhiti | Fayl yozilgan, ishga tushirib tekshirilmagan: kompyuterda Docker yo'q |
 | Avtomatik testlar serverda (CI) | Boshlanmagan: masofaviy repozitoriy kerak |
 

@@ -139,7 +139,7 @@ Universitet tarmog'ida ko'p talaba bitta IP dan chiqishi mumkin, shuning uchun I
 
 | Tahdid | Chora |
 |---|---|
-| SQL in'eksiya | Parametrlangan so'rovlar (Prisma) |
+| SQL in'eksiya | Parametrlangan so'rovlar (Drizzle) |
 | XSS | Chiqishni ekranlash; muharrir matni tozalanadi; qat'iy Content-Security-Policy |
 | CSRF | `SameSite` cookie va CSRF tokeni |
 | Clickjacking | `frame-ancestors 'none'` |
