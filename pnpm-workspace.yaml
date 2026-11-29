@@ -1,0 +1,15 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+  - "tools/*"
+
+# Qaysi paketlarga o'rnatish paytida skript ishga tushirishga ruxsat berilgani.
+# Yangi paket qo'shilganda pnpm so'raydi; ruxsat faqat ko'rib chiqilgandan keyin beriladi.
+allowBuilds:
+  "@parcel/watcher": false
+  "@swc/core": false
+  sharp: false
+  unrs-resolver: false
+
+minimumReleaseAgeExclude:
+  - docx@9.16.2

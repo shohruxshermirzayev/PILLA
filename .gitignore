@@ -1,0 +1,33 @@
+# Bog'liqliklar
+node_modules/
+.pnpm-store/
+
+# Yig'ish natijalari
+dist/
+build/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+
+# Maxfiy sozlamalar: hech qachon commit qilinmaydi
+.env
+.env.*
+!.env.example
+
+# Mahalliy ma'lumot
+*.log
+.DS_Store
+tmp/
+.turbo/
+
+# Mijoz yuborgan to'ldirilgan kontent (shaxsiy bo'lishi mumkin)
+content-inbox/
+
+# Excel va Word vaqtinchalik fayllari
+~$*
+
+# Next.js
+next-env.d.ts
+.vercel/
+*.pem
