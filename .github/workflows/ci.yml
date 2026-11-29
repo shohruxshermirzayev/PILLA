@@ -150,8 +150,22 @@ jobs:
       - name: Statik tekshiruv
         run: $COMPOSE config --quiet
 
+      # Xato bo'lsa har bir xizmatning oxirgi log qatorlari annotatsiya sifatida chiqadi:
+      # ularni GitHub hisobiga kirmasdan ham o'qish mumkin.
       - name: Xizmatlarni ishga tushirish
-        run: $COMPOSE up -d --wait --wait-timeout 180
+        run: |
+          if ! $COMPOSE up -d --wait --wait-timeout 180; then
+            $COMPOSE ps -a
+            for service in postgres redis minio; do
+              echo "::group::$service log"
+              $COMPOSE logs --no-color --tail 80 "$service"
+              echo "::endgroup::"
+              state=$($COMPOSE ps -a --format '{{.Service}} {{.State}} {{.Status}}' | grep "^$service " || echo "$service yo'q")
+              tail=$($COMPOSE logs --no-color --tail 12 "$service" 2>&1 | tr '\n' ' ' | tr -d '%' | cut -c1-800)
+              echo "::error title=compose: $service::$state | $tail"
+            done
+            exit 1
+          fi
 
       - name: Holat
         run: $COMPOSE ps
