@@ -10,7 +10,7 @@ F0 — 1-versiya rejasidagi poydevor fazasi ([v1/18-yol-xaritasi.md](v1/18-yol-x
 |---|---|---|
 | VERIFIED | 7 | Repozitoriy va CI, kontent shablonlari, umumiy qoidalar, server skeleti, baza poydevori, tarjima tizimi (3 til), bosh sahifa |
 | VERIFIED, lekin 2-versiyaga zid | 4 | Server (NestJS), baza (Drizzle), palitra, 3 til (uz-Cyrl yo'q) |
-| NOT VERIFIED | 1 | Docker compose muhiti (5-bo'lim) |
+| NOT VERIFIED | 1 | Docker compose muhiti: faqat statik tekshiruv o'tgan (5-bo'lim) |
 | NOT IMPLEMENTED | 1 | 6 asosiy ekrandan 5 tasi |
 
 ## 2. Bandlar va dalillar
@@ -26,7 +26,7 @@ F0 — 1-versiya rejasidagi poydevor fazasi ([v1/18-yol-xaritasi.md](v1/18-yol-x
 | Tarjima tizimi | VERIFIED, CONFLICTING | [apps/web/messages](../apps/web/messages) (uz, ru, en; 67 kalit), [i18n-check.mjs](../apps/web/scripts/i18n-check.mjs) yig'ishda ishlaydi. uz-Cyrl yo'q (C-05) |
 | Bosh sahifa, 2 mavzu, mavzu va til almashtirgich | VERIFIED, CONFLICTING | [apps/web/src/app/[locale]/(site)](../apps/web/src/app/%5Blocale%5D/(site)); brauzerda tekshirilgan: 360 px da gorizontal toshish yo'q, telefonda barcha tugmalar ≥ 44 px, mavzu almashinuvi ishlaydi, shriftlarda `oʻ`/`gʻ` va kirill bor. Skrinshotlar: [v1/design/](v1/design). 1-versiya palitrasi va matni (C-06, C-07) |
 | 6 asosiy ekran | NOT IMPLEMENTED (1/6) | Faqat bosh sahifa. Ro'yxatdan o'tish, boshqaruv paneli, dars sahifasi, yo'l sahifasi, Admin paneli — yo'q |
-| Docker compose muhiti | NOT VERIFIED | [infra/docker/compose.dev.yml](../infra/docker/compose.dev.yml) yozilgan, lekin hech qachon ishga tushirilmagan (5-bo'lim) |
+| Docker compose muhiti | NOT VERIFIED | [infra/docker/compose.dev.yml](../infra/docker/compose.dev.yml): `docker-compose config` bilan statik tekshirilgan, lekin konteynerlar hech qachon ishga tushirilmagan (5-bo'lim) |
 | Docker'siz mahalliy baza (`pnpm db:dev`) | VERIFIED | [dev-database.mjs](../apps/api/scripts/dev-database.mjs); migratsiya va server haqiqiy TCP ulanish orqali ishlagan (2026-11-29) |
 
 ## 3. Testlar (2026-11-29, `e03019e`, lokal)
@@ -54,11 +54,23 @@ F0 — 1-versiya rejasidagi poydevor fazasi ([v1/18-yol-xaritasi.md](v1/18-yol-x
 | Muammo | Kompyuterda Docker yo'q edi (2026-11-29 da tekshirilgan). Shu sababli compose fayli ishga tushirilmagan va lokal Supabase (2-versiya) ishlatib bo'lmaydi |
 | Ta'siri | F0: compose bandi NOT VERIFIED. Migratsiya (M0) Docker'siz boshlanmaydi |
 | Vaqtinchalik yechim | Baza testlari Docker'siz (PGlite) va CI'da haqiqiy PostgreSQL bilan tekshirilgan |
-| Qilingan ish | Egasining so'rovi bilan Homebrew orqali o'rnatish boshlangan: Colima, Docker CLI, Docker Compose, Supabase CLI. Holat: **jarayonda** |
+| Qilingan ish (2026-11-29) | Egasining so'rovi bilan Homebrew orqali o'rnatildi: **Colima 0.10.3, Docker CLI 29.10.1, Docker Compose 5.8.1** |
+| Muvaffaqiyatsiz | Colima virtual mashina tasviri (317 MB) 12 daqiqa yuklangandan keyin uzildi ("unexpected EOF"). Supabase CLI (49 MB) yuklanishi ham uzildi ("HTTP/2 stream reset"). Sabab: internet tezligi ~49 KB/s va ulanish beqaror |
+| Hozirgi holat | Ikkala fayl uzilsa davom ettiradigan skript bilan fonda yuklanmoqda (checksum tekshiruvi bilan). Docker serveri **ishlamayapti** |
+| Statik tekshiruv | `docker-compose config`: compose fayli sintaktik to'g'ri; majburiy parollar berilmasa to'xtaydi. Bu ishga tushirish emas: konteynerlar ishga tushirilmagan |
+| Kerakli yuklash hajmi | Colima tasviri 317 MB + compose konteynerlari ~200 MB + Supabase konteynerlari ~2–3 GB. ~49 KB/s da bu 15 soatdan ortiq; tezroq internetda (masalan, 10 MB/s) 5–10 daqiqa |
 
 ### O'rnatish bo'yicha ko'rsatma (Mac, Apple Silicon)
 
-**Variant A — Colima (tavsiya: grafik oynasiz, administrator paroli kerak emas):**
+**Hozirgi kompyuterda** Colima va Docker CLI allaqachon o'rnatilgan. Tezroq internetga ulangach yetarli:
+
+```bash
+colima start --cpu 4 --memory 6 --disk 60
+docker version              # "Server" qismi ko'rinishi kerak
+brew install supabase/tap/supabase
+```
+
+**Variant A — Colima, noldan (grafik oynasiz, administrator paroli kerak emas):**
 
 ```bash
 brew install colima docker docker-compose
