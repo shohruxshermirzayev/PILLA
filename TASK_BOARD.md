@@ -11,12 +11,12 @@ Holatlar: `TODO` → `IN_PROGRESS` → `READY_FOR_REVIEW` → `IN_REVIEW` → `M
 
 | ID | Vazifa | Agent | Holat | Bog'liq | Talab | Branch / merge commit | Testlar · CI |
 |---|---|---|---|---|---|---|---|
-| DB-01 | Seanslar: ro'yxat, tugatish (o'zi va Admin), audit | DB | RETURNED (tugatilgan seans JWT'si 1 soat amal qiladi) | — | AUTH-09 | agent/db @ 5e96ce3 | — |
+| DB-01 | Seanslar: ro'yxat, tugatish (o'zi va Admin), audit | DB | RETURNED (tugatilgan seans JWT'si 1 soat ishlaydi — `private.session_active` kerak) | — | AUTH-09 | agent/db @ 5e96ce3 | PGlite yashil; xavfsizlik talabi bajarilmagan |
 | DB-02 | `security_events`, tanish qurilmalar | DB | READY_FOR_REVIEW (DB-01 tuzatmasidan keyin birga) | — | AUTH-10 | agent/db @ 8ab8a20 | — |
 | DB-03 | Muassasalar ma'lumotnomasini Admin yuritishi | DB | TODO | — | D-47 | — | — |
 | DB-04 | Email tasdiqlash va tiklash tokenlari | DB | TODO | — | AUTH-05, AUTH-07 | — | — |
 | DB-05 | Tech Admin vaqtinchalik to'liq kirishi | DB | TODO | — | RBAC-04 | — | — |
-| WEB-01 | Parolni tiklash: server, `/recover`, Admin tugmasi, chegara | WEB | BLOCKED (lokal bazada sinov qoldig'i — Q-2 ruxsati) | — | AUTH-07, AUTH-11 | agent/web | — |
+| WEB-01 | Parolni tiklash: server, `/recover`, Admin tugmasi, chegara | WEB | IN_REVIEW → merge qilindi, CI kutilmoqda | — | AUTH-07, AUTH-11 | eab9b51 (merge: develop) | veb 213/45 · integration 30 · brauzer 42 · CI: kutilmoqda |
 | WEB-02 | 404 sahifa JavaScript'siz (K-13) | WEB | TODO | — | — | — | — |
 | WEB-03 | Seanslar sahifasi | WEB | BLOCKED (DB-01) | DB-01 | AUTH-09 | — | — |
 | WEB-04 | Yangi qurilma ogohlantirishi, xavfsizlik hodisalari | WEB | BLOCKED (DB-02) | DB-02 | AUTH-10 | — | — |
@@ -47,4 +47,5 @@ Bog'liq WEB vazifalari uchun DB vazifasi `MERGED` bo'lishi va migratsiya lokal b
 
 | Sana | Vazifa | Sabab | Hal bo'ldi |
 |---|---|---|---|
+| 2026-11-30 | DB-01 | Tugatilgan seansning kirish tokeni 1 soatgacha RPC/RLS'da ishlaydi (koordinator 23:10). Talab bajarilmay DB-02…05 ustiga qurilgan — DB branchi merge qilinmaydi | yo'q |
 | 2026-11-30 23:10 | DB-01 (5e96ce3) | Seans o'chirilgach kirish JWT'si `jwt_expiry` (1 soat) davomida RLS/RPC'da amal qiladi: `is_active()`/`has_permission()` seans mavjudligini tekshirmaydi; izoh noto'g'ri. So'rov: `private.session_active()` va helper'larga qo'shish | — |

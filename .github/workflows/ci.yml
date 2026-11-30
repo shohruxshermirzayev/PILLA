@@ -80,7 +80,7 @@ jobs:
       - name: "Himoya: veb-server testlari soni"
         run: |
           pnpm --filter @pilla/web test --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/web-report.json"
-          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-report.json" 202 "veb-server (birlik)"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-report.json" 213 "veb-server (birlik)"
           pnpm --filter @pilla/web test:e2e --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/web-e2e-report.json"
           node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-e2e-report.json" 45 "veb-server (yig'ilgan server)"
 
@@ -347,7 +347,7 @@ jobs:
           node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/supabase-report.json" 336 "Supabase sxemasi va rollar (haqiqiy Supabase)"
           # Veb-serverning kirish qismi (ro'yxatdan o'tish, kirish, chiqish, seansni yangilash) haqiqiy Auth bilan.
           pnpm --filter @pilla/web test:integration --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/web-integration-report.json"
-          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-integration-report.json" 22 "veb-server va haqiqiy Supabase"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-integration-report.json" 30 "veb-server va haqiqiy Supabase"
 
       # Butun zanjir: Next.js /api/health → Supabase API shlyuzi → REST xizmati → baza (M5).
       - name: Yig'ish (veb-ilova)
@@ -368,7 +368,7 @@ jobs:
           export SUPABASE_PUBLISHABLE_KEY="${PUBLISHABLE_KEY:-$ANON_KEY}" SUPABASE_SECRET_KEY="${SECRET_KEY:-$SERVICE_ROLE_KEY}"
           export PLAYWRIGHT_JSON_OUTPUT_NAME="$RUNNER_TEMP/browser-report.json"
           pnpm --filter @pilla/web test:browser
-          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/browser-report.json" 35 "brauzer testlari"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/browser-report.json" 42 "brauzer testlari"
 
       - name: Brauzer testlari natijasi (xato bo'lsa)
         if: failure()
