@@ -36,7 +36,7 @@ Bog'liq WEB vazifalari uchun DB vazifasi `MERGED` bo'lishi va migratsiya lokal b
 | ID | Vazifa | Holat |
 |---|---|---|
 | K-00 | Tayyorgarlik (reja 14-bo'lim, A–H) | DONE (H: agentlar `START` yozuvi kutilmoqda) |
-| K-01 | Monitoring | IN_PROGRESS (2026-11-30 22:49 dan) |
+| K-01 | Monitoring | IN_PROGRESS (2026-11-30 22:49 dan; 22:57 da qayta ishga tushdi) |
 | K-02 | Merge oldidan tekshiruv va birlashtirish | TODO |
 | K-03 | Umumiy hujjatlar | doimiy |
 | K-04 | Chegaradan tashqari so'rovlar | doimiy |
