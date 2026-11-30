@@ -1,5 +1,5 @@
 // Test sonidan himoya (docs/ARCHITECTURE_MIGRATION_PLAN.md §2, 4-qoida).
-// Vitest JSON hisobotini o'qiydi: o'tgan testlar soni berilgan chegaradan kam bo'lsa yoki
+// Vitest yoki Playwright JSON hisobotini o'qiydi: o'tgan testlar soni berilgan chegaradan kam bo'lsa yoki
 // birorta test yiqilgan bo'lsa, xato bilan chiqadi. O'tkazib yuborilgan (skip, todo) testlar
 // "o'tgan" hisoblanmaydi, shuning uchun testni o'chirib qo'yish ham chegarani buzadi.
 //
@@ -22,9 +22,11 @@ try {
   process.exit(1);
 }
 
-const passed = report.numPassedTests ?? 0;
-const failed = report.numFailedTests ?? 0;
-const skipped = (report.numPendingTests ?? 0) + (report.numTodoTests ?? 0);
+// Playwright hisobotida natija `stats` da: kutilgan (o'tgan), kutilmagan (yiqilgan), beqaror, o'tkazib yuborilgan.
+const playwright = report.stats && 'expected' in report.stats ? report.stats : null;
+const passed = playwright ? playwright.expected : (report.numPassedTests ?? 0);
+const failed = playwright ? playwright.unexpected + playwright.flaky : (report.numFailedTests ?? 0);
+const skipped = playwright ? playwright.skipped : (report.numPendingTests ?? 0) + (report.numTodoTests ?? 0);
 const summary = `${label}: o'tdi ${passed}, yiqildi ${failed}, o'tkazib yuborildi ${skipped}, chegara ${minimum}`;
 
 if (failed > 0 || passed < minimum) {
