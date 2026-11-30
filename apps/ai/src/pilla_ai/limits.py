@@ -82,11 +82,18 @@ class UsageStore(Protocol):
 
     def add_spent(self, user_id: str, day: str, tokens: int, cost: Decimal | None) -> None: ...
 
+    def reserved_on(self, user_id: str, day: str) -> Spent:
+        """Hali yakunlanmagan so'rovlar band qilgan miqdor."""
+
+    def add_reserved(self, user_id: str, day: str, tokens: int, cost: Decimal) -> None:
+        """Band qilingan miqdorga qo'shadi (manfiy qiymat — qaytaradi)."""
+
 
 class InMemoryUsageStore:
     def __init__(self) -> None:
         self._hits: dict[str, deque[float]] = {}
         self._spent: dict[tuple[str, str], Spent] = {}
+        self._reserved: dict[tuple[str, str], Spent] = {}
 
     def hits_in_window(self, user_id: str, now: float, window: float) -> list[float]:
         hits = self._hits.get(user_id)
@@ -109,9 +116,30 @@ class InMemoryUsageStore:
         current = self.spent_on(user_id, day)
         self._spent[(user_id, day)] = Spent(current.tokens + tokens, current.cost + (cost or Decimal(0)))
 
+    def reserved_on(self, user_id: str, day: str) -> Spent:
+        return self._reserved.get((user_id, day), Spent())
+
+    def add_reserved(self, user_id: str, day: str, tokens: int, cost: Decimal) -> None:
+        current = self.reserved_on(user_id, day)
+        self._reserved[(user_id, day)] = Spent(current.tokens + tokens, current.cost + cost)
+
+
+@dataclass(frozen=True)
+class Reservation:
+    """`check` band qilgan miqdor; `record` (muvaffaqiyat) yoki `release` (xato) bilan yakunlanadi."""
+
+    user_id: str
+    day: str
+    tokens: int
+    cost: Decimal
+
 
 class UsageGuard:
-    """Provayderga yuborishdan oldin `check`, muvaffaqiyatli javobdan keyin `record`."""
+    """Provayderga yuborishdan oldin `check` (miqdorni band qiladi), keyin `record` yoki `release`.
+
+    Band qilish parallel so'rovlar budjetni birgalikda oshirib yubormasligi uchun: tekshiruv sarf **va** hali
+    yakunlanmagan so'rovlarning band qilgan miqdori bo'yicha qilinadi.
+    """
 
     def __init__(
         self,
@@ -132,10 +160,11 @@ class UsageGuard:
     def _day(self) -> str:
         return datetime.fromtimestamp(self._clock(), UTC).strftime("%Y-%m-%d")
 
-    def check(self, user_id: str, reserve_tokens: int = 0) -> None:
-        """Chegaradan oshgan bo'lsa `LimitExceeded`. Tezlik chegarasida so'rov hisobga olinadi.
+    def check(self, user_id: str, reserve_tokens: int = 0) -> Reservation:
+        """Chegaradan oshgan bo'lsa `LimitExceeded`; aks holda `reserve_tokens` ni band qiladi.
 
-        `reserve_tokens` — so'rov shuncha token sarflashi mumkin deb taxmin (odatda `max_output_tokens`).
+        `reserve_tokens` — so'rov ko'pi bilan shuncha token sarflashi mumkin (odatda `max_output_tokens`).
+        Tezlik chegarasida so'rov hisobga olinadi va keyin qaytarilmaydi (muvaffaqiyatsiz so'rov ham).
         """
         now = self._clock()
         with self._lock:
@@ -145,19 +174,38 @@ class UsageGuard:
                 if len(hits) >= limit:
                     retry = int(hits[0] + WINDOW_SECONDS - now) + 1
                     raise LimitExceeded("rate_limited", max(retry, 1))
-            spent = self._store.spent_on(user_id, self._day())
+            day = self._day()
+            spent = self._store.spent_on(user_id, day)
+            held = self._store.reserved_on(user_id, day)
+            # Band qilingan narx: chiqish tokenlari eng qimmat narxda (kirish hajmi oldindan noma'lum).
+            hold_cost = estimate_cost(
+                Usage(input_tokens=0, output_tokens=reserve_tokens), self._pricing
+            ) or Decimal(0)
             tokens_cap = self._limits.daily_token_budget
-            if tokens_cap is not None and spent.tokens + reserve_tokens > tokens_cap:
+            if tokens_cap is not None and spent.tokens + held.tokens + reserve_tokens > tokens_cap:
                 raise LimitExceeded("budget_exceeded")
             cost_cap = self._limits.daily_cost_budget
-            if cost_cap is not None and spent.cost >= cost_cap:
+            if cost_cap is not None and spent.cost + held.cost + hold_cost >= cost_cap:
                 raise LimitExceeded("budget_exceeded")
-            # Hamma tekshiruvdan o'tgandan keyingina so'rov oynaga yoziladi.
+            # Hamma tekshiruvdan o'tgandan keyingina so'rov oynaga yoziladi va miqdor band qilinadi.
             self._store.add_hit(user_id, now)
+            self._store.add_reserved(user_id, day, reserve_tokens, hold_cost)
+            return Reservation(user_id, day, reserve_tokens, hold_cost)
 
-    def record(self, user_id: str, usage: Usage) -> Decimal | None:
-        """Muvaffaqiyatli javob sarfini yozadi; taxminiy narxni qaytaradi (narx yo'q bo'lsa `None`)."""
+    def release(self, reservation: Reservation) -> None:
+        """Muvaffaqiyatsiz yoki uzilgan so'rov: band qilingan miqdor qaytariladi, sarf yozilmaydi."""
+        with self._lock:
+            self._store.add_reserved(
+                reservation.user_id, reservation.day, -reservation.tokens, -reservation.cost
+            )
+
+    def record(self, user_id: str, usage: Usage, reservation: Reservation | None = None) -> Decimal | None:
+        """Javob sarfini yozadi (band qilingan miqdor haqiqiyga almashadi); taxminiy narxni qaytaradi."""
         cost = estimate_cost(usage, self._pricing)
         with self._lock:
+            if reservation is not None:
+                self._store.add_reserved(
+                    reservation.user_id, reservation.day, -reservation.tokens, -reservation.cost
+                )
             self._store.add_spent(user_id, self._day(), usage.input_tokens + usage.output_tokens, cost)
         return cost

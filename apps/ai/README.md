@@ -54,6 +54,12 @@ Muhit o'zgaruvchilari (namuna: repozitoriy ildizidagi `.env.example`). Hech biri
 | `AI_PII_SCRUB_ENABLED` | Standart `false`. Yoqish Q-02 (huquqshunos xulosasi) va B-05 dan keyin |
 | `AI_ALLOW_FAKE_PROVIDER` | `true` bo'lsa soxta provayderni tanlash mumkin (faqat test va lokal ish) |
 
+## Ma'lum cheklovlar
+
+- **Uzilgan oqim sarfi hisobga olinmaydi.** SSE oqimi o'rtasida uzilsa yoki mijoz ketsa, provayder qisman qancha token sarflagani shlyuzdan bizga kelmaydi: budjetga hech narsa yozilmaydi (band qilingan miqdor qaytariladi). Urinishning o'zi tezlik chegarasida hisoblanadi. Shlyuz qisman sarfni bersa, shu yerda yoziladi.
+- **Budjet band qilish xotirada, bitta jarayon uchun.** Bir nechta nusxa yoki qayta ishga tushish holatida umumiy saqlash (baza) kerak.
+- Mijoz oqim boshlanishidan oldin uzilsa band qilingan miqdor qaytmasligi mumkin (kichik istisno; bazaga o'tilganda muddatli band qilish qo'shiladi).
+
 ## Qoidalar
 
 1. **Kalitlar faqat serverda.** Kodga, testga va hujjatga haqiqiy kalit yozilmaydi; CI'dagi skaner (`tools/ci/scan-secrets.mjs`) taniqli kalit ko'rinishlarini ushlaydi.
