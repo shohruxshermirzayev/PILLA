@@ -57,6 +57,20 @@ Belgilar: ✅ bajarildi · 🔄 bajarilmoqda · ⏳ navbatda · ⛔ BLOCKED ([BL
 | 12 | Phase 1: xavfsizlik sarlavhalari, urinishlar chegarasi | ⏳ |
 | 13 | Phase 2 va keyingilar | ⏳ [docs/ROADMAP.md](docs/ROADMAP.md) |
 
+### Phase 1 kirish qismining loyihasi (D-45–D-48)
+
+| Qadam | Mazmuni | Holat |
+|---|---|---|
+| 1 | Baza: `institutions`, profilga ro'yxat maydonlari, `registration_reviews`; funksiyalar: ariza yaratish (faqat server), arizani ko'rib chiqish, bloklash, rol berish va olish; RLS va huquqlar; testlar ikki muhitda | ⏳ |
+| 2 | Server: username → Auth identifikatori, ro'yxatdan o'tish amali (maxfiy kalit bilan), kirish, chiqish, seansni `proxy.ts` da yangilash; testlar haqiqiy Supabase bilan | ⏳ |
+| 3 | Interfeys: ro'yxatdan o'tish, kirish, ariza holati, talaba bosh sahifasi; 4 til; brauzer testlari (Playwright) | ⏳ |
+| 4 | Admin: arizalar navbati va qaror; foydalanuvchilar, rollar, bloklash; TOTP qo'shish va kirishda tekshirish | ⏳ |
+| 5 | Parolni tiklash: Admin yaratgan bir martalik kod; email orqali (lokal pochta tutqich bilan) | ⏳ |
+| 6 | Urinishlar chegarasi, xavfsizlik sarlavhalari, `security_events` | ⏳ |
+| 7 | Birinchi Adminni yaratish buyrug'i (D-48) | ⏳ |
+
+Phase 1 yakuni (ROADMAP): talaba ro'yxatdan o'tadi → Admin tasdiqlaydi → talaba kiradi va faqat o'z ma'lumotini ko'radi; 4 tilda; testlar CI'da haqiqiy Supabase ustida.
+
 ## 4. Ish qoidalari (D-44 dan)
 
 - Ish `develop` tarmog'ida, kichik va tushunarli commitlar bilan. `main` ga tegilmaydi.
