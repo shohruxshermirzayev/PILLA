@@ -139,7 +139,7 @@ export async function completeMfa(config: ApiConfig, token: string, label: strin
  */
 export async function removeTestAccounts(database: pg.Client, config: ApiConfig, ids: string[]): Promise<void> {
   if (ids.length === 0) return;
-  const tables = ['audit_logs', 'registration_reviews', 'user_roles', 'profiles'];
+  const tables = ['audit_logs', 'registration_reviews', 'security_events', 'user_roles', 'profiles'];
   await database.query('begin');
   try {
     for (const table of tables) await database.query(`alter table public.${table} disable trigger user`);
@@ -148,6 +148,14 @@ export async function removeTestAccounts(database: pg.Client, config: ApiConfig,
        where actor_id = any($1::uuid[]) or (entity_type = 'profile' and entity_id = any($2::text[]))`,
       [ids, ids],
     );
+    await database.query('delete from public.security_events where user_id = any($1::uuid[])', [ids]);
+    await database.query(
+      'delete from public.sensitive_access_grants where grantee_id = any($1::uuid[]) or subject_id = any($1::uuid[]) or granted_by = any($1::uuid[]) or revoked_by = any($1::uuid[])',
+      [ids],
+    );
+    await database.query('delete from private.email_tokens where user_id = any($1::uuid[])', [ids]);
+    await database.query('delete from private.known_devices where user_id = any($1::uuid[])', [ids]);
+    await database.query('delete from private.recovery_codes where user_id = any($1::uuid[]) or created_by = any($1::uuid[])', [ids]);
     await database.query(
       'delete from public.registration_reviews where profile_id = any($1::uuid[]) or decided_by = any($1::uuid[])',
       [ids],

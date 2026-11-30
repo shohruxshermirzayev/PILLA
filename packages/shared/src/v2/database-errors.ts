@@ -19,6 +19,8 @@ export const DATABASE_ERRORS = {
   usernameTaken: 'PL010',
   phoneTaken: 'PL011',
   emailTaken: 'PL012',
+  /** Shu o'zbekcha nomli muassasa allaqachon bor (arxivlangani ham). */
+  institutionNameTaken: 'PL013',
 } as const;
 
 export type DatabaseErrorCode = (typeof DATABASE_ERRORS)[keyof typeof DATABASE_ERRORS];

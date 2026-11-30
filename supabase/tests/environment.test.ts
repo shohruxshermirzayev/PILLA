@@ -64,6 +64,14 @@ describe('Muhit: Supabase taqdim etadigan qismlar', () => {
     expect(row!.total).toBe(0);
   });
 
+  it("auth.sessions da seanslar ro'yxati o'qiydigan ustunlar bor (qurilma, manzil, daraja, muddat, faollik)", async () => {
+    const rows = await db.query<{ column_name: string }>(
+      "select column_name from information_schema.columns where table_schema = 'auth' and table_name = 'sessions' and column_name = any($1::text[])",
+      [['user_agent', 'ip', 'aal', 'not_after', 'refreshed_at']],
+    );
+    expect(rows.map((r) => r.column_name).sort()).toEqual(['aal', 'ip', 'not_after', 'refreshed_at', 'user_agent']);
+  });
+
   it("auth.uid(), auth.role() va auth.jwt() so'rov egasini request.jwt.claims dan o'qiydi", async () => {
     const id = await createAuthUser(db);
     const claims = JSON.stringify({ sub: id, role: 'authenticated', aal: 'aal1' });
