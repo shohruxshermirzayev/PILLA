@@ -19,7 +19,12 @@ export default defineConfig({
   retries: 0,
   timeout: 60_000,
   expect: { timeout: 10_000 },
-  reporter: process.env.PLAYWRIGHT_JSON_OUTPUT_NAME ? [["list"], ["json"]] : "list",
+  // CI'da yiqilgan test GitHub izohi sifatida ham ko'rinadi (jurnalni ochmasdan sababini ko'rish uchun).
+  reporter: [
+    ["list"],
+    ...(process.env.PLAYWRIGHT_JSON_OUTPUT_NAME ? [["json"] as const] : []),
+    ...(process.env.GITHUB_ACTIONS ? [["github"] as const] : []),
+  ],
   outputDir: "test-results/browser",
   use: { baseURL, trace: "retain-on-failure", screenshot: "only-on-failure" },
   projects: [
