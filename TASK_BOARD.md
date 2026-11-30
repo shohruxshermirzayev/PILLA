@@ -5,13 +5,13 @@ Faqat koordinator yozadi ([docs/PARALLEL_AGENTS_PLAN.md](docs/PARALLEL_AGENTS_PL
 Holatlar: `TODO` → `IN_PROGRESS` → `READY_FOR_REVIEW` → `IN_REVIEW` → `MERGED`; shuningdek `BLOCKED (sabab)`, `RETURNED (sabab)`.
 `MERGED` — merge oldidan tekshiruv o'tgan, `develop` da to'liq testlar yashil, push qilingan va CI yashil (run raqami bilan).
 
-**Oxirgi yangilanish:** 2026-11-30 23:02 (+05:00) — uchala agent boshladi: DB-01, WEB-01, AI-01
+**Oxirgi yangilanish:** 2026-11-30 23:10 (+05:00) — DB-01 review'dan qaytarildi
 
 ## Yordamchi agentlar vazifalari (17)
 
 | ID | Vazifa | Agent | Holat | Bog'liq | Talab | Branch / merge commit | Testlar · CI |
 |---|---|---|---|---|---|---|---|
-| DB-01 | Seanslar: ro'yxat, tugatish (o'zi va Admin), audit | DB | IN_PROGRESS | — | AUTH-09 | agent/db | — |
+| DB-01 | Seanslar: ro'yxat, tugatish (o'zi va Admin), audit | DB | RETURNED (tugatilgan seans JWT'si 1 soat amal qiladi) | — | AUTH-09 | agent/db @ 5e96ce3 | — |
 | DB-02 | `security_events`, tanish qurilmalar | DB | TODO | — | AUTH-10 | — | — |
 | DB-03 | Muassasalar ma'lumotnomasini Admin yuritishi | DB | TODO | — | D-47 | — | — |
 | DB-04 | Email tasdiqlash va tiklash tokenlari | DB | TODO | — | AUTH-05, AUTH-07 | — | — |
@@ -47,3 +47,4 @@ Bog'liq WEB vazifalari uchun DB vazifasi `MERGED` bo'lishi va migratsiya lokal b
 
 | Sana | Vazifa | Sabab | Hal bo'ldi |
 |---|---|---|---|
+| 2026-11-30 23:10 | DB-01 (5e96ce3) | Seans o'chirilgach kirish JWT'si `jwt_expiry` (1 soat) davomida RLS/RPC'da amal qiladi: `is_active()`/`has_permission()` seans mavjudligini tekshirmaydi; izoh noto'g'ri. So'rov: `private.session_active()` va helper'larga qo'shish | — |

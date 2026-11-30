@@ -7,7 +7,7 @@ Faqat koordinator yozadi: `/Users/macbook/Dev/PILLA-wt/_status/` dagi jonli hola
 | Agent | Model | Worktree | Branch @ commit | Joriy vazifa | Oxirgi faollik | Commitlar (develop'dan keyin) | Commit qilinmagan | Oxirgi tekshiruv | Ochiq xatolar | Qaytarilgan | Qolgan vazifalar |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Koordinator | Opus | `/Users/macbook/Dev/PILLA` | develop @ 8c4385f | K-01 monitoring | 22:57 (START, qayta) | — | 0 | status.sh 22:58 — ogohlantirish yo'q | 0 | — | K-02 … K-06 |
-| DB | Sonnet | `/Users/macbook/Dev/PILLA-wt/db` | agent/db @ 09400c9 | DB-01 (shartnoma kutilmoqda) | 22:58 (START) | 0 | 0 | — | 0 | 0 | DB-01 … DB-05 |
+| DB | Sonnet | `/Users/macbook/Dev/PILLA-wt/db` | agent/db @ 5e96ce3 | DB-01 — RETURNED | 23:00 (TASK_DONE) | 1 | 0 | PGlite 328/328, shared 206 | 0 | 1 | DB-01 … DB-05 |
 | WEB | Sonnet | `/Users/macbook/Dev/PILLA-wt/web` | agent/web @ 09400c9 | WEB-01 | 22:58 (START) | 0 | 0 | — | 0 | 0 | WEB-01 … WEB-07 |
 | AI | Sonnet | `/Users/macbook/Dev/PILLA-wt/ai` | agent/ai @ 09400c9 | AI-01 | 22:58 (START) | 0 | 0 | — | 0 | 0 | AI-01 … AI-05 |
 
@@ -23,6 +23,7 @@ Faqat koordinator yozadi: `/Users/macbook/Dev/PILLA-wt/_status/` dagi jonli hola
 
 | Sana | Agent | Vazifa | Xato | Holat | Qanday hal bo'ldi |
 |---|---|---|---|---|---|
+| 2026-11-30 23:10 | DB | DB-01 | Review: tugatilgan seans JWT'si 1 soat amal qiladi | ochiq | — |
 
 ## Oxirgi hodisalar
 
