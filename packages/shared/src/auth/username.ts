@@ -6,13 +6,17 @@ export const RESERVED_USERNAMES: ReadonlySet<string> = new Set([
   'admin',
   'administrator',
   'api',
+  'ekspert',
+  'expert',
   'help',
   'mentor',
   'moderator',
   'pilla',
   'root',
+  'superadmin',
   'support',
   'system',
+  'tech_admin',
   'yordam',
 ]);
 
@@ -36,4 +40,21 @@ export function validateUsername(input: string): UsernameError | null {
   if (!/^[a-z0-9_.]+$/.test(username)) return 'invalid_chars';
   if (RESERVED_USERNAMES.has(username)) return 'reserved';
   return null;
+}
+
+/**
+ * Supabase Auth'dagi texnik manzillar domeni (D-45). `.invalid` — hech qachon xat qabul qilmaydigan
+ * zaxira domen (RFC 2606), shuning uchun bu manzilga tasodifan ham xat ketmaydi.
+ */
+export const AUTH_IDENTIFIER_DOMAIN = 'users.pilla.invalid';
+
+/**
+ * Username'dan hosil qilingan Supabase Auth identifikatori (D-45).
+ *
+ * Kirishda server username'ni shu manzilga aylantiradi va Auth'ga yuboradi: bazadan qidirish yo'q,
+ * shuning uchun javobdan "bunday username bor-yo'qligi"ni aniqlab bo'lmaydi. Haqiqiy email bu emas —
+ * u profilda alohida saqlanadi. Bazadagi juftligi: `private.auth_identifier()` (test mosligini tekshiradi).
+ */
+export function authIdentifier(username: string): string {
+  return `${normalizeUsername(username)}@${AUTH_IDENTIFIER_DOMAIN}`;
 }
