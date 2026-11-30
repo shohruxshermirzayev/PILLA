@@ -38,25 +38,27 @@ Tadqiqot jadvali talab qilsa, Phase 5 Phase 3 dan keyin, Phase 4 dan oldin bajar
 | Migratsiya M4 — RLS siyosatlari, aniq huquqlar, rol testlari (baza darajasida va REST API orqali haqiqiy tokenlar bilan) ([M4_REPORT.md](M4_REPORT.md)) | ✅ |
 | Migratsiya M5 — Next.js server qatlami: muhit tekshiruvi, Supabase mijozlari, `/api/health`; paritet to'liq ([M5_REPORT.md](M5_REPORT.md)) | ✅ |
 | Migratsiya M6 — AI xizmati skeleti (FastAPI): provayder qatlami, shlyuz, `/ai/health`; jonli API bilan tekshirilmagan ([M6_REPORT.md](M6_REPORT.md)) | ✅ |
-| Egasining tasdig'i | ⏳ |
+| Migratsiya M7 — paritet hisoboti; lokal yo'riqnoma yangi tizimga o'tkazildi ([M7_PARITY_REPORT.md](M7_PARITY_REPORT.md)) | ✅ |
+| Egasi texnik qarorlar va ish tartibini Claude'ga topshirdi (D-44) | ✅ |
+| Eski kodni olib tashlash (M8) va `main` ga birlashtirish | ⛔ alohida tasdiq ([BLOCKERS.md](../BLOCKERS.md)) |
 
 Tasdiq: D-26, D-27, D-36.
 
 ## Phase 1 — Poydevor ⏳
 
-D-36 bo'yicha hozircha boshlanmaydi. Lokal `phase-1` tarmog'ida to'xtatilgan, tugallanmagan ish bor (transliteratsiya, yangi palitra); u yuklanmagan va tasdiqdan keyin davom ettiriladi.
+Boshlandi (D-44, 2026-11-30): ish `develop` tarmog'ida, joriy holat [PROGRESS.md](../PROGRESS.md) da. Lokal `phase-1` tarmog'idagi tugallanmagan ish (transliteratsiya, yangi palitra) `develop` ga olib o'tiladi.
 
 | Ish | Docker kerakmi | Holat |
 |---|---|---|
 | Yangi dizayn tokenlari (to'q ko'k, indigo, oltin) | Yo'q | ⏳ (lokal tugallanmagan ish bor) |
 | 4 til: uz, uz-Cyrl, ru, en; transliteratsiya | Yo'q | ⏳ (lokal tugallanmagan ish bor) |
-| 4 rol: umumiy paketdagi ro'yxat | Yo'q | ⏳ |
-| Supabase loyihasi (`supabase/`), migratsiyalar, RLS siyosatlari | Lokal sinov uchun ha | ⏳ |
-| RLS testlari (PGlite + CI'da haqiqiy Supabase) | CI'da | ⏳ |
+| 4 rol: umumiy paketdagi ro'yxat | Yo'q | ✅ (M2: `accessV2`) |
+| Supabase loyihasi (`supabase/`), migratsiyalar, RLS siyosatlari | Lokal sinov uchun ha | ✅ hisob, rollar va audit uchun (M1, M2, M4); qolgan jadvallar funksiyalar bilan birga |
+| RLS testlari (PGlite + CI'da haqiqiy Supabase) | CI'da | ✅ (M3, M4) |
 | Kirish: ro'yxatdan o'tish, Admin tasdig'i, username bilan kirish, parol tiklash, Admin/Expert uchun 2FA | Ha | ⏳ |
-| Arxitektura migratsiyasi [ARCHITECTURE_MIGRATION_PLAN.md](ARCHITECTURE_MIGRATION_PLAN.md) bo'yicha; eski kod saqlanadi, olib tashlash alohida tasdiq bilan | Ha | ⏳ |
+| Arxitektura migratsiyasi [ARCHITECTURE_MIGRATION_PLAN.md](ARCHITECTURE_MIGRATION_PLAN.md) bo'yicha; eski kod saqlanadi, olib tashlash alohida tasdiq bilan | Ha | ✅ M0–M7 ([M7_PARITY_REPORT.md](M7_PARITY_REPORT.md)); M8 — tasdiq kutmoqda |
 | `.env.example` va kontent shablonlarini moslash (audit C-03, C-08) | Yo'q | ⏳ |
-| Lokal Supabase muhiti (D-37) | — | ⏳ ([F0_FINAL_REPORT.md](F0_FINAL_REPORT.md) §5) |
+| Lokal Supabase muhiti (D-37) | — | ✅ ([README.md](../README.md)) |
 | Sinov serveri | Server (Q-01) | ⏳ |
 
 Phase 1 yakuni: talaba ro'yxatdan o'tadi, Admin tasdiqlaydi, talaba kiradi va faqat o'z ma'lumotini ko'radi; 4 tilda; RLS testlari CI'da haqiqiy Supabase ustida o'tadi.

@@ -53,4 +53,4 @@ SSH faqat kalit bilan; `root` bilan kirish yo'q; tashqaridan faqat 80, 443 va SS
 
 ## 6. Lokal ishlab chiqish
 
-Hozirgi holat (1-versiya poydevori): [README](../README.md). Phase 1 dan keyin: Docker + `supabase start` + `pnpm dev`.
+[README](../README.md): Docker + `supabase start` + `pnpm --filter @pilla/web dev`; AI xizmati alohida (`apps/ai`). Tekshirilgan (2026-11-30, [M7_PARITY_REPORT.md](M7_PARITY_REPORT.md) §6). Eski yo'l (`apps/api`, `pnpm db:dev`) eskirgan, lekin ishlaydi.

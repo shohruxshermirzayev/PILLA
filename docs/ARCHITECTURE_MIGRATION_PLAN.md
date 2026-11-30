@@ -83,7 +83,7 @@ M0–M7: taxminan 2–3 hafta. M8: 1 kun (tasdiqdan keyin).
 
 ## 9. Bajarilish holati
 
-Har bir bosqich o'z tarmog'ida; oldingi bosqich tarmog'i ustiga quriladi. Pull requestlarni egasi ochadi va birlashtiradi.
+M0–M6 har biri o'z tarmog'ida, oldingi bosqich tarmog'i ustiga qurilgan. M7 dan boshlab ish bitta `develop` tarmog'ida davom etadi (D-44). Pull requestlarni egasi ochadi va birlashtiradi.
 
 | Bosqich | Holat | Tarmoq | Hisobot va dalil |
 |---|---|---|---|
@@ -94,5 +94,5 @@ Har bir bosqich o'z tarmog'ida; oldingi bosqich tarmog'i ustiga quriladi. Pull r
 | M4 — RLS | ✅ Bajarildi (2026-11-30) | `migration/m4-rls` | [M4_REPORT.md](M4_REPORT.md); CI run [46353536235](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46353536235) |
 | M5 — Next.js server qatlami | ✅ Bajarildi (2026-11-30) | `migration/m5-next-server` | [M5_REPORT.md](M5_REPORT.md); CI run [46355540354](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46355540354) |
 | M6 — FastAPI skeleti | ✅ Bajarildi (2026-11-30) | `migration/m6-fastapi` | [M6_REPORT.md](M6_REPORT.md); CI run [46357725448](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46357725448) |
-| M7 — Paritet hisoboti | ⏳ | — | — |
-| M8 — Eski kodni olib tashlash | Egasining alohida tasdig'ini kutadi | `migration/m8-cleanup` | — |
+| M7 — Paritet hisoboti | ✅ Bajarildi (2026-11-30) | `develop` | [M7_PARITY_REPORT.md](M7_PARITY_REPORT.md) |
+| M8 — Eski kodni olib tashlash | ⛔ Egasining alohida tasdig'ini kutadi ([BLOCKERS.md](../BLOCKERS.md) B-02); nima o'chirilishi: [M7_PARITY_REPORT.md](M7_PARITY_REPORT.md) §5 | — | — |

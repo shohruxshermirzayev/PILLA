@@ -54,7 +54,7 @@ Eski tizimning 42 ta testi: **40 tasi yangi testlarga bog'langan, 2 tasi asosli 
 | server dasturi oshkor qilinmaydi | xuddi shu (API manzili va sahifada) |
 | 503, "degraded", sabab oshkor qilinmaydi | xuddi shu: xato javobi, ulanish rad etilishi va tiklanish |
 
-Eski "muhit tekshiruvi" (`DATABASE_URL` noto'g'ri bo'lsa ishga tushmaydi) o'rniga: `env` birlik testlari (6 ta) va "ishga tushmaydi" testi.
+Eski "muhit tekshiruvi" (`DATABASE_URL` noto'g'ri bo'lsa ishga tushmaydi) o'rniga: `env` birlik testlari (9 ta) va "ishga tushmaydi" testi.
 
 ## 5. Dalillar
 

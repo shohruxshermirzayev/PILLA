@@ -10,7 +10,7 @@ M4 — hisob, rollar va audit jadvallari uchun qator darajasidagi himoya (RLS), 
 |---|---|---|
 | 1 | Ruxsat tekshiruvchi funksiyalar: `private.is_active()`, `private.has_permission()`; `roles.requires_mfa` | [20261130100000_rls_helpers.sql](../supabase/migrations/20261130100000_rls_helpers.sql) |
 | 2 | Siyosatlar, aniq huquqlar, niqoblangan ko'rinishlar | [20261130100100_rls_policies_and_grants.sql](../supabase/migrations/20261130100100_rls_policies_and_grants.sql) |
-| 3 | Baza darajasidagi rol testlari (42 ta, ikkala muhitda) | [supabase/tests/rls.test.ts](../supabase/tests/rls.test.ts) |
+| 3 | Baza darajasidagi rol testlari (39 ta, ikkala muhitda) | [supabase/tests/rls.test.ts](../supabase/tests/rls.test.ts) |
 | 4 | REST API orqali haqiqiy tokenlar bilan testlar (14 ta, haqiqiy Supabase'da) | [supabase/tests/api/rls.api.test.ts](../supabase/tests/api/rls.api.test.ts) |
 | 5 | Huquqlar ro'yxatini aniq solishtiruvchi testlar | [supabase/tests/rls-defaults.test.ts](../supabase/tests/rls-defaults.test.ts) |
 | 6 | CI: chegaralar 131 (jarayon ichidagi baza) va 145 (haqiqiy Supabase) | [ci.yml](../.github/workflows/ci.yml) |

@@ -12,6 +12,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Sanalar Toshkent vaqti 
 - GitHub Actions CI: yig'ish, lint, turlar, birlik testlari, baza testlari (PGlite va haqiqiy PostgreSQL 18).
 - CI `compose` ishi: `infra/docker/compose.dev.yml` dagi PostgreSQL va Redis GitHub serverida ishga tushiriladi, migratsiyalar va 42 ta baza testi ular ustida. Topilma: `minio/minio` tasviri Docker Hub'da yo'q (K-04).
 - [M0_READINESS.md](M0_READINESS.md): M0 tayyorgarligi tahlili, tarmoq va PR rejasi, himoya choralari.
+- Holat fayllari (D-44): [PROGRESS.md](../PROGRESS.md), [BLOCKERS.md](../BLOCKERS.md), [TEST-STATUS.md](../TEST-STATUS.md). Ish `develop` tarmog'ida davom etadi.
+- Migratsiya M7 ([M7_PARITY_REPORT.md](M7_PARITY_REPORT.md)): eski va yangi tizim taqqoslandi; [README.md](../README.md) yangi tizim uchun qayta yozildi, eski yo'l "eskirgan" deb belgilandi (o'chirilmagan).
 - Migratsiya M6 ([M6_REPORT.md](M6_REPORT.md)): `apps/ai` — Python FastAPI skeleti: provayderlar uchun bitta shartnoma, Claude, OpenAI va Gemini adapterlari qobig'i (jonli API bilan tekshirilmagan), vaqt chegarasi, qayta urinish va zaxira mantiqi, `GET /ai/health`; 91 ta test. CI'da Python ishi va maxfiy kalitlar skaneri.
 - Migratsiya M5 ([M5_REPORT.md](M5_REPORT.md)): veb-ilovaning server qatlami — muhit o'zgaruvchilarini tekshirish, Supabase server mijozlari, `GET /api/health` (eski `/api/v1/health` o'rni); `public.health()` funksiyasi; veb testlari (birlik va yig'ilgan server); haqiqiy Supabase bilan butun zanjir tekshiruvi. Paritet yakunlandi: 40 bog'langan, 2 bekor qilingan.
 - Migratsiya M4 ([M4_REPORT.md](M4_REPORT.md)): RLS siyosatlari va aniq huquqlar; tasdiqlanmagan hisob faqat o'z ariza holatini ko'radi; Admin ruxsatlari faqat TOTP'dan o'tgan seansda; Technical Administrator uchun shaxsiy maydonlarsiz ko'rinishlar; rol testlari baza darajasida va REST API orqali.
@@ -31,7 +33,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Sanalar Toshkent vaqti 
 ### O'zgartirildi
 
 - 1-versiya spetsifikatsiya `docs/v1/` ga ko'chirildi (tarix sifatida).
-- Egasining qarorlari (2026-11-30): M0–M7 bosqichlariga ruxsat (D-40); D-29, D-30, D-31, D-32, D-38, D-39 tasdiqlandi.
+- Egasining qarorlari (2026-11-30): M0–M7 bosqichlariga ruxsat (D-40); D-29, D-30, D-31, D-32, D-38, D-39 tasdiqlandi; texnik qarorlar va ish tartibi Claude'ga topshirildi (D-44). Shu asosda D-33, D-34, D-37, D-42, D-43 qabul qilindi.
+- Tuzatish: M4 hisobotida baza darajasidagi rol testlari soni 42 deb yozilgan edi — to'g'risi 39; M5 hisobotida muhit testlari 6 emas, 9.
 - [DECISIONS.md](DECISIONS.md): PROPOSED holatining ta'rifi aniqlashtirildi — egasi tasdiqlamaguncha taklif qaror hisoblanmaydi.
 
 ## 2026-11-29 — F0 poydevori (1-versiya bo'yicha)
