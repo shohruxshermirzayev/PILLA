@@ -2,18 +2,40 @@
 
 Qoida: test faqat haqiqatan bajarilgan bo'lsa "o'tdi" deyiladi. Muvaffaqiyatli yig'ish ishchi muhitga tayyorlik emas.
 
-## 1. Hozirgi testlar (2026-11-29, haqiqiy natija)
+## 1. Hozirgi testlar (2026-11-30, haqiqiy natija)
 
 | To'plam | Soni | Qayerda | Natija |
 |---|---|---|---|
-| `@pilla/shared` birlik testlari | 73 | Lokal, CI | O'tdi |
+| `@pilla/shared` birlik testlari | 86 (73 eski + 13 `accessV2`) | Lokal, CI | O'tdi |
 | `@pilla/api` birlik testlari | 4 | Lokal, CI | O'tdi |
-| Baza va API testlari (PGlite) | 42 | Lokal, CI | O'tdi |
-| Xuddi shu testlar haqiqiy PostgreSQL 18 da | 42 | CI | O'tdi |
+| Eski baza va API testlari (`apps/api/test`) | 42 | Jarayon ichidagi PostgreSQL (lokal, CI); PostgreSQL 18, compose, Supabase PostgreSQL 17.12 (CI); lokal Docker | O'tdi |
+| Yangi baza testlari (`supabase/tests`) | 89 | Jarayon ichidagi PostgreSQL (lokal, CI); haqiqiy Supabase (lokal, CI) | O'tdi |
+| Supabase to'plami tekshiruvi (`supabase-stack-check`) | 13 | Lokal, CI | O'tdi |
+| Paritet tekshiruvi: eski testlarning yangi tizimdagi o'rni | 42 ta eski test | CI | O'tdi: 36 bog'langan, 2 bekor qilingan, 4 tasi M5 ni kutadi |
 | Tarjima tekshiruvi (3 til) | — | Yig'ishda | O'tdi |
-| Bosh sahifa: 360 px, 44 px tugmalar, mavzu almashtirish | qo'lda skript | Lokal | O'tdi |
+| Bosh sahifa: 360 px, 44 px tugmalar, mavzu almashtirish | qo'lda skript | Lokal (2026-11-29) | O'tdi |
 
-`apps/api` olib tashlanganda (D-28) baza testlari `supabase/tests` ga ko'chiriladi.
+Eski baza testlari `supabase/tests` ga ko'chirilgan ([M2_REPORT.md](M2_REPORT.md) §3). Eski testlar o'chirilmagan: `apps/api` olib tashlanguncha (M8, alohida tasdiq bilan) CI'da yurishda davom etadi.
+
+### 1a. Baza testlari infratuzilmasi (D-32)
+
+| Narsa | Qanday ishlaydi |
+|---|---|
+| Bitta to'plam, ikki muhit | `SUPABASE_DB_URL` berilmasa — jarayon ichidagi PostgreSQL (PGlite), Docker kerak emas; berilsa — ishlab turgan Supabase. Ikkalasida bir xil test fayllari yuradi ([supabase/README.md](../supabase/README.md)) |
+| Supabase o'rnini bosuvchi | Jarayon ichidagi bazada Supabase yo'q; kerakli qismi (API rollari, `auth` sxemasi, `auth.uid()`) [supabase-shim.sql](../supabase/tests/support/supabase-shim.sql) bilan yaratiladi. Haqiqiy muhitga mosligini `environment` testlari ikkala muhitda tekshiradi |
+| Izolyatsiya | Har bir test tranzaksiya ichida ishlaydi va oxirida bekor qilinadi; bazada iz qolmaydi (test bilan tasdiqlangan) |
+| Kutilgan xatolar | `expectFailure()` amalni saqlash nuqtasi ichida bajaradi va PostgreSQL xato kodini qaytaradi; test shu tranzaksiyada davom etadi |
+| Rol nomidan so'rov | `asRole()` rolni almashtiradi va so'rov egasini `request.jwt.claims` ga yozadi — REST API har bir so'rovda qiladigan ishning o'zi. RLS testlari (M4) shunga tayanadi |
+| Nega ikkala muhit ham kerak | Ba'zi narsalar faqat haqiqiy Supabase'da ko'rinadi: masalan, K-11 (API rollarining standart huquqlari) jarayon ichidagi bazada yo'q edi. CI har doim ikkalasini yuritadi |
+
+### 1b. Regressiyadan himoya (CI)
+
+| Himoya | Nimani ushlaydi |
+|---|---|
+| Test soni chegarasi ([assert-test-count.mjs](../tools/ci/assert-test-count.mjs)) | Test o'chirilsa, o'tkazib yuborilsa yoki yiqilsa: umumiy paket 86, eski baza va API 42, yangi baza testlari 89 |
+| Paritet ro'yxati ([parity-manifest.json](../tools/ci/parity-manifest.json), [check-parity.mjs](../tools/ci/check-parity.mjs)) | Eski test qo'shilsa, o'chirilsa yoki nomi o'zgarsa; unga bog'langan yangi test yo'qolsa yoki yiqilsa |
+| Eski fayllar ([guard-deletions.sh](../tools/ci/guard-deletions.sh)) | `f0-final` tegidagi birorta fayl o'chirilsa |
+| Standart himoya testlari (`rls-defaults`) | Yangi jadvalda RLS yoqilmagan bo'lsa yoki API roliga kutilmagan huquq berilgan bo'lsa |
 
 ## 2. Test turlari
 

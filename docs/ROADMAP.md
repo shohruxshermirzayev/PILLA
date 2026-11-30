@@ -34,6 +34,7 @@ Tadqiqot jadvali talab qilsa, Phase 5 Phase 3 dan keyin, Phase 4 dan oldin bajar
 | Migratsiya M0 — tayyorgarlik ([M0_REPORT.md](M0_REPORT.md)); keyingi bosqichlar holati: [ARCHITECTURE_MIGRATION_PLAN.md](ARCHITECTURE_MIGRATION_PLAN.md) §9 | ✅ |
 | Migratsiya M1 — Supabase lokal va CI muhiti ([M1_REPORT.md](M1_REPORT.md)) | ✅ |
 | Migratsiya M2 — hisob, ruxsatlar va audit sxemasi Supabase migratsiyalarida; 82 test ikki muhitda ([M2_REPORT.md](M2_REPORT.md)) | ✅ |
+| Migratsiya M3 — test infratuzilmasi va paritet tekshiruvi: eski 42 testdan 36 tasi bog'langan, 2 tasi bekor, 4 tasi M5 da ([M3_REPORT.md](M3_REPORT.md)) | ✅ |
 | Egasining tasdig'i | ⏳ |
 
 Tasdiq: D-26, D-27, D-36.

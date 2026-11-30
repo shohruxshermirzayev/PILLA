@@ -12,6 +12,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Sanalar Toshkent vaqti 
 - GitHub Actions CI: yig'ish, lint, turlar, birlik testlari, baza testlari (PGlite va haqiqiy PostgreSQL 18).
 - CI `compose` ishi: `infra/docker/compose.dev.yml` dagi PostgreSQL va Redis GitHub serverida ishga tushiriladi, migratsiyalar va 42 ta baza testi ular ustida. Topilma: `minio/minio` tasviri Docker Hub'da yo'q (K-04).
 - [M0_READINESS.md](M0_READINESS.md): M0 tayyorgarligi tahlili, tarmoq va PR rejasi, himoya choralari.
+- Migratsiya M3 ([M3_REPORT.md](M3_REPORT.md)): paritet ro'yxati va tekshiruvchisi (eski 42 testning har biri yangi tizimda o'z o'rniga ega ekanini CI tekshiradi); `asRole()` yordamchisi; test izolyatsiyasi testlari; test soni chegaralari ko'tarildi.
 - Migratsiya M2 ([M2_REPORT.md](M2_REPORT.md)): `supabase/migrations/` — `profiles`, rollar (4 ta), ruxsatlar (18 ta), rol biriktirish, faqat qo'shiladigan audit jurnali; `accessV2` umumiy paketda; 82 ta baza testi jarayon ichidagi PostgreSQL'da va haqiqiy Supabase'da.
 - Xavfsizlik (K-11): API rollaridan avtomatik huquqlar (jumladan TRUNCATE) olib tashlandi; test har bir jadvalni tekshiradi.
 - Migratsiya M1 ([M1_REPORT.md](M1_REPORT.md)): `supabase/config.jsonc` (ochiq ro'yxatdan o'tish o'chiq, parol kamida 10 belgi, email tasdiqlash, TOTP), CI'da to'liq Supabase to'plami va 12 ta tekshiruv.
