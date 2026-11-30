@@ -1,0 +1,185 @@
+import { totp } from "@pilla/supabase/test-support/api";
+import { type Browser, expect, type Page, test } from "@playwright/test";
+import uz from "../../messages/uz.json";
+import { TestAccounts } from "./support/accounts";
+import { expectNoAxeViolations, expectNoHorizontalScroll } from "./support/axe";
+
+/**
+ * Admin: ikki bosqichli kirish (TOTP), arizalar navbati va qarorlar, foydalanuvchilar — haqiqiy brauzerda.
+ * Testlar ketma-ket: birinchisi Admin uchun TOTP'ni sozlaydi, keyingilari shu omil bilan kiradi.
+ */
+test.describe.configure({ mode: "serial" });
+
+const f = uz.Auth.fields;
+let accounts: TestAccounts;
+let adminUsername = "";
+let totpSecret = "";
+let lastStep = -1;
+
+test.beforeAll(async () => {
+  accounts = await TestAccounts.connect();
+  adminUsername = await accounts.admin();
+});
+test.afterAll(async () => {
+  await accounts?.cleanup();
+});
+
+/** Yangi 30 soniyalik oynaning kodi: bir kod ikki marta ishlatilmaydi. */
+async function freshCode(): Promise<string> {
+  let step = Math.floor(Date.now() / 30_000);
+  if (step <= lastStep) {
+    await new Promise((resolve) => setTimeout(resolve, (lastStep + 1) * 30_000 - Date.now() + 500));
+    step = Math.floor(Date.now() / 30_000);
+  }
+  lastStep = step;
+  return totp(totpSecret);
+}
+
+async function signIn(page: Page, username: string) {
+  await page.goto("/uz/login");
+  await page.getByLabel(f.username.label, { exact: true }).fill(username);
+  await page.getByLabel(f.password.label, { exact: true }).fill(accounts.password);
+  await page.getByRole("button", { name: uz.Auth.login.submit, exact: true }).click();
+  await expect(page).toHaveURL(/\/uz\/app$/);
+}
+
+/** Talaba ro'yxatdan o'tadi (alohida brauzer oynasida); uning sahifasi qaytadi. */
+async function registerStudent(browser: Browser, label: string): Promise<{ page: Page; username: string }> {
+  const page = await (await browser.newContext()).newPage();
+  const username = accounts.username(label);
+  await page.goto("/uz/register");
+  await page.getByLabel(f.username.label, { exact: true }).fill(username);
+  await page.getByLabel(f.password.label, { exact: true }).fill(accounts.password);
+  await page.getByLabel(f.passwordConfirm.label, { exact: true }).fill(accounts.password);
+  await page.getByLabel(f.lastName.label, { exact: true }).fill("Karimova");
+  await page.getByLabel(f.firstName.label, { exact: true }).fill("Aziza");
+  await page.getByLabel(f.patronymic.label, { exact: true }).fill("Anvar qizi");
+  await page.getByLabel(f.phone.label, { exact: true }).fill(accounts.phone());
+  await page.getByLabel(f.institution.label, { exact: true }).selectOption({ label: "Namangan davlat universiteti" });
+  await page.getByLabel(f.facultyName.label, { exact: true }).fill("Pedagogika fakulteti");
+  await page.getByLabel(f.specializationName.label, { exact: true }).fill("Boshlangʻich taʼlim");
+  await page.getByLabel(f.courseYear.label, { exact: true }).selectOption("2");
+  await page.getByLabel(f.groupName.label, { exact: true }).fill("BT-21");
+  await page.getByRole("button", { name: uz.Auth.register.submit }).click();
+  await expect(page.getByRole("heading", { level: 1, name: uz.Account.status.pending.title })).toBeVisible();
+  return { page, username };
+}
+
+/** Navbatdagi ariza kartasi (foydalanuvchi nomi bo'yicha). */
+const applicationCard = (page: Page, username: string) => page.locator("main li").filter({ hasText: username });
+
+test("Admin birinchi kirishda TOTP sozlaydi; busiz Admin bo'limi ochilmaydi", async ({ page }) => {
+  await signIn(page, adminUsername);
+  await expect(page.getByRole("heading", { level: 1, name: uz.Mfa.setup.title })).toBeVisible();
+
+  // TOTP'siz Admin bo'limiga kirib bo'lmaydi: hisob sahifasiga qaytariladi.
+  await page.goto("/uz/admin");
+  await expect(page).toHaveURL(/\/uz\/app$/);
+
+  await expectNoAxeViolations(page);
+  await page.getByRole("button", { name: uz.Mfa.setup.start }).click();
+  await expect(page.getByRole("img", { name: uz.Mfa.setup.qrAlt })).toBeVisible();
+  await expectNoAxeViolations(page);
+  totpSecret = (await page.getByTestId("totp-secret").textContent())?.trim() ?? "";
+  expect(totpSecret).toMatch(/^[A-Z2-7]{16,}$/);
+
+  // Noto'g'ri kod qabul qilinmaydi.
+  await page.getByLabel(uz.Mfa.code.label, { exact: true }).fill("000000");
+  await page.getByRole("button", { name: uz.Mfa.setup.submit }).click();
+  await expect(page.getByText(uz.Mfa.errors.invalid)).toBeVisible();
+
+  await page.getByLabel(uz.Mfa.code.label, { exact: true }).fill(await freshCode());
+  await page.getByRole("button", { name: uz.Mfa.setup.submit }).click();
+  await expect(page.getByRole("link", { name: uz.Account.home.adminLink })).toBeVisible();
+  await expect(page.getByText(uz.Account.home.staffIntro)).toBeVisible();
+});
+
+test("keyingi kirishda kod so'raladi; Admin arizani ko'rib chiqadi, talaba natijani ko'radi", async ({ page, browser }) => {
+  const student = await registerStudent(browser, "queue");
+
+  await signIn(page, adminUsername);
+  await expect(page.getByRole("heading", { level: 1, name: uz.Mfa.verify.title })).toBeVisible();
+  await page.getByLabel(uz.Mfa.code.label, { exact: true }).fill(await freshCode());
+  await page.getByRole("button", { name: uz.Mfa.verify.submit }).click();
+  await page.getByRole("link", { name: uz.Account.home.adminLink }).click();
+  await expect(page).toHaveURL(/\/uz\/admin$/);
+
+  const card = applicationCard(page, student.username);
+  await expect(card.getByRole("heading", { name: "Karimova Aziza Anvar qizi" })).toBeVisible();
+  await expectNoAxeViolations(page);
+
+  // Rad etish va ma'lumot so'rash izohsiz qabul qilinmaydi.
+  await card.getByRole("button", { name: uz.Admin.registrations.reject }).click();
+  await expect(card.getByText(uz.Admin.errors.reasonRequired)).toBeVisible();
+
+  // Qo'shimcha ma'lumot so'rash: talaba izohni ko'radi va arizani to'ldiradi.
+  await card.getByLabel(uz.Admin.registrations.reasonLabel, { exact: true }).fill("Guruh nomini toʻliq yozing");
+  await card.getByRole("button", { name: uz.Admin.registrations.requestInfo }).click();
+  await expect(applicationCard(page, student.username)).toHaveCount(0);
+
+  await student.page.reload();
+  await expect(student.page.getByText("Guruh nomini toʻliq yozing")).toBeVisible();
+  await student.page.getByLabel(f.groupName.label, { exact: true }).fill("BT-21-uzb");
+  await student.page.getByRole("button", { name: uz.Account.status.info_requested.submit }).click();
+  await expect(student.page.getByRole("heading", { level: 1, name: uz.Account.status.pending.title })).toBeVisible();
+
+  // Ariza navbatga qaytdi: Admin tasdiqlaydi.
+  await page.reload();
+  const again = applicationCard(page, student.username);
+  await expect(again.getByText("BT-21-uzb")).toBeVisible();
+  await again.getByRole("button", { name: uz.Admin.registrations.approve }).click();
+  await expect(applicationCard(page, student.username)).toHaveCount(0);
+  expect(await accounts.status(student.username)).toBe("active");
+
+  await student.page.reload();
+  await expect(student.page.getByRole("heading", { level: 1, name: "Xush kelibsiz, Aziza!" })).toBeVisible();
+
+  // Talaba Admin bo'limini ko'rmaydi: "topilmadi".
+  await student.page.goto("/uz/admin");
+  await expect(student.page.getByRole("heading", { name: uz.NotFound.title })).toBeVisible();
+});
+
+test("foydalanuvchilar: rol berish va olish, bloklash; Admin o'zini bloklay olmaydi va o'z Admin rolini ololmaydi", async ({ page, browser }) => {
+  const student = await registerStudent(browser, "users");
+  await accounts.review(student.username, "approved");
+
+  await signIn(page, adminUsername);
+  await page.getByLabel(uz.Mfa.code.label, { exact: true }).fill(await freshCode());
+  await page.getByRole("button", { name: uz.Mfa.verify.submit }).click();
+  await expect(page.getByRole("link", { name: uz.Account.home.adminLink })).toBeVisible();
+
+  await page.goto(`/uz/admin/users?q=${student.username}`);
+  const row = page.locator("main li").filter({ hasText: student.username }).first();
+  await expect(row.getByText(uz.Admin.statuses.active, { exact: true })).toBeVisible();
+  await expectNoAxeViolations(page);
+  // Telefon ekranida ham ishlaydi.
+  await page.setViewportSize({ width: 360, height: 780 });
+  await expectNoHorizontalScroll(page);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect(row.getByRole("button", { name: `${uz.Account.home.roles.student}` })).toBeVisible();
+
+  // Ekspert roli beriladi va olib tashlanadi.
+  await row.getByRole("combobox").selectOption("expert");
+  await row.getByRole("button", { name: uz.Admin.users.grantSubmit }).click();
+  await expect(row.getByRole("button", { name: uz.Account.home.roles.expert })).toBeVisible();
+  await row.getByRole("button", { name: uz.Account.home.roles.expert }).click();
+  await expect(row.getByRole("button", { name: uz.Account.home.roles.expert })).toHaveCount(0);
+
+  // Bloklash: talaba hisobi shu zahoti yopiladi; blokdan chiqarish.
+  await row.getByRole("button", { name: new RegExp(`^${uz.Admin.users.block}`) }).click();
+  await expect(row.getByText(uz.Admin.statuses.blocked, { exact: true })).toBeVisible();
+  await student.page.reload();
+  await expect(student.page.getByRole("heading", { level: 1, name: uz.Account.status.blocked.title })).toBeVisible();
+  await row.getByRole("button", { name: new RegExp(`^${uz.Admin.users.unblock}`) }).click();
+  await expect(row.getByText(uz.Admin.statuses.active, { exact: true })).toBeVisible();
+  await student.page.reload();
+  await expect(student.page.getByRole("heading", { level: 1, name: "Xush kelibsiz, Aziza!" })).toBeVisible();
+
+  // O'z hisobi: bloklash tugmasi yo'q; o'z Admin rolini olib tashlash baza tomonidan rad etiladi.
+  await page.goto(`/uz/admin/users?q=${adminUsername}`);
+  const self = page.locator("main li").filter({ hasText: adminUsername }).first();
+  await expect(self.getByText(uz.Admin.users.you, { exact: true })).toBeVisible();
+  await expect(self.getByRole("button", { name: new RegExp(`^${uz.Admin.users.block}`) })).toHaveCount(0);
+  await self.getByRole("button", { name: uz.Account.home.roles.admin }).click();
+  await expect(self.getByText(uz.Admin.errors.ownAccount)).toBeVisible();
+});

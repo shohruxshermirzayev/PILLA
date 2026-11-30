@@ -1,6 +1,8 @@
 import "server-only";
 import type { Locale } from "next-intl";
 import { connection } from "next/server";
+import { loadMfaState, type MfaState } from "@/lib/auth/mfa";
+import { logAuthError } from "@/lib/auth/result";
 import { EnvironmentError } from "@/lib/env";
 import { localizedName } from "@/lib/institutions";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
@@ -39,6 +41,8 @@ export type AccountView =
       review: { decision: string; reason: string | null } | null;
       roles: string[];
       institutionLabel: string | null;
+      /** Ikki bosqichli kirish holati (faqat tasdiqlangan hisob uchun). */
+      mfa: MfaState | null;
     };
 
 const PROFILE_COLUMNS =
@@ -61,8 +65,14 @@ export async function loadAccount(locale: Locale): Promise<AccountView> {
     return claimsError?.name === "AuthRetryableFetchError" ? { kind: "unavailable" } : { kind: "signed_out" };
   }
 
-  const { data: row, error } = await supabase.from("profiles").select(PROFILE_COLUMNS).maybeSingle();
-  if (error) return { kind: "unavailable" };
+  // Faqat o'z yozuvlari: Admin seansida baza barcha foydalanuvchilarni qaytaradi, shuning uchun filtr shart.
+  const userId = String(claims.claims.sub);
+  const aal = typeof claims.claims.aal === "string" ? claims.claims.aal : null;
+  const { data: row, error, status } = await supabase.from("profiles").select(PROFILE_COLUMNS).eq("id", userId).maybeSingle();
+  if (error) {
+    logAuthError("account.profile", { code: error.code, status });
+    return { kind: "unavailable" };
+  }
   if (!row) return { kind: "missing_profile" };
   const record = row as unknown as Record<string, unknown>;
   const text = (key: string) => (typeof record[key] === "string" ? (record[key] as string) : null);
@@ -90,15 +100,19 @@ export async function loadAccount(locale: Locale): Promise<AccountView> {
       .order("decided_at", { ascending: false })
       .limit(1)
       .maybeSingle(),
-    profile.status === "active" ? supabase.from("user_roles").select("role_code").is("revoked_at", null) : null,
+    profile.status === "active"
+      ? supabase.from("user_roles").select("role_code").eq("user_id", userId).is("revoked_at", null).is("scope_type", null)
+      : null,
     profile.institutionId ? supabase.from("institutions").select("name").eq("id", profile.institutionId).maybeSingle() : null,
   ]);
 
+  const roleCodes = (roles?.data ?? []).map((role) => String(role.role_code));
   return {
     kind: "ready",
     profile,
     review: review.data ? { decision: String(review.data.decision), reason: review.data.reason ?? null } : null,
-    roles: (roles?.data ?? []).map((role) => String(role.role_code)),
+    roles: roleCodes,
     institutionLabel: institution?.data ? localizedName(institution.data.name, locale) : profile.institutionOther,
+    mfa: profile.status === "active" ? await loadMfaState(supabase, roleCodes, aal) : null,
   };
 }

@@ -1,13 +1,12 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import uz from "../../messages/uz.json";
 import { TestAccounts } from "./support/accounts";
+import { expectNoAxeViolations as audit } from "./support/axe";
 
 /**
  * Qulaylik (docs/LOCALIZATION_AND_ACCESSIBILITY.md §4): axe tekshiruvi WCAG 2.2 A va AA qoidalari bo'yicha,
  * yorug' va qorong'i mavzuda. Topilgan har bir buzilish testni yiqitadi.
  */
-const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 let accounts: TestAccounts;
 
 test.beforeAll(async () => {
@@ -16,16 +15,6 @@ test.beforeAll(async () => {
 test.afterAll(async () => {
   await accounts?.cleanup();
 });
-
-async function audit(page: import("@playwright/test").Page) {
-  const result = await new AxeBuilder({ page }).withTags(TAGS).analyze();
-  const summary = result.violations.map((violation) => ({
-    rule: violation.id,
-    impact: violation.impact,
-    targets: violation.nodes.slice(0, 3).map((node) => node.target.join(" ")),
-  }));
-  expect(summary).toEqual([]);
-}
 
 for (const scheme of ["light", "dark"] as const) {
   test.describe(`${scheme === "light" ? "yorug'" : "qorong'i"} mavzu`, () => {

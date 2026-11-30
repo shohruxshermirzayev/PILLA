@@ -1,0 +1,95 @@
+"use server";
+
+import { accessV2, DATABASE_ERRORS } from "@pilla/shared";
+import { cookies } from "next/headers";
+import { refresh } from "next/cache";
+import { formText } from "@/lib/auth/form-state";
+import { logAuthError } from "@/lib/auth/result";
+import { EnvironmentError } from "@/lib/env";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+
+/**
+ * Admin amallari (AUTH-04, D-46). Har biri Adminning o'z seansi bilan bazadagi funksiyani chaqiradi:
+ * ruxsatni (Admin roli, ikki bosqichli kirish), holatni va "o'z hisobi ustidan" taqiqlarini baza tekshiradi,
+ * amal va audit yozuvi bitta tranzaksiyada. Bu yerda faqat kiritilgan qiymat shakli tekshiriladi.
+ */
+export interface AdminActionState {
+  attempt: number;
+  error?: "reasonRequired" | "notFound" | "invalidState" | "ownAccount" | "lastAdmin" | "failed";
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const DECISIONS = ["approved", "rejected", "info_requested"] as const;
+
+/** Baza xato kodidan forma xatosiga. */
+function mapError(code: string | undefined): AdminActionState["error"] {
+  switch (code) {
+    case DATABASE_ERRORS.notFound:
+      return "notFound";
+    case DATABASE_ERRORS.invalidState:
+      return "invalidState";
+    case DATABASE_ERRORS.ownAccount:
+      return "ownAccount";
+    case DATABASE_ERRORS.lastAdmin:
+      return "lastAdmin";
+    case "23514":
+      return "reasonRequired";
+    default:
+      return "failed";
+  }
+}
+
+async function callAdminFunction(
+  previous: AdminActionState,
+  name: string,
+  args: Record<string, unknown>,
+): Promise<AdminActionState> {
+  try {
+    const session = createSupabaseServerClient(await cookies());
+    const { error, status } = await session.rpc(name, args);
+    if (error) {
+      const mapped = mapError(error.code);
+      if (mapped === "failed") logAuthError(`admin.${name}`, { code: error.code, status });
+      return { attempt: previous.attempt + 1, error: mapped };
+    }
+  } catch (error) {
+    if (!(error instanceof EnvironmentError)) throw error;
+    console.error(`[pilla-web] ${error.message}`);
+    return { attempt: previous.attempt + 1, error: "failed" };
+  }
+  // Ro'yxat yangi holat bilan qayta chiziladi.
+  refresh();
+  return { attempt: previous.attempt + 1 };
+}
+
+export async function reviewAction(previous: AdminActionState, formData: FormData): Promise<AdminActionState> {
+  const profileId = formText(formData, "profileId");
+  const decision = formText(formData, "decision");
+  const reason = formText(formData, "reason").trim().slice(0, 1000);
+  if (!UUID.test(profileId) || !(DECISIONS as readonly string[]).includes(decision)) {
+    return { attempt: previous.attempt + 1, error: "failed" };
+  }
+  if (decision !== "approved" && reason === "") return { attempt: previous.attempt + 1, error: "reasonRequired" };
+  return callAdminFunction(previous, "review_registration", {
+    p_profile_id: profileId,
+    p_decision: decision,
+    p_reason: reason === "" ? null : reason,
+  });
+}
+
+export async function setBlockedAction(previous: AdminActionState, formData: FormData): Promise<AdminActionState> {
+  const profileId = formText(formData, "profileId");
+  const blocked = formText(formData, "blocked");
+  if (!UUID.test(profileId) || (blocked !== "true" && blocked !== "false")) return { attempt: previous.attempt + 1, error: "failed" };
+  return callAdminFunction(previous, "set_profile_blocked", { p_profile_id: profileId, p_blocked: blocked === "true" });
+}
+
+export async function roleAction(previous: AdminActionState, formData: FormData): Promise<AdminActionState> {
+  const userId = formText(formData, "userId");
+  const role = formText(formData, "role");
+  const operation = formText(formData, "operation");
+  if (!UUID.test(userId) || !accessV2.isRole(role) || (operation !== "grant" && operation !== "revoke")) {
+    return { attempt: previous.attempt + 1, error: "failed" };
+  }
+  return callAdminFunction(previous, operation === "grant" ? "grant_role" : "revoke_role", { p_user_id: userId, p_role_code: role });
+}

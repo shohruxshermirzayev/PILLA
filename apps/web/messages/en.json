@@ -282,11 +282,97 @@
         "expert": "Expert",
         "tech_admin": "Technical administrator",
         "admin": "Administrator"
-      }
+      },
+      "staffIntro": "Your account is approved and two-step sign-in is on.",
+      "adminLink": "Applications and users",
+      "expertPending": "The expert section opens in later stages."
     },
     "missingProfile": {
       "title": "Account details not found",
       "body": "There is no application for this account. Sign out and register again, or contact the administrator."
+    }
+  },
+  "Mfa": {
+    "setup": {
+      "title": "Set up two-step sign-in",
+      "body": "Two-step sign-in is required for your role. An authenticator app on your phone (for example, Google Authenticator or Microsoft Authenticator) shows a new code every 30 seconds; you enter it together with your password when you sign in.",
+      "start": "Start setup",
+      "starting": "Preparing…",
+      "step1": "Scan the QR code in the app.",
+      "qrAlt": "QR code for the authenticator app",
+      "secretLabel": "If the QR code cannot be scanned, enter this key in the app",
+      "step2": "Enter the 6-digit code the app shows.",
+      "submit": "Confirm",
+      "pending": "Checking…"
+    },
+    "verify": {
+      "title": "Two-step sign-in",
+      "body": "Enter the 6-digit code from your authenticator app.",
+      "submit": "Sign in",
+      "pending": "Checking…"
+    },
+    "code": {
+      "label": "Code",
+      "placeholder": "123456"
+    },
+    "errors": {
+      "invalid": "The code is wrong or has expired. Enter the new code from the app.",
+      "format": "Enter 6 digits"
+    }
+  },
+  "Admin": {
+    "metaTitle": "Administration",
+    "nav": {
+      "label": "Administration sections",
+      "registrations": "Applications",
+      "users": "Users"
+    },
+    "registrations": {
+      "title": "Applications",
+      "count": "Waiting for review: {count}",
+      "waitingForUser": "Waiting for more information: {count}",
+      "empty": "No new applications yet.",
+      "submitted": "Submitted",
+      "reasonLabel": "Note",
+      "reasonHint": "Required when declining or asking for information: the applicant sees it.",
+      "approve": "Approve",
+      "requestInfo": "Ask for information",
+      "reject": "Decline",
+      "pending": "Saving…"
+    },
+    "users": {
+      "title": "Users",
+      "search": "Search",
+      "searchPlaceholder": "Username, first or last name",
+      "status": "Status",
+      "allStatuses": "All",
+      "apply": "Show",
+      "empty": "No matching users.",
+      "roles": "Roles",
+      "noRoles": "No roles",
+      "grant": "Grant a role",
+      "grantSubmit": "Grant",
+      "revoke": "Remove the {role} role",
+      "block": "Block",
+      "unblock": "Unblock",
+      "you": "You",
+      "shown": "Shown: {count}"
+    },
+    "statuses": {
+      "pending": "Under review",
+      "info_requested": "Information requested",
+      "rejected": "Declined",
+      "active": "Active",
+      "blocked": "Blocked",
+      "deleted": "Deleted"
+    },
+    "errors": {
+      "reasonRequired": "Write a note: the applicant needs to know what to do",
+      "notFound": "Not found, or you are not allowed to do this.",
+      "invalidState": "The status has changed: refresh the page and try again.",
+      "ownAccount": "This cannot be done to your own account.",
+      "lastAdmin": "At least one active administrator must remain.",
+      "failed": "The action failed. Try again."
     }
   }
 }

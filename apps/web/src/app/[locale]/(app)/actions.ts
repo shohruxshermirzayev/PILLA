@@ -9,10 +9,13 @@ import { routing } from "@/i18n/routing";
 import { type FormState, formText } from "@/lib/auth/form-state";
 import { parseResubmission, RESUBMISSION_FIELDS, type ResubmissionField } from "@/lib/auth/registration-schema";
 import { logAuthError } from "@/lib/auth/result";
+import { startTotpEnrollment, type TotpEnrollment, verifyTotpCode } from "@/lib/auth/mfa";
+import { createRateLimiter, RATE_LIMITS, RateLimitUnavailableError, secondsUntilWindowEnds } from "@/lib/auth/rate-limit";
 import { EnvironmentError } from "@/lib/env";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-/** Hisob sahifasining server amali: arizani qayta yuborish. Chiqish — `POST /api/auth/logout`. */
+/** Hisob sahifasining server amallari: arizani qayta yuborish, ikki bosqichli kirish. Chiqish — `POST /api/auth/logout`. */
 
 function localeFrom(formData: FormData): Locale {
   const value = formText(formData, "locale");
@@ -84,6 +87,69 @@ export async function resubmitAction(
       break;
     default:
       return next({ code: "INTERNAL" });
+  }
+  redirect(getPathname({ href: "/app", locale }));
+}
+
+// ---------------------------------------------------------------------------------------------
+// Ikki bosqichli kirish (TOTP): sozlash va kodni tekshirish.
+// ---------------------------------------------------------------------------------------------
+
+export interface TotpState {
+  attempt: number;
+  enrollment?: TotpEnrollment;
+  error?: "invalid" | "format" | "RATE_LIMITED" | "UNAVAILABLE";
+  retryAfterSeconds?: number;
+}
+
+export async function startTotpAction(previous: TotpState): Promise<TotpState> {
+  try {
+    const session = createSupabaseServerClient(await cookies());
+    const { data } = await session.auth.getClaims();
+    if (!data?.claims) return { attempt: previous.attempt + 1, error: "UNAVAILABLE" };
+    const enrollment = await startTotpEnrollment(session);
+    if (!enrollment) return { attempt: previous.attempt + 1, error: "UNAVAILABLE" };
+    return { attempt: previous.attempt + 1, enrollment };
+  } catch (error) {
+    if (!(error instanceof EnvironmentError)) throw error;
+    console.error(`[pilla-web] ${error.message}`);
+    return { attempt: previous.attempt + 1, error: "UNAVAILABLE" };
+  }
+}
+
+export async function verifyTotpAction(previous: TotpState, formData: FormData): Promise<TotpState> {
+  const locale = localeFrom(formData);
+  const factorId = formText(formData, "factorId");
+  const code = formText(formData, "code").replace(/\s+/g, "");
+  const next = (extra: Omit<TotpState, "attempt" | "enrollment">): TotpState => ({
+    attempt: previous.attempt + 1,
+    enrollment: previous.enrollment,
+    ...extra,
+  });
+  if (!/^\d{6}$/.test(code) || !factorId) return next({ error: "format" });
+
+  try {
+    const session = createSupabaseServerClient(await cookies());
+    const { data } = await session.auth.getClaims();
+    const userId = data?.claims?.sub;
+    if (!userId) return next({ error: "UNAVAILABLE" });
+
+    // Kodni terib topishdan himoya: bitta hisob uchun 15 daqiqada 10 urinish.
+    const admin = createSupabaseAdminClient();
+    const attempts = await createRateLimiter(admin).record(RATE_LIMITS.mfaAccount, userId);
+    if (attempts > RATE_LIMITS.mfaAccount.limit) {
+      return next({ error: "RATE_LIMITED", retryAfterSeconds: secondsUntilWindowEnds(RATE_LIMITS.mfaAccount) });
+    }
+
+    const result = await verifyTotpCode(session, factorId, code);
+    if (result === "invalid") return next({ error: "invalid" });
+    if (result === "rate_limited") return next({ error: "RATE_LIMITED" });
+    if (result === "unavailable") return next({ error: "UNAVAILABLE" });
+  } catch (error) {
+    if (error instanceof RateLimitUnavailableError) return next({ error: "UNAVAILABLE" });
+    if (!(error instanceof EnvironmentError)) throw error;
+    console.error(`[pilla-web] ${error.message}`);
+    return next({ error: "UNAVAILABLE" });
   }
   redirect(getPathname({ href: "/app", locale }));
 }

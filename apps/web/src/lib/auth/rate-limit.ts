@@ -31,6 +31,8 @@ export const RATE_LIMITS = {
   registerIp: { name: "register:ip", windowSeconds: 60 * 60, limit: 60 },
   /** Bitta manzildan username bandligini so'rash. */
   usernameCheckIp: { name: "username-check:ip", windowSeconds: 60, limit: 60 },
+  /** Bitta hisob uchun ikki bosqichli kirish kodini tekshirish. */
+  mfaAccount: { name: "mfa:account", windowSeconds: 15 * 60, limit: 10 },
 } as const satisfies Record<string, RateLimitRule>;
 
 /** Hisoblagich ishlamayapti (baza javob bermadi). Bunday holatda amal bajarilmaydi. */

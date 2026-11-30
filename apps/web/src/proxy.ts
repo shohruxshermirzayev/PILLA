@@ -27,8 +27,8 @@ export default async function proxy(request: NextRequest) {
   return applySession(handleLocale(request));
 }
 
-/** `/{til}/app` va uning ichidagi sahifalar. */
-const ACCOUNT_PATH = new RegExp(`^/(${routing.locales.join("|")})/app(?:/|$)`, "i");
+/** Hisob va Admin sahifalari: `/{til}/app`, `/{til}/admin` va ularning ichidagilar. */
+const ACCOUNT_PATH = new RegExp(`^/(${routing.locales.join("|")})/(?:app|admin)(?:/|$)`, "i");
 
 export const config = {
   // API, Next.js ichki fayllari va nuqtali manzillar (rasm, shrift, favicon) bundan mustasno.

@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { ApplicationSummary, StatusPanel, StudentHome } from "@/components/account/account-sections";
 import { ResubmitForm } from "@/components/account/resubmit-form";
+import { TotpSetup, TotpVerify } from "@/components/account/totp";
 import { FormSkeleton } from "@/components/auth/auth-page";
 import { redirect } from "next/navigation";
 import { getPathname } from "@/i18n/navigation";
@@ -45,10 +46,12 @@ async function Account({ params }: { params: PageProps<"/[locale]/app">["params"
     return <StatusPanel tone="stopped" title={t("missingProfile.title")} body={t("missingProfile.body")} />;
   }
 
-  const { profile, review, roles, institutionLabel } = view;
+  const { profile, review, roles, institutionLabel, mfa } = view;
   switch (profile.status) {
     case "active":
-      return <StudentHome firstName={profile.firstName} roles={roles} />;
+      // Admin va Expert: ikki bosqichli kirishdan o'tmaguncha rol huquqlari ishlamaydi (bazada ham).
+      if (mfa?.required && !mfa.verified) return mfa.factorId ? <TotpVerify factorId={mfa.factorId} /> : <TotpSetup />;
+      return <StudentHome firstName={profile.firstName} roles={roles} staff={Boolean(mfa?.required)} />;
     case "pending":
       return (
         <>

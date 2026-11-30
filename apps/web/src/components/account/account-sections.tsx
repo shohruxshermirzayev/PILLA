@@ -2,6 +2,7 @@ import { MODULES } from "@pilla/shared";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { formatUzPhone } from "@pilla/shared";
+import { Link } from "@/i18n/navigation";
 import type { AccountProfile } from "@/lib/account";
 
 /** Hisob sahifasining bo'limlari (server komponentlari). */
@@ -72,7 +73,7 @@ export function ApplicationSummary({ profile, institutionLabel }: { profile: Acc
   );
 }
 
-export function StudentHome({ firstName, roles }: { firstName: string; roles: string[] }) {
+export function StudentHome({ firstName, roles, staff = false }: { firstName: string; roles: string[]; staff?: boolean }) {
   const t = useTranslations("Account.home");
   const tm = useTranslations("Home.modules");
   const knownRoles = roles.filter((role): role is "student" | "expert" | "tech_admin" | "admin" =>
@@ -93,7 +94,16 @@ export function StudentHome({ firstName, roles }: { firstName: string; roles: st
             ))}
           </ul>
         )}
-        <p className="mt-4 max-w-[62ch] text-[1.05rem] leading-relaxed text-muted">{t("intro")}</p>
+        <p className="mt-4 max-w-[62ch] text-[1.05rem] leading-relaxed text-muted">{staff ? t("staffIntro") : t("intro")}</p>
+        {knownRoles.includes("admin") && (
+          <Link
+            href="/admin"
+            className="mt-6 inline-flex h-12 items-center rounded-full bg-primary px-6 font-medium text-primary-fg transition-colors duration-150 hover:bg-primary-hover"
+          >
+            {t("adminLink")}
+          </Link>
+        )}
+        {knownRoles.includes("expert") && <p className="mt-4 text-muted">{t("expertPending")}</p>}
       </section>
 
       <section aria-labelledby="account-modules" className="mt-12">

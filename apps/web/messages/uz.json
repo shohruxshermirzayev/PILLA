@@ -282,11 +282,97 @@
         "expert": "Ekspert",
         "tech_admin": "Texnik administrator",
         "admin": "Administrator"
-      }
+      },
+      "staffIntro": "Hisobingiz tasdiqlangan va ikki bosqichli kirish yoqilgan.",
+      "adminLink": "Arizalar va foydalanuvchilar",
+      "expertPending": "Ekspert boʻlimi keyingi bosqichlarda ochiladi."
     },
     "missingProfile": {
       "title": "Hisob maʼlumotlari topilmadi",
       "body": "Bu hisob uchun ariza topilmadi. Tizimdan chiqing va qayta roʻyxatdan oʻting yoki administratorga murojaat qiling."
+    }
+  },
+  "Mfa": {
+    "setup": {
+      "title": "Ikki bosqichli kirishni sozlang",
+      "body": "Sizning rolingiz uchun ikki bosqichli kirish majburiy. Telefoningizdagi autentifikator ilovasi (masalan, Google Authenticator yoki Microsoft Authenticator) har 30 soniyada yangi kod beradi; kirishda parol bilan birga shu kod soʻraladi.",
+      "start": "Sozlashni boshlash",
+      "starting": "Tayyorlanmoqda…",
+      "step1": "Ilovada QR kodni skanerlang.",
+      "qrAlt": "Autentifikator ilovasi uchun QR kod",
+      "secretLabel": "QR kodni skanerlab boʻlmasa, ilovaga shu kalitni kiriting",
+      "step2": "Ilova koʻrsatgan 6 xonali kodni kiriting.",
+      "submit": "Tasdiqlash",
+      "pending": "Tekshirilmoqda…"
+    },
+    "verify": {
+      "title": "Ikki bosqichli kirish",
+      "body": "Autentifikator ilovasi koʻrsatgan 6 xonali kodni kiriting.",
+      "submit": "Kirish",
+      "pending": "Tekshirilmoqda…"
+    },
+    "code": {
+      "label": "Kod",
+      "placeholder": "123456"
+    },
+    "errors": {
+      "invalid": "Kod notoʻgʻri yoki muddati oʻtgan. Ilovadagi yangi kodni kiriting.",
+      "format": "6 ta raqam kiriting"
+    }
+  },
+  "Admin": {
+    "metaTitle": "Boshqaruv",
+    "nav": {
+      "label": "Boshqaruv boʻlimlari",
+      "registrations": "Arizalar",
+      "users": "Foydalanuvchilar"
+    },
+    "registrations": {
+      "title": "Arizalar",
+      "count": "Koʻrib chiqilishi kerak: {count}",
+      "waitingForUser": "Qoʻshimcha maʼlumot kutilmoqda: {count}",
+      "empty": "Hozircha yangi ariza yoʻq.",
+      "submitted": "Yuborilgan",
+      "reasonLabel": "Izoh",
+      "reasonHint": "Rad etish va qoʻshimcha maʼlumot soʻrashda majburiy: ariza egasi uni koʻradi.",
+      "approve": "Tasdiqlash",
+      "requestInfo": "Maʼlumot soʻrash",
+      "reject": "Rad etish",
+      "pending": "Saqlanmoqda…"
+    },
+    "users": {
+      "title": "Foydalanuvchilar",
+      "search": "Qidirish",
+      "searchPlaceholder": "Foydalanuvchi nomi, ism yoki familiya",
+      "status": "Holat",
+      "allStatuses": "Barchasi",
+      "apply": "Koʻrsatish",
+      "empty": "Mos foydalanuvchi topilmadi.",
+      "roles": "Rollar",
+      "noRoles": "Rol berilmagan",
+      "grant": "Rol berish",
+      "grantSubmit": "Berish",
+      "revoke": "{role} rolini olib tashlash",
+      "block": "Bloklash",
+      "unblock": "Blokdan chiqarish",
+      "you": "Siz",
+      "shown": "Koʻrsatilmoqda: {count}"
+    },
+    "statuses": {
+      "pending": "Koʻrib chiqilmoqda",
+      "info_requested": "Maʼlumot soʻralgan",
+      "rejected": "Rad etilgan",
+      "active": "Faol",
+      "blocked": "Bloklangan",
+      "deleted": "Oʻchirilgan"
+    },
+    "errors": {
+      "reasonRequired": "Izoh yozing: ariza egasi nima qilish kerakligini bilishi kerak",
+      "notFound": "Topilmadi yoki bu amal uchun ruxsat yoʻq.",
+      "invalidState": "Holat oʻzgargan: sahifani yangilab, qayta urinib koʻring.",
+      "ownAccount": "Oʻz hisobingiz ustida bu amalni bajarib boʻlmaydi.",
+      "lastAdmin": "Tizimda kamida bitta faol Admin qolishi kerak.",
+      "failed": "Amal bajarilmadi. Qayta urinib koʻring."
     }
   }
 }
