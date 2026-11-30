@@ -237,3 +237,41 @@ def test_oqimda_chegara_oshsa_oqim_boshlanmaydi() -> None:
     assert post(http, "/ai/generate/stream").status_code == 200
     r = post(http, "/ai/generate/stream")
     assert r.status_code == 429 and len(fake.calls) == 1
+
+
+# --- AI-06b: uzilgan oqim --------------------------------------------------------------------------------
+
+
+def test_uzilgan_oqim_band_qilingan_budjetni_qaytaradi_lekin_tezlik_hisobda_qoladi() -> None:
+    primary = FakeProvider(
+        replies=[Reply(text="bir ikki uch", error=ErrorKind.UNAVAILABLE, fail_after_chunks=1)]
+    )
+    http = make(primary)
+    guard = UsageGuard(Limits(daily_token_budget=1000, requests_per_minute=1))
+    http.app.state.usage_guard = guard
+    got = events(post(http, "/ai/generate/stream", {**BODY, "max_output_tokens": 1000}).text)
+    assert got[-1][0] == "error"
+    # Band qilingan miqdor qaytarilgan (qisman sarf yozilmaydi — README'dagi cheklov)...
+    assert guard._store.reserved_on(USER, guard._day()).tokens == 0
+    assert guard._store.spent_on(USER, guard._day()).tokens == 0
+    # ...lekin urinish tezlik chegarasida hisoblangan: ikkinchi so'rov rad etiladi.
+    assert post(http, "/ai/generate/stream").status_code == 429
+
+
+def test_muvaffaqiyatli_javobdan_keyin_band_qilingan_qolmaydi() -> None:
+    http = make(FakeProvider(replies=[Reply(text="bir ikki")]))
+    guard = UsageGuard(Limits(daily_token_budget=100_000))
+    http.app.state.usage_guard = guard
+    for path in ("/ai/generate", "/ai/generate/stream"):
+        assert post(http, path).status_code == 200
+    assert guard._store.reserved_on(USER, guard._day()).tokens == 0
+    assert guard._store.spent_on(USER, guard._day()).tokens > 0
+
+
+def test_502_band_qilinganni_qaytaradi() -> None:
+    http = make(FakeProvider(replies=[Reply(error=ErrorKind.UNAVAILABLE)]))
+    guard = UsageGuard(Limits(daily_token_budget=1000))
+    http.app.state.usage_guard = guard
+    for path in ("/ai/generate", "/ai/generate/stream"):
+        assert post(http, path, {**BODY, "max_output_tokens": 500}).status_code == 502
+    assert guard._store.reserved_on(USER, guard._day()).tokens == 0

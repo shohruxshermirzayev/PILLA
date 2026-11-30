@@ -80,8 +80,8 @@ def test_rad_etilgan_sorov_oynani_band_qilmaydi() -> None:
 
 def test_kunlik_token_budjeti_sarf_va_zahira_bilan_hisoblanadi() -> None:
     guard = UsageGuard(Limits(daily_token_budget=1000), clock=Clock())
-    guard.check("u1", reserve_tokens=500)
-    guard.record("u1", Usage(input_tokens=300, output_tokens=400))
+    reservation = guard.check("u1", reserve_tokens=500)
+    guard.record("u1", Usage(input_tokens=300, output_tokens=400), reservation)
     guard.check("u1", reserve_tokens=300)  # 700 + 300 = 1000 — chegarada, oshmagan
     with pytest.raises(LimitExceeded) as info:
         guard.check("u1", reserve_tokens=301)
@@ -163,3 +163,52 @@ def test_nol_yoki_manfiy_chegara_rad_etiladi(name: str) -> None:
     for value in ("0", "-1", "abc"):
         with pytest.raises(SettingsError):
             load_settings({name: value})
+
+
+# --- band qilish (AI-06c) --------------------------------------------------------------------------------
+
+
+def test_parallel_sorovlar_budjetni_birgalikda_oshira_olmaydi() -> None:
+    guard = UsageGuard(Limits(daily_token_budget=1000), clock=Clock())
+    first = guard.check("u1", reserve_tokens=600)  # hali yakunlanmagan
+    with pytest.raises(LimitExceeded):
+        guard.check("u1", reserve_tokens=600)  # sarf 0, lekin 600 band: 1200 > 1000
+    guard.record("u1", Usage(input_tokens=100, output_tokens=100), first)
+    guard.check("u1", reserve_tokens=800)  # 200 sarf + 800 = 1000
+
+
+def test_band_qilingan_miqdor_haqiqiy_songa_almashadi_ikki_marta_hisoblanmaydi() -> None:
+    guard = UsageGuard(Limits(daily_token_budget=1000), clock=Clock())
+    reservation = guard.check("u1", reserve_tokens=900)
+    guard.record("u1", Usage(input_tokens=50, output_tokens=50), reservation)
+    guard.check("u1", reserve_tokens=900)  # 100 sarf + 900
+
+
+def test_muvaffaqiyatsiz_sorov_band_qilinganni_qaytaradi_sarf_yozilmaydi() -> None:
+    guard = UsageGuard(Limits(daily_token_budget=1000), clock=Clock())
+    guard.release(guard.check("u1", reserve_tokens=1000))
+    guard.check("u1", reserve_tokens=1000)
+
+
+def test_pul_budjetida_ham_band_qilingan_hisobga_olinadi() -> None:
+    guard = UsageGuard(Limits(daily_cost_budget=Decimal("1")), pricing=PRICING, clock=Clock())
+    guard.check("u1", reserve_tokens=60_000)  # chiqish 10 USD/Mtok: 0.6
+    with pytest.raises(LimitExceeded):
+        guard.check("u1", reserve_tokens=60_000)  # 0.6 + 0.6 > 1
+
+
+def test_haqiqiy_parallel_oqimlarda_budjet_oshmaydi() -> None:
+    from concurrent.futures import ThreadPoolExecutor
+
+    guard = UsageGuard(Limits(daily_token_budget=1000), clock=Clock())
+
+    def attempt(_: int) -> bool:
+        try:
+            guard.check("u1", reserve_tokens=100)
+        except LimitExceeded:
+            return False
+        return True
+
+    with ThreadPoolExecutor(32) as pool:
+        admitted = sum(pool.map(attempt, range(200)))
+    assert admitted == 10

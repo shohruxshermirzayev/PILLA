@@ -171,3 +171,72 @@ def test_sinov_vektori_hujjatdagi_bilan_mos() -> None:
         nonce="A" * 24,
     )
     assert headers[HEADER_SIGNATURE] == "7fda9b13c327c2142f1657a9565591d6c91dc4928f3bbdcb2a8dd683e150f9c2"
+
+
+# --- tana hajmi (AI-06a) ---------------------------------------------------------------------------------
+
+
+def make_small(limit: int) -> TestClient:
+    app = create_app(load_settings({"AI_INTERNAL_SECRET": SECRET, "AI_MAX_BODY_BYTES": str(limit)}))
+
+    @app.post("/ai/_probe")
+    async def probe(caller: Caller = Depends(app.state.require_caller)) -> dict:  # noqa: B008
+        return {"user": caller.user_id}
+
+    return TestClient(app)
+
+
+def test_chegaradagi_tana_otadi_oshgani_413() -> None:
+    http = make_small(100)
+    ok = b"x" * 100
+    assert (
+        http.post(
+            "/ai/_probe",
+            content=ok,
+            headers=sign_request(SECRET, method="POST", path="/ai/_probe", user_id=USER, body=ok),
+        ).status_code
+        == 200
+    )
+    big = b"x" * 101
+    r = http.post(
+        "/ai/_probe",
+        content=big,
+        headers=sign_request(SECRET, method="POST", path="/ai/_probe", user_id=USER, body=big),
+    )
+    assert r.status_code == 413 and r.json() == {"detail": "body_too_large"}
+
+
+def test_content_length_yolgon_bolsa_ham_haqiqiy_baytlar_sanaladi() -> None:
+    http = make_small(100)
+    big = b"x" * 500
+
+    def chunks():  # Content-Length yo'q (chunked): faqat haqiqiy baytlar bo'yicha chegara ishlaydi
+        for i in range(0, len(big), 50):
+            yield big[i : i + 50]
+
+    headers = sign_request(SECRET, method="POST", path="/ai/_probe", user_id=USER, body=big)
+    assert http.post("/ai/_probe", content=chunks(), headers=headers).status_code == 413
+
+
+def test_katta_tana_imzo_hisoblanmasdan_rad_etiladi(monkeypatch: pytest.MonkeyPatch) -> None:
+    import pilla_ai.internal_auth as module
+
+    http = make_small(10)
+    big = b"x" * 11
+    headers = sign_request(SECRET, method="POST", path="/ai/_probe", user_id=USER, body=big)
+    calls: list[int] = []
+    original = module.canonical_string
+    monkeypatch.setattr(module, "canonical_string", lambda **kw: calls.append(1) or original(**kw))
+    assert http.post("/ai/_probe", content=big, headers=headers).status_code == 413
+    assert calls == []
+
+
+def test_imzosiz_sorov_401_katta_tana_413() -> None:
+    http = make_small(10)
+    assert http.post("/ai/_probe", content=b"x" * 5).status_code == 401
+    assert http.post("/ai/_probe", content=b"x" * 11).status_code == 413
+
+
+def test_notogri_chegara_sozlamasi_rad_etiladi() -> None:
+    with pytest.raises(SettingsError):
+        load_settings({"AI_MAX_BODY_BYTES": "0"})

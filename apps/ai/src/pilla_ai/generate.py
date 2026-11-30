@@ -21,7 +21,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .gateway import AllProvidersFailed, GatewayResult, ProviderGateway, StreamInterrupted
 from .internal_auth import Caller
-from .limits import LimitExceeded, UsageGuard
+from .limits import LimitExceeded, Reservation, UsageGuard
 from .pii import Scrubbed, StreamRestorer, scrub_request
 from .providers.base import ChatMessage, GenerateRequest, TextDelta
 
@@ -102,31 +102,35 @@ def register(app: FastAPI) -> None:
             return request, None
         return scrub_request(request, tuple(body.known_names))
 
-    def admit(body: GenerateBody, caller: Caller) -> tuple[ProviderGateway, UsageGuard]:
+    def admit(body: GenerateBody, caller: Caller) -> tuple[ProviderGateway, UsageGuard, Reservation]:
         _validate_sizes(body)
         gw = gateway()
         g = guard()
         try:
-            g.check(caller.user_id, reserve_tokens=body.max_output_tokens)
+            reservation = g.check(caller.user_id, reserve_tokens=body.max_output_tokens)
         except LimitExceeded as error:
             raise _limit_error(error) from None
-        return gw, g
+        return gw, g, reservation
 
     @router.post("/ai/generate")
     async def generate(body: GenerateBody, caller: Caller = caller_dep) -> JSONResponse:
-        gw, g = admit(body, caller)
+        gw, g, reservation = admit(body, caller)
         request, state = prepare(body)
         scrub_on = state is not None
         try:
             outcome = await gw.generate(request)
         except AllProvidersFailed as error:
+            g.release(reservation)
             raise HTTPException(status_code=502, detail="provider_unavailable") from error
-        cost = g.record(caller.user_id, outcome.result.usage)
+        except BaseException:
+            g.release(reservation)  # uzilish/bekor qilish: band qilingan miqdor qaytariladi
+            raise
+        cost = g.record(caller.user_id, outcome.result.usage, reservation)
         return JSONResponse(_result_payload(outcome, cost, state, scrub_on))
 
     @router.post("/ai/generate/stream")
     async def generate_stream(body: GenerateBody, caller: Caller = caller_dep) -> StreamingResponse:
-        gw, g = admit(body, caller)
+        gw, g, reservation = admit(body, caller)
         request, state = prepare(body)
         scrub_on = state is not None
         events = gw.stream(request).__aiter__()
@@ -136,10 +140,15 @@ def register(app: FastAPI) -> None:
         try:
             first = await events.__anext__()
         except AllProvidersFailed as error:
+            g.release(reservation)
             raise HTTPException(status_code=502, detail="provider_unavailable") from error
+        except BaseException:
+            g.release(reservation)
+            raise
 
         async def sse() -> AsyncIterator[bytes]:
             event: Any = first
+            settled = False
             try:
                 while True:
                     if isinstance(event, TextDelta):
@@ -147,7 +156,8 @@ def register(app: FastAPI) -> None:
                         if text:
                             yield _sse("delta", {"text": text})
                     else:
-                        cost = g.record(caller.user_id, event.result.usage)
+                        cost = g.record(caller.user_id, event.result.usage, reservation)
+                        settled = True
                         tail = restorer.flush() if restorer else ""
                         if tail:
                             yield _sse("delta", {"text": tail})
@@ -158,6 +168,10 @@ def register(app: FastAPI) -> None:
                 # Qisman javob to'liq deb ko'rsatilmaydi: "done" yuborilmaydi, boshqa model javobi ulanmaydi.
                 yield _sse("error", {"kind": "stream_interrupted", "official": False})
             finally:
+                if not settled:
+                    # Oqim uzildi yoki mijoz ketdi: qisman sarf hisobga olinmaydi (README'dagi cheklov);
+                    # band qilingan miqdor qaytariladi, tezlik chegarasidagi urinish saqlanadi.
+                    g.release(reservation)
                 await events.aclose()  # type: ignore[attr-defined]
 
         return StreamingResponse(

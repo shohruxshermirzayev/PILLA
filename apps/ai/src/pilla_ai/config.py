@@ -21,6 +21,7 @@ from pydantic import (
     model_validator,
 )
 
+from .body_limit import DEFAULT_MAX_BODY_BYTES
 from .internal_auth import MIN_SECRET_LENGTH
 from .limits import Limits, Pricing
 from .providers.claude import DEFAULT_MODEL as DEFAULT_CLAUDE_MODEL
@@ -41,6 +42,7 @@ ENV_NAMES = {
     "AI_MAX_RETRIES": "max_retries",
     "AI_ALLOW_FAKE_PROVIDER": "allow_fake_provider",
     "AI_INTERNAL_SECRET": "internal_secret",
+    "AI_MAX_BODY_BYTES": "max_body_bytes",
     "AI_PII_SCRUB_ENABLED": "pii_scrub_enabled",
     "AI_RATE_LIMIT_PER_MINUTE": "rate_limit_per_minute",
     "AI_DAILY_TOKEN_BUDGET": "daily_token_budget",
@@ -85,6 +87,8 @@ class Settings(BaseModel):
 
     # Next.js serveri bilan umumiy sir (ichki autentifikatsiya). Berilmasa himoyalangan manzillar yopiq.
     internal_secret: SecretStr | None = None
+    # So'rov tanasining yuqori chegarasi (bayt); oshsa 413, imzo hisoblanmaydi.
+    max_body_bytes: int = Field(default=DEFAULT_MAX_BODY_BYTES, gt=0, le=64 * 1024 * 1024)
 
     @field_validator("internal_secret")
     @classmethod

@@ -138,7 +138,10 @@ def _unauthorized() -> HTTPException:
 
 
 def make_dependency(
-    secret: str | None, *, nonces: NonceStore | None = None, clock: Callable[[], float] = time.time
+    secret: str | None,
+    *,
+    nonces: NonceStore | None = None,
+    clock: Callable[[], float] = time.time,
 ) -> Callable[[Request], object]:
     """FastAPI bog'liqligi: `Depends(...)` bilan himoyalangan manzilga ulanadi va `Caller` qaytaradi."""
     store = nonces or NonceStore(MAX_SKEW_SECONDS * 2, clock)
@@ -162,6 +165,8 @@ def make_dependency(
         ):
             raise _unauthorized()
 
+        # Tana hajmi chegarasi ASGI middleware'da (body_limit.py), bu yerga katta tana yetib kelmaydi.
+        body = await request.body()
         message = canonical_string(
             method=request.method,
             path=request.url.path,
@@ -169,7 +174,7 @@ def make_dependency(
             timestamp=timestamp,
             nonce=nonce,
             user_id=user_id,
-            body=await request.body(),
+            body=body,
         )
         expected = hmac.new(key, message.encode(), hashlib.sha256).hexdigest()
         # Avval imzo, keyin vaqt va nonce: noto'g'ri imzo nonce'ni "yoqib yubormaydi".

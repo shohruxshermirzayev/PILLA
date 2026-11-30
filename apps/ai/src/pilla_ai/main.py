@@ -9,6 +9,7 @@ from datetime import UTC, datetime
 
 from fastapi import FastAPI
 
+from .body_limit import BodyLimitMiddleware
 from .config import Settings, load_settings
 from .generate import register as register_generate
 from .internal_auth import make_dependency
@@ -21,6 +22,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Avtomatik hujjat sahifalari o'chiq: bu ichki xizmat, uning sxemasi tashqariga ko'rsatilmaydi.
     app = FastAPI(title="PILLA AI", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = settings
+    app.add_middleware(BodyLimitMiddleware, max_bytes=settings.max_body_bytes)
     app.state.gateway = build_gateway(settings)
     # Himoyalangan manzillar `Depends(app.state.require_caller)` bilan ulanadi.
     secret = settings.internal_secret.get_secret_value() if settings.internal_secret else None
