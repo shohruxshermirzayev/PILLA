@@ -10,8 +10,17 @@ import os
 from collections.abc import Mapping
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, SecretStr, ValidationError, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    SecretStr,
+    ValidationError,
+    field_validator,
+    model_validator,
+)
 
+from .internal_auth import MIN_SECRET_LENGTH
 from .providers.claude import DEFAULT_MODEL as DEFAULT_CLAUDE_MODEL
 
 ProviderName = Literal["claude", "openai", "gemini", "fake"]
@@ -29,6 +38,7 @@ ENV_NAMES = {
     "AI_TIMEOUT_SECONDS": "timeout_seconds",
     "AI_MAX_RETRIES": "max_retries",
     "AI_ALLOW_FAKE_PROVIDER": "allow_fake_provider",
+    "AI_INTERNAL_SECRET": "internal_secret",
 }
 _FIELD_TO_ENV = {field: env for env, field in ENV_NAMES.items()}
 
@@ -64,6 +74,16 @@ class Settings(BaseModel):
 
     # Soxta provayder faqat test va lokal ishlab chiqish uchun.
     allow_fake_provider: bool = False
+
+    # Next.js serveri bilan umumiy sir (ichki autentifikatsiya). Berilmasa himoyalangan manzillar yopiq.
+    internal_secret: SecretStr | None = None
+
+    @field_validator("internal_secret")
+    @classmethod
+    def _internal_secret_is_long_enough(cls, value: SecretStr | None) -> SecretStr | None:
+        if value is not None and len(value.get_secret_value()) < MIN_SECRET_LENGTH:
+            raise ValueError("internal_secret: juda qisqa")
+        return value
 
     def configured(self, name: ProviderName) -> bool:
         """Provayderni ishlatish uchun kerakli hamma narsa (kalit, model) berilganmi."""
