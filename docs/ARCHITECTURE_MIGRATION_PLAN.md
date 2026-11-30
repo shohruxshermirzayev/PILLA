@@ -91,7 +91,7 @@ Har bir bosqich o'z tarmog'ida; oldingi bosqich tarmog'i ustiga quriladi. Pull r
 | M1 — Supabase loyihasi | ✅ Bajarildi (2026-11-30) | `migration/m1-supabase` | [M1_REPORT.md](M1_REPORT.md); CI run [46349032882](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46349032882) |
 | M2 — Sxema pariteti | ✅ Bajarildi (2026-11-30) | `migration/m2-schema` | [M2_REPORT.md](M2_REPORT.md); CI run [46350237693](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46350237693) |
 | M3 — Test infratuzilmasi | ✅ Bajarildi (2026-11-30) | `migration/m3-tests` | [M3_REPORT.md](M3_REPORT.md); CI run [46352200794](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46352200794) |
-| M4 — RLS | ⏳ | `migration/m4-rls` | — |
+| M4 — RLS | ✅ Bajarildi (2026-11-30) | `migration/m4-rls` | [M4_REPORT.md](M4_REPORT.md); CI run [46353536235](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46353536235) |
 | M5 — Next.js server qatlami | ⏳ | `migration/m5-next-server` | — |
 | M6 — FastAPI skeleti | ⏳ | `migration/m6-fastapi` | — |
 | M7 — Paritet hisoboti | ⏳ | — | — |

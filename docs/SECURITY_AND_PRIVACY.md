@@ -16,8 +16,8 @@ Holat: talablar CONFIRMED; amalga oshirish Phase 1 dan boshlanadi. Bu hujjat yur
 | Chora | Tavsif |
 |---|---|
 | Parol siyosati | Kamida 10 belgi; keng tarqalgan parollar taqiqlangan; username bilan bir xil emas |
-| Admin tasdig'i | Tasdiqlanmagan hisob hech qanday ma'lumot ko'rmaydi (RLS) |
-| 2FA | Admin va Expert uchun TOTP majburiy |
+| Admin tasdig'i | Tasdiqlanmagan hisob hech qanday ma'lumot ko'rmaydi (RLS); faqat o'z ariza holatini ko'radi. Amalga oshirilgan va testlangan (M4) |
+| 2FA | Admin va Expert uchun TOTP majburiy. Bazada tekshiriladi: bu rollarning ruxsatlari faqat TOTP'dan o'tgan seansda amal qiladi (M4) |
 | Seans | Avtomatik muddat; Admin uchun qisqaroq; masofadan tugatish; parol o'zgarsa barcha seanslar tugaydi |
 | Yangi qurilma | Ogohlantirish (platforma ichida, email bo'lsa) |
 | Shubhali faollik | Ko'p muvaffaqiyatsiz kirish, odatiy bo'lmagan joy: `security_events`, Admin'ga signal |

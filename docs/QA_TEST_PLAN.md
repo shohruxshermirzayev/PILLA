@@ -9,7 +9,8 @@ Qoida: test faqat haqiqatan bajarilgan bo'lsa "o'tdi" deyiladi. Muvaffaqiyatli y
 | `@pilla/shared` birlik testlari | 86 (73 eski + 13 `accessV2`) | Lokal, CI | O'tdi |
 | `@pilla/api` birlik testlari | 4 | Lokal, CI | O'tdi |
 | Eski baza va API testlari (`apps/api/test`) | 42 | Jarayon ichidagi PostgreSQL (lokal, CI); PostgreSQL 18, compose, Supabase PostgreSQL 17.12 (CI); lokal Docker | O'tdi |
-| Yangi baza testlari (`supabase/tests`) | 89 | Jarayon ichidagi PostgreSQL (lokal, CI); haqiqiy Supabase (lokal, CI) | O'tdi |
+| Yangi baza va rol testlari (`supabase/tests`) | 131 | Jarayon ichidagi PostgreSQL (lokal, CI); haqiqiy Supabase (lokal, CI) | O'tdi |
+| REST API orqali rol testlari, haqiqiy tokenlar va TOTP bilan (`supabase/tests/api`) | 14 | Haqiqiy Supabase (lokal, CI) | O'tdi |
 | Supabase to'plami tekshiruvi (`supabase-stack-check`) | 13 | Lokal, CI | O'tdi |
 | Paritet tekshiruvi: eski testlarning yangi tizimdagi o'rni | 42 ta eski test | CI | O'tdi: 36 bog'langan, 2 bekor qilingan, 4 tasi M5 ni kutadi |
 | Tarjima tekshiruvi (3 til) | — | Yig'ishda | O'tdi |
@@ -32,10 +33,11 @@ Eski baza testlari `supabase/tests` ga ko'chirilgan ([M2_REPORT.md](M2_REPORT.md
 
 | Himoya | Nimani ushlaydi |
 |---|---|
-| Test soni chegarasi ([assert-test-count.mjs](../tools/ci/assert-test-count.mjs)) | Test o'chirilsa, o'tkazib yuborilsa yoki yiqilsa: umumiy paket 86, eski baza va API 42, yangi baza testlari 89 |
+| Test soni chegarasi ([assert-test-count.mjs](../tools/ci/assert-test-count.mjs)) | Test o'chirilsa, o'tkazib yuborilsa yoki yiqilsa: umumiy paket 86, eski baza va API 42, yangi baza va rol testlari 131 (jarayon ichidagi baza) va 145 (haqiqiy Supabase) |
 | Paritet ro'yxati ([parity-manifest.json](../tools/ci/parity-manifest.json), [check-parity.mjs](../tools/ci/check-parity.mjs)) | Eski test qo'shilsa, o'chirilsa yoki nomi o'zgarsa; unga bog'langan yangi test yo'qolsa yoki yiqilsa |
 | Eski fayllar ([guard-deletions.sh](../tools/ci/guard-deletions.sh)) | `f0-final` tegidagi birorta fayl o'chirilsa |
-| Standart himoya testlari (`rls-defaults`) | Yangi jadvalda RLS yoqilmagan bo'lsa yoki API roliga kutilmagan huquq berilgan bo'lsa |
+| Standart himoya testlari (`rls-defaults`) | Yangi jadvalda RLS yoqilmagan bo'lsa yoki API roliga ro'yxatdan tashqari huquq berilgan bo'lsa (huquqlar ro'yxati aniq solishtiriladi) |
+| Rol testlari (`rls`, `api/rls.api`) | Siyosat bo'shashsa: tasdiqlanmagan hisob, talaba, ekspert, texnik administrator yoki TOTP'siz Admin ortiqcha narsa ko'rsa. Testlarning o'zi qoidalarni ataylab buzish bilan sinalgan ([M4_REPORT.md](M4_REPORT.md) §5) |
 
 ## 2. Test turlari
 

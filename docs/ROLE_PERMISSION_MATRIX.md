@@ -1,6 +1,6 @@
 # Rollar va ruxsatlar matritsasi
 
-Rollar (CONFIRMED): **Admin**, **Student**, **Expert**, **Technical Administrator**. Ruxsatlar ikki qatlamda tekshiriladi: server kodida va RLS'da. Holat: rollar va ruxsat kodlari bazada va umumiy paketda amalga oshirilgan (M2, 5-bo'lim); RLS siyosatlari M4 da; qolgan kataklar tegishli funksiyalar bilan birga.
+Rollar (CONFIRMED): **Admin**, **Student**, **Expert**, **Technical Administrator**. Ruxsatlar ikki qatlamda tekshiriladi: server kodida va RLS'da. Holat: rollar va ruxsat kodlari bazada va umumiy paketda amalga oshirilgan (M2, 5-bo'lim); hisob, rollar va audit uchun RLS siyosatlari va rol testlari amalga oshirilgan (M4, [M4_REPORT.md](M4_REPORT.md) §2, §4); qolgan kataklar tegishli funksiyalar bilan birga.
 
 ## 1. Model
 
@@ -49,7 +49,7 @@ Belgilar: ✓ hammasi · **o'** o'ziniki · **b** biriktirilgan · **n** niqobla
 
 1. **Expert** barcha talabalar yoki tadqiqot yozuvlariga avtomatik kirmaydi: faqat `expert_assignments` dagi faol biriktirishlar.
 2. **Technical Administrator** shaxsiy ma'lumotni standart holatda niqoblangan ko'radi. To'liq kirish faqat Admin bergan, muddati cheklangan va auditlanadigan ruxsat (`sensitive_access_grants`) bilan.
-3. **Admin va Expert** uchun ikki bosqichli kirish (TOTP) majburiy.
+3. **Admin va Expert** uchun ikki bosqichli kirish (TOTP) majburiy. Bazada tekshiriladi: bu rollarning ruxsatlari faqat TOTP'dan o'tgan (`aal2`) seansda amal qiladi (M4; talqin D-42).
 4. Admin o'z rolini olib tashlay olmaydi; tizimda kamida bitta faol Admin qoladi.
 5. Ruxsat berilmagan obyekt uchun javob "topilmadi": obyekt mavjudligi oshkor bo'lmaydi.
 6. Rol berish, olib tashlash, niqobsiz kirish va barcha Admin amallari auditga yoziladi.
