@@ -11,21 +11,21 @@ Holatlar: `TODO` → `IN_PROGRESS` → `READY_FOR_REVIEW` → `IN_REVIEW` → `M
 
 | ID | Vazifa | Agent | Holat | Bog'liq | Talab | Branch / merge commit | Testlar · CI |
 |---|---|---|---|---|---|---|---|
-| DB-01 | Seanslar: ro'yxat, tugatish (o'zi va Admin), audit | DB | IN_REVIEW → merge qilindi, CI kutilmoqda | — | AUTH-09 | agent/db @ e6b7db2 (develop'ga merge) | PGlite 436 (yashil) · CI: kutilmoqda |
-| DB-02 | `security_events`, tanish qurilmalar | DB | IN_REVIEW → merge qilindi, CI kutilmoqda | — | AUTH-10 | agent/db @ e6b7db2 (develop'ga merge) | PGlite 436 (yashil) · CI: kutilmoqda |
-| DB-03 | Muassasalar ma'lumotnomasini Admin yuritishi | DB | IN_REVIEW → merge qilindi, CI kutilmoqda | — | D-47 | agent/db @ e6b7db2 (develop'ga merge) | PGlite 436 (yashil) · CI: kutilmoqda |
-| DB-04 | Email tasdiqlash va tiklash tokenlari | DB | IN_REVIEW → merge qilindi, CI kutilmoqda | — | AUTH-05, AUTH-07 | agent/db @ e6b7db2 (develop'ga merge) | PGlite 436 (yashil) · CI: kutilmoqda |
-| DB-05 | Tech Admin vaqtinchalik to'liq kirishi | DB | IN_REVIEW → merge qilindi, CI kutilmoqda | — | RBAC-04 | agent/db @ e6b7db2 (develop'ga merge) | PGlite 436 (yashil) · CI: kutilmoqda |
+| DB-01 | Seanslar: ro'yxat, tugatish (o'zi va Admin), audit | DB | MERGED | — | AUTH-09 | merge 0bdb6b5 | PGlite 436 · haqiqiy Supabase 467 · CI: [46488782880](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46488782880) ✅ |
+| DB-02 | `security_events`, tanish qurilmalar | DB | MERGED | — | AUTH-10 | merge 0bdb6b5 | PGlite 436 · haqiqiy Supabase 467 · CI: [46488782880](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46488782880) ✅ |
+| DB-03 | Muassasalar ma'lumotnomasini Admin yuritishi | DB | MERGED | — | D-47 | merge 0bdb6b5 | PGlite 436 · haqiqiy Supabase 467 · CI: [46488782880](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46488782880) ✅ |
+| DB-04 | Email tasdiqlash va tiklash tokenlari | DB | MERGED | — | AUTH-05, AUTH-07 | merge 0bdb6b5 | PGlite 436 · haqiqiy Supabase 467 · CI: [46488782880](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46488782880) ✅ |
+| DB-05 | Tech Admin vaqtinchalik to'liq kirishi | DB | MERGED | — | RBAC-04 | merge 0bdb6b5 | PGlite 436 · haqiqiy Supabase 467 · CI: [46488782880](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46488782880) ✅ |
 | WEB-01 | Parolni tiklash: server, `/recover`, Admin tugmasi, chegara | WEB | MERGED | — | AUTH-07, AUTH-11 | eab9b51 (merge: develop) | veb 213/45 · integration 30 · brauzer 42 · CI: [46485516567](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46485516567) ✅ |
 | WEB-02 | 404 sahifa JavaScript'siz (K-13) | WEB | TODO | — | — | — | — |
-| WEB-03 | Seanslar sahifasi | WEB | BLOCKED (DB-01) | DB-01 | AUTH-09 | — | — |
-| WEB-04 | Yangi qurilma ogohlantirishi, xavfsizlik hodisalari | WEB | BLOCKED (DB-02) | DB-02 | AUTH-10 | — | — |
-| WEB-05 | Admin: muassasalar sahifasi | WEB | BLOCKED (DB-03) | DB-03 | D-47 | — | — |
-| WEB-06 | Email tasdiqlash va tiklash sahifalari | WEB | BLOCKED (DB-04) | DB-04 | AUTH-05, AUTH-07 | — | — |
-| WEB-07 | Tech Admin paneli | WEB | BLOCKED (DB-05) | DB-05 | RBAC-04 | — | — |
+| WEB-03 | Seanslar sahifasi | WEB | BLOCKED (lokal bazaga migratsiya — Q-1, egasi ruxsati; DB-01) | DB-01 | AUTH-09 | — | — |
+| WEB-04 | Yangi qurilma ogohlantirishi, xavfsizlik hodisalari | WEB | BLOCKED (lokal bazaga migratsiya — Q-1, egasi ruxsati; DB-02) | DB-02 | AUTH-10 | — | — |
+| WEB-05 | Admin: muassasalar sahifasi | WEB | BLOCKED (lokal bazaga migratsiya — Q-1, egasi ruxsati; DB-03) | DB-03 | D-47 | — | — |
+| WEB-06 | Email tasdiqlash va tiklash sahifalari | WEB | BLOCKED (lokal bazaga migratsiya — Q-1, egasi ruxsati; DB-04) | DB-04 | AUTH-05, AUTH-07 | — | — |
+| WEB-07 | Tech Admin paneli | WEB | BLOCKED (lokal bazaga migratsiya — Q-1, egasi ruxsati; DB-05) | DB-05 | RBAC-04 | — | — |
 | AI-01 | Next.js ↔ AI ichki autentifikatsiyasi (AI tomoni) | AI | MERGED | — | Phase 4 | d0676a9 (develop'ga merge) | — · CI: [46486725914](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46486725914) ✅ |
 | AI-02 | Budjet, tezlik chegarasi, taxminiy narx | AI | MERGED | — | Phase 4 | 0bbbf69 (develop'ga merge) | pytest 130 · CI: [46487722033](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46487722033) ✅ |
-| AI-03 | Matn yaratish manzili (soxta provayder) | AI | TODO | — | Phase 4 | — | — |
+| AI-03 | Matn yaratish manzili (soxta provayder) | AI | IN_REVIEW → merge qilindi, CI kutilmoqda | — | Phase 4 | 35652fd (develop'ga merge) | pytest 157 · CI: kutilmoqda |
 | AI-04 | Vazifalar va promptlar ro'yxati (texnik) | AI | TODO | — | Phase 4 | — | — |
 | AI-05 | Shaxsiy ma'lumotni olib tashlash yordamchisi (o'chiq) | AI | TODO | — | R-03 | — | — |
 
