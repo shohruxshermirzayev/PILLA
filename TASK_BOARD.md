@@ -23,8 +23,8 @@ Holatlar: `TODO` → `IN_PROGRESS` → `READY_FOR_REVIEW` → `IN_REVIEW` → `M
 | WEB-05 | Admin: muassasalar sahifasi | WEB | BLOCKED (DB-03) | DB-03 | D-47 | — | — |
 | WEB-06 | Email tasdiqlash va tiklash sahifalari | WEB | BLOCKED (DB-04) | DB-04 | AUTH-05, AUTH-07 | — | — |
 | WEB-07 | Tech Admin paneli | WEB | BLOCKED (DB-05) | DB-05 | RBAC-04 | — | — |
-| AI-01 | Next.js ↔ AI ichki autentifikatsiyasi (AI tomoni) | AI | IN_REVIEW → merge qilindi, CI kutilmoqda | — | Phase 4 | d0676a9 (develop'ga merge) | — |
-| AI-02 | Budjet, tezlik chegarasi, taxminiy narx | AI | READY_FOR_REVIEW | — | Phase 4 | agent/ai @ 0bbbf69 | — |
+| AI-01 | Next.js ↔ AI ichki autentifikatsiyasi (AI tomoni) | AI | MERGED | — | Phase 4 | d0676a9 (develop'ga merge) | — · CI: [46486725914](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46486725914) ✅ |
+| AI-02 | Budjet, tezlik chegarasi, taxminiy narx | AI | IN_REVIEW → merge qilindi, CI kutilmoqda | — | Phase 4 | 0bbbf69 (develop'ga merge) | — |
 | AI-03 | Matn yaratish manzili (soxta provayder) | AI | TODO | — | Phase 4 | — | — |
 | AI-04 | Vazifalar va promptlar ro'yxati (texnik) | AI | TODO | — | Phase 4 | — | — |
 | AI-05 | Shaxsiy ma'lumotni olib tashlash yordamchisi (o'chiq) | AI | TODO | — | R-03 | — | — |
