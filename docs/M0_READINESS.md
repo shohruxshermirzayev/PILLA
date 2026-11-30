@@ -1,6 +1,6 @@
 # M0 tayyorgarligi: tahlil, tarmoq va PR rejasi, himoya choralari
 
-**Sana:** 2026-11-29, yangilangan 2026-11-30 · **Asos:** [ARCHITECTURE_MIGRATION_PLAN.md](ARCHITECTURE_MIGRATION_PLAN.md), D-36 · **Holat:** tahlil yakunlangan; egasi M0–M7 ga ruxsat bergan (D-40, 2026-11-30)
+**Sana:** 2026-11-29, yangilangan 2026-11-30 · **Asos:** [ARCHITECTURE_MIGRATION_PLAN.md](ARCHITECTURE_MIGRATION_PLAN.md), D-36 · **Holat:** tahlil yakunlangan; egasi M0–M7 ga ruxsat bergan (D-40, 2026-11-30). **M0 bajarildi:** [M0_REPORT.md](M0_REPORT.md)
 
 M0 — migratsiyaning tayyorgarlik bosqichi: lokal Docker va Supabase CLI ishlashini tasdiqlash, Supabase PostgreSQL versiyasini aniqlash, orqaga qaytish nuqtasini (`f0-final` teg) yaratish. Bu hujjat M0 ni boshlashdan oldin nima tayyor va nima yo'qligini ko'rsatadi. Texnik takliflar egasi tasdiqlamaguncha PROPOSED.
 

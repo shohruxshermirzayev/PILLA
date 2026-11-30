@@ -31,6 +31,7 @@ Tadqiqot jadvali talab qilsa, Phase 5 Phase 3 dan keyin, Phase 4 dan oldin bajar
 | Lokal Docker (Colima) ishga tushirildi; compose lokal sinaldi: xizmatlar va migratsiyalar o'tdi; K-07 tuzatilgach testlar 42/42 | ✅ |
 | Supabase lokal tekshiruvi: PostgreSQL 17.12, `uuidv7()` yo'q (K-06, D-38) | ✅ |
 | M0–M7 ni bajarishga egasining tasdig'i (D-40); texnik qarorlar D-29–D-32, D-38, D-39 tasdiqlandi | ✅ |
+| Migratsiya M0 — tayyorgarlik ([M0_REPORT.md](M0_REPORT.md)); keyingi bosqichlar holati: [ARCHITECTURE_MIGRATION_PLAN.md](ARCHITECTURE_MIGRATION_PLAN.md) §9 | ✅ |
 | Egasining tasdig'i | ⏳ |
 
 Tasdiq: D-26, D-27, D-36.

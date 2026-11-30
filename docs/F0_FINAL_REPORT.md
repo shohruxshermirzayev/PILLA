@@ -51,6 +51,8 @@ F0 — 1-versiya rejasidagi poydevor fazasi ([v1/18-yol-xaritasi.md](v1/18-yol-x
 |---|---|
 | `main` | Faqat 1-versiya hujjatlari (`ab905be`); D-36 bo'yicha hozircha birlashtirilmaydi |
 | `f0-poydevor` | Ushbu hisobotdagi hamma narsa; pull request uchun tayyor |
+| `f0-final` tegi | `f0-poydevor` ning `600bc76` commiti: migratsiyadan oldingi orqaga qaytish nuqtasi (D-40). O'chirilmaydi va ko'chirilmaydi |
+| `migration/m0-prep` | M0: himoya tekshiruvlari va Supabase tekshiruvi ([M0_REPORT.md](M0_REPORT.md)) |
 | Lokal `phase-1` | To'xtatilgan, tugallanmagan ish (`2495f84`); yig'ilmaydi; yuklanmagan |
 
 ## 5. Docker muammosi

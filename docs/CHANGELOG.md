@@ -12,6 +12,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Sanalar Toshkent vaqti 
 - GitHub Actions CI: yig'ish, lint, turlar, birlik testlari, baza testlari (PGlite va haqiqiy PostgreSQL 18).
 - CI `compose` ishi: `infra/docker/compose.dev.yml` dagi PostgreSQL va Redis GitHub serverida ishga tushiriladi, migratsiyalar va 42 ta baza testi ular ustida. Topilma: `minio/minio` tasviri Docker Hub'da yo'q (K-04).
 - [M0_READINESS.md](M0_READINESS.md): M0 tayyorgarligi tahlili, tarmoq va PR rejasi, himoya choralari.
+- Migratsiya M0 ([M0_REPORT.md](M0_REPORT.md)): `f0-final` tegi; CI'da eski fayllarni o'chirishdan va test soni kamayishidan himoya; `supabase-probe` ishi (Supabase PostgreSQL 17.12 da eski 42 test o'tadi).
 - Lokal Docker tekshiruvi ([F0_FINAL_REPORT.md](F0_FINAL_REPORT.md) §5a): Colima ishga tushirildi; compose'dagi PostgreSQL 18.7 va Redis lokal ishlaydi, migratsiyalar qo'llanadi, testlar 41/42.
 - Supabase lokal tekshiruvi ([M0_READINESS.md](M0_READINESS.md) §1a): PostgreSQL 17.12, `uuidv7()` yo'q, kerakli kengaytmalar ro'yxati.
 - Topilmalar: K-07 (`updated_at` ikki xil soat bilan yoziladi; D-39), K-08 (`config.jsonc`), K-09 (CLI telemetriyasi o'chirildi), K-10 (uyqu). Q-10 va Q-11 savollari egasi tomonidan hal qilindi (D-40, D-41).

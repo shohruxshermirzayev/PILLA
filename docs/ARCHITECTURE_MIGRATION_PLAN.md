@@ -80,3 +80,19 @@ To'liq Multi-Agent tizimi, RAG va mentor bu rejaga kirmaydi: ular Phase 4 da M6 
 ## 8. Taxminiy hajm
 
 M0–M7: taxminan 2–3 hafta. M8: 1 kun (tasdiqdan keyin).
+
+## 9. Bajarilish holati
+
+Har bir bosqich o'z tarmog'ida; oldingi bosqich tarmog'i ustiga quriladi. Pull requestlarni egasi ochadi va birlashtiradi.
+
+| Bosqich | Holat | Tarmoq | Hisobot va dalil |
+|---|---|---|---|
+| M0 — Tayyorgarlik | ✅ Bajarildi (2026-11-30) | `migration/m0-prep` | [M0_REPORT.md](M0_REPORT.md); CI run [46348262749](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46348262749) |
+| M1 — Supabase loyihasi | ⏳ | `migration/m1-supabase` | — |
+| M2 — Sxema pariteti | ⏳ | `migration/m2-schema` | — |
+| M3 — Test infratuzilmasi | ⏳ | `migration/m3-tests` | — |
+| M4 — RLS | ⏳ | `migration/m4-rls` | — |
+| M5 — Next.js server qatlami | ⏳ | `migration/m5-next-server` | — |
+| M6 — FastAPI skeleti | ⏳ | `migration/m6-fastapi` | — |
+| M7 — Paritet hisoboti | ⏳ | — | — |
+| M8 — Eski kodni olib tashlash | Egasining alohida tasdig'ini kutadi | `migration/m8-cleanup` | — |
