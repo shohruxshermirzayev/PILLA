@@ -36,7 +36,9 @@ export const users = pgTable(
     updatedAt: timestamptz('updated_at')
       .notNull()
       .defaultNow()
-      .$onUpdate(() => new Date()),
+      // Yangilanishda ham baza soati: qo'shishdagi `DEFAULT now()` bilan bir xil manba.
+      // Ilova soati ishlatilsa, ilova va baza alohida serverda bo'lganda vaqt orqaga ketishi mumkin (K-07).
+      .$onUpdate(() => sql`now()`),
     deletedAt: timestamptz('deleted_at'),
   },
   (table) => [
