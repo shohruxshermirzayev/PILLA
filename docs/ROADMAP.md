@@ -36,6 +36,7 @@ Tadqiqot jadvali talab qilsa, Phase 5 Phase 3 dan keyin, Phase 4 dan oldin bajar
 | Migratsiya M2 — hisob, ruxsatlar va audit sxemasi Supabase migratsiyalarida; 82 test ikki muhitda ([M2_REPORT.md](M2_REPORT.md)) | ✅ |
 | Migratsiya M3 — test infratuzilmasi va paritet tekshiruvi: eski 42 testdan 36 tasi bog'langan, 2 tasi bekor, 4 tasi M5 da ([M3_REPORT.md](M3_REPORT.md)) | ✅ |
 | Migratsiya M4 — RLS siyosatlari, aniq huquqlar, rol testlari (baza darajasida va REST API orqali haqiqiy tokenlar bilan) ([M4_REPORT.md](M4_REPORT.md)) | ✅ |
+| Migratsiya M5 — Next.js server qatlami: muhit tekshiruvi, Supabase mijozlari, `/api/health`; paritet to'liq ([M5_REPORT.md](M5_REPORT.md)) | ✅ |
 | Egasining tasdig'i | ⏳ |
 
 Tasdiq: D-26, D-27, D-36.
