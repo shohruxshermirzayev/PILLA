@@ -36,10 +36,10 @@ Holat: rejalashtirilgan. Har bir manzil amalga oshirilganda shu hujjat yangilana
 
 | Usul | Manzil | Vazifa | Faza |
 |---|---|---|---|
-| POST | Ro'yxatdan o'tish (server amali, D-51) | Ariza: Auth foydalanuvchisi + `pending` profil. **Server qismi tayyor** (`apps/web/src/lib/auth/register.ts`); forma 3-qadamda | 1 |
+| POST | Ro'yxatdan o'tish (server amali, D-51) | Ariza: Auth foydalanuvchisi + `pending` profil, so'ng avtomatik kirish va `/{til}/app`. **Amalga oshirilgan** (sahifa `/{til}/register`) | 1 |
 | GET | `/api/auth/username-available?username=` | Username bandligi: `{ available }` yoki `{ available: false, reason }`; 429 — chegara, 503 — baza. **Amalga oshirilgan** | 1 |
-| POST | Kirish (server amali, D-51) | Username + parol → HttpOnly cookie'dagi seans. **Server qismi tayyor** (`sign-in.ts`); forma 3-qadamda | 1 |
-| POST | Chiqish (server amali, D-51) | Joriy seans tugatiladi, cookie'lar o'chiriladi. **Server qismi tayyor** (`sign-out.ts`) | 1 |
+| POST | Kirish (server amali, D-51) | Username + parol → HttpOnly cookie'dagi seans → `/{til}/app`. **Amalga oshirilgan** (sahifa `/{til}/login`) | 1 |
+| POST | `/api/auth/logout` | Chiqish: oddiy HTML forma, javob 303 bilan bosh sahifaga to'liq o'tish (brauzer xotirasidagi sahifalar tozalanadi, D-52); boshqa saytdan kelgan so'rov 403. **Amalga oshirilgan** | 1 |
 | POST | `/api/auth/recover/email` | Email orqali tiklash havolasi | 1 |
 | POST | `/api/admin/recovery-codes` | Admin yordamida tiklash kodi | 1 |
 | POST | `/api/admin/registrations/:id/decision` | Tasdiqlash, rad etish, ma'lumot so'rash | 1 |

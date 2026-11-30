@@ -52,9 +52,9 @@ Eski baza testlari `supabase/tests` ga ko'chirilgan ([M2_REPORT.md](M2_REPORT.md
 | Birlik | Vitest (TS), pytest (FastAPI) | Har o'zgarishda |
 | Baza va RLS | Vitest + PGlite lokal; CI'da haqiqiy Supabase | Har o'zgarishda |
 | Integratsiya | Next.js server amallari + Supabase | Har o'zgarishda (CI) |
-| E2E | Playwright | Har birlashtirishda |
+| E2E | Playwright (`apps/web/tests/browser`, `pnpm --filter @pilla/web test:browser`): yig'ilgan ilova + haqiqiy Supabase; CI'dagi `supabase` ishida har yuklashda. Hozir: ro'yxatdan o'tish, kirish, chiqish, ariza holatlari | Har yuklashda |
 | Ko'rinish | Playwright skrinshotlari: 4 til × 2 mavzu × 3 o'lcham | Har birlashtirishda |
-| Qulaylik | axe + qo'lda klaviatura va ekran o'quvchi | Har birlashtirishda; fazalar oxirida qo'lda |
+| Qulaylik | axe (WCAG 2.2 A/AA, yorug' va qorong'i mavzu; hozir: bosh sahifa, ro'yxatdan o'tish, kirish, hisob sahifasi) + telefon ekrani (360 px, 4 til: gorizontal aylanish yo'q, bosiladigan maydonlar ≥ 44 px) + qo'lda klaviatura va ekran o'quvchi | Avtomatik qismi har yuklashda; qo'lda — fazalar oxirida |
 | Yuklama | k6: 1 000–5 000 foydalanuvchi ssenariylari | Phase 7, har chiqishdan oldin |
 | Xavfsizlik | Rol va RLS testlari, kalit skaneri, bog'liqlik tekshiruvi, qo'lda ko'rik | Doimiy + Phase 7 |
 | Tiklash | Zaxiradan tiklash, deploy orqaga qaytarish, AI provayder ishdan chiqishi | Oylik + Phase 7 |
