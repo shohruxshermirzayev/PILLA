@@ -28,6 +28,9 @@ Tadqiqot jadvali talab qilsa, Phase 5 Phase 3 dan keyin, Phase 4 dan oldin bajar
 | [F0_FINAL_REPORT.md](F0_FINAL_REPORT.md) — F0 holatining dalillari | ✅ |
 | [M0_READINESS.md](M0_READINESS.md) — M0 tayyorgarligi, tarmoq va PR rejasi, himoya choralari | ✅ |
 | Compose CI'da: PostgreSQL va Redis ishlaydi; MinIO tasviri yo'q (K-04) | ✅ (qisman) |
+| Lokal Docker (Colima) ishga tushirildi; compose lokal sinaldi: xizmatlar va migratsiyalar o'tdi, testlar 41/42 (K-07) | ✅ (topilma bilan) |
+| Supabase lokal tekshiruvi: PostgreSQL 17.12, `uuidv7()` yo'q (K-06, D-38 taklif) | ✅ |
+| M0 ni boshlashga egasining tasdig'i (Q-10) | ⏳ |
 | Egasining tasdig'i | ⏳ |
 
 Tasdiq: D-26, D-27, D-36.

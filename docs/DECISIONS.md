@@ -2,7 +2,7 @@
 
 1-versiya qarorlari (D-01–D-25): [v1/00-qarorlar-jurnali.md](v1/00-qarorlar-jurnali.md). Raqamlash davom etadi.
 
-Holat: **CONFIRMED** — buyurtmachi aytgan yoki tasdiqlagan; **PROPOSED** — Claude taklifi, e'tiroz bo'lmasa amal qiladi; **SUPERSEDED** — bekor qilingan.
+Holat: **CONFIRMED** — buyurtmachi aytgan yoki tasdiqlagan; **PROPOSED** — Claude taklifi; egasi tasdiqlamaguncha qaror hisoblanmaydi; **SUPERSEDED** — bekor qilingan.
 
 ## Qabul qilingan qarorlar
 
@@ -19,7 +19,8 @@ Holat: **CONFIRMED** — buyurtmachi aytgan yoki tasdiqlagan; **PROPOSED** — C
 | D-34 | Ranglar 2-versiya bo'yicha: to'q ko'k, indigo, ko'k, nozik oltin; shishasimon effekt cheklangan joylarda. Shriftlar (Literata, Onest) saqlanadi: kirill va `oʻ`/`gʻ` belgilari tekshirilgan | PROPOSED | 2026-11-29 |
 | D-35 | Telegram-bot va SMS hozircha yo'q. Bildirishnoma kanallari: platforma ichida, email (sozlansa), brauzer push (rozilik bilan) | CONFIRMED | 2026-11-29 |
 | D-36 | Egasining ish tartibi (2026-11-29, "Owner Decision & Next Steps"): (1) audit qabul qilindi, hujjatlardagi ziddiyatlar tuzatiladi; (2) `f0-poydevor` uchun PR ochiladi, lekin `main` ga hozircha birlashtirilmaydi; (3) NestJS va eski Docker arxitekturasidan bosqichma-bosqich migratsiya rejasi tayyorlanadi — eski fayllar o'chirilmaydi, avval yangi tizim yaratilib tekshiriladi, git tarmog'i va orqaga qaytish imkoni bo'ladi, eski kodni olib tashlash alohida tasdiq bilan; (4) F0 yakuniy holati dalil bilan hisobot qilinadi; Docker bilan tekshirilmagan ish bajarildi deb belgilanmaydi; (5) F1 hozircha boshlanmaydi; kelishilgan talablar o'zboshimchalik bilan o'zgartirilmaydi | CONFIRMED | 2026-11-29 |
-| D-38 | Supabase PostgreSQL 17 da o'rnatilgan `uuidv7()` yo'q (Supabase CLI 3.4.0 dagi tasvirlar: 14/15/17). Taklif: migratsiyalarga sof SQL `uuidv7()` funksiyasi qo'shish — vaqt bo'yicha tartiblangan identifikatorlar saqlanadi va PostgreSQL 17/18 da bir xil ishlaydi. Qat'iy tasdiq M0 `supabase-probe` da | PROPOSED | 2026-11-29 |
+| D-38 | Supabase PostgreSQL 17.12 da o'rnatilgan `uuidv7()` yo'q, `pg_uuidv7` kengaytmasi ham yo'q (lokal tekshirildi, 2026-11-30: [M0_READINESS.md](M0_READINESS.md) §1a). Taklif: migratsiyalarga sof SQL `uuidv7()` funksiyasi qo'shish — vaqt bo'yicha tartiblangan identifikatorlar saqlanadi; sinovda mavjud migratsiyalar va testlar shu funksiya bilan ishladi. Farqi: bir millisekund ichidagi tartib kafolatlanmaydi. Muqobil: `gen_random_uuid()` | PROPOSED | 2026-11-30 |
+| D-39 | `updated_at` ustunini baza soati yuritadi: 2-versiya sxemasida trigger bilan (Supabase'da `moddatetime` mavjud). Sabab: eski sxemada qo'shishda baza soati, yangilashda ilova soati ishlatiladi; soatlar farq qilsa vaqt orqaga ketadi (K-07, [F0_FINAL_REPORT.md](F0_FINAL_REPORT.md) §5a). Eski kodda bir qatorlik tuzatish sinalgan, lekin qo'llanmagan (Q-11) | PROPOSED | 2026-11-30 |
 | D-37 | Lokal konteyner muhiti sifatida Colima (Homebrew; grafik oynasiz, administrator parolisiz) + Docker CLI + Supabase CLI taklif qilinadi. Egasining "o'zing o'rnata olasanmi" savoliga javoban Colima, Docker CLI va Compose o'rnatildi; VM tasviri va Supabase CLI sekin internet sababli hali yuklanmagan ([F0_FINAL_REPORT.md](F0_FINAL_REPORT.md) §5) | PROPOSED | 2026-11-29 |
 
 ## 2-versiya bilan bekor qilingan 1-versiya qarorlari
@@ -53,3 +54,5 @@ Saqlanadigan 1-versiya qarorlari: D-08 (bitta dasturchi Claude bilan), D-11–D-
 | Q-07 | Tadqiqot gipotezalari, vositalari, guruh hajmlari | Phase 5 | Platforma statistik xulosa chiqarmaydi, eksport qiladi |
 | Q-08 | Nazorat guruhi platformada qanday ishtirok etadi | Phase 5 | Faqat diagnostika topshiradi ("assessment only") |
 | Q-09 | Domen | Phase 1 oxiri | — |
+| Q-10 | M0 ni boshlashga ruxsat: `f0-final` tegi va `migration/m0-prep` tarmog'ini GitHub'ga yuklash ([M0_READINESS.md](M0_READINESS.md) §3) | M0 dan oldin | Tasdiqsiz boshlanmaydi. `main` ga birlashtirish va eski fayllarni o'chirish bu ruxsatga kirmaydi |
+| Q-11 | K-07 ni eski kodda ham tuzatish kerakmi (bir qator, [identity.ts](../apps/api/src/database/schema/identity.ts)) yoki faqat yangi sxemada (D-39) | M0 dan oldin yoki M2 da | Tasdiqsiz eski kodga tegilmaydi; lokal Docker'da testlar 41/42 bo'lib qoladi, CI'da 42/42 |

@@ -1,6 +1,6 @@
 # F0 yakuniy holati — dalillar bilan
 
-**Sana:** 2026-11-29 · **Tarmoq:** `f0-poydevor` · **Qoida (D-36):** Docker bilan tekshirilmagan ish "bajarildi" deb belgilanmaydi.
+**Sana:** 2026-11-29, yangilangan 2026-11-30 · **Tarmoq:** `f0-poydevor` · **Qoida (D-36):** Docker bilan tekshirilmagan ish "bajarildi" deb belgilanmaydi.
 
 F0 — 1-versiya rejasidagi poydevor fazasi ([v1/18-yol-xaritasi.md](v1/18-yol-xaritasi.md)). 2-versiya bilan ba'zi qismlar eskirgan; ular "CONFLICTING" deb ko'rsatilgan va [ARCHITECTURE_MIGRATION_PLAN.md](ARCHITECTURE_MIGRATION_PLAN.md) bo'yicha almashtiriladi.
 
@@ -9,9 +9,9 @@ F0 — 1-versiya rejasidagi poydevor fazasi ([v1/18-yol-xaritasi.md](v1/18-yol-x
 | Holat | Soni | Bandlar |
 |---|---|---|
 | VERIFIED | 7 | Repozitoriy va CI, kontent shablonlari, umumiy qoidalar, server skeleti, baza poydevori, tarjima tizimi (3 til), bosh sahifa |
-| QISMAN VERIFIED | 1 | Docker compose: PostgreSQL va Redis CI'da ishga tushgan; MinIO ishlamaydi; lokal tekshirilmagan (5-bo'lim) |
+| QISMAN VERIFIED | 1 | Docker compose: PostgreSQL va Redis CI'da ham, lokal ham ishga tushgan; MinIO ishlamaydi (K-04); lokal Docker'da testlar 41/42 — sababi aniqlangan (K-07, 5a-bo'lim) |
 | VERIFIED, lekin 2-versiyaga zid | 4 | Server (NestJS), baza (Drizzle), palitra, 3 til (uz-Cyrl yo'q) |
-| NOT VERIFIED | 1 | Lokal Docker (Colima): virtual mashina tasviri yuklanmagan (5-bo'lim) |
+| NOT VERIFIED | 0 | — (lokal Docker 2026-11-29 da ishga tushirildi, 5-bo'lim) |
 | NOT IMPLEMENTED | 1 | 6 asosiy ekrandan 5 tasi |
 
 ## 2. Bandlar va dalillar
@@ -27,7 +27,7 @@ F0 — 1-versiya rejasidagi poydevor fazasi ([v1/18-yol-xaritasi.md](v1/18-yol-x
 | Tarjima tizimi | VERIFIED, CONFLICTING | [apps/web/messages](../apps/web/messages) (uz, ru, en; 67 kalit), [i18n-check.mjs](../apps/web/scripts/i18n-check.mjs) yig'ishda ishlaydi. uz-Cyrl yo'q (C-05) |
 | Bosh sahifa, 2 mavzu, mavzu va til almashtirgich | VERIFIED, CONFLICTING | [apps/web/src/app/[locale]/(site)](../apps/web/src/app/%5Blocale%5D/(site)); brauzerda tekshirilgan: 360 px da gorizontal toshish yo'q, telefonda barcha tugmalar ≥ 44 px, mavzu almashinuvi ishlaydi, shriftlarda `oʻ`/`gʻ` va kirill bor. Skrinshotlar: [v1/design/](v1/design). 1-versiya palitrasi va matni (C-06, C-07) |
 | 6 asosiy ekran | NOT IMPLEMENTED (1/6) | Faqat bosh sahifa. Ro'yxatdan o'tish, boshqaruv paneli, dars sahifasi, yo'l sahifasi, Admin paneli — yo'q |
-| Docker compose muhiti | **QISMAN VERIFIED** | [infra/docker/compose.dev.yml](../infra/docker/compose.dev.yml). **PostgreSQL 18 va Redis — VERIFIED (GitHub Actions'da):** `docker compose up --wait` bilan ishga tushgan, `pg_isready` va `PONG` javob bergan, migratsiyalar qo'llangan, 42 ta baza testi compose PostgreSQL'ida o'tgan (run [46266581710](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46266581710)). **MinIO — ishlamaydi:** tasvir Docker Hub'da yo'q. **Lokal — NOT VERIFIED:** Docker serveri ishlamaydi (5-bo'lim) |
+| Docker compose muhiti | **QISMAN VERIFIED** | [infra/docker/compose.dev.yml](../infra/docker/compose.dev.yml). **PostgreSQL 18 va Redis — VERIFIED (CI'da va lokal):** `up --wait` bilan ishga tushgan, `pg_isready` va `PONG` javob bergan, migratsiyalar ikki marta qo'llangan. **Testlar:** CI'da compose PostgreSQL'ida 42/42 (run [46266581710](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46266581710), [46277478418](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46277478418)); lokal Colima'da **41/42** — bitta test ilova va baza soatlari farqi sababli yiqiladi (K-07, 5a-bo'lim). **MinIO — ishlamaydi:** tasvir Docker Hub'da yo'q (K-04) |
 | Docker'siz mahalliy baza (`pnpm db:dev`) | VERIFIED | [dev-database.mjs](../apps/api/scripts/dev-database.mjs); migratsiya va server haqiqiy TCP ulanish orqali ishlagan (2026-11-29) |
 
 ## 3. Testlar (2026-11-29, `e03019e`, lokal)
@@ -39,6 +39,10 @@ F0 — 1-versiya rejasidagi poydevor fazasi ([v1/18-yol-xaritasi.md](v1/18-yol-x
 | `@pilla/api` baza va e2e (PGlite) | 42/42 |
 | Xuddi shu 42 test `pg` drayveri orqali TCP serverda | 42/42 |
 | CI: xuddi shu testlar haqiqiy PostgreSQL 18 serverida | O'tdi (yuqoridagi runlar) |
+| CI: xuddi shu testlar compose PostgreSQL'ida (`9802686`) | 42/42 (run [46277478418](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46277478418)) |
+| Lokal Docker (Colima), compose PostgreSQL 18.7 (`9802686`, 2026-11-29) | **41/42** — `updated_at` testi yiqiladi (K-07, 5a-bo'lim) |
+| Xuddi shu, `updated_at` vaqtinchalik baza soatiga o'tkazilganda (commit qilinmagan tajriba) | 42/42 (3 marta) |
+| Lokal Supabase PostgreSQL 17.12, sof SQL `uuidv7()` bilan (2026-11-30, [M0_READINESS.md](M0_READINESS.md) §1a) | 41/42 (xuddi shu test); tajriba tuzatishi bilan 42/42 |
 
 ## 4. GitHub holati
 
@@ -53,26 +57,30 @@ F0 — 1-versiya rejasidagi poydevor fazasi ([v1/18-yol-xaritasi.md](v1/18-yol-x
 | | |
 |---|---|
 | Muammo | Kompyuterda Docker yo'q edi (2026-11-29 da tekshirilgan). Shu sababli compose fayli ishga tushirilmagan va lokal Supabase (2-versiya) ishlatib bo'lmaydi |
-| Ta'siri | F0: compose bandi NOT VERIFIED. Migratsiya (M0) Docker'siz boshlanmaydi |
+| Ta'siri | 2026-11-29 kechgacha: compose bandi NOT VERIFIED edi va lokal Supabase ishlatib bo'lmas edi. Hal qilindi (quyidagi "Hozirgi holat") |
 | Vaqtinchalik yechim | Baza testlari Docker'siz (PGlite) va CI'da haqiqiy PostgreSQL bilan tekshirilgan |
 | Qilingan ish (2026-11-29) | Egasining so'rovi bilan Homebrew orqali o'rnatildi: **Colima 0.10.3, Docker CLI 29.10.1, Docker Compose 5.8.1**; keyinroq **Supabase CLI 3.4.0** (22 urinishda, davom ettirish bilan yuklandi; Homebrew sha256 tekshiruvi o'tdi) |
 | Muvaffaqiyatsiz | Colima virtual mashina tasviri (317 MB) 12 daqiqa yuklangandan keyin uzildi ("unexpected EOF"). Supabase CLI (49 MB) yuklanishi ham uzildi ("HTTP/2 stream reset"). Sabab: internet tezligi ~49 KB/s va ulanish beqaror |
-| Hozirgi holat | Colima virtual mashina tasviri (317 MB) fonda, davom ettirish bilan yuklanmoqda; tugagach sha512 tekshiriladi va `colima start --disk-image` bilan ishga tushiriladi. Docker serveri **ishlamayapti** |
+| Hozirgi holat (2026-11-30) | Docker serveri **ishlaydi**. Colima virtual mashina tasviri (332 354 401 bayt) uzilishlardan keyin qayta boshlanmasdan, davom ettirish bilan yuklandi; sha512 mos keldi. `colima start --cpu 4 --memory 8 --disk 60 --disk-image <fayl>` → Docker serveri 29.5.2, Ubuntu 24.04.4, macOS Virtualization.Framework. Tasvirning doimiy nusxasi `~/.colima/images/` da. Uzilishlarga chidamlilik uchun Docker'da `max-download-attempts: 50` sozlangan (`~/.colima/default/colima.yaml`; eski nusxasi `colima.yaml.bak`) |
+| Lokal ishga tushirish (2026-11-29) | Compose fayli o'zgarishsiz, PostgreSQL va Redis bilan ishga tushirildi; natijalar 5a-bo'limda |
+| Uyqu hodisasi (2026-11-30) | Kompyuter batareyada ishlayotganda uyquga ketdi va shu paytdagi bitta `supabase db start` urinishi `HealthCheckTimeoutError` bilan yiqildi (macOS uyqu jurnali bilan tasdiqlangan). `caffeinate -i` bilan qayta urinish 5 soniyada muvaffaqiyatli o'tdi. Xulosa: uzoq Docker ishlari paytida kompyuter quvvat manbaiga ulangan bo'lishi kerak (K-10) |
 | Statik tekshiruv | `docker-compose config`: compose fayli sintaktik to'g'ri; majburiy parollar berilmasa to'xtaydi |
 | CI'da ishga tushirish (internetga bog'liq emas) | `.github/workflows/ci.yml` dagi `compose` ishi. 1-urinish ([46264036051](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46264036051)): `compose up` yiqildi. Tashxis ([46266338214](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46266338214)): hech qaysi konteyner yaratilmagan → sabab MinIO tasviri. 3-urinish ([46266581710](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46266581710)): PostgreSQL va Redis bilan **muvaffaqiyatli**, MinIO yo'qligi ogohlantirish sifatida qayd etilgan |
-| Kerakli yuklash hajmi | Colima tasviri 317 MB + compose konteynerlari ~200 MB + Supabase konteynerlari ~2–3 GB. ~49 KB/s da bu 15 soatdan ortiq; tezroq internetda (masalan, 10 MB/s) 5–10 daqiqa |
+| Yuklangan hajm (haqiqatda) | Colima tasviri 317 MB; `postgres:18-alpine` 426 MB va `redis:7-alpine` 59 MB (Docker ko'rsatgan hajm); Supabase'ning `db start` uchun kerakli 4 ta tasviri. Docker keshida jami 4,19 GB. To'liq `supabase start` uchun yana ~10 ta tasvir kerak — ular yuklanmagan |
 | Yuklash hodisasi (Claude xatosi) | Birinchi davom ettirish skriptida curl'ning ichki `--retry` opsiyasi `-C -` bilan birga ishlatilgan; bu faylni eski joydan qayta yozib qisqartirdi (38,5 MB → 2,3 MB). Aniqlangach skript to'xtatildi va tuzatildi: qayta urinishni faqat tashqi sikl qiladi, fayl kichraysa skript to'xtaydi. Yo'qotilgan baytlarni kamaytirish uchun Homebrew'ning birinchi urinishidan qolgan 10,3 MB qismdan davom ettirildi. Yakuniy fayl Homebrew sha256 tekshiruvidan o'tadi |
 | **Yangi topilma: MinIO** | `minio/minio:latest` tasviri (va `minio/minio` repozitoriysi) Docker Hub'da **mavjud emas** (2026-11-29, Docker Hub API: "object not found"). Shu sababli compose fayli yozilgan holida ishga tushmaydi: `docker compose up` birorta konteyner yaratmasdan yiqiladi. Buni statik tekshiruv aniqlay olmaydi; faqat CI'dagi haqiqiy ishga tushirish ko'rsatdi (run [46264036051](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46264036051), [46266338214](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46266338214)) |
 
 ### O'rnatish bo'yicha ko'rsatma (Mac, Apple Silicon)
 
-**Hozirgi kompyuterda** Colima va Docker CLI allaqachon o'rnatilgan. Tezroq internetga ulangach yetarli:
+**Hozirgi kompyuterda** hammasi o'rnatilgan va virtual mashina yaratilgan. Kompyuter qayta yoqilgandan keyin yetarli:
 
 ```bash
-colima start --cpu 4 --memory 6 --disk 60
+colima start
 docker version              # "Server" qismi ko'rinishi kerak
-brew install supabase/tap/supabase
+supabase --version          # 3.4.0
 ```
+
+Eslatma: `docker compose` (bo'sh joy bilan) plagini sozlanmagan; `docker-compose` (chiziqcha bilan) ishlatiladi (K-03).
 
 **Variant A — Colima, noldan (grafik oynasiz, administrator paroli kerak emas):**
 
@@ -91,15 +99,33 @@ Kompyuter qayta yoqilgandan keyin: `colima start`.
 
 **Variant C — OrbStack:** `brew install --cask orbstack`, ilovani bir marta oching. Keyin `docker version`.
 
-### Docker o'rnatilgach F0 ni yakunlash uchun tekshiruv
+### 5a. Lokal Docker'da tekshiruv (2026-11-29, `9802686`)
+
+Qadamlar CI'dagi `compose` ishi bilan bir xil; eski compose fayli o'zgartirilmagan. Muhit: Colima 0.10.3 (4 CPU, 8 GB), Docker serveri 29.5.2, Docker Compose 5.8.1.
 
 ```bash
-cp .env.example .env
-docker compose -f infra/docker/compose.dev.yml --env-file .env up -d
-docker compose -f infra/docker/compose.dev.yml --env-file .env ps     # postgres va redis "healthy"
-pnpm db:migrate
-TEST_DATABASE_URL=postgresql://pilla:change-me-local-only@127.0.0.1:5432/pilla pnpm test:e2e
-docker compose -f infra/docker/compose.dev.yml --env-file .env down
+docker-compose -f infra/docker/compose.dev.yml --env-file .env.example up -d --wait postgres redis
+docker-compose -f infra/docker/compose.dev.yml --env-file .env.example ps     # postgres va redis "healthy"
+DATABASE_URL=postgresql://pilla:change-me-local-only@127.0.0.1:5432/pilla pnpm db:migrate
+TEST_DATABASE_URL=postgresql://pilla:change-me-local-only@127.0.0.1:5432/pilla pnpm --filter @pilla/api test:e2e
+docker-compose -f infra/docker/compose.dev.yml --env-file .env.example down -v
 ```
 
-Natija shu hisobotga yoziladi; shundan keyingina compose bandi lokal ham VERIFIED bo'ladi. MinIO xizmati K-04 hal qilinmaguncha ishga tushmaydi ([M0_READINESS.md](M0_READINESS.md) §5).
+| Qadam | Natija |
+|---|---|
+| `config` (statik tekshiruv) | O'tdi |
+| `postgres:18-alpine`, `redis:7-alpine` tasvirlari | Yuklandi |
+| `minio/minio:latest` | Yuklanmadi — ma'lum nuqson (K-04). Shu sababli `up` buyrug'ida xizmatlar nomi ko'rsatiladi |
+| `up -d --wait postgres redis` | Ikkalasi "healthy" |
+| `pg_isready`, `redis-cli ping` | O'tdi; `PostgreSQL 18.7 on aarch64-unknown-linux-musl` |
+| Migratsiyalar (bo'sh bazaga, keyin takroran) | Ikkalasi ham o'tdi |
+| 42 ta baza va API testi | **41 o'tdi, 1 yiqildi** |
+| `down -v` | O'tdi |
+
+**Yiqilgan test:** `users > yozuv o'zgarganda updated_at yangilanadi` — `expected 1795972943876 to be greater than 1795972943893`. Keyingi 3 ta urinishda ham aynan shu test yiqildi.
+
+**Sababi (K-07).** [identity.ts](../apps/api/src/database/schema/identity.ts) da `updated_at` yozuv qo'shilganda baza soati bilan (`DEFAULT now()`), yozuv yangilanganda esa ilova soati bilan (`$onUpdate(() => new Date())`) to'ldiriladi. Colima'da baza virtual mashinada ishlaydi; uning soati kompyuter soatidan **10,0 ms oldinda** (9 ta o'lchov, so'rov davomiyligi 0,4 ms). Test 5 ms kutadi, shu sababli yangilangan vaqt qo'shilgan vaqtdan ~4 ms kichik chiqadi. CI'da va PGlite'da ilova va baza bitta soatdan foydalanadi, shuning uchun u yerda test o'tadi. Bu Docker nosozligi emas, eski sxemadagi nuqson: ishchi muhitda ilova va baza alohida serverlarda bo'lsa, `updated_at` oldingi qiymatdan kichik bo'lib qolishi mumkin.
+
+**Tasdiqlovchi tajriba (commit qilinmagan, fayl qaytarilgan).** ``$onUpdate(() => sql`now()`)`` bilan: compose PostgreSQL'ida 42/42 (3 marta), PGlite'da 42/42, `tsc --noEmit` va `drizzle-kit check` toza. Tuzatish taklifi — D-39 (PROPOSED); eski kodga tegish yoki tegmaslik egasining qarori (Q-11).
+
+MinIO xizmati K-04 hal qilinmaguncha ishga tushmaydi ([M0_READINESS.md](M0_READINESS.md) §5).
