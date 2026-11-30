@@ -1,0 +1,204 @@
+import { PGlite } from '@electric-sql/pglite';
+import { randomUUID } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import pg from 'pg';
+
+const migrationsDir = fileURLToPath(new URL('../../migrations/', import.meta.url));
+const shimFile = fileURLToPath(new URL('./supabase-shim.sql', import.meta.url));
+
+export type Row = Record<string, unknown>;
+
+export interface TestDatabase {
+  /** Testlar qayerda yuryapti: jarayon ichidagi PostgreSQL yoki haqiqiy Supabase. */
+  readonly target: 'pglite' | 'supabase';
+  /** Bitta SQL buyrug'i; natija qatorlari qaytadi. Turlarga tayanmaslik uchun SQL'da `::text` va h.k. ishlating. */
+  query<T extends Row = Row>(sql: string, params?: unknown[]): Promise<T[]>;
+  /** Testni tranzaksiya ichida boshlaydi; `rollback()` barcha o'zgarishni bekor qiladi. */
+  begin(): Promise<void>;
+  rollback(): Promise<void>;
+  close(): Promise<void>;
+}
+
+/** `supabase/migrations/` dagi fayllar, nomi (versiyasi) bo'yicha tartibda. */
+export function migrationFiles(): { version: string; name: string; sql: string }[] {
+  return readdirSync(migrationsDir)
+    .filter((file) => file.endsWith('.sql'))
+    .sort()
+    .map((file) => ({
+      version: file.split('_')[0]!,
+      name: file,
+      sql: readFileSync(`${migrationsDir}${file}`, 'utf8'),
+    }));
+}
+
+/**
+ * Test bazasi, unga `supabase/migrations/` dagi barcha migratsiyalar qo'llangan (D-32).
+ *
+ * - Standart holatda: jarayon ichidagi haqiqiy PostgreSQL (PGlite) va Supabase muhitining
+ *   o'rnini bosuvchi (`supabase-shim.sql`). Docker kerak emas.
+ * - `SUPABASE_DB_URL` berilgan bo'lsa: ishlab turgan Supabase bazasi (`supabase start` yoki CI).
+ *   Migratsiyalarni Supabase CLI qo'llagan bo'lishi kerak; bu yerda faqat tekshiriladi.
+ *
+ * Har bir test `begin()` va `rollback()` orasida ishlaydi, shuning uchun bazada iz qolmaydi va
+ * testlar bir-biriga ta'sir qilmaydi.
+ */
+export async function createTestDatabase(): Promise<TestDatabase> {
+  const url = process.env.SUPABASE_DB_URL;
+  return url ? connectToSupabase(url) : createInProcessDatabase();
+}
+
+async function createInProcessDatabase(): Promise<TestDatabase> {
+  const client = new PGlite();
+  await client.exec(readFileSync(shimFile, 'utf8'));
+  for (const migration of migrationFiles()) {
+    try {
+      await client.exec(migration.sql);
+    } catch (error) {
+      throw new Error(`Migratsiya qo'llanmadi: ${migration.name}: ${(error as Error).message}`, { cause: error });
+    }
+  }
+  return {
+    target: 'pglite',
+    query: async <T extends Row>(sql: string, params: unknown[] = []) => (await client.query<T>(sql, params)).rows,
+    begin: async () => {
+      await client.exec('begin');
+    },
+    rollback: async () => {
+      await client.exec('rollback');
+    },
+    close: async () => {
+      if (!client.closed) await client.close();
+    },
+  };
+}
+
+async function connectToSupabase(url: string): Promise<TestDatabase> {
+  const client = new pg.Client({ connectionString: url });
+  await client.connect();
+
+  // Testlar eskirgan sxemada yurmasligi uchun: lokal migratsiyalar bazadagilar bilan bir xil bo'lishi shart.
+  const applied = await client.query<{ version: string }>(
+    'select version from supabase_migrations.schema_migrations order by version',
+  );
+  const expected = migrationFiles().map((migration) => migration.version);
+  const actual = applied.rows.map((row) => row.version);
+  if (expected.join(',') !== actual.join(',')) {
+    await client.end();
+    throw new Error(
+      `Bazadagi migratsiyalar lokal fayllarga mos emas. Kutilgan: [${expected.join(', ')}], bazada: [${actual.join(', ')}]. ` +
+        '`supabase db reset` ni ishga tushiring.',
+    );
+  }
+
+  return {
+    target: 'supabase',
+    query: async <T extends Row>(sql: string, params: unknown[] = []) => (await client.query<T>(sql, params)).rows,
+    begin: async () => {
+      await client.query('begin');
+    },
+    rollback: async () => {
+      await client.query('rollback');
+    },
+    close: async () => {
+      await client.end();
+    },
+  };
+}
+
+export interface DatabaseFailure {
+  /** PostgreSQL xato kodi (SQLSTATE), masalan `23505` — yagonalik buzilishi. */
+  code: string;
+  message: string;
+  /** Buzilgan cheklov nomi (bo'lsa). */
+  constraint: string | undefined;
+}
+
+/**
+ * Amal baza xatosi bilan tugashini kutadi va xatoni qaytaradi.
+ *
+ * Xato tranzaksiyani buzmasligi uchun amal saqlash nuqtasi (savepoint) ichida bajariladi:
+ * test shundan keyin ham shu tranzaksiyada davom eta oladi.
+ */
+export async function expectFailure(db: TestDatabase, action: () => Promise<unknown>): Promise<DatabaseFailure> {
+  const savepoint = `sp_${randomUUID().replaceAll('-', '')}`;
+  await db.query(`savepoint ${savepoint}`);
+  try {
+    await action();
+  } catch (error) {
+    await db.query(`rollback to savepoint ${savepoint}`);
+    const failure = error as { code?: string; message?: string; constraint?: string };
+    return {
+      code: failure.code ?? '',
+      message: failure.message ?? String(error),
+      constraint: failure.constraint,
+    };
+  }
+  await db.query(`release savepoint ${savepoint}`);
+  throw new Error('Baza xatosi kutilgan edi, lekin amal muvaffaqiyatli bajarildi');
+}
+
+/** PostgreSQL xato kodlari (SQLSTATE). */
+export const SQLSTATE = {
+  restrictViolation: '23001',
+  notNullViolation: '23502',
+  foreignKeyViolation: '23503',
+  uniqueViolation: '23505',
+  checkViolation: '23514',
+  invalidTextRepresentation: '22P02',
+  insufficientPrivilege: '42501',
+} as const;
+
+let counter = 0;
+
+/** Har chaqiruvda yangi, takrorlanmaydigan son: test qiymatlarini (username, telefon) farqlash uchun. */
+export function nextNumber(): number {
+  counter += 1;
+  return counter;
+}
+
+/**
+ * Supabase Auth foydalanuvchisini to'g'ridan-to'g'ri `auth.users` ga yozadi va uning kalitini qaytaradi.
+ * Test tranzaksiyasi ichida ishlaydi, shuning uchun test oxirida yozuv yo'qoladi.
+ */
+export async function createAuthUser(db: TestDatabase): Promise<string> {
+  const id = randomUUID();
+  await db.query('insert into auth.users (id, email) values ($1, $2)', [id, `test-${id}@example.test`]);
+  return id;
+}
+
+export interface ProfileInput {
+  username?: string;
+  phone?: string | null;
+  status?: string;
+  locale?: string;
+  theme?: string;
+}
+
+/** Qoidalarga mos profil qiymatlari; har chaqiruvda username va telefon yangi. */
+export function validProfile(overrides: ProfileInput = {}): Required<Pick<ProfileInput, 'username'>> & ProfileInput {
+  const n = nextNumber();
+  return {
+    username: `talaba${n}_${randomUUID().slice(0, 8)}`,
+    phone: `+99890${String(1_000_000 + n)}`,
+    ...overrides,
+  };
+}
+
+/** Auth foydalanuvchisi va unga bog'langan profil yaratadi; profil kalitini qaytaradi. */
+export async function createProfile(db: TestDatabase, overrides: ProfileInput = {}): Promise<string> {
+  const id = await createAuthUser(db);
+  await insertProfile(db, id, overrides);
+  return id;
+}
+
+/** Berilgan kalit bilan profil qo'shadi. Ko'rsatilmagan ustunlar bazadagi standart qiymatni oladi. */
+export async function insertProfile(db: TestDatabase, id: string, overrides: ProfileInput = {}): Promise<void> {
+  const values: Record<string, unknown> = { id, ...validProfile(overrides) };
+  const columns = Object.keys(values);
+  const placeholders = columns.map((_, index) => `$${index + 1}`);
+  await db.query(
+    `insert into public.profiles (${columns.join(', ')}) values (${placeholders.join(', ')})`,
+    Object.values(values),
+  );
+}

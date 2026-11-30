@@ -1,4 +1,6 @@
 export * from './access.js';
+// 2-versiya rollari va ruxsatlari. Eski ro'yxat (yuqorida) apps/api olib tashlanmaguncha saqlanadi.
+export * as accessV2 from './v2/access.js';
 export * from './locales.js';
 export * from './platform.js';
 export * from './text/uzbek.js';

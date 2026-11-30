@@ -1,0 +1,71 @@
+-- Supabase muhitining test o'rnini bosuvchisi (D-32).
+--
+-- Jarayon ichidagi PostgreSQL (PGlite) da Supabase yo'q. Bu fayl migratsiyalar va testlar tayanadigan
+-- eng kichik qismni yaratadi: API rollari, `auth` sxemasi, `auth.users` jadvali va `auth.uid()`,
+-- `auth.role()`, `auth.jwt()` funksiyalari. Ular Supabase'dagi bilan bir xil ishlaydi.
+--
+-- Bu fayl faqat testlarda, migratsiyalardan OLDIN qo'llanadi; haqiqiy bazaga hech qachon qo'llanmaydi.
+-- Haqiqiy Supabase bilan mosligi tests/environment.test.ts da tekshiriladi: o'sha testlar ikkala
+-- muhitda (PGlite va CI'dagi haqiqiy Supabase) bir xil o'tishi shart.
+
+-- API rollari. `service_role` RLS'ni chetlab o'tadi; `anon` va `authenticated` chetlab o'tmaydi.
+create role anon nologin noinherit;
+create role authenticated nologin noinherit;
+create role service_role nologin noinherit bypassrls;
+
+grant usage on schema public to anon, authenticated, service_role;
+
+create schema auth;
+grant usage on schema auth to anon, authenticated, service_role;
+
+-- Supabase Auth (GoTrue) jadvalining testlarga kerakli ustunlari.
+create table auth.users (
+  instance_id uuid,
+  id uuid not null primary key,
+  aud varchar(255),
+  role varchar(255),
+  email varchar(255),
+  encrypted_password varchar(255),
+  email_confirmed_at timestamptz,
+  last_sign_in_at timestamptz,
+  raw_app_meta_data jsonb,
+  raw_user_meta_data jsonb,
+  is_super_admin boolean,
+  created_at timestamptz,
+  updated_at timestamptz,
+  phone text default null unique,
+  banned_until timestamptz,
+  deleted_at timestamptz,
+  is_sso_user boolean not null default false,
+  is_anonymous boolean not null default false
+);
+
+-- So'rov egasini PostgREST har bir so'rovda `request.jwt.claims` sozlamasiga yozadi.
+create function auth.jwt() returns jsonb
+language sql stable
+as $$
+  select coalesce(
+    nullif(current_setting('request.jwt.claim', true), ''),
+    nullif(current_setting('request.jwt.claims', true), '')
+  )::jsonb
+$$;
+
+create function auth.uid() returns uuid
+language sql stable
+as $$
+  select coalesce(
+    nullif(current_setting('request.jwt.claim.sub', true), ''),
+    (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')
+  )::uuid
+$$;
+
+create function auth.role() returns text
+language sql stable
+as $$
+  select coalesce(
+    nullif(current_setting('request.jwt.claim.role', true), ''),
+    (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'role')
+  )::text
+$$;
+
+grant execute on function auth.jwt(), auth.uid(), auth.role() to anon, authenticated, service_role;

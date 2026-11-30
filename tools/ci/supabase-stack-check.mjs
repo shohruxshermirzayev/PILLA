@@ -191,6 +191,13 @@ await check('REST API javob beradi', async () => {
   expect(code === 200, `holat kodi ${code}`);
 });
 
+await check("Anonim so'rov REST orqali profillarni o'qiy olmaydi", async () => {
+  // Jadval hali yaratilmagan bo'lsa (migratsiyalarsiz muhit) ham javob 200 bo'lmasligi kerak.
+  const { status: code, json } = await call('/rest/v1/profiles?select=id&limit=1');
+  expect(code !== 200, `holat kodi ${code}`);
+  return `HTTP ${code}${json?.code ? `, ${json.code}` : ''}`;
+});
+
 await check('Storage javob beradi', async () => {
   const { status: code, json } = await call('/storage/v1/bucket', { key: secretKey });
   expect(code === 200 && Array.isArray(json), `holat kodi ${code}`);

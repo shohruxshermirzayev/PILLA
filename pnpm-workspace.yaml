@@ -2,6 +2,8 @@ packages:
   - "apps/*"
   - "packages/*"
   - "tools/*"
+  # Baza sxemasi va uning testlari (supabase/README.md).
+  - "supabase"
 
 # Qaysi paketlarga o'rnatish paytida skript ishga tushirishga ruxsat berilgani.
 # Yangi paket qo'shilganda pnpm so'raydi; ruxsat faqat ko'rib chiqilgandan keyin beriladi.

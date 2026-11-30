@@ -70,6 +70,12 @@ jobs:
           pnpm --filter @pilla/api test:e2e --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/e2e-report.json"
           node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/e2e-report.json" 42 "baza va API (PGlite)"
 
+      # Yangi tizim: supabase/migrations ustidagi testlar, jarayon ichidagi PostgreSQL'da (D-32).
+      - name: "Himoya: Supabase sxemasi testlari soni"
+        run: |
+          pnpm --filter @pilla/supabase test --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/supabase-report.json"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/supabase-report.json" 82 "Supabase sxemasi (PGlite)"
+
   guard:
     # Migratsiya himoyasi (docs/ARCHITECTURE_MIGRATION_PLAN.md §2): f0-final tegidagi har bir fayl
     # saqlanishi shart. Eski kod faqat M8 da, egasining alohida tasdig'i bilan olib tashlanadi.
@@ -282,9 +288,19 @@ jobs:
           node-version-file: .node-version
           package-manager-cache: false
 
+      - name: pnpm
+        run: corepack enable pnpm
+
+      - name: Bog'liqliklar
+        run: pnpm install --frozen-lockfile
+
+      - name: Yig'ish (umumiy paket)
+        run: pnpm --filter @pilla/shared build
+
       - uses: ./.github/actions/setup-supabase-cli
 
       # Boshqaruv paneli va ishlatilmaydigan xizmatlar CI'da kerak emas.
+      # Ishga tushishda supabase/migrations dagi migratsiyalar qo'llanadi.
       - name: Ishga tushirish
         run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta
 
@@ -296,6 +312,15 @@ jobs:
 
       - name: Qayta yaratilgandan keyin tekshirish
         run: node tools/ci/supabase-stack-check.mjs
+
+      # Xuddi shu testlar haqiqiy Supabase PostgreSQL'ida (D-32). Manzil va parol faqat shu
+      # vaqtinchalik lokal muhitniki (supabase/config.jsonc dagi port); maxfiy qiymat emas.
+      - name: Sxema testlari haqiqiy Supabase'da
+        env:
+          SUPABASE_DB_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+        run: |
+          pnpm --filter @pilla/supabase test --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/supabase-report.json"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/supabase-report.json" 82 "Supabase sxemasi (haqiqiy Supabase)"
 
       - name: Holat va loglar (xato bo'lsa)
         if: failure()
