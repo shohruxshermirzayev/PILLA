@@ -1,0 +1,5 @@
+# Agentlar fayl chegaralari (docs/PARALLEL_AGENTS_PLAN.md 4.1). Format: <agent> <ruxsat etilgan yo'llar regex'i>
+# check-boundaries.sh shu fayldan o'qiydi. O'zgartirish faqat koordinator orqali.
+db	^(supabase/|packages/shared/src/v2/(database-errors|access)(\.spec)?\.ts$|docs/(DATABASE_SCHEMA|ERD)\.md$)
+web	^(apps/web/|docs/API_SPECIFICATION\.md$)
+ai	^apps/ai/
