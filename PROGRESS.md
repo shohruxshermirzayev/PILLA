@@ -39,7 +39,7 @@ Migratsiya tarmoqlari (`migration/m0-prep` … `migration/m6-fastapi`) GitHub'da
 
 Belgilar: ✅ bajarildi · 🔄 bajarilmoqda · ⏳ navbatda · ⛔ BLOCKED ([BLOCKERS.md](BLOCKERS.md)).
 
-**Hozir bajarilayotgan ish:** Phase 1 — server qismi: ro'yxatdan o'tish, username bilan kirish, chiqish, seansni yangilash (7-vazifa; loyihaning 2-qadami).
+**Hozir bajarilayotgan ish:** Phase 1 — interfeys: ro'yxatdan o'tish va kirish sahifalari, ariza holati, talaba bosh sahifasi (loyihaning 3-qadami).
 
 | № | Vazifa | Holat |
 |---|---|---|
@@ -49,12 +49,12 @@ Belgilar: ✅ bajarildi · 🔄 bajarilmoqda · ⏳ navbatda · ⛔ BLOCKED ([BL
 | 4 | Phase 1: `phase-1` tarmog'idagi tugallanmagan ishni (transliteratsiya, yangi ranglar) `develop` ga olib o'tish va yig'iladigan holatga keltirish | ✅ |
 | 5 | Phase 1: 4 til (uz, uz-Cyrl, ru, en) | ✅ bosh sahifa; yangi sahifalar ham 4 tilda yoziladi. Kirill matnini mutaxassis ko'rishi kerak (B-14) |
 | 6 | Phase 1: ro'yxatdan o'tish maydonlari va jadvallari (profil, muassasa, ariza ko'rib chiqish) | ✅ baza: [supabase/migrations/20261130120000_registration.sql](supabase/migrations/20261130120000_registration.sql); D-49, D-50 |
-| 7 | Phase 1: ro'yxatdan o'tish, username bilan kirish, chiqish, seansni yangilash | 🔄 server qismi |
+| 7 | Phase 1: ro'yxatdan o'tish, username bilan kirish, chiqish, seansni yangilash | ✅ server qismi (D-51); 🔄 sahifalar |
 | 8 | Phase 1: Admin tasdig'i (ariza navbati, tasdiqlash, rad etish, ma'lumot so'rash), audit bilan | ✅ baza funksiyalari (audit bilan); ⏳ sahifalar |
 | 9 | Phase 1: rol boshqaruvi, bloklash; "kamida bitta Admin" qoidasi | ✅ baza funksiyalari va qoida (trigger; bir vaqtda bajarilgan amallarda ham); ⏳ sahifalar |
 | 10 | Phase 1: Admin va Expert uchun TOTP (qo'shish, kirishda tekshirish) | ⏳ |
 | 11 | Phase 1: parolni tiklash (lokal pochta tutqich bilan; haqiqiy email — ⛔ B-06) | ⏳ |
-| 12 | Phase 1: xavfsizlik sarlavhalari, urinishlar chegarasi | ⏳ |
+| 12 | Phase 1: xavfsizlik sarlavhalari, urinishlar chegarasi | ✅ urinishlar chegarasi (kirish, ro'yxat, username tekshiruvi); ⏳ sarlavhalar, tiklash chegarasi |
 | 13 | Phase 2 va keyingilar | ⏳ [docs/ROADMAP.md](docs/ROADMAP.md) |
 
 ### Phase 1 kirish qismining loyihasi (D-45–D-48)
@@ -62,8 +62,8 @@ Belgilar: ✅ bajarildi · 🔄 bajarilmoqda · ⏳ navbatda · ⛔ BLOCKED ([BL
 | Qadam | Mazmuni | Holat |
 |---|---|---|
 | 1 | Baza: `institutions`, profilga ro'yxat maydonlari, `registration_reviews`; funksiyalar: ariza yaratish (faqat server), arizani ko'rib chiqish, bloklash, rol berish va olish; RLS va huquqlar; testlar ikki muhitda | ✅ 250 test (jarayon ichidagi PostgreSQL) va 281 test (haqiqiy Supabase: haqiqiy Auth, TOTP, REST API, ikki ulanishli poyga testlari); 35 ta ataylab buzish tekshiruvi ([TEST-STATUS.md](TEST-STATUS.md)) |
-| 2 | Server: username → Auth identifikatori, ro'yxatdan o'tish amali (maxfiy kalit bilan), kirish, chiqish, seansni `proxy.ts` da yangilash; testlar haqiqiy Supabase bilan | 🔄 |
-| 3 | Interfeys: ro'yxatdan o'tish, kirish, ariza holati, talaba bosh sahifasi; 4 til; brauzer testlari (Playwright) | ⏳ |
+| 2 | Server: username → Auth identifikatori, ro'yxatdan o'tish amali (maxfiy kalit bilan), kirish, chiqish, seansni `proxy.ts` da yangilash; testlar haqiqiy Supabase bilan | ✅ `apps/web/src/lib/auth/`, `proxy.ts`, `GET /api/auth/username-available`; birlik 194, yig'ilgan server 39, haqiqiy Supabase bilan 20 test; 30 ta ataylab buzish tekshiruvi. Server amallarining o'zi forma bilan 3-qadamda |
+| 3 | Interfeys: ro'yxatdan o'tish, kirish, ariza holati, talaba bosh sahifasi; 4 til; brauzer testlari (Playwright) | 🔄 |
 | 4 | Admin: arizalar navbati va qaror; foydalanuvchilar, rollar, bloklash; TOTP qo'shish va kirishda tekshirish | ⏳ |
 | 5 | Parolni tiklash: Admin yaratgan bir martalik kod; email orqali (lokal pochta tutqich bilan) | ⏳ |
 | 6 | Urinishlar chegarasi, xavfsizlik sarlavhalari, `security_events` | ⏳ |
@@ -71,11 +71,11 @@ Belgilar: ✅ bajarildi · 🔄 bajarilmoqda · ⏳ navbatda · ⛔ BLOCKED ([BL
 
 Phase 1 yakuni (ROADMAP): talaba ro'yxatdan o'tadi → Admin tasdiqlaydi → talaba kiradi va faqat o'z ma'lumotini ko'radi; 4 tilda; testlar CI'da haqiqiy Supabase ustida.
 
-**Hozircha faqat baza qismi tayyor.** Ro'yxatdan o'tish va kirish sahifalari, server manzillari va Admin bo'limi hali yo'q: foydalanuvchi brauzer orqali ro'yxatdan o'ta olmaydi. Baza funksiyalarining butun zanjiri (hisob yaratish → ariza → Admin qarori → kirish) haqiqiy Supabase'da REST API orqali sinalgan.
+**Hozircha baza va server qismi tayyor.** Ro'yxatdan o'tish va kirish sahifalari va Admin bo'limi hali yo'q: foydalanuvchi brauzer orqali ro'yxatdan o'ta olmaydi. Butun zanjir (hisob yaratish → ariza → Admin qarori → kirish → seansni yangilash → chiqish) haqiqiy Supabase'da sinalgan: baza funksiyalari REST API orqali, server kodi esa to'g'ridan-to'g'ri (`apps/web/tests/integration`).
 
 Keyingi qadamlarda hisobga olinadigan narsalar:
 
-- Server Auth hisobini yaratgach ariza yaratilmasa, Auth hisobini o'chiradi; o'chirish ham muvaffaqiyatsiz bo'lsa — "yetim" hisob qoladi (profilsiz, hech narsa ko'rmaydi, lekin username'ni band qiladi). Ro'yxatdan o'tish amali bunday hisobni aniqlab tozalashi kerak.
+- ✅ "Yetim" Auth hisobi (ariza yaratilmay qolgan) keyingi ro'yxatdan o'tishda aniqlanib o'chiriladi (D-51).
 - Bloklashda baza darhol kirishni yopadi (har bir so'rovda holat tekshiriladi); server qo'shimcha ravishda Auth seanslarini ham tugatishi kerak.
 - Muassasalar ma'lumotnomasini Admin tahrirlashi (qo'shish, arxivlash) 4-qadamda.
 - Band telefon haqidagi javob telefon egasi platformada borligini oshkor qiladi — matn va urinishlar chegarasi 6-qadamda hal qilinadi.

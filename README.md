@@ -68,9 +68,11 @@ pnpm --filter @pilla/web dev    # http://localhost:3000
 colima start                    # yoki boshqa Docker
 supabase start                  # birinchi marta tasvirlarni yuklaydi; migratsiyalarni qo'llaydi
 
-# Veb-server sozlamasi: lokal manzil va ochiq kalit (fayl repozitoriyga qo'shilmaydi)
+# Veb-server sozlamasi: lokal manzil, ochiq va maxfiy kalit (fayl repozitoriyga qo'shilmaydi).
+# Maxfiy kalit ro'yxatdan o'tish va kirish uchun kerak; bu kalit faqat shu lokal to'plamniki.
 supabase status -o env 2> /dev/null \
   | sed -n -e 's/^API_URL=/SUPABASE_URL=/p' -e 's/^PUBLISHABLE_KEY=/SUPABASE_PUBLISHABLE_KEY=/p' \
+           -e 's/^SECRET_KEY=/SUPABASE_SECRET_KEY=/p' \
   > apps/web/.env.local
 
 pnpm --filter @pilla/web dev    # http://localhost:3000/api/health → 200

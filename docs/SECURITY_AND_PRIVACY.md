@@ -15,13 +15,13 @@ Holat: talablar CONFIRMED; amalga oshirish Phase 1 dan boshlanadi. Bu hujjat yur
 
 | Chora | Tavsif |
 |---|---|
-| Parol siyosati | Kamida 10 belgi; keng tarqalgan parollar taqiqlangan; username bilan bir xil emas |
+| Parol siyosati | Kamida 10 belgi, ko'pi bilan 72 bayt; keng tarqalgan parollar va oson ketma-ketliklar taqiqlangan; username'ga teng yoki undan yasalgan emas. Qoida: `packages/shared` (`validatePassword`); Supabase Auth ham 10 belgidan qisqasini qabul qilmaydi. Sizib chiqqan parollar bazasi bilan solishtirish yo'q (tashqi xizmat talab qilinadi) |
 | Admin tasdig'i | Tasdiqlanmagan hisob hech qanday ma'lumot ko'rmaydi (RLS); faqat o'z ariza holatini ko'radi. Amalga oshirilgan va testlangan (M4) |
 | 2FA | Admin va Expert uchun TOTP majburiy. Bazada tekshiriladi: bu rollarning ruxsatlari faqat TOTP'dan o'tgan seansda amal qiladi (M4) |
 | Seans | Avtomatik muddat; Admin uchun qisqaroq; masofadan tugatish; parol o'zgarsa barcha seanslar tugaydi |
 | Yangi qurilma | Ogohlantirish (platforma ichida, email bo'lsa) |
 | Shubhali faollik | Ko'p muvaffaqiyatsiz kirish, odatiy bo'lmagan joy: `security_events`, Admin'ga signal |
-| Urinishlar chegarasi | Kirish, ro'yxat, tiklash, AI, yuklash; universitet tarmog'i uchun IP chegarasi yumshoq, hisob chegarasi qat'iy |
+| Urinishlar chegarasi | Kirish, ro'yxat, tiklash, AI, yuklash; universitet tarmog'i uchun IP chegarasi yumshoq, hisob chegarasi qat'iy. Amalda (D-51): kirish — username va manzil juftligi 15 daqiqada 5, hisob 15 daqiqada 20, manzil 15 daqiqada 150 urinish; ro'yxat — manzil soatiga 60; username tekshiruvi — manzil daqiqasiga 60. Hisob bazada, kalit — xesh (username va manzil ochiq saqlanmaydi) |
 | Tiklash | Email havola yoki Admin yaratgan bir martalik kod; parolni foydalanuvchi o'zi o'rnatadi |
 
 ## 3. Ma'lumot sohalari (alohida saqlanadi)
