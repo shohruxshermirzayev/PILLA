@@ -1,0 +1,150 @@
+"""Matn yaratish manzillari (AI-03): `POST /ai/generate` (oddiy) va `POST /ai/generate/stream` (SSE).
+
+Qoidalar:
+* Faqat Next.js serveri chaqiradi (ichki autentifikatsiya, `internal_auth`); foydalanuvchi — imzolangan.
+* AI rasmiy baho qo'ymaydi: har javobda `official: false`; so'rovda baho/model tanlash maydonlari yo'q
+  (noma'lum maydon rad etiladi).
+* Zaxira model yashirilmaydi: javobda haqiqiy `provider`, `model` va `fallback_used`.
+* Chegaralar (tezlik, budjet) provayderga yuborishdan oldin tekshiriladi: oshsa pul sarflanmaydi.
+* Provayder xato matni tashqariga chiqmaydi: faqat umumiy xato turi. Oqim uzilsa "done" yuborilmaydi.
+"""
+
+from __future__ import annotations
+
+import json
+from collections.abc import AsyncIterator
+from typing import Any
+
+from fastapi import APIRouter, Depends, FastAPI, HTTPException
+from fastapi.responses import JSONResponse, StreamingResponse
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from .gateway import AllProvidersFailed, GatewayResult, ProviderGateway, StreamInterrupted
+from .internal_auth import Caller
+from .limits import LimitExceeded, UsageGuard
+from .providers.base import ChatMessage, GenerateRequest, TextDelta
+
+MAX_MESSAGES = 50
+MAX_CONTENT_CHARS = 20_000
+MAX_OUTPUT_TOKENS = 4096
+
+
+class GenerateBody(BaseModel):
+    """So'rov tanasi. Noma'lum maydon (model, baho va h.k.) rad etiladi."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    messages: list[ChatMessage] = Field(min_length=1, max_length=MAX_MESSAGES)
+    system: str | None = Field(default=None, max_length=MAX_CONTENT_CHARS)
+    max_output_tokens: int = Field(default=1024, gt=0, le=MAX_OUTPUT_TOKENS)
+
+    @model_validator(mode="after")
+    def _first_message_is_from_user(self) -> GenerateBody:
+        if self.messages[0].role != "user":
+            raise ValueError("birinchi xabar foydalanuvchidan bo'lishi kerak")
+        return self
+
+    def to_request(self) -> GenerateRequest:
+        return GenerateRequest(
+            messages=tuple(self.messages), system=self.system, max_output_tokens=self.max_output_tokens
+        )
+
+
+def _validate_sizes(body: GenerateBody) -> None:
+    if any(len(m.content) > MAX_CONTENT_CHARS for m in body.messages):
+        raise HTTPException(status_code=422, detail="message_too_long")
+
+
+def _result_payload(outcome: GatewayResult, cost: Any) -> dict[str, Any]:
+    result = outcome.result
+    return {
+        "text": result.text,
+        "provider": result.provider,
+        "model": result.model,
+        "fallback_used": outcome.fallback_used,
+        "finish_reason": result.finish_reason.value,
+        "usage": {"input_tokens": result.usage.input_tokens, "output_tokens": result.usage.output_tokens},
+        "estimated_cost_usd": None if cost is None else str(cost),
+        # AI rasmiy baho qo'ymaydi: bu javob maslahat/qoralama, rasmiy natija emas.
+        "official": False,
+    }
+
+
+def _limit_error(error: LimitExceeded) -> HTTPException:
+    headers = {"Retry-After": str(error.retry_after)} if error.retry_after else None
+    return HTTPException(status_code=429, detail=error.kind, headers=headers)
+
+
+def register(app: FastAPI) -> None:
+    """Manzillarni ilovaga ulaydi. Gateway va guard `app.state` dan o'qiladi (testlarda almashtiriladi)."""
+    router = APIRouter()
+    caller_dep = Depends(app.state.require_caller)
+
+    def gateway() -> ProviderGateway:
+        gw: ProviderGateway | None = app.state.gateway
+        if gw is None:
+            raise HTTPException(status_code=503, detail="ai_not_ready")
+        return gw
+
+    def guard() -> UsageGuard:
+        return app.state.usage_guard
+
+    def admit(body: GenerateBody, caller: Caller) -> tuple[ProviderGateway, UsageGuard]:
+        _validate_sizes(body)
+        gw = gateway()
+        g = guard()
+        try:
+            g.check(caller.user_id, reserve_tokens=body.max_output_tokens)
+        except LimitExceeded as error:
+            raise _limit_error(error) from None
+        return gw, g
+
+    @router.post("/ai/generate")
+    async def generate(body: GenerateBody, caller: Caller = caller_dep) -> JSONResponse:
+        gw, g = admit(body, caller)
+        try:
+            outcome = await gw.generate(body.to_request())
+        except AllProvidersFailed as error:
+            raise HTTPException(status_code=502, detail="provider_unavailable") from error
+        cost = g.record(caller.user_id, outcome.result.usage)
+        return JSONResponse(_result_payload(outcome, cost))
+
+    @router.post("/ai/generate/stream")
+    async def generate_stream(body: GenerateBody, caller: Caller = caller_dep) -> StreamingResponse:
+        gw, g = admit(body, caller)
+        events = gw.stream(body.to_request()).__aiter__()
+        # Birinchi hodisani oqim boshlanishidan oldin olamiz: provayder umuman javob bermasa, to'g'ri
+        # HTTP xato qaytadi (oqim boshlangach status o'zgarmaydi).
+        try:
+            first = await events.__anext__()
+        except AllProvidersFailed as error:
+            raise HTTPException(status_code=502, detail="provider_unavailable") from error
+
+        async def sse() -> AsyncIterator[bytes]:
+            event: Any = first
+            try:
+                while True:
+                    if isinstance(event, TextDelta):
+                        yield _sse("delta", {"text": event.text})
+                    else:
+                        cost = g.record(caller.user_id, event.result.usage)
+                        yield _sse("done", _result_payload(event, cost))
+                        return
+                    event = await events.__anext__()
+            except (StreamInterrupted, AllProvidersFailed):
+                # Qisman javob to'liq deb ko'rsatilmaydi: "done" yuborilmaydi, boshqa model javobi ulanmaydi.
+                yield _sse("error", {"kind": "stream_interrupted", "official": False})
+            finally:
+                await events.aclose()  # type: ignore[attr-defined]
+
+        return StreamingResponse(
+            sse(),
+            media_type="text/event-stream",
+            headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
+        )
+
+    app.include_router(router)
+
+
+def _sse(event: str, data: dict[str, Any]) -> bytes:
+    return f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n".encode()

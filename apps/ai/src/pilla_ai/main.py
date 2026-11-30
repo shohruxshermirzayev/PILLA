@@ -10,7 +10,9 @@ from datetime import UTC, datetime
 from fastapi import FastAPI
 
 from .config import Settings, load_settings
+from .generate import register as register_generate
 from .internal_auth import make_dependency
+from .limits import UsageGuard
 from .registry import build_gateway, provider_states
 
 
@@ -23,6 +25,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Himoyalangan manzillar `Depends(app.state.require_caller)` bilan ulanadi.
     secret = settings.internal_secret.get_secret_value() if settings.internal_secret else None
     app.state.require_caller = make_dependency(secret)
+    app.state.usage_guard = UsageGuard(settings.limits(), pricing=settings.pricing())
+    register_generate(app)
 
     @app.get("/ai/health")
     def health() -> dict:
