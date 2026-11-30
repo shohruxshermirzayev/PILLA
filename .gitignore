@@ -15,6 +15,13 @@ coverage/
 .env.*
 !.env.example
 
+# Python (apps/ai)
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
 # Mahalliy ma'lumot
 .data/
 # Supabase CLI ning vaqtinchalik fayllari va lokal kalitlari

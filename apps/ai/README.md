@@ -1,0 +1,55 @@
+# apps/ai — PILLA AI xizmati
+
+Python FastAPI xizmati (D-27). Hozirgi holat: **skelet** — provayder qatlami va salomatlik manzili ([docs/M6_REPORT.md](../../docs/M6_REPORT.md)). Orkestrator, agentlar, RAG va matn yaratish manzillari Phase 4 da qo'shiladi ([docs/AI_MULTI_AGENT_ARCHITECTURE.md](../../docs/AI_MULTI_AGENT_ARCHITECTURE.md)).
+
+Hech qaysi provayder jonli API bilan tekshirilmagan: kalitlar hali yo'q (Q-04). Testlar provayder o'rniga lokal soxta serverlar bilan ishlaydi.
+
+## Tuzilishi
+
+| Fayl | Vazifasi |
+|---|---|
+| [src/pilla_ai/providers/base.py](src/pilla_ai/providers/base.py) | Barcha provayderlar bajaradigan shartnoma: so'rov, javob, oqim hodisalari, xato turlari |
+| [providers/claude.py](src/pilla_ai/providers/claude.py), [openai.py](src/pilla_ai/providers/openai.py), [gemini.py](src/pilla_ai/providers/gemini.py) | Adapterlar (qobiq) |
+| [providers/fake.py](src/pilla_ai/providers/fake.py) | Soxta provayder: testlar va kalitsiz lokal ish uchun |
+| [gateway.py](src/pilla_ai/gateway.py) | Vaqt chegarasi, cheklangan qayta urinish, zaxira provayder, chaqiruvlar qaydi |
+| [config.py](src/pilla_ai/config.py), [registry.py](src/pilla_ai/registry.py) | Sozlamalar va ulardan shlyuzni yig'ish |
+| [main.py](src/pilla_ai/main.py) | FastAPI ilovasi: `GET /ai/health` |
+
+## Ishga tushirish
+
+Talab: Python 3.12.
+
+```bash
+cd apps/ai
+python3.12 -m venv .venv && . .venv/bin/activate
+pip install --no-deps -r requirements-lock.txt
+
+ruff check . && ruff format --check .   # lint va format
+pytest                                   # testlar (tarmoq va kalit kerak emas)
+
+PYTHONPATH=src python -m pilla_ai        # http://127.0.0.1:8000/ai/health
+```
+
+## Sozlamalar
+
+Muhit o'zgaruvchilari (namuna: repozitoriy ildizidagi `.env.example`). Hech biri berilmasa xizmat ishga tushadi, lekin AI so'rovlariga tayyor emas (`ready: false`). Tanlangan provayder uchun kalit yoki model berilmagan bo'lsa xizmat ishga tushmaydi.
+
+| Nom | Izoh |
+|---|---|
+| `AI_PRIMARY_PROVIDER`, `AI_FALLBACK_PROVIDER` | `claude`, `openai` yoki `gemini`. Zaxira ixtiyoriy va asosiydan farq qilishi shart |
+| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY` | Kalitlar. Faqat shu xizmat muhitida; repozitoriyga, jurnalga va javoblarga chiqmaydi |
+| `AI_CLAUDE_MODEL` | Standart: `claude-opus-5-5` |
+| `AI_OPENAI_MODEL`, `AI_GEMINI_MODEL` | Majburiy (standart qiymat yo'q) |
+| `AI_TIMEOUT_SECONDS`, `AI_MAX_RETRIES` | Standart: 60 soniya, 2 marta |
+| `AI_HOST`, `AI_PORT` | Standart: `127.0.0.1`, `8000` |
+| `AI_ALLOW_FAKE_PROVIDER` | `true` bo'lsa soxta provayderni tanlash mumkin (faqat test va lokal ish) |
+
+## Qoidalar
+
+1. **Kalitlar faqat serverda.** Kodga, testga va hujjatga haqiqiy kalit yozilmaydi; CI'dagi skaner (`tools/ci/scan-secrets.mjs`) taniqli kalit ko'rinishlarini ushlaydi.
+2. **Halollik.** Javobni qaysi provayder va model bergani, zaxira ishlatilgani natijada ko'rsatiladi. Provayder ishlamasa aniq xato qaytadi; javob o'ylab topilmaydi va boshqa model javobi yashirincha berilmaydi.
+3. **Zaxiraga faqat provayder ishlamaganda o'tiladi** (vaqt tugashi, nosozlik, tezlik chegarasi, kalit xatosi). Noto'g'ri so'rov va rad javobi zaxiraga o'tishga asos emas. Oqim boshlangach boshqa modelga o'tilmaydi.
+4. **Qayta urinishni faqat shlyuz boshqaradi**: adapterlarda va SDK'da qayta urinish o'chiq.
+5. **Provayder xato matni foydalanuvchiga chiqmaydi**: faqat umumiy xato turi.
+6. **Yangi provayder** — `Provider` shartnomasini bajaradigan adapter va `tests/support/backends.py` dagi "provayder tomoni"; shundan keyin barcha shartnoma testlari unga ham qo'llanadi.
+7. Tashqi telemetriya yo'q (D-21).

@@ -108,6 +108,10 @@ jobs:
       - name: f0-final bilan solishtirish
         run: bash tools/ci/guard-deletions.sh f0-final
 
+      # Repozitoriy ochiq: taniqli ko'rinishdagi kalit fayllarga tushib qolsa CI to'xtaydi.
+      - name: Maxfiy kalitlar skaneri
+        run: node tools/ci/scan-secrets.mjs
+
   postgres:
     # Xuddi shu testlar ishchi muhitdagidek haqiqiy PostgreSQL serveri ustida (D-25).
     name: Haqiqiy PostgreSQL ustida
@@ -360,3 +364,35 @@ jobs:
       - name: To'xtatish
         if: always()
         run: supabase stop --no-backup
+
+  ai:
+    # M6: Python AI xizmati (apps/ai). Tarmoq va kalit kerak emas: provayderlar o'rnida lokal soxta serverlar.
+    name: AI xizmati (Python)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/ai
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # Faqat qotirilgan versiyalar: ro'yxatda yo'q paket o'rnatilmaydi.
+      - name: Bog'liqliklar
+        run: pip install --no-deps -r requirements-lock.txt
+
+      - name: Lint va format
+        run: |
+          ruff check .
+          ruff format --check .
+
+      - name: Testlar
+        run: |
+          pytest --junitxml="$RUNNER_TEMP/ai-junit.xml"
+          python ../../tools/ci/assert-junit-count.py "$RUNNER_TEMP/ai-junit.xml" 91 "AI xizmati"
+
+      - name: Ishga tushirish sinovi
+        run: bash ../../tools/ci/ai-smoke.sh

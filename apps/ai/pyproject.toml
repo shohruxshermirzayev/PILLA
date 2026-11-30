@@ -1,0 +1,35 @@
+[project]
+name = "pilla-ai"
+version = "0.0.0"
+description = "PILLA AI xizmati: provayder qatlami (Gemini, OpenAI, Claude); keyinchalik orkestrator, agentlar va RAG"
+requires-python = ">=3.12"
+# To'g'ridan-to'g'ri bog'liqliklar. Barcha (bilvosita ham) paketlarning aniq versiyalari: requirements-lock.txt.
+dependencies = [
+  "fastapi==0.165.0",
+  "pydantic==2.14.4",
+  "httpx==0.29.0",
+  "anthropic==2.14.0",
+  "uvicorn==0.55.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0", "ruff==0.17.6"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+# E, F — xatolar; I — importlar tartibi; B — ko'p uchraydigan xatolar; UP — eskirgan yozuvlar;
+# S — xavfsizlik (bandit); ASYNC — asinxron kod xatolari; RUF — ruff qoidalari.
+select = ["E", "F", "I", "B", "UP", "S", "ASYNC", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+# Testlarda assert va namuna kalitlar ishlatiladi.
+"tests/**" = ["S101", "S105", "S106"]
