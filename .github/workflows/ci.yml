@@ -58,6 +58,34 @@ jobs:
       - name: Sxema va migratsiyalar mosligi
         run: pnpm --filter @pilla/api db:check
 
+      # Test sonidan himoya (docs/ARCHITECTURE_MIGRATION_PLAN.md §2): migratsiya davomida eski testlar
+      # kamaymasligi kerak. Sonlar f0-final holatidan: umumiy paket 73, baza va API 42.
+      - name: "Himoya: umumiy paket testlari soni"
+        run: |
+          pnpm --filter @pilla/shared test --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/shared-report.json"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/shared-report.json" 73 "umumiy paket"
+
+      - name: "Himoya: baza va API testlari soni"
+        run: |
+          pnpm --filter @pilla/api test:e2e --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/e2e-report.json"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/e2e-report.json" 42 "baza va API (PGlite)"
+
+  guard:
+    # Migratsiya himoyasi (docs/ARCHITECTURE_MIGRATION_PLAN.md §2): f0-final tegidagi har bir fayl
+    # saqlanishi shart. Eski kod faqat M8 da, egasining alohida tasdig'i bilan olib tashlanadi.
+    name: "Himoya: eski fayllar o'chirilmagan"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # To'liq tarix va teglar: f0-final bilan solishtirish uchun.
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: f0-final bilan solishtirish
+        run: bash tools/ci/guard-deletions.sh f0-final
+
   postgres:
     # Xuddi shu testlar ishchi muhitdagidek haqiqiy PostgreSQL serveri ustida (D-25).
     name: Haqiqiy PostgreSQL ustida
@@ -104,7 +132,9 @@ jobs:
 
       # Har bir test fayli serverda o'z vaqtinchalik bazasini yaratadi va oxirida o'chiradi.
       - name: Baza va API testlari
-        run: pnpm --filter @pilla/api test:e2e
+        run: |
+          pnpm --filter @pilla/api test:e2e --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/e2e-report.json"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/e2e-report.json" 42 "baza va API (PostgreSQL 18)"
 
       - name: Migratsiyalar (bo'sh bazaga, keyin takroran)
         run: |
@@ -197,7 +227,9 @@ jobs:
       - name: Baza va API testlari compose PostgreSQL'ida
         env:
           TEST_DATABASE_URL: postgresql://pilla:change-me-local-only@127.0.0.1:5432/pilla
-        run: pnpm --filter @pilla/api test:e2e
+        run: |
+          pnpm --filter @pilla/api test:e2e --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/e2e-report.json"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/e2e-report.json" 42 "baza va API (compose)"
 
       - name: Loglar (xato bo'lsa)
         if: failure()
@@ -206,3 +238,44 @@ jobs:
       - name: To'xtatish
         if: always()
         run: $COMPOSE down -v
+
+  supabase-probe:
+    # M0: Supabase lokal PostgreSQL'ining versiyasi va imkoniyatlari (docs/M0_REPORT.md, X-01, K-06).
+    # Repozitoriyga Supabase fayllari qo'shilmaydi (bu M1 ishi): tekshiruv vaqtinchalik papkada bajariladi.
+    name: Supabase PostgreSQL tekshiruvi
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Versiya va nazorat yig'indisi qotirilgan (K-02). Manba: GitHub nashr sahifasidagi sha256.
+      SUPABASE_CLI_VERSION: 3.4.0
+      SUPABASE_CLI_SHA256: d82f8fc8a1611c45b9422b10378f61df614325f7e25624acda3704544513d6ac
+      # Tashqi telemetriya yo'q (D-21).
+      DO_NOT_TRACK: '1'
+      SUPABASE_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+
+      - name: pnpm
+        run: corepack enable pnpm
+
+      - name: Bog'liqliklar
+        run: pnpm install --frozen-lockfile
+
+      - name: Supabase CLI (qotirilgan versiya, nazorat yig'indisi bilan)
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/supabase.tar.gz" "https://github.com/supabase/cli/releases/download/v${SUPABASE_CLI_VERSION}/supabase_${SUPABASE_CLI_VERSION}_linux_amd64.tar.gz"
+          echo "${SUPABASE_CLI_SHA256}  $RUNNER_TEMP/supabase.tar.gz" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/supabase-cli"
+          tar -xzf "$RUNNER_TEMP/supabase.tar.gz" -C "$RUNNER_TEMP/supabase-cli"
+          echo "$RUNNER_TEMP/supabase-cli" >> "$GITHUB_PATH"
+
+      - name: Yig'ish (umumiy paket)
+        run: pnpm --filter @pilla/shared build
+
+      - name: Supabase PostgreSQL tekshiruvi
+        run: bash tools/ci/supabase-probe.sh
