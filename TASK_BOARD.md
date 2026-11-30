@@ -5,7 +5,7 @@ Faqat koordinator yozadi ([docs/PARALLEL_AGENTS_PLAN.md](docs/PARALLEL_AGENTS_PL
 Holatlar: `TODO` → `IN_PROGRESS` → `READY_FOR_REVIEW` → `IN_REVIEW` → `MERGED`; shuningdek `BLOCKED (sabab)`, `RETURNED (sabab)`.
 `MERGED` — merge oldidan tekshiruv o'tgan, `develop` da to'liq testlar yashil, push qilingan va CI yashil (run raqami bilan).
 
-**Oxirgi yangilanish:** 2026-11-30 23:08 (+05:00) — DB-01 qaytarilgan, DB-02 tayyor; AI-01 review'da, AI-02 tayyor; WEB-01 BLOCKED (Q-2)
+**Oxirgi yangilanish:** 2026-11-30 — tungi integratsiya (egasi-sessiyasi koordinator vazifasida)
 
 ## Yordamchi agentlar vazifalari (17)
 
@@ -16,14 +16,14 @@ Holatlar: `TODO` → `IN_PROGRESS` → `READY_FOR_REVIEW` → `IN_REVIEW` → `M
 | DB-03 | Muassasalar ma'lumotnomasini Admin yuritishi | DB | TODO | — | D-47 | — | — |
 | DB-04 | Email tasdiqlash va tiklash tokenlari | DB | TODO | — | AUTH-05, AUTH-07 | — | — |
 | DB-05 | Tech Admin vaqtinchalik to'liq kirishi | DB | TODO | — | RBAC-04 | — | — |
-| WEB-01 | Parolni tiklash: server, `/recover`, Admin tugmasi, chegara | WEB | IN_REVIEW → merge qilindi, CI kutilmoqda | — | AUTH-07, AUTH-11 | eab9b51 (merge: develop) | veb 213/45 · integration 30 · brauzer 42 · CI: kutilmoqda |
+| WEB-01 | Parolni tiklash: server, `/recover`, Admin tugmasi, chegara | WEB | MERGED | — | AUTH-07, AUTH-11 | eab9b51 (merge: develop) | veb 213/45 · integration 30 · brauzer 42 · CI: [46485516567](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46485516567) ✅ |
 | WEB-02 | 404 sahifa JavaScript'siz (K-13) | WEB | TODO | — | — | — | — |
 | WEB-03 | Seanslar sahifasi | WEB | BLOCKED (DB-01) | DB-01 | AUTH-09 | — | — |
 | WEB-04 | Yangi qurilma ogohlantirishi, xavfsizlik hodisalari | WEB | BLOCKED (DB-02) | DB-02 | AUTH-10 | — | — |
 | WEB-05 | Admin: muassasalar sahifasi | WEB | BLOCKED (DB-03) | DB-03 | D-47 | — | — |
 | WEB-06 | Email tasdiqlash va tiklash sahifalari | WEB | BLOCKED (DB-04) | DB-04 | AUTH-05, AUTH-07 | — | — |
 | WEB-07 | Tech Admin paneli | WEB | BLOCKED (DB-05) | DB-05 | RBAC-04 | — | — |
-| AI-01 | Next.js ↔ AI ichki autentifikatsiyasi (AI tomoni) | AI | IN_REVIEW | — | Phase 4 | agent/ai @ d0676a9 | — |
+| AI-01 | Next.js ↔ AI ichki autentifikatsiyasi (AI tomoni) | AI | IN_REVIEW → merge qilindi, CI kutilmoqda | — | Phase 4 | d0676a9 (develop'ga merge) | — |
 | AI-02 | Budjet, tezlik chegarasi, taxminiy narx | AI | READY_FOR_REVIEW | — | Phase 4 | agent/ai @ 0bbbf69 | — |
 | AI-03 | Matn yaratish manzili (soxta provayder) | AI | TODO | — | Phase 4 | — | — |
 | AI-04 | Vazifalar va promptlar ro'yxati (texnik) | AI | TODO | — | Phase 4 | — | — |

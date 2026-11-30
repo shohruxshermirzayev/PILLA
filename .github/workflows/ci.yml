@@ -418,7 +418,7 @@ jobs:
       - name: Testlar
         run: |
           pytest --junitxml="$RUNNER_TEMP/ai-junit.xml"
-          python ../../tools/ci/assert-junit-count.py "$RUNNER_TEMP/ai-junit.xml" 91 "AI xizmati"
+          python ../../tools/ci/assert-junit-count.py "$RUNNER_TEMP/ai-junit.xml" 112 "AI xizmati"
 
       - name: Ishga tushirish sinovi
         run: bash ../../tools/ci/ai-smoke.sh
