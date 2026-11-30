@@ -39,7 +39,7 @@ Migratsiya tarmoqlari (`migration/m0-prep` … `migration/m6-fastapi`) GitHub'da
 
 Belgilar: ✅ bajarildi · 🔄 bajarilmoqda · ⏳ navbatda · ⛔ BLOCKED ([BLOCKERS.md](BLOCKERS.md)).
 
-**Hozir bajarilayotgan ish:** parallel ishga tayyorgarlik (D-57–D-59, [docs/PARALLEL_AGENTS_PLAN.md](docs/PARALLEL_AGENTS_PLAN.md) 14-bo'lim). Vazifalar: [TASK_BOARD.md](TASK_BOARD.md) · agentlar: [AGENT_STATUS.md](AGENT_STATUS.md) · umumiy progress: [PROJECT_STATUS.md](PROJECT_STATUS.md). Parolni tiklash sahifasi — WEB-01.
+**Hozir bajarilayotgan ish:** parallel ish — 11/17 MERGED, qolgani egasining qarorini kutmoqda. Tungi hisobot: [docs/NIGHT_REPORT_2026-12-01.md](docs/NIGHT_REPORT_2026-12-01.md) · vazifalar: [TASK_BOARD.md](TASK_BOARD.md) · agentlar: [AGENT_STATUS.md](AGENT_STATUS.md) · progress: [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 | № | Vazifa | Holat |
 |---|---|---|

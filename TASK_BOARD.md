@@ -16,7 +16,7 @@ Holatlar: `TODO` → `IN_PROGRESS` → `READY_FOR_REVIEW` → `IN_REVIEW` → `M
 | DB-03 | Muassasalar ma'lumotnomasini Admin yuritishi | DB | MERGED | — | D-47 | merge 0bdb6b5 | PGlite 436 · haqiqiy Supabase 467 · CI: [46488782880](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46488782880) ✅ |
 | DB-04 | Email tasdiqlash va tiklash tokenlari | DB | MERGED | — | AUTH-05, AUTH-07 | merge 0bdb6b5 | PGlite 436 · haqiqiy Supabase 467 · CI: [46488782880](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46488782880) ✅ |
 | DB-05 | Tech Admin vaqtinchalik to'liq kirishi | DB | MERGED | — | RBAC-04 | merge 0bdb6b5 | PGlite 436 · haqiqiy Supabase 467 · CI: [46488782880](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46488782880) ✅ |
-| DB-06 | Sinov tozalagichi ixtiyoriy jadvallarsiz ishlaydi (qo'shimcha, 17 tadan tashqari) | DB | IN_REVIEW → merge qilindi, CI kutilmoqda | — | QA | eb4f5ed | PGlite 439 · CI: kutilmoqda |
+| DB-06 | Sinov tozalagichi ixtiyoriy jadvallarsiz ishlaydi (qo'shimcha, 17 tadan tashqari) | DB | MERGED | — | QA | merge b53f05e | PGlite 439 · CI: [46513687141](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46513687141) ✅ |
 | WEB-01 | Parolni tiklash: server, `/recover`, Admin tugmasi, chegara | WEB | MERGED | — | AUTH-07, AUTH-11 | eab9b51 (merge: develop) | veb 213/45 · integration 30 · brauzer 42 · CI: [46485516567](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46485516567) ✅ |
 | WEB-02 | 404 sahifa JavaScript'siz (K-13) | WEB | TODO | — | — | — | — |
 | WEB-03 | Seanslar sahifasi | WEB | BLOCKED (lokal bazaga migratsiya — Q-1, egasi ruxsati; DB-01) | DB-01 | AUTH-09 | — | — |
