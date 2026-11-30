@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useActionState, useId } from "react";
-import { type AdminActionState, reviewAction, roleAction, setBlockedAction } from "@/app/[locale]/(app)/admin/actions";
+import { type AdminActionState, type RecoveryCodeState, recoveryCodeAction, reviewAction, roleAction, setBlockedAction } from "@/app/[locale]/(app)/admin/actions";
 import { FormMessage, inputClass } from "@/components/forms/fields";
 import { useHydrated } from "@/lib/use-hydrated";
 
@@ -161,6 +161,33 @@ export function RoleForms({
         </form>
       )}
       {error && <p className="text-sm text-danger">{error}</p>}
+    </div>
+  );
+}
+
+/** Parolni tiklash kodi: Admin kodni bir marta ko'radi va foydalanuvchiga xavfsiz yo'l bilan beradi. */
+export function RecoveryCodeForm({ userId, label }: { userId: string; label: string }) {
+  const t = useTranslations("Admin.users.recovery");
+  const [state, action, pending] = useActionState(recoveryCodeAction, { attempt: 0 } as RecoveryCodeState);
+  const hydrated = useHydrated();
+  const busy = pending || !hydrated;
+  const error = useAdminError(state);
+  return (
+    <div className="grid gap-2">
+      <form action={action}>
+        <input type="hidden" name="userId" value={userId} />
+        <button type="submit" disabled={busy} className={quietButton} aria-label={`${t("create")}: ${label}`}>
+          {t("create")}
+        </button>
+      </form>
+      {error && <p className="text-sm text-danger">{error}</p>}
+      {state.code && (
+        <div role="status" className="grid max-w-xs gap-1 rounded-xl border border-line bg-surface-2 px-4 py-3">
+          <p className="text-sm text-muted">{t("codeLabel")}</p>
+          <p className="font-mono text-lg font-semibold tracking-wider select-all">{state.code}</p>
+          <p className="text-sm text-muted">{t("codeNote")}</p>
+        </div>
+      )}
     </div>
   );
 }

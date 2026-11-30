@@ -117,7 +117,9 @@
       "pending": "Checking…",
       "noAccount": "No account yet?",
       "registerLink": "Register",
-      "registered": "Your application has been sent. Now sign in with your username and password."
+      "registered": "Your application has been sent. Now sign in with your username and password.",
+      "forgotLink": "Forgot your password?",
+      "recovered": "Password updated. Sign in with your new password."
     },
     "fields": {
       "username": {
@@ -181,6 +183,10 @@
       },
       "groupName": {
         "label": "Group"
+      },
+      "code": {
+        "label": "Recovery code",
+        "hint": "The code from an administrator: XXXX-XXXX-XXXX. It works once and is valid for 24 hours."
       }
     },
     "fieldErrors": {
@@ -231,7 +237,17 @@
       "INVALID_CREDENTIALS": "The username or password is incorrect.",
       "RATE_LIMITED": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
       "UNAVAILABLE": "The service is temporarily unavailable. Try again a little later.",
-      "INTERNAL": "Something unexpected went wrong. Try again."
+      "INTERNAL": "Something unexpected went wrong. Try again.",
+      "INVALID_RECOVERY": "The username or recovery code is wrong, or the code has expired. Ask an administrator for a new code."
+    },
+    "recover": {
+      "metaTitle": "Password recovery",
+      "title": "Recover your password",
+      "intro": "If you forgot your password, ask an administrator for a one-time recovery code and set a new password with it.",
+      "newPassword": "New password",
+      "submit": "Update password",
+      "pending": "Updating…",
+      "backToLogin": "Back to sign in"
     }
   },
   "Account": {
@@ -356,7 +372,12 @@
       "block": "Block",
       "unblock": "Unblock",
       "you": "You",
-      "shown": "Shown: {count}"
+      "shown": "Shown: {count}",
+      "recovery": {
+        "create": "Recovery code",
+        "codeLabel": "One-time code (valid for 24 hours)",
+        "codeNote": "The code is shown only now. Give it to the user in a secure way; a new code cancels the previous one."
+      }
     },
     "statuses": {
       "pending": "Under review",

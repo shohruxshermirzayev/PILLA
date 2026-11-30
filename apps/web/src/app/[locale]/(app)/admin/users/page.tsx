@@ -2,7 +2,7 @@ import { accessV2 } from "@pilla/shared";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
-import { BlockForm, RoleForms } from "@/components/admin/admin-forms";
+import { BlockForm, RecoveryCodeForm, RoleForms } from "@/components/admin/admin-forms";
 import { AdminNav } from "@/components/admin/admin-nav";
 import { FormSkeleton } from "@/components/auth/auth-page";
 import { inputClass } from "@/components/forms/fields";
@@ -101,8 +101,15 @@ async function Users({
                     <RoleForms userId={user.id} roles={user.roles} assignable={[...accessV2.ROLES]} roleLabels={roleLabels} label={label} />
                   )}
                 </div>
-                {!self && (user.status === "active" || user.status === "blocked") && (
-                  <BlockForm profileId={user.id} blocked={user.status === "blocked"} label={label} />
+                {!self && (
+                  <div className="grid gap-3">
+                    {(user.status === "active" || user.status === "blocked") && (
+                      <BlockForm profileId={user.id} blocked={user.status === "blocked"} label={label} />
+                    )}
+                    {(user.status === "active" || user.status === "pending" || user.status === "info_requested") && (
+                      <RecoveryCodeForm userId={user.id} label={label} />
+                    )}
+                  </div>
                 )}
               </li>
             );

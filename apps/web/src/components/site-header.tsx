@@ -87,7 +87,8 @@ export function SiteHeader({ variant = "site" }: { variant?: "site" | "auth" | "
           {/* Telefon: til, mavzu (va hisob sahifasida chiqish) bitta panelda; bosiladigan maydonlar 44 px dan kichik emas. */}
           <details className="group relative md:hidden">
             <summary
-              aria-label={t("Common.settings")}
+              // Ko'rinadigan matn (til belgisi) nomning boshida bo'lishi kerak (WCAG 2.5.3).
+              aria-label={`${LOCALE_SHORT_NAMES[locale]}: ${t("Common.settings")}`}
               className="flex h-11 cursor-pointer list-none items-center gap-1.5 rounded-full border border-line pr-3 pl-4 text-sm [&::-webkit-details-marker]:hidden"
             >
               <span lang={locale}>{LOCALE_SHORT_NAMES[locale]}</span>

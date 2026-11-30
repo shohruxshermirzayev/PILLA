@@ -117,7 +117,9 @@
       "pending": "Tekshirilmoqda…",
       "noAccount": "Hisobingiz yoʻqmi?",
       "registerLink": "Roʻyxatdan oʻtish",
-      "registered": "Arizangiz yuborildi. Endi foydalanuvchi nomi va parol bilan kiring."
+      "registered": "Arizangiz yuborildi. Endi foydalanuvchi nomi va parol bilan kiring.",
+      "forgotLink": "Parolni unutdingizmi?",
+      "recovered": "Parol yangilandi. Yangi parol bilan kiring."
     },
     "fields": {
       "username": {
@@ -181,6 +183,10 @@
       },
       "groupName": {
         "label": "Guruh"
+      },
+      "code": {
+        "label": "Tiklash kodi",
+        "hint": "Administrator bergan kod: XXXX-XXXX-XXXX. U bir marta ishlaydi va 24 soat amal qiladi."
       }
     },
     "fieldErrors": {
@@ -231,7 +237,17 @@
       "INVALID_CREDENTIALS": "Foydalanuvchi nomi yoki parol notoʻgʻri.",
       "RATE_LIMITED": "Urinishlar juda koʻp. {minutes} daqiqadan keyin qayta urinib koʻring.",
       "UNAVAILABLE": "Xizmat vaqtincha ishlamayapti. Birozdan keyin qayta urinib koʻring.",
-      "INTERNAL": "Kutilmagan xato yuz berdi. Qayta urinib koʻring."
+      "INTERNAL": "Kutilmagan xato yuz berdi. Qayta urinib koʻring.",
+      "INVALID_RECOVERY": "Foydalanuvchi nomi yoki tiklash kodi notoʻgʻri, yoki kod eskirgan. Administratordan yangi kod soʻrang."
+    },
+    "recover": {
+      "metaTitle": "Parolni tiklash",
+      "title": "Parolni tiklash",
+      "intro": "Parolingizni unutgan boʻlsangiz, administratordan bir martalik tiklash kodini soʻrang. Kod bilan yangi parol oʻrnating.",
+      "newPassword": "Yangi parol",
+      "submit": "Parolni yangilash",
+      "pending": "Yangilanmoqda…",
+      "backToLogin": "Kirish sahifasiga qaytish"
     }
   },
   "Account": {
@@ -356,7 +372,12 @@
       "block": "Bloklash",
       "unblock": "Blokdan chiqarish",
       "you": "Siz",
-      "shown": "Koʻrsatilmoqda: {count}"
+      "shown": "Koʻrsatilmoqda: {count}",
+      "recovery": {
+        "create": "Tiklash kodi",
+        "codeLabel": "Bir martalik kod (24 soat amal qiladi)",
+        "codeNote": "Kod faqat hozir koʻrinadi. Uni foydalanuvchiga xavfsiz yoʻl bilan bering; yangi kod avvalgisini bekor qiladi."
+      }
     },
     "statuses": {
       "pending": "Koʻrib chiqilmoqda",

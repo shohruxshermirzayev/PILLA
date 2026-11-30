@@ -12,6 +12,8 @@ export const AUTH_ERROR_CODES = [
   "EMAIL_TAKEN",
   /** Username yoki parol noto'g'ri. Qaysi biri ekani aytilmaydi (username bor-yo'qligi oshkor bo'lmaydi). */
   "INVALID_CREDENTIALS",
+  /** Tiklash kodi yoki foydalanuvchi nomi mos kelmadi. Qaysi biri ekani, kod eskirgani yoki ishlatilgani aytilmaydi. */
+  "INVALID_RECOVERY",
   /** Urinishlar chegarasiga yetildi: `retryAfterSeconds` dan keyin qayta urinish mumkin. */
   "RATE_LIMITED",
   /** Bog'liq xizmat (baza, Auth) javob bermayapti: keyinroq qayta urinish kerak. */

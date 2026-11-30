@@ -34,6 +34,14 @@ export default async function LoginPage() {
     >
       <RegisteredNotice />
       <LoginForm />
+      <p className="mt-6 text-center text-[0.95rem]">
+        <Link
+          href="/recover"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center font-medium text-ink underline decoration-thread decoration-2 underline-offset-4"
+        >
+          {t("forgotLink")}
+        </Link>
+      </p>
     </AuthPage>
   );
 }

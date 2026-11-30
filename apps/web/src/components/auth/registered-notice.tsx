@@ -7,21 +7,24 @@ import { FormMessage } from "@/components/forms/fields";
 const subscribe = () => () => undefined;
 
 /**
- * "Arizangiz yuborildi" xabari (ro'yxatdan o'tgach avtomatik kirish bo'lmagan holat, `?registered=1`).
+ * "Arizangiz yuborildi" (`?registered=1`) va "parol yangilandi" (`?recovered=1`) xabarlari.
  * Manzil so'rovi brauzerda o'qiladi: sahifa to'liq oldindan tayyorlangan bo'lib qoladi va kirish formasi
  * JavaScript'siz ham xato xabarini ko'rsatadi.
  */
 export function RegisteredNotice() {
   const t = useTranslations("Auth.login");
-  const registered = useSyncExternalStore(
+  const notice = useSyncExternalStore(
     subscribe,
-    () => new URLSearchParams(window.location.search).get("registered") === "1",
-    () => false,
+    () => {
+      const query = new URLSearchParams(window.location.search);
+      return query.get("registered") === "1" ? "registered" : query.get("recovered") === "1" ? "recovered" : null;
+    },
+    () => null,
   );
-  if (!registered) return null;
+  if (!notice) return null;
   return (
     <div className="mb-6">
-      <FormMessage tone="success">{t("registered")}</FormMessage>
+      <FormMessage tone="success">{t(notice)}</FormMessage>
     </div>
   );
 }

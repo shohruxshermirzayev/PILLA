@@ -62,6 +62,34 @@ async function callAdminFunction(
   return { attempt: previous.attempt + 1 };
 }
 
+export interface RecoveryCodeState extends AdminActionState {
+  /** Yangi kod: faqat shu javobda, saqlanmaydi (bazada xesh). */
+  code?: string;
+}
+
+/**
+ * Parolni tiklash kodi (AUTH-07, D-56): Admin parolni ko'rmaydi va o'rnatmaydi, faqat bir martalik kod beradi.
+ * Kod ro'yxat yangilanganda yo'qoladi — shuning uchun `refresh()` chaqirilmaydi.
+ */
+export async function recoveryCodeAction(previous: RecoveryCodeState, formData: FormData): Promise<RecoveryCodeState> {
+  const userId = formText(formData, "userId");
+  if (!UUID.test(userId)) return { attempt: previous.attempt + 1, error: "failed" };
+  try {
+    const session = createSupabaseServerClient(await cookies());
+    const { data, error, status } = await session.rpc("create_recovery_code", { p_user_id: userId });
+    if (error || typeof data !== "string") {
+      const mapped = mapError(error?.code);
+      if (mapped === "failed") logAuthError("admin.create_recovery_code", { code: error?.code, status });
+      return { attempt: previous.attempt + 1, error: mapped };
+    }
+    return { attempt: previous.attempt + 1, code: data };
+  } catch (error) {
+    if (!(error instanceof EnvironmentError)) throw error;
+    console.error(`[pilla-web] ${error.message}`);
+    return { attempt: previous.attempt + 1, error: "failed" };
+  }
+}
+
 export async function reviewAction(previous: AdminActionState, formData: FormData): Promise<AdminActionState> {
   const profileId = formText(formData, "profileId");
   const decision = formText(formData, "decision");

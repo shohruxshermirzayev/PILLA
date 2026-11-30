@@ -33,6 +33,10 @@ export const RATE_LIMITS = {
   usernameCheckIp: { name: "username-check:ip", windowSeconds: 60, limit: 60 },
   /** Bitta hisob uchun ikki bosqichli kirish kodini tekshirish. */
   mfaAccount: { name: "mfa:account", windowSeconds: 15 * 60, limit: 10 },
+  /** Bitta hisob uchun noto'g'ri tiklash kodi. Kod ~60 bit: bu chegara qo'pol kuchni emas, shovqinni cheklaydi. */
+  recoverAccount: { name: "recover:account", windowSeconds: 60 * 60, limit: 10 },
+  /** Bitta manzildan barcha tiklash urinishlari. */
+  recoverIp: { name: "recover:ip", windowSeconds: 60 * 60, limit: 30 },
 } as const satisfies Record<string, RateLimitRule>;
 
 /** Hisoblagich ishlamayapti (baza javob bermadi). Bunday holatda amal bajarilmaydi. */
