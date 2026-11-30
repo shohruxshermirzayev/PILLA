@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 from collections.abc import Mapping
+from decimal import Decimal
 from typing import Literal
 
 from pydantic import (
@@ -21,6 +22,7 @@ from pydantic import (
 )
 
 from .internal_auth import MIN_SECRET_LENGTH
+from .limits import Limits, Pricing
 from .providers.claude import DEFAULT_MODEL as DEFAULT_CLAUDE_MODEL
 
 ProviderName = Literal["claude", "openai", "gemini", "fake"]
@@ -39,6 +41,11 @@ ENV_NAMES = {
     "AI_MAX_RETRIES": "max_retries",
     "AI_ALLOW_FAKE_PROVIDER": "allow_fake_provider",
     "AI_INTERNAL_SECRET": "internal_secret",
+    "AI_RATE_LIMIT_PER_MINUTE": "rate_limit_per_minute",
+    "AI_DAILY_TOKEN_BUDGET": "daily_token_budget",
+    "AI_DAILY_COST_BUDGET_USD": "daily_cost_budget_usd",
+    "AI_PRICE_INPUT_PER_MTOK_USD": "price_input_per_mtok_usd",
+    "AI_PRICE_OUTPUT_PER_MTOK_USD": "price_output_per_mtok_usd",
 }
 _FIELD_TO_ENV = {field: env for env, field in ENV_NAMES.items()}
 
@@ -85,6 +92,21 @@ class Settings(BaseModel):
             raise ValueError("internal_secret: juda qisqa")
         return value
 
+    # Foydalanuvchi bo'yicha chegaralar; berilmasa shu chegara yo'q. Narxlarni egasi beradi (kodda yo'q).
+    rate_limit_per_minute: int | None = Field(default=None, gt=0)
+    daily_token_budget: int | None = Field(default=None, gt=0)
+    daily_cost_budget_usd: Decimal | None = Field(default=None, gt=0)
+    price_input_per_mtok_usd: Decimal | None = Field(default=None, ge=0)
+    price_output_per_mtok_usd: Decimal | None = Field(default=None, ge=0)
+
+    def pricing(self) -> Pricing | None:
+        if self.price_input_per_mtok_usd is None or self.price_output_per_mtok_usd is None:
+            return None
+        return Pricing(self.price_input_per_mtok_usd, self.price_output_per_mtok_usd)
+
+    def limits(self) -> Limits:
+        return Limits(self.rate_limit_per_minute, self.daily_token_budget, self.daily_cost_budget_usd)
+
     def configured(self, name: ProviderName) -> bool:
         """Provayderni ishlatish uchun kerakli hamma narsa (kalit, model) berilganmi."""
         if name == "claude":
@@ -94,6 +116,14 @@ class Settings(BaseModel):
         if name == "gemini":
             return self.gemini_api_key is not None and bool(self.gemini_model)
         return self.allow_fake_provider
+
+    @model_validator(mode="after")
+    def _cost_budget_needs_prices(self) -> Settings:
+        if self.daily_cost_budget_usd is not None and self.pricing() is None:
+            raise ValueError("daily_cost_budget_usd: narxlar berilmagan")
+        if (self.price_input_per_mtok_usd is None) != (self.price_output_per_mtok_usd is None):
+            raise ValueError("price_input_per_mtok_usd: kirish va chiqish narxi birga berilishi kerak")
+        return self
 
     @model_validator(mode="after")
     def _selected_providers_are_usable(self) -> Settings:
