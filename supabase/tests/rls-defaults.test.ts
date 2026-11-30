@@ -58,9 +58,14 @@ const EXPECTED_FUNCTION_GRANTS = [
   'authenticated: set_profile_blocked(uuid, boolean, text)',
   'authenticated: update_institution(uuid, jsonb)',
   'service_role: bootstrap_admin(uuid, text, text, text, text)',
+  'service_role: confirm_email(text)',
+  'service_role: consume_email_recovery(text)',
   'service_role: consume_recovery_code(text, text)',
   'service_role: create_registration(uuid, text, text, text, text, text, uuid, text, text, text, smallint, text, date, text, text, text)',
+  'service_role: email_token_valid(text, text)',
   'service_role: health()',
+  'service_role: issue_email_recovery(text)',
+  'service_role: issue_email_verification(uuid)',
   'service_role: orphan_auth_user_id(text)',
   'service_role: rate_limit_hit(text, integer, integer)',
   'service_role: record_security_event(uuid, text, text, text, text, jsonb)',
@@ -237,6 +242,7 @@ describe('standart himoya: RLS va ruxsatlar', () => {
        where n.nspname = 'private' and c.relkind in ('r', 'p') order by 1`,
     );
     expect(tables).toEqual([
+      { table_name: 'email_tokens', rls: true },
       { table_name: 'known_devices', rls: true },
       { table_name: 'rate_limits', rls: true },
       { table_name: 'recovery_codes', rls: true },
