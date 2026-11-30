@@ -5,7 +5,7 @@ Faqat koordinator yozadi ([docs/PARALLEL_AGENTS_PLAN.md](docs/PARALLEL_AGENTS_PL
 Holatlar: `TODO` → `IN_PROGRESS` → `READY_FOR_REVIEW` → `IN_REVIEW` → `MERGED`; shuningdek `BLOCKED (sabab)`, `RETURNED (sabab)`.
 `MERGED` — merge oldidan tekshiruv o'tgan, `develop` da to'liq testlar yashil, push qilingan va CI yashil (run raqami bilan).
 
-**Oxirgi yangilanish:** 2026-11-30 23:01 (+05:00) — DB agenti DB-01 ni, WEB agenti WEB-01 ni boshladi
+**Oxirgi yangilanish:** 2026-11-30 23:02 (+05:00) — uchala agent boshladi: DB-01, WEB-01, AI-01
 
 ## Yordamchi agentlar vazifalari (17)
 
@@ -23,7 +23,7 @@ Holatlar: `TODO` → `IN_PROGRESS` → `READY_FOR_REVIEW` → `IN_REVIEW` → `M
 | WEB-05 | Admin: muassasalar sahifasi | WEB | BLOCKED (DB-03) | DB-03 | D-47 | — | — |
 | WEB-06 | Email tasdiqlash va tiklash sahifalari | WEB | BLOCKED (DB-04) | DB-04 | AUTH-05, AUTH-07 | — | — |
 | WEB-07 | Tech Admin paneli | WEB | BLOCKED (DB-05) | DB-05 | RBAC-04 | — | — |
-| AI-01 | Next.js ↔ AI ichki autentifikatsiyasi (AI tomoni) | AI | TODO | — | Phase 4 | — | — |
+| AI-01 | Next.js ↔ AI ichki autentifikatsiyasi (AI tomoni) | AI | IN_PROGRESS | — | Phase 4 | agent/ai | — |
 | AI-02 | Budjet, tezlik chegarasi, taxminiy narx | AI | TODO | — | Phase 4 | — | — |
 | AI-03 | Matn yaratish manzili (soxta provayder) | AI | TODO | — | Phase 4 | — | — |
 | AI-04 | Vazifalar va promptlar ro'yxati (texnik) | AI | TODO | — | Phase 4 | — | — |
@@ -35,7 +35,7 @@ Bog'liq WEB vazifalari uchun DB vazifasi `MERGED` bo'lishi va migratsiya lokal b
 
 | ID | Vazifa | Holat |
 |---|---|---|
-| K-00 | Tayyorgarlik (reja 14-bo'lim, A–H) | DONE (H: agentlar `START` yozuvi kutilmoqda) |
+| K-00 | Tayyorgarlik (reja 14-bo'lim, A–H) | DONE (H: uchala agent 22:58 da `START` yozdi) |
 | K-01 | Monitoring | IN_PROGRESS (2026-11-30 22:49 dan; 22:57 da qayta ishga tushdi) |
 | K-02 | Merge oldidan tekshiruv va birlashtirish | TODO |
 | K-03 | Umumiy hujjatlar | doimiy |

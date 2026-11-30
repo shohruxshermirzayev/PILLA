@@ -2,14 +2,14 @@
 
 Faqat koordinator yozadi: `/Users/macbook/Dev/PILLA-wt/_status/` dagi jonli holat fayllari va `events.log` dan yig'iladi, har hodisadan keyin darhol ([docs/PARALLEL_AGENTS_PLAN.md](docs/PARALLEL_AGENTS_PLAN.md) 10.3).
 
-**Oxirgi yangilanish:** 2026-11-30 23:01 (+05:00) — koordinator qayta ishga tushdi (K-01, avvalgi sessiya muhit izolyatsiyasi xatosi sababli to'xtatilgan); DB (DB-01) va WEB (WEB-01) 22:58 da boshladi; AI agentining `START` yozuvi kutilmoqda
+**Oxirgi yangilanish:** 2026-11-30 23:02 (+05:00) — koordinator qayta ishga tushdi (K-01, avvalgi sessiya muhit izolyatsiyasi xatosi sababli to'xtatilgan); uchala agent 22:58 da boshladi: DB (DB-01), WEB (WEB-01), AI (AI-01)
 
 | Agent | Model | Worktree | Branch @ commit | Joriy vazifa | Oxirgi faollik | Commitlar (develop'dan keyin) | Commit qilinmagan | Oxirgi tekshiruv | Ochiq xatolar | Qaytarilgan | Qolgan vazifalar |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Koordinator | Opus | `/Users/macbook/Dev/PILLA` | develop @ 8c4385f | K-01 monitoring | 22:57 (START, qayta) | — | 0 | status.sh 22:58 — ogohlantirish yo'q | 0 | — | K-02 … K-06 |
 | DB | Sonnet | `/Users/macbook/Dev/PILLA-wt/db` | agent/db @ 09400c9 | DB-01 (shartnoma kutilmoqda) | 22:58 (START) | 0 | 0 | — | 0 | 0 | DB-01 … DB-05 |
 | WEB | Sonnet | `/Users/macbook/Dev/PILLA-wt/web` | agent/web @ 09400c9 | WEB-01 | 22:58 (START) | 0 | 0 | — | 0 | 0 | WEB-01 … WEB-07 |
-| AI | Sonnet | `/Users/macbook/Dev/PILLA-wt/ai` | agent/ai @ 09400c9 | — (START kutilmoqda) | — | 0 | 0 | — | 0 | 0 | AI-01 … AI-05 |
+| AI | Sonnet | `/Users/macbook/Dev/PILLA-wt/ai` | agent/ai @ 09400c9 | AI-01 | 22:58 (START) | 0 | 0 | — | 0 | 0 | AI-01 … AI-05 |
 
 ## Tizim
 
@@ -31,4 +31,5 @@ Faqat koordinator yozadi: `/Users/macbook/Dev/PILLA-wt/_status/` dagi jonli hola
 2026-11-30T17:57:39Z koordinator START K-01 develop@8c4385f model=opus (qayta ishga tushirish)
 2026-11-30T17:58:06Z db START DB-01 agent/db@09400c9 model=sonnet
 2026-11-30T17:58:28Z web START WEB-01 agent/web@09400c9 model=sonnet
+2026-11-30T22:58:54+05:00 ai START AI-01 agent/ai@09400c9 model=sonnet
 ```
