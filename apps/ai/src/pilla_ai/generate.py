@@ -22,6 +22,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from .gateway import AllProvidersFailed, GatewayResult, ProviderGateway, StreamInterrupted
 from .internal_auth import Caller
 from .limits import LimitExceeded, UsageGuard
+from .pii import Scrubbed, StreamRestorer, scrub_request
 from .providers.base import ChatMessage, GenerateRequest, TextDelta
 
 MAX_MESSAGES = 50
@@ -37,6 +38,8 @@ class GenerateBody(BaseModel):
     messages: list[ChatMessage] = Field(min_length=1, max_length=MAX_MESSAGES)
     system: str | None = Field(default=None, max_length=MAX_CONTENT_CHARS)
     max_output_tokens: int = Field(default=1024, gt=0, le=MAX_OUTPUT_TOKENS)
+    # Almashtiriladigan ismlar (faqat shaxsiy ma'lumotni olib tashlash yoqilgan bo'lsa; aks holda e'tiborsiz).
+    known_names: list[str] = Field(default_factory=list, max_length=20)
 
     @model_validator(mode="after")
     def _first_message_is_from_user(self) -> GenerateBody:
@@ -55,10 +58,12 @@ def _validate_sizes(body: GenerateBody) -> None:
         raise HTTPException(status_code=422, detail="message_too_long")
 
 
-def _result_payload(outcome: GatewayResult, cost: Any) -> dict[str, Any]:
+def _result_payload(
+    outcome: GatewayResult, cost: Any, state: Scrubbed | None = None, scrub_on: bool = False
+) -> dict[str, Any]:
     result = outcome.result
     return {
-        "text": result.text,
+        "text": state.restore(result.text) if state else result.text,
         "provider": result.provider,
         "model": result.model,
         "fallback_used": outcome.fallback_used,
@@ -67,6 +72,7 @@ def _result_payload(outcome: GatewayResult, cost: Any) -> dict[str, Any]:
         "estimated_cost_usd": None if cost is None else str(cost),
         # AI rasmiy baho qo'ymaydi: bu javob maslahat/qoralama, rasmiy natija emas.
         "official": False,
+        "pii_scrub": "enabled" if scrub_on else "disabled",
     }
 
 
@@ -89,6 +95,13 @@ def register(app: FastAPI) -> None:
     def guard() -> UsageGuard:
         return app.state.usage_guard
 
+    def prepare(body: GenerateBody) -> tuple[GenerateRequest, Scrubbed | None]:
+        """So'rov provayderga ketadigan ko'rinishda; shaxsiy ma'lumotni almashtirish yoqilgan bo'lsagina."""
+        request = body.to_request()
+        if not app.state.settings.pii_scrub_enabled:
+            return request, None
+        return scrub_request(request, tuple(body.known_names))
+
     def admit(body: GenerateBody, caller: Caller) -> tuple[ProviderGateway, UsageGuard]:
         _validate_sizes(body)
         gw = gateway()
@@ -102,17 +115,22 @@ def register(app: FastAPI) -> None:
     @router.post("/ai/generate")
     async def generate(body: GenerateBody, caller: Caller = caller_dep) -> JSONResponse:
         gw, g = admit(body, caller)
+        request, state = prepare(body)
+        scrub_on = state is not None
         try:
-            outcome = await gw.generate(body.to_request())
+            outcome = await gw.generate(request)
         except AllProvidersFailed as error:
             raise HTTPException(status_code=502, detail="provider_unavailable") from error
         cost = g.record(caller.user_id, outcome.result.usage)
-        return JSONResponse(_result_payload(outcome, cost))
+        return JSONResponse(_result_payload(outcome, cost, state, scrub_on))
 
     @router.post("/ai/generate/stream")
     async def generate_stream(body: GenerateBody, caller: Caller = caller_dep) -> StreamingResponse:
         gw, g = admit(body, caller)
-        events = gw.stream(body.to_request()).__aiter__()
+        request, state = prepare(body)
+        scrub_on = state is not None
+        events = gw.stream(request).__aiter__()
+        restorer = StreamRestorer(state) if state else None
         # Birinchi hodisani oqim boshlanishidan oldin olamiz: provayder umuman javob bermasa, to'g'ri
         # HTTP xato qaytadi (oqim boshlangach status o'zgarmaydi).
         try:
@@ -125,10 +143,15 @@ def register(app: FastAPI) -> None:
             try:
                 while True:
                     if isinstance(event, TextDelta):
-                        yield _sse("delta", {"text": event.text})
+                        text = restorer.feed(event.text) if restorer else event.text
+                        if text:
+                            yield _sse("delta", {"text": text})
                     else:
                         cost = g.record(caller.user_id, event.result.usage)
-                        yield _sse("done", _result_payload(event, cost))
+                        tail = restorer.flush() if restorer else ""
+                        if tail:
+                            yield _sse("delta", {"text": tail})
+                        yield _sse("done", _result_payload(event, cost, state, scrub_on))
                         return
                     event = await events.__anext__()
             except (StreamInterrupted, AllProvidersFailed):

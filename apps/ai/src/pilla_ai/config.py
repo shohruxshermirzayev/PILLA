@@ -41,6 +41,7 @@ ENV_NAMES = {
     "AI_MAX_RETRIES": "max_retries",
     "AI_ALLOW_FAKE_PROVIDER": "allow_fake_provider",
     "AI_INTERNAL_SECRET": "internal_secret",
+    "AI_PII_SCRUB_ENABLED": "pii_scrub_enabled",
     "AI_RATE_LIMIT_PER_MINUTE": "rate_limit_per_minute",
     "AI_DAILY_TOKEN_BUDGET": "daily_token_budget",
     "AI_DAILY_COST_BUDGET_USD": "daily_cost_budget_usd",
@@ -91,6 +92,9 @@ class Settings(BaseModel):
         if value is not None and len(value.get_secret_value()) < MIN_SECRET_LENGTH:
             raise ValueError("internal_secret: juda qisqa")
         return value
+
+    # Provayderga yuborishdan oldin shaxsiy ma'lumotni almashtirish: standart o'chiq (R-03).
+    pii_scrub_enabled: bool = False
 
     # Foydalanuvchi bo'yicha chegaralar; berilmasa shu chegara yo'q. Narxlarni egasi beradi (kodda yo'q).
     rate_limit_per_minute: int | None = Field(default=None, gt=0)
