@@ -128,6 +128,66 @@ export async function completeMfa(config: ApiConfig, token: string, label: strin
   return verified.body.access_token;
 }
 
+/** Tozalash qadami: SQL va uning parametrlari ($1 — hisoblar ro'yxati). */
+export interface CleanupStep {
+  /** Jadval (sxema bilan). Ixtiyoriy jadval mavjud bo'lmasa qadam o'tkazib yuboriladi. */
+  table: string;
+  optional: boolean;
+  sql: string;
+  /** Faqat qo'shiladigan himoya triggerlari o'chiriladigan `public` jadvali. */
+  guarded: boolean;
+}
+
+/**
+ * Tozalash tartibi. Asosiy jadvallar majburiy; keyingi migratsiyalarda qo'shilgan jadvallar ixtiyoriy:
+ * lokal bazada ularning migratsiyasi hali qo'llanmagan bo'lishi mumkin (bo'lmasa tozalash yiqilib, sinov hisoblari qolardi).
+ */
+export const CLEANUP_STEPS: readonly CleanupStep[] = [
+  {
+    table: 'public.audit_logs',
+    optional: false,
+    guarded: true,
+    sql: `delete from public.audit_logs where actor_id = any($1::uuid[]) or (entity_type = 'profile' and entity_id = any($1::uuid[]::text[]))`,
+  },
+  { table: 'public.security_events', optional: true, guarded: true, sql: 'delete from public.security_events where user_id = any($1::uuid[])' },
+  {
+    table: 'public.sensitive_access_grants',
+    optional: true,
+    guarded: false,
+    sql: 'delete from public.sensitive_access_grants where grantee_id = any($1::uuid[]) or subject_id = any($1::uuid[]) or granted_by = any($1::uuid[]) or revoked_by = any($1::uuid[])',
+  },
+  { table: 'private.email_tokens', optional: true, guarded: false, sql: 'delete from private.email_tokens where user_id = any($1::uuid[])' },
+  { table: 'private.known_devices', optional: true, guarded: false, sql: 'delete from private.known_devices where user_id = any($1::uuid[])' },
+  {
+    table: 'private.recovery_codes',
+    optional: true,
+    guarded: false,
+    sql: 'delete from private.recovery_codes where user_id = any($1::uuid[]) or created_by = any($1::uuid[])',
+  },
+  {
+    table: 'public.registration_reviews',
+    optional: false,
+    guarded: true,
+    sql: 'delete from public.registration_reviews where profile_id = any($1::uuid[]) or decided_by = any($1::uuid[])',
+  },
+  {
+    table: 'public.user_roles',
+    optional: false,
+    guarded: true,
+    sql: 'delete from public.user_roles where user_id = any($1::uuid[]) or granted_by = any($1::uuid[]) or revoked_by = any($1::uuid[])',
+  },
+  { table: 'public.profiles', optional: false, guarded: true, sql: 'delete from public.profiles where id = any($1::uuid[])' },
+];
+
+/** Mavjud jadvallar bo'yicha bajariladigan qadamlar (majburiy jadval yo'q bo'lsa — xato). */
+export function plannedCleanup(existing: ReadonlySet<string>): CleanupStep[] {
+  return CLEANUP_STEPS.filter((step) => {
+    if (existing.has(step.table)) return true;
+    if (step.optional) return false;
+    throw new Error(`Majburiy jadval topilmadi: ${step.table}`);
+  });
+}
+
 /**
  * Sinov hisoblarini izsiz o'chiradi: audit yozuvlari, qarorlar, rollar, profillar va Auth hisoblari.
  *
@@ -139,34 +199,17 @@ export async function completeMfa(config: ApiConfig, token: string, label: strin
  */
 export async function removeTestAccounts(database: pg.Client, config: ApiConfig, ids: string[]): Promise<void> {
   if (ids.length === 0) return;
-  const tables = ['audit_logs', 'registration_reviews', 'security_events', 'user_roles', 'profiles'];
+  const existing = new Set<string>();
+  for (const step of CLEANUP_STEPS) {
+    const { rows } = await database.query<{ found: boolean }>('select to_regclass($1) is not null as found', [step.table]);
+    if (rows[0]?.found) existing.add(step.table);
+  }
+  const steps = plannedCleanup(existing);
   await database.query('begin');
   try {
-    for (const table of tables) await database.query(`alter table public.${table} disable trigger user`);
-    await database.query(
-      `delete from public.audit_logs
-       where actor_id = any($1::uuid[]) or (entity_type = 'profile' and entity_id = any($2::text[]))`,
-      [ids, ids],
-    );
-    await database.query('delete from public.security_events where user_id = any($1::uuid[])', [ids]);
-    await database.query(
-      'delete from public.sensitive_access_grants where grantee_id = any($1::uuid[]) or subject_id = any($1::uuid[]) or granted_by = any($1::uuid[]) or revoked_by = any($1::uuid[])',
-      [ids],
-    );
-    await database.query('delete from private.email_tokens where user_id = any($1::uuid[])', [ids]);
-    await database.query('delete from private.known_devices where user_id = any($1::uuid[])', [ids]);
-    await database.query('delete from private.recovery_codes where user_id = any($1::uuid[]) or created_by = any($1::uuid[])', [ids]);
-    await database.query(
-      'delete from public.registration_reviews where profile_id = any($1::uuid[]) or decided_by = any($1::uuid[])',
-      [ids],
-    );
-    await database.query(
-      `delete from public.user_roles
-       where user_id = any($1::uuid[]) or granted_by = any($1::uuid[]) or revoked_by = any($1::uuid[])`,
-      [ids],
-    );
-    await database.query('delete from public.profiles where id = any($1::uuid[])', [ids]);
-    for (const table of tables) await database.query(`alter table public.${table} enable trigger user`);
+    for (const step of steps.filter((candidate) => candidate.guarded)) await database.query(`alter table ${step.table} disable trigger user`);
+    for (const step of steps) await database.query(step.sql, [ids]);
+    for (const step of steps.filter((candidate) => candidate.guarded)) await database.query(`alter table ${step.table} enable trigger user`);
     await database.query('commit');
   } catch (error) {
     await database.query('rollback');
