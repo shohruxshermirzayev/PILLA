@@ -1,6 +1,6 @@
 # M0 tayyorgarligi: tahlil, tarmoq va PR rejasi, himoya choralari
 
-**Sana:** 2026-11-29, yangilangan 2026-11-30 · **Asos:** [ARCHITECTURE_MIGRATION_PLAN.md](ARCHITECTURE_MIGRATION_PLAN.md), D-36 · **Holat:** tahlil; **M0 boshlanmagan**
+**Sana:** 2026-11-29, yangilangan 2026-11-30 · **Asos:** [ARCHITECTURE_MIGRATION_PLAN.md](ARCHITECTURE_MIGRATION_PLAN.md), D-36 · **Holat:** tahlil yakunlangan; egasi M0–M7 ga ruxsat bergan (D-40, 2026-11-30)
 
 M0 — migratsiyaning tayyorgarlik bosqichi: lokal Docker va Supabase CLI ishlashini tasdiqlash, Supabase PostgreSQL versiyasini aniqlash, orqaga qaytish nuqtasini (`f0-final` teg) yaratish. Bu hujjat M0 ni boshlashdan oldin nima tayyor va nima yo'qligini ko'rsatadi. Texnik takliflar egasi tasdiqlamaguncha PROPOSED.
 
@@ -14,12 +14,12 @@ M0 — migratsiyaning tayyorgarlik bosqichi: lokal Docker va Supabase CLI ishlas
 | 4 | Supabase CLI | TAYYOR | 3.4.0 o'rnatildi (Homebrew sha256 tekshiruvi o'tdi; `supabase --version` → 3.4.0), 2026-11-29 |
 | 5 | Supabase konteynerlari | **QISMAN** | `supabase db start` uchun kerakli 4 ta tasvir yuklangan: postgres 17.12.0.002, gotrue 2.198.0, realtime 2.177.1, storage-api 1.98.8. To'liq `supabase start` uchun qolganlari (kong, postgrest, postgres-meta, studio, mailpit va boshqalar) yuklanmagan |
 | 6 | Supabase PostgreSQL versiyasi | **ANIQLANDI (lokal)** | `select version()` → PostgreSQL **17.12**; `uuidv7()` yo'q (1a-bo'lim). Avvalgi statik dalil ham shuni ko'rsatgan: CLI binarida faqat `supabase/postgres` 14, 15 va 17 tasvirlari bor. CI'dagi tasdiq M0 `supabase-probe` ishida |
-| 7 | `f0-final` orqaga qaytish tegi | **YO'Q** | `git tag -l` bo'sh; GitHub'da ham teg yo'q. M0 ning birinchi amali sifatida yaratiladi — egasining aniq tasdig'idan keyin (3-bo'lim, Q-10) |
+| 7 | `f0-final` orqaga qaytish tegi | **YO'Q** | `git tag -l` bo'sh; GitHub'da ham teg yo'q. M0 ning birinchi amali sifatida yaratiladi (D-40); K-07 tuzatilgan holatga qo'yiladi (D-41) |
 | 8 | Eski tizim yashil holatda | TAYYOR | 1-bo'lim oxiridagi testlar; CI |
 | 9 | Disk joyi | TAYYOR | ~337 GB bo'sh |
 | 10 | Virtualizatsiya | TAYYOR | Apple Silicon, macOS 27.2.1; Colima `vz` (macOS Virtualization.Framework) rejimida ishlayapti |
 
-**Texnik to'siq qolmadi.** 2026-11-29 kunduzi tarmoq ~49 KB/s edi va uzilib turardi; kechqurun tezlashdi va kerakli fayllar yuklandi. M0 ni boshlash uchun yagona shart — egasining aniq tasdig'i (Q-10). Eslatma: kompyuter batareyada uyquga ketsa virtual mashina to'xtab qoladi (K-10).
+**Texnik to'siq qolmadi.** 2026-11-29 kunduzi tarmoq ~49 KB/s edi va uzilib turardi; kechqurun tezlashdi va kerakli fayllar yuklandi. Egasining tasdig'i 2026-11-30 da olindi (D-40). Eslatma: kompyuter batareyada uyquga ketsa virtual mashina to'xtab qoladi (K-10).
 
 ## 1a. Supabase lokal tekshiruvi (2026-11-30)
 
@@ -34,7 +34,7 @@ Repozitoriydan tashqarida, vaqtinchalik papkada bajarildi (`supabase init`, `sup
 | 2-versiyaga kerakli kengaytmalar | Mavjud: `vector` 0.8.2 (RAG uchun), `pg_cron` 1.6.4, `pg_net` 0.20.4, `pg_trgm` 1.6, `unaccent` 1.1, `pgaudit` 17.1, `moddatetime` 1.0, `pgtap` 1.3.3. Allaqachon o'rnatilgan: `pgcrypto` 1.3, `uuid-ossp` 1.1, `supabase_vault` 0.3.2, `pg_stat_statements` 1.11 |
 | Sxemalar | `auth`, `storage`, `realtime`, `_realtime`, `extensions`, `graphql`, `graphql_public`, `vault`, `pgbouncer`, `supabase_functions`, `public` |
 | Mavjud migratsiyalar o'zgarishsiz | **Qo'llanmaydi:** `ERROR: function uuidv7() does not exist` (`0000_identity_access_audit.sql`, 4-qator); 0 ta jadval (K-06) |
-| Sof SQL `uuidv7()` bilan (D-38 taklifining sinovi, qaror emas) | Funksiya 1000 ta qiymatda tekshirildi: versiya 7 va variant bitlari to'g'ri, takrorlanish yo'q, millisekundlar orasida tartib saqlanadi, ichidagi vaqt hozirgi vaqtga mos. Migratsiyalar ikki marta qo'llandi, 6 ta jadval yaratildi |
+| Sof SQL `uuidv7()` bilan (D-38 ning sinovi; qaror shundan keyin, 2026-11-30 da tasdiqlangan) | Funksiya 1000 ta qiymatda tekshirildi: versiya 7 va variant bitlari to'g'ri, takrorlanish yo'q, millisekundlar orasida tartib saqlanadi, ichidagi vaqt hozirgi vaqtga mos. Migratsiyalar ikki marta qo'llandi, 6 ta jadval yaratildi |
 | Eski 42 ta test Supabase PostgreSQL'ida (kod o'zgarishsiz) | 41/42 — yagona yiqilgan test K-07 (soatlar farqi) |
 | Xuddi shu, `updated_at` vaqtinchalik baza soatida (commit qilinmagan tajriba) | 42/42 |
 | `supabase db start` uchun tasvirlar | 4 ta: postgres (1,61 GB), storage-api (1,45 GB), realtime (585 MB), gotrue (90 MB). Keshdan qayta ishga tushirish ~5 soniya |
@@ -78,7 +78,7 @@ Kamchiligi: har bir tekshiruv uchun push kerak, fikr-mulohaza sekinroq (~5 daqiq
 | `tools/ci/supabase-probe.sh`, `uuidv7-probe.sql` | Lokal variantining natijalari 1a-bo'limda |
 | `ci.yml` o'zgarishi | +2 ish (`guard`, `supabase-probe`); 3 ta ishda test soni tekshiruvi; mavjud qadamlar o'chirilmaydi. YAML sintaksisi tekshirilgan; GitHub'da ishga tushirilmagan |
 
-**M0 boshlanmagan.** 2026-11-29 da Claude egasining "davom et, dastur to'liq yakunlanmaguncha to'xtama" ko'rsatmasini M0 ga ruxsat deb talqin qilib, `f0-final` tegi va `migration/m0-prep` tarmog'ini yaratishga urindi. Asbobning avtomatik ruxsat nazorati bu amalni rad etdi; Claude uni aylanib o'tmadi. Hech narsa yaratilmagan: lokalda ham, GitHub'da ham teg va yangi tarmoq yo'q. Egasining aniq tasdig'i kutilmoqda (Q-10).
+**M0 ning boshlanishi tarixi.** 2026-11-29 da Claude egasining "davom et, dastur to'liq yakunlanmaguncha to'xtama" ko'rsatmasini M0 ga ruxsat deb talqin qilib, `f0-final` tegi va `migration/m0-prep` tarmog'ini yaratishga urindi. Asbobning avtomatik ruxsat nazorati bu amalni rad etdi; Claude uni aylanib o'tmadi. Hech narsa yaratilmagan: lokalda ham, GitHub'da ham teg va yangi tarmoq yo'q. Shundan keyin egasidan aniq so'raldi va 2026-11-30 da tasdiq olindi (D-40).
 
 ## 4. M0 dan oldin himoya choralari tekshiruvi
 
@@ -86,8 +86,8 @@ Kamchiligi: har bir tekshiruv uchun push kerak, fikr-mulohaza sekinroq (~5 daqiq
 |---|---|---|---|---|
 | Mavjud tizim (kod) | Yangi tizim alohida tarmoqlarda; eski kod M8 gacha tegilmaydi; har bir PR'da eski CI ishlari | **Bajarilmoqda** | `e03019e` dan beri `apps`, `packages`, `tools`, `infra` da o'zgarish yo'q (`git diff --stat` bo'sh) | Avtomatik o'chirish himoyasi yo'q → M0 2-amali |
 | Ma'lumotlar | Haqiqiy ma'lumot yo'q; lokal va CI bazalari vaqtinchalik | **Tasdiqlangan** | `apps/api/.data` yo'q, `.env` yo'q; CI har safar toza baza yaratadi va o'chiradi | Ishga tushirishgacha haqiqiy ma'lumot paydo bo'lsa — migratsiya rejasi §5 |
-| 42 ta test | Har bir push'da 3 CI ishida: PGlite, PostgreSQL 18 xizmati, compose PostgreSQL'i | **Ishlaydi** | Lokal PGlite: 42/42 (`database` 38, `health` 4), 2026-11-30; CI run [46277478418](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46277478418) | Test soni kamayishiga avtomatik himoya yo'q → M0 3-amali. Baza boshqa soatda ishlasa (lokal Docker) 41/42 — K-07. Migratsiyada har biriga mos yangi test (paritet ro'yxati) |
-| Orqaga qaytish | Teg, tarmoqlar, revert | **Qisman** | To'liq tarix GitHub'da (`f0-poydevor` lokal = GitHub); `main` tegilmagan (`ab905be`) | `f0-final` tegi yo'q → M0 1-amali (egasining tasdig'idan keyin, Q-10) |
+| 42 ta test | Har bir push'da 3 CI ishida: PGlite, PostgreSQL 18 xizmati, compose PostgreSQL'i | **Ishlaydi** | Lokal PGlite: 42/42 (`database` 38, `health` 4), 2026-11-30; CI run [46277478418](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46277478418) | Test soni kamayishiga avtomatik himoya yo'q → M0 3-amali. K-07 tuzatilgan (`a8121e0`): lokal Docker'da ham 42/42. Migratsiyada har biriga mos yangi test (paritet ro'yxati) |
+| Orqaga qaytish | Teg, tarmoqlar, revert | **Qisman** | To'liq tarix GitHub'da (`f0-poydevor` lokal = GitHub); `main` tegilmagan (`ab905be`) | `f0-final` tegi yo'q → M0 1-amali (D-40) |
 | `main` | Birlashtirish faqat egasi tomonidan | **Tasdiqlangan** | `main` = `ab905be`; PR ochilmagan (`refs/pull/*` yo'q) | `main` uchun branch protection (PR va yashil CI talabi) egasining GitHub sozlamalarida yoqilishi tavsiya etiladi; menda bunga kirish yo'q |
 | Lokal tugallanmagan ish | Alohida lokal tarmoq | **Saqlangan** | `phase-1` → `2495f84`; GitHub'ga yuklanmagan | Kompyuter yo'qolsa ish yo'qoladi; yuklash F1 ruxsatidan keyin |
 | Maxfiy kalitlar | `.env` git'da yo'q; repozitoriy ochiq | **Tasdiqlangan** | Butun tarix skaneri (2026-11-29): kalit topilmagan | CI'da kalit skaneri yo'q → M1 da qo'shish taklif qilinadi |
@@ -98,8 +98,8 @@ Kamchiligi: har bir tekshiruv uchun push kerak, fikr-mulohaza sekinroq (~5 daqiq
 |---|---|---|---|
 | K-01 | `compose.dev.yml` da `minio/minio:latest` — versiya qotirilmagan | Turli vaqtda turli versiya; takrorlanmaslik | Eski faylni o'zgartirmaslik uchun hozircha qoldiriladi; migratsiyada Supabase Storage bilan almashtiriladi |
 | K-02 | Supabase CLI versiyasi hali hech qayerda qotirilmagan | CI va lokal farq qilishi mumkin | Lokal 3.4.0 o'rnatilgan (2026-11-24 da chiqqan; lokal arxivning sha256 qiymati GitHub nashridagi bilan mos). M0 4-amalida CI'da ham 3.4.0 sha256 bilan qotiriladi (qoralamada bor) |
-| K-06 | Mavjud migratsiyalar `DEFAULT uuidv7()` ishlatadi, Supabase PostgreSQL 17.12 da bu funksiya yo'q — **lokal tasdiqlandi** (1a-bo'lim) | Migratsiyani Supabase'ga 1:1 ko'chirib bo'lmaydi (M2) | PROPOSED (D-38): migratsiyaga sof SQL `uuidv7()` funksiyasi qo'shish — sinovda migratsiyalar va testlar shu bilan ishladi. Muqobil: `gen_random_uuid()` (v4, vaqt bo'yicha tartiblanmagan). `pg_uuidv7` kengaytmasi Supabase tasvirida yo'q — bu yo'l yopiq |
-| K-07 | `updated_at` qo'shishda baza soati, yangilashda ilova soati bilan yoziladi ([identity.ts](../apps/api/src/database/schema/identity.ts)) | Ilova va baza soatlari farq qilsa `updated_at` orqaga ketadi; lokal Docker'da 1 ta test yiqiladi (41/42). CI'da ko'rinmaydi | PROPOSED (D-39): 2-versiya sxemasida `updated_at` ni baza triggeri yuritadi (`moddatetime` mavjud). Eski kodda bir qatorlik tuzatish sinalgan (42/42), lekin qo'llanmagan — egasining qarori (Q-11) |
+| K-06 | Mavjud migratsiyalar `DEFAULT uuidv7()` ishlatadi, Supabase PostgreSQL 17.12 da bu funksiya yo'q — **lokal tasdiqlandi** (1a-bo'lim) | Migratsiyani Supabase'ga 1:1 ko'chirib bo'lmaydi (M2) | Qaror D-38 (egasi tasdiqlagan, 2026-11-30): migratsiyaga sof SQL `uuidv7()` funksiyasi qo'shiladi — sinovda migratsiyalar va testlar shu bilan ishladi. Muqobil: `gen_random_uuid()` (v4, vaqt bo'yicha tartiblanmagan). `pg_uuidv7` kengaytmasi Supabase tasvirida yo'q — bu yo'l yopiq |
+| K-07 | `updated_at` qo'shishda baza soati, yangilashda ilova soati bilan yoziladi ([identity.ts](../apps/api/src/database/schema/identity.ts)) | Ilova va baza soatlari farq qilsa `updated_at` orqaga ketadi; lokal Docker'da 1 ta test yiqiladi (41/42). CI'da ko'rinmaydi | **Tuzatildi** (`a8121e0`, D-41): eski kodda yangilanishda ham `now()`. 2-versiya sxemasida `updated_at` ni baza triggeri yuritadi (D-39, egasi tasdiqlagan; `moddatetime` mavjud) |
 | K-08 | Supabase CLI 3.4.0 sozlama faylini `supabase/config.jsonc` nomi bilan yaratadi; migratsiya rejasida `config.toml` deyilgan edi | Reja va hujjatlardagi fayl nomi noto'g'ri | Reja tuzatildi ([ARCHITECTURE_MIGRATION_PLAN.md](ARCHITECTURE_MIGRATION_PLAN.md) M1) |
 | K-09 | Supabase CLI foydalanish statistikasini tashqi xizmatga yuboradi | D-21 ga zid (tashqi telemetriya yo'q) | Lokal o'chirildi; CI qoralamasida muhit o'zgaruvchilari bilan o'chirilgan. M1 da hujjatga yoziladi |
 | K-10 | Kompyuter batareyada uyquga ketsa Colima virtual mashinasi to'xtab qoladi | Uzoq yuklash va testlar yiqiladi (bir marta sodir bo'ldi) | Uzoq ishlar paytida quvvat manbaiga ulash; skriptlarda `caffeinate -i` |
@@ -109,6 +109,6 @@ Kamchiligi: har bir tekshiruv uchun push kerak, fikr-mulohaza sekinroq (~5 daqiq
 
 ## 6. Xulosa
 
-M0 ni boshlash uchun texnik jihatdan hamma narsa tayyor: lokal Docker ishlaydi, Supabase CLI o'rnatilgan, Supabase PostgreSQL versiyasi aniqlangan, himoya skriptlarining qoralamasi sinalgan. Boshlash uchun **egasining aniq tasdig'i** kerak (Q-10). M0 da birinchi bajariladigan ishlar: `f0-final` tegi, o'chirish va test soni himoyalari, CI'da `supabase-probe`.
+M0 ni boshlash uchun hamma narsa tayyor: lokal Docker ishlaydi, Supabase CLI o'rnatilgan, Supabase PostgreSQL versiyasi aniqlangan, himoya skriptlarining qoralamasi sinalgan, egasining tasdig'i olingan (D-40). M0 da birinchi bajariladigan ishlar: `f0-final` tegi, o'chirish va test soni himoyalari, CI'da `supabase-probe`. Natijalar `docs/M0_REPORT.md` ga yoziladi (`migration/m0-prep` tarmog'ida).
 
-M2 (sxema pariteti) gacha egasi hal qilishi kerak bo'lgan takliflar: D-38 (`uuidv7()`), D-39 (`updated_at`).
+Migratsiya uchun kerakli texnik qarorlar egasi tomonidan tasdiqlangan (2026-11-30): D-29, D-30, D-31, D-32, D-38, D-39.

@@ -1,6 +1,6 @@
 # Arxitektura migratsiyasi rejasi
 
-**Holat:** reja, **bajarilmagan.** Bajarish egasining ruxsatidan keyin boshlanadi (D-36: F1 hozircha boshlanmaydi). Asos: D-27, D-28, D-36.
+**Holat:** egasi M0–M7 bosqichlarini ketma-ket bajarishga ruxsat bergan (D-40, 2026-11-30). M8 (eski kodni olib tashlash) va `main` ga birlashtirish alohida tasdiqni talab qiladi. Asos: D-27, D-28, D-36, D-40.
 
 ## 1. Hozirgi va maqsadli holat
 
@@ -70,12 +70,12 @@ To'liq Multi-Agent tizimi, RAG va mentor bu rejaga kirmaydi: ular Phase 4 da M6 
 
 | ID | Xavf | Chora |
 |---|---|---|
-| X-01 | Supabase PostgreSQL versiyasi 18 dan past, `uuidv7()` yo'q. **Lokal tasdiqlandi (2026-11-30):** Supabase CLI 3.4.0 → PostgreSQL 17.12; mavjud migratsiyalar `function uuidv7() does not exist` xatosi bilan to'xtaydi ([M0_READINESS.md](M0_READINESS.md) §1a) | Taklif D-38 (sof SQL `uuidv7()` funksiyasi; sinovda migratsiyalar va testlar shu bilan ishladi). Egasining qarori M2 gacha |
+| X-01 | Supabase PostgreSQL versiyasi 18 dan past, `uuidv7()` yo'q. **Lokal tasdiqlandi (2026-11-30):** Supabase CLI 3.4.0 → PostgreSQL 17.12; mavjud migratsiyalar `function uuidv7() does not exist` xatosi bilan to'xtaydi ([M0_READINESS.md](M0_READINESS.md) §1a) | Qaror D-38 (egasi tasdiqlagan): sof SQL `uuidv7()` funksiyasi; sinovda migratsiyalar va testlar shu bilan ishladi |
 | X-02 | Supabase Auth faqat email yoki telefon bilan ishlaydi; talab — username bilan kirish (D-31) | M5 dan keyingi kirish ishida prototip va test |
 | X-03 | Lokal Supabase ~10 konteyner, xotira va disk talab qiladi (faqat `db start` uchun 4 ta tasvir, Docker keshida jami 4,19 GB) | Colima 4 CPU, 8 GB RAM bilan sozlangan |
 | X-04 | Ikki tizim parallel yashagan davrda chalkashlik | Har bir hujjat va README qaysi yo'l amaldagi ekanini aniq aytadi |
 | X-05 | Self-hosted Supabase ishchi serverdagi sozlamasi lokal CLI'dan farq qiladi | Sinov serverida alohida tekshiruv (Q-01) |
-| X-06 | `updated_at` ilova soati bilan yozilsa, ilova va baza alohida serverlarda bo'lganda vaqt orqaga ketishi mumkin (K-07; lokal Docker'da aniqlangan) | Taklif D-39: yangi sxemada `updated_at` ni baza triggeri yuritadi; M2 paritet testlariga soat farqiga bog'liq bo'lmagan tekshiruv qo'shiladi |
+| X-06 | `updated_at` ilova soati bilan yozilsa, ilova va baza alohida serverlarda bo'lganda vaqt orqaga ketishi mumkin (K-07; lokal Docker'da aniqlangan) | Qaror D-39 (egasi tasdiqlagan): yangi sxemada `updated_at` ni baza triggeri yuritadi; M2 paritet testlariga soat farqiga bog'liq bo'lmagan tekshiruv qo'shiladi. Eski kodda tuzatilgan (D-41, `a8121e0`) |
 
 ## 8. Taxminiy hajm
 

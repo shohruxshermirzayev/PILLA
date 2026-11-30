@@ -224,6 +224,6 @@ Kod tuzatishlari (C-01–C-09) hujjat emas: ular Phase 1 ishi va alohida tasdiq 
 | 9 | Video yechimi (Q-05), merchant (Q-06) | Pul va shartnoma | Phase 6 gacha |
 | 10 | Tadqiqot vositalari va nazorat guruhi rejimi (Q-07, Q-08) | Ilmiy dizayn | Phase 5 gacha |
 
-Texnik takliflar (D-30 RLS bilan kirish, D-31 username bilan kirish, D-32 testlar, D-33 transliteratsiya) e'tiroz bo'lmasa amal qiladi.
+Texnik takliflar (D-30 RLS bilan kirish, D-31 username bilan kirish, D-32 testlar, D-33 transliteratsiya) egasi tasdiqlamaguncha qaror hisoblanmaydi. **Yangilanish (2026-11-30):** D-29, D-30, D-31, D-32, D-38 va D-39 ni egasi tasdiqladi; D-33 va D-34 hali taklif.
 
 **Shart:** lokal ishlab chiqish uchun Docker kerak (Supabase); hozir kompyuterda topilmadi.

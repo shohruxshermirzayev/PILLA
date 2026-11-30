@@ -14,11 +14,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Sanalar Toshkent vaqti 
 - [M0_READINESS.md](M0_READINESS.md): M0 tayyorgarligi tahlili, tarmoq va PR rejasi, himoya choralari.
 - Lokal Docker tekshiruvi ([F0_FINAL_REPORT.md](F0_FINAL_REPORT.md) §5a): Colima ishga tushirildi; compose'dagi PostgreSQL 18.7 va Redis lokal ishlaydi, migratsiyalar qo'llanadi, testlar 41/42.
 - Supabase lokal tekshiruvi ([M0_READINESS.md](M0_READINESS.md) §1a): PostgreSQL 17.12, `uuidv7()` yo'q, kerakli kengaytmalar ro'yxati.
-- Topilmalar: K-07 (`updated_at` ikki xil soat bilan yoziladi; taklif D-39), K-08 (`config.jsonc`), K-09 (CLI telemetriyasi o'chirildi), K-10 (uyqu). Ochiq savollar Q-10, Q-11.
+- Topilmalar: K-07 (`updated_at` ikki xil soat bilan yoziladi; D-39), K-08 (`config.jsonc`), K-09 (CLI telemetriyasi o'chirildi), K-10 (uyqu). Q-10 va Q-11 savollari egasi tomonidan hal qilindi (D-40, D-41).
+
+### Tuzatildi
+
+- `updated_at` yangilanishda ham baza soati bilan yoziladi (K-07, D-41). Avval ilova soati ishlatilgani uchun ilova va baza soatlari farq qilganda vaqt orqaga ketardi; lokal Docker'da bitta test yiqilardi.
 
 ### O'zgartirildi
 
 - 1-versiya spetsifikatsiya `docs/v1/` ga ko'chirildi (tarix sifatida).
+- Egasining qarorlari (2026-11-30): M0–M7 bosqichlariga ruxsat (D-40); D-29, D-30, D-31, D-32, D-38, D-39 tasdiqlandi.
 - [DECISIONS.md](DECISIONS.md): PROPOSED holatining ta'rifi aniqlashtirildi — egasi tasdiqlamaguncha taklif qaror hisoblanmaydi.
 
 ## 2026-11-29 — F0 poydevori (1-versiya bo'yicha)

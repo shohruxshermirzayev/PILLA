@@ -9,7 +9,7 @@ F0 — 1-versiya rejasidagi poydevor fazasi ([v1/18-yol-xaritasi.md](v1/18-yol-x
 | Holat | Soni | Bandlar |
 |---|---|---|
 | VERIFIED | 7 | Repozitoriy va CI, kontent shablonlari, umumiy qoidalar, server skeleti, baza poydevori, tarjima tizimi (3 til), bosh sahifa |
-| QISMAN VERIFIED | 1 | Docker compose: PostgreSQL va Redis CI'da ham, lokal ham ishga tushgan; MinIO ishlamaydi (K-04); lokal Docker'da testlar 41/42 — sababi aniqlangan (K-07, 5a-bo'lim) |
+| QISMAN VERIFIED | 1 | Docker compose: PostgreSQL va Redis CI'da ham, lokal ham ishga tushgan; testlar ikkalasida 42/42 (lokal Docker'da K-07 tuzatilgandan keyin, 5a-bo'lim). MinIO ishlamaydi (K-04) — shu sababli band to'liq VERIFIED emas |
 | VERIFIED, lekin 2-versiyaga zid | 4 | Server (NestJS), baza (Drizzle), palitra, 3 til (uz-Cyrl yo'q) |
 | NOT VERIFIED | 0 | — (lokal Docker 2026-11-29 da ishga tushirildi, 5-bo'lim) |
 | NOT IMPLEMENTED | 1 | 6 asosiy ekrandan 5 tasi |
@@ -27,7 +27,7 @@ F0 — 1-versiya rejasidagi poydevor fazasi ([v1/18-yol-xaritasi.md](v1/18-yol-x
 | Tarjima tizimi | VERIFIED, CONFLICTING | [apps/web/messages](../apps/web/messages) (uz, ru, en; 67 kalit), [i18n-check.mjs](../apps/web/scripts/i18n-check.mjs) yig'ishda ishlaydi. uz-Cyrl yo'q (C-05) |
 | Bosh sahifa, 2 mavzu, mavzu va til almashtirgich | VERIFIED, CONFLICTING | [apps/web/src/app/[locale]/(site)](../apps/web/src/app/%5Blocale%5D/(site)); brauzerda tekshirilgan: 360 px da gorizontal toshish yo'q, telefonda barcha tugmalar ≥ 44 px, mavzu almashinuvi ishlaydi, shriftlarda `oʻ`/`gʻ` va kirill bor. Skrinshotlar: [v1/design/](v1/design). 1-versiya palitrasi va matni (C-06, C-07) |
 | 6 asosiy ekran | NOT IMPLEMENTED (1/6) | Faqat bosh sahifa. Ro'yxatdan o'tish, boshqaruv paneli, dars sahifasi, yo'l sahifasi, Admin paneli — yo'q |
-| Docker compose muhiti | **QISMAN VERIFIED** | [infra/docker/compose.dev.yml](../infra/docker/compose.dev.yml). **PostgreSQL 18 va Redis — VERIFIED (CI'da va lokal):** `up --wait` bilan ishga tushgan, `pg_isready` va `PONG` javob bergan, migratsiyalar ikki marta qo'llangan. **Testlar:** CI'da compose PostgreSQL'ida 42/42 (run [46266581710](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46266581710), [46277478418](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46277478418)); lokal Colima'da **41/42** — bitta test ilova va baza soatlari farqi sababli yiqiladi (K-07, 5a-bo'lim). **MinIO — ishlamaydi:** tasvir Docker Hub'da yo'q (K-04) |
+| Docker compose muhiti | **QISMAN VERIFIED** | [infra/docker/compose.dev.yml](../infra/docker/compose.dev.yml). **PostgreSQL 18 va Redis — VERIFIED (CI'da va lokal):** `up --wait` bilan ishga tushgan, `pg_isready` va `PONG` javob bergan, migratsiyalar ikki marta qo'llangan. **Testlar:** CI'da compose PostgreSQL'ida 42/42 (run [46266581710](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46266581710), [46277478418](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46277478418)); lokal Colima'da tuzatishdan oldin 41/42 (K-07), tuzatishdan keyin **42/42** (`a8121e0`, 5a-bo'lim). **MinIO — ishlamaydi:** tasvir Docker Hub'da yo'q (K-04) |
 | Docker'siz mahalliy baza (`pnpm db:dev`) | VERIFIED | [dev-database.mjs](../apps/api/scripts/dev-database.mjs); migratsiya va server haqiqiy TCP ulanish orqali ishlagan (2026-11-29) |
 
 ## 3. Testlar (2026-11-29, `e03019e`, lokal)
@@ -41,6 +41,7 @@ F0 — 1-versiya rejasidagi poydevor fazasi ([v1/18-yol-xaritasi.md](v1/18-yol-x
 | CI: xuddi shu testlar haqiqiy PostgreSQL 18 serverida | O'tdi (yuqoridagi runlar) |
 | CI: xuddi shu testlar compose PostgreSQL'ida (`9802686`) | 42/42 (run [46277478418](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46277478418)) |
 | Lokal Docker (Colima), compose PostgreSQL 18.7 (`9802686`, 2026-11-29) | **41/42** — `updated_at` testi yiqiladi (K-07, 5a-bo'lim) |
+| Xuddi shu, K-07 tuzatilgandan keyin (`a8121e0`, 2026-11-30) | **42/42**; shuningdek build, lint, typecheck, 73 + 4 birlik testi, PGlite'da 42/42 |
 | Xuddi shu, `updated_at` vaqtinchalik baza soatiga o'tkazilganda (commit qilinmagan tajriba) | 42/42 (3 marta) |
 | Lokal Supabase PostgreSQL 17.12, sof SQL `uuidv7()` bilan (2026-11-30, [M0_READINESS.md](M0_READINESS.md) §1a) | 41/42 (xuddi shu test); tajriba tuzatishi bilan 42/42 |
 
@@ -126,6 +127,8 @@ docker-compose -f infra/docker/compose.dev.yml --env-file .env.example down -v
 
 **Sababi (K-07).** [identity.ts](../apps/api/src/database/schema/identity.ts) da `updated_at` yozuv qo'shilganda baza soati bilan (`DEFAULT now()`), yozuv yangilanganda esa ilova soati bilan (`$onUpdate(() => new Date())`) to'ldiriladi. Colima'da baza virtual mashinada ishlaydi; uning soati kompyuter soatidan **10,0 ms oldinda** (9 ta o'lchov, so'rov davomiyligi 0,4 ms). Test 5 ms kutadi, shu sababli yangilangan vaqt qo'shilgan vaqtdan ~4 ms kichik chiqadi. CI'da va PGlite'da ilova va baza bitta soatdan foydalanadi, shuning uchun u yerda test o'tadi. Bu Docker nosozligi emas, eski sxemadagi nuqson: ishchi muhitda ilova va baza alohida serverlarda bo'lsa, `updated_at` oldingi qiymatdan kichik bo'lib qolishi mumkin.
 
-**Tasdiqlovchi tajriba (commit qilinmagan, fayl qaytarilgan).** ``$onUpdate(() => sql`now()`)`` bilan: compose PostgreSQL'ida 42/42 (3 marta), PGlite'da 42/42, `tsc --noEmit` va `drizzle-kit check` toza. Tuzatish taklifi — D-39 (PROPOSED); eski kodga tegish yoki tegmaslik egasining qarori (Q-11).
+**Tasdiqlovchi tajriba (commit qilinmagan, fayl qaytarilgan).** ``$onUpdate(() => sql`now()`)`` bilan: compose PostgreSQL'ida 42/42 (3 marta), PGlite'da 42/42, `tsc --noEmit` va `drizzle-kit check` toza. 
+
+**Tuzatildi (2026-11-30, egasining qarori D-41).** Commit `a8121e0`: yangilanishda ham `now()` ishlatiladi. Sxema o'zgarmaydi (`drizzle-kit generate`: o'zgarish yo'q), yangi migratsiya kerak emas. Shu commit holatida lokal Docker'da to'liq tekshiruv qayta o'tkazildi: barcha qadamlar o'tdi, testlar **42/42**. 2-versiya sxemasida `updated_at` ni baza triggeri yuritadi (D-39).
 
 MinIO xizmati K-04 hal qilinmaguncha ishga tushmaydi ([M0_READINESS.md](M0_READINESS.md) §5).
