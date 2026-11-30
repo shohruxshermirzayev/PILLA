@@ -39,16 +39,16 @@ Migratsiya tarmoqlari (`migration/m0-prep` … `migration/m6-fastapi`) GitHub'da
 
 Belgilar: ✅ bajarildi · 🔄 bajarilmoqda · ⏳ navbatda · ⛔ BLOCKED ([BLOCKERS.md](BLOCKERS.md)).
 
-**Hozir bajarilayotgan ish:** Phase 1 — `phase-1` tarmog'idagi tugallanmagan ishni `develop` ga olib o'tish (4-vazifa).
+**Hozir bajarilayotgan ish:** Phase 1 — ro'yxatdan o'tish maydonlari va jadvallari (6-vazifa).
 
 | № | Vazifa | Holat |
 |---|---|---|
 | 1 | Holat fayllari va D-44 ni qayd etish | ✅ |
 | 2 | M7: paritet hisoboti, lokal yo'riqnoma, eski yo'lni "eskirgan" deb belgilash | ✅ [docs/M7_PARITY_REPORT.md](docs/M7_PARITY_REPORT.md) |
 | 3 | M8: eski kodni olib tashlash | ⛔ B-02 (alohida tasdiq) |
-| 4 | Phase 1: `phase-1` tarmog'idagi tugallanmagan ishni (transliteratsiya, yangi ranglar) `develop` ga olib o'tish va yig'iladigan holatga keltirish | 🔄 |
-| 5 | Phase 1: 4 til (uz, uz-Cyrl, ru, en) | ⏳ |
-| 6 | Phase 1: ro'yxatdan o'tish maydonlari va jadvallari (profil, muassasa, ariza ko'rib chiqish) | ⏳ |
+| 4 | Phase 1: `phase-1` tarmog'idagi tugallanmagan ishni (transliteratsiya, yangi ranglar) `develop` ga olib o'tish va yig'iladigan holatga keltirish | ✅ |
+| 5 | Phase 1: 4 til (uz, uz-Cyrl, ru, en) | ✅ bosh sahifa; yangi sahifalar ham 4 tilda yoziladi. Kirill matnini mutaxassis ko'rishi kerak (B-14) |
+| 6 | Phase 1: ro'yxatdan o'tish maydonlari va jadvallari (profil, muassasa, ariza ko'rib chiqish) | 🔄 |
 | 7 | Phase 1: ro'yxatdan o'tish, username bilan kirish, chiqish, seansni yangilash | ⏳ |
 | 8 | Phase 1: Admin tasdig'i (ariza navbati, tasdiqlash, rad etish, ma'lumot so'rash), audit bilan | ⏳ |
 | 9 | Phase 1: rol boshqaruvi, bloklash; "kamida bitta Admin" qoidasi | ⏳ |

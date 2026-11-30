@@ -1,7 +1,7 @@
 {
   "Metadata": {
     "title": "PILLA — oʻrganuvchidan oʻrgatuvchiga",
-    "description": "Boʻlajak pedagogning rivojlanishini dalillar asosida kuzatadigan taʼlim va tadqiqot platformasi."
+    "description": "Boshlangʻich taʼlim yoʻnalishi talabalari uchun ona tili oʻqitish metodikasini takomillashtirishga xizmat qiluvchi taʼlim va tadqiqot platformasi."
   },
   "Common": {
     "brand": "PILLA",
@@ -13,12 +13,12 @@
   "Nav": {
     "label": "Asosiy navigatsiya",
     "modules": "Modullar",
-    "journey": "Rivojlanish yoʻli",
     "research": "Tadqiqot"
   },
   "Locale": {
     "label": "Til",
     "uz": "Oʻzbekcha",
+    "uz-Cyrl": "Ўзбекча",
     "ru": "Русский",
     "en": "English"
   },
@@ -31,80 +31,51 @@
   "Home": {
     "hero": {
       "title": "Oʻrganuvchidan oʻrgatuvchiga",
-      "subtitle": "PILLA boʻlajak pedagogning oʻsishini dalillar asosida kuzatadi: bilim olishdan uni yaratish va boshqalarga oʻrgatishgacha.",
+      "subtitle": "PILLA boʻlajak boshlangʻich sinf oʻqituvchilariga ona tilini chuqur oʻrganish, namunali darslarni tahlil qilish va oʻz darsini tayyorlashda yordam beradi.",
       "primary": "Modullar bilan tanishish",
-      "secondary": "Rivojlanish yoʻlini koʻrish",
-      "threadAlt": "Bitta ipak tolasi besh bosqichni chizadi: urugʻ, qurt, pilla, gʻumbak va kapalak."
+      "secondary": "Tadqiqot haqida",
+      "threadAlt": "Bitta ipak tolasi oʻquv yoʻlining besh bosqichini chizadi: P, I, L, L va A modullari.",
+      "pathLabel": "Tavsiya etilgan oʻquv yoʻli"
     },
     "modules": {
       "title": "Besh modul, bitta yoʻl",
-      "subtitle": "Modullarning bosh harflari platforma nomini tashkil qiladi.",
+      "subtitle": "Modullarning bosh harflari platforma nomini tashkil qiladi. Tavsiya etilgan tartib: P → I → L → L → A; istalgan materialga qaytish mumkin.",
       "pedagogy": {
         "name": "Pedagogik kuzatuv",
-        "description": "Diagnostika, kompetensiya profili va vaqt boʻyicha oʻsish dinamikasi."
+        "description": "Namunali darslarni kuzatuv xaritasi bilan tahlil qilish va oʻz darsini ular bilan solishtirish."
       },
       "integration": {
-        "name": "Integratsiya",
-        "description": "Fanlararo darslar, dars ishlanmalari va oʻqitish resurslari."
+        "name": "Innovatsion darslar",
+        "description": "AI yordamidagi metodik laboratoriya: dars rejasi, ssenariy, didaktik oʻyin va topshiriqlar."
       },
       "linguistics": {
-        "name": "Lingvistika",
-        "description": "Oʻzbek tili alifbodan matngacha, har bir mavzuni oʻqitish metodikasi bilan."
+        "name": "Lingvistik bilimlar",
+        "description": "Fonetikadan punktuatsiyagacha va Milliy sertifikatga tayyorgarlik."
       },
       "projects": {
         "name": "Loyihalar",
-        "description": "Loyiha kutubxonasi, hamkorlikda ishlash va versiyalar tarixi."
+        "description": "Metodik ishlanmalar, elektron modullar va tanlov ishlari katalogi."
       },
       "practice": {
         "name": "Amaliyot",
-        "description": "Kundalik, portfolio, video kuzatuv va mentor fikri."
-      }
-    },
-    "journey": {
-      "title": "Rivojlanish yoʻli",
-      "subtitle": "Bosqichdan bosqichga ballar emas, bajarilgan haqiqiy ish olib oʻtadi.",
-      "stage": "{number}-bosqich",
-      "learner": {
-        "name": "Oʻrganuvchi",
-        "symbol": "Urugʻ",
-        "description": "Diagnostikadan oʻtadi va asosiy darslarni boshlaydi."
-      },
-      "developing": {
-        "name": "Rivojlanayotgan oʻrganuvchi",
-        "symbol": "Qurt",
-        "description": "Bilim toʻplaydi, mashq qiladi, amaliyot kundaligini yuritadi."
-      },
-      "creator": {
-        "name": "Yaratuvchi",
-        "symbol": "Pilla",
-        "description": "Oʻz loyihasini va dars ishlanmasini yaratadi."
-      },
-      "practitioner": {
-        "name": "Amaliyotchi",
-        "symbol": "Gʻumbak",
-        "description": "Bilimni real taʼlim vaziyatida qoʻllaydi va tahlil qiladi."
-      },
-      "educator": {
-        "name": "Mentor",
-        "symbol": "Kapalak",
-        "description": "Boshqalarga fikr beradi va tajribasini ulashadi."
+        "description": "Darslar, dalillar, baholar va refleksiyadan iborat elektron portfolio."
       }
     },
     "research": {
       "title": "Ilmiy tadqiqotga asoslangan",
-      "body": "Platforma ilmiy tadqiqot doirasida ishlaydi. Natijalar faqat sizning roziligingiz bilan va ism oʻrniga kod ostida tahlil qilinadi.",
+      "body": "Platforma ilmiy tadqiqot doirasida ishlaydi. Tadqiqotda ishtirok ixtiyoriy: faqat rozilik bergan talabalar maʼlumoti ism oʻrniga kod ostida tahlil qilinadi.",
       "points": {
         "evidence": {
-          "title": "Dalil ballardan ustun",
-          "description": "Har bir yutuq ortida tekshirsa boʻladigan ish turadi."
+          "title": "Xolis oʻlchov",
+          "description": "Natija oldindan vaʼda qilinmaydi: u boshlangʻich va yakuniy diagnostika bilan oʻlchanadi."
         },
         "privacy": {
           "title": "Maxfiylik",
-          "description": "Shaxsiy maʼlumot oʻz serverimizda saqlanadi va tadqiqot hisobotlarida koʻrinmaydi."
+          "description": "Shaxsiy maʼlumot Oʻzbekistondagi serverda saqlanadi va tadqiqot hisobotlarida koʻrinmaydi."
         },
-        "growth": {
-          "title": "Oʻsishni koʻrasiz",
-          "description": "Boshlangʻich holatingiz bilan bugungi natijangiz yonma-yon turadi."
+        "oversight": {
+          "title": "Inson nazorati",
+          "description": "AI faqat dastlabki tahlil beradi; baho va sertifikatni ekspert va Admin tasdiqlaydi."
         }
       }
     }

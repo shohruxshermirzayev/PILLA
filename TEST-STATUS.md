@@ -10,14 +10,14 @@ CI run [46357725448](https://github.com/shohruxshermirzayev/PILLA/actions/runs/4
 
 | To'plam | Natija | Qayerda yuradi |
 |---|---|---|
-| Umumiy paket (`packages/shared`) — birlik | 86/86 | Lokal, CI |
+| Umumiy paket (`packages/shared`) — birlik | 149/149 | Lokal, CI |
 | Eski server (`apps/api`) — birlik | 4/4 | Lokal, CI |
 | Eski baza va API testlari (`apps/api/test`) | 42/42 | Jarayon ichidagi PostgreSQL (lokal, CI); PostgreSQL 18, Docker Compose, Supabase PostgreSQL 17.12 (CI); lokal Docker |
 | Yangi baza va rol testlari (`supabase/tests`) | 135/135 (+14 tasi bu muhitda o'tkazib yuboriladi) | Jarayon ichidagi PostgreSQL (lokal, CI) |
 | Xuddi shular + REST API orqali haqiqiy tokenlar bilan | 149/149 | Haqiqiy Supabase (lokal Docker, CI) |
 | Supabase to'plami tekshiruvi (`supabase-stack-check`) | 13/13, bazani qayta yaratishdan oldin va keyin | Haqiqiy Supabase (lokal, CI) |
-| Veb-server — birlik (`apps/web/tests/unit`) | 18/18 | Lokal, CI |
-| Veb-server — yig'ilgan ilova haqiqiy server sifatida (`apps/web/tests/e2e`) | 8/8 | Lokal, CI (Supabase o'rnida soxta server) |
+| Veb-server — birlik (`apps/web/tests/unit`) | 24/24 | Lokal, CI |
+| Veb-server — yig'ilgan ilova haqiqiy server sifatida (`apps/web/tests/e2e`): salomatlik manzili, to'rt tilli ochiq sayt | 21/21 | Lokal, CI (Supabase o'rnida soxta server) |
 | Salomatlik manzili haqiqiy Supabase bilan (`web-health-check`) | 200 → shlyuz to'xtaganda 503 → qaytgach 200 | Lokal Docker, CI |
 | AI xizmati (`apps/ai/tests`, pytest) | 91/91 | Lokal, CI (provayderlar o'rnida soxta serverlar) |
 | AI xizmatini ishga tushirish sinovi (`ai-smoke`) | O'tdi | Lokal, CI |
@@ -25,7 +25,7 @@ CI run [46357725448](https://github.com/shohruxshermirzayev/PILLA/actions/runs/4
 | Eski fayllar o'chirilmagan (`guard`) | `f0-final` dagi 158 ta faylning barchasi saqlangan | CI |
 | Maxfiy kalitlar skaneri | 233 ta fayl, kalit topilmadi | Lokal, CI |
 | Yig'ish, lint, turlar (barcha paketlar); `ruff` (Python) | Toza | Lokal, CI |
-| Tarjima kalitlari tekshiruvi (uz, ru, en) | Toza | Yig'ishda |
+| Tarjima kalitlari tekshiruvi (uz, uz-Cyrl, ru, en; har birida 50 kalit; kirill fayli eskirmagan) | Toza | Yig'ishda |
 
 ## 2. Testlarning o'zi sinalgan joylar
 
@@ -49,7 +49,8 @@ Quyidagilar **tekshirilmagan** va tayyor deb hisoblanmaydi.
 | Brauzer testlari (Playwright), ko'rinish va qulaylik (a11y) testlari | Yangi interfeys hali qurilmagan; Phase 1 dan boshlab qo'shiladi |
 | Yuklama sinovi, xavfsizlik ko'rigi | Phase 7 |
 | Sinov va ishchi serverda ishga tushirish | Server yo'q (B-04) |
-| Bosh sahifaning qo'lda tekshiruvi (360 px, 44 px, mavzular) | Oxirgi marta 2026-11-29 da, 1-versiya dizaynida |
+| Bosh sahifaning ko'rinishi (360 px, 44 px, ikki mavzu, 4 til) | 2026-11-30 da yangi dizaynda brauzer orqali o'lchangan (toshish 0, 44 px dan kichik element yo'q); avtomatik brauzer testi hali yo'q |
+| 404 sahifasining matni JavaScript'siz ko'rinmaydi (K-13) | Holat kodi 404 va `noindex` to'g'ri; matn brauzerda chiziladi. Tuzatish rejada |
 | MinIO xizmati (eski Docker fayli) | Tasvir Docker Hub'da yo'q (K-04); 2-versiyada Supabase Storage ishlatiladi |
 
 ## 4. Tarix
@@ -67,3 +68,4 @@ Quyidagilar **tekshirilmagan** va tayyor deb hisoblanmaydi.
 | 2026-11-30 | `eb710f3` | M4: 131 va 145 test (rol testlari, REST API orqali) |
 | 2026-11-30 | `05bc598` | M5: veb 18 + 8; baza 135 va 149; paritet to'liq |
 | 2026-11-30 | `67cf8e9` | M6: AI xizmati 91 test; kalit skaneri |
+| 2026-11-30 | (shu commit) | Phase 1: to'rt til va yangi dizayn; umumiy paket 149, veb 24 + 21. Topildi va tuzatildi: yig'ilgan serverda `/uz-cyrl` cheksiz yo'naltirish |

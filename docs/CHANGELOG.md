@@ -12,6 +12,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Sanalar Toshkent vaqti 
 - GitHub Actions CI: yig'ish, lint, turlar, birlik testlari, baza testlari (PGlite va haqiqiy PostgreSQL 18).
 - CI `compose` ishi: `infra/docker/compose.dev.yml` dagi PostgreSQL va Redis GitHub serverida ishga tushiriladi, migratsiyalar va 42 ta baza testi ular ustida. Topilma: `minio/minio` tasviri Docker Hub'da yo'q (K-04).
 - [M0_READINESS.md](M0_READINESS.md): M0 tayyorgarligi tahlili, tarmoq va PR rejasi, himoya choralari.
+- Phase 1: o'zbek kirill (`uz-Cyrl`) — lotin matnidan transliteratsiya (qoidalar, istisnolar, inson tuzatishlari fayli); bosh sahifa to'rt tilda va 2-versiya ranglarida (to'q ko'k, indigo, oltin); mazmuni besh modul va tadqiqot bo'limiga moslangan. Yig'ilgan serverda to'rt til uchun testlar.
 - Holat fayllari (D-44): [PROGRESS.md](../PROGRESS.md), [BLOCKERS.md](../BLOCKERS.md), [TEST-STATUS.md](../TEST-STATUS.md). Ish `develop` tarmog'ida davom etadi.
 - Migratsiya M7 ([M7_PARITY_REPORT.md](M7_PARITY_REPORT.md)): eski va yangi tizim taqqoslandi; [README.md](../README.md) yangi tizim uchun qayta yozildi, eski yo'l "eskirgan" deb belgilandi (o'chirilmagan).
 - Migratsiya M6 ([M6_REPORT.md](M6_REPORT.md)): `apps/ai` — Python FastAPI skeleti: provayderlar uchun bitta shartnoma, Claude, OpenAI va Gemini adapterlari qobig'i (jonli API bilan tekshirilmagan), vaqt chegarasi, qayta urinish va zaxira mantiqi, `GET /ai/health`; 91 ta test. CI'da Python ishi va maxfiy kalitlar skaneri.
@@ -28,6 +29,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Sanalar Toshkent vaqti 
 
 ### Tuzatildi
 
+- Yig'ilgan serverda kirill sahifasi cheksiz yo'naltirishga tushardi (maxsus `/uz-cyrl` prefiksi sababli; ishlab chiqish rejimida ko'rinmasdi). Endi manzil til kodining o'zi: `/uz-Cyrl`; kichik harfli yozilish unga yo'naltiriladi.
+- Bosh sahifadagi ikkinchi darajali havola telefonda 44 px dan past edi.
 - `updated_at` yangilanishda ham baza soati bilan yoziladi (K-07, D-41). Avval ilova soati ishlatilgani uchun ilova va baza soatlari farq qilganda vaqt orqaga ketardi; lokal Docker'da bitta test yiqilardi.
 
 ### O'zgartirildi

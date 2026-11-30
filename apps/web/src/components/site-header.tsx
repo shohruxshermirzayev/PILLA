@@ -5,7 +5,7 @@ import { LocaleSwitcher } from "./locale-switcher";
 import { Logo } from "./logo";
 import { ThemeToggle } from "./theme-toggle";
 
-const SECTIONS = ["modules", "journey", "research"] as const;
+const SECTIONS = ["modules", "research"] as const;
 
 export function SiteHeader() {
   const t = useTranslations();

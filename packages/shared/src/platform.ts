@@ -1,6 +1,7 @@
 /**
  * Besh modul. Harflar birga PILLA so'zini tashkil qiladi
- * (docs/01-mahsulot-goyasi-va-qamrov.md §2). `code` bazadagi `courses.module` qiymati.
+ * (docs/MODULE_SPECIFICATIONS.md). Tartib tavsiya etilgan o'quv yo'li: P → I → L → L → A.
+ * `code` bazadagi modul qiymati.
  */
 export const MODULES = [
   { code: 'pedagogy', letter: 'P' },
@@ -12,14 +13,10 @@ export const MODULES = [
 
 export type ModuleCode = (typeof MODULES)[number]['code'];
 
-/** Rivojlanish yo'lining besh bosqichi (docs/01 §4). */
-export const STAGES = [
-  { number: 1, code: 'learner' },
-  { number: 2, code: 'developing' },
-  { number: 3, code: 'creator' },
-  { number: 4, code: 'practitioner' },
-  { number: 5, code: 'educator' },
-] as const;
+/**
+ * Kompetensiya darajalari (2-versiya §8): Boshlang'ich, Rivojlanayotgan, Yetarli, Yuqori.
+ * Akademik baho va gamifikatsiya darajalaridan alohida.
+ */
+export const COMPETENCY_LEVELS = ['beginner', 'developing', 'sufficient', 'high'] as const;
 
-export type StageNumber = (typeof STAGES)[number]['number'];
-export type StageCode = (typeof STAGES)[number]['code'];
+export type CompetencyLevel = (typeof COMPETENCY_LEVELS)[number];

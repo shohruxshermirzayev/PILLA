@@ -1,5 +1,5 @@
-import { STAGES } from "@pilla/shared";
 import { useTranslations } from "next-intl";
+import { LearningPath } from "@/components/home/journey";
 import { THREAD_HEIGHT, THREAD_WIDTH, buildThreadPath } from "@/lib/thread-path";
 
 // Sof hisob: modul yuklanganda bir marta bajariladi.
@@ -23,8 +23,8 @@ export function Hero() {
           {t("hero.primary")}
         </a>
         <a
-          href="#journey"
-          className="font-medium underline decoration-thread decoration-2 underline-offset-[6px] transition-colors duration-150 hover:text-primary"
+          href="#research"
+          className="inline-flex h-11 items-center font-medium underline decoration-thread decoration-2 underline-offset-[6px] transition-colors duration-150 hover:text-primary"
         >
           {t("hero.secondary")}
         </a>
@@ -39,16 +39,9 @@ export function Hero() {
         >
           <path className="thread-path" d={threadPath} pathLength={1} />
         </svg>
-        {/* Yozuvlar chizmadagi besh ustunga mos tushadi. Kichik ekranda bosqichlar pastdagi ro'yxatda. */}
-        <figcaption className="mt-2 hidden sm:block">
-          <ol className="grid grid-cols-5 text-center">
-            {STAGES.map((stage) => (
-              <li key={stage.code}>
-                <span className="block font-serif text-lg">{t(`journey.${stage.code}.symbol`)}</span>
-                <span className="mt-0.5 block text-sm text-muted">{t(`journey.${stage.code}.name`)}</span>
-              </li>
-            ))}
-          </ol>
+        {/* Yozuvlar chizmadagi besh ustunga mos tushadi. Kichik ekranda modullar pastdagi ro'yxatda. */}
+        <figcaption className="mt-3 hidden sm:block">
+          <LearningPath />
         </figcaption>
       </figure>
     </section>

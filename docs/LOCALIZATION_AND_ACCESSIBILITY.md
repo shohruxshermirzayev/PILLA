@@ -5,7 +5,7 @@
 | Kod | Til | Holat |
 |---|---|---|
 | `uz` | O'zbek, lotin — asosiy | ✅ interfeysda |
-| `uz-Cyrl` | O'zbek, kirill | ⏳ Phase 1 |
+| `uz-Cyrl` | O'zbek, kirill | ✅ Bosh sahifa (2026-11-30); manzil `/uz-Cyrl` |
 | `ru` | Rus | ✅ |
 | `en` | Ingliz | ✅ |
 
@@ -27,6 +27,18 @@ Interfeysning hamma qismi tarjima qilinadi: navigatsiya, formalar, xato va teksh
 ### Transliteratsiya eslatmalari
 
 Lotindan kirillga o'tkazishda kontekstga bog'liq holatlar bor: `e` so'z boshida `э`, `ye` → `е`, `yo` → `ё`, `yu` → `ю`, `ya` → `я`, `ts` → `ц` (faqat o'zlashma so'zlarda), `sh`, `ch`, `oʻ` → `ў`, `gʻ` → `ғ`, tutuq → `ъ`. Shu sababli skript qoidalar + istisnolar lug'ati bilan ishlaydi va natija ko'rib chiqiladi.
+
+Amalga oshirilgan (2026-11-30):
+
+| Qism | Qayerda |
+|---|---|
+| Qoidalar va istisno o'zaklar (`ssenariy` → `сценарий`, `stansiya` → `станция` va boshqalar), testlari bilan | [packages/shared/src/text/transliterate.ts](../packages/shared/src/text/transliterate.ts) |
+| O'zlashma so'z qoidalari: unlidan keyingi `ts` + `i`+unli yoki `e` → `ц` (`innovatsion` → `инновацион`, `litsey` → `лицей`); `-ksiya` → `-кция`. O'zbekcha so'zlardagi `t`+`s` o'zgarmaydi (`oʻtsa` → `ўтса`) | o'sha fayl |
+| Lotincha qoladigan so'zlar: `PILLA`, `AI`; o'zgarmas kalitlar (brend, shior, tillarning o'z nomlari) | [apps/web/scripts/uz-cyrl.mjs](../apps/web/scripts/uz-cyrl.mjs) |
+| Inson ko'rib chiqib tuzatgan qiymatlar (avtomatik natijadan ustun) | [apps/web/messages/uz-Cyrl.overrides.json](../apps/web/messages/uz-Cyrl.overrides.json) |
+| `uz-Cyrl.json` qo'lda tahrirlanmaydi: `pnpm i18n:cyrl` yaratadi; yig'ish fayl eskirgan bo'lsa to'xtaydi | [apps/web/scripts/i18n-check.mjs](../apps/web/scripts/i18n-check.mjs) |
+
+Kirill matnini ona tili mutaxassisi ko'rib chiqishi kerak: avtomatik natija faqat Claude tomonidan ko'zdan kechirilgan ([BLOCKERS.md](../BLOCKERS.md) B-14).
 
 ## 3. Formatlar
 

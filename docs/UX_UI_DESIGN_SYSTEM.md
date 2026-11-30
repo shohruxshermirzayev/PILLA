@@ -83,4 +83,4 @@ shadcn/ui asosida, PILLA tokenlari bilan: tugma, maydon, tanlov, dialog, jadval,
 
 ## 8. Amalga oshirilgan holat
 
-Bosh sahifa 1-versiya ranglarida (tut va yashil). Phase 1 da ushbu tokenlarga o'tkaziladi; tuzilma, shriftlar va ipak tolasi chizmasi saqlanadi.
+Bosh sahifa ushbu tokenlarga o'tkazildi (2026-11-30, D-34): to'q ko'k, indigo, oltin; yorug' va qorong'i mavzu; tuzilma, shriftlar va ipak tolasi chizmasi saqlangan. Mazmuni 2-versiyaga moslangan: besh modul (P, I, L, L, A) va tadqiqot bo'limi; 1-versiyadagi "besh bosqich" bo'limi olib tashlangan. To'rt tilda, 360 px kenglikda gorizontal toshish yo'q, telefonda bosiladigan elementlar 44 px dan kichik emas (o'lchangan). Shishasimon effekt va milliy naqshlar hali qo'llanmagan: panellar bilan birga.

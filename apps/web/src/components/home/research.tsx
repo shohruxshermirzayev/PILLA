@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 
-const POINTS = ["evidence", "privacy", "growth"] as const;
+const POINTS = ["evidence", "privacy", "oversight"] as const;
 
 export function Research() {
   const t = useTranslations("Home.research");

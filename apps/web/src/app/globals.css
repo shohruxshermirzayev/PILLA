@@ -1,9 +1,10 @@
 @import "tailwindcss";
 
 /*
- * PILLA dizayn tokenlari (docs/11-dizayn-tizimi.md).
- * Ranglar mavzudan olingan: tut mevasi (matn va qorong'i yuzalar), tut bargi
- * (asosiy amal), ipak tolasi (urg'u), pilla oqi (fon), qanot (maxsus urg'u).
+ * PILLA dizayn tokenlari (docs/UX_UI_DESIGN_SYSTEM.md §2, D-34).
+ * Premium milliy-akademik palitra: to'q ko'k (matn va qorong'i yuzalar), indigo
+ * (asosiy amal), ko'k (ma'lumot), nozik oltin (ipak tolasi, urg'u).
+ * Har bir matn juftligining kontrasti WCAG 2.2 AA bo'yicha o'lchangan.
  *
  * Mavzu uch holatda: tizim sozlamasi (standart), yorug', qorong'i.
  * `data-theme` atributi <html> da; qiymatni sahifa chizilishidan oldin
@@ -13,66 +14,80 @@
 :root {
   color-scheme: light;
 
-  --bg: #fbfaf6;
+  --bg: #f6f7fb;
   --surface: #ffffff;
-  --surface-2: #f3f0f2;
-  --border: #e6e1e4;
-  --text: #2a1b2e;
-  --text-muted: #63566a;
-  --primary: #1f6f54;
-  --primary-hover: #185a44;
+  --surface-2: #eceff7;
+  --border: #d9deec;
+  --text: #0f1a3d;
+  --text-muted: #4a5478;
+  --primary: #2f3a8f;
+  --primary-hover: #262f76;
   --primary-fg: #ffffff;
-  --accent: #b8892b;
-  --wing: #6b4fbb;
+  --blue: #2b5fd9;
+  --accent: #a9822f;
   --success: #2e7d4f;
-  --warning: #b26a00;
+  --warning: #a8620a;
   --danger: #b3261e;
-  --info: #2b6cb0;
-  --focus: #6b4fbb;
+  --focus: #2b5fd9;
+  --shadow: 15 26 61;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
 
-    --bg: #1a121d;
-    --surface: #231927;
-    --surface-2: #2d2132;
-    --border: #3b2e40;
-    --text: #f1ecf2;
-    --text-muted: #b5a8b9;
-    --primary: #63c7a0;
-    --primary-hover: #7bd3b0;
-    --primary-fg: #0e241b;
-    --accent: #e3bd6e;
-    --wing: #b3a2ee;
+    --bg: #0a1230;
+    --surface: #111a40;
+    --surface-2: #18224d;
+    --border: #28346a;
+    --text: #eef1fa;
+    --text-muted: #a7b1d2;
+    --primary: #9aa6ff;
+    --primary-hover: #b3bcff;
+    --primary-fg: #0a1230;
+    --blue: #7fa6ff;
+    --accent: #d9b562;
     --success: #6fcf97;
     --warning: #f2b866;
     --danger: #f28b82;
-    --info: #7fb3e6;
-    --focus: #b3a2ee;
+    --focus: #b3bcff;
+    --shadow: 0 0 0;
   }
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg: #1a121d;
-  --surface: #231927;
-  --surface-2: #2d2132;
-  --border: #3b2e40;
-  --text: #f1ecf2;
-  --text-muted: #b5a8b9;
-  --primary: #63c7a0;
-  --primary-hover: #7bd3b0;
-  --primary-fg: #0e241b;
-  --accent: #e3bd6e;
-  --wing: #b3a2ee;
+  --bg: #0a1230;
+  --surface: #111a40;
+  --surface-2: #18224d;
+  --border: #28346a;
+  --text: #eef1fa;
+  --text-muted: #a7b1d2;
+  --primary: #9aa6ff;
+  --primary-hover: #b3bcff;
+  --primary-fg: #0a1230;
+  --blue: #7fa6ff;
+  --accent: #d9b562;
   --success: #6fcf97;
   --warning: #f2b866;
   --danger: #f28b82;
-  --info: #7fb3e6;
-  --focus: #b3a2ee;
+  --focus: #b3bcff;
+  --shadow: 0 0 0;
+}
+
+/*
+ * Hero har ikki mavzuda to'q ko'k: oltin tola faqat shu fonda to'liq jilolanadi.
+ * Ichidagi matn va tugmalar alohida tokenlardan foydalanadi.
+ */
+:root {
+  --hero-from: #0a1230;
+  --hero-to: #16205a;
+  --hero-ink: #eef1fa;
+  --hero-muted: #b9c2e3;
+  --hero-gold: #d9b562;
+  --hero-gold-hover: #e6c77f;
+  --hero-on-gold: #0a1230;
 }
 
 @theme inline {
@@ -85,12 +100,17 @@
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-fg: var(--primary-fg);
+  --color-blue: var(--blue);
   --color-thread: var(--accent);
-  --color-wing: var(--wing);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
-  --color-info: var(--info);
+
+  --color-hero-ink: var(--hero-ink);
+  --color-hero-muted: var(--hero-muted);
+  --color-hero-gold: var(--hero-gold);
+  --color-hero-gold-hover: var(--hero-gold-hover);
+  --color-hero-on-gold: var(--hero-on-gold);
 
   --font-sans: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-literata), ui-serif, Georgia, serif;
@@ -141,13 +161,54 @@
 }
 
 /*
+ * Hero yuzasi: to'q ko'k gradiyent va juda nozik milliy naqsh (sakkiz qirrali
+ * "xotam" yulduzi). Naqsh bezak: ekran o'quvchidan yashirin, kontrastga ta'sir qilmaydi.
+ */
+.hero-surface {
+  position: relative;
+  isolation: isolate;
+  color: var(--hero-ink);
+  background: linear-gradient(160deg, var(--hero-from) 0%, var(--hero-to) 100%);
+}
+
+.hero-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23d9b562' stroke-width='1'%3E%3Crect x='16' y='16' width='40' height='40'/%3E%3Cpath d='M36 8 64 36 36 64 8 36Z'/%3E%3Cpath d='M0 0 16 16M72 0 56 16M0 72 16 56M72 72 56 56'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 72px 72px;
+  mask-image: linear-gradient(180deg, black 0%, transparent 85%);
+}
+
+/*
+ * Shishasimon yuza: faqat hero kabi to'q fon ustida (docs/UX_UI_DESIGN_SYSTEM.md §3).
+ * "Shaffoflikni kamaytirish" sozlamasida to'liq yuzaga almashadi.
+ */
+.glass {
+  background: rgb(255 255 255 / 0.06);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background: var(--hero-to);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/*
  * Ipak tolasi: sahifa ochilganda bir marta chiziladi. Bu sahifadagi yagona
  * rejali animatsiya. "Harakatni kamaytirish" yoqilgan bo'lsa, chiziq darhol
  * to'liq ko'rinadi.
  */
 .thread-path {
   fill: none;
-  stroke: var(--accent);
+  stroke: var(--hero-gold);
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;

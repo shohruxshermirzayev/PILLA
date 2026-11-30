@@ -8,16 +8,17 @@ import { themeScript } from "@/lib/theme";
 import "../globals.css";
 
 // Shriftlar yig'ish paytida yuklab olinadi va o'z serverimizdan beriladi:
-// brauzer tashqi xizmatga murojaat qilmaydi (docs/11-dizayn-tizimi.md §4).
-// "latin" to'plami o'zbekcha oʻ/gʻ belgisini (U+02BB) ham o'z ichiga oladi.
+// brauzer tashqi xizmatga murojaat qilmaydi (docs/UX_UI_DESIGN_SYSTEM.md §4).
+// "latin" to'plami oʻ/gʻ belgisini (U+02BB) o'z ichiga oladi; o'zbek kirillidagi
+// қ, ғ, ҳ harflari "cyrillic" ga emas, "cyrillic-ext" ga kiradi.
 const sans = Onest({
-  subsets: ["latin", "cyrillic"],
+  subsets: ["latin", "cyrillic", "cyrillic-ext"],
   variable: "--font-onest",
   display: "swap",
 });
 
 const serif = Literata({
-  subsets: ["latin", "cyrillic"],
+  subsets: ["latin", "cyrillic", "cyrillic-ext"],
   style: ["normal", "italic"],
   variable: "--font-literata",
   display: "swap",

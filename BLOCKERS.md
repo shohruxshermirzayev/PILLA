@@ -20,6 +20,7 @@ Bu yerda faqat Claude o'zi hal qila olmaydigan narsalar: kalit, pul, hisobga kir
 | B-10 | Tadqiqot: gipotezalar, o'lchov vositalari, guruh hajmlari, nazorat guruhi rejimi (Q-07, Q-08) | Ilmiy qaror — dissertatsiya muallifi hal qiladi | Tadqiqot modulining mazmuni | Tadqiqot infratuzilmasi (rozilik, guruhlar, eksport) mazmundan mustaqil quriladi |
 | B-11 | O'quv kontenti: darslar, testlar, Milliy sertifikat savollari | Pedagogik mazmun; rasmiy savollarni o'ylab topish taqiqlangan | Haqiqiy kontentli modullar | Tuzilma, muharrir va import; namuna ma'lumot aniq "namuna" deb belgilanadi. Shablonlar: `content-templates/` |
 | B-12 | Domen (Q-09) | Xarid | Ishchi manzil, HTTPS sertifikati | — |
+| B-14 | O'zbek kirill matnini ona tili mutaxassisi ko'rib chiqishi | Imlo bo'yicha yakuniy xulosa inson mutaxassisniki bo'lishi kerak (D-33); platforma ona tili o'qitishga bag'ishlangan | Kirill tarjimasini "tekshirilgan" deb e'lon qilishni | Transliteratsiya qoidalar va testlar bilan; topilgan xatolar `uz-Cyrl.overrides.json` va istisnolar ro'yxatiga qo'shiladi |
 | B-13 | GitHub'da `main` uchun himoya qoidasini yoqish (tavsiya) | Repozitoriy sozlamasi faqat egasida | Hech narsani | — |
 
 ## Hal qilingan

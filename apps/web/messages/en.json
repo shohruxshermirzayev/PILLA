@@ -1,7 +1,7 @@
 {
   "Metadata": {
     "title": "PILLA — From Learner to Educator",
-    "description": "An education and research platform that tracks a future teacher's development through evidence of real work."
+    "description": "An education and research platform that helps primary-education students master the methodology of teaching Uzbek as a mother tongue."
   },
   "Common": {
     "brand": "PILLA",
@@ -13,12 +13,12 @@
   "Nav": {
     "label": "Main navigation",
     "modules": "Modules",
-    "journey": "Journey",
     "research": "Research"
   },
   "Locale": {
     "label": "Language",
     "uz": "Oʻzbekcha",
+    "uz-Cyrl": "Ўзбекча",
     "ru": "Русский",
     "en": "English"
   },
@@ -31,80 +31,51 @@
   "Home": {
     "hero": {
       "title": "From Learner to Educator",
-      "subtitle": "PILLA tracks a future teacher's growth through evidence: from receiving knowledge to creating it and teaching others.",
+      "subtitle": "PILLA helps future primary-school teachers master the Uzbek language, analyse model lessons, and prepare lessons of their own.",
       "primary": "Explore the modules",
-      "secondary": "See the journey",
-      "threadAlt": "A single silk thread draws five stages: seed, silkworm, cocoon, chrysalis, and butterfly."
+      "secondary": "About the research",
+      "threadAlt": "A single silk thread draws the five stages of the learning path: modules P, I, L, L, and A.",
+      "pathLabel": "Recommended learning path"
     },
     "modules": {
       "title": "Five modules, one path",
-      "subtitle": "The first letters of the modules' Uzbek names spell the platform's name.",
+      "subtitle": "The first letters of the modules' Uzbek names spell the platform's name. Recommended order: P → I → L → L → A; you can return to any material.",
       "pedagogy": {
         "name": "Pedagogical Observation",
-        "description": "Diagnostics, a competency profile, and growth over time."
+        "description": "Analyse model lessons with an observation map and compare them with your own."
       },
       "integration": {
-        "name": "Integration",
-        "description": "Interdisciplinary lessons, lesson plans, and teaching resources."
+        "name": "Innovative Lessons",
+        "description": "An AI-assisted methods lab: lesson plans, scenarios, educational games, and tasks."
       },
       "linguistics": {
-        "name": "Linguistics",
-        "description": "Uzbek from the alphabet to full texts, with the method for teaching each topic."
+        "name": "Linguistic Knowledge",
+        "description": "From phonetics to punctuation, plus National Certificate preparation."
       },
       "projects": {
         "name": "Projects",
-        "description": "A project library, collaboration, and version history."
+        "description": "A catalogue of teaching materials, e-learning modules, and competition entries."
       },
       "practice": {
         "name": "Practice",
-        "description": "A diary, portfolio, video observation, and mentor feedback."
-      }
-    },
-    "journey": {
-      "title": "The journey",
-      "subtitle": "You advance through completed real work, not through points.",
-      "stage": "Stage {number}",
-      "learner": {
-        "name": "Learner",
-        "symbol": "Seed",
-        "description": "Takes the diagnostic and starts the core lessons."
-      },
-      "developing": {
-        "name": "Developing learner",
-        "symbol": "Silkworm",
-        "description": "Builds knowledge, practises, and keeps a practice diary."
-      },
-      "creator": {
-        "name": "Creator",
-        "symbol": "Cocoon",
-        "description": "Creates an original project and a lesson plan."
-      },
-      "practitioner": {
-        "name": "Practitioner",
-        "symbol": "Chrysalis",
-        "description": "Applies knowledge in a real classroom and reflects on it."
-      },
-      "educator": {
-        "name": "Mentor",
-        "symbol": "Butterfly",
-        "description": "Gives feedback to others and shares experience."
+        "description": "An e-portfolio of lessons, evidence, evaluations, and reflection."
       }
     },
     "research": {
       "title": "Grounded in research",
-      "body": "The platform is part of an academic study. Results are analysed only with your consent and under a code instead of your name.",
+      "body": "The platform is part of an academic study. Taking part is voluntary: only the data of students who consent is analysed, under a code instead of a name.",
       "points": {
         "evidence": {
-          "title": "Evidence over points",
-          "description": "Every achievement is backed by work that can be checked."
+          "title": "Objective measurement",
+          "description": "No result is promised in advance: it is measured by baseline and final diagnostics."
         },
         "privacy": {
           "title": "Privacy",
-          "description": "Personal data stays on our own server and does not appear in research reports."
+          "description": "Personal data is stored on a server in Uzbekistan and does not appear in research reports."
         },
-        "growth": {
-          "title": "You see your growth",
-          "description": "Your starting point and today's result are shown side by side."
+        "oversight": {
+          "title": "Human oversight",
+          "description": "AI only gives a preliminary analysis; grades and certificates are confirmed by an expert and the Admin."
         }
       }
     }

@@ -9,6 +9,7 @@ import type { Locale } from "next-intl";
  */
 export const LOCALE_SHORT_NAMES: Record<Locale, string> = {
   uz: "Oʻz",
+  "uz-Cyrl": "Ўз",
   ru: "Рус",
   en: "Eng",
 };

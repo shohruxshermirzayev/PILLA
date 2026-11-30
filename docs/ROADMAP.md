@@ -50,8 +50,8 @@ Boshlandi (D-44, 2026-11-30): ish `develop` tarmog'ida, joriy holat [PROGRESS.md
 
 | Ish | Docker kerakmi | Holat |
 |---|---|---|
-| Yangi dizayn tokenlari (to'q ko'k, indigo, oltin) | Yo'q | ⏳ (lokal tugallanmagan ish bor) |
-| 4 til: uz, uz-Cyrl, ru, en; transliteratsiya | Yo'q | ⏳ (lokal tugallanmagan ish bor) |
+| Yangi dizayn tokenlari (to'q ko'k, indigo, oltin) | Yo'q | ✅ bosh sahifada |
+| 4 til: uz, uz-Cyrl, ru, en; transliteratsiya | Yo'q | ✅ bosh sahifada; kirill matnini mutaxassis ko'rishi kerak (B-14) |
 | 4 rol: umumiy paketdagi ro'yxat | Yo'q | ✅ (M2: `accessV2`) |
 | Supabase loyihasi (`supabase/`), migratsiyalar, RLS siyosatlari | Lokal sinov uchun ha | ✅ hisob, rollar va audit uchun (M1, M2, M4); qolgan jadvallar funksiyalar bilan birga |
 | RLS testlari (PGlite + CI'da haqiqiy Supabase) | CI'da | ✅ (M3, M4) |

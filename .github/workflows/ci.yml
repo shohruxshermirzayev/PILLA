@@ -59,11 +59,11 @@ jobs:
         run: pnpm --filter @pilla/api db:check
 
       # Test sonidan himoya (docs/ARCHITECTURE_MIGRATION_PLAN.md §2): migratsiya davomida eski testlar
-      # kamaymasligi kerak. Eski baza va API testlari: 42 (f0-final holati). Umumiy paket: 86 (73 eski + 13 yangi).
+      # kamaymasligi kerak. Eski baza va API testlari: 42 (f0-final holati). Umumiy paket: 149.
       - name: "Himoya: umumiy paket testlari soni"
         run: |
           pnpm --filter @pilla/shared test --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/shared-report.json"
-          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/shared-report.json" 86 "umumiy paket"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/shared-report.json" 149 "umumiy paket"
 
       - name: "Himoya: baza va API testlari soni"
         run: |
@@ -80,9 +80,9 @@ jobs:
       - name: "Himoya: veb-server testlari soni"
         run: |
           pnpm --filter @pilla/web test --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/web-report.json"
-          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-report.json" 18 "veb-server (birlik)"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-report.json" 24 "veb-server (birlik)"
           pnpm --filter @pilla/web test:e2e --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/web-e2e-report.json"
-          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-e2e-report.json" 8 "veb-server (yig'ilgan server)"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-e2e-report.json" 21 "veb-server (yig'ilgan server)"
 
       # Eski tizimning har bir testi yangi tizimda o'z o'rniga ega (docs/M3_REPORT.md, docs/M5_REPORT.md).
       # Kutayotgan test qolmagan: bog'lanmagan eski test paydo bo'lsa bu qadam yiqiladi.
