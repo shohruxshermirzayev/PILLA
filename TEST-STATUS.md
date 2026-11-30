@@ -2,19 +2,19 @@
 
 Bu yerda faqat **haqiqatan bajarilgan** testlarning natijalari yoziladi: qachon, qaysi commitda, qayerda. Bajarilmagan tekshiruvlar alohida ro'yxatda. Har bir bosqichdan keyin yangilanadi.
 
-**Oxirgi yangilanish:** 2026-11-30
+**Oxirgi yangilanish:** 2026-11-30 (Phase 1, baza qismi)
 
 ## 1. Oxirgi to'liq natija
 
-CI run [46357725448](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46357725448) — commit `67cf8e9`, 2026-11-30, yettita ishning barchasi muvaffaqiyatli. Shu commitda lokal (macOS, Apple Silicon) natijalar ham bir xil.
+CI run [46376442960](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46376442960) — commit `ac8c6e3`, 2026-11-30, yettita ishning barchasi muvaffaqiyatli. Shu commitda lokal (macOS, Apple Silicon) natijalar ham bir xil.
 
 | To'plam | Natija | Qayerda yuradi |
 |---|---|---|
-| Umumiy paket (`packages/shared`) — birlik | 149/149 | Lokal, CI |
+| Umumiy paket (`packages/shared`) — birlik | 159/159 | Lokal, CI |
 | Eski server (`apps/api`) — birlik | 4/4 | Lokal, CI |
 | Eski baza va API testlari (`apps/api/test`) | 42/42 | Jarayon ichidagi PostgreSQL (lokal, CI); PostgreSQL 18, Docker Compose, Supabase PostgreSQL 17.12 (CI); lokal Docker |
-| Yangi baza va rol testlari (`supabase/tests`) | 135/135 (+14 tasi bu muhitda o'tkazib yuboriladi) | Jarayon ichidagi PostgreSQL (lokal, CI) |
-| Xuddi shular + REST API orqali haqiqiy tokenlar bilan | 149/149 | Haqiqiy Supabase (lokal Docker, CI) |
+| Yangi baza va rol testlari (`supabase/tests`): sxema, RLS, ro'yxatdan o'tish va hisoblarni boshqarish funksiyalari | 250/250 (+31 tasi bu muhitda o'tkazib yuboriladi) | Jarayon ichidagi PostgreSQL (lokal, CI) |
+| Xuddi shular + REST API orqali haqiqiy tokenlar bilan (haqiqiy Auth, TOTP; ro'yxatdan o'tishning to'liq zanjiri; ikki ulanishli poyga testlari) | 281/281 | Haqiqiy Supabase (lokal Docker, CI). Lokalda ketma-ket 7 marta — yiqilishsiz |
 | Supabase to'plami tekshiruvi (`supabase-stack-check`) | 13/13, bazani qayta yaratishdan oldin va keyin | Haqiqiy Supabase (lokal, CI) |
 | Veb-server — birlik (`apps/web/tests/unit`) | 24/24 | Lokal, CI |
 | Veb-server — yig'ilgan ilova haqiqiy server sifatida (`apps/web/tests/e2e`): salomatlik manzili, to'rt tilli ochiq sayt | 21/21 | Lokal, CI (Supabase o'rnida soxta server) |
@@ -23,7 +23,7 @@ CI run [46357725448](https://github.com/shohruxshermirzayev/PILLA/actions/runs/4
 | AI xizmatini ishga tushirish sinovi (`ai-smoke`) | O'tdi | Lokal, CI |
 | Paritet: eski 42 testning yangi tizimdagi o'rni | 40 bog'langan, 2 asosli bekor qilingan, 0 kutmoqda | CI |
 | Eski fayllar o'chirilmagan (`guard`) | `f0-final` dagi 158 ta faylning barchasi saqlangan | CI |
-| Maxfiy kalitlar skaneri | 233 ta fayl, kalit topilmadi | Lokal, CI |
+| Maxfiy kalitlar skaneri | 251 ta fayl, kalit topilmadi | Lokal, CI |
 | Yig'ish, lint, turlar (barcha paketlar); `ruff` (Python) | Toza | Lokal, CI |
 | Tarjima kalitlari tekshiruvi (uz, uz-Cyrl, ru, en; har birida 50 kalit; kirill fayli eskirmagan) | Toza | Yig'ishda |
 
@@ -34,6 +34,8 @@ Himoya testlari haqiqatan xatoni ushlashini tekshirish uchun qoidalar ataylab bu
 | Nima buzildi | Natija | Qayerda yozilgan |
 |---|---|---|
 | RLS: TOTP sharti, faol hisob sharti, profil siyosati, holat ustuniga huquq | 2, 2, 6+, 4 ta test yiqildi | [docs/M4_REPORT.md](docs/M4_REPORT.md) §5 |
+| Ro'yxatdan o'tish migratsiyasi: 35 ta buzilish — ruxsat tekshiruvlari, o'z hisobi ustidan amal taqiqi, holat tekshiruvlari, "oxirgi Admin" triggerlari, funksiya va ko'rinish huquqlari, audit yozuvlari, sabab majburiyligi, `security_barrier`, `seq` | 35 tadan 35 tasi ushlandi (har birida 1–19 ta test yiqildi) | Jarayon ichidagi PostgreSQL; 2026-11-30 |
+| Navbat qulfi (haqiqiy Supabase, ikki ulanish): qulf boshqalarni to'xtatmaydigan qilindi; navbatdan keyingi qayta tekshiruv olib tashlandi | 2 va 1 ta test yiqildi (ikkinchi holatda qoida baribir trigger bilan saqlandi: `PL004`) | Lokal Docker; 2026-11-30 |
 | AI shlyuzi: zaxira shartlari, qayta urinish chegarasi, oqim o'rtasida davom etish, zaxirani yashirish, vaqt chegarasi | Har birida 1–3 ta test yiqildi | [docs/M6_REPORT.md](docs/M6_REPORT.md) §5 |
 | Paritet: yangi test yo'qolishi, ro'yxatsiz eski test | Tekshiruv yiqildi | [docs/M3_REPORT.md](docs/M3_REPORT.md) §2 |
 | Kalit skaneri: namuna kalit qo'yildi | Ushladi | [docs/M6_REPORT.md](docs/M6_REPORT.md) §5 |
@@ -45,6 +47,8 @@ Quyidagilar **tekshirilmagan** va tayyor deb hisoblanmaydi.
 | Nima | Sabab |
 |---|---|
 | AI provayderlari (Claude, OpenAI, Gemini) jonli API bilan | Kalit yo'q ([BLOCKERS.md](BLOCKERS.md) B-07) |
+| Ro'yxatdan o'tish, kirish va Admin sahifalari; ularning server manzillari | Hali qurilmagan. Baza funksiyalari tayyor va sinalgan, lekin foydalanuvchi brauzer orqali ro'yxatdan o'ta olmaydi |
+| "Kamida bitta faol Admin" qoidasi READ COMMITTED dan boshqa izolyatsiya darajasida | Kafolat faqat READ COMMITTED uchun (PostgreSQL va PostgREST standarti); boshqa daraja ishlatilmaydi va sinalmagan |
 | Haqiqiy email yuborish | SMTP xizmati yo'q (B-06) |
 | Brauzer testlari (Playwright), ko'rinish va qulaylik (a11y) testlari | Yangi interfeys hali qurilmagan; Phase 1 dan boshlab qo'shiladi |
 | Yuklama sinovi, xavfsizlik ko'rigi | Phase 7 |
@@ -68,4 +72,5 @@ Quyidagilar **tekshirilmagan** va tayyor deb hisoblanmaydi.
 | 2026-11-30 | `eb710f3` | M4: 131 va 145 test (rol testlari, REST API orqali) |
 | 2026-11-30 | `05bc598` | M5: veb 18 + 8; baza 135 va 149; paritet to'liq |
 | 2026-11-30 | `67cf8e9` | M6: AI xizmati 91 test; kalit skaneri |
-| 2026-11-30 | (shu commit) | Phase 1: to'rt til va yangi dizayn; umumiy paket 149, veb 24 + 21. Topildi va tuzatildi: yig'ilgan serverda `/uz-cyrl` cheksiz yo'naltirish |
+| 2026-11-30 | `43faeb3` | Phase 1: to'rt til va yangi dizayn; umumiy paket 149, veb 24 + 21. Topildi va tuzatildi: yig'ilgan serverda `/uz-cyrl` cheksiz yo'naltirish |
+| 2026-11-30 | `ac8c6e3` | Phase 1, baza qismi: ro'yxatdan o'tish va hisoblarni boshqarish. Umumiy paket 159; baza 250 va 281. Topildi va tuzatildi: audit yozuvlarining tartibi aniqlanmasligi (beqaror test) — `seq` ustuni; test muhitida Auth manzili yagona emasligi |
