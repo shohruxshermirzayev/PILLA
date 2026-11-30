@@ -32,8 +32,13 @@ Spetsifikatsiya: `docs/` (asosiylari: `UX_UI_DESIGN_SYSTEM.md`, `LOCALIZATION_AN
 - Muhit o'zgaruvchilari `src/lib/env.ts` da Zod bilan tekshiriladi va faqat `serverEnv()` orqali o'qiladi; `process.env` ga to'g'ridan-to'g'ri murojaat qilinmaydi.
   Server qiymatlari `NEXT_PUBLIC_` siz nomlanadi: ular yig'ishda kodga yozib qo'yilmaydi va brauzerga chiqmaydi. Namuna: repozitoriy ildizidagi `.env.example`; lokal qiymatlar `apps/web/.env.local` da.
 - Supabase mijozlari `src/lib/supabase/server.ts` da: foydalanuvchi seansi bilan — `getSupabaseServerClient()`, seanssiz ochiq so'rovlar uchun — `createSupabaseAnonClient()`.
-  Har bir so'rovga yangi mijoz. Maxfiy kalit (`SUPABASE_SECRET_KEY`) bilan mijoz hali yo'q: u faqat aniq Admin amali uchun, audit bilan qo'shiladi (D-30).
+  Har bir so'rovga yangi mijoz. Maxfiy kalitli mijoz (`src/lib/supabase/admin.ts`, `server-only`) faqat Auth'da hisob yaratish va o'chirish hamda faqat serverga ochilgan baza funksiyalari uchun (D-30, D-51);
+  Admin amallari undan foydalanmaydi — ular Adminning o'z seansi bilan, bazadagi ruxsat tekshiruvi orqali bajariladi (D-46).
+- Seans HttpOnly cookie'da (`pilla-session`, `src/lib/supabase/session-cookie.ts`); brauzerda Supabase mijozi yo'q. Seansni `src/proxy.ts` sahifa chizilishidan oldin yangilaydi.
+- Kirish qismi (`src/lib/auth/`): ro'yxatdan o'tish, username bilan kirish, chiqish, urinishlar chegarasi. Natija xato kodi bilan qaytadi (`result.ts`), matnni interfeys tarjima qiladi.
+  Jurnalga username, telefon, parol, token yoki IP manzil yozilmaydi — faqat hodisa nomi va texnik kod (`logAuthError`).
 - Ruxsat bazada (RLS) tekshiriladi; server kodi uni takrorlaydi, lekin almashtirmaydi. Interfeysdagi yashirish himoya emas.
 - Xato sababi (manzil, port, baza xatosi matni) javobga chiqarilmaydi.
 - Testlar: `pnpm test` — birlik (`tests/unit`), Next.js'siz; `pnpm test:e2e` — yig'ilgan ilova haqiqiy server sifatida (`tests/e2e`; avval `pnpm build`). Supabase o'rnida `tests/support/fake-supabase.ts`.
+  `pnpm test:integration` — server kodi haqiqiy Supabase bilan (`tests/integration`; muhit o'zgaruvchilari: supabase/README.md). Berilmasa o'tkazib yuboriladi; CI'da doim yuradi.
 - `cacheComponents` yoqilgan: har bir so'rovda bajarilishi kerak bo'lgan route handler boshida `await connection()` chaqiradi.

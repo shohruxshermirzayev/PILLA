@@ -20,6 +20,12 @@ const serverEnvSchema = z.object({
    * Hozircha hech qaysi amal uni ishlatmaydi, shuning uchun majburiy emas.
    */
   SUPABASE_SECRET_KEY: z.string().min(20).optional(),
+  /**
+   * Server oldida turgan ishonchli proksi-serverlar soni (odatda bitta: TLS'ni yakunlaydigan nginx yoki Caddy).
+   * So'rov egasining IP manzili `X-Forwarded-For` ro'yxatining o'ngdan shuncha-inchi yozuvidan olinadi:
+   * undan chapdagi yozuvlarni mijozning o'zi yozgan bo'lishi mumkin. Berilmasa — 1.
+   */
+  TRUSTED_PROXY_COUNT: z.coerce.number().int().min(0).max(5).optional(),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
@@ -49,4 +55,14 @@ let cached: ServerEnv | undefined;
 export function serverEnv(): ServerEnv {
   cached ??= parseServerEnv(process.env);
   return cached;
+}
+
+/**
+ * Maxfiy kalit. U faqat hisob yaratish kabi aniq server amallarida kerak, shuning uchun muhitda majburiy
+ * emas; kerak bo'lgan joyda yo'q bo'lsa — tushunarli xato.
+ */
+export function requireSecretKey(): string {
+  const key = serverEnv().SUPABASE_SECRET_KEY;
+  if (!key) throw new EnvironmentError(["SUPABASE_SECRET_KEY"]);
+  return key;
 }

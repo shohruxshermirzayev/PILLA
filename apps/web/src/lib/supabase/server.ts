@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { serverEnv } from "@/lib/env";
+import { sessionCookieOptions } from "./session-cookie";
 
 /**
  * Server tomonidagi Supabase mijozlari (D-30).
@@ -20,11 +21,13 @@ export interface CookieStore {
  * Foydalanuvchi seansi bilan ishlaydigan mijoz: so'rovlar kirgan foydalanuvchi nomidan ketadi va
  * bazada RLS amal qiladi. Seans cookie'da saqlanadi.
  *
- * Eslatma: seansni yangilab turish kirish funksiyasi bilan birga `src/proxy.ts` ga qo'shiladi.
+ * Seansni `src/proxy.ts` yangilab turadi (`src/lib/supabase/session-refresh.ts`): server komponenti
+ * cookie yoza olmaydi.
  */
 export function createSupabaseServerClient(cookieStore: CookieStore): SupabaseClient {
   const env = serverEnv();
   return createServerClient(env.SUPABASE_URL, env.SUPABASE_PUBLISHABLE_KEY, {
+    cookieOptions: sessionCookieOptions(),
     cookies: {
       getAll: () => cookieStore.getAll(),
       setAll: (cookiesToSet) => {

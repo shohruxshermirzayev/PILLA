@@ -1,0 +1,77 @@
+import { createHash } from "node:crypto";
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+/**
+ * Urinishlar chegarasi (AUTH-11; docs/SECURITY_AND_PRIVACY.md §2).
+ *
+ * Hisob bazada yuritiladi (`public.rate_limit_hit`, faqat server chaqiradi): server qayta ishga tushsa
+ * yoki bir nechta nusxada ishlasa ham saqlanadi. Bazaga kalitning xeshi yoziladi — username ham,
+ * IP manzil ham u yerda ochiq saqlanmaydi.
+ */
+export interface RateLimitRule {
+  /** Qoida nomi: kalitning bir qismi. */
+  readonly name: string;
+  readonly windowSeconds: number;
+  /** Bitta oynada ruxsat etilgan urinishlar soni. */
+  readonly limit: number;
+}
+
+/**
+ * Chegaralar. Hisob bo'yicha qat'iy, IP manzil bo'yicha yumshoq: universitet tarmog'ida butun
+ * auditoriya bitta manzildan chiqadi.
+ */
+export const RATE_LIMITS = {
+  /** Bitta manzildan bitta hisobga noto'g'ri parol. */
+  signInPair: { name: "sign-in:pair", windowSeconds: 15 * 60, limit: 5 },
+  /** Bitta hisobga istalgan manzildan noto'g'ri parol. */
+  signInAccount: { name: "sign-in:account", windowSeconds: 15 * 60, limit: 20 },
+  /** Bitta manzildan barcha kirish urinishlari. */
+  signInIp: { name: "sign-in:ip", windowSeconds: 15 * 60, limit: 150 },
+  /** Bitta manzildan ro'yxatdan o'tish. */
+  registerIp: { name: "register:ip", windowSeconds: 60 * 60, limit: 60 },
+  /** Bitta manzildan username bandligini so'rash. */
+  usernameCheckIp: { name: "username-check:ip", windowSeconds: 60, limit: 60 },
+} as const satisfies Record<string, RateLimitRule>;
+
+/** Hisoblagich ishlamayapti (baza javob bermadi). Bunday holatda amal bajarilmaydi. */
+export class RateLimitUnavailableError extends Error {
+  constructor() {
+    super("Urinishlar hisoblagichi javob bermadi");
+    this.name = "RateLimitUnavailableError";
+  }
+}
+
+export interface RateLimiter {
+  /** Joriy oynadagi urinishlar soni; hisob o'zgarmaydi. */
+  count(rule: RateLimitRule, subject: string): Promise<number>;
+  /** Urinishni qayd etadi va yangi sonni qaytaradi. */
+  record(rule: RateLimitRule, subject: string): Promise<number>;
+}
+
+/** Bazaga yoziladigan kalit: qoida va subyektdan (username yoki IP manzil) olingan xesh. */
+export function rateLimitKey(rule: RateLimitRule, subject: string): string {
+  return createHash("sha256").update(`${rule.name}|${subject}`).digest("hex");
+}
+
+/** Joriy oyna tugashiga qolgan vaqt: foydalanuvchiga "shuncha vaqtdan keyin urinib ko'ring" deyish uchun. */
+export function secondsUntilWindowEnds(rule: RateLimitRule, nowMs: number = Date.now()): number {
+  const elapsed = Math.floor(nowMs / 1000) % rule.windowSeconds;
+  return rule.windowSeconds - elapsed;
+}
+
+/** `admin` — maxfiy kalitli mijoz (`createSupabaseAdminClient`). */
+export function createRateLimiter(admin: SupabaseClient): RateLimiter {
+  const hit = async (rule: RateLimitRule, subject: string, cost: number): Promise<number> => {
+    const { data, error } = await admin.rpc("rate_limit_hit", {
+      p_key: rateLimitKey(rule, subject),
+      p_window_seconds: rule.windowSeconds,
+      p_cost: cost,
+    });
+    if (error || typeof data !== "number") throw new RateLimitUnavailableError();
+    return data;
+  };
+  return {
+    count: (rule, subject) => hit(rule, subject, 0),
+    record: (rule, subject) => hit(rule, subject, 1),
+  };
+}

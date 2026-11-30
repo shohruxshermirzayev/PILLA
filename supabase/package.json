@@ -5,6 +5,9 @@
   "description": "PILLA baza sxemasi (Supabase migratsiyalari) va uning testlari",
   "license": "UNLICENSED",
   "type": "module",
+  "exports": {
+    "./test-support/api": "./tests/support/api.ts"
+  },
   "scripts": {
     "lint": "oxlint --type-aware tests/",
     "typecheck": "tsc --noEmit",

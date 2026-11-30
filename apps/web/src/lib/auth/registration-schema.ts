@@ -1,0 +1,220 @@
+import {
+  AUTH_IDENTIFIER_DOMAIN,
+  LOCALES,
+  normalizeUsername,
+  normalizeUzPhone,
+  validatePassword,
+  validateUsername,
+} from "@pilla/shared";
+import { z } from "zod";
+
+/**
+ * Ro'yxatdan o'tish formasining sxemasi (BR-01, BR-02; docs/SECURITY_AND_PRIVACY.md §2).
+ *
+ * Xato matn emas, kod bilan qaytadi (`required`, `too_short`, ...): matnni interfeys foydalanuvchi
+ * tilida ko'rsatadi. Qoidalar bazadagi cheklovlar bilan bir xil yoki ulardan qattiqroq: baza oxirgi
+ * to'siq, bu yerda esa foydalanuvchiga qaysi maydon noto'g'ri ekani aytiladi.
+ */
+
+/** Bo'sh satr — "to'ldirilmagan" degani (forma bo'sh maydonni bo'sh satr qilib yuboradi). */
+const blankToUndefined = (value: unknown) => (typeof value === "string" && value.trim() === "" ? undefined : value);
+
+const text = (min: number, max: number) =>
+  z
+    .string({ error: "required" })
+    .trim()
+    .min(1, { error: "required" })
+    .min(min, { error: "too_short" })
+    .max(max, { error: "too_long" });
+
+const optionalText = (min: number, max: number) =>
+  z.preprocess(
+    blankToUndefined,
+    z.string({ error: "invalid" }).trim().min(min, { error: "too_short" }).max(max, { error: "too_long" }).optional(),
+  );
+
+/** Eng erta tug'ilgan sana: bazadagi cheklov bilan bir xil. */
+const EARLIEST_BIRTH_DATE = "1930-01-01";
+
+/** Kurs: formadan satr bo'lib keladi. Butun son bo'lmagan qiymat son emas deb qaraladi. */
+const courseYearFromForm = (value: unknown) => {
+  if (typeof value !== "string") return value;
+  const trimmed = value.trim();
+  if (trimmed === "") return undefined;
+  return /^\d+$/.test(trimmed) ? Number(trimmed) : Number.NaN;
+};
+
+const registrationSchema = z.object({
+  username: z
+    .string({ error: "required" })
+    .superRefine((value, context) => {
+      if (value.trim() === "") return context.addIssue({ code: "custom", message: "required" });
+      const error = validateUsername(value);
+      if (error) context.addIssue({ code: "custom", message: error });
+    })
+    .transform(normalizeUsername),
+  // Parol qirqilmaydi va o'zgartirilmaydi: bo'shliq ham uning bir qismi.
+  password: z.string({ error: "required" }).min(1, { error: "required" }),
+  passwordConfirm: z.string({ error: "required" }).min(1, { error: "required" }),
+  phone: z.string({ error: "required" }).transform((value, context) => {
+    const normalized = normalizeUzPhone(value);
+    if (!normalized) {
+      context.issues.push({ code: "custom", message: value.trim() === "" ? "required" : "invalid", input: value });
+      return z.NEVER;
+    }
+    return normalized;
+  }),
+  firstName: text(1, 80),
+  lastName: text(1, 80),
+  patronymic: text(1, 80),
+  // Muassasa ma'lumotnomadan tanlanadi yoki "boshqa" deb matn bilan yoziladi (D-47).
+  institutionId: z.preprocess(blankToUndefined, z.uuid({ error: "invalid" }).optional()),
+  institutionOther: optionalText(2, 200),
+  facultyName: text(2, 200),
+  specializationName: text(2, 200),
+  courseYear: z.preprocess(
+    courseYearFromForm,
+    z
+      .number({ error: (issue) => (issue.input === undefined ? "required" : "invalid") })
+      .int({ error: "invalid" })
+      .min(1, { error: "invalid" })
+      .max(6, { error: "invalid" }),
+  ),
+  groupName: text(1, 40),
+  birthDate: z.preprocess(blankToUndefined, z.iso.date({ error: "invalid" }).optional()),
+  birthPlace: optionalText(2, 200),
+  email: z.preprocess(
+    blankToUndefined,
+    z
+      .string({ error: "invalid" })
+      .trim()
+      .toLowerCase()
+      .max(254, { error: "too_long" })
+      .pipe(z.email({ error: "invalid" }))
+      // Texnik manzillar domeni haqiqiy email bo'la olmaydi (D-45).
+      .refine((value) => !value.endsWith(`@${AUTH_IDENTIFIER_DOMAIN}`), { error: "invalid" })
+      .optional(),
+  ),
+  locale: z.enum(LOCALES, { error: "invalid" }),
+});
+
+export const REGISTRATION_FIELDS = [
+  "username",
+  "password",
+  "passwordConfirm",
+  "phone",
+  "firstName",
+  "lastName",
+  "patronymic",
+  "institutionId",
+  "institutionOther",
+  "facultyName",
+  "specializationName",
+  "courseYear",
+  "groupName",
+  "birthDate",
+  "birthPlace",
+  "email",
+  "locale",
+] as const;
+
+export type RegistrationField = (typeof REGISTRATION_FIELDS)[number];
+
+/** Tekshirilgan va me'yorlashtirilgan ariza. */
+export interface Registration {
+  username: string;
+  password: string;
+  phone: string;
+  firstName: string;
+  lastName: string;
+  patronymic: string;
+  institutionId: string | null;
+  institutionOther: string | null;
+  facultyName: string;
+  specializationName: string;
+  courseYear: number;
+  groupName: string;
+  birthDate: string | null;
+  birthPlace: string | null;
+  email: string | null;
+  locale: (typeof LOCALES)[number];
+}
+
+export type ParsedRegistration =
+  | { ok: true; value: Registration }
+  | { ok: false; fields: Partial<Record<RegistrationField, string>> };
+
+/**
+ * Formadan kelgan qiymatlarni tekshiradi. `today` — tug'ilgan sanani solishtirish uchun (testlarda
+ * belgilangan sana beriladi); `YYYY-MM-DD` ko'rinishida, Toshkent vaqti bo'yicha.
+ */
+export function parseRegistration(raw: Record<string, unknown>, today: string = todayInTashkent()): ParsedRegistration {
+  const result = registrationSchema.safeParse(raw);
+  const fields: Partial<Record<RegistrationField, string>> = {};
+
+  if (!result.success) {
+    for (const issue of result.error.issues) {
+      const field = issue.path[0];
+      // Har bir maydon uchun birinchi xato ko'rsatiladi.
+      if (typeof field === "string" && isRegistrationField(field) && !(field in fields)) fields[field] = issue.message;
+    }
+  }
+
+  // Bir nechta maydonga bog'liq qoidalar sxemadan alohida tekshiriladi: boshqa maydonda xato bo'lsa ham
+  // foydalanuvchi barcha xatolarni birdan ko'radi.
+  const password = typeof raw.password === "string" ? raw.password : "";
+  if (!fields.password && password !== "") {
+    const passwordError = validatePassword(password, { username: typeof raw.username === "string" ? raw.username : undefined });
+    if (passwordError) fields.password = passwordError;
+  }
+  if (!fields.password && !fields.passwordConfirm && raw.passwordConfirm !== password) {
+    fields.passwordConfirm = "mismatch";
+  }
+
+  // Muassasa: ma'lumotnomadan tanlanadi yoki nomi yoziladi — bittasi shart.
+  const isBlank = (value: unknown) => value === undefined || value === null || (typeof value === "string" && value.trim() === "");
+  if (!fields.institutionId && !fields.institutionOther && isBlank(raw.institutionId) && isBlank(raw.institutionOther)) {
+    fields.institutionId = "required";
+  }
+
+  const birthDate = typeof raw.birthDate === "string" ? raw.birthDate.trim() : "";
+  if (birthDate && !fields.birthDate) {
+    if (birthDate > today) fields.birthDate = "in_future";
+    else if (birthDate < EARLIEST_BIRTH_DATE) fields.birthDate = "too_early";
+  }
+
+  if (!result.success || Object.keys(fields).length > 0) return { ok: false, fields };
+
+  const value = result.data;
+  return {
+    ok: true,
+    value: {
+      username: value.username,
+      password: value.password,
+      phone: value.phone,
+      firstName: value.firstName,
+      lastName: value.lastName,
+      patronymic: value.patronymic,
+      // Ma'lumotnomadan tanlangan bo'lsa, qo'lda yozilgan nom hisobga olinmaydi.
+      institutionId: value.institutionId ?? null,
+      institutionOther: value.institutionId ? null : (value.institutionOther ?? null),
+      facultyName: value.facultyName,
+      specializationName: value.specializationName,
+      courseYear: value.courseYear,
+      groupName: value.groupName,
+      birthDate: value.birthDate ?? null,
+      birthPlace: value.birthPlace ?? null,
+      email: value.email ?? null,
+      locale: value.locale,
+    },
+  };
+}
+
+function isRegistrationField(value: string): value is RegistrationField {
+  return (REGISTRATION_FIELDS as readonly string[]).includes(value);
+}
+
+/** Bugungi sana Toshkent vaqti bo'yicha (`YYYY-MM-DD`). */
+export function todayInTashkent(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tashkent" }).format(now);
+}
