@@ -284,10 +284,12 @@ Testlarni yiqitishi mumkin bo'lgan holatlar va javob:
 
 Agentlar sessiyasi `PATH` ga shu papka qo'shilgan holda ishga tushadi (11-bo'lim).
 
+**Muhim qoida (K-00 sinovida aniqlandi):** `pilla-*` skriptlari sandboxdan tashqarida ishlaydi, lekin faqat **alohida buyruq** sifatida chaqirilganda: `pilla-supabase-tests web` — to'g'ri; `pilla-supabase-tests web | grep …`, `… && pilla-check web` — noto'g'ri, butun zanjir sandbox ichida qoladi. Bunday holatda `pilla-lock` kutmasdan, tushuntirish bilan to'xtaydi (chiqish kodi 3). Sozlamadagi istisno naqshi `"<buyruq> *"` ko'rinishida yoziladi (bo'sh joy va yulduzcha bilan); `"<buyruq>"` ning o'zi argumentli chaqiruvni qamramaydi.
+
 ### 7.4. Worktree sozlamasi
 
 - `pnpm install --frozen-lockfile` — har bir Node worktree'sida.
-- `apps/web/.env.local` — faqat WEB worktree'siga nusxa: lokal Supabase kalitlari, `.gitignore` da, commit qilinmaydi. DB agentiga kerak emas: PGlite kalit talab qilmaydi.
+- `.env.local` hech bir agent worktree'sida **yo'q** (K-00 da aniqlandi: asosiy papkada ham yo'q). Testlar kalitlarni ishga tushirish paytida `pilla-supabase-tests` orqali oladi — kalitli fayl ko'paytirilmaydi. `next dev` ni qo'lda ochish kerak bo'lsa, buni koordinator qiladi.
 - `apps/ai/.venv` — AI worktree'sida, `apps/ai/README.md` bo'yicha (`pip install --no-deps -r requirements-lock.txt` — tarmoqdan yuklash, pullik emas).
 
 ---
@@ -573,7 +575,6 @@ git worktree add --detach /Users/macbook/Dev/PILLA-wt/_review develop
 (cd /Users/macbook/Dev/PILLA-wt/_review && pnpm install --frozen-lockfile)
 (cd /Users/macbook/Dev/PILLA-wt/db  && pnpm install --frozen-lockfile)
 (cd /Users/macbook/Dev/PILLA-wt/web && pnpm install --frozen-lockfile)
-cp apps/web/.env.local /Users/macbook/Dev/PILLA-wt/web/apps/web/.env.local
 (cd /Users/macbook/Dev/PILLA-wt/ai/apps/ai && python3.12 -m venv .venv && .venv/bin/pip install --no-deps -r requirements-lock.txt)
 git worktree list        # 6 ta: asosiy, research (o'zgarmagan), db, web, ai, _review
 ```
@@ -737,7 +738,7 @@ Har bir band bajarilgach belgilanadi. Bitta band bajarilmasa — keyingisiga o't
 - [ ] To'rtta worktree yaratildi (db, web, ai, _review); `git worktree list` da 6 ta yozuv — research yozuvi o'zgarmagan
 - [ ] `_review`: `pnpm install` o'tdi; review skriptlari shu papka yo'li bilan ishlaydi (`full-check.sh` dagi qattiq yozilgan yo'l K-00 da parametrga aylantiriladi)
 - [ ] Har birida `git branch --show-current` to'g'ri (`agent/db`, `agent/web`, `agent/ai`) va HEAD = `develop`
-- [ ] DB va WEB: `pnpm install --frozen-lockfile` o'tdi; WEB'da `.env.local` bor va `git status` da ko'rinmaydi
+- [ ] DB, WEB, `_review`: `pnpm install --frozen-lockfile` o'tdi; `.env.local` hech qayerga nusxalanmagan
 - [ ] AI: `.venv` o'rnatildi, `pytest` 91/91
 - [ ] Har bir worktree'da qisqa tekshiruv: DB — PGlite 305; WEB — birlik 202; AI — 91
 
