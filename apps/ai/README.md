@@ -16,6 +16,7 @@ Hech qaysi provayder jonli API bilan tekshirilmagan: kalitlar hali yo'q (Q-04). 
 | [internal_auth.py](src/pilla_ai/internal_auth.py) | Next.js ↔ AI ichki autentifikatsiyasi (HMAC imzo, vaqt, nonce); shartnoma — shu fayl hujjati |
 | [limits.py](src/pilla_ai/limits.py) | Foydalanuvchi bo'yicha tezlik chegarasi, kunlik token/pul budjeti, taxminiy narx; saqlash `UsageStore` interfeysi (hozir xotirada) |
 | [generate.py](src/pilla_ai/generate.py) | `POST /ai/generate` va SSE oqimi `POST /ai/generate/stream` (faqat imzolangan so'rov; javobda `official: false`, haqiqiy provayder/model, `fallback_used`) |
+| [tasks.py](src/pilla_ai/tasks.py) | Vazifa turlari (8 agent) va versiyali promptlar ro'yxati; pedagogik matn yo'q — faqat joy egallovchi (`placeholder`), ishchi chaqiruvda ishlatilmaydi |
 | [main.py](src/pilla_ai/main.py) | FastAPI ilovasi: `GET /ai/health` va yuqoridagi manzillar |
 
 ## Ishga tushirish
