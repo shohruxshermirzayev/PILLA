@@ -5,14 +5,14 @@ Faqat koordinator yozadi ([docs/PARALLEL_AGENTS_PLAN.md](docs/PARALLEL_AGENTS_PL
 Holatlar: `TODO` → `IN_PROGRESS` → `READY_FOR_REVIEW` → `IN_REVIEW` → `MERGED`; shuningdek `BLOCKED (sabab)`, `RETURNED (sabab)`.
 `MERGED` — merge oldidan tekshiruv o'tgan, `develop` da to'liq testlar yashil, push qilingan va CI yashil (run raqami bilan).
 
-**Oxirgi yangilanish:** 2026-11-30 23:10 (+05:00) — DB-01 review'dan qaytarildi
+**Oxirgi yangilanish:** 2026-11-30 23:12 (+05:00) — DB-01 qaytarildi; AI-01 review'da (`_review` da to'liq tekshiruv)
 
 ## Yordamchi agentlar vazifalari (17)
 
 | ID | Vazifa | Agent | Holat | Bog'liq | Talab | Branch / merge commit | Testlar · CI |
 |---|---|---|---|---|---|---|---|
 | DB-01 | Seanslar: ro'yxat, tugatish (o'zi va Admin), audit | DB | RETURNED (tugatilgan seans JWT'si 1 soat amal qiladi) | — | AUTH-09 | agent/db @ 5e96ce3 | — |
-| DB-02 | `security_events`, tanish qurilmalar | DB | TODO | — | AUTH-10 | — | — |
+| DB-02 | `security_events`, tanish qurilmalar | DB | IN_PROGRESS | — | AUTH-10 | agent/db | — |
 | DB-03 | Muassasalar ma'lumotnomasini Admin yuritishi | DB | TODO | — | D-47 | — | — |
 | DB-04 | Email tasdiqlash va tiklash tokenlari | DB | TODO | — | AUTH-05, AUTH-07 | — | — |
 | DB-05 | Tech Admin vaqtinchalik to'liq kirishi | DB | TODO | — | RBAC-04 | — | — |
@@ -23,7 +23,7 @@ Holatlar: `TODO` → `IN_PROGRESS` → `READY_FOR_REVIEW` → `IN_REVIEW` → `M
 | WEB-05 | Admin: muassasalar sahifasi | WEB | BLOCKED (DB-03) | DB-03 | D-47 | — | — |
 | WEB-06 | Email tasdiqlash va tiklash sahifalari | WEB | BLOCKED (DB-04) | DB-04 | AUTH-05, AUTH-07 | — | — |
 | WEB-07 | Tech Admin paneli | WEB | BLOCKED (DB-05) | DB-05 | RBAC-04 | — | — |
-| AI-01 | Next.js ↔ AI ichki autentifikatsiyasi (AI tomoni) | AI | IN_PROGRESS | — | Phase 4 | agent/ai | — |
+| AI-01 | Next.js ↔ AI ichki autentifikatsiyasi (AI tomoni) | AI | IN_REVIEW | — | Phase 4 | agent/ai @ d0676a9 | — |
 | AI-02 | Budjet, tezlik chegarasi, taxminiy narx | AI | TODO | — | Phase 4 | — | — |
 | AI-03 | Matn yaratish manzili (soxta provayder) | AI | TODO | — | Phase 4 | — | — |
 | AI-04 | Vazifalar va promptlar ro'yxati (texnik) | AI | TODO | — | Phase 4 | — | — |
@@ -37,7 +37,7 @@ Bog'liq WEB vazifalari uchun DB vazifasi `MERGED` bo'lishi va migratsiya lokal b
 |---|---|---|
 | K-00 | Tayyorgarlik (reja 14-bo'lim, A–H) | DONE (H: uchala agent 22:58 da `START` yozdi) |
 | K-01 | Monitoring | IN_PROGRESS (2026-11-30 22:49 dan; 22:57 da qayta ishga tushdi) |
-| K-02 | Merge oldidan tekshiruv va birlashtirish | TODO |
+| K-02 | Merge oldidan tekshiruv va birlashtirish | IN_PROGRESS (AI-01) |
 | K-03 | Umumiy hujjatlar | doimiy |
 | K-04 | Chegaradan tashqari so'rovlar | doimiy |
 | K-05 | Egasining boshqa sessiyasi o'zgarishlarini olish | doimiy |
