@@ -183,3 +183,42 @@ test("foydalanuvchilar: rol berish va olish, bloklash; Admin o'zini bloklay olma
   await self.getByRole("button", { name: uz.Account.home.roles.admin }).click();
   await expect(self.getByText(uz.Admin.errors.ownAccount)).toBeVisible();
 });
+
+test("tiklash kodi: Admin kod yaratadi, foydalanuvchi kod bilan parolni o'zi o'rnatadi; Admin o'zi uchun kod ololmaydi", async ({ page, browser }) => {
+  const username = await accounts.activeUser("recovery");
+
+  await signIn(page, adminUsername);
+  await page.getByLabel(uz.Mfa.code.label, { exact: true }).fill(await freshCode());
+  await page.getByRole("button", { name: uz.Mfa.verify.submit }).click();
+  await expect(page.getByRole("link", { name: uz.Account.home.adminLink })).toBeVisible();
+
+  await page.goto(`/uz/admin/users?q=${username}`);
+  const row = page.locator("main li").filter({ hasText: username }).first();
+  await row.getByRole("button", { name: new RegExp(`^${uz.Admin.users.recovery.create}`) }).click();
+  const shown = row.getByRole("status");
+  await expect(shown).toContainText(uz.Admin.users.recovery.codeLabel);
+  const code = (await shown.locator("p.font-mono").textContent())?.trim() ?? "";
+  expect(code).toMatch(/^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/);
+  await expectNoAxeViolations(page);
+
+  // Foydalanuvchi kod bilan parolni o'rnatadi va yangi parol bilan kiradi.
+  const user = await (await browser.newContext()).newPage();
+  const newPassword = "Daftar-Admin-Kodi-77";
+  await user.goto("/uz/recover");
+  await user.locator("#recover-username").fill(username);
+  await user.locator("#recover-code").fill(code);
+  await user.locator("#recover-password").fill(newPassword);
+  await user.locator("#recover-passwordConfirm").fill(newPassword);
+  await user.getByRole("button", { name: uz.Auth.recover.submit }).click();
+  await expect(user).toHaveURL(/\/uz\/login\?recovered=1$/);
+  await user.locator("#login-username").fill(username);
+  await user.locator("#login-password").fill(newPassword);
+  await user.getByRole("button", { name: uz.Auth.login.submit, exact: true }).click();
+  await expect(user).toHaveURL(/\/uz\/app$/);
+
+  // O'z hisobi uchun tugma yo'q.
+  await page.goto(`/uz/admin/users?q=${adminUsername}`);
+  const self = page.locator("main li").filter({ hasText: adminUsername }).first();
+  await expect(self.getByText(uz.Admin.users.you, { exact: true })).toBeVisible();
+  await expect(self.getByRole("button", { name: new RegExp(`^${uz.Admin.users.recovery.create}`) })).toHaveCount(0);
+});

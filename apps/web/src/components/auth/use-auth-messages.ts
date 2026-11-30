@@ -35,6 +35,7 @@ export function useAuthMessages() {
       case "RATE_LIMITED":
         return errors("RATE_LIMITED", { minutes: minutesUntilRetry(state.retryAfterSeconds) });
       case "INVALID_CREDENTIALS":
+      case "INVALID_RECOVERY":
       case "UNAVAILABLE":
       case "INTERNAL":
         return errors(state.code);

@@ -11,6 +11,7 @@ import { registerAccount } from "@/lib/auth/register";
 import { REGISTRATION_FIELDS, type RegistrationField } from "@/lib/auth/registration-schema";
 import { clientIpFromHeaders } from "@/lib/auth/request";
 import type { AuthFailure } from "@/lib/auth/result";
+import { RECOVER_FIELDS, type RecoverField, recoverPassword } from "@/lib/auth/recover";
 import { type SignInField, signInWithUsername } from "@/lib/auth/sign-in";
 import { EnvironmentError } from "@/lib/env";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -112,4 +113,21 @@ export async function signInAction(previous: FormState<SignInField>, formData: F
     return unavailable(previous, values, error);
   }
   redirect(getPathname({ href: "/app", locale }));
+}
+
+/** Parolni tiklash kodi bilan yangilash (D-56). Muvaffaqiyatda kirish sahifasiga yo'naltiriladi: eski seanslar tugagan. */
+export async function recoverAction(previous: FormState<RecoverField>, formData: FormData): Promise<FormState<RecoverField>> {
+  const locale = localeFrom(formData);
+  const raw: Record<string, string> = Object.fromEntries(RECOVER_FIELDS.map((field) => [field, formText(formData, field)]));
+  // Xatodan keyin forma qayta to'ldiriladi — parollar va kodsiz (kod bir martalik, qayta kiritiladi).
+  const values: Partial<Record<RecoverField, string>> = { username: raw.username };
+
+  try {
+    const admin = createSupabaseAdminClient();
+    const result = await recoverPassword({ admin, limiter: createRateLimiter(admin), clientIp: clientIpFromHeaders(await headers()) }, raw);
+    if (!result.ok) return stateFromFailure(previous, result, values);
+  } catch (error) {
+    return unavailable(previous, values, error);
+  }
+  redirect(getPathname({ href: { pathname: "/login", query: { recovered: "1" } }, locale }));
 }

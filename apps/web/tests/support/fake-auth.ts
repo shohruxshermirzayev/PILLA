@@ -73,6 +73,7 @@ export interface FakeAdminOptions {
   /** Har bir `createUser` chaqiruvi uchun navbatdagi javob; tugasa oxirgisi takrorlanadi. */
   createUser?: ({ id: string } | { error: ServiceErrorShape })[];
   deleteUser?: { error: ServiceErrorShape | null };
+  updateUserById?: { error: ServiceErrorShape | null };
   /** RPC nomi → javob. */
   rpc?: Record<string, { data?: unknown; error?: { code?: string; message?: string } | null; status?: number }>;
 }
@@ -88,6 +89,10 @@ export function fakeAdminClient(options: FakeAdminOptions = {}) {
           calls.push({ method: "createUser", args: attributes });
           const response = createResponses.length > 1 ? createResponses.shift()! : createResponses[0]!;
           return "error" in response ? { data: { user: null }, error: response.error } : { data: { user: { id: response.id } }, error: null };
+        },
+        updateUserById: async (id: string, attributes: unknown) => {
+          calls.push({ method: "updateUserById", args: { id, attributes } });
+          return { data: {}, error: options.updateUserById?.error ?? null };
         },
         deleteUser: async (id: string) => {
           calls.push({ method: "deleteUser", args: id });

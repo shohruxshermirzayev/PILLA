@@ -57,6 +57,36 @@ export class TestAccounts {
     return username;
   }
 
+  /** Faol foydalanuvchi: Auth hisobi va faol profil (ro'yxatdan o'tish va Admin qarori bu testlarning mavzusi emas). */
+  async activeUser(label: string): Promise<string> {
+    const username = this.username(label);
+    const id = await createAuthAccount(this.api, authIdentifier(username), this.password);
+    await this.database.query(
+      "insert into public.profiles (id, username, phone, status, first_name, last_name) values ($1, $2, $3, 'active', 'Aziza', 'Karimova')",
+      [id, username, this.phone()],
+    );
+    return username;
+  }
+
+  /** Admin nomidan (aal2 seans) parolni tiklash kodi: ilova bajaradigan yo'lning aynan o'zi. */
+  async recoveryCode(username: string): Promise<string> {
+    await this.admin();
+    const userId = await this.userId(username);
+    await this.database.query("begin");
+    try {
+      await this.database.query("select set_config('request.jwt.claims', $1, true)", [
+        JSON.stringify({ sub: this.adminId, role: "authenticated", aal: "aal2" }),
+      ]);
+      await this.database.query("set local role authenticated");
+      const { rows } = await this.database.query<{ code: string }>("select public.create_recovery_code($1::uuid) as code", [userId]);
+      await this.database.query("commit");
+      return rows[0]!.code;
+    } catch (error) {
+      await this.database.query("rollback");
+      throw error;
+    }
+  }
+
   async userId(username: string): Promise<string> {
     const { rows } = await this.database.query<{ id: string }>("select id::text from auth.users where email = $1", [
       authIdentifier(username),
@@ -101,7 +131,10 @@ export class TestAccounts {
       const { rows } = await this.database.query<{ id: string }>("select id::text from auth.users where email = any($1::text[])", [
         [...this.usernames].map(authIdentifier),
       ]);
-      await removeTestAccounts(this.database, this.api, [...new Set([...rows.map((row) => row.id), ...this.extraIds])]);
+      const ids = [...new Set([...rows.map((row) => row.id), ...this.extraIds])];
+      // Tiklash kodlari hisoblarga tashqi kalit bilan bog'langan: avval ular (faqat shu testlar yaratganlari).
+      await this.database.query("delete from private.recovery_codes where user_id = any($1::uuid[]) or created_by = any($1::uuid[])", [ids]);
+      await removeTestAccounts(this.database, this.api, ids);
     } finally {
       try {
         // Urinishlar hisoblagichi: shu testlar davomida ochilgan oynalar (eng uzun oyna — bir soat).
