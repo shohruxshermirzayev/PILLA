@@ -7,10 +7,12 @@ Baza: Supabase PostgreSQL (D-26). Manba: `supabase/migrations/` dagi SQL (D-29).
 | Qoida | Tavsif |
 |---|---|
 | Nomlar | Inglizcha, `snake_case`, jadvallar ko'plikda |
-| Kalit | UUID; foydalanuvchi kaliti `auth.users.id` bilan bir xil |
+| Kalit | UUID; foydalanuvchi kaliti `auth.users.id` bilan bir xil. Boshqa jadvallarda `private.uuidv7()` — vaqt bo'yicha tartiblangan (D-38) |
 | Vaqt | `timestamptz`, UTC; ko'rsatishda Toshkent vaqti |
 | Ko'p tilli matn | `jsonb`: `{"uz": ..., "uz-Cyrl": ..., "ru": ..., "en": ...}`; `uz` majburiy |
 | RLS | Har bir jadvalda yoqilgan; siyosatsiz jadval hech kimga ochiq emas |
+| Huquqlar | API rollari (`anon`, `authenticated`, `service_role`) yangi jadvalga hech qanday huquqni avtomatik olmaydi; kerakli huquq migratsiyada aniq `GRANT` bilan beriladi (D-30, [M2_REPORT.md](M2_REPORT.md) §4) |
+| `updated_at` | Baza triggeri yuritadi (`private.set_updated_at()`); ilova yuborgan qiymat hisobga olinmaydi (D-39) |
 | Faqat qo'shiladigan | `audit_logs`, `security_events`, `attempt_answers`, `payment_transactions`, `downloads`, `agent_messages`, `ai_usage`: yangilash, o'chirish va tozalash trigger bilan taqiqlangan |
 | Versiyalash | Dars, savol, baholash shakli, rubrika, manba hujjati, loyiha |
 | O'chirish | Foydalanuvchi kontenti yumshoq o'chiriladi; tadqiqot va audit yozuvlari o'chirilmaydi |
@@ -31,14 +33,14 @@ Baza: Supabase PostgreSQL (D-26). Manba: `supabase/migrations/` dagi SQL (D-29).
 
 | Jadval | Asosiy ustunlar | Holat |
 |---|---|---|
-| `profiles` | `id` (= auth.users.id), `username`, `phone`, `first_name`, `last_name`, `patronymic`, `institution_id`, `faculty_id`, `specialization_id`, `course_year`, `group_name`, `birth_date`, `birth_place`, `status` (pending, active, rejected, info_requested, blocked, deleted), `locale`, `theme` | ⏳ (🔁 `users` dan) |
+| `profiles` | `id` (= auth.users.id), `username`, `phone`, `first_name`, `last_name`, `patronymic`, `institution_id`, `faculty_id`, `specialization_id`, `course_year`, `group_name`, `birth_date`, `birth_place`, `status` (pending, active, rejected, info_requested, blocked, deleted), `locale`, `theme` | 🔁 Qisman (M2): `id`, `username`, `phone`, `status`, `locale`, `theme`, `is_test_account`, vaqt ustunlari. Ro'yxatdan o'tish maydonlari ⏳ (Phase 1) |
 | `registration_reviews` | `profile_id`, `decision`, `reason`, `decided_by`, `decided_at` | ⏳ |
 | `institutions`, `faculties`, `specializations` | Nom (ko'p tilli), holat | ⏳ |
-| `roles`, `permissions`, `role_permissions` | Kod, tavsif, qamrov | 🔁 (3 rol → 4 rol) |
-| `user_roles` | `user_id`, `role_code`, `granted_by`, `revoked_at` | 🔁 |
+| `roles`, `permissions`, `role_permissions` | Kod, tavsif, qamrov | ✅ (M2): 4 rol, 18 ruxsat, `masked` qamrovi |
+| `user_roles` | `user_id`, `role_code`, `granted_by`, `revoked_at` | ✅ (M2) |
 | `expert_assignments` | `expert_id`, `student_id` yoki `group`, `active_from`, `active_to` | ⏳ |
 | `sensitive_access_grants` | `grantee_id`, `subject_id`, `reason`, `expires_at`, `granted_by` | ⏳ |
-| `audit_logs` | `actor_id`, `action`, `entity_type`, `entity_id`, `metadata`, `ip` | 🔁 (trigger bilan) |
+| `audit_logs` | `actor_id`, `action`, `entity_type`, `entity_id`, `metadata`, `ip` | ✅ (M2; trigger bilan) |
 | `security_events` | Kirish urinishlari, yangi qurilma, shubhali faollik | ⏳ |
 
 ### Ta'lim va baholash
@@ -90,6 +92,10 @@ Baza: Supabase PostgreSQL (D-26). Manba: `supabase/migrations/` dagi SQL (D-29).
 | `studies`, `participants` (psevdonim, rozilik holati), `consent_documents` (versiya, 4 til), `consents` (faqat qo'shiladi), `cohorts` (experimental, control), `cohort_assignments` | ⏳ |
 | `measurement_points`, `instrument_forms`, `intervention_exposure`, `data_quality_flags`, `exports` | ⏳ |
 
-## 4. Mavjud migratsiyalar (1-versiya, Drizzle)
+## 4. Migratsiyalar
+
+**2-versiya (manba):** [supabase/migrations/](../supabase/migrations) — hisob, ruxsatlar va audit ([M2_REPORT.md](M2_REPORT.md)). Testlar: [supabase/tests/](../supabase/tests) (jarayon ichidagi PostgreSQL va haqiqiy Supabase).
+
+**1-versiya (Drizzle, eski server olib tashlanmaguncha saqlanadi):**
 
 `apps/api/drizzle/0000_identity_access_audit.sql` va `0001_append_only_and_access_seed.sql`: `users`, `roles`, `permissions`, `role_permissions`, `user_roles`, `audit_logs` va faqat qo'shiladigan trigger. Phase 1 da Supabase formatiga ko'chiriladi: `users` → `profiles` (`auth.users` ga bog'langan), rollar 4 taga.

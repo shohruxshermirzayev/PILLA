@@ -74,7 +74,7 @@ To'liq Multi-Agent tizimi, RAG va mentor bu rejaga kirmaydi: ular Phase 4 da M6 
 | X-02 | Supabase Auth faqat email yoki telefon bilan ishlaydi; talab — username bilan kirish (D-31) | M5 dan keyingi kirish ishida prototip va test |
 | X-03 | Lokal Supabase ~10 konteyner, xotira va disk talab qiladi (faqat `db start` uchun 4 ta tasvir, Docker keshida jami 4,19 GB) | Colima 4 CPU, 8 GB RAM bilan sozlangan |
 | X-04 | Ikki tizim parallel yashagan davrda chalkashlik | Har bir hujjat va README qaysi yo'l amaldagi ekanini aniq aytadi |
-| X-05 | Self-hosted Supabase ishchi serverdagi sozlamasi lokal CLI'dan farq qiladi | Sinov serverida alohida tekshiruv (Q-01) |
+| X-05 | Self-hosted Supabase ishchi serverdagi sozlamasi lokal CLI'dan farq qiladi (jumladan standart huquqlar, K-11) | Sinov serverida alohida tekshiruv (Q-01): migratsiyalardan keyin `supabase/tests` haqiqiy bazada yuritiladi |
 | X-06 | `updated_at` ilova soati bilan yozilsa, ilova va baza alohida serverlarda bo'lganda vaqt orqaga ketishi mumkin (K-07; lokal Docker'da aniqlangan) | Qaror D-39 (egasi tasdiqlagan): yangi sxemada `updated_at` ni baza triggeri yuritadi; M2 paritet testlariga soat farqiga bog'liq bo'lmagan tekshiruv qo'shiladi. Eski kodda tuzatilgan (D-41, `a8121e0`) |
 
 ## 8. Taxminiy hajm
@@ -89,7 +89,7 @@ Har bir bosqich o'z tarmog'ida; oldingi bosqich tarmog'i ustiga quriladi. Pull r
 |---|---|---|---|
 | M0 — Tayyorgarlik | ✅ Bajarildi (2026-11-30) | `migration/m0-prep` | [M0_REPORT.md](M0_REPORT.md); CI run [46348262749](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46348262749) |
 | M1 — Supabase loyihasi | ✅ Bajarildi (2026-11-30) | `migration/m1-supabase` | [M1_REPORT.md](M1_REPORT.md); CI run [46349032882](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46349032882) |
-| M2 — Sxema pariteti | ⏳ | `migration/m2-schema` | — |
+| M2 — Sxema pariteti | ✅ Bajarildi (2026-11-30) | `migration/m2-schema` | [M2_REPORT.md](M2_REPORT.md); CI run [46350237693](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46350237693) |
 | M3 — Test infratuzilmasi | ⏳ | `migration/m3-tests` | — |
 | M4 — RLS | ⏳ | `migration/m4-rls` | — |
 | M5 — Next.js server qatlami | ⏳ | `migration/m5-next-server` | — |

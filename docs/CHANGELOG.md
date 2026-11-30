@@ -12,6 +12,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Sanalar Toshkent vaqti 
 - GitHub Actions CI: yig'ish, lint, turlar, birlik testlari, baza testlari (PGlite va haqiqiy PostgreSQL 18).
 - CI `compose` ishi: `infra/docker/compose.dev.yml` dagi PostgreSQL va Redis GitHub serverida ishga tushiriladi, migratsiyalar va 42 ta baza testi ular ustida. Topilma: `minio/minio` tasviri Docker Hub'da yo'q (K-04).
 - [M0_READINESS.md](M0_READINESS.md): M0 tayyorgarligi tahlili, tarmoq va PR rejasi, himoya choralari.
+- Migratsiya M2 ([M2_REPORT.md](M2_REPORT.md)): `supabase/migrations/` — `profiles`, rollar (4 ta), ruxsatlar (18 ta), rol biriktirish, faqat qo'shiladigan audit jurnali; `accessV2` umumiy paketda; 82 ta baza testi jarayon ichidagi PostgreSQL'da va haqiqiy Supabase'da.
+- Xavfsizlik (K-11): API rollaridan avtomatik huquqlar (jumladan TRUNCATE) olib tashlandi; test har bir jadvalni tekshiradi.
 - Migratsiya M1 ([M1_REPORT.md](M1_REPORT.md)): `supabase/config.jsonc` (ochiq ro'yxatdan o'tish o'chiq, parol kamida 10 belgi, email tasdiqlash, TOTP), CI'da to'liq Supabase to'plami va 12 ta tekshiruv.
 - Migratsiya M0 ([M0_REPORT.md](M0_REPORT.md)): `f0-final` tegi; CI'da eski fayllarni o'chirishdan va test soni kamayishidan himoya; `supabase-probe` ishi (Supabase PostgreSQL 17.12 da eski 42 test o'tadi).
 - Lokal Docker tekshiruvi ([F0_FINAL_REPORT.md](F0_FINAL_REPORT.md) §5a): Colima ishga tushirildi; compose'dagi PostgreSQL 18.7 va Redis lokal ishlaydi, migratsiyalar qo'llanadi, testlar 41/42.

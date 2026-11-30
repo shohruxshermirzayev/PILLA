@@ -1,12 +1,12 @@
 # Rollar va ruxsatlar matritsasi
 
-Rollar (CONFIRMED): **Admin**, **Student**, **Expert**, **Technical Administrator**. Ruxsatlar ikki qatlamda tekshiriladi: server kodida va RLS'da. Holat: rejalashtirilgan (Phase 1 da amalga oshiriladi).
+Rollar (CONFIRMED): **Admin**, **Student**, **Expert**, **Technical Administrator**. Ruxsatlar ikki qatlamda tekshiriladi: server kodida va RLS'da. Holat: rollar va ruxsat kodlari bazada va umumiy paketda amalga oshirilgan (M2, 5-bo'lim); RLS siyosatlari M4 da; qolgan kataklar tegishli funksiyalar bilan birga.
 
 ## 1. Model
 
 - `roles`, `permissions`, `role_permissions`, `user_roles` jadvallari; yangi rol kod o'zgartirmasdan qo'shiladi.
 - Qamrov: `own` (o'ziniki), `assigned` (biriktirilgan), `all` (hammasi), `masked` (shaxsiy maydonlarsiz).
-- Ruxsatlar ro'yxatining manbai `packages/shared/src/access.ts`; bazadagi ro'yxat migratsiya bilan to'ldiriladi va test ikkalasi bir xilligini tekshiradi.
+- Ruxsatlar ro'yxatining manbai `packages/shared/src/v2/access.ts` (`accessV2`); bazadagi ro'yxat migratsiya bilan to'ldiriladi va test ikkalasi bir xilligini tekshiradi. 1-versiya ro'yxati (`access.ts`) eski server olib tashlanmaguncha saqlanadi.
 - Hisob `active` bo'lmaguncha (Admin tasdig'igacha) RLS hech qanday ma'lumot bermaydi; faqat o'z ariza holatini ko'radi.
 
 ## 2. Matritsa
@@ -58,3 +58,33 @@ Belgilar: ✓ hammasi · **o'** o'ziniki · **b** biriktirilgan · **n** niqobla
 ## 4. Testlar
 
 Har bir katak uchun RLS testi: ruxsat etilgan rol ko'radi, qolganlari ko'rmaydi. CI'da haqiqiy Supabase ustida yuradi (D-32).
+
+## 5. Ruxsat kodlari (amalga oshirilgan, M2)
+
+Rol kodlari: `student`, `expert`, `tech_admin`, `admin`. Quyidagi jadval bazadagi `role_permissions` va [packages/shared/src/v2/access.ts](../packages/shared/src/v2/access.ts) bilan bir xil; test buni tekshiradi. Bu yerda faqat hozirgacha qurilgan qismlar uchun kerakli kodlar bor: matritsaning qolgan kataklari uchun kodlar tegishli funksiya quriladigan bosqichda, migratsiya bilan birga qo'shiladi.
+
+Belgilar: ✓ hammasi (`all`) · **b** biriktirilgan (`assigned`) · **n** niqoblangan (`masked`) · — yo'q.
+
+| Kod | Ma'nosi | Student | Expert | Tech Admin | Admin |
+|---|---|---|---|---|---|
+| `users.read` | Foydalanuvchilarni ko'rish | — | b | n | ✓ |
+| `users.manage` | Bloklash, faollashtirish, rol berish | — | — | — | ✓ |
+| `registrations.review` | Ro'yxat arizalarini ko'rish, tasdiqlash, rad etish | — | — | — | ✓ |
+| `content.manage` | Dars va resurslarni boshqarish | — | — | — | ✓ |
+| `assessments.manage` | Test va savollarni boshqarish | — | — | — | ✓ |
+| `assessments.grade` | Qo'lda baholash | — | b | — | ✓ |
+| `projects.moderate` | Loyihalarni moderatsiya qilish | — | — | — | ✓ |
+| `practice.review` | Amaliyot ishlarini ko'rish va baholash | — | b | — | ✓ |
+| `experts.assign` | Ekspertga talaba biriktirish | — | — | — | ✓ |
+| `messages.admin` | Barcha suhbatlarni yuritish | — | — | — | ✓ |
+| `notifications.broadcast` | Ommaviy bildirishnoma yuborish | — | — | — | ✓ |
+| `payments.read` | To'lov hisobotlarini ko'rish | — | — | — | ✓ |
+| `certificates.manage` | Sertifikatlarni boshqarish | — | — | — | ✓ |
+| `research.manage` | Tadqiqot guruhlari va ko'rsatkichlarini boshqarish | — | — | — | ✓ |
+| `research.export` | Tadqiqot ma'lumotini eksport qilish | — | — | — | ✓ |
+| `audit.read` | Audit jurnalini ko'rish | — | — | n | ✓ |
+| `infrastructure.read` | Infratuzilma, zaxira va xatolar holatini ko'rish | — | — | ✓ | ✓ |
+| `settings.manage` | Platforma sozlamalarini boshqarish | — | — | — | ✓ |
+
+Talabaning o'z ma'lumoti ustidagi amallari ruxsat kodi bilan emas, egalik tekshiruvi bilan boshqariladi. 1-versiyadan farqi: `stages.decide` olib tashlangan (bosqich tushunchasi yo'q), `mentors.assign` → `experts.assign`, `registrations.review` va `infrastructure.read` qo'shilgan.
+

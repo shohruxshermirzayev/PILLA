@@ -97,9 +97,9 @@ docs/
 |---|---|
 | `apps/web` | Bosh sahifa (1-versiya dizayni, 3 til) |
 | `apps/api` (NestJS + Drizzle) | Mavjud; Phase 1 da `supabase/` ga ko'chiriladi va olib tashlanadi (D-28, D-29) |
-| `packages/shared` | Telefon, username, apostrof, rollar (3 ta; 4 taga kengayadi) |
+| `packages/shared` | Telefon, username, apostrof; rollar: 1-versiya (3 ta, eski server uchun) va 2-versiya (`accessV2`, 4 ta) |
 | CI | GitHub Actions: 6 ish (eski tizim uchun 3 ta, migratsiya himoyasi, Supabase tekshiruvi, Supabase lokal muhiti), o'tmoqda |
-| Supabase | Lokal va CI muhiti sozlangan ([M1_REPORT.md](M1_REPORT.md)); jadvallar hali yo'q (M2) |
+| Supabase | Lokal va CI muhiti sozlangan ([M1_REPORT.md](M1_REPORT.md)); hisob, ruxsatlar va audit jadvallari ([M2_REPORT.md](M2_REPORT.md)); RLS siyosatlari hali yo'q (M4) |
 | FastAPI, navbat, video | Yo'q |
 
 ## 6. Muhitlar

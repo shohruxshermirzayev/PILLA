@@ -5,8 +5,9 @@ PILLA 2-versiyasining ma'lumot qatlami (D-26, D-29). Bu papka baza sxemasining y
 | Narsa | Joyi |
 |---|---|
 | Lokal va CI muhiti sozlamasi | [config.jsonc](config.jsonc) |
-| SQL migratsiyalar | `migrations/` (M2 dan boshlab) |
-| SQL va RLS testlari | `tests/` (M2–M4) |
+| SQL migratsiyalar | [migrations/](migrations) |
+| Baza testlari (Vitest) | [tests/](tests) |
+| Test yordamchilari va Supabase o'rnini bosuvchi | [tests/support/](tests/support) |
 
 ## Lokal ishga tushirish
 
@@ -34,11 +35,30 @@ Yengilroq variant (boshqaruv panelisiz): `supabase start -x studio,imgproxy,post
 
 Supabase CLI foydalanish statistikasini tashqi xizmatga yuboradi. Loyihada bu o'chiriladi (D-21): bir marta `supabase telemetry disable` bajaring.
 
+## Testlar
+
+Bitta test to'plami ikki muhitda yuradi (D-32). Har bir test tranzaksiya ichida ishlaydi va oxirida bekor qilinadi, shuning uchun bazada iz qolmaydi.
+
+```bash
+pnpm --filter @pilla/shared build      # testlar umumiy paketdagi rollar ro'yxatini ishlatadi
+
+# 1. Tez yo'l: jarayon ichidagi PostgreSQL (PGlite). Docker kerak emas.
+pnpm --filter @pilla/supabase test
+
+# 2. To'liq yo'l: ishlab turgan Supabase (supabase start yoki supabase db reset dan keyin).
+SUPABASE_DB_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres pnpm --filter @pilla/supabase test
+```
+
+Tez yo'lda Supabase yo'q; uning kerakli qismi (API rollari, `auth` sxemasi, `auth.uid()`) [tests/support/supabase-shim.sql](tests/support/supabase-shim.sql) bilan almashtiriladi. Bu almashtirish haqiqiy muhitga mosligi `tests/environment.test.ts` da tekshiriladi. Ba'zi narsalar faqat haqiqiy Supabase'da ko'rinadi (masalan, standart huquqlar), shuning uchun CI har doim ikkala yo'lni yuritadi.
+
+Yangi migratsiya: `migrations/<YYYYMMDDHHMMSS>_<nom>.sql` faylini yarating, test yozing, ikkala yo'lda tekshiring.
+
 ## Qoidalar
 
 1. **Ochiq ro'yxatdan o'tish o'chiq.** Hisobni faqat server yaratadi; Admin tasdiqlamaguncha hisob hech qanday ma'lumot ko'rmaydi (D-31).
-2. **Har bir jadvalda RLS yoqiladi** va API rollariga aniq `GRANT` beriladi. Yangi jadval avtomatik ochilmaydi (`auto_expose_new_tables: false`, D-30).
+2. **Har bir jadvalda RLS yoqiladi** va API rollariga aniq `GRANT` beriladi. Yangi jadval avtomatik ochilmaydi (`auto_expose_new_tables: false` va birinchi migratsiya, D-30); test ortiqcha huquq yo'qligini har bir jadval uchun tekshiradi.
 3. **API orqali faqat `public` sxemasi ochiladi.** Yordamchi funksiyalar va maxfiy jadvallar `private` sxemasida, tadqiqot ma'lumoti `research` sxemasida.
 4. **Qo'llangan migratsiya fayli tahrirlanmaydi:** tuzatish yangi migratsiya bilan kiritiladi.
 5. **Maxfiy qiymat bu papkaga yozilmaydi.** Kerak bo'lsa sozlamada `env(NOM)` ishlatiladi.
-6. PostgreSQL versiyasi 17: `uuidv7()` o'rnatilgan emas, o'zimizning funksiya ishlatiladi (D-38). `updated_at` ni baza triggeri yuritadi (D-39).
+6. PostgreSQL versiyasi 17: o'rnatilgan `uuidv7()` yo'q, `private.uuidv7()` ishlatiladi (D-38). `updated_at` ni `private.set_updated_at()` triggeri yuritadi (D-39). Faqat qo'shiladigan jadvalga `private.forbid_mutation()` uchun ikki trigger ulanadi (namuna: `audit_logs`).
+7. Yangi enum qiymati alohida migratsiyada qo'shiladi: PostgreSQL uni qo'shilgan tranzaksiya ichida ishlatishga ruxsat bermaydi.

@@ -54,6 +54,7 @@ Holat: talablar CONFIRMED; amalga oshirish Phase 1 dan boshlanadi. Bu hujjat yur
 | CSRF | SameSite cookie, server amallarida tekshiruv |
 | Clickjacking | `frame-ancestors 'none'` |
 | Ruxsatni oshirish | RLS + server tekshiruvi + rol testlari |
+| Bazadagi ortiqcha huquqlar | API rollari yangi jadvalga hech qanday huquqni avtomatik olmaydi (Supabase standart holatda TRUNCATE ham beradi); har bir huquq aniq `GRANT` bilan; test har bir jadvalni tekshiradi ([M2_REPORT.md](M2_REPORT.md) §4) |
 | To'lov qaytuvini soxtalashtirish | Imzo, summa, takrorlanmaslik ([PAYMENT_ARCHITECTURE.md](PAYMENT_ARCHITECTURE.md)) |
 | Bog'liqlik zaifligi | Avtomatik tekshiruv; yangi chiqqan versiya bir kun kutadi (D-22) |
 | Maxfiy kalit sizishi | `.gitignore`, CI'da kalit skaneri (Phase 1) |
