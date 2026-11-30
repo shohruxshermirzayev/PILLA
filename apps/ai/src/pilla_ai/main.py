@@ -10,6 +10,7 @@ from datetime import UTC, datetime
 from fastapi import FastAPI
 
 from .config import Settings, load_settings
+from .internal_auth import make_dependency
 from .registry import build_gateway, provider_states
 
 
@@ -19,6 +20,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(title="PILLA AI", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = settings
     app.state.gateway = build_gateway(settings)
+    # Himoyalangan manzillar `Depends(app.state.require_caller)` bilan ulanadi.
+    secret = settings.internal_secret.get_secret_value() if settings.internal_secret else None
+    app.state.require_caller = make_dependency(secret)
 
     @app.get("/ai/health")
     def health() -> dict:
@@ -33,6 +37,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "time": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
             # Asosiy provayder sozlangan bo'lsagina AI so'rovlariga tayyor.
             "ready": app.state.gateway is not None,
+            "internal_auth": "configured" if settings.internal_secret else "not_configured",
             "providers": provider_states(settings),
             "primary": settings.primary_provider,
             "fallback": settings.fallback_provider,

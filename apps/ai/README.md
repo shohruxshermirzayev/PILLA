@@ -13,6 +13,7 @@ Hech qaysi provayder jonli API bilan tekshirilmagan: kalitlar hali yo'q (Q-04). 
 | [providers/fake.py](src/pilla_ai/providers/fake.py) | Soxta provayder: testlar va kalitsiz lokal ish uchun |
 | [gateway.py](src/pilla_ai/gateway.py) | Vaqt chegarasi, cheklangan qayta urinish, zaxira provayder, chaqiruvlar qaydi |
 | [config.py](src/pilla_ai/config.py), [registry.py](src/pilla_ai/registry.py) | Sozlamalar va ulardan shlyuzni yig'ish |
+| [internal_auth.py](src/pilla_ai/internal_auth.py) | Next.js ↔ AI ichki autentifikatsiyasi (HMAC imzo, vaqt, nonce); shartnoma — shu fayl hujjati |
 | [main.py](src/pilla_ai/main.py) | FastAPI ilovasi: `GET /ai/health` |
 
 ## Ishga tushirish
@@ -42,6 +43,7 @@ Muhit o'zgaruvchilari (namuna: repozitoriy ildizidagi `.env.example`). Hech biri
 | `AI_OPENAI_MODEL`, `AI_GEMINI_MODEL` | Majburiy (standart qiymat yo'q) |
 | `AI_TIMEOUT_SECONDS`, `AI_MAX_RETRIES` | Standart: 60 soniya, 2 marta |
 | `AI_HOST`, `AI_PORT` | Standart: `127.0.0.1`, `8000` |
+| `AI_INTERNAL_SECRET` | Next.js serveri bilan umumiy sir (kamida 32 belgi). Berilmasa himoyalangan manzillar yopiq (`503`) |
 | `AI_ALLOW_FAKE_PROVIDER` | `true` bo'lsa soxta provayderni tanlash mumkin (faqat test va lokal ish) |
 
 ## Qoidalar
