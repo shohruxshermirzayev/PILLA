@@ -44,23 +44,23 @@
       "title": "Five modules, one path",
       "subtitle": "The first letters of the modules' Uzbek names spell the platform's name. Recommended order: P → I → L → L → A; you can return to any material.",
       "pedagogy": {
-        "name": "Pedagogical Observation",
+        "name": "Pedagogical observation",
         "description": "Analyse model lessons with an observation map and compare them with your own."
       },
       "integration": {
-        "name": "Innovative Lessons",
+        "name": "Practical lessons based on an innovative and integrative approach",
         "description": "An AI-assisted methods lab: lesson plans, scenarios, educational games, and tasks."
       },
       "linguistics": {
-        "name": "Linguistic Knowledge",
+        "name": "Strengthening linguistic knowledge",
         "description": "From phonetics to punctuation, plus National Certificate preparation."
       },
       "projects": {
-        "name": "Projects",
+        "name": "Project-based independent learning",
         "description": "A catalogue of teaching materials, e-learning modules, and competition entries."
       },
       "practice": {
-        "name": "Practice",
+        "name": "Putting it into practice",
         "description": "An e-portfolio of lessons, evidence, evaluations, and reflection."
       }
     },

@@ -48,19 +48,19 @@
         "description": "Namunali darslarni kuzatuv xaritasi bilan tahlil qilish va oʻz darsini ular bilan solishtirish."
       },
       "integration": {
-        "name": "Innovatsion darslar",
+        "name": "Innovatsion va integratsion yondashuv asosida amaliy darslar",
         "description": "AI yordamidagi metodik laboratoriya: dars rejasi, ssenariy, didaktik oʻyin va topshiriqlar."
       },
       "linguistics": {
-        "name": "Lingvistik bilimlar",
+        "name": "Lingvistik bilimlarni mustahkamlash",
         "description": "Fonetikadan punktuatsiyagacha va Milliy sertifikatga tayyorgarlik."
       },
       "projects": {
-        "name": "Loyihalar",
+        "name": "Loyiha asosida mustaqil taʼlim",
         "description": "Metodik ishlanmalar, elektron modullar va tanlov ishlari katalogi."
       },
       "practice": {
-        "name": "Amaliyot",
+        "name": "Amaliyotga joriy qilish",
         "description": "Darslar, dalillar, baholar va refleksiyadan iborat elektron portfolio."
       }
     },
