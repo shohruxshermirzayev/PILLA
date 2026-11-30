@@ -44,8 +44,9 @@ Baza: Supabase PostgreSQL (D-26). Manba: `supabase/migrations/` dagi SQL (D-29).
 | `expert_assignments` | `expert_id`, `student_id` yoki `group`, `active_from`, `active_to` | ⏳ |
 | `sensitive_access_grants` | `grantee_id`, `subject_id`, `reason`, `expires_at`, `granted_by` | ⏳ |
 | `audit_logs` | `actor_id`, `action`, `entity_type`, `entity_id`, `metadata`, `ip`, `user_agent`, `created_at`, `seq` (yozilish tartibi) | ✅ (M2; trigger bilan). `seq` — Phase 1: bir xil vaqtli yozuvlarning tartibi (D-50) |
-| `security_events` | Kirish urinishlari, yangi qurilma, shubhali faollik | ⏳ |
-| `profiles_masked`, `audit_logs_masked` (ko'rinishlar) | Shaxsiy maydonlarsiz: Technical Administrator uchun | ✅ (M4) |
+| `security_events` | `user_id` (noma'lum hisobda bo'sh), `event_type` (login_failed, new_device_login, rate_limited, suspicious_activity), `device_hash`, `user_agent`, `ip`, `metadata`, `created_at`, `seq` | ✅ (AUTH-10). Faqat qo'shiladi; yozishni faqat server funksiyasi bajaradi. To'g'ridan-to'g'ri o'qish — Admin (`audit.read`); foydalanuvchi o'zinikini `list_my_security_events()` bilan ko'radi |
+| `private.known_devices` | `user_id`, `device_hash` (SHA-256, serverda hisoblanadi), `first_seen_at`, `last_seen_at`; foydalanuvchiga 50 tagacha | ✅ (AUTH-10). Faqat funksiyalar orqali |
+| `profiles_masked`, `audit_logs_masked`, `security_events_masked` (ko'rinishlar) | Shaxsiy maydonlarsiz: Technical Administrator uchun | ✅ (M4) |
 
 ### Ta'lim va baholash
 
@@ -115,6 +116,9 @@ Baza: Supabase PostgreSQL (D-26). Manba: `supabase/migrations/` dagi SQL (D-29).
 | `list_my_sessions()` | kirgan foydalanuvchi (faqat o'zi) | O'z seanslari: qurilma, manzil, daraja, oxirgi faollik, muddat, joriy seans belgisi (JWT `session_id`) | ✅ baza (AUTH-09); sahifa ⏳ |
 | `end_my_session(seans)`, `end_my_other_sessions()` | kirgan foydalanuvchi | O'z seansini (joriysini ham) yoki joriydan boshqa hammasini tugatish; audit. Joriy seans noma'lum bo'lsa `PL002` | ✅ baza (AUTH-09); sahifa ⏳ |
 | `admin_end_user_sessions(foydalanuvchi)` | `users.manage` (Admin, aal2) | Foydalanuvchining barcha seanslarini tugatish; o'zi uchun emas (`PL003`); audit nol seansda ham yoziladi | ✅ baza (AUTH-09); sahifa ⏳ |
+| `record_security_event(foydalanuvchi, tur, qurilma, brauzer, ip, tafsilot)` | faqat server (`service_role`) | Xavfsizlik hodisasini yozish. Foydalanuvchi bo'sh bo'lishi mumkin (noma'lum hisob); noto'g'ri qiymat — `22023`, foydalanuvchi yo'q — `PL001` | ✅ baza (AUTH-10); server ⏳ |
+| `register_device(foydalanuvchi, qurilma, brauzer, ip)` | faqat server (`service_role`) | Qurilmani ro'yxatga olish: foydalanuvchining boshqa tanish qurilmasi bor-u, bu yangi bo'lsa `true` qaytadi va `new_device_login` hodisasi yoziladi; birinchi qurilma jim saqlanadi | ✅ baza (AUTH-10); server ⏳ |
+| `list_my_security_events(chegara)` | kirgan foydalanuvchi (faqat o'zi) | O'z xavfsizlik hodisalari, yangisi birinchi (1–200); qurilma xeshi va tafsilot qaytarilmaydi | ✅ baza (AUTH-10); sahifa ⏳ |
 | `rate_limit_hit(kalit, oyna, qiymat)`, `orphan_auth_user_id(username)` | faqat server (`service_role`) | Urinishlar hisoblagichi (kalit — xesh); ariza yaratilmay qolgan Auth hisobini topish (D-51) | ✅ (Phase 1) |
 
 Xato kodlari (SQLSTATE; manba: `packages/shared` — `DATABASE_ERRORS`): `PL001` topilmadi yoki ruxsat yo'q · `PL002` holat mos emas · `PL003` o'z hisobi ustidan amal · `PL004` oxirgi faol Admin · `PL005` Auth hisobi username'ga mos emas (ichki) · `PL010` username band · `PL011` telefon band · `PL012` email band. Matnni interfeys foydalanuvchi tilida ko'rsatadi.

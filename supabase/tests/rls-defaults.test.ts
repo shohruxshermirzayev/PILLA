@@ -31,6 +31,8 @@ const EXPECTED_TABLE_GRANTS = [
   'authenticated: SELECT on registration_reviews',
   'authenticated: SELECT on role_permissions',
   'authenticated: SELECT on roles',
+  'authenticated: SELECT on security_events',
+  'authenticated: SELECT on security_events_masked',
   'authenticated: SELECT on user_roles',
 ];
 
@@ -46,6 +48,7 @@ const EXPECTED_FUNCTION_GRANTS = [
   'authenticated: end_my_session(uuid)',
   'authenticated: grant_role(uuid, text)',
   'authenticated: health()',
+  'authenticated: list_my_security_events(integer)',
   'authenticated: list_my_sessions()',
   'authenticated: resubmit_registration(text, text, text, text, uuid, text, text, text, smallint, text, date, text)',
   'authenticated: review_registration(uuid, registration_decision, text)',
@@ -57,6 +60,8 @@ const EXPECTED_FUNCTION_GRANTS = [
   'service_role: health()',
   'service_role: orphan_auth_user_id(text)',
   'service_role: rate_limit_hit(text, integer, integer)',
+  'service_role: record_security_event(uuid, text, text, text, text, jsonb)',
+  'service_role: register_device(uuid, text, text, text)',
   'service_role: revoke_user_sessions(uuid)',
   'service_role: username_available(text)',
 ];
@@ -88,6 +93,7 @@ describe('standart himoya: RLS va ruxsatlar', () => {
         'registration_reviews',
         'role_permissions',
         'roles',
+        'security_events',
         'user_roles',
       ]),
     );
@@ -109,7 +115,7 @@ describe('standart himoya: RLS va ruxsatlar', () => {
       `select c.relname::text as view_name from pg_class c join pg_namespace n on n.oid = c.relnamespace
        where n.nspname = 'public' and c.relkind = 'v' order by 1`,
     );
-    expect(views.map((row) => row.view_name)).toEqual(['audit_logs_masked', 'my_registration_reviews', 'profiles_masked']);
+    expect(views.map((row) => row.view_name)).toEqual(['audit_logs_masked', 'my_registration_reviews', 'profiles_masked', 'security_events_masked']);
   });
 
   it("API rollarining jadval va ko'rinishlardagi huquqlari aynan kutilgan ro'yxatga teng (D-30, K-11)", async () => {
@@ -228,6 +234,7 @@ describe('standart himoya: RLS va ruxsatlar', () => {
        where n.nspname = 'private' and c.relkind in ('r', 'p') order by 1`,
     );
     expect(tables).toEqual([
+      { table_name: 'known_devices', rls: true },
       { table_name: 'rate_limits', rls: true },
       { table_name: 'recovery_codes', rls: true },
     ]);
@@ -252,7 +259,7 @@ describe('standart himoya: RLS va ruxsatlar', () => {
 
   it.each(['anon', 'authenticated'])("%s roli jadvalni tozalay olmaydi (TRUNCATE RLS'ga bo'ysunmaydi)", async (role) => {
     await db.query(`set local role ${role}`);
-    for (const table of ['profiles', 'roles', 'permissions', 'role_permissions', 'user_roles', 'institutions', 'registration_reviews']) {
+    for (const table of ['profiles', 'roles', 'permissions', 'role_permissions', 'user_roles', 'institutions', 'registration_reviews', 'security_events']) {
       const failure = await expectFailure(db, () => db.query(`truncate public.${table} cascade`));
       expect(failure.code).toBe(SQLSTATE.insufficientPrivilege);
     }
@@ -272,6 +279,8 @@ describe('standart himoya: RLS va ruxsatlar', () => {
       'my_registration_reviews',
       'profiles_masked',
       'audit_logs_masked',
+      'security_events',
+      'security_events_masked',
     ]) {
       const failure = await expectFailure(db, () => db.query(`select 1 from public.${table} limit 1`));
       expect(failure.code).toBe(SQLSTATE.insufficientPrivilege);
