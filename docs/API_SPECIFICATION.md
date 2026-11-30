@@ -37,6 +37,7 @@ Holat: rejalashtirilgan. Har bir manzil amalga oshirilganda shu hujjat yangilana
 | Usul | Manzil | Vazifa | Faza |
 |---|---|---|---|
 | POST | Ro'yxatdan o'tish (server amali, D-51) | Ariza: Auth foydalanuvchisi + `pending` profil, so'ng avtomatik kirish va `/{til}/app`. **Amalga oshirilgan** (sahifa `/{til}/register`) | 1 |
+| GET | `/api/institutions?locale=` | Faol muassasalar ro'yxati (`{ items: [{ id, label }] }`), brauzer 5 daqiqa saqlaydi; 503 — baza. **Amalga oshirilgan** (D-55) | 1 |
 | GET | `/api/auth/username-available?username=` | Username bandligi: `{ available }` yoki `{ available: false, reason }`; 429 — chegara, 503 — baza. **Amalga oshirilgan** | 1 |
 | POST | Kirish (server amali, D-51) | Username + parol → HttpOnly cookie'dagi seans → `/{til}/app`. **Amalga oshirilgan** (sahifa `/{til}/login`) | 1 |
 | POST | `/api/auth/logout` | Chiqish: oddiy HTML forma, javob 303 bilan bosh sahifaga to'liq o'tish (brauzer xotirasidagi sahifalar tozalanadi, D-52); boshqa saytdan kelgan so'rov 403. **Amalga oshirilgan** | 1 |

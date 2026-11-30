@@ -5,6 +5,7 @@ import { useActionState, useEffect, useRef } from "react";
 import { startTotpAction, type TotpState, verifyTotpAction } from "@/app/[locale]/(app)/actions";
 import { describedBy, FieldFrame, FormMessage, inputClass, SubmitButton } from "@/components/forms/fields";
 import { minutesUntilRetry } from "@/lib/auth/form-state";
+import { useHydrated } from "@/lib/use-hydrated";
 
 /** Xato matni: kod formati, noto'g'ri kod yoki umumiy xato. */
 function useTotpError(state: TotpState): { field?: string; form?: string } {
@@ -44,6 +45,7 @@ function CodeForm({
   const locale = useLocale();
   const { field, form } = useTotpError(state);
   const input = useRef<HTMLInputElement>(null);
+  const hydrated = useHydrated();
   useEffect(() => {
     if (state.error) input.current?.focus();
   }, [state]);
@@ -70,7 +72,7 @@ function CodeForm({
         />
       </FieldFrame>
       <div>
-        <SubmitButton pending={pending} label={submitLabel} pendingLabel={pendingLabel} />
+        <SubmitButton pending={pending} disabled={!hydrated} label={submitLabel} pendingLabel={pendingLabel} />
       </div>
     </form>
   );
@@ -98,6 +100,7 @@ export function TotpSetup() {
   const [verified, verify, verifying] = useActionState(verifyTotpAction, { attempt: 0 } as TotpState);
   const enrollment = started.enrollment;
   const startError = useTotpError(started).form;
+  const hydrated = useHydrated();
 
   return (
     <section aria-labelledby="totp-setup" className="rounded-2xl border border-line bg-surface p-6 sm:p-8">
@@ -110,7 +113,7 @@ export function TotpSetup() {
         <form action={start} className="mt-6 grid gap-4">
           {startError && <FormMessage tone="error">{startError}</FormMessage>}
           <div>
-            <SubmitButton pending={starting} label={t("start")} pendingLabel={t("starting")} />
+            <SubmitButton pending={starting} disabled={!hydrated} label={t("start")} pendingLabel={t("starting")} />
           </div>
         </form>
       ) : (

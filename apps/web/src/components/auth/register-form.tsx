@@ -1,11 +1,13 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { registerAction } from "@/app/[locale]/(auth)/actions";
 import { describedBy, FieldFrame, FormMessage, SubmitButton, TextField } from "@/components/forms/fields";
 import { type FormState, initialFormState } from "@/lib/auth/form-state";
 import type { RegistrationField } from "@/lib/auth/registration-schema";
+import { todayInTashkent } from "@/lib/dates";
+import { useHydrated } from "@/lib/use-hydrated";
 import { PasswordInput } from "./password-input";
 import { type InstitutionOption, ProfileFields, profileFieldElementId } from "./profile-fields";
 import { useAuthMessages } from "./use-auth-messages";
@@ -33,17 +35,33 @@ const FIELD_ORDER: RegistrationField[] = [
 
 const ID_PREFIX = "register";
 
-export function RegisterForm({
-  institutions,
-  institutionsUnavailable,
-  today,
-}: {
-  institutions: InstitutionOption[];
-  institutionsUnavailable: boolean;
-  today: string;
-}) {
+/**
+ * Ro'yxatdan o'tish formasi. Sahifa oldindan tayyorlanadi; muassasalar ro'yxati brauzerda olinadi
+ * (`/api/institutions`). Ro'yxat kelguncha yoki JavaScript'siz muassasa nomi qo'lda yoziladi — forma baribir ishlaydi.
+ */
+export function RegisterForm() {
   const t = useTranslations("Auth");
   const locale = useLocale();
+  const [institutions, setInstitutions] = useState<InstitutionOption[]>([]);
+  const [institutionsUnavailable, setInstitutionsUnavailable] = useState(false);
+  // Bugungi sana faqat brauzerda (sahifa oldindan tayyorlanadi): server chizgan va brauzer chizgan
+  // qiymat farq qilmasligi uchun jonlangandan keyin.
+  const hydrated = useHydrated();
+  const today = hydrated ? todayInTashkent() : undefined;
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(`/api/institutions?locale=${encodeURIComponent(locale)}`, { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error(String(response.status));
+        const body = (await response.json()) as { items: InstitutionOption[] };
+        setInstitutions(body.items);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setInstitutionsUnavailable(true);
+      });
+    return () => controller.abort();
+  }, [locale]);
   const [state, action, pending] = useActionState(registerAction, initialFormState as FormState<RegistrationField>);
   const { fieldError, formError } = useAuthMessages();
   const alertRef = useRef<HTMLDivElement>(null);

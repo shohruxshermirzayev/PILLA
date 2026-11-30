@@ -8,6 +8,7 @@ import { useAuthMessages } from "@/components/auth/use-auth-messages";
 import { FormMessage, SubmitButton } from "@/components/forms/fields";
 import type { FormState } from "@/lib/auth/form-state";
 import type { ResubmissionField } from "@/lib/auth/registration-schema";
+import { useHydrated } from "@/lib/use-hydrated";
 
 const FIELD_ORDER: ResubmissionField[] = [
   "lastName",
@@ -43,6 +44,7 @@ export function ResubmitForm({
   const [state, action, pending] = useActionState(resubmitAction, { attempt: 0 } as FormState<ResubmissionField>);
   const { fieldError, formError } = useAuthMessages();
   const alertRef = useRef<HTMLDivElement>(null);
+  const hydrated = useHydrated();
 
   useEffect(() => {
     if (state.attempt === 0) return;
@@ -73,7 +75,7 @@ export function ResubmitForm({
         today={today}
       />
       <div className="border-t border-line pt-8">
-        <SubmitButton pending={pending} label={t("submit")} pendingLabel={t("pending")} />
+        <SubmitButton pending={pending} disabled={!hydrated} label={t("submit")} pendingLabel={t("pending")} />
       </div>
     </form>
   );

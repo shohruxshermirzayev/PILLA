@@ -18,8 +18,8 @@ export interface ProfileFieldsProps {
   errors: Partial<Record<string, string>>;
   institutions: InstitutionOption[];
   institutionsUnavailable: boolean;
-  /** Bugungi sana (`YYYY-MM-DD`): tug'ilgan sana maydonining yuqori chegarasi. */
-  today: string;
+  /** Bugungi sana (`YYYY-MM-DD`): tug'ilgan sana maydonining yuqori chegarasi (ma'lum bo'lsa). */
+  today?: string;
   /** Elektron pochta maydoni (faqat ro'yxatdan o'tishda: keyin alohida tasdiqlanadi). */
   includeEmail?: boolean;
 }
@@ -45,7 +45,9 @@ export function ProfileFields({
   const id = (field: string) => `${idPrefix}-${field}`;
   const hasList = institutions.length > 0;
   const [choice, setChoice] = useState(values.institutionId ?? "");
-  const showOther = !hasList || choice === OTHER_INSTITUTION;
+  // Ro'yxat sahifa ochilgandan keyin kelishi mumkin: shu paytgacha yozilgan muassasa nomi yo'qolmaydi.
+  const [otherName, setOtherName] = useState(values.institutionOther ?? "");
+  const showOther = !hasList || choice === OTHER_INSTITUTION || (choice === "" && otherName.trim() !== "");
   const optional = t("register.optional");
 
   return (
@@ -142,7 +144,7 @@ export function ProfileFields({
             className="sm:col-span-2"
             label={t("fields.institution.label")}
             error={showOther ? undefined : errors.institutionId}
-            value={choice}
+            value={choice === "" && otherName.trim() !== "" ? OTHER_INSTITUTION : choice}
             onChange={(event) => setChoice(event.target.value)}
           >
             <option value="" disabled>
@@ -163,7 +165,8 @@ export function ProfileFields({
             className="sm:col-span-2"
             label={hasList ? t("fields.institutionOther.label") : t("fields.institution.label")}
             hint={institutionsUnavailable ? t("register.institutionsUnavailable") : undefined}
-            defaultValue={values.institutionOther}
+            value={otherName}
+            onChange={(event) => setOtherName(event.target.value)}
             error={errors.institutionOther ?? errors.institutionId}
             autoComplete="organization"
             maxLength={200}

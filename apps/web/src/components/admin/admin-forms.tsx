@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useActionState, useId } from "react";
 import { type AdminActionState, reviewAction, roleAction, setBlockedAction } from "@/app/[locale]/(app)/admin/actions";
 import { FormMessage, inputClass } from "@/components/forms/fields";
+import { useHydrated } from "@/lib/use-hydrated";
 
 function useAdminError(state: AdminActionState): string | undefined {
   const t = useTranslations("Admin.errors");
@@ -20,6 +21,8 @@ const dangerButton = `${buttonBase} border border-[color-mix(in_srgb,var(--dange
 export function ReviewForm({ profileId, applicantName }: { profileId: string; applicantName: string }) {
   const t = useTranslations("Admin.registrations");
   const [state, action, pending] = useActionState(reviewAction, { attempt: 0 } as AdminActionState);
+  const hydrated = useHydrated();
+  const busy = pending || !hydrated;
   const error = useAdminError(state);
   const id = useId();
   const reasonError = state.error === "reasonRequired" ? error : undefined;
@@ -51,13 +54,13 @@ export function ReviewForm({ profileId, applicantName }: { profileId: string; ap
         )}
       </div>
       <div className="flex flex-wrap gap-3">
-        <button type="submit" name="decision" value="approved" disabled={pending} className={primaryButton}>
+        <button type="submit" name="decision" value="approved" disabled={busy} className={primaryButton}>
           {t("approve")}
         </button>
-        <button type="submit" name="decision" value="info_requested" disabled={pending} className={quietButton}>
+        <button type="submit" name="decision" value="info_requested" disabled={busy} className={quietButton}>
           {t("requestInfo")}
         </button>
-        <button type="submit" name="decision" value="rejected" disabled={pending} className={dangerButton}>
+        <button type="submit" name="decision" value="rejected" disabled={busy} className={dangerButton}>
           {t("reject")}
         </button>
         {pending && (
@@ -74,12 +77,14 @@ export function ReviewForm({ profileId, applicantName }: { profileId: string; ap
 export function BlockForm({ profileId, blocked, label }: { profileId: string; blocked: boolean; label: string }) {
   const t = useTranslations("Admin.users");
   const [state, action, pending] = useActionState(setBlockedAction, { attempt: 0 } as AdminActionState);
+  const hydrated = useHydrated();
+  const busy = pending || !hydrated;
   const error = useAdminError(state);
   return (
     <form action={action} className="grid gap-2">
       <input type="hidden" name="profileId" value={profileId} />
       <input type="hidden" name="blocked" value={blocked ? "false" : "true"} />
-      <button type="submit" disabled={pending} className={blocked ? quietButton : dangerButton} aria-label={`${blocked ? t("unblock") : t("block")}: ${label}`}>
+      <button type="submit" disabled={busy} className={blocked ? quietButton : dangerButton} aria-label={`${blocked ? t("unblock") : t("block")}: ${label}`}>
         {blocked ? t("unblock") : t("block")}
       </button>
       {error && <p className="text-sm text-danger">{error}</p>}
@@ -103,6 +108,8 @@ export function RoleForms({
 }) {
   const t = useTranslations("Admin.users");
   const [state, action, pending] = useActionState(roleAction, { attempt: 0 } as AdminActionState);
+  const hydrated = useHydrated();
+  const busy = pending || !hydrated;
   const error = useAdminError(state);
   const id = useId();
   const available = assignable.filter((role) => !roles.includes(role));
@@ -119,7 +126,7 @@ export function RoleForms({
               <input type="hidden" name="operation" value="revoke" />
               <button
                 type="submit"
-                disabled={pending}
+                disabled={busy}
                 className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 text-sm transition-colors duration-150 hover:border-muted/60"
                 aria-label={t("revoke", { role: roleLabels[role] ?? role })}
               >
@@ -148,7 +155,7 @@ export function RoleForms({
               ))}
             </select>
           </div>
-          <button type="submit" disabled={pending} className={quietButton}>
+          <button type="submit" disabled={busy} className={quietButton}>
             {t("grantSubmit")}
           </button>
         </form>

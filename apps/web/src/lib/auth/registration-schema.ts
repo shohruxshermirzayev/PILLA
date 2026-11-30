@@ -7,6 +7,9 @@ import {
   validateUsername,
 } from "@pilla/shared";
 import { z } from "zod";
+import { todayInTashkent } from "@/lib/dates";
+
+export { todayInTashkent };
 
 /**
  * Ro'yxatdan o'tish formasining sxemasi (BR-01, BR-02; docs/SECURITY_AND_PRIVACY.md §2).
@@ -299,7 +302,3 @@ function isResubmissionField(value: string): value is ResubmissionField {
   return (RESUBMISSION_FIELDS as readonly string[]).includes(value);
 }
 
-/** Bugungi sana Toshkent vaqti bo'yicha (`YYYY-MM-DD`). */
-export function todayInTashkent(now: Date = new Date()): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tashkent" }).format(now);
-}

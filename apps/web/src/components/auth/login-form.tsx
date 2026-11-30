@@ -9,7 +9,7 @@ import type { SignInField } from "@/lib/auth/sign-in";
 import { PasswordInput } from "./password-input";
 import { useAuthMessages } from "./use-auth-messages";
 
-export function LoginForm({ notice }: { notice?: string }) {
+export function LoginForm() {
   const t = useTranslations("Auth");
   const locale = useLocale();
   const [state, action, pending] = useActionState(signInAction, initialFormState as FormState<SignInField>);
@@ -30,7 +30,6 @@ export function LoginForm({ notice }: { notice?: string }) {
   return (
     <form key={state.attempt} action={action} noValidate className="grid gap-6">
       <input type="hidden" name="locale" value={locale} />
-      {notice && !state.code && <FormMessage tone="success">{notice}</FormMessage>}
       {message && (
         <FormMessage tone="error" focusRef={alertRef}>
           {message}
