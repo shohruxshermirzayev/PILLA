@@ -54,7 +54,7 @@ Belgilar: ✅ bajarildi · 🔄 bajarilmoqda · ⏳ navbatda · ⛔ BLOCKED ([BL
 | 9 | Phase 1: rol boshqaruvi, bloklash; "kamida bitta Admin" qoidasi | ✅ D-53 (`/{til}/admin/users`) |
 | 10 | Phase 1: Admin va Expert uchun TOTP (qo'shish, kirishda tekshirish) | ✅ D-53 |
 | 11 | Phase 1: parolni tiklash (lokal pochta tutqich bilan; haqiqiy email — ⛔ B-06) | ⏳ |
-| 12 | Phase 1: xavfsizlik sarlavhalari, urinishlar chegarasi | ✅ urinishlar chegarasi (kirish, ro'yxat, username tekshiruvi); ⏳ sarlavhalar, tiklash chegarasi |
+| 12 | Phase 1: xavfsizlik sarlavhalari, urinishlar chegarasi | ✅ urinishlar chegarasi (D-51), xavfsizlik sarlavhalari (D-54); ⏳ tiklash chegarasi (11-vazifa bilan) |
 | 13 | Phase 2 va keyingilar | ⏳ [docs/ROADMAP.md](docs/ROADMAP.md) |
 
 ### Phase 1 kirish qismining loyihasi (D-45–D-48)
@@ -66,7 +66,7 @@ Belgilar: ✅ bajarildi · 🔄 bajarilmoqda · ⏳ navbatda · ⛔ BLOCKED ([BL
 | 3 | Interfeys: ro'yxatdan o'tish, kirish, ariza holati, talaba bosh sahifasi; 4 til; brauzer testlari (Playwright) | ✅ D-52; brauzer testlari 30 ta (oqimlar, axe, 360 px). Rozilik bandi matni — ⛔ B-05 |
 | 4 | Admin: arizalar navbati va qaror; foydalanuvchilar, rollar, bloklash; TOTP qo'shish va kirishda tekshirish | ✅ D-53; brauzer testlari bilan. Muassasalar ma'lumotnomasini tahrirlash — keyinroq |
 | 5 | Parolni tiklash: Admin yaratgan bir martalik kod; email orqali (lokal pochta tutqich bilan) | ⏳ |
-| 6 | Urinishlar chegarasi, xavfsizlik sarlavhalari, `security_events` | ⏳ |
+| 6 | Urinishlar chegarasi, xavfsizlik sarlavhalari, `security_events` | ✅ chegara va sarlavhalar (D-51, D-54); ⏳ `security_events` (yangi qurilma, shubhali faollik — AUTH-10) |
 | 7 | Birinchi Adminni yaratish buyrug'i (D-48) | ✅ `pnpm --filter @pilla/web admin:create`; baza funksiyasi `bootstrap_admin` faqat faol Admin yo'q bo'lganda ishlaydi |
 
 Phase 1 yakuni (ROADMAP): talaba ro'yxatdan o'tadi → Admin tasdiqlaydi → talaba kiradi va faqat o'z ma'lumotini ko'radi; 4 tilda; testlar CI'da haqiqiy Supabase ustida.

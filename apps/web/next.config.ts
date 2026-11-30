@@ -1,11 +1,16 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { securityHeaders } from "./src/lib/security-headers";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   // Server qaysi dasturda ishlayotganini sarlavhada oshkor qilmaydi.
   poweredByHeader: false,
+  // Xavfsizlik sarlavhalari barcha javoblarda (src/lib/security-headers.ts).
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders(process.env.NODE_ENV === "development" ? "development" : "production") }];
+  },
   turbopack: {
     rules: {
       "*.css": {
