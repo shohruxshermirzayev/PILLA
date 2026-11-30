@@ -2,11 +2,12 @@
 
 Pedagogika oliy ta'lim muassasalarining boshlang'ich ta'lim yo'nalishi talabalari uchun ta'lim va tadqiqot platformasi. Maqsadi: boshlang'ich ta'limda ona tili fanini o'qitish metodikasini takomillashtirish.
 
-**Holat:** poydevor tayyor (arxitektura migratsiyasi M0–M7 bajarilgan), foydalanuvchi funksiyalari qurilmoqda. Platforma hali foydalanuvchilar uchun tayyor emas.
+**Holat:** poydevor tayyor (migratsiya M0–M7); ro'yxatdan o'tish, kirish, Admin tasdig'i va ikki bosqichli kirish ishlaydi (Phase 1). O'quv modullari hali qurilmagan; platforma haqiqiy foydalanuvchilar uchun hali ochilmagan.
 
 | Nima | Qayerda |
 |---|---|
 | Hozir nima bajarilmoqda, nima qolgan, ishni qanday davom ettirish | [PROGRESS.md](PROGRESS.md) |
+| Umumiy holat hisoboti (2026-11-30) | [docs/STATUS_REPORT_2026-11-30.md](docs/STATUS_REPORT_2026-11-30.md) |
 | Egasining ishtiroki kerak bo'lgan to'siqlar | [BLOCKERS.md](BLOCKERS.md) |
 | Haqiqiy test natijalari | [TEST-STATUS.md](TEST-STATUS.md) |
 | Qarorlar | [docs/DECISIONS.md](docs/DECISIONS.md) |

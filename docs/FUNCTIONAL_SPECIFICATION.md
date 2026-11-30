@@ -12,7 +12,7 @@ Har bir talabda: raqam, faza, holat (✅ bajarildi · ⏳ rejalashtirilgan). Man
 | AUTH-04 | Ariza `pending` holatda; Admin tasdiqlaydi, rad etadi yoki qo'shimcha ma'lumot so'raydi; foydalanuvchiga bildirishnoma | 1 | ✅ ariza, holat sahifasi, Admin arizalar navbati va qarorlar (D-53); ⏳ bildirishnoma |
 | AUTH-05 | Email berilsa tasdiqlanadi | 1 | ⏳ |
 | AUTH-06 | Kirish username + parol bilan; tasdiqlanmagan hisob faqat ariza holatini ko'radi | 1 | ✅ (baza, server, sahifa; brauzer testlari bilan) |
-| AUTH-07 | Parol tiklash: email orqali yoki Admin yaratgan bir martalik kod bilan; Admin parolni ko'rmaydi | 1 | ⏳ |
+| AUTH-07 | Parol tiklash: email orqali yoki Admin yaratgan bir martalik kod bilan; Admin parolni ko'rmaydi | 1 | 🔄 Admin kodi: baza qismi ✅ (D-56), server va sahifa ⏳; email orqali ⏳ (AUTH-05, B-06) |
 | AUTH-08 | Admin va Expert uchun 2FA (TOTP) majburiy | 1 | ✅ bazada tekshiriladi va interfeysda sozlanadi/so'raladi (D-53), brauzer testlari bilan |
 | AUTH-09 | Seanslar ro'yxati, masofadan tugatish, avtomatik muddat | 1 | ⏳ |
 | AUTH-10 | Yangi qurilmadan kirish haqida ogohlantirish; shubhali faollikni qayd etish | 1 | ⏳ |
@@ -23,10 +23,10 @@ Har bir talabda: raqam, faza, holat (✅ bajarildi · ⏳ rejalashtirilgan). Man
 
 | ID | Talab | Faza | Holat |
 |---|---|---|---|
-| RBAC-01 | 4 rol: Admin, Student, Expert, Technical Administrator | 1 | ⏳ (3 rol ✅) |
-| RBAC-02 | Ruxsat serverda va RLS'da | 1 | ⏳ |
+| RBAC-01 | 4 rol: Admin, Student, Expert, Technical Administrator | 1 | ✅ bazada (M2) va Admin sahifasida rol berish/olish (D-53) |
+| RBAC-02 | Ruxsat serverda va RLS'da | 1 | ✅ (RLS, imtiyozli amallar baza funksiyalarida; server takrorlaydi) |
 | RBAC-03 | Expert faqat biriktirilganlarni ko'radi | 1 | ⏳ |
-| RBAC-04 | Tech Admin shaxsiy ma'lumotni niqoblangan ko'radi; to'liq kirish vaqtinchalik va auditlanadi | 1 | ⏳ |
+| RBAC-04 | Tech Admin shaxsiy ma'lumotni niqoblangan ko'radi; to'liq kirish vaqtinchalik va auditlanadi | 1 | ✅ niqoblangan ko'rinishlar (M4); ⏳ vaqtinchalik to'liq kirish va Tech Admin paneli |
 
 ## 3. Panellar (DASH)
 

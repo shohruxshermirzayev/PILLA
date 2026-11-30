@@ -2,23 +2,24 @@
 
 Bu yerda faqat **haqiqatan bajarilgan** testlarning natijalari yoziladi: qachon, qaysi commitda, qayerda. Bajarilmagan tekshiruvlar alohida ro'yxatda. Har bir bosqichdan keyin yangilanadi.
 
-**Oxirgi yangilanish:** 2026-11-30 (Phase 1, kirish qismining server tomoni)
+**Oxirgi yangilanish:** 2026-11-30 (Phase 1: sahifalar, Admin, TOTP, xavfsizlik sarlavhalari)
 
 ## 1. Oxirgi to'liq natija
 
-CI run [46394198463](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46394198463) — commit `2ffb6e4`, 2026-11-30, yettita ishning barchasi muvaffaqiyatli. Shu commitda lokal (macOS, Apple Silicon) natijalar ham bir xil.
+CI run [46410201879](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46410201879) — commit `ab2046d`, 2026-11-30, yettita ishning barchasi muvaffaqiyatli. Keyingi commit (`654f16a`, parolni tiklash kodlari — baza) lokal: 305 va 336 test o'tdi.
 
 | To'plam | Natija | Qayerda yuradi |
 |---|---|---|
 | Umumiy paket (`packages/shared`) — birlik (jumladan parol siyosati) | 206/206 | Lokal, CI |
 | Eski server (`apps/api`) — birlik | 4/4 | Lokal, CI |
 | Eski baza va API testlari (`apps/api/test`) | 42/42 | Jarayon ichidagi PostgreSQL (lokal, CI); PostgreSQL 18, Docker Compose, Supabase PostgreSQL 17.12 (CI); lokal Docker |
-| Yangi baza va rol testlari (`supabase/tests`): sxema, RLS, ro'yxatdan o'tish va hisoblarni boshqarish, urinishlar hisoblagichi | 276/276 (+31 tasi bu muhitda o'tkazib yuboriladi) | Jarayon ichidagi PostgreSQL (lokal, CI) |
-| Xuddi shular + REST API orqali haqiqiy tokenlar bilan (haqiqiy Auth, TOTP; ro'yxatdan o'tishning to'liq zanjiri; ikki ulanishli poyga testlari) | 307/307 | Haqiqiy Supabase (lokal Docker, CI) |
+| Yangi baza va rol testlari (`supabase/tests`): sxema, RLS, ro'yxatdan o'tish, hisoblarni boshqarish, urinishlar hisoblagichi, birinchi Admin, parolni tiklash kodlari | 305/305 (+31 tasi bu muhitda o'tkazib yuboriladi) | Jarayon ichidagi PostgreSQL (lokal, CI) |
+| Xuddi shular + REST API orqali haqiqiy tokenlar bilan (haqiqiy Auth, TOTP; ro'yxatdan o'tishning to'liq zanjiri; ikki ulanishli poyga testlari) | 336/336 | Haqiqiy Supabase (lokal Docker; CI'da `ab2046d` gacha 315/315) |
 | Supabase to'plami tekshiruvi (`supabase-stack-check`) | 13/13, bazani qayta yaratishdan oldin va keyin | Haqiqiy Supabase (lokal, CI) |
-| Veb-server — birlik (`apps/web/tests/unit`): muhit, salomatlik, ro'yxatdan o'tish, kirish, chiqish, urinishlar chegarasi, so'rov manzili | 194/194 | Lokal, CI |
-| Veb-server — yig'ilgan ilova haqiqiy server sifatida (`apps/web/tests/e2e`): salomatlik manzili, to'rt tilli ochiq sayt, username bandligi manzili | 39/39 | Lokal, CI (Supabase o'rnida soxta server) |
-| Veb-server kodi haqiqiy Supabase bilan (`apps/web/tests/integration`): ro'yxatdan o'tish, kirish, chiqish, seansni yangilash, urinishlar chegarasi, "yetim" hisob | 20/20 | Lokal Docker (ketma-ket 5 marta, qoldiqsiz), CI |
+| Veb-server — birlik (`apps/web/tests/unit`): muhit, salomatlik, ro'yxatdan o'tish, kirish, chiqish, urinishlar chegarasi, so'rov manzili, Admin qidiruvi, TOTP yordamchilari | 202/202 | Lokal, CI |
+| Veb-server — yig'ilgan ilova haqiqiy server sifatida (`apps/web/tests/e2e`): salomatlik, to'rt tilli sayt, username bandligi, xavfsizlik sarlavhalari | 45/45 | Lokal, CI (Supabase o'rnida soxta server) |
+| Veb-server kodi haqiqiy Supabase bilan (`apps/web/tests/integration`): ro'yxatdan o'tish, kirish, chiqish, seansni yangilash, urinishlar chegarasi, "yetim" hisob, birinchi Admin buyrug'i | 22/22 | Lokal Docker, CI |
+| Brauzer testlari (`apps/web/tests/browser`, Playwright): ro'yxatdan o'tish → holat → chiqish → kirish, Admin TOTP, arizalar navbati va qarorlar, rollar, bloklash, axe (WCAG 2.2 AA, ikki mavzu), 360 px ekran 4 tilda, JavaScript'siz formalar | 35/35 | Lokal (o'rnatilgan Chrome, ketma-ket ikki marta), CI (Chromium) |
 | Salomatlik manzili haqiqiy Supabase bilan (`web-health-check`) | 200 → shlyuz to'xtaganda 503 → qaytgach 200 | Lokal Docker, CI |
 | AI xizmati (`apps/ai/tests`, pytest) | 91/91 | Lokal, CI (provayderlar o'rnida soxta serverlar) |
 | AI xizmatini ishga tushirish sinovi (`ai-smoke`) | O'tdi | Lokal, CI |
@@ -49,10 +50,10 @@ Quyidagilar **tekshirilmagan** va tayyor deb hisoblanmaydi.
 | Nima | Sabab |
 |---|---|
 | AI provayderlari (Claude, OpenAI, Gemini) jonli API bilan | Kalit yo'q ([BLOCKERS.md](BLOCKERS.md) B-07) |
-| Ro'yxatdan o'tish, kirish va Admin sahifalari; ularning server manzillari | Hali qurilmagan. Baza funksiyalari tayyor va sinalgan, lekin foydalanuvchi brauzer orqali ro'yxatdan o'ta olmaydi |
+| Parolni tiklash sahifasi, email tasdiqlash | Hali qurilmagan (baza qismi tayyor); email — B-06 |
 | "Kamida bitta faol Admin" qoidasi READ COMMITTED dan boshqa izolyatsiya darajasida | Kafolat faqat READ COMMITTED uchun (PostgreSQL va PostgREST standarti); boshqa daraja ishlatilmaydi va sinalmagan |
 | Haqiqiy email yuborish | SMTP xizmati yo'q (B-06) |
-| Brauzer testlari (Playwright), ko'rinish va qulaylik (a11y) testlari | Yangi interfeys hali qurilmagan; Phase 1 dan boshlab qo'shiladi |
+| Qo'lda klaviatura va ekran o'quvchi bilan tekshiruv | Avtomatik axe va brauzer testlari bor; qo'lda tekshiruv faza oxirida |
 | Yuklama sinovi, xavfsizlik ko'rigi | Phase 7 |
 | Sinov va ishchi serverda ishga tushirish | Server yo'q (B-04) |
 | Bosh sahifaning ko'rinishi (360 px, 44 px, ikki mavzu, 4 til) | 2026-11-30 da yangi dizaynda brauzer orqali o'lchangan (toshish 0, 44 px dan kichik element yo'q); avtomatik brauzer testi hali yo'q |
@@ -77,3 +78,4 @@ Quyidagilar **tekshirilmagan** va tayyor deb hisoblanmaydi.
 | 2026-11-30 | `43faeb3` | Phase 1: to'rt til va yangi dizayn; umumiy paket 149, veb 24 + 21. Topildi va tuzatildi: yig'ilgan serverda `/uz-cyrl` cheksiz yo'naltirish |
 | 2026-11-30 | `ac8c6e3` | Phase 1, baza qismi: ro'yxatdan o'tish va hisoblarni boshqarish. Umumiy paket 159; baza 250 va 281. Topildi va tuzatildi: audit yozuvlarining tartibi aniqlanmasligi (beqaror test) — `seq` ustuni; test muhitida Auth manzili yagona emasligi |
 | 2026-11-30 | `2ffb6e4` | Phase 1, kirish qismining server tomoni: umumiy paket 206; baza 276 va 307; veb 194 + 39 + 20 (haqiqiy Supabase). Topildi va tuzatildi: umumiy paket yig'ilishi `TextEncoder` sababli xato bilan tugardi (fayllar baribir yaratilgani uchun boshqa tekshiruvlar sezmagan) |
+| 2026-11-30 | `ab2046d` | Phase 1: sahifalar, Admin, TOTP, xavfsizlik sarlavhalari. Brauzer 35, veb 202 + 45 + 22, baza 284 va 315. Topildi va tuzatildi: Admin seansida hisob sahifasi ochilmasligi; skriptsiz yuborilgan formada xato ko'rinmasligi (CI'dagi beqaror test sababi); havola nomlari (axe) |

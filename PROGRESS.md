@@ -39,7 +39,7 @@ Migratsiya tarmoqlari (`migration/m0-prep` … `migration/m6-fastapi`) GitHub'da
 
 Belgilar: ✅ bajarildi · 🔄 bajarilmoqda · ⏳ navbatda · ⛔ BLOCKED ([BLOCKERS.md](BLOCKERS.md)).
 
-**Hozir bajarilayotgan ish:** Phase 1 — parolni tiklash (Admin yaratgan bir martalik kod; email orqali — lokal pochta tutqich bilan), xavfsizlik sarlavhalari (loyihaning 5–6-qadamlari).
+**Hozir bajarilayotgan ish:** Phase 1 — parolni tiklash: server amali, `/{til}/recover` sahifasi va Admin'dagi "tiklash kodi" tugmasi (baza qismi tayyor, D-56). To'liq holat: [docs/STATUS_REPORT_2026-11-30.md](docs/STATUS_REPORT_2026-11-30.md).
 
 | № | Vazifa | Holat |
 |---|---|---|
