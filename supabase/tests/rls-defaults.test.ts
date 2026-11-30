@@ -1,5 +1,12 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { createProfile, createTestDatabase, expectFailure, SQLSTATE, type TestDatabase } from './support/database.js';
+import {
+  asRole,
+  createProfile,
+  createTestDatabase,
+  expectFailure,
+  SQLSTATE,
+  type TestDatabase,
+} from './support/database.js';
 
 /**
  * Standart himoya (docs/DATABASE_SCHEMA.md §1): har bir jadvalda RLS yoqilgan; siyosat va aniq
@@ -83,7 +90,7 @@ describe('standart himoya: RLS va ruxsatlar', () => {
     ]);
   });
 
-  it("anon va service_role ga hech qanday huquq berilmagan", async () => {
+  it("anon va service_role ga jadval va ko'rinishlarda hech qanday huquq berilmagan", async () => {
     expect(EXPECTED_TABLE_GRANTS.filter((grant) => !grant.startsWith('authenticated: '))).toEqual([]);
   });
 
@@ -100,6 +107,31 @@ describe('standart himoya: RLS va ruxsatlar', () => {
     );
     expect(rows.map((row) => row.grant)).toEqual([]);
   });
+
+  it("API rollari chaqira oladigan public funksiyalar aynan kutilgan ro'yxatga teng", async () => {
+    // `public` sxemasidagi funksiya REST API orqali chaqiriladigan manzilga aylanadi (/rest/v1/rpc/<nom>).
+    const rows = await db.query<{ grant: string }>(
+      `select format('%s: %s(%s)', r.rolname, p.proname, pg_get_function_identity_arguments(p.oid)) as grant
+       from pg_proc p
+       join pg_namespace n on n.oid = p.pronamespace
+       cross join (select rolname from pg_roles where rolname in ('anon', 'authenticated', 'service_role')) r
+       where n.nspname = 'public' and has_function_privilege(r.rolname, p.oid, 'EXECUTE')
+       order by 1`,
+    );
+    expect(rows.map((row) => row.grant)).toEqual([
+      'anon: health()',
+      'authenticated: health()',
+      'service_role: health()',
+    ]);
+  });
+
+  it.each(['anon', 'authenticated', 'service_role'] as const)(
+    "salomatlik funksiyasini %s roli chaqira oladi va u doim 'ok' qaytaradi",
+    async (role) => {
+      const rows = await asRole(db, { role }, () => db.query<{ health: string }>('select public.health() as health'));
+      expect(rows).toEqual([{ health: 'ok' }]);
+    },
+  );
 
   it.each(['anon', 'authenticated'])("%s roli jadvalni tozalay olmaydi (TRUNCATE RLS'ga bo'ysunmaydi)", async (role) => {
     await db.query(`set local role ${role}`);

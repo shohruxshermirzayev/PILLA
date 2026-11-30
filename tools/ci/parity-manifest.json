@@ -1,5 +1,5 @@
 {
-  "description": "Eski tizim (apps/api) testlarining yangi tizimdagi o'rni. tools/ci/check-parity.mjs CI'da tekshiradi: har bir eski test yo yangi testga bog'langan (mapped), yo sababi bilan bekor qilingan (retired), yo ko'rsatilgan bosqichni kutmoqda (pending).",
+  "description": "Eski tizim (apps/api) testlarining yangi tizimdagi o'rni. tools/ci/check-parity.mjs CI'da tekshiradi: har bir eski test yo yangi testga bog'langan (mapped), yo sababi bilan bekor qilingan (retired). Kutayotgan (pending) test qolmagan; yangisi paydo bo'lsa CI yiqiladi.",
   "tests": [
     {
       "legacy": "Baza: hisob, ruxsatlar va audit (migratsiyalar) users standart qiymatlar: tasdiqlanmagan, 1-bosqich, o'zbek tili, tizim mavzusi",
@@ -279,27 +279,35 @@
     },
     {
       "legacy": "Salomatlik tekshiruvi (e2e) baza ishlayotganda GET /api/v1/health — 200, holat \"ok\", baza \"up\"",
-      "status": "pending",
-      "until": "M5",
-      "note": "Salomatlik manzili Next.js server qatlamiga ko'chiriladi."
+      "status": "mapped",
+      "note": "Manzil endi Next.js server qatlamida: /api/health (apps/web/tests/e2e/health.e2e.test.ts).",
+      "new": [
+        "Salomatlik tekshiruvi (veb-server) baza ishlayotganda GET /api/health — 200, holat \"ok\", baza \"up\""
+      ]
     },
     {
       "legacy": "Salomatlik tekshiruvi (e2e) baza ishlayotganda prefikssiz manzil topilmaydi",
-      "status": "pending",
-      "until": "M5",
-      "note": "Salomatlik manzili Next.js server qatlamiga ko'chiriladi."
+      "status": "mapped",
+      "note": "Manzil endi Next.js server qatlamida: /api/health (apps/web/tests/e2e/health.e2e.test.ts).",
+      "new": [
+        "Salomatlik tekshiruvi (veb-server) baza ishlayotganda /health va eski /api/v1/health manzillari topilmaydi"
+      ]
     },
     {
       "legacy": "Salomatlik tekshiruvi (e2e) baza ishlayotganda javob sarlavhalarida server dasturi oshkor qilinmaydi",
-      "status": "pending",
-      "until": "M5",
-      "note": "Salomatlik manzili Next.js server qatlamiga ko'chiriladi."
+      "status": "mapped",
+      "note": "Manzil endi Next.js server qatlamida: /api/health (apps/web/tests/e2e/health.e2e.test.ts).",
+      "new": [
+        "Salomatlik tekshiruvi (veb-server) baza ishlayotganda javob sarlavhalarida server dasturi oshkor qilinmaydi"
+      ]
     },
     {
       "legacy": "Salomatlik tekshiruvi (e2e) baza ishlamayotganda GET /api/v1/health — 503, holat \"degraded\", sabab oshkor qilinmaydi",
-      "status": "pending",
-      "until": "M5",
-      "note": "Salomatlik manzili Next.js server qatlamiga ko'chiriladi."
+      "status": "mapped",
+      "note": "Manzil endi Next.js server qatlamida: /api/health (apps/web/tests/e2e/health.e2e.test.ts).",
+      "new": [
+        "Salomatlik tekshiruvi (veb-server) baza ishlamayotganda GET /api/health — 503, holat \"degraded\", sabab oshkor qilinmaydi"
+      ]
     }
   ]
 }

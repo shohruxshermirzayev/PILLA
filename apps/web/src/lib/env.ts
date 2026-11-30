@@ -1,0 +1,52 @@
+import { z } from "zod";
+
+/**
+ * Server muhit o'zgaruvchilari (docs/M5_REPORT.md).
+ *
+ * Qiymatlar server ishga tushganda tekshiriladi (`src/instrumentation.ts`): majburiy qiymat yo'q yoki
+ * noto'g'ri bo'lsa, ishchi rejimdagi server tushunarli xato bilan to'xtaydi va yarim sozlangan holda
+ * ishlamaydi.
+ *
+ * Nomlarda `NEXT_PUBLIC_` yo'q: bu qiymatlar yig'ish paytida kodga yozib qo'yilmaydi, har bir muhitda
+ * (lokal, sinov, ishchi) ishga tushirish paytida o'qiladi. Brauzerga hech biri avtomatik chiqmaydi.
+ */
+const serverEnvSchema = z.object({
+  /** Supabase API manzili (lokalda: http://127.0.0.1:54321). */
+  SUPABASE_URL: z.url({ protocol: /^https?$/ }),
+  /** Ochiq kalit: foydalanuvchi huquqi bilan ishlaydi, RLS amal qiladi. */
+  SUPABASE_PUBLISHABLE_KEY: z.string().min(20),
+  /**
+   * Maxfiy kalit: RLS'ni chetlab o'tadi. Faqat serverda, faqat aniq ro'yxatdagi Admin amallarida (D-30).
+   * Hozircha hech qaysi amal uni ishlatmaydi, shuning uchun majburiy emas.
+   */
+  SUPABASE_SECRET_KEY: z.string().min(20).optional(),
+});
+
+export type ServerEnv = z.infer<typeof serverEnvSchema>;
+
+/** Muhit noto'g'ri sozlangan. Xabarda faqat o'zgaruvchi nomlari bo'ladi, qiymatlar hech qachon. */
+export class EnvironmentError extends Error {
+  constructor(readonly variables: string[]) {
+    super(
+      `Muhit o'zgaruvchilari berilmagan yoki noto'g'ri: ${variables.join(", ")}. Namuna: repozitoriy ildizidagi .env.example.`,
+    );
+    this.name = "EnvironmentError";
+  }
+}
+
+export function parseServerEnv(source: Record<string, string | undefined>): ServerEnv {
+  const result = serverEnvSchema.safeParse(source);
+  if (!result.success) {
+    const variables = [...new Set(result.error.issues.map((issue) => String(issue.path[0])))].sort();
+    throw new EnvironmentError(variables);
+  }
+  return result.data;
+}
+
+let cached: ServerEnv | undefined;
+
+/** Tekshirilgan server muhiti. Birinchi chaqiruvda o'qiladi va saqlanadi. */
+export function serverEnv(): ServerEnv {
+  cached ??= parseServerEnv(process.env);
+  return cached;
+}

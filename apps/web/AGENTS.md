@@ -25,3 +25,15 @@ Spetsifikatsiya: `docs/` (asosiylari: `UX_UI_DESIGN_SYSTEM.md`, `LOCALIZATION_AN
   Umumiy konstantalar alohida, "use client" siz faylda turadi (`src/i18n/locale-names.ts` ga qarang).
 - Ochiq sayt sahifalari `src/app/[locale]/(site)/` ichida. Foydalanuvchi ilovasi va Admin paneli o'z guruhiga ega bo'ladi.
 - Tashqi skript, shrift yoki analitika xizmati ulanmaydi: hamma narsa o'z serverimizdan beriladi.
+
+## Server qatlami (docs/M5_REPORT.md)
+
+- Biznes amallari shu ilovaning server tomonida yoziladi (route handler, server action): alohida API serveri yo'q (D-28).
+- Muhit o'zgaruvchilari `src/lib/env.ts` da Zod bilan tekshiriladi va faqat `serverEnv()` orqali o'qiladi; `process.env` ga to'g'ridan-to'g'ri murojaat qilinmaydi.
+  Server qiymatlari `NEXT_PUBLIC_` siz nomlanadi: ular yig'ishda kodga yozib qo'yilmaydi va brauzerga chiqmaydi. Namuna: repozitoriy ildizidagi `.env.example`; lokal qiymatlar `apps/web/.env.local` da.
+- Supabase mijozlari `src/lib/supabase/server.ts` da: foydalanuvchi seansi bilan — `getSupabaseServerClient()`, seanssiz ochiq so'rovlar uchun — `createSupabaseAnonClient()`.
+  Har bir so'rovga yangi mijoz. Maxfiy kalit (`SUPABASE_SECRET_KEY`) bilan mijoz hali yo'q: u faqat aniq Admin amali uchun, audit bilan qo'shiladi (D-30).
+- Ruxsat bazada (RLS) tekshiriladi; server kodi uni takrorlaydi, lekin almashtirmaydi. Interfeysdagi yashirish himoya emas.
+- Xato sababi (manzil, port, baza xatosi matni) javobga chiqarilmaydi.
+- Testlar: `pnpm test` — birlik (`tests/unit`), Next.js'siz; `pnpm test:e2e` — yig'ilgan ilova haqiqiy server sifatida (`tests/e2e`; avval `pnpm build`). Supabase o'rnida `tests/support/fake-supabase.ts`.
+- `cacheComponents` yoqilgan: har bir so'rovda bajarilishi kerak bo'lgan route handler boshida `await connection()` chaqiradi.

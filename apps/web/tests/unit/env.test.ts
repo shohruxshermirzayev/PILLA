@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+import { EnvironmentError, parseServerEnv } from "@/lib/env";
+
+const valid = {
+  SUPABASE_URL: "http://127.0.0.1:54321",
+  SUPABASE_PUBLISHABLE_KEY: "sb_publishable_namuna_kalit_0123456789",
+};
+
+describe("Server muhit o'zgaruvchilari", () => {
+  it("to'g'ri qiymatlar qabul qilinadi; maxfiy kalit majburiy emas", () => {
+    expect(parseServerEnv(valid)).toEqual(valid);
+    expect(parseServerEnv({ ...valid, SUPABASE_SECRET_KEY: "sb_secret_namuna_kalit_0123456789" })).toMatchObject({
+      SUPABASE_SECRET_KEY: "sb_secret_namuna_kalit_0123456789",
+    });
+  });
+
+  it("keraksiz o'zgaruvchilar natijaga kirmaydi", () => {
+    expect(parseServerEnv({ ...valid, PATH: "/usr/bin", DATABASE_URL: "postgresql://x" })).toEqual(valid);
+  });
+
+  it("majburiy qiymat berilmagan bo'lsa xato: xabarda o'zgaruvchi nomi bor", () => {
+    expect(() => parseServerEnv({})).toThrowError(EnvironmentError);
+    try {
+      parseServerEnv({ SUPABASE_PUBLISHABLE_KEY: valid.SUPABASE_PUBLISHABLE_KEY });
+      expect.unreachable();
+    } catch (error) {
+      expect((error as EnvironmentError).variables).toEqual(["SUPABASE_URL"]);
+      expect((error as Error).message).toContain("SUPABASE_URL");
+    }
+  });
+
+  it.each(["54321", "ftp://127.0.0.1:54321", "postgresql://postgres@127.0.0.1/postgres", ""])(
+    "Supabase manzili http yoki https bo'lishi shart: %s",
+    (url) => {
+      expect(() => parseServerEnv({ ...valid, SUPABASE_URL: url })).toThrowError(EnvironmentError);
+    },
+  );
+
+  it("juda qisqa kalit rad etiladi", () => {
+    expect(() => parseServerEnv({ ...valid, SUPABASE_PUBLISHABLE_KEY: "qisqa" })).toThrowError(EnvironmentError);
+    expect(() => parseServerEnv({ ...valid, SUPABASE_SECRET_KEY: "qisqa" })).toThrowError(EnvironmentError);
+  });
+
+  it("xato xabarida qiymatlar yo'q: faqat nomlar", () => {
+    const secret = "juda-maxfiy-qiymat";
+    try {
+      parseServerEnv({ SUPABASE_URL: `ftp://${secret}`, SUPABASE_PUBLISHABLE_KEY: secret, SUPABASE_SECRET_KEY: secret });
+      expect.unreachable();
+    } catch (error) {
+      const message = (error as Error).message;
+      expect(message).not.toContain(secret);
+      expect((error as EnvironmentError).variables).toEqual([
+        "SUPABASE_PUBLISHABLE_KEY",
+        "SUPABASE_SECRET_KEY",
+        "SUPABASE_URL",
+      ]);
+    }
+  });
+});
