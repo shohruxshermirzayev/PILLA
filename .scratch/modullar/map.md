@@ -22,6 +22,8 @@ Beshta modulni (Phase 2–3) qurish yo'li aniq: modullarni qurish tartibi, har b
 
 <!-- har bir yopilgan ticket uchun bitta qator: [ticket nomi](issues/NN-....md): javobning qisqa mazmuni -->
 
+- [Yopiq videolarni saqlash va ko'rsatish: o'z serverimizdagi Supabase imkoniyatlari](issues/02-yopiq-video-saqlash.md): yopiq bucket + RLS va signed URL + Range bilan oddiy MP4 hozir ishlaydi; qayta kodlash, HLS va CDN yo'q; signed URL egasini tekshirmaydi.
+
 ## Not yet specified (hali aniq emas)
 
 - Student va Expert panellarining tarkibi (DASH-02, DASH-03) — modullarning birinchi versiyalari aniq bo'lgach.
