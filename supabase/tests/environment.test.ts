@@ -56,6 +56,14 @@ describe('Muhit: Supabase taqdim etadigan qismlar', () => {
     expect(failure.message).toContain('users_email_partial_key');
   });
 
+  it("auth.sessions jadvali bor: foydalanuvchi seanslarini o'chirish mumkin", async () => {
+    const id = await createAuthUser(db);
+    await db.query('insert into auth.sessions (id, user_id) values (gen_random_uuid(), $1), (gen_random_uuid(), $1)', [id]);
+    await db.query('delete from auth.sessions where user_id = $1', [id]);
+    const [row] = await db.query<{ total: number }>('select count(*)::int as total from auth.sessions where user_id = $1', [id]);
+    expect(row!.total).toBe(0);
+  });
+
   it("auth.uid(), auth.role() va auth.jwt() so'rov egasini request.jwt.claims dan o'qiydi", async () => {
     const id = await createAuthUser(db);
     const claims = JSON.stringify({ sub: id, role: 'authenticated', aal: 'aal1' });

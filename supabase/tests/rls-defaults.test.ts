@@ -40,6 +40,7 @@ const EXPECTED_TABLE_GRANTS = [
  */
 const EXPECTED_FUNCTION_GRANTS = [
   'anon: health()',
+  'authenticated: create_recovery_code(uuid)',
   'authenticated: grant_role(uuid, text)',
   'authenticated: health()',
   'authenticated: resubmit_registration(text, text, text, text, uuid, text, text, text, smallint, text, date, text)',
@@ -47,10 +48,12 @@ const EXPECTED_FUNCTION_GRANTS = [
   'authenticated: revoke_role(uuid, text)',
   'authenticated: set_profile_blocked(uuid, boolean, text)',
   'service_role: bootstrap_admin(uuid, text, text, text, text)',
+  'service_role: consume_recovery_code(text, text)',
   'service_role: create_registration(uuid, text, text, text, text, text, uuid, text, text, text, smallint, text, date, text, text, text)',
   'service_role: health()',
   'service_role: orphan_auth_user_id(text)',
   'service_role: rate_limit_hit(text, integer, integer)',
+  'service_role: revoke_user_sessions(uuid)',
   'service_role: username_available(text)',
 ];
 
@@ -220,7 +223,10 @@ describe('standart himoya: RLS va ruxsatlar', () => {
        from pg_class c join pg_namespace n on n.oid = c.relnamespace
        where n.nspname = 'private' and c.relkind in ('r', 'p') order by 1`,
     );
-    expect(tables).toEqual([{ table_name: 'rate_limits', rls: true }]);
+    expect(tables).toEqual([
+      { table_name: 'rate_limits', rls: true },
+      { table_name: 'recovery_codes', rls: true },
+    ]);
   });
 
   it("API rollari private sxemasiga kira olmaydi: undagi funksiyani nomi bilan chaqirib bo'lmaydi", async () => {
