@@ -40,12 +40,21 @@ create table auth.users (
   is_anonymous boolean not null default false
 );
 
--- Auth seanslari: parol tiklangach foydalanuvchining barcha seanslari o'chiriladi.
+create type auth.aal_level as enum ('aal1', 'aal2', 'aal3');
+
+-- Auth seanslari: parol tiklangach foydalanuvchining barcha seanslari o'chiriladi; seanslar ro'yxati
+-- (AUTH-09) qurilma, manzil va faollik ustunlarini o'qiydi. Nom va turlar haqiqiy GoTrue jadvali bilan bir xil
+-- (`refreshed_at` — vaqt zonasiz, UTC).
 create table auth.sessions (
   id uuid not null primary key,
   user_id uuid not null references auth.users (id) on delete cascade,
   created_at timestamptz,
-  updated_at timestamptz
+  updated_at timestamptz,
+  aal auth.aal_level,
+  not_after timestamptz,
+  refreshed_at timestamp,
+  user_agent text,
+  ip inet
 );
 
 -- Supabase Auth'da email yagona (SSO hisoblaridan tashqari). Username'ning yagonaligi ham shunga

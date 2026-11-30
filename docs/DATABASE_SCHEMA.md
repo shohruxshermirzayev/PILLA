@@ -112,6 +112,9 @@ Baza: Supabase PostgreSQL (D-26). Manba: `supabase/migrations/` dagi SQL (D-29).
 | `bootstrap_admin(...)` | faqat server (`service_role`) | Birinchi faol Admin (D-48); faqat tizimda faol Admin bo'lmaganda. Buyruq: `pnpm --filter @pilla/web admin:create` | ✅ (Phase 1) |
 | `create_recovery_code(foydalanuvchi)` | `users.manage` (Admin, aal2) | Parolni tiklash uchun bir martalik kod (24 soat; bazada faqat xeshi; avvalgi kod bekor bo'ladi); o'zi uchun emas (D-56) | ✅ baza (Phase 1); sahifa ⏳ |
 | `consume_recovery_code(username, kod)`, `revoke_user_sessions(foydalanuvchi)` | faqat server (`service_role`) | Kodni bir marta ishlatish; parol o'zgargach barcha seanslarni tugatish (D-56) | ✅ baza (Phase 1); server ⏳ |
+| `list_my_sessions()` | kirgan foydalanuvchi (faqat o'zi) | O'z seanslari: qurilma, manzil, daraja, oxirgi faollik, muddat, joriy seans belgisi (JWT `session_id`) | ✅ baza (AUTH-09); sahifa ⏳ |
+| `end_my_session(seans)`, `end_my_other_sessions()` | kirgan foydalanuvchi | O'z seansini (joriysini ham) yoki joriydan boshqa hammasini tugatish; audit. Joriy seans noma'lum bo'lsa `PL002` | ✅ baza (AUTH-09); sahifa ⏳ |
+| `admin_end_user_sessions(foydalanuvchi)` | `users.manage` (Admin, aal2) | Foydalanuvchining barcha seanslarini tugatish; o'zi uchun emas (`PL003`); audit nol seansda ham yoziladi | ✅ baza (AUTH-09); sahifa ⏳ |
 | `rate_limit_hit(kalit, oyna, qiymat)`, `orphan_auth_user_id(username)` | faqat server (`service_role`) | Urinishlar hisoblagichi (kalit — xesh); ariza yaratilmay qolgan Auth hisobini topish (D-51) | ✅ (Phase 1) |
 
 Xato kodlari (SQLSTATE; manba: `packages/shared` — `DATABASE_ERRORS`): `PL001` topilmadi yoki ruxsat yo'q · `PL002` holat mos emas · `PL003` o'z hisobi ustidan amal · `PL004` oxirgi faol Admin · `PL005` Auth hisobi username'ga mos emas (ichki) · `PL010` username band · `PL011` telefon band · `PL012` email band. Matnni interfeys foydalanuvchi tilida ko'rsatadi.

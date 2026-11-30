@@ -40,9 +40,13 @@ const EXPECTED_TABLE_GRANTS = [
  */
 const EXPECTED_FUNCTION_GRANTS = [
   'anon: health()',
+  'authenticated: admin_end_user_sessions(uuid)',
   'authenticated: create_recovery_code(uuid)',
+  'authenticated: end_my_other_sessions()',
+  'authenticated: end_my_session(uuid)',
   'authenticated: grant_role(uuid, text)',
   'authenticated: health()',
+  'authenticated: list_my_sessions()',
   'authenticated: resubmit_registration(text, text, text, text, uuid, text, text, text, smallint, text, date, text)',
   'authenticated: review_registration(uuid, registration_decision, text)',
   'authenticated: revoke_role(uuid, text)',
