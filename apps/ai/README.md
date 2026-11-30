@@ -17,6 +17,7 @@ Hech qaysi provayder jonli API bilan tekshirilmagan: kalitlar hali yo'q (Q-04). 
 | [limits.py](src/pilla_ai/limits.py) | Foydalanuvchi bo'yicha tezlik chegarasi, kunlik token/pul budjeti, taxminiy narx; saqlash `UsageStore` interfeysi (hozir xotirada) |
 | [generate.py](src/pilla_ai/generate.py) | `POST /ai/generate` va SSE oqimi `POST /ai/generate/stream` (faqat imzolangan so'rov; javobda `official: false`, haqiqiy provayder/model, `fallback_used`) |
 | [tasks.py](src/pilla_ai/tasks.py) | Vazifa turlari (8 agent) va versiyali promptlar ro'yxati; pedagogik matn yo'q — faqat joy egallovchi (`placeholder`), ishchi chaqiruvda ishlatilmaydi |
+| [pii.py](src/pilla_ai/pii.py) | Shaxsiy ma'lumotni (email, telefon, passport, berilgan ismlar) provayderga yuborishdan oldin almashtirish; standart **o'chiq** (`AI_PII_SCRUB_ENABLED`), to'liq anonimlashtirish emas |
 | [main.py](src/pilla_ai/main.py) | FastAPI ilovasi: `GET /ai/health` va yuqoridagi manzillar |
 
 ## Ishga tushirish
@@ -49,6 +50,7 @@ Muhit o'zgaruvchilari (namuna: repozitoriy ildizidagi `.env.example`). Hech biri
 | `AI_INTERNAL_SECRET` | Next.js serveri bilan umumiy sir (kamida 32 belgi). Berilmasa himoyalangan manzillar yopiq (`503`) |
 | `AI_RATE_LIMIT_PER_MINUTE`, `AI_DAILY_TOKEN_BUDGET`, `AI_DAILY_COST_BUDGET_USD` | Ixtiyoriy chegaralar (foydalanuvchi bo'yicha). Pul budjeti narxlarsiz ishlamaydi |
 | `AI_PRICE_INPUT_PER_MTOK_USD`, `AI_PRICE_OUTPUT_PER_MTOK_USD` | Million token narxi (USD), faqat birga; qiymatni egasi beradi, kodda yo'q. Berilmasa taxminiy narx yo'q |
+| `AI_PII_SCRUB_ENABLED` | Standart `false`. Yoqish Q-02 (huquqshunos xulosasi) va B-05 dan keyin |
 | `AI_ALLOW_FAKE_PROVIDER` | `true` bo'lsa soxta provayderni tanlash mumkin (faqat test va lokal ish) |
 
 ## Qoidalar
