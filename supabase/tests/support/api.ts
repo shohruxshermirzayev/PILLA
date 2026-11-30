@@ -149,6 +149,10 @@ export async function removeTestAccounts(database: pg.Client, config: ApiConfig,
       [ids, ids],
     );
     await database.query('delete from public.security_events where user_id = any($1::uuid[])', [ids]);
+    await database.query(
+      'delete from public.sensitive_access_grants where grantee_id = any($1::uuid[]) or subject_id = any($1::uuid[]) or granted_by = any($1::uuid[]) or revoked_by = any($1::uuid[])',
+      [ids],
+    );
     await database.query('delete from private.email_tokens where user_id = any($1::uuid[])', [ids]);
     await database.query('delete from private.known_devices where user_id = any($1::uuid[])', [ids]);
     await database.query('delete from private.recovery_codes where user_id = any($1::uuid[]) or created_by = any($1::uuid[])', [ids]);

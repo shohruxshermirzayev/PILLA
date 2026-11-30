@@ -33,6 +33,7 @@ const EXPECTED_TABLE_GRANTS = [
   'authenticated: SELECT on roles',
   'authenticated: SELECT on security_events',
   'authenticated: SELECT on security_events_masked',
+  'authenticated: SELECT on sensitive_access_grants',
   'authenticated: SELECT on user_roles',
 ];
 
@@ -48,12 +49,15 @@ const EXPECTED_FUNCTION_GRANTS = [
   'authenticated: end_my_other_sessions()',
   'authenticated: end_my_session(uuid)',
   'authenticated: grant_role(uuid, text)',
+  'authenticated: grant_sensitive_access(uuid, uuid, text, integer)',
   'authenticated: health()',
   'authenticated: list_my_security_events(integer)',
   'authenticated: list_my_sessions()',
+  'authenticated: read_sensitive_profile(uuid)',
   'authenticated: resubmit_registration(text, text, text, text, uuid, text, text, text, smallint, text, date, text)',
   'authenticated: review_registration(uuid, registration_decision, text)',
   'authenticated: revoke_role(uuid, text)',
+  'authenticated: revoke_sensitive_access(uuid)',
   'authenticated: set_institution_archived(uuid, boolean)',
   'authenticated: set_profile_blocked(uuid, boolean, text)',
   'authenticated: update_institution(uuid, jsonb)',
@@ -102,6 +106,7 @@ describe('standart himoya: RLS va ruxsatlar', () => {
         'role_permissions',
         'roles',
         'security_events',
+        'sensitive_access_grants',
         'user_roles',
       ]),
     );
@@ -268,7 +273,7 @@ describe('standart himoya: RLS va ruxsatlar', () => {
 
   it.each(['anon', 'authenticated'])("%s roli jadvalni tozalay olmaydi (TRUNCATE RLS'ga bo'ysunmaydi)", async (role) => {
     await db.query(`set local role ${role}`);
-    for (const table of ['profiles', 'roles', 'permissions', 'role_permissions', 'user_roles', 'institutions', 'registration_reviews', 'security_events']) {
+    for (const table of ['profiles', 'roles', 'permissions', 'role_permissions', 'user_roles', 'institutions', 'registration_reviews', 'security_events', 'sensitive_access_grants']) {
       const failure = await expectFailure(db, () => db.query(`truncate public.${table} cascade`));
       expect(failure.code).toBe(SQLSTATE.insufficientPrivilege);
     }
@@ -290,6 +295,7 @@ describe('standart himoya: RLS va ruxsatlar', () => {
       'audit_logs_masked',
       'security_events',
       'security_events_masked',
+      'sensitive_access_grants',
     ]) {
       const failure = await expectFailure(db, () => db.query(`select 1 from public.${table} limit 1`));
       expect(failure.code).toBe(SQLSTATE.insufficientPrivilege);
