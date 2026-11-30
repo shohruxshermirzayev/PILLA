@@ -2,20 +2,21 @@
 
 Faqat koordinator yozadi: `/Users/macbook/Dev/PILLA-wt/_status/` dagi jonli holat fayllari va `events.log` dan yig'iladi, har hodisadan keyin darhol ([docs/PARALLEL_AGENTS_PLAN.md](docs/PARALLEL_AGENTS_PLAN.md) 10.3).
 
-**Oxirgi yangilanish:** 2026-11-30 23:08 (+05:00) — DB: DB-01 qaytarilgan (agent hali ko'rmagan), DB-02 tayyor; WEB-01 BLOCKED (sinov qoldig'i, Q-2); AI: AI-01 review'da, AI-02 tayyor
+**Oxirgi yangilanish:** 2026-12-01 02:05 (egasi-sessiyasi koordinator vazifasida; pilla-koordinator sessiyasi Q-2 savolida bloklangan)
 
 | Agent | Model | Worktree | Branch @ commit | Joriy vazifa | Oxirgi faollik | Commitlar (develop'dan keyin) | Commit qilinmagan | Oxirgi tekshiruv | Ochiq xatolar | Qaytarilgan | Qolgan vazifalar |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Koordinator | Opus | `/Users/macbook/Dev/PILLA` | develop @ 8c4385f | K-01 monitoring | 22:57 (START, qayta) | — | 0 | status.sh 22:58 — ogohlantirish yo'q | 0 | — | K-02 … K-06 |
-| DB | Sonnet | `/Users/macbook/Dev/PILLA-wt/db` | agent/db @ 8ab8a20 | DB-01 RETURNED; DB-02 READY_FOR_REVIEW | 23:04 (TASK_DONE DB-02) | 2 | 0 | PGlite 359/359, shared 206 | 0 | 1 | DB-01 … DB-05 |
-| WEB | Sonnet | `/Users/macbook/Dev/PILLA-wt/web` | agent/web @ 09400c9 | WEB-01 — BLOCKED (Q-2) | 23:04 (BLOCKED) | 0 | 24 | pilla-check web yashil; integration: first-admin yiqiladi (qoldiq) | 1 | 0 | WEB-01 … WEB-07 |
-| AI | Sonnet | `/Users/macbook/Dev/PILLA-wt/ai` | agent/ai @ 0bbbf69 | AI-01 IN_REVIEW; AI-02 READY_FOR_REVIEW | 23:03 (TASK_DONE AI-02) | 2 | 0 | ruff OK, pytest yashil | 0 | 0 | AI-01 … AI-05 |
+| Koordinator | Opus | `/Users/macbook/Dev/PILLA` | develop @ 2c1ae2a | K-02 (egasi-sessiyasi bajarmoqda) | 02:05 | — | 0 | CI 46510092737 ✅ | 0 | — | DB-06 review/merge; ertalabki hisobot |
+| DB | Sonnet | `/Users/macbook/Dev/PILLA-wt/db` | agent/db @ e6b7db2 | DB-06 (sinov tozalagichi, yuborildi) | 2026-11-30 23:40 | 0 (hammasi merge) | 0 | PGlite 436 ✅ | 0 | 1 (DB-01, tuzatildi) | DB-06 |
+| WEB | Sonnet | `/Users/macbook/Dev/PILLA-wt/web` | agent/web @ eab9b51 | WEB-02 — egasining ruxsat so'rovida kutmoqda (`rm` buyrug'i) | 2026-11-30 23:13 | 0 (WEB-01 merge) | 7 (WEB-02 ishi, saqlangan) | WEB-01: 213/45/30/42 ✅ | 0 | 0 | WEB-02; WEB-03…07 (Q-1) |
+| AI | Sonnet | `/Users/macbook/Dev/PILLA-wt/ai` | agent/ai @ e395a5c | — (hammasi tugadi) | 2026-11-30 23:55 | 0 (hammasi merge) | 0 | pytest 208 ✅ | 0 | 1 (AI-06a, tuzatildi) | — |
 
 ## Tizim
 
 | Vaqt | Bo'sh xotira | Swap | Holat |
 |---|---|---|---|
 | 2026-11-30 21:49 | 60% | 566 MB | OK |
+| 2026-12-01 02:00 | 49% | 486 MB | OK |
 | 2026-11-30 22:50 | 58% | 502 MB | OK (`pilla-sysmon --watch 300` fonda) |
 | 2026-11-30 22:58 | 57% | 494 MB | OK (qayta ishga tushirishda sysmon yangidan fonda) |
 | 2026-11-30 23:04 | 48% | 494 MB | OK |
@@ -24,6 +25,11 @@ Faqat koordinator yozadi: `/Users/macbook/Dev/PILLA-wt/_status/` dagi jonli hola
 
 | Sana | Agent | Vazifa | Xato | Holat | Qanday hal bo'ldi |
 |---|---|---|---|---|---|
+| 2026-11-30 23:02 | WEB | WEB-01 | `pilla-lock` uy papkasidan chaqirilib, `~/pnpm-lock.yaml` va `~/node_modules` o'zgardi | ochiq (egasining qarori) | skriptlar faqat o'z worktree'sida va ruxsat etilgan pnpm buyruqlari bilan ishlaydi |
+| 2026-11-30 23:10 | DB | DB-01 | tugatilgan seans JWT'si 1 soat ishlaydi | hal | e6b7db2 `private.session_active()` |
+| 2026-11-30 23:50 | AI | AI-06a | tana chegarasi dependency'da (FastAPI tanani oldin o'qiydi) | hal | e395a5c ASGI middleware |
+| 2026-12-01 00:06 | koordinator | CI kuzatuv | GitHub API chegarasi tugagan, eski kuzatuvchi jim aylangan | hal | `pilla-ci-watch` (rate_limit, to'liq SHA, vaqt chegarasi) |
+| 2026-12-01 01:58 | koordinator | yakuniy sinov | lokal bazada migratsiyasiz integratsiya testi 26 ta sinov hisobi qoldirdi | ochiq (o'chirish — egasining ruxsati) | `pilla-supabase-tests` qo'llanmagan migratsiya bo'lsa ishlamaydi; DB-06 |
 | 2026-11-30 23:10 | DB | DB-01 | Review: tugatilgan seans JWT'si 1 soat amal qiladi | ochiq | — |
 | 2026-11-30 23:12 | WEB | — | `events.log` qayta yozildi (qator tahrirlandi, `>>` emas) | xabar berildi | `_status/koordinator.md` |
 | 2026-11-30 23:03 | WEB | WEB-01 | `removeTestAccounts` `private.recovery_codes` FK tufayli yiqildi → lokal bazada 10 ta `rc_*_874eff8f62` sinov hisobi qoldi (bittasi faol Admin) | ochiq | tozalash — egasining ruxsati (Q-2); tozalagich tuzatmasi DB'ga berildi |
