@@ -1,5 +1,14 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { createAuthUser, createTestDatabase, migrationFiles, type TestDatabase } from './support/database.js';
+import {
+  asRole,
+  createAuthUser,
+  createProfile,
+  createTestDatabase,
+  expectFailure,
+  migrationFiles,
+  SQLSTATE,
+  type TestDatabase,
+} from './support/database.js';
 
 /**
  * Muhit shartnomasi: migratsiyalar va testlar Supabase'ning qaysi qismlariga tayanadi.
@@ -60,6 +69,72 @@ describe('Muhit: Supabase taqdim etadigan qismlar', () => {
        from unnest(array['anon', 'authenticated', 'service_role']) as r order by r`,
     );
     expect(rows.every((row) => row.usage)).toBe(true);
+  });
+
+  describe('test yordamchilari', () => {
+    it("asRole: so'rov API roli va so'rov egasi nomidan bajariladi, keyin avvalgi holat tiklanadi", async () => {
+      const id = await createAuthUser(db);
+      const [before] = await db.query<{ who: string }>('select current_user::text as who');
+
+      const inside = await asRole(db, { role: 'authenticated', userId: id, claims: { aal: 'aal2' } }, async () => {
+        const [row] = await db.query<{ who: string; uid: string; role: string; aal: string }>(
+          "select current_user::text as who, auth.uid()::text as uid, auth.role() as role, auth.jwt() ->> 'aal' as aal",
+        );
+        return row;
+      });
+      expect(inside).toEqual({ who: 'authenticated', uid: id, role: 'authenticated', aal: 'aal2' });
+
+      const [after] = await db.query<{ who: string; uid: string | null }>(
+        'select current_user::text as who, auth.uid()::text as uid',
+      );
+      expect(after).toEqual({ who: before!.who, uid: null });
+    });
+
+    it("asRole: anonim so'rovda so'rov egasi yo'q", async () => {
+      const row = await asRole(db, { role: 'anon' }, async () => {
+        const [result] = await db.query<{ who: string; uid: string | null }>(
+          'select current_user::text as who, auth.uid()::text as uid',
+        );
+        return result;
+      });
+      expect(row).toEqual({ who: 'anon', uid: null });
+    });
+
+    it("expectFailure: kutilgan xatodan keyin test shu tranzaksiyada davom etadi", async () => {
+      const failure = await expectFailure(db, () => db.query('select 1 / 0'));
+      expect(failure.code).toBe('22012');
+      const [row] = await db.query<{ ok: number }>('select 1 as ok');
+      expect(row?.ok).toBe(1);
+    });
+
+    it("expectFailure: xato bo'lmasa testni yiqitadi", async () => {
+      await expect(expectFailure(db, () => db.query('select 1'))).rejects.toThrow(/Baza xatosi kutilgan edi/);
+    });
+
+    // Quyidagi ikki test birga ishlaydi: birinchisi yozuv qoldiradi, ikkinchisi u bekor qilinganini tekshiradi.
+    it("testlar orasida iz qolmaydi (1/2): yozuv qo'shiladi", async () => {
+      await createProfile(db, { username: 'iz_qolmaydi' });
+      const [row] = await db.query<{ total: number }>(
+        "select count(*)::int as total from public.profiles where username = 'iz_qolmaydi'",
+      );
+      expect(row?.total).toBe(1);
+    });
+
+    it("testlar orasida iz qolmaydi (2/2): oldingi testning yozuvi yo'q va shu qiymat yana ishlatiladi", async () => {
+      const [row] = await db.query<{ total: number }>(
+        "select count(*)::int as total from public.profiles where username = 'iz_qolmaydi'",
+      );
+      expect(row?.total).toBe(0);
+      await expect(createProfile(db, { username: 'iz_qolmaydi' })).resolves.toBeTypeOf('string');
+    });
+
+    it("API roli nomidan bajarilgan so'rov huquqsiz jadvalga kira olmaydi", async () => {
+      const id = await createProfile(db);
+      const failure = await expectFailure(db, () =>
+        asRole(db, { role: 'authenticated', userId: id }, () => db.query('select id from public.audit_logs limit 1')),
+      );
+      expect(failure.code).toBe(SQLSTATE.insufficientPrivilege);
+    });
   });
 
   it('migratsiya fayllari versiya bo\'yicha tartiblangan va takrorlanmaydi', () => {

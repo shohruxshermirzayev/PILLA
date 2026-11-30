@@ -1,0 +1,305 @@
+{
+  "description": "Eski tizim (apps/api) testlarining yangi tizimdagi o'rni. tools/ci/check-parity.mjs CI'da tekshiradi: har bir eski test yo yangi testga bog'langan (mapped), yo sababi bilan bekor qilingan (retired), yo ko'rsatilgan bosqichni kutmoqda (pending).",
+  "tests": [
+    {
+      "legacy": "Baza: hisob, ruxsatlar va audit (migratsiyalar) users standart qiymatlar: tasdiqlanmagan, 1-bosqich, o'zbek tili, tizim mavzusi",
+      "status": "mapped",
+      "new": [
+        "profiles standart qiymatlar: tasdiqlanmagan, o'zbek tili, tizim mavzusi, sinov hisobi emas"
+      ],
+      "note": "Bosqich (stage_number) 2-versiyada yo'q; qolgan standart qiymatlar tekshiriladi."
+    },
+    {
+      "legacy": "Baza: hisob, ruxsatlar va audit (migratsiyalar) users identifikator vaqt bo'yicha tartiblangan UUID (v7)",
+      "status": "mapped",
+      "new": [
+        "Yordamchi funksiyalar (private sxemasi) private.uuidv7() (D-38) 7-versiya UUID qaytaradi: versiya va variant bitlari to'g'ri",
+        "Yordamchi funksiyalar (private sxemasi) private.uuidv7() (D-38) vaqt bo'yicha tartiblangan: keyinroq yaratilgan qiymat kattaroq",
+        "rollar va ruxsatlar user_roles rol biriktirish yozuvining identifikatori vaqt bo'yicha tartiblangan UUID (v7)",
+        "profiles profil kaliti Supabase Auth foydalanuvchisi kaliti bilan bir xil"
+      ],
+      "note": "Profil kaliti endi auth.users.id; v7 identifikator o'z kaliti bor jadvallarda (user_roles, audit_logs)."
+    },
+    {
+      "legacy": "Baza: hisob, ruxsatlar va audit (migratsiyalar) users bir xil username ikkinchi marta qabul qilinmaydi",
+      "status": "mapped",
+      "new": [
+        "profiles bir xil username ikkinchi marta qabul qilinmaydi"
+      ]
+    },
+    {
+      "legacy": "Baza: hisob, ruxsatlar va audit (migratsiyalar) users bir xil telefon ikkinchi marta qabul qilinmaydi",
+      "status": "mapped",
+      "new": [
+        "profiles bir xil telefon ikkinchi marta qabul qilinmaydi"
+      ]
+    },
+    {
+      "legacy": "Baza: hisob, ruxsatlar va audit (migratsiyalar) users qoidaga mos kelmaydigan username rad etiladi: Aziza",
+      "status": "mapped",
+      "new": [
+        "profiles qoidaga mos kelmaydigan username rad etiladi: Aziza"
+      ]
+    },
+    {
+      "legacy": "Baza: hisob, ruxsatlar va audit (migratsiyalar) users qoidaga mos kelmaydigan username rad etiladi: ab",
+      "status": "mapped",
+      "new": [
+        "profiles qoidaga mos kelmaydigan username rad etiladi: ab"
+      ]
+    },
+    {
+      "legacy": "Baza: hisob, ruxsatlar va audit (migratsiyalar) users qoidaga mos kelmaydigan username rad etiladi: 9aziza",
+      "status": "mapped",
+      "new": [
+        "profiles qoidaga mos kelmaydigan username rad etiladi: 9aziza"
+      ]
+    },
+    {
+      "legacy": "Baza: hisob, ruxsatlar va audit (migratsiyalar) users qoidaga mos kelmaydigan username rad etiladi: aziza karimova",
+      "status": "mapped",
+      "new": [
+        "profiles qoidaga mos kelmaydigan username rad etiladi: aziza karimova"
+      ]
+    },
+    {
+      "legacy": "Baza: hisob, ruxsatlar va audit (migratsiyalar) users qoidaga mos kelmaydigan username rad etiladi: o'tkir",
+      "status": "mapped",
+      "new": [
+        "profiles qoidaga mos kelmaydigan username rad etiladi: o'tkir"
+      ]
+    },
+    {
+      "legacy": "Baza: hisob, ruxsatlar va audit (migratsiyalar) users qoidaga mos kelmaydigan username rad etiladi: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": "mapped",
+      "new": [
+        "profiles qoidaga mos kelmaydigan username rad etiladi: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ]
+    },
+    {
+      "legacy": "Baza: hisob, ruxsatlar va audit (migratsiyalar) users me'yoriy bo'lmagan telefon rad etiladi: 901234567",
+      "status": "mapped",
+      "new": [
+        "profiles me'yoriy bo'lmagan telefon rad etiladi: 901234567"
+      ]
+    },
+    {
+      "legacy": "Baza: hisob, ruxsatlar va audit (migratsiyalar) users me'yoriy bo'lmagan telefon rad etiladi: 998901234567",
+      "status": "mapped",
+      "new": [
+        "profiles me'yoriy bo'lmagan telefon rad etiladi: 998901234567"
+      ]
+    },
+    {
+      "legacy": "Baza: hisob, ruxsatlar va audit (migratsiyalar) users me'yoriy bo'lmagan telefon rad etiladi: +998012345678",
+      "status": "mapped",
+      "new": [
+        "profiles me'yoriy bo'lmagan telefon rad etiladi: +998012345678"
+      ]
+    },
+    {
+      "legacy": "Baza: hisob, ruxsatlar va audit (migratsiyalar) users me'yoriy bo'lmagan telefon rad etiladi: +79012345678",
+      "status": "mapped",
+      "new": [
+        "profiles me'yoriy bo'lmagan telefon rad etiladi: +79012345678"
+      ]
+    },
+    {
+      "legacy": "Baza: hisob, ruxsatlar va audit (migratsiyalar) users me'yoriy bo'lmagan telefon rad etiladi: +99890123456",
+      "status": "mapped",
+      "new": [
+        "profiles me'yoriy bo'lmagan telefon rad etiladi: +99890123456"
+      ]
+    },
+    {
+      "legacy": "Baza: hisob, ruxsatlar va audit (migratsiyalar) users bosqich 1 dan 5 gacha bo'lishi shart: 0 rad etiladi",
+      "status": "retired",
+      "reason": "2-versiyada bosqich tushunchasi va stage_number ustuni yo'q (docs/DATABASE_SCHEMA.md §3).",
+      "replacedBy": [
+        "profiles noma'lum holat rad etiladi"
+      ]
+    },
+    {
+      "legacy": "Baza: hisob, ruxsatlar va audit (migratsiyalar) users bosqich 1 dan 5 gacha bo'lishi shart: 6 rad etiladi",
+      "status": "retired",
+      "reason": "2-versiyada bosqich tushunchasi va stage_number ustuni yo'q (docs/DATABASE_SCHEMA.md §3).",
+      "replacedBy": [
+        "profiles 2-versiya holati qabul qilinadi: pending"
+      ]
+    },
+    {
+      "legacy": "Baza: hisob, ruxsatlar va audit (migratsiyalar) users noma'lum til va mavzu rad etiladi",
+      "status": "mapped",
+      "new": [
+        "profiles noma'lum til va mavzu rad etiladi"
+      ]
+    },
+    {
+      "legacy": "Baza: hisob, ruxsatlar va audit (migratsiyalar) users faol hisobda telefon va parol bo'sh bo'lishi mumkin emas",
+      "status": "mapped",
+      "new": [
+        "profiles o'chirilmagan hisobda telefon bo'sh bo'lishi mumkin emas"
+      ],
+      "note": "Parol Supabase Auth'da: tools/ci/supabase-stack-check.mjs qisqa parol rad etilishini tekshiradi."
+    },
+    {
+      "legacy": "Baza: hisob, ruxsatlar va audit (migratsiyalar) users o'chirilgan hisobda telefon bo'shaydi va shu raqam bilan qayta ro'yxatdan o'tish mumkin",
+      "status": "mapped",
+      "new": [
+        "profiles o'chirilgan hisobda telefon bo'shaydi va shu raqam bilan qayta ro'yxatdan o'tish mumkin"
+      ]
+    },
+    {
+      "legacy": "Baza: hisob, ruxsatlar va audit (migratsiyalar) users yozuv o'zgarganda updated_at yangilanadi",
+      "status": "mapped",
+      "new": [
+        "profiles updated_at (D-39) yozuv o'zgarganda updated_at baza vaqtiga yangilanadi, created_at o'zgarmaydi",
+        "profiles updated_at (D-39) ilova yuborgan updated_at qiymati hisobga olinmaydi: vaqt manbai doim baza"
+      ],
+      "note": "Endi baza triggeri yuritadi (D-39)."
+    },
+    {
+      "legacy": "Baza: hisob, ruxsatlar va audit (migratsiyalar) rollar va ruxsatlar bazadagi rollar umumiy paketdagi ro'yxat bilan bir xil",
+      "status": "mapped",
+      "new": [
+        "rollar va ruxsatlar ro'yxat (manba: packages/shared, 2-versiya) bazadagi rollar umumiy paketdagi ro'yxat bilan bir xil"
+      ]
+    },
+    {
+      "legacy": "Baza: hisob, ruxsatlar va audit (migratsiyalar) rollar va ruxsatlar bazadagi ruxsatlar umumiy paketdagi ro'yxat bilan bir xil",
+      "status": "mapped",
+      "new": [
+        "rollar va ruxsatlar ro'yxat (manba: packages/shared, 2-versiya) bazadagi ruxsatlar umumiy paketdagi ro'yxat bilan bir xil"
+      ]
+    },
+    {
+      "legacy": "Baza: hisob, ruxsatlar va audit (migratsiyalar) rollar va ruxsatlar har bir rolning ruxsatlari va qamrovi umumiy paketdagi bilan bir xil",
+      "status": "mapped",
+      "new": [
+        "rollar va ruxsatlar ro'yxat (manba: packages/shared, 2-versiya) har bir rolning ruxsatlari va qamrovi umumiy paketdagi bilan bir xil"
+      ]
+    },
+    {
+      "legacy": "Baza: hisob, ruxsatlar va audit (migratsiyalar) rollar va ruxsatlar ro'yxatda yo'q rolni foydalanuvchiga berib bo'lmaydi",
+      "status": "mapped",
+      "new": [
+        "rollar va ruxsatlar user_roles ro'yxatda yo'q rolni foydalanuvchiga berib bo'lmaydi"
+      ]
+    },
+    {
+      "legacy": "Baza: hisob, ruxsatlar va audit (migratsiyalar) rollar va ruxsatlar bir rol bir foydalanuvchida bir vaqtda faqat bir marta faol",
+      "status": "mapped",
+      "new": [
+        "rollar va ruxsatlar user_roles bir rol bir foydalanuvchida bir vaqtda faqat bir marta faol"
+      ]
+    },
+    {
+      "legacy": "Baza: hisob, ruxsatlar va audit (migratsiyalar) rollar va ruxsatlar olib tashlangan rolni qayta berish mumkin va tarix saqlanadi",
+      "status": "mapped",
+      "new": [
+        "rollar va ruxsatlar user_roles olib tashlangan rolni qayta berish mumkin va tarix saqlanadi"
+      ]
+    },
+    {
+      "legacy": "Baza: hisob, ruxsatlar va audit (migratsiyalar) rollar va ruxsatlar bir foydalanuvchida bir nechta turli rol bo'lishi mumkin",
+      "status": "mapped",
+      "new": [
+        "rollar va ruxsatlar user_roles bir foydalanuvchida bir nechta turli rol bo'lishi mumkin"
+      ]
+    },
+    {
+      "legacy": "Baza: hisob, ruxsatlar va audit (migratsiyalar) rollar va ruxsatlar qamrov turi va identifikatori faqat birga beriladi",
+      "status": "mapped",
+      "new": [
+        "rollar va ruxsatlar user_roles qamrov turi va identifikatori faqat birga beriladi"
+      ]
+    },
+    {
+      "legacy": "Baza: hisob, ruxsatlar va audit (migratsiyalar) audit_logs yozuv qo'shiladi; tizim amalida bajaruvchi bo'sh bo'lishi mumkin",
+      "status": "mapped",
+      "new": [
+        "audit_logs yozuv qo'shiladi; tizim amalida bajaruvchi bo'sh bo'lishi mumkin"
+      ]
+    },
+    {
+      "legacy": "Baza: hisob, ruxsatlar va audit (migratsiyalar) audit_logs yozuvni o'zgartirib bo'lmaydi",
+      "status": "mapped",
+      "new": [
+        "audit_logs yozuvni o'zgartirib bo'lmaydi"
+      ]
+    },
+    {
+      "legacy": "Baza: hisob, ruxsatlar va audit (migratsiyalar) audit_logs yozuvni o'chirib bo'lmaydi",
+      "status": "mapped",
+      "new": [
+        "audit_logs yozuvni o'chirib bo'lmaydi"
+      ]
+    },
+    {
+      "legacy": "Baza: hisob, ruxsatlar va audit (migratsiyalar) audit_logs jadvalni tozalab bo'lmaydi",
+      "status": "mapped",
+      "new": [
+        "audit_logs jadvalni tozalab bo'lmaydi"
+      ]
+    },
+    {
+      "legacy": "Baza: hisob, ruxsatlar va audit (migratsiyalar) audit_logs amal nomi \"soha.amal\" ko'rinishida bo'lishi shart: login",
+      "status": "mapped",
+      "new": [
+        "audit_logs amal nomi \"soha.amal\" ko'rinishida bo'lishi shart: login"
+      ]
+    },
+    {
+      "legacy": "Baza: hisob, ruxsatlar va audit (migratsiyalar) audit_logs amal nomi \"soha.amal\" ko'rinishida bo'lishi shart: Auth.Login",
+      "status": "mapped",
+      "new": [
+        "audit_logs amal nomi \"soha.amal\" ko'rinishida bo'lishi shart: Auth.Login"
+      ]
+    },
+    {
+      "legacy": "Baza: hisob, ruxsatlar va audit (migratsiyalar) audit_logs amal nomi \"soha.amal\" ko'rinishida bo'lishi shart: auth.",
+      "status": "mapped",
+      "new": [
+        "audit_logs amal nomi \"soha.amal\" ko'rinishida bo'lishi shart: auth."
+      ]
+    },
+    {
+      "legacy": "Baza: hisob, ruxsatlar va audit (migratsiyalar) audit_logs amal nomi \"soha.amal\" ko'rinishida bo'lishi shart: auth login",
+      "status": "mapped",
+      "new": [
+        "audit_logs amal nomi \"soha.amal\" ko'rinishida bo'lishi shart: auth login"
+      ]
+    },
+    {
+      "legacy": "Baza: hisob, ruxsatlar va audit (migratsiyalar) audit_logs auditda izi bor foydalanuvchi yozuvini bazadan o'chirib bo'lmaydi",
+      "status": "mapped",
+      "new": [
+        "audit_logs auditda izi bor foydalanuvchi yozuvini bazadan o'chirib bo'lmaydi"
+      ]
+    },
+    {
+      "legacy": "Salomatlik tekshiruvi (e2e) baza ishlayotganda GET /api/v1/health — 200, holat \"ok\", baza \"up\"",
+      "status": "pending",
+      "until": "M5",
+      "note": "Salomatlik manzili Next.js server qatlamiga ko'chiriladi."
+    },
+    {
+      "legacy": "Salomatlik tekshiruvi (e2e) baza ishlayotganda prefikssiz manzil topilmaydi",
+      "status": "pending",
+      "until": "M5",
+      "note": "Salomatlik manzili Next.js server qatlamiga ko'chiriladi."
+    },
+    {
+      "legacy": "Salomatlik tekshiruvi (e2e) baza ishlayotganda javob sarlavhalarida server dasturi oshkor qilinmaydi",
+      "status": "pending",
+      "until": "M5",
+      "note": "Salomatlik manzili Next.js server qatlamiga ko'chiriladi."
+    },
+    {
+      "legacy": "Salomatlik tekshiruvi (e2e) baza ishlamayotganda GET /api/v1/health — 503, holat \"degraded\", sabab oshkor qilinmaydi",
+      "status": "pending",
+      "until": "M5",
+      "note": "Salomatlik manzili Next.js server qatlamiga ko'chiriladi."
+    }
+  ]
+}

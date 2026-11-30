@@ -149,6 +149,43 @@ export const SQLSTATE = {
   insufficientPrivilege: '42501',
 } as const;
 
+export interface RequestIdentity {
+  /** PostgREST so'rovni shu rol nomidan bajaradi. */
+  role: 'anon' | 'authenticated' | 'service_role';
+  /** Kirgan foydalanuvchi (`auth.uid()` shu qiymatni qaytaradi). */
+  userId?: string;
+  /** Qo'shimcha JWT maydonlari, masalan `{ aal: 'aal2' }`. */
+  claims?: Record<string, unknown>;
+}
+
+const API_ROLES = new Set(['anon', 'authenticated', 'service_role']);
+
+/**
+ * Amalni API roli nomidan bajaradi — PostgREST har bir so'rovda qiladigan ishning aynan o'zi:
+ * rol almashtiriladi va so'rov egasi `request.jwt.claims` ga yoziladi. RLS va GRANT'lar shu holatda
+ * ishlaydi. Amal tugagach avvalgi rol va bo'sh so'rov egasi tiklanadi.
+ *
+ * Faqat test tranzaksiyasi ichida (`begin()` dan keyin) ishlatiladi.
+ */
+export async function asRole<T>(db: TestDatabase, identity: RequestIdentity, action: () => Promise<T>): Promise<T> {
+  if (!API_ROLES.has(identity.role)) throw new Error(`Noma'lum API roli: ${identity.role}`);
+  const claims = {
+    role: identity.role,
+    ...(identity.userId ? { sub: identity.userId } : {}),
+    ...identity.claims,
+  };
+  await db.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify(claims)]);
+  await db.query(`set local role ${identity.role}`);
+  try {
+    return await action();
+  } finally {
+    // Amal tranzaksiyani buzgan bo'lsa (kutilmagan baza xatosi) tiklash buyruqlari ham yiqiladi;
+    // asl xato yo'qolmasligi uchun ular e'tiborsiz qoldiriladi — test baribir yiqiladi va tranzaksiya bekor qilinadi.
+    await db.query('reset role').catch(() => undefined);
+    await db.query("select set_config('request.jwt.claims', '', true)").catch(() => undefined);
+  }
+}
+
 let counter = 0;
 
 /** Har chaqiruvda yangi, takrorlanmaydigan son: test qiymatlarini (username, telefon) farqlash uchun. */

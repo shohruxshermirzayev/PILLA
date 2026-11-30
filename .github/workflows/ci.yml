@@ -59,11 +59,11 @@ jobs:
         run: pnpm --filter @pilla/api db:check
 
       # Test sonidan himoya (docs/ARCHITECTURE_MIGRATION_PLAN.md §2): migratsiya davomida eski testlar
-      # kamaymasligi kerak. Sonlar f0-final holatidan: umumiy paket 73, baza va API 42.
+      # kamaymasligi kerak. Eski baza va API testlari: 42 (f0-final holati). Umumiy paket: 86 (73 eski + 13 yangi).
       - name: "Himoya: umumiy paket testlari soni"
         run: |
           pnpm --filter @pilla/shared test --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/shared-report.json"
-          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/shared-report.json" 73 "umumiy paket"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/shared-report.json" 86 "umumiy paket"
 
       - name: "Himoya: baza va API testlari soni"
         run: |
@@ -74,7 +74,14 @@ jobs:
       - name: "Himoya: Supabase sxemasi testlari soni"
         run: |
           pnpm --filter @pilla/supabase test --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/supabase-report.json"
-          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/supabase-report.json" 82 "Supabase sxemasi (PGlite)"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/supabase-report.json" 89 "Supabase sxemasi (PGlite)"
+
+      # Eski tizimning har bir testi yangi tizimda o'z o'rniga ega (docs/M3_REPORT.md). Salomatlik manzilining
+      # 4 ta testi M5 ni kutadi; M5 da --allow-pending olib tashlanadi.
+      - name: "Himoya: eski testlarning yangi tizimdagi o'rni"
+        run: >-
+          node tools/ci/check-parity.mjs --manifest tools/ci/parity-manifest.json
+          --legacy "$RUNNER_TEMP/e2e-report.json" --new "$RUNNER_TEMP/supabase-report.json" --allow-pending
 
   guard:
     # Migratsiya himoyasi (docs/ARCHITECTURE_MIGRATION_PLAN.md §2): f0-final tegidagi har bir fayl
@@ -320,7 +327,7 @@ jobs:
           SUPABASE_DB_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
         run: |
           pnpm --filter @pilla/supabase test --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/supabase-report.json"
-          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/supabase-report.json" 82 "Supabase sxemasi (haqiqiy Supabase)"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/supabase-report.json" 89 "Supabase sxemasi (haqiqiy Supabase)"
 
       - name: Holat va loglar (xato bo'lsa)
         if: failure()
