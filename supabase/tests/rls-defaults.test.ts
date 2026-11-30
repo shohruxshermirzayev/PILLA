@@ -46,6 +46,7 @@ const EXPECTED_FUNCTION_GRANTS = [
   'authenticated: review_registration(uuid, registration_decision, text)',
   'authenticated: revoke_role(uuid, text)',
   'authenticated: set_profile_blocked(uuid, boolean, text)',
+  'service_role: bootstrap_admin(uuid, text, text, text, text)',
   'service_role: create_registration(uuid, text, text, text, text, text, uuid, text, text, text, smallint, text, date, text, text, text)',
   'service_role: health()',
   'service_role: orphan_auth_user_id(text)',

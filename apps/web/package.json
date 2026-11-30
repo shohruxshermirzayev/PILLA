@@ -14,7 +14,8 @@
     "test:browser": "playwright test",
     "i18n:check": "node scripts/i18n-check.mjs",
     "i18n:fix": "node scripts/i18n-check.mjs --fix",
-    "i18n:cyrl": "node scripts/i18n-generate-cyrl.mjs"
+    "i18n:cyrl": "node scripts/i18n-generate-cyrl.mjs",
+    "admin:create": "node --env-file-if-exists=.env.local scripts/create-first-admin.mts"
   },
   "dependencies": {
     "@pilla/shared": "workspace:*",

@@ -80,6 +80,14 @@ pnpm --filter @pilla/web dev    # http://localhost:3000/api/health → 200
 
 Manzillar, baza testlari va qoidalar: [supabase/README.md](supabase/README.md).
 
+Birinchi Admin hisobi (bir marta; tizimda faol Admin bo'lmasa ishlaydi, D-48):
+
+```bash
+pnpm --filter @pilla/web admin:create   # foydalanuvchi nomi, ism, familiya, telefon va parol so'raladi
+```
+
+Admin kirgach ikki bosqichli kirishni (TOTP) sozlaydi: busiz Admin huquqlari ishlamaydi.
+
 ### AI xizmati
 
 ```bash

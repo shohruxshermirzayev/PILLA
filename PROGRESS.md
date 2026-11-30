@@ -67,7 +67,7 @@ Belgilar: ✅ bajarildi · 🔄 bajarilmoqda · ⏳ navbatda · ⛔ BLOCKED ([BL
 | 4 | Admin: arizalar navbati va qaror; foydalanuvchilar, rollar, bloklash; TOTP qo'shish va kirishda tekshirish | 🔄 |
 | 5 | Parolni tiklash: Admin yaratgan bir martalik kod; email orqali (lokal pochta tutqich bilan) | ⏳ |
 | 6 | Urinishlar chegarasi, xavfsizlik sarlavhalari, `security_events` | ⏳ |
-| 7 | Birinchi Adminni yaratish buyrug'i (D-48) | ⏳ |
+| 7 | Birinchi Adminni yaratish buyrug'i (D-48) | ✅ `pnpm --filter @pilla/web admin:create`; baza funksiyasi `bootstrap_admin` faqat faol Admin yo'q bo'lganda ishlaydi |
 
 Phase 1 yakuni (ROADMAP): talaba ro'yxatdan o'tadi → Admin tasdiqlaydi → talaba kiradi va faqat o'z ma'lumotini ko'radi; 4 tilda; testlar CI'da haqiqiy Supabase ustida.
 

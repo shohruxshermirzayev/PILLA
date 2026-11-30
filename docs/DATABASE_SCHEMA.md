@@ -109,6 +109,8 @@ Baza: Supabase PostgreSQL (D-26). Manba: `supabase/migrations/` dagi SQL (D-29).
 | `review_registration(profil, qaror, sabab)` | `registrations.review` (Admin, aal2) | Tasdiqlash (Student roli beriladi), rad etish, ma'lumot so'rash | ✅ (Phase 1) |
 | `set_profile_blocked(profil, holat, sabab)` | `users.manage` (Admin, aal2) | Bloklash va blokdan chiqarish | ✅ (Phase 1) |
 | `grant_role(foydalanuvchi, rol)`, `revoke_role(foydalanuvchi, rol)` | `users.manage` (Admin, aal2) | Rol berish va olish (qamrovsiz) | ✅ (Phase 1) |
+| `bootstrap_admin(...)` | faqat server (`service_role`) | Birinchi faol Admin (D-48); faqat tizimda faol Admin bo'lmaganda. Buyruq: `pnpm --filter @pilla/web admin:create` | ✅ (Phase 1) |
+| `rate_limit_hit(kalit, oyna, qiymat)`, `orphan_auth_user_id(username)` | faqat server (`service_role`) | Urinishlar hisoblagichi (kalit — xesh); ariza yaratilmay qolgan Auth hisobini topish (D-51) | ✅ (Phase 1) |
 
 Xato kodlari (SQLSTATE; manba: `packages/shared` — `DATABASE_ERRORS`): `PL001` topilmadi yoki ruxsat yo'q · `PL002` holat mos emas · `PL003` o'z hisobi ustidan amal · `PL004` oxirgi faol Admin · `PL005` Auth hisobi username'ga mos emas (ichki) · `PL010` username band · `PL011` telefon band · `PL012` email band. Matnni interfeys foydalanuvchi tilida ko'rsatadi.
 
