@@ -2,20 +2,21 @@
 
 Faqat koordinator yozadi: `/Users/macbook/Dev/PILLA-wt/_status/` dagi jonli holat fayllari va `events.log` dan yig'iladi, har hodisadan keyin darhol ([docs/PARALLEL_AGENTS_PLAN.md](docs/PARALLEL_AGENTS_PLAN.md) 10.3).
 
-**Oxirgi yangilanish:** 2026-11-30 — agentlar hali ishga tushirilmagan
+**Oxirgi yangilanish:** 2026-11-30 22:50 (+05:00) — koordinator ishga tushdi (K-01); DB, WEB, AI agentlarining `START` yozuvi kutilmoqda
 
 | Agent | Model | Worktree | Branch @ commit | Joriy vazifa | Oxirgi faollik | Commitlar (develop'dan keyin) | Commit qilinmagan | Oxirgi tekshiruv | Ochiq xatolar | Qaytarilgan | Qolgan vazifalar |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Koordinator | Opus | `/Users/macbook/Dev/PILLA` | develop @ — | K-00 | — | — | — | — | 0 | — | K-01 … K-06 |
-| DB | Sonnet | `/Users/macbook/Dev/PILLA-wt/db` | — | — | — | — | — | — | 0 | 0 | DB-01 … DB-05 |
-| WEB | Sonnet | `/Users/macbook/Dev/PILLA-wt/web` | — | — | — | — | — | — | 0 | 0 | WEB-01 … WEB-07 |
-| AI | Sonnet | `/Users/macbook/Dev/PILLA-wt/ai` | — | — | — | — | — | — | 0 | 0 | AI-01 … AI-05 |
+| Koordinator | Opus | `/Users/macbook/Dev/PILLA` | develop @ 09400c9 | K-01 monitoring | 22:49 (START) | — | 0 | status.sh 22:50 — ogohlantirish yo'q | 0 | — | K-02 … K-06 |
+| DB | Sonnet | `/Users/macbook/Dev/PILLA-wt/db` | agent/db @ 09400c9 | — (START kutilmoqda) | — | 0 | 0 | — | 0 | 0 | DB-01 … DB-05 |
+| WEB | Sonnet | `/Users/macbook/Dev/PILLA-wt/web` | agent/web @ 09400c9 | — (START kutilmoqda) | — | 0 | 0 | — | 0 | 0 | WEB-01 … WEB-07 |
+| AI | Sonnet | `/Users/macbook/Dev/PILLA-wt/ai` | agent/ai @ 09400c9 | — (START kutilmoqda) | — | 0 | 0 | — | 0 | 0 | AI-01 … AI-05 |
 
 ## Tizim
 
 | Vaqt | Bo'sh xotira | Swap | Holat |
 |---|---|---|---|
 | 2026-11-30 21:49 | 60% | 566 MB | OK |
+| 2026-11-30 22:50 | 58% | 502 MB | OK (`pilla-sysmon --watch 300` fonda) |
 
 ## Xatolar jurnali
 
@@ -24,4 +25,6 @@ Faqat koordinator yozadi: `/Users/macbook/Dev/PILLA-wt/_status/` dagi jonli hola
 
 ## Oxirgi hodisalar
 
-(`events.log` ning oxirgi 20 qatori — agentlar ishga tushgach)
+```
+2026-11-30T17:49:42Z koordinator START K-01 develop@09400c9 model=opus
+```

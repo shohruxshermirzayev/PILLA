@@ -5,7 +5,7 @@ Faqat koordinator yozadi ([docs/PARALLEL_AGENTS_PLAN.md](docs/PARALLEL_AGENTS_PL
 Holatlar: `TODO` → `IN_PROGRESS` → `READY_FOR_REVIEW` → `IN_REVIEW` → `MERGED`; shuningdek `BLOCKED (sabab)`, `RETURNED (sabab)`.
 `MERGED` — merge oldidan tekshiruv o'tgan, `develop` da to'liq testlar yashil, push qilingan va CI yashil (run raqami bilan).
 
-**Oxirgi yangilanish:** 2026-11-30 — agentlar hali ishga tushirilmagan
+**Oxirgi yangilanish:** 2026-11-30 22:50 (+05:00) — koordinator ishga tushdi; yordamchi agentlar hali boshlamagan
 
 ## Yordamchi agentlar vazifalari (17)
 
@@ -35,8 +35,8 @@ Bog'liq WEB vazifalari uchun DB vazifasi `MERGED` bo'lishi va migratsiya lokal b
 
 | ID | Vazifa | Holat |
 |---|---|---|
-| K-00 | Tayyorgarlik (reja 14-bo'lim, A–H) | IN_PROGRESS |
-| K-01 | Monitoring | TODO (agentlar ishga tushgach) |
+| K-00 | Tayyorgarlik (reja 14-bo'lim, A–H) | DONE (H: agentlar `START` yozuvi kutilmoqda) |
+| K-01 | Monitoring | IN_PROGRESS (2026-11-30 22:49 dan) |
 | K-02 | Merge oldidan tekshiruv va birlashtirish | TODO |
 | K-03 | Umumiy hujjatlar | doimiy |
 | K-04 | Chegaradan tashqari so'rovlar | doimiy |
