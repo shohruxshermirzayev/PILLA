@@ -28,6 +28,7 @@ Holatlar: `TODO` → `IN_PROGRESS` → `READY_FOR_REVIEW` → `IN_REVIEW` → `M
 | AI-03 | Matn yaratish manzili (soxta provayder) | AI | MERGED | — | Phase 4 | 35652fd (develop'ga merge) | pytest 157 · CI: [46489779604](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46489779604) ✅ |
 | AI-04 | Vazifalar va promptlar ro'yxati (texnik) | AI | MERGED | — | Phase 4 | d681600 (develop'ga merge) | — · CI: [46505618227](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46505618227) ✅ |
 | AI-05 | Shaxsiy ma'lumotni olib tashlash yordamchisi (o'chiq) | AI | MERGED | — | R-03 | 6240679 (develop'ga merge) | — · CI: [46507158915](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46507158915) ✅ |
+| AI-06 | Review tuzatmalari: tana hajmi chegarasi, budjetni band qilish, uzilgan oqim (qo'shimcha, 17 tadan tashqari) | AI | MERGED | AI-01…AI-03 | Phase 4 | agent/ai (develop'ga merge) | pytest 208 · CI: [46508623675](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46508623675) ✅ |
 
 Bog'liq WEB vazifalari uchun DB vazifasi `MERGED` bo'lishi va migratsiya lokal bazaga egasining ruxsati bilan qo'llanishi kerak (Q-1).
 
