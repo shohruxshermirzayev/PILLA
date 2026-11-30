@@ -26,8 +26,8 @@ Holatlar: `TODO` → `IN_PROGRESS` → `READY_FOR_REVIEW` → `IN_REVIEW` → `M
 | AI-01 | Next.js ↔ AI ichki autentifikatsiyasi (AI tomoni) | AI | MERGED | — | Phase 4 | d0676a9 (develop'ga merge) | — · CI: [46486725914](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46486725914) ✅ |
 | AI-02 | Budjet, tezlik chegarasi, taxminiy narx | AI | MERGED | — | Phase 4 | 0bbbf69 (develop'ga merge) | pytest 130 · CI: [46487722033](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46487722033) ✅ |
 | AI-03 | Matn yaratish manzili (soxta provayder) | AI | MERGED | — | Phase 4 | 35652fd (develop'ga merge) | pytest 157 · CI: [46489779604](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46489779604) ✅ |
-| AI-04 | Vazifalar va promptlar ro'yxati (texnik) | AI | IN_REVIEW → merge qilindi, CI kutilmoqda | — | Phase 4 | d681600 (develop'ga merge) | — |
-| AI-05 | Shaxsiy ma'lumotni olib tashlash yordamchisi (o'chiq) | AI | TODO | — | R-03 | — | — |
+| AI-04 | Vazifalar va promptlar ro'yxati (texnik) | AI | MERGED | — | Phase 4 | d681600 (develop'ga merge) | — · CI: [46505618227](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46505618227) ✅ |
+| AI-05 | Shaxsiy ma'lumotni olib tashlash yordamchisi (o'chiq) | AI | IN_REVIEW → merge qilindi, CI kutilmoqda | — | R-03 | 6240679 (develop'ga merge) | — |
 
 Bog'liq WEB vazifalari uchun DB vazifasi `MERGED` bo'lishi va migratsiya lokal bazaga egasining ruxsati bilan qo'llanishi kerak (Q-1).
 
