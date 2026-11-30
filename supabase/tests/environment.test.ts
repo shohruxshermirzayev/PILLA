@@ -128,10 +128,12 @@ describe('Muhit: Supabase taqdim etadigan qismlar', () => {
       await expect(createProfile(db, { username: 'iz_qolmaydi' })).resolves.toBeTypeOf('string');
     });
 
-    it("API roli nomidan bajarilgan so'rov huquqsiz jadvalga kira olmaydi", async () => {
+    it("API roli nomidan bajarilgan so'rov huquqsiz amalni bajara olmaydi", async () => {
       const id = await createProfile(db);
       const failure = await expectFailure(db, () =>
-        asRole(db, { role: 'authenticated', userId: id }, () => db.query('select id from public.audit_logs limit 1')),
+        asRole(db, { role: 'authenticated', userId: id }, () =>
+          db.query("insert into public.audit_logs (action) values ('auth.login')"),
+        ),
       );
       expect(failure.code).toBe(SQLSTATE.insufficientPrivilege);
     });

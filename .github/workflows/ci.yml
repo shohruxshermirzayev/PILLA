@@ -74,7 +74,7 @@ jobs:
       - name: "Himoya: Supabase sxemasi testlari soni"
         run: |
           pnpm --filter @pilla/supabase test --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/supabase-report.json"
-          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/supabase-report.json" 89 "Supabase sxemasi (PGlite)"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/supabase-report.json" 131 "Supabase sxemasi (PGlite)"
 
       # Eski tizimning har bir testi yangi tizimda o'z o'rniga ega (docs/M3_REPORT.md). Salomatlik manzilining
       # 4 ta testi M5 ni kutadi; M5 da --allow-pending olib tashlanadi.
@@ -320,14 +320,18 @@ jobs:
       - name: Qayta yaratilgandan keyin tekshirish
         run: node tools/ci/supabase-stack-check.mjs
 
-      # Xuddi shu testlar haqiqiy Supabase PostgreSQL'ida (D-32). Manzil va parol faqat shu
-      # vaqtinchalik lokal muhitniki (supabase/config.jsonc dagi port); maxfiy qiymat emas.
-      - name: Sxema testlari haqiqiy Supabase'da
-        env:
-          SUPABASE_DB_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+      # Xuddi shu testlar haqiqiy Supabase'da (D-32), ustiga REST API orqali haqiqiy tokenlar bilan
+      # rol testlari (supabase/tests/api). Manzil va kalitlar faqat shu vaqtinchalik lokal muhitniki:
+      # `supabase status` dan olinadi, logga chiqarilmaydi va ish tugashi bilan yo'qoladi.
+      - name: Sxema va rol testlari haqiqiy Supabase'da
         run: |
+          supabase status -o env > "$RUNNER_TEMP/supabase.env" 2> /dev/null
+          set -a; . "$RUNNER_TEMP/supabase.env"; set +a
+          rm -f "$RUNNER_TEMP/supabase.env"
+          export SUPABASE_DB_URL="$DB_URL" SUPABASE_API_URL="$API_URL"
+          export SUPABASE_PUBLISHABLE_KEY="${PUBLISHABLE_KEY:-$ANON_KEY}" SUPABASE_SECRET_KEY="${SECRET_KEY:-$SERVICE_ROLE_KEY}"
           pnpm --filter @pilla/supabase test --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/supabase-report.json"
-          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/supabase-report.json" 89 "Supabase sxemasi (haqiqiy Supabase)"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/supabase-report.json" 145 "Supabase sxemasi va rollar (haqiqiy Supabase)"
 
       - name: Holat va loglar (xato bo'lsa)
         if: failure()

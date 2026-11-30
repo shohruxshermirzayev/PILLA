@@ -50,6 +50,11 @@ describe('rollar va ruxsatlar', () => {
       expect(rows.map((row) => row.scope).sort()).toEqual([...accessV2.PERMISSION_SCOPES].sort());
     });
 
+    it("ikki bosqichli kirish talab qilinadigan rollar umumiy paketdagi bilan bir xil", async () => {
+      const rows = await db.query<{ code: string }>('select code from public.roles where requires_mfa order by code');
+      expect(rows.map((row) => row.code)).toEqual([...accessV2.ROLES_REQUIRING_MFA].sort());
+    });
+
     it("har bir rol va ruxsatning tavsifi bor", async () => {
       const [row] = await db.query<{ empty: number }>(
         `select (select count(*) from public.roles where btrim(description) = '')::int

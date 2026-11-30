@@ -7,6 +7,21 @@ import { createProfile, createTestDatabase, expectFailure, SQLSTATE, type TestDa
  *
  * Bu testlar yangi jadval qo'shilganda ham ishlaydi: `public` sxemasidagi har bir jadvalni tekshiradi.
  */
+/**
+ * API rollariga jadval va ko'rinish darajasida berilgan barcha huquqlar (alifbo tartibida).
+ * Yangi GRANT qo'shilganda shu ro'yxat ham yangilanadi — ko'rib chiqish paytida huquq o'zgarishi ko'zga tashlanadi.
+ */
+const EXPECTED_TABLE_GRANTS = [
+  'authenticated: SELECT on audit_logs',
+  'authenticated: SELECT on audit_logs_masked',
+  'authenticated: SELECT on permissions',
+  'authenticated: SELECT on profiles',
+  'authenticated: SELECT on profiles_masked',
+  'authenticated: SELECT on role_permissions',
+  'authenticated: SELECT on roles',
+  'authenticated: SELECT on user_roles',
+];
+
 describe('standart himoya: RLS va ruxsatlar', () => {
   let db: TestDatabase;
 
@@ -31,9 +46,10 @@ describe('standart himoya: RLS va ruxsatlar', () => {
     expect(rows.filter((row) => !row.rls)).toEqual([]);
   });
 
-  it("API rollarida hech qaysi jadvalga avtomatik huquq yo'q: o'qish, yozish, tozalash va boshqalar (K-11)", async () => {
+  it("API rollarining jadval va ko'rinishlardagi huquqlari aynan kutilgan ro'yxatga teng (D-30, K-11)", async () => {
     // Supabase standart holatda API rollariga TRUNCATE, REFERENCES, TRIGGER va MAINTAIN huquqlarini beradi;
-    // ular birinchi migratsiyada olib tashlangan. Kerakli huquq har bir jadvalga aniq GRANT bilan beriladi (M4).
+    // ular birinchi migratsiyada olib tashlangan. Bundan keyin har bir huquq migratsiyada aniq GRANT bilan
+    // beriladi va shu ro'yxatga qo'shiladi. Ro'yxatdan tashqari har qanday huquq testni yiqitadi.
     const rows = await db.query<{ grant: string }>(
       `select format('%s: %s on %s', r.rolname, p.privilege, c.relname) as grant
        from pg_class c
@@ -44,7 +60,31 @@ describe('standart himoya: RLS va ruxsatlar', () => {
          and has_table_privilege(r.rolname, c.oid, p.privilege)
        order by 1`,
     );
-    expect(rows.map((row) => row.grant)).toEqual([]);
+    expect(rows.map((row) => row.grant)).toEqual(EXPECTED_TABLE_GRANTS);
+  });
+
+  it("ustun darajasidagi huquqlar aynan kutilgan ro'yxatga teng: foydalanuvchi faqat til va mavzuni o'zgartiradi", async () => {
+    // Jadval darajasida berilmagan, lekin alohida ustunlarga berilgan huquqlar.
+    const rows = await db.query<{ grant: string }>(
+      `select format('%s: %s (%s) on %s', r.rolname, p.privilege, a.attname, c.relname) as grant
+       from pg_class c
+       join pg_namespace n on n.oid = c.relnamespace
+       join pg_attribute a on a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped
+       cross join (select rolname from pg_roles where rolname in ('anon', 'authenticated', 'service_role')) r
+       cross join unnest(array['SELECT', 'INSERT', 'UPDATE', 'REFERENCES']) as p(privilege)
+       where n.nspname = 'public' and c.relkind in ('r', 'p', 'v', 'm')
+         and not has_table_privilege(r.rolname, c.oid, p.privilege)
+         and has_column_privilege(r.rolname, c.oid, a.attnum, p.privilege)
+       order by 1`,
+    );
+    expect(rows.map((row) => row.grant)).toEqual([
+      'authenticated: UPDATE (locale) on profiles',
+      'authenticated: UPDATE (theme) on profiles',
+    ]);
+  });
+
+  it("anon va service_role ga hech qanday huquq berilmagan", async () => {
+    expect(EXPECTED_TABLE_GRANTS.filter((grant) => !grant.startsWith('authenticated: '))).toEqual([]);
   });
 
   it("API rollarida hech qaysi ketma-ketlikka avtomatik huquq yo'q", async () => {
