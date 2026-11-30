@@ -43,6 +43,7 @@ const EXPECTED_TABLE_GRANTS = [
 const EXPECTED_FUNCTION_GRANTS = [
   'anon: health()',
   'authenticated: admin_end_user_sessions(uuid)',
+  'authenticated: create_institution(jsonb)',
   'authenticated: create_recovery_code(uuid)',
   'authenticated: end_my_other_sessions()',
   'authenticated: end_my_session(uuid)',
@@ -53,7 +54,9 @@ const EXPECTED_FUNCTION_GRANTS = [
   'authenticated: resubmit_registration(text, text, text, text, uuid, text, text, text, smallint, text, date, text)',
   'authenticated: review_registration(uuid, registration_decision, text)',
   'authenticated: revoke_role(uuid, text)',
+  'authenticated: set_institution_archived(uuid, boolean)',
   'authenticated: set_profile_blocked(uuid, boolean, text)',
+  'authenticated: update_institution(uuid, jsonb)',
   'service_role: bootstrap_admin(uuid, text, text, text, text)',
   'service_role: consume_recovery_code(text, text)',
   'service_role: create_registration(uuid, text, text, text, text, text, uuid, text, text, text, smallint, text, date, text, text, text)',
