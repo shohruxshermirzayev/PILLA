@@ -24,7 +24,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.gateway = build_gateway(settings)
     # Himoyalangan manzillar `Depends(app.state.require_caller)` bilan ulanadi.
     secret = settings.internal_secret.get_secret_value() if settings.internal_secret else None
-    app.state.require_caller = make_dependency(secret)
+    app.state.require_caller = make_dependency(secret, max_body_bytes=settings.max_body_bytes)
     app.state.usage_guard = UsageGuard(settings.limits(), pricing=settings.pricing())
     register_generate(app)
 

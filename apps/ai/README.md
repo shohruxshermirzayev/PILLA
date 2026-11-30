@@ -50,6 +50,7 @@ Muhit o'zgaruvchilari (namuna: repozitoriy ildizidagi `.env.example`). Hech biri
 | `AI_INTERNAL_SECRET` | Next.js serveri bilan umumiy sir (kamida 32 belgi). Berilmasa himoyalangan manzillar yopiq (`503`) |
 | `AI_RATE_LIMIT_PER_MINUTE`, `AI_DAILY_TOKEN_BUDGET`, `AI_DAILY_COST_BUDGET_USD` | Ixtiyoriy chegaralar (foydalanuvchi bo'yicha). Pul budjeti narxlarsiz ishlamaydi |
 | `AI_PRICE_INPUT_PER_MTOK_USD`, `AI_PRICE_OUTPUT_PER_MTOK_USD` | Million token narxi (USD), faqat birga; qiymatni egasi beradi, kodda yo'q. Berilmasa taxminiy narx yo'q |
+| `AI_MAX_BODY_BYTES` | So'rov tanasining yuqori chegarasi, standart 1 MiB; oshsa `413` (imzo hisoblanmaydi) |
 | `AI_PII_SCRUB_ENABLED` | Standart `false`. Yoqish Q-02 (huquqshunos xulosasi) va B-05 dan keyin |
 | `AI_ALLOW_FAKE_PROVIDER` | `true` bo'lsa soxta provayderni tanlash mumkin (faqat test va lokal ish) |
 

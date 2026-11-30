@@ -58,6 +58,8 @@ HEADER_SIGNATURE = "x-pilla-signature"
 #: Imzo yaroqli bo'lgan vaqt farqi (soniya), soat siljishiga yo'l qo'yiladi.
 MAX_SKEW_SECONDS = 60
 MIN_SECRET_LENGTH = 32
+#: So'rov tanasining standart yuqori chegarasi (bayt); sozlanadi: `AI_MAX_BODY_BYTES`.
+DEFAULT_MAX_BODY_BYTES = 1024 * 1024
 
 _NONCE_RE = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
 # Foydalanuvchi identifikatori: UUID yoki shunga o'xshash oddiy belgi qatori; bo'sh joy va yangi qator yo'q.
@@ -137,8 +139,31 @@ def _unauthorized() -> HTTPException:
     return HTTPException(status_code=401, detail="unauthorized")
 
 
+async def _read_bounded(request: Request, limit: int) -> bytes:
+    """Tanani `limit` baytgacha o'qiydi; oshsa 413 (imzo hisoblanmaydi). Content-Length ga ishonilmaydi:
+    haqiqiy o'qilgan baytlar sanaladi (chunked so'rovlar uchun ham)."""
+    declared = request.headers.get("content-length", "")
+    if declared.isdigit() and int(declared) > limit:
+        raise HTTPException(status_code=413, detail="body_too_large")
+    chunks: list[bytes] = []
+    size = 0
+    async for chunk in request.stream():
+        size += len(chunk)
+        if size > limit:
+            raise HTTPException(status_code=413, detail="body_too_large")
+        chunks.append(chunk)
+    body = b"".join(chunks)
+    # Starlette keyingi o'qishlar (FastAPI tanani tahlil qilishi) uchun keshdan oladi.
+    request._body = body
+    return body
+
+
 def make_dependency(
-    secret: str | None, *, nonces: NonceStore | None = None, clock: Callable[[], float] = time.time
+    secret: str | None,
+    *,
+    nonces: NonceStore | None = None,
+    clock: Callable[[], float] = time.time,
+    max_body_bytes: int = DEFAULT_MAX_BODY_BYTES,
 ) -> Callable[[Request], object]:
     """FastAPI bog'liqligi: `Depends(...)` bilan himoyalangan manzilga ulanadi va `Caller` qaytaradi."""
     store = nonces or NonceStore(MAX_SKEW_SECONDS * 2, clock)
@@ -162,6 +187,8 @@ def make_dependency(
         ):
             raise _unauthorized()
 
+        # Tana faqat sarlavhalar shakli to'g'ri bo'lgandan keyin va chegara ichida o'qiladi.
+        body = await _read_bounded(request, max_body_bytes)
         message = canonical_string(
             method=request.method,
             path=request.url.path,
@@ -169,7 +196,7 @@ def make_dependency(
             timestamp=timestamp,
             nonce=nonce,
             user_id=user_id,
-            body=await request.body(),
+            body=body,
         )
         expected = hmac.new(key, message.encode(), hashlib.sha256).hexdigest()
         # Avval imzo, keyin vaqt va nonce: noto'g'ri imzo nonce'ni "yoqib yubormaydi".
