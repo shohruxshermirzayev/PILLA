@@ -42,8 +42,8 @@ Holat: rejalashtirilgan. Har bir manzil amalga oshirilganda shu hujjat yangilana
 | POST | `/api/auth/logout` | Chiqish: oddiy HTML forma, javob 303 bilan bosh sahifaga to'liq o'tish (brauzer xotirasidagi sahifalar tozalanadi, D-52); boshqa saytdan kelgan so'rov 403. **Amalga oshirilgan** | 1 |
 | POST | `/api/auth/recover/email` | Email orqali tiklash havolasi | 1 |
 | POST | `/api/admin/recovery-codes` | Admin yordamida tiklash kodi | 1 |
-| POST | `/api/admin/registrations/:id/decision` | Tasdiqlash, rad etish, ma'lumot so'rash | 1 |
-| POST | `/api/admin/users/:id/roles` | Rol berish yoki olish | 1 |
+| POST | Ariza bo'yicha qaror (server amali, D-53) | Tasdiqlash, rad etish, ma'lumot so'rash — `review_registration` orqali. **Amalga oshirilgan** (sahifa `/{til}/admin`) | 1 |
+| POST | Rol berish/olish, bloklash (server amallari, D-53) | `grant_role`, `revoke_role`, `set_profile_blocked` orqali. **Amalga oshirilgan** (sahifa `/{til}/admin/users`) | 1 |
 | POST | `/api/admin/access-grants` | Tech Admin uchun vaqtinchalik kirish | 1 |
 | POST | `/api/files/upload-url`, `/api/files/:id/url` | Imzolangan havolalar | 2 |
 | POST | `/api/projects/:id/orders` | Buyurtma | 6 |

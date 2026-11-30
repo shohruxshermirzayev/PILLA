@@ -39,7 +39,7 @@ Migratsiya tarmoqlari (`migration/m0-prep` … `migration/m6-fastapi`) GitHub'da
 
 Belgilar: ✅ bajarildi · 🔄 bajarilmoqda · ⏳ navbatda · ⛔ BLOCKED ([BLOCKERS.md](BLOCKERS.md)).
 
-**Hozir bajarilayotgan ish:** Phase 1 — Admin bo'limi: arizalar navbati va qarorlar, foydalanuvchilar, rollar, bloklash; Admin uchun TOTP (loyihaning 4-qadami).
+**Hozir bajarilayotgan ish:** Phase 1 — parolni tiklash (Admin yaratgan bir martalik kod; email orqali — lokal pochta tutqich bilan), xavfsizlik sarlavhalari (loyihaning 5–6-qadamlari).
 
 | № | Vazifa | Holat |
 |---|---|---|
@@ -50,9 +50,9 @@ Belgilar: ✅ bajarildi · 🔄 bajarilmoqda · ⏳ navbatda · ⛔ BLOCKED ([BL
 | 5 | Phase 1: 4 til (uz, uz-Cyrl, ru, en) | ✅ bosh sahifa; yangi sahifalar ham 4 tilda yoziladi. Kirill matnini mutaxassis ko'rishi kerak (B-14) |
 | 6 | Phase 1: ro'yxatdan o'tish maydonlari va jadvallari (profil, muassasa, ariza ko'rib chiqish) | ✅ baza: [supabase/migrations/20261130120000_registration.sql](supabase/migrations/20261130120000_registration.sql); D-49, D-50 |
 | 7 | Phase 1: ro'yxatdan o'tish, username bilan kirish, chiqish, seansni yangilash | ✅ server (D-51) va sahifalar (D-52), brauzer testlari bilan |
-| 8 | Phase 1: Admin tasdig'i (ariza navbati, tasdiqlash, rad etish, ma'lumot so'rash), audit bilan | ✅ baza funksiyalari (audit bilan); ⏳ sahifalar |
-| 9 | Phase 1: rol boshqaruvi, bloklash; "kamida bitta Admin" qoidasi | ✅ baza funksiyalari va qoida (trigger; bir vaqtda bajarilgan amallarda ham); ⏳ sahifalar |
-| 10 | Phase 1: Admin va Expert uchun TOTP (qo'shish, kirishda tekshirish) | ⏳ |
+| 8 | Phase 1: Admin tasdig'i (ariza navbati, tasdiqlash, rad etish, ma'lumot so'rash), audit bilan | ✅ D-53 (`/{til}/admin`) |
+| 9 | Phase 1: rol boshqaruvi, bloklash; "kamida bitta Admin" qoidasi | ✅ D-53 (`/{til}/admin/users`) |
+| 10 | Phase 1: Admin va Expert uchun TOTP (qo'shish, kirishda tekshirish) | ✅ D-53 |
 | 11 | Phase 1: parolni tiklash (lokal pochta tutqich bilan; haqiqiy email — ⛔ B-06) | ⏳ |
 | 12 | Phase 1: xavfsizlik sarlavhalari, urinishlar chegarasi | ✅ urinishlar chegarasi (kirish, ro'yxat, username tekshiruvi); ⏳ sarlavhalar, tiklash chegarasi |
 | 13 | Phase 2 va keyingilar | ⏳ [docs/ROADMAP.md](docs/ROADMAP.md) |
@@ -64,14 +64,14 @@ Belgilar: ✅ bajarildi · 🔄 bajarilmoqda · ⏳ navbatda · ⛔ BLOCKED ([BL
 | 1 | Baza: `institutions`, profilga ro'yxat maydonlari, `registration_reviews`; funksiyalar: ariza yaratish (faqat server), arizani ko'rib chiqish, bloklash, rol berish va olish; RLS va huquqlar; testlar ikki muhitda | ✅ 250 test (jarayon ichidagi PostgreSQL) va 281 test (haqiqiy Supabase: haqiqiy Auth, TOTP, REST API, ikki ulanishli poyga testlari); 35 ta ataylab buzish tekshiruvi ([TEST-STATUS.md](TEST-STATUS.md)) |
 | 2 | Server: username → Auth identifikatori, ro'yxatdan o'tish amali (maxfiy kalit bilan), kirish, chiqish, seansni `proxy.ts` da yangilash; testlar haqiqiy Supabase bilan | ✅ `apps/web/src/lib/auth/`, `proxy.ts`, `GET /api/auth/username-available`; birlik 194, yig'ilgan server 39, haqiqiy Supabase bilan 20 test; 30 ta ataylab buzish tekshiruvi. Server amallarining o'zi forma bilan 3-qadamda |
 | 3 | Interfeys: ro'yxatdan o'tish, kirish, ariza holati, talaba bosh sahifasi; 4 til; brauzer testlari (Playwright) | ✅ D-52; brauzer testlari 30 ta (oqimlar, axe, 360 px). Rozilik bandi matni — ⛔ B-05 |
-| 4 | Admin: arizalar navbati va qaror; foydalanuvchilar, rollar, bloklash; TOTP qo'shish va kirishda tekshirish | 🔄 |
+| 4 | Admin: arizalar navbati va qaror; foydalanuvchilar, rollar, bloklash; TOTP qo'shish va kirishda tekshirish | ✅ D-53; brauzer testlari bilan. Muassasalar ma'lumotnomasini tahrirlash — keyinroq |
 | 5 | Parolni tiklash: Admin yaratgan bir martalik kod; email orqali (lokal pochta tutqich bilan) | ⏳ |
 | 6 | Urinishlar chegarasi, xavfsizlik sarlavhalari, `security_events` | ⏳ |
 | 7 | Birinchi Adminni yaratish buyrug'i (D-48) | ✅ `pnpm --filter @pilla/web admin:create`; baza funksiyasi `bootstrap_admin` faqat faol Admin yo'q bo'lganda ishlaydi |
 
 Phase 1 yakuni (ROADMAP): talaba ro'yxatdan o'tadi → Admin tasdiqlaydi → talaba kiradi va faqat o'z ma'lumotini ko'radi; 4 tilda; testlar CI'da haqiqiy Supabase ustida.
 
-**Talaba tomoni tayyor, Admin tomoni hali yo'q.** Talaba brauzer orqali ro'yxatdan o'tadi, kiradi va ariza holatini ko'radi; lekin Admin arizani hozircha faqat baza funksiyasi orqali ko'rib chiqa oladi (Admin sahifalari — 4-qadam). Ro'yxatdan o'tish formasida shaxsiy ma'lumotlarga rozilik bandi yo'q — matn huquqshunosdan kutilmoqda (B-05); haqiqiy foydalanuvchilar uchun ochishdan oldin shart. Butun zanjir (hisob yaratish → ariza → Admin qarori → kirish → seansni yangilash → chiqish) haqiqiy Supabase'da sinalgan: baza funksiyalari REST API orqali, server kodi esa to'g'ridan-to'g'ri (`apps/web/tests/integration`).
+**Ro'yxatdan o'tishning butun zanjiri brauzerda ishlaydi:** talaba ro'yxatdan o'tadi → Admin (TOTP bilan) arizani ko'rib chiqadi → talaba kiradi va o'z sahifasini ko'radi. Qolgan: parolni tiklash, xavfsizlik sarlavhalari, muassasalar ma'lumotnomasini tahrirlash. Ro'yxatdan o'tish formasida shaxsiy ma'lumotlarga rozilik bandi yo'q — matn huquqshunosdan kutilmoqda (B-05); haqiqiy foydalanuvchilar uchun ochishdan oldin shart. Butun zanjir (hisob yaratish → ariza → Admin qarori → kirish → seansni yangilash → chiqish) haqiqiy Supabase'da sinalgan: baza funksiyalari REST API orqali, server kodi esa to'g'ridan-to'g'ri (`apps/web/tests/integration`).
 
 Keyingi qadamlarda hisobga olinadigan narsalar:
 

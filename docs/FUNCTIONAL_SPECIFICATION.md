@@ -9,11 +9,11 @@ Har bir talabda: raqam, faza, holat (✅ bajarildi · ⏳ rejalashtirilgan). Man
 | AUTH-01 | Majburiy va ixtiyoriy maydonlar (BR-01, BR-02) | 1 | ✅ baza, server va forma (4 til; brauzer testlari bilan) |
 | AUTH-02 | Username yagona, harf registriga bog'liq emas; qoidalar `packages/shared` | 1 | ✅ (yozish paytida bandlik tekshiruvi bilan) |
 | AUTH-03 | Telefon `+998XXXXXXXXX` ga keltiriladi va yagona | 1 | ✅ |
-| AUTH-04 | Ariza `pending` holatda; Admin tasdiqlaydi, rad etadi yoki qo'shimcha ma'lumot so'raydi; foydalanuvchiga bildirishnoma | 1 | ✅ ariza, holat sahifasi (kutilmoqda, ma'lumot so'ralgan — qayta yuborish formasi bilan, rad etilgan, bloklangan); ⏳ Admin sahifalari, bildirishnoma |
+| AUTH-04 | Ariza `pending` holatda; Admin tasdiqlaydi, rad etadi yoki qo'shimcha ma'lumot so'raydi; foydalanuvchiga bildirishnoma | 1 | ✅ ariza, holat sahifasi, Admin arizalar navbati va qarorlar (D-53); ⏳ bildirishnoma |
 | AUTH-05 | Email berilsa tasdiqlanadi | 1 | ⏳ |
 | AUTH-06 | Kirish username + parol bilan; tasdiqlanmagan hisob faqat ariza holatini ko'radi | 1 | ✅ (baza, server, sahifa; brauzer testlari bilan) |
 | AUTH-07 | Parol tiklash: email orqali yoki Admin yaratgan bir martalik kod bilan; Admin parolni ko'rmaydi | 1 | ⏳ |
-| AUTH-08 | Admin va Expert uchun 2FA (TOTP) majburiy | 1 | ✅ bazada tekshiriladi (M4), ⏳ TOTP qo'shish sahifasi |
+| AUTH-08 | Admin va Expert uchun 2FA (TOTP) majburiy | 1 | ✅ bazada tekshiriladi va interfeysda sozlanadi/so'raladi (D-53), brauzer testlari bilan |
 | AUTH-09 | Seanslar ro'yxati, masofadan tugatish, avtomatik muddat | 1 | ⏳ |
 | AUTH-10 | Yangi qurilmadan kirish haqida ogohlantirish; shubhali faollikni qayd etish | 1 | ⏳ |
 | AUTH-11 | Urinishlar chegarasi (kirish, ro'yxat, tiklash) | 1 | ✅ kirish, ro'yxat, username tekshiruvi (D-51); ⏳ tiklash (AUTH-07 bilan) |
