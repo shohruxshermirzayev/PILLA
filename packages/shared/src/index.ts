@@ -8,3 +8,4 @@ export * from './text/uzbek.js';
 export * from './text/transliterate.js';
 export * from './auth/phone.js';
 export * from './auth/username.js';
+export * from './auth/password.js';
