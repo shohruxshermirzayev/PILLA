@@ -21,7 +21,8 @@ from pydantic import (
     model_validator,
 )
 
-from .internal_auth import DEFAULT_MAX_BODY_BYTES, MIN_SECRET_LENGTH
+from .body_limit import DEFAULT_MAX_BODY_BYTES
+from .internal_auth import MIN_SECRET_LENGTH
 from .limits import Limits, Pricing
 from .providers.claude import DEFAULT_MODEL as DEFAULT_CLAUDE_MODEL
 

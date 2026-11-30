@@ -231,8 +231,10 @@ def test_katta_tana_imzo_hisoblanmasdan_rad_etiladi(monkeypatch: pytest.MonkeyPa
     assert calls == []
 
 
-def test_imzosiz_sorov_tanani_oqimasdan_401() -> None:
-    assert make_small(10).post("/ai/_probe", content=b"x" * 11).status_code == 401
+def test_imzosiz_sorov_401_katta_tana_413() -> None:
+    http = make_small(10)
+    assert http.post("/ai/_probe", content=b"x" * 5).status_code == 401
+    assert http.post("/ai/_probe", content=b"x" * 11).status_code == 413
 
 
 def test_notogri_chegara_sozlamasi_rad_etiladi() -> None:
