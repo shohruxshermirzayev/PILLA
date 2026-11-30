@@ -1,0 +1,48 @@
+import { defineConfig, devices } from "@playwright/test";
+
+/**
+ * Brauzer testlari (docs/QA_TEST_PLAN.md): yig'ilgan ilova (`next start`) haqiqiy Supabase bilan, haqiqiy
+ * brauzerda. Kerak: `pnpm build`, ishlab turgan Supabase va muhit o'zgaruvchilari — SUPABASE_API_URL,
+ * SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY, SUPABASE_DB_URL (supabase/README.md).
+ *
+ * Brauzer: CI'da Playwright'ning Chromium'i; lokalda `PLAYWRIGHT_CHANNEL=chrome` bilan o'rnatilgan Chrome.
+ */
+const port = Number(process.env.PILLA_BROWSER_PORT ?? 3210);
+const baseURL = `http://localhost:${port}`;
+const channel = process.env.PLAYWRIGHT_CHANNEL || undefined;
+
+export default defineConfig({
+  testDir: "tests/browser",
+  fullyParallel: false,
+  workers: 1,
+  forbidOnly: Boolean(process.env.CI),
+  retries: 0,
+  timeout: 60_000,
+  expect: { timeout: 10_000 },
+  reporter: process.env.PLAYWRIGHT_JSON_OUTPUT_NAME ? [["list"], ["json"]] : "list",
+  outputDir: "test-results/browser",
+  use: { baseURL, trace: "retain-on-failure", screenshot: "only-on-failure" },
+  projects: [
+    // Asosiy oqimlar va qulaylik tekshiruvi — kompyuter ekranida.
+    { name: "desktop", testIgnore: /layout\.spec\.ts/, use: { ...devices["Desktop Chrome"], channel, locale: "uz-UZ" } },
+    // Telefon: 360 px kenglik, gorizontal aylanish yo'q, bosiladigan maydonlar 44 px dan kichik emas.
+    {
+      name: "mobile",
+      testMatch: /layout\.spec\.ts/,
+      use: { ...devices["Pixel 7"], channel, viewport: { width: 360, height: 780 }, locale: "uz-UZ" },
+    },
+  ],
+  webServer: {
+    command: `node node_modules/next/dist/bin/next start -p ${port} -H localhost`,
+    url: `${baseURL}/api/health`,
+    reuseExistingServer: false,
+    timeout: 60_000,
+    env: {
+      NODE_ENV: "production",
+      NEXT_TELEMETRY_DISABLED: "1",
+      SUPABASE_URL: process.env.SUPABASE_API_URL ?? "",
+      SUPABASE_PUBLISHABLE_KEY: process.env.SUPABASE_PUBLISHABLE_KEY ?? "",
+      SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY ?? "",
+    },
+  },
+});

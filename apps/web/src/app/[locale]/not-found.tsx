@@ -7,8 +7,9 @@ export default function NotFound() {
 
   return (
     <main id="main" className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 py-10 sm:px-8">
-      <Link href="/" aria-label={t("Common.home")} className="inline-flex h-11 items-center self-start rounded-md">
+      <Link href="/" className="inline-flex h-11 items-center self-start rounded-md">
         <Logo name={t("Common.brand")} />
+        <span className="sr-only">{t("Common.home")}</span>
       </Link>
       <div className="my-auto py-20">
         <h1 className="font-serif text-4xl leading-tight font-medium">{t("NotFound.title")}</h1>

@@ -69,13 +69,16 @@ export function LocaleSwitcher({ variant = "compact" }: { variant?: "compact" | 
                 locale={locale}
                 lang={locale}
                 title={t(locale)}
-                aria-label={t(locale)}
                 aria-current={selected ? "true" : undefined}
                 className={`grid h-9 min-w-11 place-items-center rounded-full px-2.5 transition-colors duration-150 ${
                   selected ? "bg-ink text-bg" : "text-muted hover:text-ink"
                 }`}
               >
-                {LOCALE_SHORT_NAMES[locale]}
+                {/* Ko'rinadigan qisqa nom havola nomining boshida turadi (WCAG 2.5.3), to'liq nom — ekran o'quvchi uchun. */}
+                <span>
+                  {LOCALE_SHORT_NAMES[locale]}
+                  <span className="sr-only"> — {t(locale)}</span>
+                </span>
               </Link>
             </li>
           );

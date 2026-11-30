@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import { LearningPath } from "@/components/home/journey";
+import { Link } from "@/i18n/navigation";
 import { THREAD_HEIGHT, THREAD_WIDTH, buildThreadPath } from "@/lib/thread-path";
 
 // Sof hisob: modul yuklanganda bir marta bajariladi.
@@ -16,14 +17,14 @@ export function Hero() {
       <p className="mt-6 max-w-[56ch] text-lg leading-relaxed text-muted">{t("hero.subtitle")}</p>
 
       <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
-        <a
-          href="#modules"
+        <Link
+          href="/register"
           className="inline-flex h-12 items-center rounded-full bg-primary px-6 font-medium text-primary-fg transition-colors duration-150 hover:bg-primary-hover"
         >
           {t("hero.primary")}
-        </a>
+        </Link>
         <a
-          href="#research"
+          href="#modules"
           className="inline-flex h-11 items-center font-medium underline decoration-thread decoration-2 underline-offset-[6px] transition-colors duration-150 hover:text-primary"
         >
           {t("hero.secondary")}

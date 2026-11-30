@@ -1,6 +1,7 @@
 import createMiddleware from "next-intl/middleware";
-import type { NextRequest } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
 import { routing } from "./i18n/routing";
+import { isSessionCookie } from "./lib/supabase/session-cookie";
 import { refreshSession } from "./lib/supabase/session-refresh";
 
 // Til prefiksi yo'q manzilni foydalanuvchi tiliga yo'naltiradi:
@@ -14,8 +15,20 @@ const handleLocale = createMiddleware(routing);
  */
 export default async function proxy(request: NextRequest) {
   const applySession = await refreshSession(request);
+
+  // Hisob sahifalari: seans umuman yo'q bo'lsa darhol kirish sahifasiga (tezkor tekshiruv). Asosiy
+  // tekshiruv sahifaning o'zida va bazada: cookie bo'lishi seans haqiqiyligini anglatmaydi.
+  const account = ACCOUNT_PATH.exec(request.nextUrl.pathname);
+  if (account && !request.cookies.getAll().some((cookie) => isSessionCookie(cookie.name) && cookie.value !== "")) {
+    const locale = routing.locales.find((candidate) => candidate.toLowerCase() === account[1]!.toLowerCase()) ?? routing.defaultLocale;
+    return applySession(NextResponse.redirect(new URL(`/${locale}/login`, request.url)));
+  }
+
   return applySession(handleLocale(request));
 }
+
+/** `/{til}/app` va uning ichidagi sahifalar. */
+const ACCOUNT_PATH = new RegExp(`^/(${routing.locales.join("|")})/app(?:/|$)`, "i");
 
 export const config = {
   // API, Next.js ichki fayllari va nuqtali manzillar (rasm, shrift, favicon) bundan mustasno.

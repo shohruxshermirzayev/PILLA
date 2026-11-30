@@ -13,7 +13,10 @@
   "Nav": {
     "label": "Main navigation",
     "modules": "Modules",
-    "research": "Research"
+    "research": "Research",
+    "signIn": "Sign in",
+    "register": "Register",
+    "account": "My account"
   },
   "Locale": {
     "label": "Language",
@@ -32,8 +35,8 @@
     "hero": {
       "title": "From Learner to Educator",
       "subtitle": "PILLA helps future primary-school teachers master the Uzbek language, analyse model lessons, and prepare lessons of their own.",
-      "primary": "Explore the modules",
-      "secondary": "About the research",
+      "primary": "Register",
+      "secondary": "Explore the modules",
       "threadAlt": "A single silk thread draws the five stages of the learning path: modules P, I, L, L, and A.",
       "pathLabel": "Recommended learning path"
     },
@@ -88,5 +91,202 @@
     "title": "Page not found",
     "description": "The page you are looking for does not exist or has been moved.",
     "back": "Back to the home page"
+  },
+  "Auth": {
+    "register": {
+      "metaTitle": "Register",
+      "title": "Register",
+      "intro": "An administrator reviews every application. Once it is approved, the learning sections of the platform open up.",
+      "sections": {
+        "account": "Account",
+        "person": "Personal details",
+        "study": "Place of study"
+      },
+      "optional": "optional",
+      "submit": "Send application",
+      "pending": "Sending…",
+      "haveAccount": "Already have an account?",
+      "signInLink": "Sign in",
+      "institutionsUnavailable": "The list of universities could not be loaded. Type the name of your university."
+    },
+    "login": {
+      "metaTitle": "Sign in",
+      "title": "Sign in to the platform",
+      "intro": "Enter the username and password you chose when you registered.",
+      "submit": "Sign in",
+      "pending": "Checking…",
+      "noAccount": "No account yet?",
+      "registerLink": "Register",
+      "registered": "Your application has been sent. Now sign in with your username and password."
+    },
+    "fields": {
+      "username": {
+        "label": "Username",
+        "hint": "3–30 characters: Latin letters, digits, underscore and dot. You sign in with this name.",
+        "placeholder": "aziza_karimova",
+        "checking": "Checking…",
+        "available": "This name is free"
+      },
+      "password": {
+        "label": "Password",
+        "hint": "At least 10 characters. Easy-to-guess passwords are not accepted.",
+        "show": "Show password",
+        "hide": "Hide password"
+      },
+      "passwordConfirm": {
+        "label": "Repeat the password"
+      },
+      "lastName": {
+        "label": "Last name"
+      },
+      "firstName": {
+        "label": "First name"
+      },
+      "patronymic": {
+        "label": "Patronymic"
+      },
+      "phone": {
+        "label": "Phone number",
+        "placeholder": "+998 90 123 45 67"
+      },
+      "birthDate": {
+        "label": "Date of birth"
+      },
+      "birthPlace": {
+        "label": "Place of birth"
+      },
+      "email": {
+        "label": "Email",
+        "hint": "For password recovery and notifications. Confirmed later.",
+        "placeholder": "aziza@example.uz"
+      },
+      "institution": {
+        "label": "University",
+        "placeholder": "Choose",
+        "other": "Other (not in the list)"
+      },
+      "institutionOther": {
+        "label": "University name"
+      },
+      "facultyName": {
+        "label": "Faculty"
+      },
+      "specializationName": {
+        "label": "Programme"
+      },
+      "courseYear": {
+        "label": "Year of study",
+        "placeholder": "Choose",
+        "option": "Year {year}"
+      },
+      "groupName": {
+        "label": "Group"
+      }
+    },
+    "fieldErrors": {
+      "required": "Fill in this field",
+      "too_short": "Enter at least {min, plural, one {# character} other {# characters}}",
+      "too_long": "Enter at most {max, plural, one {# character} other {# characters}}",
+      "invalid": "Check this value",
+      "username": {
+        "too_short": "The username needs at least 3 characters",
+        "invalid_start": "The username must start with a Latin letter",
+        "invalid_chars": "Use only Latin letters, digits, underscore and dot",
+        "reserved": "This name cannot be chosen",
+        "taken": "This name is taken. Choose another one"
+      },
+      "password": {
+        "too_short": "The password needs at least 10 characters",
+        "too_long": "The password is too long",
+        "too_common": "This password is easy to guess. Combine unexpected words and characters",
+        "same_as_username": "The password must not resemble the username"
+      },
+      "passwordConfirm": {
+        "mismatch": "The passwords do not match"
+      },
+      "phone": {
+        "invalid": "Enter the number as +998 90 123 45 67",
+        "taken": "Someone has already registered with this number"
+      },
+      "email": {
+        "invalid": "Check the email address",
+        "taken": "Someone has already registered with this address"
+      },
+      "birthDate": {
+        "invalid": "Check the date",
+        "in_future": "The date cannot be in the future",
+        "too_early": "Check the date"
+      },
+      "courseYear": {
+        "required": "Choose the year of study",
+        "invalid": "Choose the year of study"
+      },
+      "institutionId": {
+        "required": "Choose from the list or type the university name",
+        "invalid": "Choose the university from the list again"
+      }
+    },
+    "errors": {
+      "INVALID_INPUT": "The form has errors. Check the marked fields.",
+      "INVALID_CREDENTIALS": "The username or password is incorrect.",
+      "RATE_LIMITED": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
+      "UNAVAILABLE": "The service is temporarily unavailable. Try again a little later.",
+      "INTERNAL": "Something unexpected went wrong. Try again."
+    }
+  },
+  "Account": {
+    "metaTitle": "My account",
+    "signOut": "Sign out",
+    "loading": "Loading…",
+    "unavailable": "Your details could not be loaded. Refresh the page a little later.",
+    "status": {
+      "pending": {
+        "title": "Your application is under review",
+        "body": "An administrator is checking your application. Once it is approved, the learning sections open on this page."
+      },
+      "info_requested": {
+        "title": "More information needed",
+        "body": "An administrator asked you to complete your application. Update the details and send it again.",
+        "reason": "Administrator's note",
+        "submit": "Send the application again",
+        "pending": "Sending…"
+      },
+      "rejected": {
+        "title": "Application declined",
+        "body": "An administrator did not approve your application.",
+        "reason": "Reason"
+      },
+      "blocked": {
+        "title": "Account blocked",
+        "body": "An administrator has blocked your account. Contact the administrator for details."
+      }
+    },
+    "summary": {
+      "title": "Application details",
+      "name": "Full name",
+      "username": "Username",
+      "phone": "Phone",
+      "institution": "University",
+      "faculty": "Faculty",
+      "specialization": "Programme",
+      "course": "Year of study",
+      "group": "Group"
+    },
+    "home": {
+      "greeting": "Welcome, {name}!",
+      "intro": "Your account is approved. The platform is still being built: the learning modules will open one after another.",
+      "modulesTitle": "Modules",
+      "soon": "Coming soon",
+      "roles": {
+        "student": "Student",
+        "expert": "Expert",
+        "tech_admin": "Technical administrator",
+        "admin": "Administrator"
+      }
+    },
+    "missingProfile": {
+      "title": "Account details not found",
+      "body": "There is no application for this account. Sign out and register again, or contact the administrator."
+    }
   }
 }

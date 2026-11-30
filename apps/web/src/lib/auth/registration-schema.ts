@@ -214,6 +214,91 @@ function isRegistrationField(value: string): value is RegistrationField {
   return (REGISTRATION_FIELDS as readonly string[]).includes(value);
 }
 
+/**
+ * Arizani to'ldirib qayta yuborish (Admin qo'shimcha ma'lumot so'raganda): username, parol, email va til
+ * o'zgarmaydi — qolgan maydonlar ro'yxatdan o'tishdagi qoidalar bilan tekshiriladi.
+ */
+export const RESUBMISSION_FIELDS = [
+  "phone",
+  "firstName",
+  "lastName",
+  "patronymic",
+  "institutionId",
+  "institutionOther",
+  "facultyName",
+  "specializationName",
+  "courseYear",
+  "groupName",
+  "birthDate",
+  "birthPlace",
+] as const satisfies readonly RegistrationField[];
+
+export type ResubmissionField = (typeof RESUBMISSION_FIELDS)[number];
+export type Resubmission = Pick<Registration, ResubmissionField>;
+
+const resubmissionSchema = registrationSchema.pick({
+  phone: true,
+  firstName: true,
+  lastName: true,
+  patronymic: true,
+  institutionId: true,
+  institutionOther: true,
+  facultyName: true,
+  specializationName: true,
+  courseYear: true,
+  groupName: true,
+  birthDate: true,
+  birthPlace: true,
+});
+
+export type ParsedResubmission =
+  | { ok: true; value: Resubmission }
+  | { ok: false; fields: Partial<Record<ResubmissionField, string>> };
+
+export function parseResubmission(raw: Record<string, unknown>, today: string = todayInTashkent()): ParsedResubmission {
+  const result = resubmissionSchema.safeParse(raw);
+  const fields: Partial<Record<ResubmissionField, string>> = {};
+  if (!result.success) {
+    for (const issue of result.error.issues) {
+      const field = issue.path[0];
+      if (typeof field === "string" && isResubmissionField(field) && !(field in fields)) fields[field] = issue.message;
+    }
+  }
+  const isBlank = (value: unknown) => value === undefined || value === null || (typeof value === "string" && value.trim() === "");
+  if (!fields.institutionId && !fields.institutionOther && isBlank(raw.institutionId) && isBlank(raw.institutionOther)) {
+    fields.institutionId = "required";
+  }
+  const birthDate = typeof raw.birthDate === "string" ? raw.birthDate.trim() : "";
+  if (birthDate && !fields.birthDate) {
+    if (birthDate > today) fields.birthDate = "in_future";
+    else if (birthDate < EARLIEST_BIRTH_DATE) fields.birthDate = "too_early";
+  }
+  if (!result.success || Object.keys(fields).length > 0) return { ok: false, fields };
+
+  const value = result.data;
+  return {
+    ok: true,
+    value: {
+      phone: value.phone,
+      firstName: value.firstName,
+      lastName: value.lastName,
+      patronymic: value.patronymic,
+      institutionId: value.institutionId ?? null,
+      institutionOther: value.institutionId ? null : (value.institutionOther ?? null),
+      facultyName: value.facultyName,
+      specializationName: value.specializationName,
+      courseYear: value.courseYear,
+      groupName: value.groupName,
+      birthDate: value.birthDate ?? null,
+      birthPlace: value.birthPlace ?? null,
+    },
+  };
+}
+
+function isResubmissionField(value: string): value is ResubmissionField {
+  return (RESUBMISSION_FIELDS as readonly string[]).includes(value);
+}
+
 /** Bugungi sana Toshkent vaqti bo'yicha (`YYYY-MM-DD`). */
 export function todayInTashkent(now: Date = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tashkent" }).format(now);

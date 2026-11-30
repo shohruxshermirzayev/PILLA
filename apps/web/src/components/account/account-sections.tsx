@@ -1,0 +1,119 @@
+import { MODULES } from "@pilla/shared";
+import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
+import { formatUzPhone } from "@pilla/shared";
+import type { AccountProfile } from "@/lib/account";
+
+/** Hisob sahifasining bo'limlari (server komponentlari). */
+
+export function StatusPanel({
+  tone,
+  title,
+  body,
+  reasonLabel,
+  reason,
+  children,
+}: {
+  tone: "waiting" | "action" | "stopped";
+  title: string;
+  body: string;
+  reasonLabel?: string;
+  reason?: string | null;
+  children?: ReactNode;
+}) {
+  const accent = tone === "waiting" ? "bg-thread" : tone === "action" ? "bg-warning" : "bg-danger";
+  return (
+    <section aria-labelledby="account-status" className="relative overflow-hidden rounded-2xl border border-line bg-surface p-6 sm:p-8">
+      <span aria-hidden="true" className={`absolute inset-y-0 left-0 w-1 ${accent}`} />
+      <h1 id="account-status" className="font-serif text-[clamp(1.75rem,4vw,2.25rem)] leading-tight font-medium">
+        {title}
+      </h1>
+      <p className="mt-3 max-w-[62ch] text-[1.05rem] leading-relaxed text-muted">{body}</p>
+      {reason && reasonLabel && (
+        <figure className="mt-6 rounded-xl bg-surface-2 px-5 py-4">
+          <figcaption className="text-sm font-medium text-muted">{reasonLabel}</figcaption>
+          <blockquote className="mt-1.5 text-[1.05rem] leading-relaxed whitespace-pre-line">{reason}</blockquote>
+        </figure>
+      )}
+      {children}
+    </section>
+  );
+}
+
+export function ApplicationSummary({ profile, institutionLabel }: { profile: AccountProfile; institutionLabel: string | null }) {
+  const t = useTranslations("Account.summary");
+  const tc = useTranslations("Auth.fields.courseYear");
+  const rows: [string, string | null][] = [
+    [t("name"), [profile.lastName, profile.firstName, profile.patronymic].filter(Boolean).join(" ")],
+    [t("username"), profile.username],
+    [t("phone"), profile.phone ? formatUzPhone(profile.phone) : null],
+    [t("institution"), institutionLabel],
+    [t("faculty"), profile.facultyName],
+    [t("specialization"), profile.specializationName],
+    [t("course"), profile.courseYear ? tc("option", { year: profile.courseYear }) : null],
+    [t("group"), profile.groupName],
+  ];
+  return (
+    <section aria-labelledby="application-summary" className="mt-8">
+      <h2 id="application-summary" className="font-serif text-xl font-medium">
+        {t("title")}
+      </h2>
+      <dl className="mt-4 divide-y divide-line rounded-2xl border border-line bg-surface">
+        {rows
+          .filter((row): row is [string, string] => Boolean(row[1]))
+          .map(([label, value]) => (
+            <div key={label} className="grid gap-1 px-5 py-3.5 sm:grid-cols-[14rem_1fr] sm:gap-6">
+              <dt className="text-sm text-muted sm:text-[0.95rem]">{label}</dt>
+              <dd className="break-words">{value}</dd>
+            </div>
+          ))}
+      </dl>
+    </section>
+  );
+}
+
+export function StudentHome({ firstName, roles }: { firstName: string; roles: string[] }) {
+  const t = useTranslations("Account.home");
+  const tm = useTranslations("Home.modules");
+  const knownRoles = roles.filter((role): role is "student" | "expert" | "tech_admin" | "admin" =>
+    ["student", "expert", "tech_admin", "admin"].includes(role),
+  );
+  return (
+    <>
+      <section aria-labelledby="account-greeting">
+        <h1 id="account-greeting" className="font-serif text-[clamp(2rem,5vw,2.75rem)] leading-[1.1] font-medium">
+          {t("greeting", { name: firstName })}
+        </h1>
+        {knownRoles.length > 0 && (
+          <ul className="mt-4 flex flex-wrap gap-2">
+            {knownRoles.map((role) => (
+              <li key={role} className="rounded-full border border-line px-3 py-1 text-sm">
+                {t(`roles.${role}`)}
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="mt-4 max-w-[62ch] text-[1.05rem] leading-relaxed text-muted">{t("intro")}</p>
+      </section>
+
+      <section aria-labelledby="account-modules" className="mt-12">
+        <h2 id="account-modules" className="font-serif text-2xl font-medium">
+          {t("modulesTitle")}
+        </h2>
+        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {MODULES.map((module) => (
+            <li key={module.code} className="flex gap-4 rounded-2xl border border-line bg-surface p-5">
+              <span aria-hidden="true" className="font-serif text-[2.5rem] leading-none font-medium text-muted">
+                {module.letter}
+              </span>
+              <div>
+                <h3 className="font-semibold">{tm(`${module.code}.name`)}</h3>
+                <p className="mt-1.5 inline-flex rounded-full bg-surface-2 px-2.5 py-0.5 text-sm text-muted">{t("soon")}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
+  );
+}

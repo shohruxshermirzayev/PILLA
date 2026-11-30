@@ -43,3 +43,7 @@ content-inbox/
 next-env.d.ts
 .vercel/
 *.pem
+
+# Brauzer testlari natijalari (Playwright)
+test-results/
+playwright-report/

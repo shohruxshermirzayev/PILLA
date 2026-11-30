@@ -41,4 +41,7 @@ Spetsifikatsiya: `docs/` (asosiylari: `UX_UI_DESIGN_SYSTEM.md`, `LOCALIZATION_AN
 - Xato sababi (manzil, port, baza xatosi matni) javobga chiqarilmaydi.
 - Testlar: `pnpm test` — birlik (`tests/unit`), Next.js'siz; `pnpm test:e2e` — yig'ilgan ilova haqiqiy server sifatida (`tests/e2e`; avval `pnpm build`). Supabase o'rnida `tests/support/fake-supabase.ts`.
   `pnpm test:integration` — server kodi haqiqiy Supabase bilan (`tests/integration`; muhit o'zgaruvchilari: supabase/README.md). Berilmasa o'tkazib yuboriladi; CI'da doim yuradi.
+  `pnpm test:browser` — Playwright: yig'ilgan ilova + haqiqiy Supabase, haqiqiy brauzerda (`tests/browser`): oqimlar, axe (WCAG 2.2 AA, ikki mavzu), 360 px ekran 4 tilda. Lokalda `PLAYWRIGHT_CHANNEL=chrome` (o'rnatilgan Chrome). Matnlar tarjima fayllaridan olinadi.
+- Hisob sahifalari `src/app/[locale]/(app)/`, kirish sahifalari `(auth)/`. Seansni o'qiydigan qism `<Suspense>` ichida va `connection()` dan keyin (Auth mijozi joriy vaqtni ishlatadi; oldindan tayyorlash paytida bu xato).
+- Next.js avvalgi sahifalarni brauzer xotirasida yashirin saqlaydi (holatni saqlash): shuning uchun chiqish oddiy forma bilan (`/api/auth/logout`), sahifa to'liq qayta yuklanadi.
 - `cacheComponents` yoqilgan: har bir so'rovda bajarilishi kerak bo'lgan route handler boshida `await connection()` chaqiradi.

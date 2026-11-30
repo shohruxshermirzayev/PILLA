@@ -304,3 +304,62 @@ describe("ro'yxatdan o'tish formasi sxemasi", () => {
     expect(todayInTashkent(new Date("2026-11-30T18:59:59Z"))).toBe("2026-11-30");
   });
 });
+
+describe("arizani qayta yuborish sxemasi", () => {
+  const resubmission = (overrides: Record<string, unknown> = {}): Record<string, unknown> => ({
+    phone: "+998 91 765 43 21",
+    firstName: "Aziza",
+    lastName: "Karimova",
+    patronymic: "Anvar qizi",
+    institutionId: "",
+    institutionOther: "Farg'ona davlat universiteti",
+    facultyName: "Pedagogika fakulteti",
+    specializationName: "Boshlang'ich ta'lim",
+    courseYear: "3",
+    groupName: " BT-21-uzb ",
+    birthDate: "",
+    birthPlace: "",
+    ...overrides,
+  });
+
+  it("username, parol, email va til talab qilinmaydi; qolganlari me'yorlashtiriladi", async () => {
+    const { parseResubmission } = await import("@/lib/auth/registration-schema");
+    expect(parseResubmission(resubmission(), TODAY)).toEqual({
+      ok: true,
+      value: {
+        phone: "+998917654321",
+        firstName: "Aziza",
+        lastName: "Karimova",
+        patronymic: "Anvar qizi",
+        institutionId: null,
+        institutionOther: "Farg'ona davlat universiteti",
+        facultyName: "Pedagogika fakulteti",
+        specializationName: "Boshlang'ich ta'lim",
+        courseYear: 3,
+        groupName: "BT-21-uzb",
+        birthDate: null,
+        birthPlace: null,
+      },
+    });
+  });
+
+  it("ro'yxatdan o'tishdagi qoidalar amal qiladi", async () => {
+    const { parseResubmission } = await import("@/lib/auth/registration-schema");
+    const result = parseResubmission(
+      resubmission({ phone: "123", courseYear: "8", institutionOther: "", birthDate: "2030-01-01", firstName: "" }),
+      TODAY,
+    );
+    expect(result).toEqual({
+      ok: false,
+      fields: { phone: "invalid", courseYear: "invalid", institutionId: "required", birthDate: "in_future", firstName: "required" },
+    });
+  });
+
+  it("username yoki holat kabi ortiqcha maydonlar natijaga kirmaydi", async () => {
+    const { parseResubmission } = await import("@/lib/auth/registration-schema");
+    const result = parseResubmission(resubmission({ username: "boshqa", status: "active", email: "x@example.uz" }), TODAY);
+    expect(result.ok && Object.keys(result.value)).not.toContain("username");
+    expect(result.ok && Object.keys(result.value)).not.toContain("status");
+    expect(result.ok && Object.keys(result.value)).not.toContain("email");
+  });
+});

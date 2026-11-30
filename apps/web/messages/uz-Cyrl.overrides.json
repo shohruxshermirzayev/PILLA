@@ -1,4 +1,6 @@
 {
   "Home.hero.threadAlt": "Битта ипак толаси ўқув йўлининг беш босқичини чизади: P, I, L, L ва A модуллари.",
-  "Home.modules.subtitle": "Модулларнинг бош ҳарфлари платформа номини ташкил қилади. Тавсия этилган тартиб: P → I → L → L → A; исталган материалга қайтиш мумкин."
+  "Home.modules.subtitle": "Модулларнинг бош ҳарфлари платформа номини ташкил қилади. Тавсия этилган тартиб: P → I → L → L → A; исталган материалга қайтиш мумкин.",
+  "Auth.fields.username.placeholder": "aziza_karimova",
+  "Auth.fields.email.placeholder": "aziza@example.uz"
 }

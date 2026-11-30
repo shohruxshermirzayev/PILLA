@@ -1,0 +1,113 @@
+import type { Metadata } from "next";
+import { formatUzPhone } from "@pilla/shared";
+import { hasLocale, type Locale } from "next-intl";
+import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
+import { ApplicationSummary, StatusPanel, StudentHome } from "@/components/account/account-sections";
+import { ResubmitForm } from "@/components/account/resubmit-form";
+import { FormSkeleton } from "@/components/auth/auth-page";
+import { redirect } from "next/navigation";
+import { getPathname } from "@/i18n/navigation";
+import { routing } from "@/i18n/routing";
+import { type AccountProfile, loadAccount } from "@/lib/account";
+import { todayInTashkent } from "@/lib/auth/registration-schema";
+import { loadInstitutions } from "@/lib/institutions";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return { title: `${t("Account.metaTitle")} — ${t("Common.brand")}` };
+}
+
+/**
+ * Hisob sahifasi: ariza holati yoki (tasdiqlangan hisob uchun) talaba bosh sahifasi.
+ * Seans so'rov vaqtida o'qiladi, shuning uchun mazmun alohida, oqim bilan yuklanadi.
+ */
+export default async function AccountPage({ params }: PageProps<"/[locale]/app">) {
+  const t = await getTranslations("Account");
+  return (
+    <div className="mx-auto w-full max-w-4xl px-5 py-12 sm:px-8 sm:py-16">
+      <Suspense fallback={<FormSkeleton rows={4} label={t("loading")} />}>
+        <Account params={params} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function Account({ params }: { params: PageProps<"/[locale]/app">["params"] }) {
+  const { locale: requested } = await params;
+  const locale: Locale = hasLocale(routing.locales, requested) ? requested : routing.defaultLocale;
+  const t = await getTranslations("Account");
+  const view = await loadAccount(locale);
+
+  if (view.kind === "signed_out") redirect(getPathname({ href: "/login", locale }));
+  if (view.kind === "unavailable") return <StatusPanel tone="stopped" title={t("metaTitle")} body={t("unavailable")} />;
+  if (view.kind === "missing_profile") {
+    return <StatusPanel tone="stopped" title={t("missingProfile.title")} body={t("missingProfile.body")} />;
+  }
+
+  const { profile, review, roles, institutionLabel } = view;
+  switch (profile.status) {
+    case "active":
+      return <StudentHome firstName={profile.firstName} roles={roles} />;
+    case "pending":
+      return (
+        <>
+          <StatusPanel tone="waiting" title={t("status.pending.title")} body={t("status.pending.body")} />
+          <ApplicationSummary profile={profile} institutionLabel={institutionLabel} />
+        </>
+      );
+    case "info_requested": {
+      const institutions = await loadInstitutions(locale);
+      return (
+        <>
+          <StatusPanel
+            tone="action"
+            title={t("status.info_requested.title")}
+            body={t("status.info_requested.body")}
+            reasonLabel={t("status.info_requested.reason")}
+            reason={review?.decision === "info_requested" ? review.reason : null}
+          />
+          <div className="mt-8 rounded-2xl border border-line bg-surface p-5 sm:p-8">
+            <ResubmitForm
+              defaults={resubmissionDefaults(profile)}
+              institutions={institutions.items}
+              institutionsUnavailable={!institutions.ok}
+              today={todayInTashkent()}
+            />
+          </div>
+        </>
+      );
+    }
+    case "rejected":
+      return (
+        <StatusPanel
+          tone="stopped"
+          title={t("status.rejected.title")}
+          body={t("status.rejected.body")}
+          reasonLabel={t("status.rejected.reason")}
+          reason={review?.decision === "rejected" ? review.reason : null}
+        />
+      );
+    default:
+      // Bloklangan (yoki o'chirilgan) hisob: hech qanday ma'lumot ko'rsatilmaydi.
+      return <StatusPanel tone="stopped" title={t("status.blocked.title")} body={t("status.blocked.body")} />;
+  }
+}
+
+/** Saqlangan ariza qiymatlari — qayta yuborish formasining boshlang'ich qiymatlari. */
+function resubmissionDefaults(profile: AccountProfile): Record<string, string> {
+  return {
+    phone: profile.phone ? formatUzPhone(profile.phone) : "",
+    firstName: profile.firstName,
+    lastName: profile.lastName,
+    patronymic: profile.patronymic ?? "",
+    institutionId: profile.institutionId ?? (profile.institutionOther ? "other" : ""),
+    institutionOther: profile.institutionOther ?? "",
+    facultyName: profile.facultyName ?? "",
+    specializationName: profile.specializationName ?? "",
+    courseYear: profile.courseYear ? String(profile.courseYear) : "",
+    groupName: profile.groupName ?? "",
+    birthDate: profile.birthDate ?? "",
+    birthPlace: profile.birthPlace ?? "",
+  };
+}

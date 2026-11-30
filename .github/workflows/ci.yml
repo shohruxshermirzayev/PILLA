@@ -80,7 +80,7 @@ jobs:
       - name: "Himoya: veb-server testlari soni"
         run: |
           pnpm --filter @pilla/web test --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/web-report.json"
-          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-report.json" 194 "veb-server (birlik)"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-report.json" 197 "veb-server (birlik)"
           pnpm --filter @pilla/web test:e2e --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/web-e2e-report.json"
           node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-e2e-report.json" 39 "veb-server (yig'ilgan server)"
 
@@ -355,6 +355,29 @@ jobs:
 
       - name: Veb-server salomatlik manzili haqiqiy Supabase bilan
         run: bash tools/ci/web-health-check.sh
+
+      # Phase 1: ro'yxatdan o'tish, kirish va hisob sahifalari haqiqiy brauzerda (Playwright Chromium):
+      # oqimlar, qulaylik (axe, WCAG 2.2 AA, ikki mavzu), telefon ekrani (360 px, 4 til).
+      - name: Brauzer testlari
+        run: |
+          pnpm --filter @pilla/web exec playwright install --with-deps chromium
+          supabase status -o env > "$RUNNER_TEMP/supabase.env" 2> /dev/null
+          set -a; . "$RUNNER_TEMP/supabase.env"; set +a
+          rm -f "$RUNNER_TEMP/supabase.env"
+          export SUPABASE_DB_URL="$DB_URL" SUPABASE_API_URL="$API_URL"
+          export SUPABASE_PUBLISHABLE_KEY="${PUBLISHABLE_KEY:-$ANON_KEY}" SUPABASE_SECRET_KEY="${SECRET_KEY:-$SERVICE_ROLE_KEY}"
+          export PLAYWRIGHT_JSON_OUTPUT_NAME="$RUNNER_TEMP/browser-report.json"
+          pnpm --filter @pilla/web test:browser
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/browser-report.json" 30 "brauzer testlari"
+
+      - name: Brauzer testlari natijasi (xato bo'lsa)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-natija
+          path: apps/web/test-results/browser
+          retention-days: 7
+          if-no-files-found: ignore
 
       - name: Holat va loglar (xato bo'lsa)
         if: failure()
