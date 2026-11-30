@@ -1,0 +1,32 @@
+# Supabase CLI ni qotirilgan versiyada va nazorat yig'indisi bilan o'rnatadi (docs/M0_READINESS.md K-02).
+# Versiyani yangilash: GitHub nashr sahifasidan yangi `supabase_<versiya>_linux_amd64.tar.gz` ning
+# sha256 qiymatini oling va ikkala qiymatni birga almashtiring. Lokal kompyuterdagi versiya ham shu bo'lsin.
+name: Supabase CLI
+description: Qotirilgan versiyadagi Supabase CLI ni nazorat yig'indisi bilan o'rnatadi
+
+inputs:
+  version:
+    description: Supabase CLI versiyasi
+    default: 3.4.0
+  sha256:
+    description: supabase_<versiya>_linux_amd64.tar.gz faylining sha256 qiymati
+    default: d82f8fc8a1611c45b9422b10378f61df614325f7e25624acda3704544513d6ac
+
+runs:
+  using: composite
+  steps:
+    - name: Supabase CLI
+      shell: bash
+      env:
+        SUPABASE_CLI_VERSION: ${{ inputs.version }}
+        SUPABASE_CLI_SHA256: ${{ inputs.sha256 }}
+      run: |
+        curl -fsSL --retry 3 -o "$RUNNER_TEMP/supabase.tar.gz" "https://github.com/supabase/cli/releases/download/v${SUPABASE_CLI_VERSION}/supabase_${SUPABASE_CLI_VERSION}_linux_amd64.tar.gz"
+        echo "${SUPABASE_CLI_SHA256}  $RUNNER_TEMP/supabase.tar.gz" | sha256sum --check
+        mkdir -p "$RUNNER_TEMP/supabase-cli"
+        tar -xzf "$RUNNER_TEMP/supabase.tar.gz" -C "$RUNNER_TEMP/supabase-cli"
+        echo "$RUNNER_TEMP/supabase-cli" >> "$GITHUB_PATH"
+        # Tashqi telemetriya yo'q (D-21): keyingi barcha qadamlar uchun.
+        echo "DO_NOT_TRACK=1" >> "$GITHUB_ENV"
+        echo "SUPABASE_TELEMETRY_DISABLED=1" >> "$GITHUB_ENV"
+        "$RUNNER_TEMP/supabase-cli/supabase" --version

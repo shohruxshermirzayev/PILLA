@@ -17,6 +17,10 @@ coverage/
 
 # Mahalliy ma'lumot
 .data/
+# Supabase CLI ning vaqtinchalik fayllari va lokal kalitlari
+supabase/.temp/
+supabase/.branches/
+supabase/signing_keys.json
 *.log
 .DS_Store
 tmp/

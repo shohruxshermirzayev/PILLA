@@ -245,13 +245,6 @@ jobs:
     name: Supabase PostgreSQL tekshiruvi
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      # Versiya va nazorat yig'indisi qotirilgan (K-02). Manba: GitHub nashr sahifasidagi sha256.
-      SUPABASE_CLI_VERSION: 3.4.0
-      SUPABASE_CLI_SHA256: d82f8fc8a1611c45b9422b10378f61df614325f7e25624acda3704544513d6ac
-      # Tashqi telemetriya yo'q (D-21).
-      DO_NOT_TRACK: '1'
-      SUPABASE_TELEMETRY_DISABLED: '1'
     steps:
       - uses: actions/checkout@v5
 
@@ -266,16 +259,52 @@ jobs:
       - name: Bog'liqliklar
         run: pnpm install --frozen-lockfile
 
-      - name: Supabase CLI (qotirilgan versiya, nazorat yig'indisi bilan)
-        run: |
-          curl -fsSL --retry 3 -o "$RUNNER_TEMP/supabase.tar.gz" "https://github.com/supabase/cli/releases/download/v${SUPABASE_CLI_VERSION}/supabase_${SUPABASE_CLI_VERSION}_linux_amd64.tar.gz"
-          echo "${SUPABASE_CLI_SHA256}  $RUNNER_TEMP/supabase.tar.gz" | sha256sum --check
-          mkdir -p "$RUNNER_TEMP/supabase-cli"
-          tar -xzf "$RUNNER_TEMP/supabase.tar.gz" -C "$RUNNER_TEMP/supabase-cli"
-          echo "$RUNNER_TEMP/supabase-cli" >> "$GITHUB_PATH"
+      # Versiya va nazorat yig'indisi bitta joyda qotirilgan: .github/actions/setup-supabase-cli.
+      - uses: ./.github/actions/setup-supabase-cli
 
       - name: Yig'ish (umumiy paket)
         run: pnpm --filter @pilla/shared build
 
       - name: Supabase PostgreSQL tekshiruvi
         run: bash tools/ci/supabase-probe.sh
+
+  supabase:
+    # M1: supabase/config.jsonc bilan to'liq lokal to'plam (baza, Auth, API, Storage, Realtime, pochta tutqich)
+    # ishga tushadi va sozlamalar haqiqatan amal qiladi (docs/M1_REPORT.md).
+    name: Supabase lokal muhiti
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+
+      - uses: ./.github/actions/setup-supabase-cli
+
+      # Boshqaruv paneli va ishlatilmaydigan xizmatlar CI'da kerak emas.
+      - name: Ishga tushirish
+        run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta
+
+      - name: Sozlamalar amal qilishini tekshirish
+        run: node tools/ci/supabase-stack-check.mjs
+
+      - name: Bazani qayta yaratish (migratsiyalar bo'sh bazaga)
+        run: supabase db reset
+
+      - name: Qayta yaratilgandan keyin tekshirish
+        run: node tools/ci/supabase-stack-check.mjs
+
+      - name: Holat va loglar (xato bo'lsa)
+        if: failure()
+        run: |
+          docker ps -a --format '{{.Names}} | {{.Status}}'
+          for container in $(docker ps -a --format '{{.Names}}' | grep '^supabase_'); do
+            echo "::error title=supabase: $container::$(docker logs --tail 15 "$container" 2>&1 | tr '\n' ' ' | tr -d '%' | cut -c1-700)"
+          done
+
+      - name: To'xtatish
+        if: always()
+        run: supabase stop --no-backup
