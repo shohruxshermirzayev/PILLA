@@ -48,6 +48,8 @@ const EXPECTED_FUNCTION_GRANTS = [
   'authenticated: set_profile_blocked(uuid, boolean, text)',
   'service_role: create_registration(uuid, text, text, text, text, text, uuid, text, text, text, smallint, text, date, text, text, text)',
   'service_role: health()',
+  'service_role: orphan_auth_user_id(text)',
+  'service_role: rate_limit_hit(text, integer, integer)',
   'service_role: username_available(text)',
 ];
 
@@ -198,6 +200,26 @@ describe('standart himoya: RLS va ruxsatlar', () => {
       'service_role: has_permission(text, permission_scope)',
       'service_role: is_active()',
     ]);
+  });
+
+  it("private sxemasidagi jadvallarda API rollarining hech qanday huquqi yo'q", async () => {
+    const rows = await db.query<{ grant: string }>(
+      `select format('%s: %s on %s', r.rolname, p.privilege, c.relname) as grant
+       from pg_class c
+       join pg_namespace n on n.oid = c.relnamespace
+       cross join (select rolname from pg_roles where rolname in ('anon', 'authenticated', 'service_role')) r
+       cross join unnest(array['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER']) as p(privilege)
+       where n.nspname = 'private' and c.relkind in ('r', 'p', 'v', 'm')
+         and has_table_privilege(r.rolname, c.oid, p.privilege)
+       order by 1`,
+    );
+    expect(rows.map((row) => row.grant)).toEqual([]);
+    const tables = await db.query<{ table_name: string; rls: boolean }>(
+      `select c.relname::text as table_name, c.relrowsecurity as rls
+       from pg_class c join pg_namespace n on n.oid = c.relnamespace
+       where n.nspname = 'private' and c.relkind in ('r', 'p') order by 1`,
+    );
+    expect(tables).toEqual([{ table_name: 'rate_limits', rls: true }]);
   });
 
   it("API rollari private sxemasiga kira olmaydi: undagi funksiyani nomi bilan chaqirib bo'lmaydi", async () => {
