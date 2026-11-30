@@ -88,7 +88,7 @@ Har bir bosqich o'z tarmog'ida; oldingi bosqich tarmog'i ustiga quriladi. Pull r
 | Bosqich | Holat | Tarmoq | Hisobot va dalil |
 |---|---|---|---|
 | M0 — Tayyorgarlik | ✅ Bajarildi (2026-11-30) | `migration/m0-prep` | [M0_REPORT.md](M0_REPORT.md); CI run [46348262749](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46348262749) |
-| M1 — Supabase loyihasi | ⏳ | `migration/m1-supabase` | — |
+| M1 — Supabase loyihasi | ✅ Bajarildi (2026-11-30) | `migration/m1-supabase` | [M1_REPORT.md](M1_REPORT.md); CI run [46349032882](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46349032882) |
 | M2 — Sxema pariteti | ⏳ | `migration/m2-schema` | — |
 | M3 — Test infratuzilmasi | ⏳ | `migration/m3-tests` | — |
 | M4 — RLS | ⏳ | `migration/m4-rls` | — |

@@ -81,7 +81,7 @@ apps/
 packages/
   shared/         Umumiy turlar va qoidalar (TS)
 supabase/
-  config.toml     Lokal Supabase sozlamasi
+  config.jsonc    Lokal Supabase sozlamasi
   migrations/     SQL migratsiyalar (manba)
   tests/          SQL va RLS testlari
 tools/
@@ -91,15 +91,16 @@ infra/
 docs/
 ```
 
-## 5. Amalga oshirilgan holat (2026-11-29)
+## 5. Amalga oshirilgan holat (2026-11-30)
 
 | Qism | Holat |
 |---|---|
 | `apps/web` | Bosh sahifa (1-versiya dizayni, 3 til) |
 | `apps/api` (NestJS + Drizzle) | Mavjud; Phase 1 da `supabase/` ga ko'chiriladi va olib tashlanadi (D-28, D-29) |
 | `packages/shared` | Telefon, username, apostrof, rollar (3 ta; 4 taga kengayadi) |
-| CI | GitHub Actions: 2 ish, o'tmoqda |
-| Supabase, FastAPI, navbat, video | Yo'q |
+| CI | GitHub Actions: 6 ish (eski tizim uchun 3 ta, migratsiya himoyasi, Supabase tekshiruvi, Supabase lokal muhiti), o'tmoqda |
+| Supabase | Lokal va CI muhiti sozlangan ([M1_REPORT.md](M1_REPORT.md)); jadvallar hali yo'q (M2) |
+| FastAPI, navbat, video | Yo'q |
 
 ## 6. Muhitlar
 
