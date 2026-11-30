@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Sanalar Toshkent vaqti 
 
 ### Qo'shildi
 
+- Phase 1, ro'yxatdan o'tish — baza qismi (D-45–D-50): muassasalar ma'lumotnomasi, profilning ro'yxat maydonlari, qarorlar tarixi; ariza yaratish, ko'rib chiqish (tasdiqlash, rad etish, ma'lumot so'rash), qayta yuborish, bloklash, rol berish va olish funksiyalari — har biri ruxsat tekshiruvi va audit bilan bitta tranzaksiyada; "kamida bitta faol Admin" qoidasi trigger bilan va bir vaqtda bajarilgan amallarda ham; audit jurnalida yozilish tartibi (`seq`). Umumiy paketda: Auth identifikatori (`authIdentifier`) va baza xato kodlari (`DATABASE_ERRORS`). Testlar: 250 ta jarayon ichidagi PostgreSQL'da, 281 ta haqiqiy Supabase'da (haqiqiy Auth, TOTP va REST API bilan to'liq zanjir; ikki ulanishli poyga testlari); 35 ta ataylab buzish tekshiruvi. Server va sahifalar hali yo'q.
 - 2-versiya hujjatlar to'plami (`docs/`, 23 ta hujjat) va qarorlar jurnali ([DECISIONS.md](DECISIONS.md)).
 - Phase 0 auditi ([PHASE0_AUDIT.md](PHASE0_AUDIT.md)).
 - Talablarni moslashtirish auditi ([REQUIREMENTS_ALIGNMENT_AUDIT.md](REQUIREMENTS_ALIGNMENT_AUDIT.md)) va uning hujjat tuzatishlari: 1-versiya hujjatlariga "ESKIRGAN" belgisi, agentlarning o'zaro baholashi, bildirishnoma arxitekturasi, D-27 va D-36 (egasining qarori va ish tartibi).
@@ -29,6 +30,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Sanalar Toshkent vaqti 
 
 ### Tuzatildi
 
+- Bir tranzaksiyada yozilgan audit yozuvlarining tartibi aniqlanmas edi (vaqti bir xil, identifikator millisekund aniqligida) — bitta test shu sababli ba'zan yiqilardi. Endi tartibni `audit_logs.seq` beradi (D-50).
+- Test muhiti haqiqiy Supabase'dan farq qilardi: unda Auth manzili yagona emas edi. Endi yagona; muhit testi ikkala muhitda tekshiradi.
 - Yig'ilgan serverda kirill sahifasi cheksiz yo'naltirishga tushardi (maxsus `/uz-cyrl` prefiksi sababli; ishlab chiqish rejimida ko'rinmasdi). Endi manzil til kodining o'zi: `/uz-Cyrl`; kichik harfli yozilish unga yo'naltiriladi.
 - Bosh sahifadagi ikkinchi darajali havola telefonda 44 px dan past edi.
 - `updated_at` yangilanishda ham baza soati bilan yoziladi (K-07, D-41). Avval ilova soati ishlatilgani uchun ilova va baza soatlari farq qilganda vaqt orqaga ketardi; lokal Docker'da bitta test yiqilardi.

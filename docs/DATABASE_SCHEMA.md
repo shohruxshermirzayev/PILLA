@@ -13,7 +13,8 @@ Baza: Supabase PostgreSQL (D-26). Manba: `supabase/migrations/` dagi SQL (D-29).
 | RLS | Har bir jadvalda yoqilgan; siyosatsiz jadval hech kimga ochiq emas. Siyosatlar `private.is_active()` va `private.has_permission()` ga tayanadi: faol hisob, faol rol, kerak bo'lsa `aal2` seans ([M4_REPORT.md](M4_REPORT.md)) |
 | Huquqlar | API rollari (`anon`, `authenticated`, `service_role`) yangi jadvalga hech qanday huquqni avtomatik olmaydi; kerakli huquq migratsiyada aniq `GRANT` bilan beriladi (D-30, [M2_REPORT.md](M2_REPORT.md) §4) |
 | `updated_at` | Baza triggeri yuritadi (`private.set_updated_at()`); ilova yuborgan qiymat hisobga olinmaydi (D-39) |
-| Faqat qo'shiladigan | `audit_logs`, `security_events`, `attempt_answers`, `payment_transactions`, `downloads`, `agent_messages`, `ai_usage`: yangilash, o'chirish va tozalash trigger bilan taqiqlangan |
+| Faqat qo'shiladigan | `audit_logs`, `registration_reviews`, `security_events`, `attempt_answers`, `payment_transactions`, `downloads`, `agent_messages`, `ai_usage`: yangilash, o'chirish va tozalash trigger bilan taqiqlangan |
+| Imtiyozli yozish | Holat, rol va qaror kabi maydonlar faqat bazadagi funksiyalar orqali o'zgaradi: funksiya ruxsatni tekshiradi, o'zgarishni va audit yozuvini bitta tranzaksiyada bajaradi (D-46, §3a). API rollariga bunday jadvallarda faqat o'qish huquqi berilgan |
 | Versiyalash | Dars, savol, baholash shakli, rubrika, manba hujjati, loyiha |
 | O'chirish | Foydalanuvchi kontenti yumshoq o'chiriladi; tadqiqot va audit yozuvlari o'chirilmaydi |
 | Pul | Butun son, so'mda |
@@ -33,14 +34,16 @@ Baza: Supabase PostgreSQL (D-26). Manba: `supabase/migrations/` dagi SQL (D-29).
 
 | Jadval | Asosiy ustunlar | Holat |
 |---|---|---|
-| `profiles` | `id` (= auth.users.id), `username`, `phone`, `first_name`, `last_name`, `patronymic`, `institution_id`, `faculty_id`, `specialization_id`, `course_year`, `group_name`, `birth_date`, `birth_place`, `status` (pending, active, rejected, info_requested, blocked, deleted), `locale`, `theme` | 🔁 Qisman (M2): `id`, `username`, `phone`, `status`, `locale`, `theme`, `is_test_account`, vaqt ustunlari. Ro'yxatdan o'tish maydonlari ⏳ (Phase 1) |
-| `registration_reviews` | `profile_id`, `decision`, `reason`, `decided_by`, `decided_at` | ⏳ |
-| `institutions`, `faculties`, `specializations` | Nom (ko'p tilli), holat | ⏳ |
+| `profiles` | `id` (= auth.users.id), `username`, `phone`, `first_name`, `last_name`, `patronymic`, `institution_id` yoki `institution_other`, `faculty_name`, `specialization_name`, `course_year` (1–6), `group_name`, `birth_date`, `birth_place`, `email`, `email_verified_at`, `status` (pending, active, rejected, info_requested, blocked, deleted), `locale`, `theme`, `is_test_account` | ✅ (M2; ro'yxat maydonlari — Phase 1). Ism va familiya majburiy; o'quv maydonlari formada majburiy, bazada emas (D-47). Fakultet va yo'nalish hozircha matn |
+| `registration_reviews` | `profile_id`, `decision` (approved, rejected, info_requested), `reason`, `decided_by`, `decided_at` | ✅ (Phase 1). Faqat qo'shiladi; rad etish va ma'lumot so'rashda sabab majburiy |
+| `my_registration_reviews` (ko'rinish) | `id`, `decision`, `reason`, `decided_at` — ariza egasi uchun; kim qaror qilgani ko'rsatilmaydi | ✅ (Phase 1) |
+| `institutions` | `name` (ko'p tilli), `status` (active, archived) | ✅ (Phase 1). Faol yozuvlarni kirmagan foydalanuvchi ham o'qiydi (ro'yxatdan o'tish formasi); yozish amallari Admin bo'limi bilan qo'shiladi |
+| `faculties`, `specializations` | Nom (ko'p tilli), holat | ⏳ Hozircha profilda matn sifatida (D-47) |
 | `roles`, `permissions`, `role_permissions` | Kod, tavsif, qamrov; `roles.requires_mfa` | ✅ (M2): 4 rol, 18 ruxsat, `masked` qamrovi |
 | `user_roles` | `user_id`, `role_code`, `granted_by`, `revoked_at` | ✅ (M2) |
 | `expert_assignments` | `expert_id`, `student_id` yoki `group`, `active_from`, `active_to` | ⏳ |
 | `sensitive_access_grants` | `grantee_id`, `subject_id`, `reason`, `expires_at`, `granted_by` | ⏳ |
-| `audit_logs` | `actor_id`, `action`, `entity_type`, `entity_id`, `metadata`, `ip` | ✅ (M2; trigger bilan) |
+| `audit_logs` | `actor_id`, `action`, `entity_type`, `entity_id`, `metadata`, `ip`, `user_agent`, `created_at`, `seq` (yozilish tartibi) | ✅ (M2; trigger bilan). `seq` — Phase 1: bir xil vaqtli yozuvlarning tartibi (D-50) |
 | `security_events` | Kirish urinishlari, yangi qurilma, shubhali faollik | ⏳ |
 | `profiles_masked`, `audit_logs_masked` (ko'rinishlar) | Shaxsiy maydonlarsiz: Technical Administrator uchun | ✅ (M4) |
 
@@ -93,9 +96,27 @@ Baza: Supabase PostgreSQL (D-26). Manba: `supabase/migrations/` dagi SQL (D-29).
 | `studies`, `participants` (psevdonim, rozilik holati), `consent_documents` (versiya, 4 til), `consents` (faqat qo'shiladi), `cohorts` (experimental, control), `cohort_assignments` | ⏳ |
 | `measurement_points`, `instrument_forms`, `intervention_exposure`, `data_quality_flags`, `exports` | ⏳ |
 
+## 3a. Funksiyalar (REST API orqali chaqiriladi)
+
+`public` sxemasidagi har bir funksiya `/rest/v1/rpc/<nom>` manziliga aylanadi. Kim chaqira olishi aniq `GRANT` bilan berilgan va testdagi ro'yxat bilan solishtiriladi ([rls-defaults.test.ts](../supabase/tests/rls-defaults.test.ts)).
+
+| Funksiya | Kim chaqiradi | Vazifasi | Holat |
+|---|---|---|---|
+| `health()` | hamma | Salomatlik tekshiruvi: zanjir bazagacha ishlayotganini bildiradi | ✅ (M5) |
+| `username_available(username)` | faqat server (`service_role`) | Username band emasligi. Urinishlar chegarasi serverda | ✅ (Phase 1) |
+| `create_registration(...)` | faqat server (`service_role`) | Ariza: `pending` profil. Auth hisobi username'ga mos bo'lishi shart (D-45) | ✅ (Phase 1) |
+| `resubmit_registration(...)` | kirgan foydalanuvchi (o'z arizasi) | Qo'shimcha ma'lumot so'ralgan arizani to'ldirib qayta yuborish | ✅ (Phase 1) |
+| `review_registration(profil, qaror, sabab)` | `registrations.review` (Admin, aal2) | Tasdiqlash (Student roli beriladi), rad etish, ma'lumot so'rash | ✅ (Phase 1) |
+| `set_profile_blocked(profil, holat, sabab)` | `users.manage` (Admin, aal2) | Bloklash va blokdan chiqarish | ✅ (Phase 1) |
+| `grant_role(foydalanuvchi, rol)`, `revoke_role(foydalanuvchi, rol)` | `users.manage` (Admin, aal2) | Rol berish va olish (qamrovsiz) | ✅ (Phase 1) |
+
+Xato kodlari (SQLSTATE; manba: `packages/shared` — `DATABASE_ERRORS`): `PL001` topilmadi yoki ruxsat yo'q · `PL002` holat mos emas · `PL003` o'z hisobi ustidan amal · `PL004` oxirgi faol Admin · `PL005` Auth hisobi username'ga mos emas (ichki) · `PL010` username band · `PL011` telefon band · `PL012` email band. Matnni interfeys foydalanuvchi tilida ko'rsatadi.
+
+**Kamida bitta faol Admin** ([ROLE_PERMISSION_MATRIX.md](ROLE_PERMISSION_MATRIX.md) §3): trigger bilan — o'zgarish qaysi yo'l bilan kiritilishidan qat'i nazar (funksiya, server, to'g'ridan-to'g'ri SQL). Admin tarkibini o'zgartiradigan amallar navbat bilan bajariladi: ikki Admin bir vaqtda bir-birining rolini olib tashlay olmaydi (D-49).
+
 ## 4. Migratsiyalar
 
-**2-versiya (manba):** [supabase/migrations/](../supabase/migrations) — hisob, ruxsatlar va audit ([M2_REPORT.md](M2_REPORT.md)). Testlar: [supabase/tests/](../supabase/tests) (jarayon ichidagi PostgreSQL va haqiqiy Supabase).
+**2-versiya (manba):** [supabase/migrations/](../supabase/migrations) — hisob, ruxsatlar va audit ([M2_REPORT.md](M2_REPORT.md)), RLS ([M4_REPORT.md](M4_REPORT.md)), ro'yxatdan o'tish va hisoblarni boshqarish (Phase 1). Testlar: [supabase/tests/](../supabase/tests) (jarayon ichidagi PostgreSQL va haqiqiy Supabase).
 
 **1-versiya (Drizzle, eski server olib tashlanmaguncha saqlanadi):**
 

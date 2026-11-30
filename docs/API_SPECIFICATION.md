@@ -53,6 +53,21 @@ Holat: rejalashtirilgan. Har bir manzil amalga oshirilganda shu hujjat yangilana
 | GET | `/verify/:code` | Sertifikatni ochiq tekshirish | 3 |
 | POST | `/api/research/exports` | Psevdonimlashtirilgan eksport | 5 |
 
+### 3a. Baza funksiyalari va xato kodlari (Phase 1)
+
+Hisob bilan bog'liq server manzillari bazadagi funksiyalarga tayanadi ([DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) §3a). Funksiyalar **amalga oshirilgan va sinalgan**; ularni chaqiradigan server manzillari va sahifalar hali yo'q.
+
+Funksiya xatoni kod bilan qaytaradi (`packages/shared`: `DATABASE_ERRORS`); server uni quyidagicha aylantiradi (rejalashtirilgan):
+
+| Kod | Ma'nosi | HTTP |
+|---|---|---|
+| `PL001` | Topilmadi yoki ruxsat yo'q | 404 |
+| `PL002` | Holat bu amalga mos emas | 409 |
+| `PL003` | O'z hisobi ustidan bajarib bo'lmaydigan amal | 409 |
+| `PL004` | Oxirgi faol Adminni olib tashlab bo'lmaydi | 409 |
+| `PL010`, `PL011`, `PL012` | Username, telefon yoki email band | 409 |
+| `PL005` | Ichki nomuvofiqlik (foydalanuvchi xatosi emas) | 500 |
+
 ## 4. FastAPI manzillari (Phase 4)
 
 | Usul | Manzil | Vazifa |

@@ -50,9 +50,9 @@ Belgilar: ✓ hammasi · **o'** o'ziniki · **b** biriktirilgan · **n** niqobla
 1. **Expert** barcha talabalar yoki tadqiqot yozuvlariga avtomatik kirmaydi: faqat `expert_assignments` dagi faol biriktirishlar.
 2. **Technical Administrator** shaxsiy ma'lumotni standart holatda niqoblangan ko'radi. To'liq kirish faqat Admin bergan, muddati cheklangan va auditlanadigan ruxsat (`sensitive_access_grants`) bilan.
 3. **Admin va Expert** uchun ikki bosqichli kirish (TOTP) majburiy. Bazada tekshiriladi: bu rollarning ruxsatlari faqat TOTP'dan o'tgan (`aal2`) seansda amal qiladi (M4; talqin D-42).
-4. Admin o'z rolini olib tashlay olmaydi; tizimda kamida bitta faol Admin qoladi.
-5. Ruxsat berilmagan obyekt uchun javob "topilmadi": obyekt mavjudligi oshkor bo'lmaydi.
-6. Rol berish, olib tashlash, niqobsiz kirish va barcha Admin amallari auditga yoziladi.
+4. Admin o'z rolini olib tashlay olmaydi; tizimda kamida bitta faol Admin qoladi. Bazada ta'minlangan: funksiya va trigger bilan, bir vaqtda bajarilgan amallarda ham (Phase 1; D-46, D-49).
+5. Ruxsat berilmagan obyekt uchun javob "topilmadi": obyekt mavjudligi oshkor bo'lmaydi. Baza funksiyalarida: `PL001` kodi ruxsat yo'qligi va obyekt yo'qligi uchun bir xil.
+6. Rol berish, olib tashlash, niqobsiz kirish va barcha Admin amallari auditga yoziladi. Ariza qarori, bloklash, rol berish va olish — amal bilan bitta tranzaksiyada (Phase 1); qolganlari tegishli funksiya bilan birga.
 7. Reytinglarda tadqiqot guruhi a'zoligi ko'rinmaydi.
 
 ## 4. Testlar
