@@ -1,4 +1,5 @@
 import { createHmac } from 'node:crypto';
+import type pg from 'pg';
 
 /**
  * Ishlab turgan Supabase to'plamiga HTTP so'rovlar (REST API va Auth) — faqat to'liq yo'lda.
@@ -78,4 +79,92 @@ export function totp(base32Secret: string, time = Date.now()): string {
   const offset = digest[digest.length - 1]! & 0x0f;
   const code = (digest.readUInt32BE(offset) & 0x7fffffff) % 1_000_000;
   return String(code).padStart(6, '0');
+}
+
+/** Supabase Auth'da foydalanuvchi yaratadi (maxfiy kalit bilan — server bajaradigan ish). Kalitini qaytaradi. */
+export async function createAuthAccount(config: ApiConfig, email: string, password: string): Promise<string> {
+  const response = await request<{ id?: string; msg?: string }>(config, '/auth/v1/admin/users', {
+    method: 'POST',
+    key: config.secretKey,
+    body: { email, password, email_confirm: true },
+  });
+  if (response.status !== 200 || !response.body.id) {
+    throw new Error(`Auth foydalanuvchisi yaratilmadi (${email}): ${response.status} ${JSON.stringify(response.body)}`);
+  }
+  return response.body.id;
+}
+
+/** Parol bilan kiradi va foydalanuvchi tokenini qaytaradi (aal1). */
+export async function signIn(config: ApiConfig, email: string, password: string): Promise<string> {
+  const response = await request<{ access_token?: string }>(config, '/auth/v1/token?grant_type=password', {
+    method: 'POST',
+    body: { email, password },
+  });
+  if (response.status !== 200 || !response.body.access_token) {
+    throw new Error(`Kirish muvaffaqiyatsiz (${email}): ${response.status} ${JSON.stringify(response.body)}`);
+  }
+  return response.body.access_token;
+}
+
+/** TOTP omilini qo'shadi va tasdiqlaydi; ikki bosqichli kirishdan o'tgan (aal2) tokenni qaytaradi. */
+export async function completeMfa(config: ApiConfig, token: string, label: string): Promise<string> {
+  const enrolled = await request<{ id: string; totp: { secret: string } }>(config, '/auth/v1/factors', {
+    method: 'POST',
+    token,
+    body: { factor_type: 'totp', friendly_name: label },
+  });
+  if (enrolled.status !== 200) throw new Error(`TOTP omili qo'shilmadi: ${enrolled.status} ${JSON.stringify(enrolled.body)}`);
+  const challenge = await request<{ id: string }>(config, `/auth/v1/factors/${enrolled.body.id}/challenge`, {
+    method: 'POST',
+    token,
+  });
+  if (challenge.status !== 200) throw new Error(`TOTP so'rovi yaratilmadi: ${challenge.status}`);
+  const verified = await request<{ access_token: string }>(config, `/auth/v1/factors/${enrolled.body.id}/verify`, {
+    method: 'POST',
+    token,
+    body: { challenge_id: challenge.body.id, code: totp(enrolled.body.totp.secret) },
+  });
+  if (verified.status !== 200) throw new Error(`TOTP tasdiqlanmadi: ${verified.status} ${JSON.stringify(verified.body)}`);
+  return verified.body.access_token;
+}
+
+/**
+ * Sinov hisoblarini izsiz o'chiradi: audit yozuvlari, qarorlar, rollar, profillar va Auth hisoblari.
+ *
+ * Audit jurnali va qarorlar tarixi faqat qo'shiladigan jadvallar, "kamida bitta faol Admin" qoidasi esa
+ * oxirgi Adminni olib tashlashga yo'l qo'ymaydi. Shuning uchun himoya triggerlari faqat shu tranzaksiya
+ * ichida, jadval egasi nomidan o'chirib qo'yiladi va tranzaksiya oxirida qayta yoqiladi (xato bo'lsa
+ * tranzaksiya bekor qilinadi — triggerlar yoqilgan holda qoladi). Ilova bunday qila olmaydi: API rollari
+ * jadval egasi emas. Tashqi kalit cheklovlari o'chirilmaydi.
+ */
+export async function removeTestAccounts(database: pg.Client, config: ApiConfig, ids: string[]): Promise<void> {
+  if (ids.length === 0) return;
+  const tables = ['audit_logs', 'registration_reviews', 'user_roles', 'profiles'];
+  await database.query('begin');
+  try {
+    for (const table of tables) await database.query(`alter table public.${table} disable trigger user`);
+    await database.query(
+      `delete from public.audit_logs
+       where actor_id = any($1::uuid[]) or (entity_type = 'profile' and entity_id = any($2::text[]))`,
+      [ids, ids],
+    );
+    await database.query(
+      'delete from public.registration_reviews where profile_id = any($1::uuid[]) or decided_by = any($1::uuid[])',
+      [ids],
+    );
+    await database.query(
+      `delete from public.user_roles
+       where user_id = any($1::uuid[]) or granted_by = any($1::uuid[]) or revoked_by = any($1::uuid[])`,
+      [ids],
+    );
+    await database.query('delete from public.profiles where id = any($1::uuid[])', [ids]);
+    for (const table of tables) await database.query(`alter table public.${table} enable trigger user`);
+    await database.query('commit');
+  } catch (error) {
+    await database.query('rollback');
+    throw error;
+  }
+  for (const id of ids) {
+    await request(config, `/auth/v1/admin/users/${id}`, { method: 'DELETE', key: config.secretKey });
+  }
 }

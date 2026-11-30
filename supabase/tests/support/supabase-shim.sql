@@ -40,6 +40,10 @@ create table auth.users (
   is_anonymous boolean not null default false
 );
 
+-- Supabase Auth'da email yagona (SSO hisoblaridan tashqari). Username'ning yagonaligi ham shunga
+-- tayanadi: har bir username bitta texnik manzilga aylanadi (D-45).
+create unique index users_email_partial_key on auth.users (email) where (is_sso_user = false);
+
 -- So'rov egasini PostgREST har bir so'rovda `request.jwt.claims` sozlamasiga yozadi.
 create function auth.jwt() returns jsonb
 language sql stable

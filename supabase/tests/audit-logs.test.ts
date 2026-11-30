@@ -42,6 +42,30 @@ describe('audit_logs', () => {
     ]);
   });
 
+  it('yozuvlar yozilish tartibida raqamlanadi: bir tranzaksiyadagi bir xil vaqtli yozuvlar ham tartibli', async () => {
+    const actions = ['auth.login', 'users.blocked', 'users.unblocked', 'users.role_granted', 'users.role_revoked', 'auth.logout'];
+    const ids: string[] = [];
+    for (const action of actions) ids.push((await log(action))[0]!.id);
+
+    const rows = await db.query<{ action: string; seq: string; created_at: string }>(
+      'select action, seq::text, created_at::text from public.audit_logs where id = any($1::uuid[]) order by seq',
+      [ids],
+    );
+    expect(rows.map((row) => row.action)).toEqual(actions);
+    // Vaqt hammasida bir xil (tranzaksiya boshlangan vaqt) — tartibni faqat `seq` beradi.
+    expect(new Set(rows.map((row) => row.created_at)).size).toBe(1);
+    const numbers = rows.map((row) => BigInt(row.seq));
+    for (let index = 1; index < numbers.length; index += 1) expect(numbers[index]! > numbers[index - 1]!).toBe(true);
+  });
+
+  it("tartib raqamini qo'lda berib bo'lmaydi", async () => {
+    const failure = await expectFailure(db, () =>
+      db.query("insert into public.audit_logs (action, seq) values ('auth.login', 1)"),
+    );
+    // 428C9: GENERATED ALWAYS ustuniga qiymat yozib bo'lmaydi.
+    expect(failure.code).toBe('428C9');
+  });
+
   it("yozuvni o'zgartirib bo'lmaydi", async () => {
     const [entry] = await log('auth.login');
     const failure = await expectFailure(db, () =>

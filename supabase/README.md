@@ -56,6 +56,12 @@ SUPABASE_DB_URL="$DB_URL" SUPABASE_API_URL="$API_URL" SUPABASE_PUBLISHABLE_KEY="
 
 Tez yo'lda Supabase yo'q; uning kerakli qismi (API rollari, `auth` sxemasi, `auth.uid()`) [tests/support/supabase-shim.sql](tests/support/supabase-shim.sql) bilan almashtiriladi. Bu almashtirish haqiqiy muhitga mosligi `tests/environment.test.ts` da tekshiriladi. Ba'zi narsalar faqat haqiqiy Supabase'da ko'rinadi (masalan, standart huquqlar), shuning uchun CI har doim ikkala yo'lni yuritadi.
 
+**To'liq yo'l toza bazani talab qiladi.** Testlar bazada foydalanuvchi yo'q deb hisoblaydi (masalan, "yagona Admin" qoidasi va Admin ko'radigan profillar soni). Bazada profil bo'lsa testlar boshlanmaydi va sababini aytadi: `supabase db reset` (lokal ma'lumot o'chadi) yoki tez yo'ldan foydalaning.
+
+`tests/api/` dagi testlar haqiqiy HTTP so'rovlar yuboradi, shuning uchun ularning ma'lumoti bazaga yoziladi. Oxirida sinov hisoblari izsiz o'chiriladi (`removeTestAccounts`): audit jurnali va qarorlar tarixi faqat qo'shiladigan jadvallar bo'lgani uchun himoya triggerlari faqat shu tozalash tranzaksiyasi ichida, jadval egasi nomidan o'chirib qo'yiladi. Ilova bunday qila olmaydi.
+
+Bir vaqtda bajariladigan amallar (ikki Admin bir-birining rolini olib tashlashi) ham `tests/api/` da, ikki alohida ulanish bilan sinaladi: jarayon ichidagi bazada ulanish bitta.
+
 Yangi migratsiya: `migrations/<YYYYMMDDHHMMSS>_<nom>.sql` faylini yarating, test yozing, ikkala yo'lda tekshiring.
 
 ## Qoidalar
@@ -69,3 +75,7 @@ Yangi migratsiya: `migrations/<YYYYMMDDHHMMSS>_<nom>.sql` faylini yarating, test
 7. Yangi enum qiymati alohida migratsiyada qo'shiladi: PostgreSQL uni qo'shilgan tranzaksiya ichida ishlatishga ruxsat bermaydi.
 8. **Siyosatlar `private.is_active()` va `private.has_permission(ruxsat, qamrov)` ga tayanadi** (faol hisob, faol rol, kerak bo'lsa TOTP'dan o'tgan seans). Yangi jadval uchun: RLS yoqing → kerakli eng kam `GRANT` → siyosat → `tests/rls-defaults.test.ts` dagi huquqlar ro'yxatini yangilang → rol testini yozing.
 9. **Imtiyozli yozish (holat, rol, audit) ustun huquqi bilan ochilmaydi:** foydalanuvchi o'z qatorini o'zgartira olgani uchun bunday huquq o'zini faollashtirish yo'lini ochadi. Bunday amallar alohida funksiya orqali, ruxsat tekshiruvi va audit bilan qo'shiladi.
+10. **`public` sxemasidagi funksiya — REST API manzili.** Har bir yangi funksiya: `security definer` va `set search_path = ''`; boshida ruxsat tekshiruvi; `revoke all ... from public` va kerakli rolga aniq `grant execute`; `tests/rls-defaults.test.ts` dagi funksiyalar ro'yxatiga qo'shiladi. Xato maxsus kod bilan qaytadi (`PL001`–`PL012`, manba: `packages/shared` dagi `DATABASE_ERRORS`); ruxsat yo'qligi va obyekt yo'qligi bir xil kod (`PL001`) — obyekt mavjudligi oshkor bo'lmaydi. Namuna: [migrations/20261130120000_registration.sql](migrations/20261130120000_registration.sql).
+11. **Ko'rinish (view) egasi nomidan o'qiydi**, ya'ni RLS'ni chetlab o'tadi: kirish `WHERE` sharti bilan cheklanadi va `security_barrier = true` qo'yiladi (test tekshiradi). `create or replace view` da sozlama qayta ko'rsatiladi, aks holda u o'chib ketadi.
+12. **Tartib vaqtga tayanmaydi.** Bir tranzaksiyada yozilgan qatorlarning vaqti bir xil, `private.uuidv7()` esa millisekund aniqligida. Audit jurnalida yozilish tartibini `seq` ustuni beradi. (Jarayon ichidagi bazaning soati ham millisekundli — vaqtga tayangan test beqaror bo'ladi.)
+13. **Admin tarkibini o'zgartiradigan amal** (rol berish va olish, bloklash) `private.authorize_membership_change()` orqali boshlanadi: ruxsat tekshiriladi, navbat qulfi olinadi va ruxsat qayta tekshiriladi. "Kamida bitta faol Admin" qoidasini trigger ta'minlaydi.

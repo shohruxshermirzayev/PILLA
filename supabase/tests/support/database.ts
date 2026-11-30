@@ -91,6 +91,17 @@ async function connectToSupabase(url: string): Promise<TestDatabase> {
     );
   }
 
+  // Testlar bazada foydalanuvchi ma'lumoti yo'q deb hisoblaydi (masalan, "yagona Admin" va Admin ko'radigan
+  // profillar soni). Ma'lumot qolgan bo'lsa natija tushunarsiz yiqilmasin: sababi darhol aytiladi.
+  const existing = await client.query<{ total: number }>('select count(*)::int as total from public.profiles');
+  if (existing.rows[0]!.total > 0) {
+    await client.end();
+    throw new Error(
+      `Bazada ${existing.rows[0]!.total} ta profil bor. Testlar toza bazani talab qiladi: \`supabase db reset\` ni ishga tushiring ` +
+        '(lokal ma\'lumot o\'chadi) yoki testlarni `SUPABASE_DB_URL` siz, jarayon ichidagi bazada yurgizing.',
+    );
+  }
+
   return {
     target: 'supabase',
     query: async <T extends Row>(sql: string, params: unknown[] = []) => (await client.query<T>(sql, params)).rows,
@@ -198,10 +209,29 @@ export function nextNumber(): number {
  * Supabase Auth foydalanuvchisini to'g'ridan-to'g'ri `auth.users` ga yozadi va uning kalitini qaytaradi.
  * Test tranzaksiyasi ichida ishlaydi, shuning uchun test oxirida yozuv yo'qoladi.
  */
-export async function createAuthUser(db: TestDatabase): Promise<string> {
+export async function createAuthUser(db: TestDatabase, email?: string): Promise<string> {
   const id = randomUUID();
-  await db.query('insert into auth.users (id, email) values ($1, $2)', [id, `test-${id}@example.test`]);
+  await db.query('insert into auth.users (id, email) values ($1, $2)', [id, email ?? `test-${id}@example.test`]);
   return id;
+}
+
+/**
+ * `public` sxemasidagi funksiyani nomlangan argumentlar bilan chaqiradi:
+ * `select public.fn(p_a => $1::uuid, p_b => $2::text)`. Faqat berilgan argumentlar yuboriladi,
+ * qolganlari funksiyadagi standart qiymatni oladi. `types` — argument nomi va uning SQL turi.
+ */
+export async function callFunction<T extends Row = Row>(
+  db: TestDatabase,
+  name: string,
+  types: Readonly<Record<string, string>>,
+  values: Readonly<Record<string, unknown>>,
+): Promise<T[]> {
+  const names = Object.keys(values);
+  for (const argument of names) {
+    if (!(argument in types)) throw new Error(`Noma'lum argument: ${name}(${argument})`);
+  }
+  const args = names.map((argument, index) => `${argument} => $${index + 1}::${types[argument]}`);
+  return db.query<T>(`select public.${name}(${args.join(', ')}) as result`, Object.values(values));
 }
 
 export interface ProfileInput {
@@ -210,14 +240,29 @@ export interface ProfileInput {
   status?: string;
   locale?: string;
   theme?: string;
+  first_name?: string | null;
+  last_name?: string | null;
+  patronymic?: string | null;
+  institution_id?: string | null;
+  institution_other?: string | null;
+  faculty_name?: string | null;
+  specialization_name?: string | null;
+  course_year?: number | null;
+  group_name?: string | null;
+  birth_date?: string | null;
+  birth_place?: string | null;
+  email?: string | null;
+  email_verified_at?: string | null;
 }
 
-/** Qoidalarga mos profil qiymatlari; har chaqiruvda username va telefon yangi. */
+/** Qoidalarga mos profil qiymatlari; har chaqiruvda username va telefon yangi. Ism va familiya majburiy (D-47). */
 export function validProfile(overrides: ProfileInput = {}): Required<Pick<ProfileInput, 'username'>> & ProfileInput {
   const n = nextNumber();
   return {
     username: `talaba${n}_${randomUUID().slice(0, 8)}`,
     phone: `+99890${String(1_000_000 + n)}`,
+    first_name: 'Sinov',
+    last_name: `Foydalanuvchi${n}`,
     ...overrides,
   };
 }

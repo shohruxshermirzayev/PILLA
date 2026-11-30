@@ -19,14 +19,36 @@ import {
  * Yangi GRANT qo'shilganda shu ro'yxat ham yangilanadi — ko'rib chiqish paytida huquq o'zgarishi ko'zga tashlanadi.
  */
 const EXPECTED_TABLE_GRANTS = [
+  // Muassasalar ro'yxati ro'yxatdan o'tish formasida kirmagan foydalanuvchiga ko'rsatiladi.
+  'anon: SELECT on institutions',
   'authenticated: SELECT on audit_logs',
   'authenticated: SELECT on audit_logs_masked',
+  'authenticated: SELECT on institutions',
+  'authenticated: SELECT on my_registration_reviews',
   'authenticated: SELECT on permissions',
   'authenticated: SELECT on profiles',
   'authenticated: SELECT on profiles_masked',
+  'authenticated: SELECT on registration_reviews',
   'authenticated: SELECT on role_permissions',
   'authenticated: SELECT on roles',
   'authenticated: SELECT on user_roles',
+];
+
+/**
+ * API rollari chaqira oladigan `public` funksiyalar: har biri REST API manziliga aylanadi.
+ * Ko'rinish: rol, funksiya nomi va argument turlari.
+ */
+const EXPECTED_FUNCTION_GRANTS = [
+  'anon: health()',
+  'authenticated: grant_role(uuid, text)',
+  'authenticated: health()',
+  'authenticated: resubmit_registration(text, text, text, text, uuid, text, text, text, smallint, text, date, text)',
+  'authenticated: review_registration(uuid, registration_decision, text)',
+  'authenticated: revoke_role(uuid, text)',
+  'authenticated: set_profile_blocked(uuid, boolean, text)',
+  'service_role: create_registration(uuid, text, text, text, text, text, uuid, text, text, text, smallint, text, date, text, text, text)',
+  'service_role: health()',
+  'service_role: username_available(text)',
 ];
 
 describe('standart himoya: RLS va ruxsatlar', () => {
@@ -48,9 +70,36 @@ describe('standart himoya: RLS va ruxsatlar', () => {
        where n.nspname = 'public' and c.relkind in ('r', 'p') order by c.relname`,
     );
     expect(rows.map((row) => row.table_name)).toEqual(
-      expect.arrayContaining(['audit_logs', 'permissions', 'profiles', 'role_permissions', 'roles', 'user_roles']),
+      expect.arrayContaining([
+        'audit_logs',
+        'institutions',
+        'permissions',
+        'profiles',
+        'registration_reviews',
+        'role_permissions',
+        'roles',
+        'user_roles',
+      ]),
     );
     expect(rows.filter((row) => !row.rls)).toEqual([]);
+  });
+
+  it("public sxemasidagi har bir ko'rinishda security_barrier yoqilgan", async () => {
+    // Ko'rinishlar egasi nomidan o'qiydi (RLS'ni chetlab o'tadi) va kirishni WHERE sharti bilan cheklaydi.
+    // security_barrier'siz foydalanuvchi sharti shu shartdan oldin bajarilib, yashirin qatorlarni oshkor qilishi mumkin.
+    const rows = await db.query<{ view_name: string }>(
+      `select c.relname::text as view_name
+       from pg_class c join pg_namespace n on n.oid = c.relnamespace
+       where n.nspname = 'public' and c.relkind = 'v'
+         and not coalesce(c.reloptions, '{}') @> array['security_barrier=true']
+       order by 1`,
+    );
+    expect(rows).toEqual([]);
+    const views = await db.query<{ view_name: string }>(
+      `select c.relname::text as view_name from pg_class c join pg_namespace n on n.oid = c.relnamespace
+       where n.nspname = 'public' and c.relkind = 'v' order by 1`,
+    );
+    expect(views.map((row) => row.view_name)).toEqual(['audit_logs_masked', 'my_registration_reviews', 'profiles_masked']);
   });
 
   it("API rollarining jadval va ko'rinishlardagi huquqlari aynan kutilgan ro'yxatga teng (D-30, K-11)", async () => {
@@ -90,8 +139,14 @@ describe('standart himoya: RLS va ruxsatlar', () => {
     ]);
   });
 
-  it("anon va service_role ga jadval va ko'rinishlarda hech qanday huquq berilmagan", async () => {
-    expect(EXPECTED_TABLE_GRANTS.filter((grant) => !grant.startsWith('authenticated: '))).toEqual([]);
+  it("anon faqat muassasalar ro'yxatini o'qiydi; service_role ga jadval va ko'rinishlarda hech qanday huquq berilmagan", async () => {
+    expect(EXPECTED_TABLE_GRANTS.filter((grant) => grant.startsWith('anon: '))).toEqual(['anon: SELECT on institutions']);
+    expect(EXPECTED_TABLE_GRANTS.filter((grant) => grant.startsWith('service_role: '))).toEqual([]);
+    expect(EXPECTED_TABLE_GRANTS.filter((grant) => !/^(anon|authenticated|service_role): /.test(grant))).toEqual([]);
+  });
+
+  it("API rollariga faqat o'qish huquqi berilgan: yozish amallari funksiyalar orqali (D-46)", async () => {
+    expect(EXPECTED_TABLE_GRANTS.filter((grant) => !/^[a-z_]+: SELECT on /.test(grant))).toEqual([]);
   });
 
   it("API rollarida hech qaysi ketma-ketlikka avtomatik huquq yo'q", async () => {
@@ -111,18 +166,47 @@ describe('standart himoya: RLS va ruxsatlar', () => {
   it("API rollari chaqira oladigan public funksiyalar aynan kutilgan ro'yxatga teng", async () => {
     // `public` sxemasidagi funksiya REST API orqali chaqiriladigan manzilga aylanadi (/rest/v1/rpc/<nom>).
     const rows = await db.query<{ grant: string }>(
-      `select format('%s: %s(%s)', r.rolname, p.proname, pg_get_function_identity_arguments(p.oid)) as grant
+      `select format('%s: %s(%s)', r.rolname, p.proname, oidvectortypes(p.proargtypes)) as grant
        from pg_proc p
        join pg_namespace n on n.oid = p.pronamespace
        cross join (select rolname from pg_roles where rolname in ('anon', 'authenticated', 'service_role')) r
        where n.nspname = 'public' and has_function_privilege(r.rolname, p.oid, 'EXECUTE')
        order by 1`,
     );
+    expect(rows.map((row) => row.grant)).toEqual(EXPECTED_FUNCTION_GRANTS);
+  });
+
+  it("kirmagan foydalanuvchi (anon) faqat salomatlik funksiyasini chaqira oladi", async () => {
+    expect(EXPECTED_FUNCTION_GRANTS.filter((grant) => grant.startsWith('anon: '))).toEqual(['anon: health()']);
+  });
+
+  it("private sxemasidagi funksiyalardan API rollari faqat ruxsat tekshiruvchilarini bajara oladi", async () => {
+    // Bu ikkisi siyosat va ko'rinishlar ichida so'rov egasi nomidan bajariladi. Qolgan yordamchilar
+    // (audit, qulf, Admin sanog'i) faqat SECURITY DEFINER funksiyalar ichidan chaqiriladi.
+    const rows = await db.query<{ grant: string }>(
+      `select format('%s: %s(%s)', r.rolname, p.proname, oidvectortypes(p.proargtypes)) as grant
+       from pg_proc p
+       join pg_namespace n on n.oid = p.pronamespace
+       cross join (select rolname from pg_roles where rolname in ('anon', 'authenticated', 'service_role')) r
+       where n.nspname = 'private' and has_function_privilege(r.rolname, p.oid, 'EXECUTE')
+         and p.proname not in ('uuidv7', 'set_updated_at', 'forbid_mutation')
+       order by 1`,
+    );
     expect(rows.map((row) => row.grant)).toEqual([
-      'anon: health()',
-      'authenticated: health()',
-      'service_role: health()',
+      'authenticated: has_permission(text, permission_scope)',
+      'authenticated: is_active()',
+      'service_role: has_permission(text, permission_scope)',
+      'service_role: is_active()',
     ]);
+  });
+
+  it("API rollari private sxemasiga kira olmaydi: undagi funksiyani nomi bilan chaqirib bo'lmaydi", async () => {
+    for (const role of ['anon', 'authenticated', 'service_role'] as const) {
+      const failure = await expectFailure(db, () =>
+        asRole(db, { role }, () => db.query("select private.has_permission('users.read', 'all')")),
+      );
+      expect(failure.code, role).toBe(SQLSTATE.insufficientPrivilege);
+    }
   });
 
   it.each(['anon', 'authenticated', 'service_role'] as const)(
@@ -135,16 +219,27 @@ describe('standart himoya: RLS va ruxsatlar', () => {
 
   it.each(['anon', 'authenticated'])("%s roli jadvalni tozalay olmaydi (TRUNCATE RLS'ga bo'ysunmaydi)", async (role) => {
     await db.query(`set local role ${role}`);
-    for (const table of ['profiles', 'roles', 'permissions', 'role_permissions', 'user_roles']) {
+    for (const table of ['profiles', 'roles', 'permissions', 'role_permissions', 'user_roles', 'institutions', 'registration_reviews']) {
       const failure = await expectFailure(db, () => db.query(`truncate public.${table} cascade`));
       expect(failure.code).toBe(SQLSTATE.insufficientPrivilege);
     }
   });
 
-  it("anonim so'rov (anon) hech qaysi jadvalni o'qiy olmaydi", async () => {
+  it("anonim so'rov (anon) muassasalar ro'yxatidan boshqa hech qaysi jadval va ko'rinishni o'qiy olmaydi", async () => {
     await createProfile(db);
     await db.query('set local role anon');
-    for (const table of ['profiles', 'roles', 'permissions', 'role_permissions', 'user_roles', 'audit_logs']) {
+    for (const table of [
+      'profiles',
+      'roles',
+      'permissions',
+      'role_permissions',
+      'user_roles',
+      'audit_logs',
+      'registration_reviews',
+      'my_registration_reviews',
+      'profiles_masked',
+      'audit_logs_masked',
+    ]) {
       const failure = await expectFailure(db, () => db.query(`select 1 from public.${table} limit 1`));
       expect(failure.code).toBe(SQLSTATE.insufficientPrivilege);
     }

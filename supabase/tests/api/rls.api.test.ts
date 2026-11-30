@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { apiConfig, request, totp, type ApiConfig } from '../support/api.js';
+import { apiConfig, completeMfa, createAuthAccount, removeTestAccounts, request, signIn, type ApiConfig } from '../support/api.js';
 
 /**
  * RLS — boshidan oxirigacha: haqiqiy Auth tokeni → REST API → baza siyosatlari.
@@ -28,47 +28,6 @@ describe.skipIf(!config)('RLS: REST API orqali (haqiqiy tokenlar bilan)', () => 
 
   const email = (label: string) => `rls-${label.toLowerCase()}-${suffix}@example.test`;
 
-  const createAuthUser = async (label: string): Promise<string> => {
-    const response = await request<{ id: string }>(api, '/auth/v1/admin/users', {
-      method: 'POST',
-      key: api.secretKey,
-      body: { email: email(label), password, email_confirm: true },
-    });
-    expect(response.status, `Auth foydalanuvchisi yaratilmadi: ${label}`).toBe(200);
-    return response.body.id;
-  };
-
-  const signIn = async (label: string): Promise<string> => {
-    const response = await request<{ access_token: string }>(api, '/auth/v1/token?grant_type=password', {
-      method: 'POST',
-      body: { email: email(label), password },
-    });
-    expect(response.status, `kirish muvaffaqiyatsiz: ${label}`).toBe(200);
-    return response.body.access_token;
-  };
-
-  /** TOTP omilini qo'shadi va tasdiqlaydi; ikki bosqichli kirishdan o'tgan (aal2) tokenni qaytaradi. */
-  const completeMfa = async (token: string): Promise<string> => {
-    const enrolled = await request<{ id: string; totp: { secret: string } }>(api, '/auth/v1/factors', {
-      method: 'POST',
-      token,
-      body: { factor_type: 'totp', friendly_name: `rls-${suffix}` },
-    });
-    expect(enrolled.status).toBe(200);
-    const challenge = await request<{ id: string }>(api, `/auth/v1/factors/${enrolled.body.id}/challenge`, {
-      method: 'POST',
-      token,
-    });
-    expect(challenge.status).toBe(200);
-    const verified = await request<{ access_token: string }>(api, `/auth/v1/factors/${enrolled.body.id}/verify`, {
-      method: 'POST',
-      token,
-      body: { challenge_id: challenge.body.id, code: totp(enrolled.body.totp.secret) },
-    });
-    expect(verified.status).toBe(200);
-    return verified.body.access_token;
-  };
-
   const profilesVisibleTo = async (token: string): Promise<string[]> => {
     const response = await request<{ id: string }[]>(api, '/rest/v1/profiles?select=id', { token });
     expect(response.status).toBe(200);
@@ -84,20 +43,25 @@ describe.skipIf(!config)('RLS: REST API orqali (haqiqiy tokenlar bilan)', () => 
     let index = 0;
     for (const label of Object.keys(users) as (keyof typeof users)[]) {
       index += 1;
-      const id = await createAuthUser(label);
+      const id = await createAuthAccount(api, email(label), password);
       users[label].id = id;
-      await database.query('insert into public.profiles (id, username, phone, status) values ($1, $2, $3, $4)', [
-        id,
-        `rls_${label.toLowerCase()}_${suffix}`,
-        `+99893${String(Number.parseInt(suffix.slice(0, 5), 16) % 1_000_000).padStart(6, '0')}${index}`,
-        statuses[label],
-      ]);
+      await database.query(
+        'insert into public.profiles (id, username, phone, status, first_name, last_name) values ($1, $2, $3, $4, $5, $6)',
+        [
+          id,
+          `rls_${label.toLowerCase()}_${suffix}`,
+          `+99893${String(Number.parseInt(suffix.slice(0, 5), 16) % 1_000_000).padStart(6, '0')}${index}`,
+          statuses[label],
+          'Sinov',
+          label,
+        ],
+      );
       if (label !== 'pending') {
         await database.query('insert into public.user_roles (user_id, role_code) values ($1, $2)', [id, roles[label]]);
       }
-      users[label].token = await signIn(label);
+      users[label].token = await signIn(api, email(label), password);
     }
-    adminTokenWithMfa = await completeMfa(users.admin.token);
+    adminTokenWithMfa = await completeMfa(api, users.admin.token, `rls-${suffix}`);
   });
 
   afterAll(async () => {
@@ -105,12 +69,11 @@ describe.skipIf(!config)('RLS: REST API orqali (haqiqiy tokenlar bilan)', () => 
       .map((user) => user.id)
       .filter(Boolean);
     if (database) {
-      await database.query('delete from public.user_roles where user_id = any($1::uuid[])', [ids]);
-      await database.query('delete from public.profiles where id = any($1::uuid[])', [ids]);
-      await database.end();
-    }
-    for (const id of ids) {
-      await request(api, `/auth/v1/admin/users/${id}`, { method: 'DELETE', key: api.secretKey });
+      try {
+        await removeTestAccounts(database, api, ids);
+      } finally {
+        await database.end();
+      }
     }
   });
 

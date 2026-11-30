@@ -325,6 +325,7 @@ describe('RLS: rollar bo\'yicha kirish', () => {
         'entity_type',
         'entity_id',
         'created_at',
+        'seq',
       ]);
     });
 
@@ -405,6 +406,8 @@ describe('RLS: rollar bo\'yicha kirish', () => {
 
     it("roli olib tashlangan Admin huquqlarini yo'qotadi", async () => {
       const world = await createWorld();
+      // Tizimda kamida bitta faol Admin qolishi shart, shuning uchun avval ikkinchi Admin tayinlanadi.
+      await grantRole(world.otherStudent, 'admin');
       await db.query("update public.user_roles set revoked_at = now() where user_id = $1 and role_code = 'admin'", [
         world.admin,
       ]);
@@ -413,6 +416,7 @@ describe('RLS: rollar bo\'yicha kirish', () => {
 
     it("bloklangan Admin huquqlarini yo'qotadi", async () => {
       const world = await createWorld();
+      await grantRole(world.otherStudent, 'admin');
       await db.query("update public.profiles set status = 'blocked' where id = $1", [world.admin]);
       expect(await as(world.admin, visibleProfiles, 'aal2')).toEqual([world.admin]);
     });

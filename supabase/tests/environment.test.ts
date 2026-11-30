@@ -47,6 +47,15 @@ describe('Muhit: Supabase taqdim etadigan qismlar', () => {
     expect(rows).toEqual([{ id, email: `test-${id}@example.test` }]);
   });
 
+  it('Auth foydalanuvchisining email manzili yagona', async () => {
+    // Username'ning yagonaligi shunga tayanadi: har bir username bitta texnik manzilga aylanadi (D-45).
+    const id = await createAuthUser(db, 'yagona@users.pilla.invalid');
+    expect(id).toEqual(expect.any(String));
+    const failure = await expectFailure(db, () => createAuthUser(db, 'yagona@users.pilla.invalid'));
+    expect(failure.code).toBe(SQLSTATE.uniqueViolation);
+    expect(failure.message).toContain('users_email_partial_key');
+  });
+
   it("auth.uid(), auth.role() va auth.jwt() so'rov egasini request.jwt.claims dan o'qiydi", async () => {
     const id = await createAuthUser(db);
     const claims = JSON.stringify({ sub: id, role: 'authenticated', aal: 'aal1' });
