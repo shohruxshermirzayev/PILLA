@@ -64,7 +64,7 @@ Holat: rejalashtirilgan. Har bir manzil amalga oshirilganda shu hujjat yangilana
 | POST | `/ai/kb/search` | Faqat tasdiqlangan manbalardan qidiruv |
 | POST | `/ai/assess/preliminary` | Dastlabki tahlil (Expert uchun) |
 | POST | `/ai/lab/sessions` | Virtual laboratoriya seansi |
-| GET | `/ai/health` | Provayderlar holati |
+| GET | `/ai/health` | Xizmat va provayderlar holati (sozlangan yoki yo'q; provayderga so'rov yuborilmaydi). **Amalga oshirilgan (M6)**; javob shakli: [M6_REPORT.md](M6_REPORT.md) §4 |
 
 Har bir AI javobida: manbalar ro'yxati, Auditor xulosasi (toifa), "AI tomonidan yaratilgan" belgisi.
 

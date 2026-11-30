@@ -90,7 +90,7 @@ Kamchiligi: har bir tekshiruv uchun push kerak, fikr-mulohaza sekinroq (~5 daqiq
 | Orqaga qaytish | Teg, tarmoqlar, revert | **Qisman** | To'liq tarix GitHub'da (`f0-poydevor` lokal = GitHub); `main` tegilmagan (`ab905be`) | `f0-final` tegi yo'q → M0 1-amali (D-40) |
 | `main` | Birlashtirish faqat egasi tomonidan | **Tasdiqlangan** | `main` = `ab905be`; PR ochilmagan (`refs/pull/*` yo'q) | `main` uchun branch protection (PR va yashil CI talabi) egasining GitHub sozlamalarida yoqilishi tavsiya etiladi; menda bunga kirish yo'q |
 | Lokal tugallanmagan ish | Alohida lokal tarmoq | **Saqlangan** | `phase-1` → `2495f84`; GitHub'ga yuklanmagan | Kompyuter yo'qolsa ish yo'qoladi; yuklash F1 ruxsatidan keyin |
-| Maxfiy kalitlar | `.env` git'da yo'q; repozitoriy ochiq | **Tasdiqlangan** | Butun tarix skaneri (2026-11-29): kalit topilmagan | CI'da kalit skaneri yo'q → M1 da qo'shish taklif qilinadi |
+| Maxfiy kalitlar | `.env` git'da yo'q; repozitoriy ochiq | **Tasdiqlangan** | Butun tarix skaneri (2026-11-29): kalit topilmagan | CI'da kalit skaneri yo'q edi → M6 da qo'shildi ([M6_REPORT.md](M6_REPORT.md)) |
 
 ## 5. Topilgan qo'shimcha kamchiliklar
 
@@ -102,6 +102,8 @@ Kamchiligi: har bir tekshiruv uchun push kerak, fikr-mulohaza sekinroq (~5 daqiq
 | K-07 | `updated_at` qo'shishda baza soati, yangilashda ilova soati bilan yoziladi ([identity.ts](../apps/api/src/database/schema/identity.ts)) | Ilova va baza soatlari farq qilsa `updated_at` orqaga ketadi; lokal Docker'da 1 ta test yiqiladi (41/42). CI'da ko'rinmaydi | **Tuzatildi** (`a8121e0`, D-41): eski kodda yangilanishda ham `now()`. 2-versiya sxemasida `updated_at` ni baza triggeri yuritadi (D-39, egasi tasdiqlagan; `moddatetime` mavjud) |
 | K-08 | Supabase CLI 3.4.0 sozlama faylini `supabase/config.jsonc` nomi bilan yaratadi; migratsiya rejasida `config.toml` deyilgan edi | Reja va hujjatlardagi fayl nomi noto'g'ri | Reja tuzatildi ([ARCHITECTURE_MIGRATION_PLAN.md](ARCHITECTURE_MIGRATION_PLAN.md) M1) |
 | K-09 | Supabase CLI foydalanish statistikasini tashqi xizmatga yuboradi | D-21 ga zid (tashqi telemetriya yo'q) | Lokal o'chirildi; CI qoralamasida muhit o'zgaruvchilari bilan o'chirilgan. M1 da hujjatga yoziladi |
+| K-11 | Supabase API rollariga yangi jadvalda TRUNCATE va boshqa huquqlarni avtomatik beradi | Tuzatildi: [M2_REPORT.md](M2_REPORT.md) §4 | — |
+| K-12 | Python paketlari uchun "yangi versiya kutadi" qoidasi (D-22) va nazorat yig'indilari yo'q | Paketlar `requirements-lock.txt` da qotirilgan, lekin yangi chiqqan versiya ham o'rnatilishi mumkin edi | PROPOSED (D-43): nazorat yig'indili va sana chegarali vositaga o'tish ([M6_REPORT.md](M6_REPORT.md) §7) |
 | K-10 | Kompyuter batareyada uyquga ketsa Colima virtual mashinasi to'xtab qoladi | Uzoq yuklash va testlar yiqiladi (bir marta sodir bo'ldi) | Uzoq ishlar paytida quvvat manbaiga ulash; skriptlarda `caffeinate -i` |
 | K-03 | `docker compose` plagini sozlanmagan (Homebrew) | Hujjatdagi `docker compose ...` buyruqlari lokal ishlamaydi | `docker-compose` ishlatish yoki `~/.docker/config.json` ga plagin yo'lini qo'shish (foydalanuvchi sozlamasi — o'zim o'zgartirmadim) |
 | K-04 | `minio/minio:latest` Docker Hub'da yo'q — compose fayli yozilgan holida ishga tushmaydi | Lokal muhitda fayl ombori yo'q (hozircha hech qanday kod uni ishlatmaydi) | PROPOSED: eski faylni tuzatmaslik; fayl ombori migratsiyada Supabase Storage bilan almashtiriladi (D-26). Agar migratsiyagacha kerak bo'lsa — mavjud, qotirilgan S3-mos tasvir tanlash (egasining qarori) |

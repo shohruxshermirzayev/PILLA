@@ -1,6 +1,6 @@
 # AI multi-agent arxitekturasi
 
-Holat: loyiha (Phase 4). Hech qanday AI kodi hali yozilmagan. Talablar CONFIRMED, texnik yechimlar PROPOSED.
+Holat: loyiha (Phase 4). Provayder qatlamining skeleti yozilgan (`apps/ai`, [M6_REPORT.md](M6_REPORT.md)): shartnoma, adapterlar qobig'i, shlyuz, `/ai/health`; jonli API bilan tekshirilmagan (Q-04). Orkestrator, agentlar va RAG hali yozilmagan. Talablar CONFIRMED, texnik yechimlar PROPOSED.
 
 ## 1. Qatlamlar
 

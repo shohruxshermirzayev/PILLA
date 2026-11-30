@@ -57,7 +57,7 @@ Holat: talablar CONFIRMED; amalga oshirish Phase 1 dan boshlanadi. Bu hujjat yur
 | Bazadagi ortiqcha huquqlar | API rollari yangi jadvalga hech qanday huquqni avtomatik olmaydi (Supabase standart holatda TRUNCATE ham beradi); har bir huquq aniq `GRANT` bilan; test har bir jadvalni tekshiradi ([M2_REPORT.md](M2_REPORT.md) §4) |
 | To'lov qaytuvini soxtalashtirish | Imzo, summa, takrorlanmaslik ([PAYMENT_ARCHITECTURE.md](PAYMENT_ARCHITECTURE.md)) |
 | Bog'liqlik zaifligi | Avtomatik tekshiruv; yangi chiqqan versiya bir kun kutadi (D-22) |
-| Maxfiy kalit sizishi | `.gitignore`, CI'da kalit skaneri (Phase 1) |
+| Maxfiy kalit sizishi | `.gitignore`; CI'da kalit skaneri ([scan-secrets.mjs](../tools/ci/scan-secrets.mjs), M6): hozirgi fayllarni taniqli kalit ko'rinishlari bo'yicha tekshiradi. Tarixni tekshiruvchi maxsus vosita — Phase 1 |
 
 ## 7. Huquqiy hujjatlar (qoralama, huquqshunos tekshiradi)
 

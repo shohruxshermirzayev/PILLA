@@ -15,6 +15,9 @@ Qoida: test faqat haqiqatan bajarilgan bo'lsa "o'tdi" deyiladi. Muvaffaqiyatli y
 | Veb-server: birlik testlari (`apps/web/tests/unit`) | 18 | Lokal, CI | O'tdi |
 | Veb-server: yig'ilgan ilova haqiqiy server sifatida (`apps/web/tests/e2e`) | 8 | Lokal, CI | O'tdi |
 | Salomatlik manzili haqiqiy Supabase bilan (`web-health-check`) | 3 qadam | Lokal, CI | O'tdi |
+| AI xizmati (`apps/ai/tests`, pytest): provayder shartnomasi, shlyuz, sozlama, salomatlik | 91 | Lokal, CI | O'tdi (provayderlar o'rnida soxta serverlar; jonli API bilan emas) |
+| AI xizmatini ishga tushirish sinovi (`ai-smoke`) | 2 qadam | Lokal, CI | O'tdi |
+| Maxfiy kalitlar skaneri | barcha fayllar | Lokal, CI | O'tdi |
 | Paritet tekshiruvi: eski testlarning yangi tizimdagi o'rni | 42 ta eski test | CI | O'tdi: 40 bog'langan, 2 bekor qilingan, kutayotgani yo'q |
 | Tarjima tekshiruvi (3 til) | — | Yig'ishda | O'tdi |
 | Bosh sahifa: 360 px, 44 px tugmalar, mavzu almashtirish | qo'lda skript | Lokal (2026-11-29) | O'tdi |
@@ -36,7 +39,7 @@ Eski baza testlari `supabase/tests` ga ko'chirilgan ([M2_REPORT.md](M2_REPORT.md
 
 | Himoya | Nimani ushlaydi |
 |---|---|
-| Test soni chegarasi ([assert-test-count.mjs](../tools/ci/assert-test-count.mjs)) | Test o'chirilsa, o'tkazib yuborilsa yoki yiqilsa: umumiy paket 86, eski baza va API 42, yangi baza va rol testlari 135 (jarayon ichidagi baza) va 149 (haqiqiy Supabase), veb-server 18 va 8 |
+| Test soni chegarasi ([assert-test-count.mjs](../tools/ci/assert-test-count.mjs)) | Test o'chirilsa, o'tkazib yuborilsa yoki yiqilsa: umumiy paket 86, eski baza va API 42, yangi baza va rol testlari 135 (jarayon ichidagi baza) va 149 (haqiqiy Supabase), veb-server 18 va 8, AI xizmati 91 |
 | Paritet ro'yxati ([parity-manifest.json](../tools/ci/parity-manifest.json), [check-parity.mjs](../tools/ci/check-parity.mjs)) | Eski test qo'shilsa, o'chirilsa yoki nomi o'zgarsa; unga bog'langan yangi test yo'qolsa yoki yiqilsa |
 | Eski fayllar ([guard-deletions.sh](../tools/ci/guard-deletions.sh)) | `f0-final` tegidagi birorta fayl o'chirilsa |
 | Standart himoya testlari (`rls-defaults`) | Yangi jadvalda RLS yoqilmagan bo'lsa yoki API roliga ro'yxatdan tashqari huquq berilgan bo'lsa (huquqlar ro'yxati aniq solishtiriladi) |

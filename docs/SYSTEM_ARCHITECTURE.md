@@ -77,7 +77,7 @@ Har bir yuborish `notification_deliveries` da qayd etiladi (kanal, holat, vaqt).
 ```
 apps/
   web/            Next.js
-  ai/             FastAPI (Phase 4)
+  ai/             FastAPI: skelet (M6); orkestrator va agentlar Phase 4
 packages/
   shared/         Umumiy turlar va qoidalar (TS)
 supabase/
@@ -98,9 +98,10 @@ docs/
 | `apps/web` | Bosh sahifa (1-versiya dizayni, 3 til); server qatlami poydevori: muhit tekshiruvi, Supabase mijozlari, `/api/health` ([M5_REPORT.md](M5_REPORT.md)) |
 | `apps/api` (NestJS + Drizzle) | Mavjud; Phase 1 da `supabase/` ga ko'chiriladi va olib tashlanadi (D-28, D-29) |
 | `packages/shared` | Telefon, username, apostrof; rollar: 1-versiya (3 ta, eski server uchun) va 2-versiya (`accessV2`, 4 ta) |
-| CI | GitHub Actions: 6 ish (eski tizim uchun 3 ta, migratsiya himoyasi, Supabase tekshiruvi, Supabase lokal muhiti), o'tmoqda |
+| CI | GitHub Actions: 7 ish (eski tizim uchun 3 ta, migratsiya himoyasi va kalit skaneri, Supabase tekshiruvi, Supabase lokal muhiti, AI xizmati), o'tmoqda |
 | Supabase | Lokal va CI muhiti sozlangan ([M1_REPORT.md](M1_REPORT.md)); hisob, ruxsatlar va audit jadvallari ([M2_REPORT.md](M2_REPORT.md)); RLS siyosatlari va rol testlari ([M4_REPORT.md](M4_REPORT.md)) |
-| FastAPI, navbat, video | Yo'q |
+| FastAPI (`apps/ai`) | Skelet: provayder qatlami, shlyuz, `/ai/health` ([M6_REPORT.md](M6_REPORT.md)); jonli API bilan tekshirilmagan |
+| Navbat, video | Yo'q |
 
 ## 6. Muhitlar
 
