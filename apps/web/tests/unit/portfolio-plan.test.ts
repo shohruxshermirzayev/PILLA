@@ -104,6 +104,14 @@ describe("manifest tekshiruvi", () => {
     }
   });
 
+  it("chiqarib tashlanganlar: sabab majburiy; documents bilan bir vaqtda bo'lmaydi", () => {
+    const ok = parseManifest({ ...valid, excluded: [{ file: "milliy.pdf", reason: "egasining roziligi kerak" }] });
+    expect(ok.ok && ok.manifest.excluded).toEqual([{ file: "milliy.pdf", reason: "egasining roziligi kerak" }]);
+    expect(parseManifest({ ...valid, excluded: [{ file: "milliy.pdf", reason: " " }] }).ok).toBe(false);
+    expect(parseManifest({ ...valid, excluded: [{ file: "nishon.pdf", reason: "x" }] }).ok).toBe(false);
+    expect(parseManifest(valid).ok && parseManifest(valid)).toMatchObject({ manifest: { excluded: [] } });
+  });
+
   it("taqiqlangan fayllar ro'yxati majburiy", () => {
     expect(parseManifest({ ...valid, forbidden: undefined }).ok).toBe(false);
   });

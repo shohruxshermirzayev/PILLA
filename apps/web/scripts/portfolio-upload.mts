@@ -12,9 +12,9 @@
 //   4. Qayta ishga tushirish xavfsiz: hujjat nomi bo'yicha topiladi, faqat yetishmagan qadam bajariladi.
 //   5. Har bir hujjatning birinchi sahifa rasmi tekshirish uchun manifest yonidagi `_tekshiruv/` ga saqlanadi.
 //
-// `--dry-run`: hech narsa o'zgartirmaydi va kirishni kutmaydi. Manifest, fayllar, taqiqlangan nusxalar va surat
-// tekshiriladi, to'liq reja chiqariladi. Brauzer profilida Admin seansi saqlangan bo'lsa, mavjud holat ko'rinmas
-// brauzerda o'qiladi; bo'lmasa reja bo'sh portfolio uchun tuziladi (bu hisobotda aytiladi).
+// `--dry-run`: hech narsa o'zgartirmaydi, brauzer ishga tushmaydi va server kerak emas. Manifest, fayllar,
+// taqiqlangan va chiqarib tashlangan nusxalar (SHA-256) hamda surat tekshiriladi; to'liq reja bo'sh portfolio uchun
+// chiqariladi (mavjud holat haqiqiy yuklashda, Admin seansi bilan o'qiladi).
 
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
@@ -62,9 +62,9 @@ const resolveDoc = (file: string) => {
   return full;
 };
 
-// 1. Fayllar bor va hech biri taqiqlangan nusxa emas.
+// 1. Fayllar bor va hech biri taqiqlangan yoki chiqarib tashlangan nusxa emas.
 const forbiddenHashes = new Map<string, string>();
-for (const file of manifest.forbidden) {
+for (const file of [...manifest.forbidden, ...manifest.excluded.map((item) => item.file)]) {
   const full = resolveDoc(file);
   if (existsSync(full)) forbiddenHashes.set(await sha256(full), file);
 }
@@ -80,11 +80,31 @@ for (const doc of manifest.documents) {
 const photoPath = manifest.photo ? path.resolve(manifestDir, manifest.photo) : null;
 if (photoPath && !existsSync(photoPath)) throw new Error(`Surat topilmadi: ${manifest.photo}`);
 
+const describe = (steps: Step[]) => (steps.length === 0 ? "o'zgarishsiz" : steps.map((step) => (step.kind === "rotate" ? `rotate(${step.rotation})` : step.kind)).join(" → "));
+const toPublish = manifest.documents.filter((doc) => doc.publish);
+const toDraft = manifest.documents.filter((doc) => !doc.publish);
 console.log("=== Oldindan tekshiruv (brauzersiz) ===");
-console.log(`Manifest: ${manifest.documents.length} ta hujjat; e'lon qilinadi: ${manifest.documents.filter((doc) => doc.publish).length}; qoralama: ${manifest.documents.filter((doc) => !doc.publish).length}`);
-console.log(`Taqiqlangan fayllar (yuklanmaydi): ${manifest.forbidden.length} ta, diskda topildi: ${forbiddenHashes.size}; manifestdagi hujjatlardan hech biri ularga mos emas (SHA-256).`);
+console.log(`Yuklanadi: ${manifest.documents.length} ta — e'lon qilinadi: ${toPublish.length}, qoralamada qoladi: ${toDraft.length}`);
+console.log(`Chiqarib tashlangan (egasining qarori): ${manifest.excluded.length} ta`);
+for (const item of manifest.excluded) console.log(`  - ${item.file} — ${item.reason}${existsSync(resolveDoc(item.file)) ? "" : " (diskda yo'q)"}`);
+console.log(`Taqiqlangan (asl/shaxsiy nusxalar): ${manifest.forbidden.length} ta`);
 for (const file of manifest.forbidden) console.log(`  - ${file}${existsSync(resolveDoc(file)) ? "" : " (diskda yo'q)"}`);
+console.log(`Xesh tekshiruvi: manifestdagi ${manifest.documents.length} ta hujjatdan hech biri chiqarib tashlangan yoki taqiqlangan ${forbiddenHashes.size} ta fayl bilan bir xil emas (SHA-256).`);
 console.log(`Surat: ${manifest.photo ?? "yo'q"}${photoPath ? " — fayl bor" : ""}`);
+
+if (dryRun) {
+  const rotationName: Record<number, string> = { 0: "—", 90: "90° soat mili bo'yicha", 180: "180°", 270: "90° soat miliga teskari" };
+  console.log("\nTartib | Holat | Guruh | Turi | Sana | Burish | Fayl | Nomi");
+  for (const doc of manifest.documents) {
+    console.log(
+      [doc.sortOrder, doc.publish ? "E'LON" : "QORALAMA", doc.section, doc.category, doc.issuedOn ?? "—", rotationName[doc.rotation], doc.file, doc.title].join(" | "),
+    );
+  }
+  console.log("\nReja (bo'sh portfolio uchun; haqiqiy yuklashda mavjud holat Admin seansi bilan o'qiladi):");
+  for (const doc of manifest.documents) console.log(`[${doc.sortOrder}] ${describe(planDocument(doc, null))}`);
+  console.log("\nTekshiruv rejimi: brauzer ishga tushmadi, hech narsa o'zgarmadi.");
+  process.exit(0);
+}
 
 // Tugma matnlari tarjima faylidan (interfeys bilan bir xil manba).
 const messages = JSON.parse(await readFile(new URL(`../messages/${locale}.json`, import.meta.url), "utf8")) as {
@@ -94,12 +114,11 @@ const label = messages.Portfolio.admin;
 
 const shotsDir = path.join(manifestDir, "_tekshiruv");
 const profileDir = path.join(manifestDir, ".browser-profile");
-if (!dryRun) await mkdir(shotsDir, { recursive: true, mode: 0o700 });
+await mkdir(shotsDir, { recursive: true, mode: 0o700 });
 
 const context = await chromium.launchPersistentContext(profileDir, {
   channel: process.env.PLAYWRIGHT_CHANNEL ?? "chrome",
-  // Tekshiruv rejimida oyna ochilmaydi va kirish kutilmaydi.
-  headless: dryRun,
+  headless: false,
   viewport: { width: 1280, height: 900 },
 });
 const page = context.pages()[0] ?? (await context.newPage());
@@ -108,18 +127,17 @@ page.setDefaultTimeout(30_000);
 const listUrl = `${base}/${locale}/admin/portfolio`;
 const itemUrl = (id: string) => `${listUrl}/${id}`;
 
-/** Admin sahifasi ochiqmi. Tekshiruv rejimida kutmaydi: seans yo'q bo'lsa `false`. */
-async function waitForAdmin(): Promise<boolean> {
+/** Admin kirib, portfolio sahifasi ochilguncha kutish (20 daqiqagacha). */
+async function waitForAdmin(): Promise<void> {
   await page.goto(listUrl);
-  if (await page.locator("#portfolio-title").isVisible()) return true;
-  if (dryRun) return false;
+  if (await page.locator("#portfolio-title").isVisible()) return;
   console.log("\n>>> Ochilgan brauzer oynasida Admin sifatida kiring va TOTP kodini tasdiqlang.");
   console.log(`>>> Kirgandan keyin ${listUrl} sahifasi ochilishini kuting (20 daqiqagacha kutiladi).\n`);
   const deadline = Date.now() + 20 * 60_000;
   while (Date.now() < deadline) {
     await page.waitForTimeout(3000);
     if (!page.url().startsWith(listUrl)) continue;
-    if (await page.locator("#portfolio-title").isVisible().catch(() => false)) return true;
+    if (await page.locator("#portfolio-title").isVisible().catch(() => false)) return;
   }
   throw new Error("Admin sahifasi ochilmadi (kirish yoki TOTP tasdiqlanmadi)");
 }
@@ -242,10 +260,8 @@ async function saveFirstPage(id: string, doc: ManifestDocument): Promise<string 
 
 async function ensurePhoto(): Promise<string> {
   if (!photoPath) return "manifestda yo'q";
-  if (dryRun && !(await page.locator("#portfolio-title").isVisible().catch(() => false))) return `yuklanadi: ${path.basename(photoPath)} (holati seanssiz o'qilmadi)`;
   await page.goto(listUrl);
   if (!(await page.getByText(label.photoNone, { exact: true }).isVisible())) return "allaqachon yuklangan";
-  if (dryRun) return "yuklanadi (dry-run)";
   const form = page.locator('form[action="/api/admin/portfolio/photo"]').filter({ has: page.locator('input[type="file"]') });
   await form.locator('input[type="file"]').setInputFiles(photoPath);
   await form.getByRole("button", { name: label.photoSave, exact: true }).click();
@@ -255,37 +271,18 @@ async function ensurePhoto(): Promise<string> {
   return "yuklandi";
 }
 
-const describe = (steps: Step[]) => (steps.length === 0 ? "o'zgarishsiz" : steps.map((step) => (step.kind === "rotate" ? `rotate(${step.rotation})` : step.kind)).join(" → "));
 
 const summary: { order: number; title: string; result: string }[] = [];
 try {
-  const signedIn = await waitForAdmin();
-  const existing = signedIn ? await listExisting() : new Map<string, string>();
-  console.log(
-    signedIn
-      ? `\nAdmin ro'yxatida ${existing.size} ta hujjat bor. Manifestda ${manifest.documents.length} ta.\n`
-      : "\nAdmin seansi yo'q (tekshiruv rejimi kirishni kutmaydi): mavjud hujjatlar o'qilmadi, reja bo'sh portfolio uchun.\n",
-  );
-  if (dryRun) {
-    const rotationName: Record<number, string> = { 0: "—", 90: "90° soat mili bo'yicha", 180: "180°", 270: "90° soat miliga teskari" };
-    console.log("Tartib | Guruh | Turi | Sana | Burish | Holat | Fayl | Nomi");
-    for (const doc of manifest.documents) {
-      console.log(
-        [doc.sortOrder, doc.section, doc.category, doc.issuedOn ?? "—", rotationName[doc.rotation], doc.publish ? "e'lon" : "qoralama", path.basename(doc.file), doc.title].join(" | "),
-      );
-    }
-    console.log("");
-  }
+  await waitForAdmin();
+  const existing = await listExisting();
+  console.log(`\nAdmin ro'yxatida ${existing.size} ta hujjat bor. Manifestda ${manifest.documents.length} ta.\n`);
 
   for (const doc of manifest.documents) {
     const foundId = existing.get(doc.title) ?? null;
     const current = foundId ? await readExisting(foundId) : null;
     const steps = planDocument(doc, current);
     console.log(`[${doc.sortOrder}] ${doc.title.slice(0, 70)} — ${describe(steps)}`);
-    if (dryRun) {
-      summary.push({ order: doc.sortOrder, title: doc.title, result: `reja: ${describe(steps)}` });
-      continue;
-    }
     try {
       let id = foundId;
       for (const step of steps) {
@@ -309,7 +306,7 @@ try {
   console.log("\n=== Natija ===");
   for (const row of summary) console.log(`${String(row.order).padStart(3)}  ${row.result}`);
   console.log(`Surat: ${photo}`);
-  if (!dryRun) console.log(`Birinchi sahifa rasmlari: ${shotsDir}`);
+  console.log(`Birinchi sahifa rasmlari: ${shotsDir}`);
   if (summary.some((row) => row.result.startsWith("XATO"))) process.exitCode = 1;
 } finally {
   await context.close();

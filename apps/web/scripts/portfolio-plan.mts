@@ -21,11 +21,19 @@ export interface ManifestDocument {
   publish: boolean;
 }
 
+export interface ExcludedDocument {
+  file: string;
+  /** Nima uchun yuklanmaydi (hisobot uchun). */
+  reason: string;
+}
+
 export interface Manifest {
   baseDir: string;
   photo: string | null;
   /** Hech qachon yuklanmasligi kerak bo'lgan fayllar (asl nusxalar): xeshi bo'yicha taqqoslanadi. */
   forbidden: string[];
+  /** Egasining qarori bilan hozircha yuklanmaydiganlar: ular ham xeshi bo'yicha bloklanadi. */
+  excluded: ExcludedDocument[];
   documents: ManifestDocument[];
 }
 
@@ -41,6 +49,12 @@ export function parseManifest(raw: unknown): { ok: true; manifest: Manifest } | 
   if (photo === undefined) errors.push("photo: matn yoki null bo'lishi kerak");
   const forbidden = Array.isArray(raw.forbidden) && raw.forbidden.every((item) => typeof item === "string") ? (raw.forbidden as string[]) : null;
   if (!forbidden) errors.push("forbidden: fayl yo'llari ro'yxati bo'lishi kerak");
+  const excludedRaw = raw.excluded ?? [];
+  const excluded =
+    Array.isArray(excludedRaw) && excludedRaw.every((item) => isRecord(item) && typeof item.file === "string" && typeof item.reason === "string" && item.reason.trim() !== "")
+      ? (excludedRaw as ExcludedDocument[])
+      : null;
+  if (!excluded) errors.push("excluded: { file, reason } ro'yxati bo'lishi kerak (sabab majburiy)");
   if (!Array.isArray(raw.documents) || raw.documents.length === 0) return { ok: false, errors: [...errors, "documents: bo'sh"] };
 
   const documents: ManifestDocument[] = [];
@@ -82,8 +96,11 @@ export function parseManifest(raw: unknown): { ok: true; manifest: Manifest } | 
       publish: entry.publish === true,
     });
   });
+  for (const item of excluded ?? []) {
+    if (files.has(item.file)) errors.push(`excluded: "${item.file}" bir vaqtda documents ro'yxatida ham bor`);
+  }
   if (errors.length > 0) return { ok: false, errors };
-  return { ok: true, manifest: { baseDir, photo: photo ?? null, forbidden: forbidden ?? [], documents } };
+  return { ok: true, manifest: { baseDir, photo: photo ?? null, forbidden: forbidden ?? [], excluded: excluded ?? [], documents } };
 }
 
 /** Admin sahifasidan o'qilgan joriy holat. */
