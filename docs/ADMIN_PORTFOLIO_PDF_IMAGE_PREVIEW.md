@@ -147,6 +147,24 @@ Quyidagilarni ko‘rsat:
 
 **Tekshiruvlar (bulutli ish joyida):** Supabase PGlite 548 (+19), veb birlik 223 (+10), yig'ilgan server 45, lint, typecheck, i18n, yig'ish, maxfiy kalit skaneri, o'chirish himoyasi — yashil. pdf.js haqiqiy Chrome'da loyiha CSP'si bilan sinaldi (3 sahifali PDF → 2000×1414 JPEG). Ochiq sahifa va kattalashtirish oynasi soxta Supabase bilan brauzerda tekshirildi. Haqiqiy Supabase ustidagi testlar (579) — CI'da.
 
+## F. Tasdiqlanmagan ma'lumotlar (2026-12-01, egasining ko'rsatmasi)
+
+Quyidagilar egasi alohida tasdiqlamaguncha sahifada **ko'rsatilmaydi**:
+
+| Ma'lumot | Holat | Hozir sahifada |
+|---|---|---|
+| Lavozim: "dotsent" | Tasdiqlanmagan. Hujjatlarda (Faxriy yorliq 2025-09-30, ma'lumotnoma) "o'qituvchi" deb yozilgan | Faqat kafedra va PhD; unvon yo'q |
+| Ruscha ism: "Джакбарова Махлиё Ибрахимжоновна" | Tasdiqlanmagan | Rus tilida lotincha: Djakbarova Mahliyo Ibraximjonovna |
+
+Hujjat bilan tasdiqlangan va ko'rsatiladiganlar:
+- Kafedra (Faxriy yorliq).
+- PhD (ma'lumotnoma: "Илмий даражаси: педагогика фанлари бўйича фалсафа доктори (PhD)").
+- O'zbek kirilida ism "Джакбарова Маҳлиё Ибрахимжоновна" (ma'lumotnomaning o'zida shunday).
+
+Pasport ma'lumotlari so'ralmaydi, qabul qilinmaydi va kiritilmaydi.
+
+Lokal migratsiya rejasi: [MIGRATION_Q1_PLAN.md](MIGRATION_Q1_PLAN.md).
+
 ## E. Qolgan ishlar
 
 - Push va CI — koordinator (bu sessiyada GitHub'ga yozish ruxsati yo'q edi).
