@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import { Literata } from "next/font/google";
 import localFont from "next/font/local";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
@@ -21,13 +20,16 @@ const sans = localFont({
   fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
 });
 
-// Literata yig'ish paytida Google Fonts'dan yuklab olinadi (internet kerak). "latin" to'plami oʻ/gʻ belgisini
-// (U+02BB) o'z ichiga oladi; o'zbek kirillidagi қ, ғ, ҳ harflari "cyrillic" ga emas, "cyrillic-ext" ga kiradi.
-const serif = Literata({
-  subsets: ["latin", "cyrillic", "cyrillic-ext"],
-  style: ["normal", "italic"],
+// Literata ham loyihaning o'zida (src/app/fonts/literata, SIL OFL 1.1): oddiy va kursiv, wght 200–900.
+// Belgilar avvalgi Google to'plamlari bilan bir xil (lotin, kirill, kengaytirilgan kirill); README.md ga qarang.
+const serif = localFont({
+  src: [
+    { path: "../fonts/literata/Literata-Variable.woff2", weight: "200 900", style: "normal" },
+    { path: "../fonts/literata/Literata-Italic-Variable.woff2", weight: "200 900", style: "italic" },
+  ],
   variable: "--font-literata",
   display: "swap",
+  fallback: ["ui-serif", "Georgia", "serif"],
 });
 
 export function generateStaticParams() {
