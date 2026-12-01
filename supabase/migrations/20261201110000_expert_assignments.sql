@@ -4,8 +4,8 @@
 -- ixtiyoriy guruh (group_name, hozircha matn) va modul kodi. Biriktirishni faqat Admin beradi va bekor qiladi; yozuv
 -- o'chirilmaydi (tarix). Kelajakdagi topshiriq va baho jadvallari `private.is_assigned_expert()` ga tayanadi.
 --
--- Modul kodlari (packages/shared/src/v2/access.ts, MODULES): pedagogical_observation (P), innovative_lessons (I),
--- linguistic_knowledge (birinchi L), project_learning (ikkinchi L), practice_portfolio (A).
+-- Modul kodlari (packages/shared/src/v2/access.ts, MODULES): pedagogical_observation, innovative_lessons,
+-- linguistic_knowledge, project_learning, practice_portfolio.
 
 create table public.expert_assignments (
   id uuid primary key default private.uuidv7(),
