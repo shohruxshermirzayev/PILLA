@@ -64,6 +64,7 @@ Bog'liq WEB vazifalari uchun DB vazifasi `MERGED` bo'lishi va migratsiya lokal b
 | MOD-* | Beshta modul | — | BLOCKED (egasining ochiq qarorlari: ticket 01, 03–12) | MODULE_SPECIFICATIONS |
 | PAY-* | Click/Payme, buyurtma, huquq | — | BLOCKED (B-09; loyiha moduli yo'q) | PAYMENT_ARCHITECTURE |
 | RES-* | Tadqiqot: rozilik, psevdonim, guruhlar | — | BLOCKED (B-10, B-05) | SCIENTIFIC_RESEARCH_METHODOLOGY |
+| ADMIN-PORTFOLIO | Admin portfoliosi: PDF hujjatlarning rasm ko'rinishi, ochiq yutuqlar sahifasi ([topshiriq](docs/ADMIN_PORTFOLIO_PDF_IMAGE_PREVIEW.md)) | egasi-sessiyasi | READY_FOR_REVIEW (branch `feature/admin-portfolio`; lokal tekshiruvlar yashil; push va CI — egasi terminalidan, Cowork push'ni bloklaydi) | Egasining qarori 2026-12-01 |
 | OPS-1 | Lokal bazaga 6 migratsiya | — | BLOCKED (Q-1) | — |
 | OPS-2 | 26 ta sinov qoldig'ini o'chirish | — | BLOCKED (egasining ruxsati) | — |
 | OPS-3 | `~/pnpm-lock.yaml`, `~/node_modules` tiklash | — | BLOCKED (egasining ruxsati) | — |
