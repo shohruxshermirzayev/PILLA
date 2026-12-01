@@ -2,14 +2,14 @@
 
 Faqat koordinator yozadi: `/Users/macbook/Dev/PILLA-wt/_status/` dagi jonli holat fayllari va `events.log` dan yig'iladi, har hodisadan keyin darhol ([docs/PARALLEL_AGENTS_PLAN.md](docs/PARALLEL_AGENTS_PLAN.md) 10.3).
 
-**Oxirgi yangilanish:** 2026-12-01 02:05 (egasi-sessiyasi koordinator vazifasida; pilla-koordinator sessiyasi Q-2 savolida bloklangan)
+**Oxirgi yangilanish:** 2026-12-01 — **parallel agentlar tizimi yopilmoqda**: DB, AI, WEB sessiyalari to'xtatiladi; davomi — [docs/CLAUDE_DESKTOP_HANDOFF.md](docs/CLAUDE_DESKTOP_HANDOFF.md)
 
 | Agent | Model | Worktree | Branch @ commit | Joriy vazifa | Oxirgi faollik | Commitlar (develop'dan keyin) | Commit qilinmagan | Oxirgi tekshiruv | Ochiq xatolar | Qaytarilgan | Qolgan vazifalar |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Koordinator | Opus | `/Users/macbook/Dev/PILLA` | develop @ 2c1ae2a | K-02 (egasi-sessiyasi bajarmoqda) | 02:05 | — | 0 | CI 46510092737 ✅ | 0 | — | DB-06 review/merge; ertalabki hisobot |
-| DB | Sonnet | `/Users/macbook/Dev/PILLA-wt/db` | agent/db @ e6b7db2 | DB-06 (sinov tozalagichi, yuborildi) | 2026-11-30 23:40 | 0 (hammasi merge) | 0 | PGlite 436 ✅ | 0 | 1 (DB-01, tuzatildi) | DB-06 |
-| WEB | Sonnet | `/Users/macbook/Dev/PILLA-wt/web` | agent/web @ eab9b51 | WEB-02 — egasining ruxsat so'rovida kutmoqda (`rm` buyrug'i) | 2026-11-30 23:13 | 0 (WEB-01 merge) | 7 (WEB-02 ishi, saqlangan) | WEB-01: 213/45/30/42 ✅ | 0 | 0 | WEB-02; WEB-03…07 (Q-1) |
-| AI | Sonnet | `/Users/macbook/Dev/PILLA-wt/ai` | agent/ai @ e395a5c | — (hammasi tugadi) | 2026-11-30 23:55 | 0 (hammasi merge) | 0 | pytest 208 ✅ | 0 | 1 (AI-06a, tuzatildi) | — |
+| Koordinator | Opus | `/Users/macbook/Dev/PILLA` | develop | yakunlash, handoff | 2026-12-01 | — | 0 | CI 46593492340 ✅ | 0 | — | — |
+| DB | Sonnet | `/Users/macbook/Dev/PILLA-wt/db` | agent/db @ d361ec6 | — (hammasi MERGED) | 2026-12-01 10:19 | 0 | 0 | PGlite 529 ✅ | 0 | 1 (DB-01, tuzatildi) | — |
+| WEB | Sonnet | `/Users/macbook/Dev/PILLA-wt/web` | agent/web @ 2773e6a | WEB-02 — tugallanmagan (ruxsat so'rovida to'xtagan) | 2026-12-01 08:50 | 0 | 6 (zaxira: _status/web-wip-2026-12-01) | — | 0 | 0 | WEB-02…WEB-07 |
+| AI | Sonnet | `/Users/macbook/Dev/PILLA-wt/ai` | agent/ai @ fe191d2 | — (hammasi MERGED) | 2026-12-01 09:14 | 0 | 0 | pytest 281 ✅ | 0 | 1 (AI-06a, tuzatildi) | — |
 
 ## Tizim
 
