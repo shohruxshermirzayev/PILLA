@@ -30,6 +30,12 @@ export class TestAccounts {
     return new TestAccounts(api, database);
   }
 
+  /** Tekshiruv va tozalash uchun to'g'ridan-to'g'ri SQL (faqat test yaratgan ma'lumotlarga). */
+  async query<T extends object>(sql: string, params: unknown[] = []): Promise<T[]> {
+    const { rows } = await this.database.query(sql, params);
+    return rows as T[];
+  }
+
   /** Testga yangi, takrorlanmaydigan foydalanuvchi nomi. */
   username(label: string): string {
     const username = `br_${label}_${this.suffix}`;
