@@ -166,9 +166,22 @@ export async function readPdfUpload(value: FormDataEntryValue | null): Promise<{
   return { ok: true, bytes };
 }
 
-/** Rasm manzili (server orqali; brauzer Supabase'ga to'g'ridan-to'g'ri murojaat qilmaydi — CSP). */
-export function pageImageUrl(id: string, revision: string, page: number): string {
-  return `/api/portfolio/${id}/${revision}/${page}`;
+/**
+ * Rasm manzili (server orqali; brauzer Supabase'ga to'g'ridan-to'g'ri murojaat qilmaydi — CSP).
+ *
+ * `version` — Admin sahifalari uchun: burish yoki qayta yaratishda rasm shu manzilga qayta yoziladi, brauzer esa uni
+ * 5 daqiqa keshlaydi; versiya (yutuq yangilangan vaqt) o'zgargani uchun yangi rasm darhol ko'rinadi. Ochiq sahifada
+ * ishlatilmaydi: rasm optimallashtiruvchisi so'rov parametrli manzilni qabul qilmaydi (`next.config.ts`).
+ */
+export function pageImageUrl(id: string, revision: string, page: number, version?: string): string {
+  const base = `/api/portfolio/${id}/${revision}/${page}`;
+  return version ? `${base}?v=${encodeURIComponent(version)}` : base;
+}
+
+/** Vaqt belgisidan qisqa versiya (millisekund). Noto'g'ri qiymat — `undefined`. */
+export function imageVersion(timestamp: string | null | undefined): string | undefined {
+  const time = timestamp ? Date.parse(timestamp) : Number.NaN;
+  return Number.isFinite(time) ? String(time) : undefined;
 }
 
 /** Loyiha boshqaruvchisi surati: 5 MB gacha JPEG, PNG yoki WebP. */

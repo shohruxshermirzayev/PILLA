@@ -11,7 +11,7 @@ import { PageGallery } from "@/components/portfolio/page-gallery";
 import { PreviewGenerator } from "@/components/portfolio/preview-generator";
 import { Link } from "@/i18n/navigation";
 import { loadAdminAchievement } from "@/lib/portfolio/server";
-import { PLACEHOLDER_ID, isUuid, MAX_PAGES, MAX_PDF_BYTES, pageImageUrl } from "@/lib/portfolio/shared";
+import { imageVersion, PLACEHOLDER_ID, isUuid, MAX_PAGES, MAX_PDF_BYTES, pageImageUrl } from "@/lib/portfolio/shared";
 import { AdminUnavailable, requireAdmin } from "../../guard";
 import { portfolioErrorKey } from "../errors";
 
@@ -58,7 +58,7 @@ async function Achievement({
   const section = "rounded-2xl border border-line bg-surface px-5 py-6 sm:px-7";
 
   const pages = Array.from({ length: item.pageCount ?? 0 }, (_, index) => ({
-    src: pageImageUrl(item.id, item.revision, index + 1),
+    src: pageImageUrl(item.id, item.revision, index + 1, imageVersion(item.updatedAt)),
     alt: t("gallery.pageAlt", { title: item.title, page: index + 1 }),
   }));
 

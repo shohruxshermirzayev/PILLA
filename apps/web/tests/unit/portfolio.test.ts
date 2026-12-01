@@ -3,6 +3,7 @@ import { isSameOrigin } from "@/lib/portfolio/api";
 import {
   detectPhotoMime,
   groupBySection,
+  imageVersion,
   isPortfolioSection,
   looksLikeJpeg,
   looksLikePdf,
@@ -168,5 +169,20 @@ describe("guruhlash (ochiq sahifa)", () => {
     expect(isPortfolioSection("state_award")).toBe(true);
     expect(isPortfolioSection("olympiad")).toBe(false);
     expect(isPortfolioSection(null)).toBe(false);
+  });
+});
+
+describe("rasm manzili va versiyasi", () => {
+  it("ochiq sahifa uchun so'rov parametrisiz (optimallashtiruvchi shablonga mos)", () => {
+    expect(pageImageUrl("a", "b", 1)).toBe("/api/portfolio/a/b/1");
+  });
+
+  it("Admin uchun versiya bilan: rasm qayta chizilganda manzil o'zgaradi (brauzer keshi eskisini ko'rsatmaydi)", () => {
+    const before = pageImageUrl("a", "b", 1, imageVersion("2026-12-01T10:00:00.000Z"));
+    const after = pageImageUrl("a", "b", 1, imageVersion("2026-12-01T10:00:05.000Z"));
+    expect(before).toBe("/api/portfolio/a/b/1?v=1796119200000");
+    expect(after).not.toBe(before);
+    expect(imageVersion("noto'g'ri")).toBeUndefined();
+    expect(imageVersion(null)).toBeUndefined();
   });
 });
