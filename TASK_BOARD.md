@@ -59,7 +59,7 @@ Bog'liq WEB vazifalari uchun DB vazifasi `MERGED` bo'lishi va migratsiya lokal b
 | DB-07 | Yopiq video saqlash (ticket 02 qarori): bucket, RLS, yo'l sxemasi | DB | MERGED (merge 5860570; test tuzatmalari 3a5d6df, d361ec6; CI [46586266545](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46586266545) ✅) | P, A modullari uchun asos |
 | DB-08 | IP saqlash muddati va hisobni anonimlashtirish mexanizmi (muddat — egasi, B-05) | DB | MERGED (merge 5860570; test tuzatmalari 3a5d6df, d361ec6; CI [46586266545](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46586266545) ✅) | SECURITY_AND_PRIVACY |
 | AI-07 | Pedagogik prompt QORALAMALARI (DRAFT; ishchi chaqiruv faqat Expert tasdig'idan keyin) | AI | MERGED (merge 6111cf5, CI [46576577212](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46576577212) ✅) | AI_MULTI_AGENT_ARCHITECTURE |
-| AI-08 | Claude/OpenAI/Gemini adapterlari: rasmiy hujjatga muvofiqlik, shartnoma testlari (jonli sinov — B-07) | AI | TODO | M6 §7 |
+| AI-08 | Claude/OpenAI/Gemini adapterlari: rasmiy hujjatga muvofiqlik, shartnoma testlari (jonli sinov — B-07) | AI | IN_REVIEW → merge qilindi (a8f72a1), CI kutilmoqda | M6 §7 |
 | AI-09 | Manba va iqtibos talabi, retrieval interfeysi (RAG'ning 1-qadami) | AI | TODO | RAG_KNOWLEDGE_BASE |
 | MOD-* | Beshta modul | — | BLOCKED (egasining ochiq qarorlari: ticket 01, 03–12) | MODULE_SPECIFICATIONS |
 | PAY-* | Click/Payme, buyurtma, huquq | — | BLOCKED (B-09; loyiha moduli yo'q) | PAYMENT_ARCHITECTURE |
