@@ -215,7 +215,18 @@ describe('Admin portfoliosi', () => {
       await created(admin);
       const anonList = await asAnon(() => publicList());
       expect(anonList).toHaveLength(1);
-      expect(Object.keys(anonList[0]!).sort()).toEqual(['category', 'description', 'id', 'issued_on', 'issuer', 'page_count', 'published_at', 'revision', 'title']);
+      expect(Object.keys(anonList[0]!).sort()).toEqual([
+        'category',
+        'description',
+        'id',
+        'issued_on',
+        'issuer',
+        'page_count',
+        'published_at',
+        'revision',
+        'section',
+        'title',
+      ]);
       expect(anonList[0]).toMatchObject({ id: shown.id, revision: shown.revision, page_count: 2 });
       const student = await member('student');
       expect(await as(student, () => publicList())).toHaveLength(1);
@@ -287,6 +298,97 @@ describe('Admin portfoliosi', () => {
         viaStorageApi(db, () => db.query<{ name: string }>('delete from storage.objects where bucket_id = $1 returning name', [PROFILE])),
       );
       expect(removed).toEqual([{ name: 'owner' }]);
+    });
+  });
+
+  describe('guruhlar (20261201140000_portfolio_sections.sql)', () => {
+    const sectionOf = (id: string) =>
+      db.query<{ section: string }>('select section from public.portfolio_achievements where id = $1', [id]).then((r) => r[0]!.section);
+    const createWithSection = (id: string, revision: string, section: string | null) =>
+      db.query("select public.create_portfolio_achievement($1, $2, 'award', 'Nishon', null, '2019-12-06', null, $3, 1000, $4)", [
+        id,
+        revision,
+        sha(id + revision),
+        section,
+      ]);
+
+    it("yaratishda tartib raqami saqlanadi (avval yo'qolardi); berilmasa 0", async () => {
+      const admin = await member('admin');
+      const item = { id: randomUUID(), revision: randomUUID() };
+      await as(admin, async () => {
+        await putObject(ORIGINALS, `${item.id}/${item.revision}.pdf`);
+        await db.query("select public.create_portfolio_achievement($1, $2, 'certificate', 'Kurs', null, '2025-06-08', null, $3, 1000, 'professional_development', 150)", [
+          item.id,
+          item.revision,
+          sha(item.id + item.revision),
+        ]);
+      });
+      const [stored] = await db.query<{ sort_order: number; section: string }>('select sort_order, section from public.portfolio_achievements where id = $1', [item.id]);
+      expect(stored).toEqual({ sort_order: 150, section: 'professional_development' });
+      const { id: legacy } = await created(admin);
+      const [old] = await db.query<{ sort_order: number }>('select sort_order from public.portfolio_achievements where id = $1', [legacy]);
+      expect(old!.sort_order).toBe(0);
+    });
+
+    it("yaratishda guruh saqlanadi; berilmasa `other`; noma'lum kod rad etiladi", async () => {
+      const admin = await member('admin');
+      const withSection = { id: randomUUID(), revision: randomUUID() };
+      const unknown = { id: randomUUID(), revision: randomUUID() };
+      await as(admin, async () => {
+        await putObject(ORIGINALS, `${withSection.id}/${withSection.revision}.pdf`);
+        await putObject(ORIGINALS, `${unknown.id}/${unknown.revision}.pdf`);
+        await createWithSection(withSection.id, withSection.revision, 'state_award');
+      });
+      expect(await sectionOf(withSection.id)).toBe('state_award');
+      const { id: legacy } = await created(admin);
+      expect(await sectionOf(legacy)).toBe('other');
+      const failure = await expectFailure(db, () => as(admin, () => createWithSection(unknown.id, unknown.revision, 'olympiad')));
+      expect(failure.code).toBe(INVALID_PARAMETER);
+    });
+
+    it("tahrirlashda guruh o'zgaradi; berilmasa avvalgisi qoladi; noma'lum kod rad etiladi", async () => {
+      const admin = await member('admin');
+      const { id } = await created(admin);
+      const update = (section: string | null) =>
+        db.query("select public.update_portfolio_achievement($1, 'certificate', 'Sertifikat', null, '2025-06-08', null, 0, $2)", [id, section]);
+      await as(admin, () => update('professional_development'));
+      expect(await sectionOf(id)).toBe('professional_development');
+      await as(admin, () => update(null));
+      expect(await sectionOf(id)).toBe('professional_development');
+      await as(admin, () => db.query("select public.update_portfolio_achievement($1, 'certificate', 'Sertifikat', null, null, null, 0)", [id]));
+      expect(await sectionOf(id)).toBe('professional_development');
+      expect((await expectFailure(db, () => as(admin, () => update('olympiad')))).code).toBe(INVALID_PARAMETER);
+    });
+
+    it("ochiq ro'yxat guruhni qaytaradi va yangisini birinchi beradi", async () => {
+      const admin = await member('admin');
+      const older = await published(admin, 1);
+      const newer = await published(admin, 1);
+      await as(admin, async () => {
+        await db.query("select public.update_portfolio_achievement($1, 'certificate', 'Eski', null, '2020-03-07', null, 0, 'international')", [older.id]);
+        await db.query("select public.update_portfolio_achievement($1, 'certificate', 'Yangi', null, '2026-08-08', null, 0, 'international')", [newer.id]);
+      });
+      const list = await asAnon(() => publicList());
+      expect(list.map((item) => [item.id, item.section])).toEqual([
+        [newer.id, 'international'],
+        [older.id, 'international'],
+      ]);
+    });
+
+    it("anon yutuq yarata, o'zgartira, e'lon qila va o'chira olmaydi (funksiyalar yopiq)", async () => {
+      const admin = await member('admin');
+      const draft = await created(admin);
+      const calls = [
+        () => createWithSection(randomUUID(), randomUUID(), 'state_award'),
+        () => db.query("select public.update_portfolio_achievement($1, 'award', 'X', null, null, null, 0, 'institute')", [draft.id]),
+        () => db.query("select public.set_portfolio_achievement_status($1, 'published')", [draft.id]),
+        () => db.query('select public.set_portfolio_rotation($1, 90)', [draft.id]),
+        () => db.query('select public.delete_portfolio_achievement($1)', [draft.id]),
+      ];
+      for (const call of calls) {
+        expect((await expectFailure(db, () => asAnon(call))).code).toBe(SQLSTATE.insufficientPrivilege);
+      }
+      expect(await row(draft.id)).toMatchObject({ status: 'draft' });
     });
   });
 
