@@ -16,7 +16,8 @@
     "research": "Tadqiqot",
     "signIn": "Kirish",
     "register": "Roʻyxatdan oʻtish",
-    "account": "Mening hisobim"
+    "account": "Mening hisobim",
+    "portfolio": "Portfolio"
   },
   "Locale": {
     "label": "Til",
@@ -341,7 +342,8 @@
     "nav": {
       "label": "Boshqaruv boʻlimlari",
       "registrations": "Arizalar",
-      "users": "Foydalanuvchilar"
+      "users": "Foydalanuvchilar",
+      "portfolio": "Portfolio"
     },
     "registrations": {
       "title": "Arizalar",
@@ -394,6 +396,139 @@
       "ownAccount": "Oʻz hisobingiz ustida bu amalni bajarib boʻlmaydi.",
       "lastAdmin": "Tizimda kamida bitta faol Admin qolishi kerak.",
       "failed": "Amal bajarilmadi. Qayta urinib koʻring."
+    }
+  },
+  "Portfolio": {
+    "owner": {
+      "name": "Djakbarova Mahliyo Ibraximjonovna",
+      "role": "Loyiha boshqaruvchisi",
+      "position": "Namangan davlat pedagogika instituti Pedagogika fakulteti Boshlangʻich taʼlim innovatsiyalari kafedrasi dotsenti, pedagogika fanlari boʻyicha falsafa doktori (PhD)",
+      "photoAlt": "Djakbarova Mahliyo Ibraximjonovna surati"
+    },
+    "public": {
+      "eyebrow": "Portfolio",
+      "title": "Yutuqlar va hujjatlar",
+      "intro": "Loyiha boshqaruvchisining sertifikatlari, diplomlari va mukofotlari.",
+      "loading": "Yuklanmoqda…",
+      "unavailable": "Hozir yutuqlarni koʻrsatib boʻlmadi. Birozdan keyin qayta urinib koʻring.",
+      "empty": "Hozircha eʼlon qilingan hujjat yoʻq.",
+      "back": "Barcha yutuqlar"
+    },
+    "gallery": {
+      "page": "{page}-sahifa, jami {total}",
+      "pageAlt": "{title} — {page}-sahifa",
+      "previous": "Oldingi sahifa",
+      "next": "Keyingi sahifa",
+      "fit": "Ekranga sigʻdirish",
+      "actualSize": "Haqiqiy oʻlcham",
+      "close": "Yopish"
+    },
+    "fields": {
+      "title": "Nomi",
+      "category": "Turi",
+      "issuedOn": "Berilgan sana",
+      "issuer": "Bergan tashkilot",
+      "description": "Qisqa tavsif",
+      "sortOrder": "Tartib raqami",
+      "sortOrderHint": "Kichik raqam sahifada oldinroq chiqadi.",
+      "optional": "(ixtiyoriy)",
+      "file": "Hujjat (PDF)",
+      "fileHint": "Faqat PDF, {size} MB gacha, {max} sahifagacha. Asl fayl oʻzgartirilmasdan saqlanadi.",
+      "categories": {
+        "certificate": "Sertifikat",
+        "diploma": "Diplom",
+        "award": "Mukofot",
+        "copyright": "Mualliflik guvohnomasi",
+        "other": "Boshqa hujjat"
+      }
+    },
+    "admin": {
+      "title": "Portfolio",
+      "viewPublic": "Ochiq sahifani koʻrish",
+      "intro": "Bu yerda yuklangan hujjatlar Admin eʼlon qilgandan keyingina ochiq sahifada koʻrinadi.",
+      "deleted": "Hujjat oʻchirildi.",
+      "empty": "Hali hujjat yuklanmagan.",
+      "pages": "{count, plural, one {# sahifa} other {# sahifa}}",
+      "status": {
+        "draft": "Qoralama",
+        "published": "Eʼlon qilingan"
+      },
+      "previewStatus": {
+        "pending": "Rasm yaratilmoqda",
+        "ready": "Rasmlar tayyor",
+        "failed": "Rasm yaratilmadi"
+      },
+      "newTitle": "Yangi hujjat yuklash",
+      "privacyNote": "Yuklashdan oldin hujjatda pasport seriyasi va raqami, JSHSHIR kabi shaxsiy maʼlumotlar yoʻqligini tekshiring: eʼlon qilingan sahifa rasmlari hammaga koʻrinadi.",
+      "upload": "Yuklash",
+      "saved": "Saqlandi.",
+      "save": "Saqlash",
+      "publish": "Eʼlon qilish",
+      "unpublish": "Qoralamaga qaytarish",
+      "publishNeedsPreview": "Sahifa rasmlari tayyor boʻlgach eʼlon qilish mumkin.",
+      "regenerate": "Rasmlarni qayta yaratish",
+      "delete": "Oʻchirish",
+      "deleteConfirm": "Hujjat, uning asl fayli va rasmlari butunlay oʻchirilishini tushunaman",
+      "back": "Barcha hujjatlar",
+      "replaced": "Asl fayl almashtirildi. Yangi rasmlar yaratilmoqda; tayyor boʻlgach qayta eʼlon qiling.",
+      "pagesTitle": "Sahifalar",
+      "previewFailed": "Rasm yaratilmadi: {error}",
+      "detailsTitle": "Maʼlumotlar",
+      "originalTitle": "Asl fayl",
+      "originalSize": "PDF, {size} MB",
+      "download": "Asl PDFni yuklab olish",
+      "replaceLabel": "Boshqa PDF bilan almashtirish",
+      "replaceHint": "Almashtirilgach hujjat qoralamaga qaytadi va rasmlar yangi fayldan qayta yaratiladi.",
+      "replace": "Almashtirish",
+      "deleteTitle": "Hujjatni oʻchirish",
+      "deleteHint": "Bu amalni qaytarib boʻlmaydi. Amal audit jurnalida qoladi.",
+      "preview": {
+        "starting": "Hujjat ochilmoqda…",
+        "working": "Sahifa rasmi yaratilmoqda: {page} / {total}",
+        "needsScript": "Sahifa rasmlarini yaratish uchun brauzerda JavaScript yoqilgan boʻlishi kerak.",
+        "errors": {
+          "download": "Asl faylni olib boʻlmadi.",
+          "password": "PDF parol bilan himoyalangan: parolsiz nusxasini yuklang.",
+          "unreadable": "PDFni ochib boʻlmadi: fayl buzilgan yoki qoʻllab-quvvatlanmaydi.",
+          "tooManyPages": "Hujjatda {max} sahifadan koʻp.",
+          "tooLarge": "Sahifa rasmi juda katta chiqdi.",
+          "upload": "Rasmlarni saqlab boʻlmadi. Qayta urinib koʻring."
+        }
+      },
+      "photoTitle": "Loyiha boshqaruvchisi surati",
+      "photoHint": "Ochiq sahifa sarlavhasida koʻrinadi. JPEG, PNG yoki WebP, {size} MB gacha; tik (4:5) portret yaxshi chiqadi.",
+      "photoNone": "Surat yuklanmagan",
+      "photoUpload": "Surat yuklash",
+      "photoReplace": "Suratni almashtirish",
+      "photoSave": "Saqlash",
+      "photoDelete": "Suratni oʻchirish",
+      "photoSaved": "Surat saqlandi.",
+      "photoDeleted": "Surat oʻchirildi.",
+      "rotation": "Sahifani burish",
+      "rotate": "Burish va rasmlarni qayta yaratish",
+      "rotations": {
+        "r0": "Burilmagan",
+        "r90": "90° soat mili boʻyicha",
+        "r180": "180°",
+        "r270": "90° soat miliga teskari"
+      }
+    },
+    "errors": {
+      "title": "Nomini kiriting (200 belgigacha).",
+      "category": "Hujjat turini tanlang.",
+      "issuer": "Tashkilot nomi 200 belgidan oshmasin.",
+      "issuedOn": "Sanani toʻgʻri kiriting (1950 yildan bugungacha).",
+      "description": "Tavsif 2000 belgidan oshmasin.",
+      "sortOrder": "Tartib raqami butun son boʻlsin.",
+      "fileMissing": "PDF faylni tanlang.",
+      "fileTooLarge": "Fayl {size} MB dan katta.",
+      "fileType": "Faqat PDF fayl qabul qilinadi.",
+      "notFound": "Topilmadi yoki bu amal uchun ruxsat yoʻq.",
+      "invalidState": "Holat oʻzgargan: sahifani yangilab, qayta urinib koʻring.",
+      "invalid": "Maʼlumot notoʻgʻri. Tekshirib, qayta urinib koʻring.",
+      "failed": "Amal bajarilmadi. Qayta urinib koʻring.",
+      "photoTooLarge": "Surat {size} MB dan katta.",
+      "photoType": "Faqat JPEG, PNG yoki WebP rasm qabul qilinadi."
     }
   }
 }

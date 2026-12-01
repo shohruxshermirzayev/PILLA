@@ -55,6 +55,11 @@ export function SiteHeader({ variant = "site" }: { variant?: "site" | "auth" | "
                   </a>
                 </li>
               ))}
+              <li>
+                <Link href="/portfolio" className="text-muted transition-colors duration-150 hover:text-ink">
+                  {t("Nav.portfolio")}
+                </Link>
+              </li>
             </ul>
           </nav>
         )}
@@ -107,6 +112,11 @@ export function SiteHeader({ variant = "site" }: { variant?: "site" | "auth" | "
               </svg>
             </summary>
             <div className="absolute top-[calc(100%+0.625rem)] right-0 w-64 rounded-2xl border border-line bg-surface p-3 shadow-[0_12px_32px_-12px_rgb(42_27_46/0.35)]">
+              {variant === "site" && (
+                <Link href="/portfolio" className="mb-3 flex min-h-11 items-center rounded-xl border-b border-line px-3 pb-3 font-medium lg:hidden">
+                  {t("Nav.portfolio")}
+                </Link>
+              )}
               <p className="px-3 pb-1 text-sm text-muted">{t("Locale.label")}</p>
               <LocaleSwitcher variant="list" />
               <p className="mt-3 border-t border-line px-3 pt-3 pb-1 text-sm text-muted">{t("Theme.label")}</p>

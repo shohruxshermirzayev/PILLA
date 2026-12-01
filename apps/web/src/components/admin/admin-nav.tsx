@@ -2,11 +2,12 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 
 /** Admin bo'limlari orasida o'tish. Joriy bo'lim `aria-current` bilan belgilanadi. */
-export function AdminNav({ current }: { current: "registrations" | "users" }) {
+export function AdminNav({ current }: { current: "registrations" | "users" | "portfolio" }) {
   const t = useTranslations("Admin.nav");
   const items = [
     { key: "registrations", href: "/admin" },
     { key: "users", href: "/admin/users" },
+    { key: "portfolio", href: "/admin/portfolio" },
   ] as const;
   return (
     <nav aria-label={t("label")} className="border-b border-line">
