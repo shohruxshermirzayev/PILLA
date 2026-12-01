@@ -2,7 +2,7 @@
 
 Python FastAPI xizmati (D-27). Hozirgi holat: **skelet** — provayder qatlami va salomatlik manzili ([docs/M6_REPORT.md](../../docs/M6_REPORT.md)). Orkestrator, agentlar, RAG va matn yaratish manzillari Phase 4 da qo'shiladi ([docs/AI_MULTI_AGENT_ARCHITECTURE.md](../../docs/AI_MULTI_AGENT_ARCHITECTURE.md)).
 
-Hech qaysi provayder jonli API bilan tekshirilmagan: kalitlar hali yo'q (Q-04). Testlar provayder o'rniga lokal soxta serverlar bilan ishlaydi.
+**Jonli API bilan tekshirilmagan — kalitlar kerak (B-07, Q-04).** Testlar provayder o'rniga lokal soxta serverlar va hujjat fixture'lari bilan ishlaydi. Hujjatga muvofiqlik holati — pastdagi "Adapterlarning hujjatga muvofiqligi (AI-08)" bo'limida.
 
 ## Tuzilishi
 
@@ -59,6 +59,18 @@ Muhit o'zgaruvchilari (namuna: repozitoriy ildizidagi `.env.example`). Hech biri
 - **Uzilgan oqim sarfi hisobga olinmaydi.** SSE oqimi o'rtasida uzilsa yoki mijoz ketsa, provayder qisman qancha token sarflagani shlyuzdan bizga kelmaydi: budjetga hech narsa yozilmaydi (band qilingan miqdor qaytariladi). Urinishning o'zi tezlik chegarasida hisoblanadi. Shlyuz qisman sarfni bersa, shu yerda yoziladi.
 - **Budjet band qilish xotirada, bitta jarayon uchun.** Bir nechta nusxa yoki qayta ishga tushish holatida umumiy saqlash (baza) kerak.
 - Mijoz oqim boshlanishidan oldin uzilsa band qilingan miqdor qaytmasligi mumkin (kichik istisno; bazaga o'tilganda muddatli band qilish qo'shiladi).
+
+## Adapterlarning hujjatga muvofiqligi (AI-08)
+
+2026-12-01 da rasmiy hujjat sahifalari o'qildi (jonli so'rov yuborilmadi). Testlar: [tests/test_provider_docs.py](tests/test_provider_docs.py) (fixture manbalari fayl boshida), umumiy shartnoma — `tests/test_contract.py`.
+
+| Provayder | Hujjat bilan tasdiqlangan | Tasdiqlanmagan (jonli sinov kerak, B-07) |
+|---|---|---|
+| Claude | `POST /v1/messages`, `anthropic-version`, so'rov maydonlari, javob namunasi, barcha `stop_reason` qiymatlari, SSE ketma-ketligi (`ping`, kumulyativ `output_tokens`), oqim ichidagi `error` hodisasi, xato jadvali | Kalit sarlavhasi: hujjatda `x-api-key` va `Authorization: Bearer` ikkalasi ham uchraydi; SDK qaysini yuborishi versiyaga bog'liq |
+| OpenAI | `POST /v1/chat/completions`, `Authorization: Bearer`, `max_completion_tokens`, `stream_options.include_usage`, `system` roli, `finish_reason` qiymatlari, birinchi chunk, xato jadvali | To'liq javob JSON namunasi, oxirgi usage chunk va xato tanasi namunasi hujjatda topilmadi (fixture'lar hujjatdagi maydon nomlaridan tuzilgan); yangi loyihalar uchun hujjat Responses API'ni tavsiya qiladi |
+| Gemini | Yo'l `/v1beta/models/{model}:generateContent` va `:streamGenerateContent`, `finishReason` va `usageMetadata` maydon nomlari, `modelVersion` | Asosiy URL, `x-goog-api-key` va `alt=sse` ning aynan generateContent uchun ekani, so'rov tanasi (`contents`, `systemInstruction`, `generationConfig.maxOutputTokens`) va javob/SSE namunasi: o'qilgan sahifalarda faqat Interactions API namunalari bor (snake_case maydonlar) |
+
+AI-08 da topilgan va tuzatilgan nuqson: Claude oqimi ichidagi `overloaded_error` hodisasi (HTTP 200) `invalid_request` deb tasniflanardi (qayta urinish/zaxira ishlamasdi); endi `unavailable`.
 
 ## Qoidalar
 

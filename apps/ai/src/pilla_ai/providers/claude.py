@@ -43,6 +43,23 @@ _FINISH_REASONS = {
 }
 
 
+#: Rasmiy xato turlari (docs .../api/errors) -> umumiy tur; oqim ichidagi `error` hodisasi uchun.
+_STREAM_ERROR_KINDS = {
+    "overloaded_error": ErrorKind.UNAVAILABLE,
+    "api_error": ErrorKind.UNAVAILABLE,
+    "timeout_error": ErrorKind.TIMEOUT,
+    "rate_limit_error": ErrorKind.RATE_LIMITED,
+    "authentication_error": ErrorKind.AUTH,
+    "permission_error": ErrorKind.AUTH,
+}
+
+
+def _error_type(body: object) -> str:
+    inner = body.get("error") if isinstance(body, dict) else None
+    value = inner.get("type") if isinstance(inner, dict) else None
+    return value if isinstance(value, str) else ""
+
+
 class ClaudeProvider:
     name = "claude"
 
@@ -92,6 +109,10 @@ class ClaudeProvider:
             kind = ErrorKind.RATE_LIMITED
         elif isinstance(error, anthropic.AuthenticationError | anthropic.PermissionDeniedError):
             kind = ErrorKind.AUTH
+        elif isinstance(error, anthropic.APIStatusError) and error.status_code < 400:
+            # Oqim ichidagi `error` hodisasi: HTTP holati 200, xato turi hodisa tanasida (rasmiy streaming
+            # sahifasi: {"type": "error", "error": {"type": "overloaded_error", ...}}).
+            kind = _STREAM_ERROR_KINDS.get(_error_type(error.body), ErrorKind.INVALID_REQUEST)
         elif isinstance(error, anthropic.APIStatusError):
             kind = ErrorKind.UNAVAILABLE if error.status_code >= 500 else ErrorKind.INVALID_REQUEST
         else:
