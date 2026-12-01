@@ -101,7 +101,11 @@ describe('yopiq video saqlash', () => {
       await asUser(user, () => upload(pathOf(user), 400));
       await asUser(user, () => upload(pathOf(user), 600));
       const [status] = await asUser(user, () => db.query('select * from public.video_upload_status()'));
-      expect(status).toMatchObject({ uploads_enabled: true, max_files_per_user: 5, used_files: 2, used_bytes: 1000 });
+      // bigint: PGlite number, node-postgres (haqiqiy Supabase) esa aniqlik yo'qolmasligi uchun string qaytaradi.
+      expect(status).toMatchObject({ uploads_enabled: true, max_files_per_user: 5, used_files: 2 });
+      expect(Number(status!.used_bytes)).toBe(1000);
+      expect(Number(status!.max_file_bytes)).toBe(524288000);
+      expect(Number(status!.max_total_bytes_per_user)).toBe(5368709120);
     });
 
     it("faol bo'lmagan hisob holatni ko'rmaydi", async () => {
