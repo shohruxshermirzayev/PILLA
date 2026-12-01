@@ -1,22 +1,28 @@
 import type { Metadata } from "next";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import { Literata, Onest } from "next/font/google";
+import { Literata } from "next/font/google";
+import localFont from "next/font/local";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { themeScript } from "@/lib/theme";
 import "../globals.css";
 
-// Shriftlar yig'ish paytida yuklab olinadi va o'z serverimizdan beriladi:
-// brauzer tashqi xizmatga murojaat qilmaydi (docs/UX_UI_DESIGN_SYSTEM.md §4).
-// "latin" to'plami oʻ/gʻ belgisini (U+02BB) o'z ichiga oladi; o'zbek kirillidagi
-// қ, ғ, ҳ harflari "cyrillic" ga emas, "cyrillic-ext" ga kiradi.
-const sans = Onest({
-  subsets: ["latin", "cyrillic", "cyrillic-ext"],
+// Shriftlar o'z serverimizdan beriladi: brauzer tashqi xizmatga murojaat qilmaydi (docs/UX_UI_DESIGN_SYSTEM.md §4).
+//
+// Onest loyihaning o'zida (src/app/fonts/onest, SIL OFL 1.1): yig'ish Google Fonts'ga bog'liq emas.
+// Bitta variable fayl (100–900) o'zbek lotin va kirill belgilarini to'liq qamraydi.
+const sans = localFont({
+  src: "../fonts/onest/Onest-Variable.woff2",
+  weight: "100 900",
+  style: "normal",
   variable: "--font-onest",
   display: "swap",
+  fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
 });
 
+// Literata yig'ish paytida Google Fonts'dan yuklab olinadi (internet kerak). "latin" to'plami oʻ/gʻ belgisini
+// (U+02BB) o'z ichiga oladi; o'zbek kirillidagi қ, ғ, ҳ harflari "cyrillic" ga emas, "cyrillic-ext" ga kiradi.
 const serif = Literata({
   subsets: ["latin", "cyrillic", "cyrillic-ext"],
   style: ["normal", "italic"],
