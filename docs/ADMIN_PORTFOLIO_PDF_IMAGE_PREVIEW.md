@@ -1,6 +1,6 @@
 # Admin Portfolio: PDF hujjatlarni rasm ko'rinishida ko'rsatish
 
-**ID:** ADMIN-PORTFOLIO-PDF-PREVIEW · **Holat:** BLOCKED (egasining qarori kerak) · **Yozilgan:** 2026-12-01 · **Agent:** tayinlanmagan
+**ID:** ADMIN-PORTFOLIO-PDF-PREVIEW · **Holat:** READY_FOR_REVIEW (branch `feature/admin-portfolio`) · **Yozilgan:** 2026-12-01 · **Bajardi:** egasi-sessiyasi (Claude, bitta sessiya; parallel agentlar tizimi yopilgan)
 
 > Joylashuv haqida: `docs/tasks/` papkasi yo'q. Topshiriq keraksiz yangi papka yaratmaslikni so'raydi, shu sabab hujjat boshqa loyiha hujjatlari bilan birga `docs/` ichiga qo'yildi.
 
@@ -119,30 +119,38 @@ Quyidagilarni ko‘rsat:
 - Yopiq bucket + RLS + signed URL namunasi: `20261201090000_private_video_storage.sql`, `20261201120000_school_evaluations.sql`. Ikkinchisida `practice-documents` bucketi bor: PDF/JPEG/PNG, yo'l `<user_id>/<uuid>`, sha256, MIME va hajm tekshiruvi, o'zgarmas yo'l.
 - RBAC: `practice.review` ruxsati, `private.is_assigned_expert(..., 'practice_portfolio')`.
 
-## C. Egasidan kutilayotgan qarorlar
+## C. Egasining qarorlari (2026-12-01)
 
-1. **Bu qaysi portfolio?** (a) Talabaning amaliyot portfoliosi: PDF dalillarni Admin va Expert ko'rishi uchun rasm preview. (b) Admin yoki platformaning ochiq "hujjatlar" galereyasi: Admin yuklaydi, boshqalar ko'radi.
-2. **Portfolio yadrosini qurishga ruxsat bormi?** Ticket 10 qarori yoki shu vazifa uchun alohida minimal jadval va bucket kerak.
-3. **PDF rendereri:** brauzerda pdf.js orqali (server dependency'siz, preview saqlanmaydi) yoki server tomonida (Edge Function/worker + kutubxona, preview Storage'da saqlanadi).
-4. **Navbat:** WEB-02…07 blokdan chiqqandan keyinmi yoki undan oldin alohida worktree'dami.
+- **Qaysi portfolio:** portfoliodagi yutuqlar bitta alohida ochiq sahifada hammaga ko'rinadi, tahrirlash faqat Admin'ga tegishli. Bu talabaning amaliyot portfoliosi emas — shuning uchun T-1 va T-2 alohida, kichik model bilan yechildi ("yangi portfolio tizimi" emas: bitta jadval, uchta bucket, mavjud RBAC/RLS va audit).
+- **Loyiha boshqaruvchisi** (egasi bergan matn): Djakbarova Mahliyo Ibraximjonovna — Namangan davlat pedagogika instituti Pedagogika fakulteti Boshlangʻich taʼlim innovatsiyalari kafedrasi dotsenti, pedagogika fanlari boʻyicha falsafa doktori (PhD). Surati Admin bo'limidan yuklanadi (Storage), repozitoriyga commit qilinmaydi.
+- **Renderer (javob yo'q — qabul qilingan taxmin):** Admin brauzerida pdf.js; rasmlar Storage'da saqlanadi. Server servisi qo'shilmadi; bitta web dependency (`pdfjs-dist`).
+- **Navbat (javob yo'q — taxmin):** bitta sessiya, alohida branch; WEB-02 ning commit qilinmagan fayllariga tegilmadi (`next.config.ts`, `[locale]/layout.tsx` o'zgarmagan).
 
-### Egasining javobi (2026-12-01 12:20)
+## D. Amalga oshirilgan
 
-- **1-savol — hal bo'ldi:** portfoliodagi yutuqlar bitta alohida ochiq sahifada hammaga ko'rinadi, tahrirlash faqat Admin'ga tegishli. Ya'ni bu (b) variant: Admin boshqaradigan ochiq yutuqlar sahifasi. Talabaning amaliyot portfoliosi emas, shuning uchun T-1 va T-2 shu tarzda yechiladi: yangi, alohida va kichik model kerak bo'ladi.
-- **3-savol — javob yo'q, taxmin:** preview'ni Admin brauzerida pdf.js chizadi va rasmlar yopiq bucket'ga saqlanadi. Server servisi qo'shilmaydi, web'ga bitta dependency qo'shiladi. Rasm yaratilmasa, Admin qayta urinadi.
-- **4-savol — javob yo'q, taxmin:** ish bitta sessiyada, parallel agentlar tizimi yopilgandan keyin bajariladi (`docs/CLAUDE_DESKTOP_HANDOFF.md`, 13-bo'lim).
-- `CLAUDE_DESKTOP_HANDOFF.md` 13-bo'limidagi qo'shimcha shartlar ham amal qiladi: hech narsa to'qilmaydi, pasport ma'lumotlari olinmaydi, Admin e'lon qilmaguncha hech narsa ommaga chiqmaydi.
-
-Qarorlar kelgach, bu hujjat aniq ish rejasi bilan yangilanadi: fayllar ro'yxati, migratsiya, testlar, agent.
-
-## D. Yakuniy hisobot (topshiriq 7-bo'limi)
-
-| Band | Holat |
+| Talab | Qanday |
 |---|---|
-| Hujjat manzili | `docs/ADMIN_PORTFOLIO_PDF_IMAGE_PREVIEW.md` |
-| Bajargan agent | — (vazifa boshlanmadi) |
-| O'zgartirilgan fayllar | faqat shu hujjat |
-| To'qnashuv | kod o'zgarmadi, to'qnashuv yo'q |
-| Testlar / xavfsizlik | — |
-| Commit / push / CI | — (koordinator commit qiladi) |
-| Bloklangan | T-1…T-5 |
+| PDF → yuqori sifatli rasm, avtomatik | Yutuq sahifasi ochilganda brauzer pdf.js bilan har bir sahifani uzun tomoni 2000 px JPEG ga chizadi va serverga yuklaydi (`preview-generator.tsx`) |
+| Asl PDF o'zgarmaydi | `portfolio-originals` bucket'ida, SHA-256 serverda; almashtirishda yangi reviziya |
+| Galereya, kattalashtirish, sahifalab ko'rish | `/{til}/portfolio` (kartochkalar), `/{til}/portfolio/{id}` (barcha sahifalar), `<dialog>` oynasi: ←/→, haqiqiy o'lcham, Esc; JavaScript'siz — rasm havolasi |
+| Admin: yuklab olish, almashtirish, o'chirish | `/{til}/admin/portfolio`, `/{til}/admin/portfolio/{id}` |
+| Faqat e'lon qilinganlar ochiq | `status = published` (faqat rasmlar tayyor bo'lsa); ochiq funksiya va Storage siyosati joriy reviziyaga bog'langan |
+| RBAC va RLS | `content.manage` (`all`, aal2) — faqat Admin; asl PDF hech kimga ochiq emas (Admin'dan boshqa) |
+| Xato qayd etiladi, qayta ishlash | `fail_portfolio_previews` (xato matni), "Rasmlarni qayta yaratish" |
+| Hajm, MIME, sahifalar soni, xavfsizlik | PDF 20 MB, `%PDF-` imzosi; JPEG 5 MB, imzo; 1–20 sahifa (brauzer va baza); Origin tekshiruvi; brauzer Supabase'ga murojaat qilmaydi (CSP o'zgarmadi); pdf.js alohida oqimda, o'z serverimizdan |
+| Supabase Storage, xavfsiz URL | Uchta yopiq bucket; rasm va fayllar faqat server manzillari orqali, RLS bilan |
+| Yonboshlab skaner qilingan hujjat | `page_rotation` (0/90/180/270): rasm burilgan holda chiziladi, asl PDF o'zgarmaydi (`set_portfolio_rotation`) |
+| Mualliflik guvohnomasi (DGU) | Alohida tur `copyright` |
+| Pasport ma'lumotlari | Admin formasida ogohlantirish; tizim hujjatdan matn ajratmaydi va hech narsa to'qimaydi |
+
+**Fayllar:** `supabase/migrations/20261201130000_admin_portfolio.sql`, `supabase/tests/admin-portfolio.test.ts`, `supabase/tests/rls-defaults.test.ts` (yangi huquqlar ro'yxati; anon'ga `published_portfolio_achievements()` — egasining qarori), `apps/web/src/lib/portfolio/*`, `apps/web/src/app/api/admin/portfolio/**`, `apps/web/src/app/api/portfolio/**`, `apps/web/src/app/[locale]/(app)/admin/portfolio/**`, `apps/web/src/app/[locale]/(site)/portfolio/**`, `apps/web/src/components/portfolio/*`, `admin-nav.tsx`, `site-header.tsx` (havola), `messages/*.json`, `uz-Cyrl.overrides.json` ("PhD", "факультети"), `apps/web/tests/unit/portfolio.test.ts`, `apps/web/package.json` + `pnpm-lock.yaml` (`pdfjs-dist`), `.github/workflows/ci.yml` (test soni chegaralari), `docs/DATABASE_SCHEMA.md`, `docs/API_SPECIFICATION.md`.
+
+**Tekshiruvlar (bulutli ish joyida):** Supabase PGlite 548 (+19), veb birlik 223 (+10), yig'ilgan server 45, lint, typecheck, i18n, yig'ish, maxfiy kalit skaneri, o'chirish himoyasi — yashil. pdf.js haqiqiy Chrome'da loyiha CSP'si bilan sinaldi (3 sahifali PDF → 2000×1414 JPEG). Ochiq sahifa va kattalashtirish oynasi soxta Supabase bilan brauzerda tekshirildi. Haqiqiy Supabase ustidagi testlar (579) — CI'da.
+
+## E. Qolgan ishlar
+
+- Push va CI — koordinator (bu sessiyada GitHub'ga yozish ruxsati yo'q edi).
+- Lokal bazaga migratsiyani qo'llash — egasining ruxsati bilan (Q-1).
+- Admin oqimi (yuklash → rasm → e'lon) uchun brauzer testi — haqiqiy Supabase bilan, keyingi bosqich.
+- Haqiqiy hujjatlar: egasining `portfolio hujjatlar/` papkasidan 21 tasi tartiblandi (joylash jadvali shu papkada, repozitoriyga kirmaydi); JShShIR va tug'ilgan sana yashirilgan nusxalar tayyorlandi. Yuklash — Admin bo'limi orqali, server ishga tushgach.
+- Ruscha ism yozilishi (Джакбарова Махлиё Ибрахимжоновна) va kirill matni — egasi tekshiradi (B-14).

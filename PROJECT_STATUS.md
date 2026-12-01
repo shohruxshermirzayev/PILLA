@@ -15,6 +15,7 @@ Faqat koordinator yozadi. **Progress faqat `MERGED` vazifalardan hisoblanadi**: 
 
 Qolgan ishlar bosqichida qo'shimcha MERGED (CI yashil): DB-06, DB-07, DB-08, DB-09, DB-10, AI-06, AI-07, AI-08, AI-09.
 Bloklangan: WEB-02…WEB-07 (WEB sessiyasi ruxsat so'rovida; egasi kutishni tanladi). Modullar, to'lov, tadqiqot — egasining qarorlari va tashqi bog'liqliklar (B-07, B-09, B-10) — [docs/REMAINING_WORK_COMPLETION_REPORT.md](docs/REMAINING_WORK_COMPLETION_REPORT.md).
+Admin portfoliosi (egasining qarori, 2026-12-01): `feature/admin-portfolio` da READY_FOR_REVIEW — MERGED emas, progressga kirmaydi (push va CI kutilmoqda).
 AI-07: pedagogik promptlar **DRAFT** — Expert tasdig'isiz ishchi chaqiruvda ishlatilmaydi.
 
 ## Bungacha tayyor bo'lganlar (parallel ishdan oldin)

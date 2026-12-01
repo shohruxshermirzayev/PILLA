@@ -16,7 +16,8 @@
     "research": "Research",
     "signIn": "Sign in",
     "register": "Register",
-    "account": "My account"
+    "account": "My account",
+    "portfolio": "Portfolio"
   },
   "Locale": {
     "label": "Language",
@@ -341,7 +342,8 @@
     "nav": {
       "label": "Administration sections",
       "registrations": "Applications",
-      "users": "Users"
+      "users": "Users",
+      "portfolio": "Portfolio"
     },
     "registrations": {
       "title": "Applications",
@@ -394,6 +396,139 @@
       "ownAccount": "This cannot be done to your own account.",
       "lastAdmin": "At least one active administrator must remain.",
       "failed": "The action failed. Try again."
+    }
+  },
+  "Portfolio": {
+    "owner": {
+      "name": "Djakbarova Mahliyo Ibraximjonovna",
+      "role": "Project lead",
+      "position": "Associate Professor, Department of Primary Education Innovations, Faculty of Pedagogy, Namangan State Pedagogical Institute; Doctor of Philosophy (PhD) in Pedagogical Sciences",
+      "photoAlt": "Photo of Djakbarova Mahliyo Ibraximjonovna"
+    },
+    "public": {
+      "eyebrow": "Portfolio",
+      "title": "Achievements and documents",
+      "intro": "Certificates, diplomas and awards of the project lead.",
+      "loading": "Loading…",
+      "unavailable": "The achievements can’t be shown right now. Please try again shortly.",
+      "empty": "No documents have been published yet.",
+      "back": "All achievements"
+    },
+    "gallery": {
+      "page": "Page {page} of {total}",
+      "pageAlt": "{title} — page {page}",
+      "previous": "Previous page",
+      "next": "Next page",
+      "fit": "Fit to screen",
+      "actualSize": "Actual size",
+      "close": "Close"
+    },
+    "fields": {
+      "title": "Title",
+      "category": "Type",
+      "issuedOn": "Date issued",
+      "issuer": "Issued by",
+      "description": "Short description",
+      "sortOrder": "Order",
+      "sortOrderHint": "Lower numbers appear first.",
+      "optional": "(optional)",
+      "file": "Document (PDF)",
+      "fileHint": "PDF only, up to {size} MB and {max} pages. The original file is stored unchanged.",
+      "categories": {
+        "certificate": "Certificate",
+        "diploma": "Diploma",
+        "award": "Award",
+        "copyright": "Copyright registration",
+        "other": "Other document"
+      }
+    },
+    "admin": {
+      "title": "Portfolio",
+      "viewPublic": "View public page",
+      "intro": "Documents uploaded here appear on the public page only after an Admin publishes them.",
+      "deleted": "Document deleted.",
+      "empty": "No documents uploaded yet.",
+      "pages": "{count, plural, one {# page} other {# pages}}",
+      "status": {
+        "draft": "Draft",
+        "published": "Published"
+      },
+      "previewStatus": {
+        "pending": "Creating images",
+        "ready": "Images ready",
+        "failed": "Images not created"
+      },
+      "newTitle": "Upload a new document",
+      "privacyNote": "Before uploading, make sure the document contains no personal data such as passport series and number or PINFL: images of published pages are visible to everyone.",
+      "upload": "Upload",
+      "saved": "Saved.",
+      "save": "Save",
+      "publish": "Publish",
+      "unpublish": "Move back to drafts",
+      "publishNeedsPreview": "You can publish once the page images are ready.",
+      "regenerate": "Recreate images",
+      "delete": "Delete",
+      "deleteConfirm": "I understand the document, its original file and images will be permanently deleted",
+      "back": "All documents",
+      "replaced": "Original file replaced. New images are being created; publish again when they are ready.",
+      "pagesTitle": "Pages",
+      "previewFailed": "Images were not created: {error}",
+      "detailsTitle": "Details",
+      "originalTitle": "Original file",
+      "originalSize": "PDF, {size} MB",
+      "download": "Download original PDF",
+      "replaceLabel": "Replace with another PDF",
+      "replaceHint": "After replacement the document returns to drafts and images are recreated from the new file.",
+      "replace": "Replace",
+      "deleteTitle": "Delete document",
+      "deleteHint": "This can’t be undone. The action stays in the audit log.",
+      "preview": {
+        "starting": "Opening document…",
+        "working": "Creating page image: {page} / {total}",
+        "needsScript": "JavaScript must be enabled in the browser to create page images.",
+        "errors": {
+          "download": "Couldn’t get the original file.",
+          "password": "The PDF is password-protected: upload a copy without a password.",
+          "unreadable": "Couldn’t open the PDF: the file is damaged or not supported.",
+          "tooManyPages": "The document has more than {max} pages.",
+          "tooLarge": "A page image came out too large.",
+          "upload": "Couldn’t save the images. Please try again."
+        }
+      },
+      "photoTitle": "Project lead photo",
+      "photoHint": "Shown in the header of the public page. JPEG, PNG or WebP, up to {size} MB; a vertical (4:5) portrait works best.",
+      "photoNone": "No photo uploaded",
+      "photoUpload": "Upload photo",
+      "photoReplace": "Replace photo",
+      "photoSave": "Save",
+      "photoDelete": "Delete photo",
+      "photoSaved": "Photo saved.",
+      "photoDeleted": "Photo deleted.",
+      "rotation": "Page rotation",
+      "rotate": "Rotate and recreate images",
+      "rotations": {
+        "r0": "Not rotated",
+        "r90": "90° clockwise",
+        "r180": "180°",
+        "r270": "90° counter-clockwise"
+      }
+    },
+    "errors": {
+      "title": "Enter a title (up to 200 characters).",
+      "category": "Choose a document type.",
+      "issuer": "Organization name must be 200 characters or fewer.",
+      "issuedOn": "Enter a valid date (from 1950 to today).",
+      "description": "Description must be 2000 characters or fewer.",
+      "sortOrder": "Order must be a whole number.",
+      "fileMissing": "Choose a PDF file.",
+      "fileTooLarge": "The file is larger than {size} MB.",
+      "fileType": "Only PDF files are accepted.",
+      "notFound": "Not found, or you don’t have permission for this action.",
+      "invalidState": "The state has changed: refresh the page and try again.",
+      "invalid": "The data is invalid. Check it and try again.",
+      "failed": "The action failed. Please try again.",
+      "photoTooLarge": "The photo is larger than {size} MB.",
+      "photoType": "Only JPEG, PNG or WebP images are accepted."
     }
   }
 }

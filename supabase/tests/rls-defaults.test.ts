@@ -28,6 +28,8 @@ const EXPECTED_TABLE_GRANTS = [
   'authenticated: SELECT on institutions',
   'authenticated: SELECT on my_registration_reviews',
   'authenticated: SELECT on permissions',
+  // Admin portfoliosi: jadvalni faqat Admin o'qiydi (RLS); ochiq sahifa published_portfolio_achievements() orqali.
+  'authenticated: SELECT on portfolio_achievements',
   'authenticated: SELECT on profiles',
   'authenticated: SELECT on profiles_masked',
   'authenticated: SELECT on registration_reviews',
@@ -46,20 +48,29 @@ const EXPECTED_TABLE_GRANTS = [
  */
 const EXPECTED_FUNCTION_GRANTS = [
   'anon: health()',
+  // Admin portfoliosining ochiq sahifasi: faqat e'lon qilingan yutuqlar, xavfsiz ustunlar.
+  'anon: published_portfolio_achievements()',
   'authenticated: admin_end_user_sessions(uuid)',
   'authenticated: anonymize_profile(uuid)',
   'authenticated: assign_expert(uuid, uuid, text, text)',
+  'authenticated: complete_portfolio_previews(uuid, uuid, integer)',
   'authenticated: create_institution(jsonb)',
+  'authenticated: create_portfolio_achievement(uuid, uuid, text, text, text, date, text, text, bigint)',
   'authenticated: create_recovery_code(uuid)',
+  'authenticated: delete_portfolio_achievement(uuid)',
   'authenticated: end_my_other_sessions()',
   'authenticated: end_my_session(uuid)',
+  'authenticated: fail_portfolio_previews(uuid, uuid, text)',
   'authenticated: grant_role(uuid, text)',
   'authenticated: grant_sensitive_access(uuid, uuid, text, integer)',
   'authenticated: health()',
   'authenticated: list_my_security_events(integer)',
   'authenticated: list_my_sessions()',
   'authenticated: practice_document_upload_status()',
+  'authenticated: published_portfolio_achievements()',
   'authenticated: read_sensitive_profile(uuid)',
+  'authenticated: replace_portfolio_original(uuid, uuid, text, bigint)',
+  'authenticated: restart_portfolio_previews(uuid)',
   'authenticated: resubmit_registration(text, text, text, text, uuid, text, text, text, smallint, text, date, text)',
   'authenticated: review_registration(uuid, registration_decision, text)',
   'authenticated: review_school_evaluation(uuid, text, text)',
@@ -67,11 +78,14 @@ const EXPECTED_FUNCTION_GRANTS = [
   'authenticated: revoke_role(uuid, text)',
   'authenticated: revoke_sensitive_access(uuid)',
   'authenticated: set_institution_archived(uuid, boolean)',
+  'authenticated: set_portfolio_achievement_status(uuid, text)',
+  'authenticated: set_portfolio_rotation(uuid, integer)',
   'authenticated: set_practice_document_settings(boolean, bigint, integer)',
   'authenticated: set_profile_blocked(uuid, boolean, text)',
   'authenticated: set_video_upload_settings(boolean, bigint, integer, bigint)',
   'authenticated: submit_school_evaluation(text, text, text, bigint)',
   'authenticated: update_institution(uuid, jsonb)',
+  'authenticated: update_portfolio_achievement(uuid, text, text, text, date, text, integer)',
   'authenticated: video_upload_status()',
   'service_role: anonymize_profile(uuid)',
   'service_role: bootstrap_admin(uuid, text, text, text, text)',
@@ -221,8 +235,9 @@ describe('standart himoya: RLS va ruxsatlar', () => {
     expect(rows.map((row) => row.grant)).toEqual(EXPECTED_FUNCTION_GRANTS);
   });
 
-  it("kirmagan foydalanuvchi (anon) faqat salomatlik funksiyasini chaqira oladi", async () => {
-    expect(EXPECTED_FUNCTION_GRANTS.filter((grant) => grant.startsWith('anon: '))).toEqual(['anon: health()']);
+  it("kirmagan foydalanuvchi (anon) faqat salomatlik funksiyasini va Admin portfoliosining ochiq ro'yxatini chaqira oladi", async () => {
+    // Ochiq ro'yxat — egasining qarori (2026-12-01): portfolio yutuqlari hammaga ko'rinadi, faqat e'lon qilinganlari.
+    expect(EXPECTED_FUNCTION_GRANTS.filter((grant) => grant.startsWith('anon: '))).toEqual(['anon: health()', 'anon: published_portfolio_achievements()']);
   });
 
   it("private sxemasidagi funksiyalardan API rollari faqat ruxsat tekshiruvchilarini bajara oladi", async () => {
@@ -238,10 +253,14 @@ describe('standart himoya: RLS va ruxsatlar', () => {
        order by 1`,
     );
     expect(rows.map((row) => row.grant)).toEqual([
+      // Admin portfoliosi rasmlari: e'lon qilinganlik tekshiruvi Storage siyosatida anon nomidan ham bajariladi.
+      'anon: portfolio_preview_public(text)',
+      'authenticated: can_manage_portfolio()',
       'authenticated: can_review_practice_object(text)',
       'authenticated: has_permission(text, permission_scope)',
       'authenticated: is_active()',
       'authenticated: is_assigned_expert(uuid, text)',
+      'authenticated: portfolio_preview_public(text)',
       'authenticated: practice_object_unreferenced(text)',
       'authenticated: practice_quota_ok(uuid)',
       'authenticated: practice_uploads_allowed()',

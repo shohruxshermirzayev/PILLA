@@ -46,6 +46,13 @@ Holat: rejalashtirilgan. Har bir manzil amalga oshirilganda shu hujjat yangilana
 | POST | Admin: tiklash kodi (server amali, D-56) | `create_recovery_code` orqali Adminning o'z seansi bilan (Admin, aal2); kod faqat shu javobda ko'rsatiladi, bazada xesh. Xatolar: `PL001` topilmadi, `PL002` holat mos emas (bloklangan, rad etilgan), `PL003` o'z hisobi. **Amalga oshirilgan** (`/{til}/admin/users`, "Tiklash kodi" tugmasi) | 1 |
 | POST | Ariza bo'yicha qaror (server amali, D-53) | Tasdiqlash, rad etish, ma'lumot so'rash — `review_registration` orqali. **Amalga oshirilgan** (sahifa `/{til}/admin`) | 1 |
 | POST | Rol berish/olish, bloklash (server amallari, D-53) | `grant_role`, `revoke_role`, `set_profile_blocked` orqali. **Amalga oshirilgan** (sahifa `/{til}/admin/users`) | 1 |
+| POST | `/api/admin/portfolio` | Admin portfoliosi: yangi yutuq (multipart forma: maydonlar + asl PDF, 20 MB gacha). Server PDF imzosi, hajmi va xeshini tekshiradi, faylni Admin seansi bilan `portfolio-originals` ga yuklab `create_portfolio_achievement` ni chaqiradi; javob 303. Boshqa saytdan — 403; Admin emas — 404. **Amalga oshirilgan** (`/{til}/admin/portfolio`) | — |
+| GET, POST | `/api/admin/portfolio/{id}/original` | Asl PDF'ni yuklab olish (ilova sifatida) va almashtirish (`replace_portfolio_original`: yangi reviziya, qoralama, eski fayllar o'chiriladi). Faqat Admin. **Amalga oshirilgan** | — |
+| POST | `/api/admin/portfolio/{id}/pages` | Bitta sahifa rasmi (JPEG, 5 MB gacha): Admin brauzeri pdf.js bilan chizadi, server PDF'ni ochmaydi. **Amalga oshirilgan** | — |
+| POST | `/api/admin/portfolio/{id}/previews` | Rasm natijasi (JSON): `{revision, pageCount}` → `complete_portfolio_previews` (hamma sahifa bo'lsa); `{revision, error}` → `fail_portfolio_previews`. **Amalga oshirilgan** | — |
+| POST | `/api/admin/portfolio/photo` | Loyiha boshqaruvchisi surati (JPEG, PNG, WebP; tur fayl imzosidan) yoki `action=delete`. **Amalga oshirilgan** | — |
+| GET | `/api/portfolio/{id}/{revision}/{page}` | Sahifa rasmi: so'rov egasi seansi bilan (kirmagan — anon); e'lon qilingan yutuqning joriy sahifalari hammaga, qoralama faqat Admin'ga (Storage siyosati). Yo'q va ruxsat yo'q — 404. **Amalga oshirilgan** (`/{til}/portfolio`) | — |
+| GET | `/api/portfolio/photo` | Loyiha boshqaruvchisi surati (hammaga). **Amalga oshirilgan** | — |
 | POST | `/api/admin/access-grants` | Tech Admin uchun vaqtinchalik kirish | 1 |
 | POST | `/api/files/upload-url`, `/api/files/:id/url` | Imzolangan havolalar | 2 |
 | POST | `/api/projects/:id/orders` | Buyurtma | 6 |
