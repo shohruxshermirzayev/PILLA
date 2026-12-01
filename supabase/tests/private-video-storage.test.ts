@@ -1,7 +1,7 @@
 import { DATABASE_ERRORS } from '@pilla/shared';
 import { randomUUID } from 'node:crypto';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { asRole, createProfile, createTestDatabase, expectFailure, SQLSTATE, type TestDatabase } from './support/database.js';
+import { asRole, createProfile, createTestDatabase, expectFailure, SQLSTATE, viaStorageApi, type TestDatabase } from './support/database.js';
 
 /** Yopiq videolarni saqlash (supabase/migrations/20261201090000_private_video_storage.sql). */
 const BUCKET = 'private-videos';
@@ -222,9 +222,20 @@ describe('yopiq video saqlash', () => {
       expect(await asUser(w.owner, visible)).toEqual([]);
     });
 
+    it("to'g'ridan-to'g'ri o'chirish (Storage API'siz) har kim uchun taqiqlangan: trigger RLS'dan oldin rad etadi", async () => {
+      const w = await setup();
+      for (const actor of [w.owner, w.admin, w.stranger]) {
+        const failure = await expectFailure(db, () => asUser(actor, () => db.query('delete from storage.objects'), 'aal2'));
+        expect(failure.code).toBe(SQLSTATE.insufficientPrivilege);
+        expect(failure.message).toContain('Use the Storage API');
+      }
+      expect(await db.query('select 1 from storage.objects')).toHaveLength(1);
+    });
+
     it("egasi o'z faylini o'chiradi, Admin ham; begona o'chira olmaydi", async () => {
       const w = await setup();
-      const remove = () => db.query('delete from storage.objects returning name');
+      // Storage API o'chirishni taqlid qiladi (to'g'ridan-to'g'ri o'chirishni triggeri taqiqlaydi); qatorlarni RLS cheklaydi.
+      const remove = () => viaStorageApi(db, () => db.query('delete from storage.objects returning name'));
       expect(await asUser(w.stranger, remove)).toEqual([]);
       expect(await asUser(w.expert, remove, 'aal2')).toEqual([]);
       expect(await asAdmin(w.admin, remove)).toEqual([{ name: w.name }]);

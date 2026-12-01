@@ -21,8 +21,10 @@ import {
 const EXPECTED_TABLE_GRANTS = [
   // Muassasalar ro'yxati ro'yxatdan o'tish formasida kirmagan foydalanuvchiga ko'rsatiladi.
   'anon: SELECT on institutions',
+  'authenticated: SELECT on assigned_students',
   'authenticated: SELECT on audit_logs',
   'authenticated: SELECT on audit_logs_masked',
+  'authenticated: SELECT on expert_assignments',
   'authenticated: SELECT on institutions',
   'authenticated: SELECT on my_registration_reviews',
   'authenticated: SELECT on permissions',
@@ -31,6 +33,7 @@ const EXPECTED_TABLE_GRANTS = [
   'authenticated: SELECT on registration_reviews',
   'authenticated: SELECT on role_permissions',
   'authenticated: SELECT on roles',
+  'authenticated: SELECT on school_evaluations',
   'authenticated: SELECT on security_events',
   'authenticated: SELECT on security_events_masked',
   'authenticated: SELECT on sensitive_access_grants',
@@ -44,6 +47,8 @@ const EXPECTED_TABLE_GRANTS = [
 const EXPECTED_FUNCTION_GRANTS = [
   'anon: health()',
   'authenticated: admin_end_user_sessions(uuid)',
+  'authenticated: anonymize_profile(uuid)',
+  'authenticated: assign_expert(uuid, uuid, text, text)',
   'authenticated: create_institution(jsonb)',
   'authenticated: create_recovery_code(uuid)',
   'authenticated: end_my_other_sessions()',
@@ -53,16 +58,22 @@ const EXPECTED_FUNCTION_GRANTS = [
   'authenticated: health()',
   'authenticated: list_my_security_events(integer)',
   'authenticated: list_my_sessions()',
+  'authenticated: practice_document_upload_status()',
   'authenticated: read_sensitive_profile(uuid)',
   'authenticated: resubmit_registration(text, text, text, text, uuid, text, text, text, smallint, text, date, text)',
   'authenticated: review_registration(uuid, registration_decision, text)',
+  'authenticated: review_school_evaluation(uuid, text, text)',
+  'authenticated: revoke_expert_assignment(uuid)',
   'authenticated: revoke_role(uuid, text)',
   'authenticated: revoke_sensitive_access(uuid)',
   'authenticated: set_institution_archived(uuid, boolean)',
+  'authenticated: set_practice_document_settings(boolean, bigint, integer)',
   'authenticated: set_profile_blocked(uuid, boolean, text)',
   'authenticated: set_video_upload_settings(boolean, bigint, integer, bigint)',
+  'authenticated: submit_school_evaluation(text, text, text, bigint)',
   'authenticated: update_institution(uuid, jsonb)',
   'authenticated: video_upload_status()',
+  'service_role: anonymize_profile(uuid)',
   'service_role: bootstrap_admin(uuid, text, text, text, text)',
   'service_role: confirm_email(text)',
   'service_role: consume_email_recovery(text)',
@@ -73,6 +84,7 @@ const EXPECTED_FUNCTION_GRANTS = [
   'service_role: issue_email_recovery(text)',
   'service_role: issue_email_verification(uuid)',
   'service_role: orphan_auth_user_id(text)',
+  'service_role: purge_security_events(interval)',
   'service_role: rate_limit_hit(text, integer, integer)',
   'service_role: record_security_event(uuid, text, text, text, text, jsonb)',
   'service_role: register_device(uuid, text, text, text)',
@@ -101,12 +113,14 @@ describe('standart himoya: RLS va ruxsatlar', () => {
     expect(rows.map((row) => row.table_name)).toEqual(
       expect.arrayContaining([
         'audit_logs',
+        'expert_assignments',
         'institutions',
         'permissions',
         'profiles',
         'registration_reviews',
         'role_permissions',
         'roles',
+        'school_evaluations',
         'security_events',
         'sensitive_access_grants',
         'user_roles',
@@ -130,7 +144,7 @@ describe('standart himoya: RLS va ruxsatlar', () => {
       `select c.relname::text as view_name from pg_class c join pg_namespace n on n.oid = c.relnamespace
        where n.nspname = 'public' and c.relkind = 'v' order by 1`,
     );
-    expect(views.map((row) => row.view_name)).toEqual(['audit_logs_masked', 'my_registration_reviews', 'profiles_masked', 'security_events_masked']);
+    expect(views.map((row) => row.view_name)).toEqual(['assigned_students', 'audit_logs_masked', 'my_registration_reviews', 'profiles_masked', 'security_events_masked']);
   });
 
   it("API rollarining jadval va ko'rinishlardagi huquqlari aynan kutilgan ro'yxatga teng (D-30, K-11)", async () => {
@@ -224,8 +238,13 @@ describe('standart himoya: RLS va ruxsatlar', () => {
        order by 1`,
     );
     expect(rows.map((row) => row.grant)).toEqual([
+      'authenticated: can_review_practice_object(text)',
       'authenticated: has_permission(text, permission_scope)',
       'authenticated: is_active()',
+      'authenticated: is_assigned_expert(uuid, text)',
+      'authenticated: practice_object_unreferenced(text)',
+      'authenticated: practice_quota_ok(uuid)',
+      'authenticated: practice_uploads_allowed()',
       'authenticated: video_quota_ok(uuid)',
       'authenticated: video_uploads_allowed()',
       'service_role: has_permission(text, permission_scope)',
@@ -253,6 +272,7 @@ describe('standart himoya: RLS va ruxsatlar', () => {
     expect(tables).toEqual([
       { table_name: 'email_tokens', rls: true },
       { table_name: 'known_devices', rls: true },
+      { table_name: 'practice_document_settings', rls: true },
       { table_name: 'rate_limits', rls: true },
       { table_name: 'recovery_codes', rls: true },
       { table_name: 'video_upload_settings', rls: true },
@@ -278,7 +298,7 @@ describe('standart himoya: RLS va ruxsatlar', () => {
 
   it.each(['anon', 'authenticated'])("%s roli jadvalni tozalay olmaydi (TRUNCATE RLS'ga bo'ysunmaydi)", async (role) => {
     await db.query(`set local role ${role}`);
-    for (const table of ['profiles', 'roles', 'permissions', 'role_permissions', 'user_roles', 'institutions', 'registration_reviews', 'security_events', 'sensitive_access_grants']) {
+    for (const table of ['profiles', 'roles', 'permissions', 'role_permissions', 'user_roles', 'institutions', 'registration_reviews', 'security_events', 'sensitive_access_grants', 'expert_assignments', 'school_evaluations']) {
       const failure = await expectFailure(db, () => db.query(`truncate public.${table} cascade`));
       expect(failure.code).toBe(SQLSTATE.insufficientPrivilege);
     }
@@ -301,6 +321,9 @@ describe('standart himoya: RLS va ruxsatlar', () => {
       'security_events',
       'security_events_masked',
       'sensitive_access_grants',
+      'expert_assignments',
+      'assigned_students',
+      'school_evaluations',
     ]) {
       const failure = await expectFailure(db, () => db.query(`select 1 from public.${table} limit 1`));
       expect(failure.code).toBe(SQLSTATE.insufficientPrivilege);

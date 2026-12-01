@@ -112,3 +112,26 @@ export function grantFor(roles: readonly RoleCode[], permission: PermissionCode)
   }
   return { full: FULL_SCOPES[widest] ?? null, masked };
 }
+
+/**
+ * Beshta modulning barqaror kodlari (GLOSSARY.md tartibi). Kodlar texnik qaror:
+ * ular bazada saqlanadi (expert_assignments.module_code), o'zgartirilmaydi; interfeys matni esa modulning to'liq nomi bilan
+ * ko'rsatiladi (yolg'iz "L" harfi ishlatilmaydi).
+ */
+export const MODULES = [
+  /** Pedagogik kuzatuv */
+  'pedagogical_observation',
+  /** Innovatsion va integratsion yondashuv asosida amaliy darslar */
+  'innovative_lessons',
+  /** Lingvistik bilimlarni mustahkamlash */
+  'linguistic_knowledge',
+  /** Loyiha asosida mustaqil ta'lim */
+  'project_learning',
+  /** Amaliyotga joriy qilish */
+  'practice_portfolio',
+] as const;
+export type ModuleCode = (typeof MODULES)[number];
+
+export function isModuleCode(value: unknown): value is ModuleCode {
+  return typeof value === 'string' && (MODULES as readonly string[]).includes(value);
+}

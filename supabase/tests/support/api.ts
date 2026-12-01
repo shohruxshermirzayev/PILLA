@@ -165,6 +165,18 @@ export const CLEANUP_STEPS: readonly CleanupStep[] = [
     sql: 'delete from private.recovery_codes where user_id = any($1::uuid[]) or created_by = any($1::uuid[])',
   },
   {
+    table: 'public.expert_assignments',
+    optional: true,
+    guarded: false,
+    sql: 'delete from public.expert_assignments where expert_id = any($1::uuid[]) or assigned_by = any($1::uuid[]) or revoked_by = any($1::uuid[])',
+  },
+  {
+    table: 'public.school_evaluations',
+    optional: true,
+    guarded: true,
+    sql: 'delete from public.school_evaluations where student_id = any($1::uuid[]) or reviewed_by = any($1::uuid[])',
+  },
+  {
     table: 'public.registration_reviews',
     optional: false,
     guarded: true,

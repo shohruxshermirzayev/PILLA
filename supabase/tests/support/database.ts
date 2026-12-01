@@ -284,3 +284,18 @@ export async function insertProfile(db: TestDatabase, id: string, overrides: Pro
     Object.values(values),
   );
 }
+
+/**
+ * Storage API'ni taqlid qiladi: haqiqiy Storage `storage.objects` va `storage.buckets` dan to'g'ridan-to'g'ri o'chirishni
+ * `protect_delete` triggeri bilan taqiqlaydi; API xizmati o'chirishni `storage.allow_delete_query = 'true'` bilan bajaradi.
+ * Bu sozlama faqat triggerni o'tkazadi — qatorlarni cheklaydigan RLS siyosatlari amal qilishda davom etadi.
+ * Sozlama amal tugagach qaytariladi (tranzaksiya ichida).
+ */
+export async function viaStorageApi<T>(db: TestDatabase, action: () => Promise<T>): Promise<T> {
+  await db.query("select set_config('storage.allow_delete_query', 'true', true)");
+  try {
+    return await action();
+  } finally {
+    await db.query("select set_config('storage.allow_delete_query', 'false', true)").catch(() => undefined);
+  }
+}

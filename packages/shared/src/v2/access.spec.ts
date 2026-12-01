@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   grantFor,
+  isModuleCode,
   isPermission,
   isRole,
+  MODULES,
   PERMISSION_SCOPES,
   PERMISSIONS,
   ROLE_PERMISSIONS,
@@ -85,6 +87,20 @@ describe('2-versiya rollari va ruxsatlari', () => {
     it("niqoblangan qamrov to'liq qamrovni kengaytirmaydi, alohida qaytadi", () => {
       expect(grantFor(['expert', 'tech_admin'], 'users.read')).toEqual({ full: 'assigned', masked: true });
       expect(grantFor(['tech_admin'], 'infrastructure.read')).toEqual({ full: 'all', masked: false });
+    });
+  });
+
+  describe('modullar', () => {
+    it('beshta modul, kodlar takrorlanmaydi va kichik harfli snake_case', () => {
+      expect(MODULES).toHaveLength(5);
+      expect(new Set(MODULES).size).toBe(5);
+      for (const code of MODULES) expect(code).toMatch(/^[a-z]+(_[a-z]+)*$/);
+    });
+
+    it("isModuleCode faqat ro'yxatdagi kodlarni taniydi", () => {
+      expect(isModuleCode('pedagogical_observation')).toBe(true);
+      expect(isModuleCode('L')).toBe(false);
+      expect(isModuleCode(null)).toBe(false);
     });
   });
 });

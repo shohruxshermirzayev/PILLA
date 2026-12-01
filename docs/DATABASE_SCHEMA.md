@@ -41,7 +41,8 @@ Baza: Supabase PostgreSQL (D-26). Manba: `supabase/migrations/` dagi SQL (D-29).
 | `faculties`, `specializations` | Nom (ko'p tilli), holat | ⏳ Hozircha profilda matn sifatida (D-47) |
 | `roles`, `permissions`, `role_permissions` | Kod, tavsif, qamrov; `roles.requires_mfa` | ✅ (M2): 4 rol, 18 ruxsat, `masked` qamrovi |
 | `user_roles` | `user_id`, `role_code`, `granted_by`, `revoked_at` | ✅ (M2) |
-| `expert_assignments` | `expert_id`, `student_id` yoki `group`, `active_from`, `active_to` | ⏳ |
+| `expert_assignments` | `expert_id`, `institution_id`, `group_name` (ixtiyoriy; guruhlar hozircha matn), `module_code`, `assigned_by`, `assigned_at`, `revoked_by`, `revoked_at` | ✅ (D-64). Qamrov: muassasa + ixtiyoriy guruh + modul. O'chirilmaydi, bekor qilinadi; bir xil faol biriktirish takrorlanmaydi. Yozish faqat Admin funksiyalari; Expert o'zinikini (aal2), Admin hammasini ko'radi |
+| `assigned_students` (ko'rinish) | `student_id`, `first_name`, `last_name`, `institution_id`, `institution_name`, `group_name`, `course_year`, `module_code` — Expert uchun biriktirilgan talabalar; telefon, email, tug'ilgan sana va joy, username yo'q | ✅ (D-64) |
 | `sensitive_access_grants` | `grantee_id`, `subject_id`, `reason` (10–500 belgi), `granted_by`, `created_at`, `expires_at` (7 kundan oshmaydi), `revoked_at`, `revoked_by` | ✅ (RBAC-04). Technical Administrator'ga bitta foydalanuvchi bo'yicha vaqtinchalik to'liq kirish. Yozish faqat funksiyalar orqali; Admin hammasini, Technical Administrator o'zinikini o'qiydi |
 | `audit_logs` | `actor_id`, `action`, `entity_type`, `entity_id`, `metadata`, `ip`, `user_agent`, `created_at`, `seq` (yozilish tartibi) | ✅ (M2; trigger bilan). `seq` — Phase 1: bir xil vaqtli yozuvlarning tartibi (D-50) |
 | `security_events` | `user_id` (noma'lum hisobda bo'sh), `event_type` (login_failed, new_device_login, rate_limited, suspicious_activity, email_recovery_requested), `device_hash`, `user_agent`, `ip`, `metadata`, `created_at`, `seq` | ✅ (AUTH-10). Faqat qo'shiladi; yozishni faqat server funksiyasi bajaradi. To'g'ridan-to'g'ri o'qish — Admin (`audit.read`); foydalanuvchi o'zinikini `list_my_security_events()` bilan ko'radi |
@@ -127,9 +128,25 @@ Baza: Supabase PostgreSQL (D-26). Manba: `supabase/migrations/` dagi SQL (D-29).
 | `read_sensitive_profile(subject)` | faol Technical Administrator (ruxsati bor) | Niqobsiz to'liq profil. Har chaqiruv auditga yoziladi; ruxsat yo'q, tugagan yoki bekor qilingan bo'lsa `PL001` | ✅ baza (RBAC-04); sahifa ⏳ |
 | `video_upload_status()` | kirgan faol foydalanuvchi | Yopiq video yuklash holati: yoqilganmi, chegaralar, o'zi ishlatgan son va hajm | ✅ baza; sahifa ⏳ |
 | `set_video_upload_settings(yoqish, fayl hajmi, fayllar soni, umumiy hajm)` | `settings.manage` (Admin, aal2) | Yuklashni yoqish/o'chirish va chegaralarni o'zgartirish (berilmagan qiymat o'zgarmaydi); bucket hajm chegarasi ham yangilanadi; audit | ✅ baza |
+| `purge_security_events(muddat)` | faqat server (`service_role`) | Berilgan muddatdan eski `security_events` qatorlarida `ip`, `user_agent`, `device_hash` va `metadata` ni tozalaydi (qator qoladi); o'zgargan qatorlar sonini qaytaradi; audit. Rejalashtirilgan ish yoqilmagan | ✅ mexanizm; muddat — egasi belgilaydi (B-05) |
+| `anonymize_profile(foydalanuvchi)` | `users.manage` (Admin, aal2) yoki server (`service_role`) | Shaxsiy maydonlarni qaytarib bo'lmas tozalaydi, holat `deleted`, seanslar va qurilma/email/tiklash tokenlari o'chadi, rollar va vaqtinchalik to'liq kirish bekor qilinadi, audit. O'zi (`PL003`), allaqachon anonim (`PL002`), oxirgi faol Admin (`PL004`) rad etiladi | ✅ mexanizm; Auth va Storage qismi — server |
+| `assign_expert(expert, muassasa, modul, guruh)`, `revoke_expert_assignment(biriktirish)` | `users.manage` (Admin, aal2) | Expert'ni muassasa (+ ixtiyoriy guruh) va modul bo'yicha biriktirish va bekor qilish; audit. Faqat faol Expert'ga (`PL002`), o'ziga emas (`PL003`), bir xil faol biriktirish takrorlanmaydi (`PL002`) | ✅ baza (D-64); sahifa ⏳ |
+| `submit_school_evaluation(yo'l, sha256, tur, hajm)` | kirgan faol foydalanuvchi (faqat o'z yo'li) | Maktab baho hujjatini topshirish (D-65): obyekt `practice-documents` da mavjud bo'lishi shart; tur va hajm Storage bilan solishtiriladi; audit (xesh bilan). Xeshni server hisoblab beradi — baza tekshira olmaydi | ✅ baza; server va sahifa ⏳ |
+| `review_school_evaluation(hujjat, qaror, izoh)` | biriktirilgan Expert (aal2) yoki Admin | `approved` yoki `rejected` (rad etishda izoh majburiy); faqat `pending` dan; o'z hujjatini baholab bo'lmaydi (`PL003`); ruxsat/hujjat yo'q — `PL001`; audit | ✅ baza |
+| `practice_document_upload_status()`, `set_practice_document_settings(yoqish, fayl hajmi, fayllar soni)` | foydalanuvchi / `settings.manage` (Admin, aal2) | Hujjat yuklash holati va chegaralari (standart: yoqilgan, 10 MiB, 20 fayl — vaqtincha) | ✅ baza |
 | `rate_limit_hit(kalit, oyna, qiymat)`, `orphan_auth_user_id(username)` | faqat server (`service_role`) | Urinishlar hisoblagichi (kalit — xesh); ariza yaratilmay qolgan Auth hisobini topish (D-51) | ✅ (Phase 1) |
 
 **Seans tugatilgach nima to'xtaydi.** Tugatilgan seansning kirish tokeni (JWT) muddati tugaguncha (1 soat) PostgREST'da imzo bo'yicha yaroqli, shuning uchun `private.is_active()` va `private.has_permission()` tokendagi `session_id` seansi hali borligini ham tekshiradi (migratsiya `20261130210000_session_bound_access.sql`). Shu ikki funksiyaga tayanadigan hamma narsa — RLS siyosatlari, ko'rinishlar, Admin va Technical Administrator funksiyalari — seans tugatilishi bilan darhol to'xtaydi. `session_id` da'vosi bo'lmagan token (server kalitlari) avvalgidek ishlaydi. To'xtamaydi: Auth'ning o'z `/auth/v1/user` manzili (tokenni o'zi tekshiradi) va faqat `auth.uid()` ga tayanadigan egalik funksiyalari (`list_my_sessions`, `end_my_session`, `list_my_security_events`) — ular faqat foydalanuvchining o'z ma'lumotini beradi. `20261130160000_sessions.sql` izohidagi "baza holatni har so'rovda tekshiradi" degan jumla faqat holat (status, rol) uchun to'g'ri edi, seans uchun emas; fayl tahrirlanmaydi.
+
+**Modul kodlari** (texnik qaror; manba: `packages/shared/src/v2/access.ts`, `MODULES`; interfeysda modul to'liq nomi bilan ko'rsatiladi): `pedagogical_observation` — Pedagogik kuzatuv, `innovative_lessons` — Innovatsion va integratsion yondashuv asosida amaliy darslar, `linguistic_knowledge` — Lingvistik bilimlarni mustahkamlash, `project_learning` — Loyiha asosida mustaqil ta'lim, `practice_portfolio` — Amaliyotga joriy qilish.
+
+**Expert qamrovi (D-64).** `private.is_assigned_expert(talaba, modul)` — kelajakdagi topshiriq va baho siyosatlari tayanadigan yordamchi: so'rov egasi Expert (aal2), talaba tasdiqlangan, faol biriktirish talabaning muassasasiga (va guruh berilgan bo'lsa — guruhiga, katta-kichik harfga qaramay) hamda modulga mos. Expert talabaning profilini to'g'ridan-to'g'ri o'qiy olmaydi: faqat niqoblangan `assigned_students` ko'rinishini.
+
+**Maktab o'qituvchisi bahosi hujjati (D-65, 07-A).** Yopiq bucket `practice-documents` (PDF, JPEG, PNG; yo'l `<user_id>/<uuid>.(pdf|jpg|png)`), migratsiya `20261201120000_school_evaluations.sql`. Egasi yuklaydi va ko'radi; biriktirilgan Expert (`is_assigned_expert(egasi, 'practice_portfolio')`, aal2) va Admin (`practice.review`) ko'radi; fayl yangilanmaydi, topshirilgan faylni egasi o'chira olmaydi. `school_evaluations`: `student_id`, `object_path`, `sha256`, `mime_type`, `size_bytes`, `status` (`pending` → `approved`/`rejected`), `submitted_at`, `reviewed_by`, `reviewed_at`, `review_note` (rad etishda majburiy). Yo'l, xesh, tur, hajm va egasi yaratilgandan keyin o'zgarmaydi (trigger), qarorni qayta o'zgartirib bo'lmaydi, qator o'chirilmaydi; holat faqat `review_school_evaluation` orqali o'tadi. Talaba o'zinikini, biriktirilgan Expert biriktirilganlarni, Admin hammasini ko'radi.
+
+- **Xesh serverda:** baza faylni o'qiy olmaydi, shuning uchun xeshni server yuklangan fayldan hisoblab, foydalanuvchi sessiyasi bilan `submit_school_evaluation` ga beradi. Foydalanuvchi RPC'ni to'g'ridan-to'g'ri chaqirsa xeshni o'zi yozishi mumkin: baza faqat hajm va turni Storage metama'lumoti bilan solishtiradi. Qat'iy kafolat kerak bo'lsa funksiyani `service_role` ga o'tkazish mumkin (alohida qaror).
+- **Maxfiylik:** skaner qilingan baho varaqasida maktab o'quvchilarining ismi va o'qituvchining shaxsiy ma'lumoti bo'lishi mumkin; voyaga yetmaganlar surati bo'lsa, huquqiy talablar (B-05) aniqlanmaguncha yuklash tavsiya etilmaydi. Yuklash standart holatda yoqilgan (hujjat, video emas), Admin o'chira oladi. Anonimlashtirishda (`anonymize_profile`) bu hujjatlar hali qamralmagan: yopiq video kabi server Storage API bilan o'chiradi, `school_evaluations` qatorlari esa faqat qo'shiladi.
+- **Qurilmagan:** portfolio, amaliyot dalillari va modulning qolgan jadvallari (umumiy yadro qarori — ticket 10 — ochiq).
 
 Xato kodlari (SQLSTATE; manba: `packages/shared` — `DATABASE_ERRORS`): `PL001` topilmadi yoki ruxsat yo'q · `PL002` holat mos emas · `PL003` o'z hisobi ustidan amal · `PL004` oxirgi faol Admin · `PL005` Auth hisobi username'ga mos emas (ichki) · `PL010` username band · `PL011` telefon band · `PL012` email band · `PL013` muassasa nomi band. Matnni interfeys foydalanuvchi tilida ko'rsatadi.
 
@@ -150,6 +167,23 @@ Egasi qarori 08-A: yopiq Storage + RLS + server bergan qisqa muddatli imzolangan
 | Metama'lumot jadvali | Qurilmadi: qaror talab qilmaydi; modulga xos jadvallar (`observation_maps` va b.) ochiq qarorlarga bog'liq |
 
 Cheklov: bazadagi siyosat fayl turini yo'l kengaytmasi bilan cheklaydi, mazmunini emas (Storage fayl mazmunini tekshirmaydi, virus tekshiruvi yo'q). Hajm chegarasini Storage xizmatining o'zi amal qildiradi; son va umumiy hajm — siyosat (yuklash boshlanganda, metama'lumotdagi `size` bo'yicha).
+
+## 3c. Shaxsiy ma'lumotni saqlash va anonimlashtirish
+
+**Saqlash muddati kodda yozilmagan: uni egasi va huquqshunos belgilaydi (B-05).** Quyida faqat mexanizm va nima tozalanishi.
+
+| Ma'lumot | Anonimlashtirishda (`anonymize_profile`) | Muddat bo'yicha (`purge_security_events`) |
+|---|---|---|
+| `profiles`: ism, familiya, otasining ismi, telefon, email, tug'ilgan sana va joy, muassasa, fakultet, yo'nalish, kurs, guruh | tozalanadi (`NULL`); `username` → `deleted_<id>`; holat `deleted`, `deleted_at` qo'yiladi | — |
+| `auth.sessions`, `private.known_devices`, `private.email_tokens`, `private.recovery_codes` | o'chiriladi | — |
+| `security_events`: `ip`, `user_agent`, `device_hash`, `metadata` | tozalanadi | tozalanadi (muddatdan eski qatorlar) |
+| `security_events`: tur, vaqt, foydalanuvchi kaliti | qoladi (iz) | qoladi |
+| `user_roles`, `sensitive_access_grants` | bekor qilinadi (yozuv qoladi) | — |
+| `audit_logs` (shu jumladan `ip` va `user_agent`), `registration_reviews` (qaror sababi) | **qoladi** — faqat qo'shiladigan jadvallar; ularning ichidagi shaxsiy maydonlar uchun alohida qaror kerak (B-05) | — |
+| Yopiq video fayllari (`private-videos/<user_id>/`) | bazada emas: server Storage API bilan o'chiradi (SQL bilan qatorni o'chirish faylni qoldiradi) | — |
+| Auth hisobi | server **yumshoq** o'chiradi (`should_soft_delete`): qattiq o'chirishni `profiles.id → auth.users.id` (`on delete restrict`) rad etadi; yumshoq o'chirish Auth'dagi email va telefonni bo'shatadi | — |
+
+`security_events` faqat qo'shiladi, lekin UPDATE faqat shaxsiy maydonlarni bo'shatishga ruxsat beradi (boshqa o'zgarish, DELETE va TRUNCATE rad etiladi); API rollarida UPDATE huquqi yo'q.
 
 ## 4. Migratsiyalar
 
