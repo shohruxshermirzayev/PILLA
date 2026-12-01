@@ -68,7 +68,13 @@ async function Achievement({
         <Link href="/admin/portfolio" className="text-[0.95rem] text-primary underline-offset-4 hover:underline">
           ← {t("admin.back")}
         </Link>
-        <div className="mt-4 flex flex-wrap items-baseline gap-3">
+        {/* Holat atributlari: yuklash skripti va brauzer testlari uchun (matn tiliga bog'liq emas). */}
+        <div
+          className="mt-4 flex flex-wrap items-baseline gap-3"
+          data-portfolio-status={item.status}
+          data-preview-status={item.previewStatus}
+          data-rotation={item.rotation}
+        >
           <h1 className="font-serif text-[clamp(1.75rem,4vw,2.25rem)] leading-tight font-medium">{item.title}</h1>
           <span className="rounded-full border border-line px-2.5 py-0.5 text-sm">{t(`admin.status.${item.status}`)}</span>
           <span className="rounded-full bg-surface-2 px-2.5 py-0.5 text-sm">{t(`admin.previewStatus.${item.previewStatus}`)}</span>
@@ -115,6 +121,7 @@ async function Achievement({
             id={item.id}
             values={{
               category: item.category,
+              section: item.section,
               title: item.title,
               issuer: item.issuer,
               issuedOn: item.issuedOn,

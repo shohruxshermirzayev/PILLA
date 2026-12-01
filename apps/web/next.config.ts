@@ -7,6 +7,15 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // Server qaysi dasturda ishlayotganini sarlavhada oshkor qilmaydi.
   poweredByHeader: false,
+  // Rasm optimallashtirish faqat ochiq portfolio sahifa rasmlari uchun (`/api/portfolio/{id}/{reviziya}/{sahifa}`,
+  // so'rov parametrlarisiz). Ichki so'rov cookie'siz ketadi, shuning uchun faqat e'lon qilingan hujjat rasmi
+  // optimallashtiriladi. Kesh muddati rasm manzilining o'zi bilan bir xil (5 daqiqa): e'lon bekor qilinsa,
+  // optimallashtirilgan nusxa uzog'i bilan 5 daqiqada eskiradi.
+  images: {
+    localPatterns: [{ pathname: "/api/portfolio/*/*/*", search: "" }],
+    minimumCacheTTL: 300,
+    formats: ["image/avif", "image/webp"],
+  },
   // Xavfsizlik sarlavhalari barcha javoblarda (src/lib/security-headers.ts).
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders(process.env.NODE_ENV === "development" ? "development" : "production") }];

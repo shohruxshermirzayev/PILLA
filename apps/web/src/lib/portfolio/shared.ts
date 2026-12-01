@@ -6,6 +6,55 @@
 export const PORTFOLIO_CATEGORIES = ["certificate", "diploma", "award", "copyright", "other"] as const;
 export type PortfolioCategory = (typeof PORTFOLIO_CATEGORIES)[number];
 
+/**
+ * Ochiq sahifadagi guruhlar — shu tartibda ko'rsatiladi (daraja bo'yicha). Tartibni o'zgartirish uchun shu ro'yxatni
+ * tahrirlash kifoya. Yangi guruh: bazadagi tekshiruvga kod (migratsiya) va 4 tilda `Portfolio.sections.*` nomi.
+ * `other` — guruhi belgilanmagan yutuqlar, oxirida.
+ */
+export const PORTFOLIO_SECTIONS = [
+  "state_award",
+  "international",
+  "copyright",
+  "national_certificate",
+  "professional_development",
+  "institute",
+  "other",
+] as const;
+export type PortfolioSection = (typeof PORTFOLIO_SECTIONS)[number];
+
+export function isPortfolioSection(value: unknown): value is PortfolioSection {
+  return typeof value === "string" && (PORTFOLIO_SECTIONS as readonly string[]).includes(value);
+}
+
+/** Guruhlashga kerakli maydonlar. */
+export interface SectionedItem {
+  section: PortfolioSection;
+  issuedOn: string | null;
+  sortOrder?: number;
+}
+
+/**
+ * Yutuqlarni guruhlarga ajratish: guruhlar `PORTFOLIO_SECTIONS` tartibida, bo'sh guruhlar tashlab ketiladi.
+ * Guruh ichida yangisi birinchi (`issuedOn` kamayish), sanasizlar oxirida; teng bo'lsa — `sortOrder`, keyin kelgan tartib.
+ */
+export function groupBySection<T extends SectionedItem>(items: readonly T[]): { section: PortfolioSection; items: T[] }[] {
+  const indexed = items.map((item, index) => ({ item, index }));
+  return PORTFOLIO_SECTIONS.map((section) => ({
+    section,
+    items: indexed
+      .filter(({ item }) => item.section === section)
+      .sort((a, b) => {
+        const dateA = a.item.issuedOn ?? "";
+        const dateB = b.item.issuedOn ?? "";
+        if (dateA !== dateB) return dateA < dateB ? 1 : -1;
+        const sortA = a.item.sortOrder ?? 0;
+        const sortB = b.item.sortOrder ?? 0;
+        return sortA !== sortB ? sortA - sortB : a.index - b.index;
+      })
+      .map(({ item }) => item),
+  })).filter((group) => group.items.length > 0);
+}
+
 /** Asl PDF: 20 MB (bucket chegarasi). */
 export const MAX_PDF_BYTES = 20 * 1024 * 1024;
 /** Sahifa rasmi (JPEG): 5 MB (bucket chegarasi). */
@@ -53,6 +102,7 @@ export function parsePageNumber(value: unknown): number | null {
 
 export interface AchievementFields {
   category: PortfolioCategory;
+  section: PortfolioSection;
   title: string;
   issuer: string | null;
   issuedOn: string | null;
@@ -60,7 +110,7 @@ export interface AchievementFields {
   sortOrder: number;
 }
 
-export type AchievementFieldError = "title" | "category" | "issuer" | "issuedOn" | "description" | "sortOrder";
+export type AchievementFieldError = "title" | "category" | "section" | "issuer" | "issuedOn" | "description" | "sortOrder";
 
 const text = (formData: FormData, name: string) => {
   const value = formData.get(name);
@@ -84,6 +134,9 @@ export function parseAchievementFields(
 ): { ok: true; value: AchievementFields } | { ok: false; error: AchievementFieldError } {
   const category = text(formData, "category");
   if (!isPortfolioCategory(category)) return { ok: false, error: "category" };
+  const sectionRaw = text(formData, "section");
+  const section = sectionRaw === "" ? "other" : sectionRaw;
+  if (!isPortfolioSection(section)) return { ok: false, error: "section" };
   const title = text(formData, "title");
   if (title.length < 1 || title.length > TITLE_MAX) return { ok: false, error: "title" };
   const issuer = text(formData, "issuer");
@@ -97,7 +150,7 @@ export function parseAchievementFields(
   if (!Number.isInteger(sortOrder) || Math.abs(sortOrder) > 100000) return { ok: false, error: "sortOrder" };
   return {
     ok: true,
-    value: { category, title, issuer: issuer || null, issuedOn, description: description || null, sortOrder },
+    value: { category, section, title, issuer: issuer || null, issuedOn, description: description || null, sortOrder },
   };
 }
 

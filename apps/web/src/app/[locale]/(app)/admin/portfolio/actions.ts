@@ -53,6 +53,7 @@ export async function updateAchievementAction(previous: PortfolioActionState, fo
     p_issued_on: fields.value.issuedOn,
     p_description: fields.value.description,
     p_sort_order: fields.value.sortOrder,
+    p_section: fields.value.section,
   });
 }
 

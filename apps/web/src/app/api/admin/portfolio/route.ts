@@ -56,6 +56,8 @@ export async function POST(request: NextRequest): Promise<Response> {
     p_description: fields.value.description,
     p_sha256: sha256Hex(file.bytes),
     p_size: file.bytes.byteLength,
+    p_section: fields.value.section,
+    p_sort_order: fields.value.sortOrder,
   });
   if (error) {
     await session.storage.from(ORIGINALS_BUCKET).remove([path]);

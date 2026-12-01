@@ -2,6 +2,7 @@
 const ERROR_KEYS = [
   "title",
   "category",
+  "section",
   "issuer",
   "issuedOn",
   "description",

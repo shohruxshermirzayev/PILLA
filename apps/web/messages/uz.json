@@ -412,7 +412,10 @@
       "loading": "Yuklanmoqda…",
       "unavailable": "Hozir yutuqlarni koʻrsatib boʻlmadi. Birozdan keyin qayta urinib koʻring.",
       "empty": "Hozircha eʼlon qilingan hujjat yoʻq.",
-      "back": "Barcha yutuqlar"
+      "back": "Barcha yutuqlar",
+      "contents": "Boʻlimlar",
+      "retry": "Qayta urinish",
+      "count": "{count, plural, one {# ta hujjat} other {# ta hujjat}}"
     },
     "gallery": {
       "page": "{page}-sahifa, jami {total}",
@@ -426,11 +429,13 @@
     "fields": {
       "title": "Nomi",
       "category": "Turi",
+      "section": "Guruh",
+      "sectionHint": "Ochiq sahifada hujjat shu guruh ostida chiqadi.",
       "issuedOn": "Berilgan sana",
       "issuer": "Bergan tashkilot",
       "description": "Qisqa tavsif",
       "sortOrder": "Tartib raqami",
-      "sortOrderHint": "Kichik raqam sahifada oldinroq chiqadi.",
+      "sortOrderHint": "Bir xil sanali hujjatlar orasida kichik raqam oldinroq chiqadi.",
       "optional": "(ixtiyoriy)",
       "file": "Hujjat (PDF)",
       "fileHint": "Faqat PDF, {size} MB gacha, {max} sahifagacha. Asl fayl oʻzgartirilmasdan saqlanadi.",
@@ -440,6 +445,15 @@
         "award": "Mukofot",
         "copyright": "Mualliflik guvohnomasi",
         "other": "Boshqa hujjat"
+      },
+      "sections": {
+        "state_award": "Davlat mukofotlari",
+        "international": "Xalqaro sertifikatlar va mukofotlar",
+        "copyright": "Mualliflik guvohnomalari",
+        "national_certificate": "Milliy sertifikat",
+        "professional_development": "Malaka oshirish",
+        "institute": "Institut mukofotlari",
+        "other": "Boshqa hujjatlar"
       }
     },
     "admin": {
@@ -516,6 +530,7 @@
     "errors": {
       "title": "Nomini kiriting (200 belgigacha).",
       "category": "Hujjat turini tanlang.",
+      "section": "Guruhni tanlang.",
       "issuer": "Tashkilot nomi 200 belgidan oshmasin.",
       "issuedOn": "Sanani toʻgʻri kiriting (1950 yildan bugungacha).",
       "description": "Tavsif 2000 belgidan oshmasin.",

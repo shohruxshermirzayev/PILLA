@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 
@@ -14,7 +15,19 @@ export interface GalleryPage {
  * JavaScript'siz ham ishlaydi: har bir rasm to'liq o'lchamdagi rasmga havola. JavaScript bilan havola oynani
  * ochadi: sahifalar orasida o'tish (tugmalar va ←/→), haqiqiy o'lchamda ko'rish, Esc bilan yopish.
  */
-export function PageGallery({ pages, title }: { pages: GalleryPage[]; title: string }) {
+export function PageGallery({
+  pages,
+  title,
+  optimize = false,
+}: {
+  pages: GalleryPage[];
+  title: string;
+  /**
+   * Kichik rasmlarni Next.js rasm optimallashtiruvchisi orqali berish (faqat ochiq sahifada). Optimallashtiruvchi
+   * rasmni cookie'siz oladi, shuning uchun Admin ko'radigan qoralama rasmlari uchun o'chiq qoladi.
+   */
+  optimize?: boolean;
+}) {
   const t = useTranslations("Portfolio.gallery");
   const dialog = useRef<HTMLDialogElement>(null);
   const [current, setCurrent] = useState(0);
@@ -50,8 +63,9 @@ export function PageGallery({ pages, title }: { pages: GalleryPage[]; title: str
               }}
               className="group block overflow-hidden rounded-xl border border-line bg-white shadow-[0_8px_24px_-16px_rgb(42_27_46/0.45)] transition-shadow duration-150 hover:shadow-[0_12px_32px_-14px_rgb(42_27_46/0.5)]"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element -- rasm o'z server manzilimizdan, o'lchami noma'lum */}
-              <img src={item.src} alt={item.alt} loading="lazy" decoding="async" className="aspect-[4/3] w-full bg-white object-contain p-2" />
+              <span className="relative block aspect-[4/3] bg-white">
+                <Image src={item.src} alt={item.alt} fill sizes="(min-width: 1024px) 22rem, (min-width: 640px) 45vw, 92vw" unoptimized={!optimize} className="object-contain p-2" />
+              </span>
               <span className="block border-t border-line bg-surface px-3 py-2 text-sm text-muted">
                 {t("page", { page: index + 1, total: pages.length })}
               </span>

@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createHash } from "node:crypto";
-import { isPortfolioCategory, type PortfolioCategory } from "./shared";
+import { isPortfolioCategory, isPortfolioSection, type PortfolioCategory, type PortfolioSection } from "./shared";
 
 /**
  * Admin portfoliosi: server tomonidagi o'qish va fayl amallari. Ruxsatni baza tekshiradi (RLS va funksiyalar):
@@ -14,6 +14,8 @@ export const PREVIEWS_BUCKET = "portfolio-previews";
 export interface PublicAchievement {
   id: string;
   category: PortfolioCategory;
+  /** Ochiq sahifadagi guruh; belgilanmagan yoki noma'lum bo'lsa `other`. */
+  section: PortfolioSection;
   title: string;
   issuer: string | null;
   issuedOn: string | null;
@@ -41,6 +43,7 @@ function toPublic(row: Record<string, unknown>): PublicAchievement | null {
   return {
     id: String(row.id),
     category,
+    section: isPortfolioSection(row.section) ? row.section : "other",
     title: String(row.title),
     issuer: str(row.issuer),
     issuedOn: str(row.issued_on),
@@ -59,12 +62,13 @@ export async function loadPublishedAchievements(client: SupabaseClient): Promise
 }
 
 const ADMIN_COLUMNS =
-  "id, category, title, issuer, issued_on, description, revision, page_count, page_rotation, status, preview_status, preview_error, size_bytes, sort_order, updated_at";
+  "id, category, section, title, issuer, issued_on, description, revision, page_count, page_rotation, status, preview_status, preview_error, size_bytes, sort_order, updated_at";
 
 function toAdmin(row: Record<string, unknown>): AdminAchievement {
   return {
     id: String(row.id),
     category: isPortfolioCategory(row.category) ? row.category : "other",
+    section: isPortfolioSection(row.section) ? row.section : "other",
     title: String(row.title),
     issuer: str(row.issuer),
     issuedOn: str(row.issued_on),

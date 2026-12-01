@@ -412,7 +412,10 @@
       "loading": "Loading…",
       "unavailable": "The achievements can’t be shown right now. Please try again shortly.",
       "empty": "No documents have been published yet.",
-      "back": "All achievements"
+      "back": "All achievements",
+      "contents": "Sections",
+      "retry": "Try again",
+      "count": "{count, plural, one {# document} other {# documents}}"
     },
     "gallery": {
       "page": "Page {page} of {total}",
@@ -426,11 +429,13 @@
     "fields": {
       "title": "Title",
       "category": "Type",
+      "section": "Section",
+      "sectionHint": "On the public page the document appears under this section.",
       "issuedOn": "Date issued",
       "issuer": "Issued by",
       "description": "Short description",
       "sortOrder": "Order",
-      "sortOrderHint": "Lower numbers appear first.",
+      "sortOrderHint": "Among documents with the same date, a lower number appears first.",
       "optional": "(optional)",
       "file": "Document (PDF)",
       "fileHint": "PDF only, up to {size} MB and {max} pages. The original file is stored unchanged.",
@@ -440,6 +445,15 @@
         "award": "Award",
         "copyright": "Copyright registration",
         "other": "Other document"
+      },
+      "sections": {
+        "state_award": "State awards",
+        "international": "International certificates and awards",
+        "copyright": "Copyright certificates",
+        "national_certificate": "National certificate",
+        "professional_development": "Professional development",
+        "institute": "Institute awards",
+        "other": "Other documents"
       }
     },
     "admin": {
@@ -516,6 +530,7 @@
     "errors": {
       "title": "Enter a title (up to 200 characters).",
       "category": "Choose a document type.",
+      "section": "Choose a section.",
       "issuer": "Organization name must be 200 characters or fewer.",
       "issuedOn": "Enter a valid date (from 1950 to today).",
       "description": "Description must be 2000 characters or fewer.",

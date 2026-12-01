@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { isSameOrigin } from "@/lib/portfolio/api";
 import {
   detectPhotoMime,
+  groupBySection,
+  isPortfolioSection,
   looksLikeJpeg,
   looksLikePdf,
   MAX_PDF_BYTES,
@@ -9,7 +11,9 @@ import {
   parseAchievementFields,
   parseIssuedOn,
   parsePageNumber,
+  PORTFOLIO_SECTIONS,
   readPdfUpload,
+  type PortfolioSection,
 } from "@/lib/portfolio/shared";
 
 /** Admin portfoliosi: kiritilgan qiymat va fayl tekshiruvlari (src/lib/portfolio/shared.ts). */
@@ -65,8 +69,15 @@ describe("yutuq formasi", () => {
   it("to'g'ri maydonlar tozalanadi; bo'sh ixtiyoriy maydon — null", () => {
     expect(parseAchievementFields(form({ category: "diploma", title: "  Magistr diplomi ", issuer: "", issuedOn: "2020-06-30", description: "" }), today)).toEqual({
       ok: true,
-      value: { category: "diploma", title: "Magistr diplomi", issuer: null, issuedOn: "2020-06-30", description: null, sortOrder: 0 },
+      value: { category: "diploma", section: "other", title: "Magistr diplomi", issuer: null, issuedOn: "2020-06-30", description: null, sortOrder: 0 },
     });
+  });
+
+  it("guruh: tanlangani saqlanadi, bo'sh bo'lsa `other`, noma'lumi rad etiladi", () => {
+    const parse = (section: string) => parseAchievementFields(form({ category: "award", title: "A", section }), today);
+    expect(parse("state_award")).toMatchObject({ ok: true, value: { section: "state_award" } });
+    expect(parse("")).toMatchObject({ ok: true, value: { section: "other" } });
+    expect(parse("olympiad")).toEqual({ ok: false, error: "section" });
   });
 
   it("birinchi noto'g'ri maydon qaytadi", () => {
@@ -110,5 +121,52 @@ describe("Origin tekshiruvi", () => {
     expect(isSameOrigin(request({ host: "pilla.test" }))).toBe(true);
     expect(isSameOrigin(request({ host: "pilla.test", origin: "https://evil.example" }))).toBe(false);
     expect(isSameOrigin(request({ host: "pilla.test", origin: "null" }))).toBe(false);
+  });
+});
+
+describe("guruhlash (ochiq sahifa)", () => {
+  type Item = { id: string; section: PortfolioSection; issuedOn: string | null; sortOrder?: number };
+  const item = (id: string, section: PortfolioSection, issuedOn: string | null, sortOrder = 0): Item => ({ id, section, issuedOn, sortOrder });
+  const ids = (groups: { section: PortfolioSection; items: Item[] }[]) => groups.map((group) => [group.section, group.items.map((x) => x.id)]);
+
+  it("guruhlar belgilangan tartibda: davlat → xalqaro → mualliflik → Milliy sertifikat → malaka oshirish → institut → boshqa", () => {
+    expect(PORTFOLIO_SECTIONS).toEqual(["state_award", "international", "copyright", "national_certificate", "professional_development", "institute", "other"]);
+    const groups = groupBySection([
+      item("faxriy", "institute", "2025-09-30"),
+      item("cambridge", "international", "2026-08-08"),
+      item("alochi", "state_award", "2019-12-06"),
+      item("milliy", "national_certificate", "2025-12-09"),
+    ]);
+    expect(groups.map((group) => group.section)).toEqual(["state_award", "international", "national_certificate", "institute"]);
+  });
+
+  it("guruh ichida yangisi birinchi: kelgan tartib va tartib raqamidan qat'i nazar", () => {
+    // Egasining qarori: 2026-11-06 dagi sertifikat (jadvalda 140-qator) guruh boshiga chiqadi.
+    const groups = groupBySection([
+      item("pedagogika-288", "professional_development", "2026-04-30", 110),
+      item("ms-126", "professional_development", "2026-04-27", 120),
+      item("davlat-tili", "professional_development", "2025-09-30", 130),
+      item("tazyiq", "professional_development", "2026-11-06", 140),
+      item("innovatsion", "professional_development", "2025-06-08", 150),
+    ]);
+    expect(ids(groups)).toEqual([["professional_development", ["tazyiq", "pedagogika-288", "ms-126", "davlat-tili", "innovatsion"]]]);
+  });
+
+  it("bir xil sana: kichik tartib raqami oldin, teng bo'lsa kelgan tartib; sanasizlar oxirida", () => {
+    const groups = groupBySection([
+      item("c", "professional_development", "2025-06-08", 190),
+      item("nodate", "professional_development", null, 0),
+      item("a", "professional_development", "2025-06-08", 150),
+      item("b1", "professional_development", "2025-06-08", 160),
+      item("b2", "professional_development", "2025-06-08", 160),
+    ]);
+    expect(ids(groups)).toEqual([["professional_development", ["a", "b1", "b2", "c", "nodate"]]]);
+  });
+
+  it("bo'sh ro'yxat — guruh yo'q; noma'lum guruh kodi tanilmaydi", () => {
+    expect(groupBySection([])).toEqual([]);
+    expect(isPortfolioSection("state_award")).toBe(true);
+    expect(isPortfolioSection("olympiad")).toBe(false);
+    expect(isPortfolioSection(null)).toBe(false);
   });
 });

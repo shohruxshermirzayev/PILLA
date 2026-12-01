@@ -1,9 +1,10 @@
 import { useTranslations } from "next-intl";
 import { inputClass } from "@/components/forms/fields";
-import { DESCRIPTION_MAX, ISSUER_MAX, PORTFOLIO_CATEGORIES, TITLE_MAX } from "@/lib/portfolio/shared";
+import { DESCRIPTION_MAX, ISSUER_MAX, PORTFOLIO_CATEGORIES, PORTFOLIO_SECTIONS, TITLE_MAX } from "@/lib/portfolio/shared";
 
 export interface AchievementValues {
   category: string;
+  section: string;
   title: string;
   issuer: string | null;
   issuedOn: string | null;
@@ -41,6 +42,25 @@ export function AchievementFieldset({ idPrefix, values, invalid }: { idPrefix: s
             </option>
           ))}
         </select>
+      </div>
+      <div>
+        {label("section", t("section"))}
+        <select
+          {...field("section")}
+          required
+          defaultValue={values?.section ?? "other"}
+          aria-describedby={`${idPrefix}-section-hint`}
+          className={`${inputClass} mt-2`}
+        >
+          {PORTFOLIO_SECTIONS.map((section) => (
+            <option key={section} value={section}>
+              {t(`sections.${section}`)}
+            </option>
+          ))}
+        </select>
+        <p id={`${idPrefix}-section-hint`} className="mt-1.5 text-sm text-muted">
+          {t("sectionHint")}
+        </p>
       </div>
       <div>
         {label("issuedOn", t("issuedOn"), true)}
