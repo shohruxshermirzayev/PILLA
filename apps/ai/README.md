@@ -17,6 +17,7 @@ Python FastAPI xizmati (D-27). Hozirgi holat: **skelet** — provayder qatlami v
 | [limits.py](src/pilla_ai/limits.py) | Foydalanuvchi bo'yicha tezlik chegarasi, kunlik token/pul budjeti, taxminiy narx; saqlash `UsageStore` interfeysi (hozir xotirada) |
 | [generate.py](src/pilla_ai/generate.py) | `POST /ai/generate` va SSE oqimi `POST /ai/generate/stream` (faqat imzolangan so'rov; javobda `official: false`, haqiqiy provayder/model, `fallback_used`) |
 | [tasks.py](src/pilla_ai/tasks.py), [prompt_drafts.py](src/pilla_ai/prompt_drafts.py) | Vazifa turlari (8 agent) va versiyali promptlar ro'yxati. Holatlar: `placeholder` → `draft` (AI-07 qoralama: rol, chegara, chiqish formati, Expert uchun `review_note`) → `approved`. Faqat `approved` ishchi chaqiruvda ishlatiladi (`PromptNotApproved`); faktik o'quv mazmuni promptlarda yo'q |
+| [sources.py](src/pilla_ai/sources.py) | Manba va iqtibos (AI-09): so'rovda ixtiyoriy `sources` (`id`, `title`, `excerpt`); javobda `citations`, `unknown_citations`, `grounded`; `Retriever` interfeysi va xotiradagi amalga oshirish (faqat test/lokal) |
 | [pii.py](src/pilla_ai/pii.py) | Shaxsiy ma'lumotni (email, telefon, passport, berilgan ismlar) provayderga yuborishdan oldin almashtirish; standart **o'chiq** (`AI_PII_SCRUB_ENABLED`), to'liq anonimlashtirish emas |
 | [main.py](src/pilla_ai/main.py) | FastAPI ilovasi: `GET /ai/health` va yuqoridagi manzillar |
 
@@ -71,6 +72,14 @@ Muhit o'zgaruvchilari (namuna: repozitoriy ildizidagi `.env.example`). Hech biri
 | Gemini | Yo'l `/v1beta/models/{model}:generateContent` va `:streamGenerateContent`, `finishReason` va `usageMetadata` maydon nomlari, `modelVersion` | Asosiy URL, `x-goog-api-key` va `alt=sse` ning aynan generateContent uchun ekani, so'rov tanasi (`contents`, `systemInstruction`, `generationConfig.maxOutputTokens`) va javob/SSE namunasi: o'qilgan sahifalarda faqat Interactions API namunalari bor (snake_case maydonlar) |
 
 AI-08 da topilgan va tuzatilgan nuqson: Claude oqimi ichidagi `overloaded_error` hodisasi (HTTP 200) `invalid_request` deb tasniflanardi (qayta urinish/zaxira ishlamasdi); endi `unavailable`.
+
+## Manba va iqtibos (AI-09)
+
+- So'rov: `sources` (ko'pi bilan 20; `id` takrorlanmaydi). Berilsa, ular tizim ko'rsatmasiga ma'lumot sifatida qo'shiladi va modeldan har faktga `[manba:<id>]` qo'yish so'raladi.
+- Javob: `citations` (berilgan manbalardan ko'rsatilganlari), `unknown_citations` (berilmagan id — **rad etilmaydi, belgilanadi**), `grounded`. `grounded: true` faqat manba berilgan, kamida bitta to'g'ri iqtibos bor va noma'lum id yo'q bo'lsa. Manba berilmasa doim `false`.
+- **Bu faktlarning to'g'riligini tekshirmaydi**: model iqtibos qo'yib ham xato aytishi mumkin; manba mazmuniga mosligini Auditor-agent/Expert tekshiradi.
+- **Hali yo'q:** bazadagi `kb_*` jadvallari, embedding va vektor qidiruv. `Retriever` — shunga tayyor interfeys; `InMemoryRetriever` oddiy so'z kesishuvi bo'yicha ishlaydi (semantik emas), ishchi muhit uchun emas. Hozir manbalarni chaqiruvchi (Next.js) beradi.
+- Oqimda iqtibos tekshiruvi yakuniy `done` hodisasida (butun matn bo'yicha); bo'laklarda yo'q.
 
 ## Qoidalar
 

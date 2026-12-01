@@ -7,6 +7,9 @@ Qoidalar:
 * Zaxira model yashirilmaydi: javobda haqiqiy `provider`, `model` va `fallback_used`.
 * Chegaralar (tezlik, budjet) provayderga yuborishdan oldin tekshiriladi: oshsa pul sarflanmaydi.
 * Provayder xato matni tashqariga chiqmaydi: faqat umumiy xato turi. Oqim uzilsa "done" yuborilmaydi.
+* Manba (AI-09): ixtiyoriy `sources`; javobda `citations` (ko'rsatilgan manba id'lari), `unknown_citations`
+  (berilmagan id'lar — belgilanadi) va `grounded`. Manba berilmasa `grounded: false`. Faktlar to'g'riligi
+  tekshirilmaydi (sources.py).
 """
 
 from __future__ import annotations
@@ -24,6 +27,7 @@ from .internal_auth import Caller
 from .limits import LimitExceeded, Reservation, UsageGuard
 from .pii import Scrubbed, StreamRestorer, scrub_request
 from .providers.base import ChatMessage, GenerateRequest, TextDelta
+from .sources import MAX_SOURCES, Source, check_citations, sources_instruction
 
 MAX_MESSAGES = 50
 MAX_CONTENT_CHARS = 20_000
@@ -40,6 +44,8 @@ class GenerateBody(BaseModel):
     max_output_tokens: int = Field(default=1024, gt=0, le=MAX_OUTPUT_TOKENS)
     # Almashtiriladigan ismlar (faqat shaxsiy ma'lumotni olib tashlash yoqilgan bo'lsa; aks holda e'tiborsiz).
     known_names: list[str] = Field(default_factory=list, max_length=20)
+    # Ixtiyoriy manbalar: berilsa model faqat shulardan foydalanishi va iqtibos keltirishi so'raladi.
+    sources: list[Source] = Field(default_factory=list, max_length=MAX_SOURCES)
 
     @model_validator(mode="after")
     def _first_message_is_from_user(self) -> GenerateBody:
@@ -47,9 +53,20 @@ class GenerateBody(BaseModel):
             raise ValueError("birinchi xabar foydalanuvchidan bo'lishi kerak")
         return self
 
+    @model_validator(mode="after")
+    def _source_ids_are_unique(self) -> GenerateBody:
+        ids = [source.id for source in self.sources]
+        if len(ids) != len(set(ids)):
+            raise ValueError("manba id'lari takrorlanmasligi kerak")
+        return self
+
     def to_request(self) -> GenerateRequest:
+        system = self.system
+        if self.sources:
+            block = sources_instruction(self.sources)
+            system = f"{system}\n\n{block}" if system else block
         return GenerateRequest(
-            messages=tuple(self.messages), system=self.system, max_output_tokens=self.max_output_tokens
+            messages=tuple(self.messages), system=system, max_output_tokens=self.max_output_tokens
         )
 
 
@@ -59,11 +76,17 @@ def _validate_sizes(body: GenerateBody) -> None:
 
 
 def _result_payload(
-    outcome: GatewayResult, cost: Any, state: Scrubbed | None = None, scrub_on: bool = False
+    outcome: GatewayResult,
+    cost: Any,
+    state: Scrubbed | None = None,
+    scrub_on: bool = False,
+    sources: list[Source] | None = None,
 ) -> dict[str, Any]:
     result = outcome.result
+    text = state.restore(result.text) if state else result.text
+    check = check_citations(text, sources or [])
     return {
-        "text": state.restore(result.text) if state else result.text,
+        "text": text,
         "provider": result.provider,
         "model": result.model,
         "fallback_used": outcome.fallback_used,
@@ -72,6 +95,9 @@ def _result_payload(
         "estimated_cost_usd": None if cost is None else str(cost),
         # AI rasmiy baho qo'ymaydi: bu javob maslahat/qoralama, rasmiy natija emas.
         "official": False,
+        "citations": list(check.citations),
+        "unknown_citations": list(check.unknown),
+        "grounded": check.grounded,
         "pii_scrub": "enabled" if scrub_on else "disabled",
     }
 
@@ -126,7 +152,7 @@ def register(app: FastAPI) -> None:
             g.release(reservation)  # uzilish/bekor qilish: band qilingan miqdor qaytariladi
             raise
         cost = g.record(caller.user_id, outcome.result.usage, reservation)
-        return JSONResponse(_result_payload(outcome, cost, state, scrub_on))
+        return JSONResponse(_result_payload(outcome, cost, state, scrub_on, body.sources))
 
     @router.post("/ai/generate/stream")
     async def generate_stream(body: GenerateBody, caller: Caller = caller_dep) -> StreamingResponse:
@@ -161,7 +187,7 @@ def register(app: FastAPI) -> None:
                         tail = restorer.flush() if restorer else ""
                         if tail:
                             yield _sse("delta", {"text": tail})
-                        yield _sse("done", _result_payload(event, cost, state, scrub_on))
+                        yield _sse("done", _result_payload(event, cost, state, scrub_on, body.sources))
                         return
                     event = await events.__anext__()
             except (StreamInterrupted, AllProvidersFailed):
