@@ -4,6 +4,10 @@ Vazifa turlari docs/AI_MULTI_AGENT_ARCHITECTURE.md §4 dagi agentlarga mos. Peda
 o'ylab topmaymiz: matnlar Expert/egasi tomonidan beriladi. Hozir har vazifada faqat joy egallovchi bor va u
 `PLACEHOLDER` holatida; ishchi chaqiruvda ishlatib bo'lmaydi (`PromptNotApproved`), faqat tuzilma va testlar
 uchun aniq so'ralganda olinadi. Tasdiqlangan versiya qo'shilganda eskilari o'zgarmaydi (o'zgarmas tarix).
+
+AI-07: har vazifada `DRAFT` qoralama ham bor (prompt_drafts.py): agent roli, chegaralari va chiqish formati.
+`DRAFT` ham ishchi chaqiruvda ishlatilmaydi — faqat `APPROVED`; Expert qoralamani ko'rib chiqib tasdiqlaydi
+(yangi `APPROVED` versiya sifatida, qoralama o'zgarmaydi).
 """
 
 from __future__ import annotations
@@ -26,6 +30,8 @@ class TaskKind(StrEnum):
 class PromptStatus(StrEnum):
     PLACEHOLDER = "placeholder"
     """Joy egallovchi: pedagogik matn hali berilmagan. Ishchi chaqiruvda ishlatilmaydi."""
+    DRAFT = "draft"
+    """Qoralama: rol, chegara, format bor, lekin Expert ko'rib chiqmagan. Ishchi chaqiruvda ishlatilmaydi."""
     APPROVED = "approved"
     """Matnni vakolatli inson (Expert/egasi) tasdiqlagan."""
 
@@ -62,6 +68,8 @@ class PromptVersion:
     status: PromptStatus
     # Kim tasdiqlagani (rol yoki ism); APPROVED uchun majburiy.
     approved_by: str | None = None
+    # Qoralama uchun majburiy: Expert nimani tekshirishi kerak.
+    review_note: str | None = None
 
     def __post_init__(self) -> None:
         if self.version < 1:
@@ -70,6 +78,12 @@ class PromptVersion:
             raise PromptVersionError("prompt matni bo'sh")
         if self.status is PromptStatus.APPROVED and not self.approved_by:
             raise PromptVersionError("tasdiqlangan prompt uchun tasdiqlagan kishi ko'rsatilishi kerak")
+        if self.status is PromptStatus.DRAFT and not (self.review_note and self.review_note.strip()):
+            raise PromptVersionError(
+                "qoralama uchun Expert nimani tekshirishi (review_note) ko'rsatilishi kerak"
+            )
+        if self.status is PromptStatus.DRAFT and self.text == PLACEHOLDER_TEXT:
+            raise PromptVersionError("qoralama matni joy egallovchi bo'lishi mumkin emas")
         if self.status is PromptStatus.PLACEHOLDER and self.text != PLACEHOLDER_TEXT:
             raise PromptVersionError("joy egallovchi matni o'zgartirilmaydi")
 
@@ -104,8 +118,12 @@ class PromptRegistry:
 
 
 def default_registry() -> PromptRegistry:
-    """Har vazifa uchun 1-versiya joy egallovchi bilan."""
+    """Har vazifa uchun: 1-versiya joy egallovchi, 2-versiya `DRAFT` qoralama (ikkalasi ham ishchi emas)."""
+    from pilla_ai.prompt_drafts import DRAFTS  # sikl bo'lmasligi uchun kechiktirilgan import
+
     registry = PromptRegistry()
     for task in TaskKind:
         registry.add(PromptVersion(task, 1, PLACEHOLDER_TEXT, PromptStatus.PLACEHOLDER))
+        draft = DRAFTS[task]
+        registry.add(PromptVersion(task, 2, draft.text, PromptStatus.DRAFT, review_note=draft.review_note))
     return registry
