@@ -127,11 +127,18 @@ export function PreviewGenerator({
   }, [id, revision, report, rotation, router, t]);
 
   useEffect(() => {
-    // Har bir reviziya uchun bir marta avtomatik (sahifa yangilanganda qayta boshlanmaydi).
-    if (status !== "pending" || started.current === revision) return;
-    started.current = revision;
+    // Holat "kutilmoqda" bo'lganda bir marta avtomatik. Holat tayyor yoki xatoga o'tsa belgi tozalanadi: burish va
+    // "qayta yaratish" reviziyani o'zgartirmaydi, holatni esa yana "kutilmoqda"ga qaytaradi — shunda chizish sahifani
+    // qayta yuklamasdan qayta boshlanadi. Chizish davomida (holat hali "kutilmoqda") ikkinchi marta boshlanmaydi.
+    if (status !== "pending") {
+      started.current = null;
+      return;
+    }
+    const key = `${revision}:${rotation}`;
+    if (started.current === key) return;
+    started.current = key;
     void run();
-  }, [revision, run, status]);
+  }, [revision, rotation, run, status]);
 
   if (status === "ready" && phase.kind !== "working") return null;
 
