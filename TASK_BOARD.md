@@ -56,7 +56,7 @@ Bog'liq WEB vazifalari uchun DB vazifasi `MERGED` bo'lishi va migratsiya lokal b
 
 | ID | Vazifa | Agent | Holat | Talab |
 |---|---|---|---|---|
-| DB-07 | Yopiq video saqlash (ticket 02 qarori): bucket, RLS, yo'l sxemasi | DB | IN_PROGRESS | P, A modullari uchun asos |
+| DB-07 | Yopiq video saqlash (ticket 02 qarori): bucket, RLS, yo'l sxemasi | DB | IN_REVIEW → merge qilindi (d999454), CI kutilmoqda | P, A modullari uchun asos |
 | DB-08 | IP saqlash muddati va hisobni anonimlashtirish mexanizmi (muddat — egasi, B-05) | DB | TODO | SECURITY_AND_PRIVACY |
 | AI-07 | Pedagogik prompt QORALAMALARI (DRAFT; ishchi chaqiruv faqat Expert tasdig'idan keyin) | AI | MERGED (merge 6111cf5, CI [46576577212](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46576577212) ✅) | AI_MULTI_AGENT_ARCHITECTURE |
 | AI-08 | Claude/OpenAI/Gemini adapterlari: rasmiy hujjatga muvofiqlik, shartnoma testlari (jonli sinov — B-07) | AI | TODO | M6 §7 |
