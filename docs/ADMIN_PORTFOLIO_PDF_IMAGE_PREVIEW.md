@@ -147,7 +147,11 @@ Quyidagilarni ko‘rsat:
 
 **Tekshiruvlar (bulutli ish joyida):** Supabase PGlite 548 (+19), veb birlik 223 (+10), yig'ilgan server 45, lint, typecheck, i18n, yig'ish, maxfiy kalit skaneri, o'chirish himoyasi — yashil. pdf.js haqiqiy Chrome'da loyiha CSP'si bilan sinaldi (3 sahifali PDF → 2000×1414 JPEG). Ochiq sahifa va kattalashtirish oynasi soxta Supabase bilan brauzerda tekshirildi. Haqiqiy Supabase ustidagi testlar (579) — CI'da.
 
-## F. Tasdiqlanmagan ma'lumotlar (2026-12-01, egasining ko'rsatmasi)
+## F. Shaxsiy ma'lumotlar tasdig'i
+
+**2026-12-01 13:58 — egasi tasdiqladi** ("tasdiqlayman hammasini"): lavozim "dotsent" va ruscha ism "Джакбарова Махлиё Ибрахимжоновна" sahifaga qaytarildi. Quyidagi jadval — tasdiqdan oldingi holat (tarix uchun).
+
+### Tasdiqdan oldin (2026-12-01, egasining ko'rsatmasi)
 
 Quyidagilar egasi alohida tasdiqlamaguncha sahifada **ko'rsatilmaydi**:
 
