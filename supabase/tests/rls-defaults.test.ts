@@ -60,7 +60,9 @@ const EXPECTED_FUNCTION_GRANTS = [
   'authenticated: revoke_sensitive_access(uuid)',
   'authenticated: set_institution_archived(uuid, boolean)',
   'authenticated: set_profile_blocked(uuid, boolean, text)',
+  'authenticated: set_video_upload_settings(boolean, bigint, integer, bigint)',
   'authenticated: update_institution(uuid, jsonb)',
+  'authenticated: video_upload_status()',
   'service_role: bootstrap_admin(uuid, text, text, text, text)',
   'service_role: confirm_email(text)',
   'service_role: consume_email_recovery(text)',
@@ -224,6 +226,8 @@ describe('standart himoya: RLS va ruxsatlar', () => {
     expect(rows.map((row) => row.grant)).toEqual([
       'authenticated: has_permission(text, permission_scope)',
       'authenticated: is_active()',
+      'authenticated: video_quota_ok(uuid)',
+      'authenticated: video_uploads_allowed()',
       'service_role: has_permission(text, permission_scope)',
       'service_role: is_active()',
     ]);
@@ -251,6 +255,7 @@ describe('standart himoya: RLS va ruxsatlar', () => {
       { table_name: 'known_devices', rls: true },
       { table_name: 'rate_limits', rls: true },
       { table_name: 'recovery_codes', rls: true },
+      { table_name: 'video_upload_settings', rls: true },
     ]);
   });
 

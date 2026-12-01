@@ -125,6 +125,8 @@ Baza: Supabase PostgreSQL (D-26). Manba: `supabase/migrations/` dagi SQL (D-29).
 | `email_token_valid(token, maqsad)` | faqat server (`service_role`) | Tokenni ishlatmasdan tekshirish (havola sahifasi uchun) | ✅ baza |
 | `grant_sensitive_access(grantee, subject, sabab, soat)`, `revoke_sensitive_access(ruxsat)` | `users.manage` (Admin, aal2) | Technical Administrator'ga bitta foydalanuvchi bo'yicha 1–168 soatlik to'liq kirish berish va muddatidan oldin bekor qilish; sabab majburiy; audit. Faqat faol Technical Administrator'ga (`PL002`) | ✅ baza (RBAC-04); sahifa ⏳ |
 | `read_sensitive_profile(subject)` | faol Technical Administrator (ruxsati bor) | Niqobsiz to'liq profil. Har chaqiruv auditga yoziladi; ruxsat yo'q, tugagan yoki bekor qilingan bo'lsa `PL001` | ✅ baza (RBAC-04); sahifa ⏳ |
+| `video_upload_status()` | kirgan faol foydalanuvchi | Yopiq video yuklash holati: yoqilganmi, chegaralar, o'zi ishlatgan son va hajm | ✅ baza; sahifa ⏳ |
+| `set_video_upload_settings(yoqish, fayl hajmi, fayllar soni, umumiy hajm)` | `settings.manage` (Admin, aal2) | Yuklashni yoqish/o'chirish va chegaralarni o'zgartirish (berilmagan qiymat o'zgarmaydi); bucket hajm chegarasi ham yangilanadi; audit | ✅ baza |
 | `rate_limit_hit(kalit, oyna, qiymat)`, `orphan_auth_user_id(username)` | faqat server (`service_role`) | Urinishlar hisoblagichi (kalit — xesh); ariza yaratilmay qolgan Auth hisobini topish (D-51) | ✅ (Phase 1) |
 
 **Seans tugatilgach nima to'xtaydi.** Tugatilgan seansning kirish tokeni (JWT) muddati tugaguncha (1 soat) PostgREST'da imzo bo'yicha yaroqli, shuning uchun `private.is_active()` va `private.has_permission()` tokendagi `session_id` seansi hali borligini ham tekshiradi (migratsiya `20261130210000_session_bound_access.sql`). Shu ikki funksiyaga tayanadigan hamma narsa — RLS siyosatlari, ko'rinishlar, Admin va Technical Administrator funksiyalari — seans tugatilishi bilan darhol to'xtaydi. `session_id` da'vosi bo'lmagan token (server kalitlari) avvalgidek ishlaydi. To'xtamaydi: Auth'ning o'z `/auth/v1/user` manzili (tokenni o'zi tekshiradi) va faqat `auth.uid()` ga tayanadigan egalik funksiyalari (`list_my_sessions`, `end_my_session`, `list_my_security_events`) — ular faqat foydalanuvchining o'z ma'lumotini beradi. `20261130160000_sessions.sql` izohidagi "baza holatni har so'rovda tekshiradi" degan jumla faqat holat (status, rol) uchun to'g'ri edi, seans uchun emas; fayl tahrirlanmaydi.
@@ -132,6 +134,22 @@ Baza: Supabase PostgreSQL (D-26). Manba: `supabase/migrations/` dagi SQL (D-29).
 Xato kodlari (SQLSTATE; manba: `packages/shared` — `DATABASE_ERRORS`): `PL001` topilmadi yoki ruxsat yo'q · `PL002` holat mos emas · `PL003` o'z hisobi ustidan amal · `PL004` oxirgi faol Admin · `PL005` Auth hisobi username'ga mos emas (ichki) · `PL010` username band · `PL011` telefon band · `PL012` email band · `PL013` muassasa nomi band. Matnni interfeys foydalanuvchi tilida ko'rsatadi.
 
 **Kamida bitta faol Admin** ([ROLE_PERMISSION_MATRIX.md](ROLE_PERMISSION_MATRIX.md) §3): trigger bilan — o'zgarish qaysi yo'l bilan kiritilishidan qat'i nazar (funksiya, server, to'g'ridan-to'g'ri SQL). Admin tarkibini o'zgartiradigan amallar navbat bilan bajariladi: ikki Admin bir vaqtda bir-birining rolini olib tashlay olmaydi (D-49).
+
+## 3b. Yopiq videolar (Supabase Storage)
+
+Egasi qarori 08-A: yopiq Storage + RLS + server bergan qisqa muddatli imzolangan havola; MP4/H.264 (Range bilan ko'rish); keyin HLS'ga o'tish imkoni saqlanadi. Migratsiya: `20261201090000_private_video_storage.sql`.
+
+| Narsa | Qiymat |
+|---|---|
+| Bucket | `private-videos`, `public = false`, `allowed_mime_types = ['video/mp4']` |
+| Yo'l sxemasi | `<user_id>/<uuid>.<ext>`, hozir `ext = mp4`. HLS'da bo'lak va ro'yxat fayllarini server `service_role` bilan `<user_id>/<uuid>/...` ostida yozadi; o'qish siyosati faqat birinchi papka bo'yicha, shuning uchun sxema o'zgarmaydi |
+| Yuklash | Egasi o'z papkasiga (RLS: faol hisob + yuklash yoqilgan + son va hajm chegarasi). **Standart holatda O'CHIQ**: voyaga yetmaganlar ko'ringan videolarni yuklash huquqiy talablar aniqlanmaguncha yopiq; Admin `set_video_upload_settings` bilan yoqadi |
+| Ko'rish, o'chirish | Egasi o'zinikini; Admin (`practice.review`, hammasi, aal2) hammasini. Biriktirilgan Expert — hozircha yo'q (Expert biriktirish qarori ochiq). Technical Administrator, boshqa foydalanuvchi va `anon` — yo'q |
+| Chegaralar | `private.video_upload_settings` (bitta qator): fayl hajmi (bucket `file_size_limit` ga ham yoziladi), foydalanuvchiga fayllar soni va umumiy hajm. Boshlang'ich qiymatlar (500 MiB, 20 fayl, 5 GiB) vaqtincha — **egasi tasdiqlaydi** |
+| Imzolangan havola | Serverda (WEB): kirish huquqini tekshirgach yaratadi; havola egasini tekshirmaydi, shuning uchun muddati qisqa bo'lishi kerak |
+| Metama'lumot jadvali | Qurilmadi: qaror talab qilmaydi; modulga xos jadvallar (`observation_maps` va b.) ochiq qarorlarga bog'liq |
+
+Cheklov: bazadagi siyosat fayl turini yo'l kengaytmasi bilan cheklaydi, mazmunini emas (Storage fayl mazmunini tekshirmaydi, virus tekshiruvi yo'q). Hajm chegarasini Storage xizmatining o'zi amal qildiradi; son va umumiy hajm — siyosat (yuklash boshlanganda, metama'lumotdagi `size` bo'yicha).
 
 ## 4. Migratsiyalar
 
