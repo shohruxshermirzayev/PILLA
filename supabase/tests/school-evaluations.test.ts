@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { DATABASE_ERRORS } from '@pilla/shared';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { asRole, createProfile, createTestDatabase, expectFailure, SQLSTATE, type TestDatabase } from './support/database.js';
+import { asRole, createProfile, createTestDatabase, expectFailure, SQLSTATE, viaStorageApi, type TestDatabase } from './support/database.js';
 
 /** Maktab o'qituvchisi bahosi hujjati (supabase/migrations/20261201120000_school_evaluations.sql, D-65). */
 const BUCKET = 'practice-documents';
@@ -152,10 +152,12 @@ describe('maktab baho hujjati', () => {
       const free = pathOf(w.owner);
       await as(w.owner, () => upload(free));
       const { path } = await submitted(w);
+      // Storage API'siz o'chirish triggerda to'xtaydi.
+      expect((await expectFailure(db, () => as(w.owner, () => db.query('delete from storage.objects where name = $1', [free])))).code).toBe(SQLSTATE.insufficientPrivilege);
       expect(await as(w.owner, () => db.query("update storage.objects set name = name || 'x' returning id"))).toEqual([]);
-      expect(await as(w.owner, () => db.query('delete from storage.objects where name = $1 returning name', [path]))).toEqual([]);
-      expect(await as(w.owner, () => db.query('delete from storage.objects where name = $1 returning name', [free]))).toEqual([{ name: free }]);
-      expect(await as(w.admin, () => db.query('delete from storage.objects where name = $1 returning name', [path]))).toEqual([{ name: path }]);
+      expect(await as(w.owner, () => viaStorageApi(db, () => db.query('delete from storage.objects where name = $1 returning name', [path])))).toEqual([]);
+      expect(await as(w.owner, () => viaStorageApi(db, () => db.query('delete from storage.objects where name = $1 returning name', [free])))).toEqual([{ name: free }]);
+      expect(await as(w.admin, () => viaStorageApi(db, () => db.query('delete from storage.objects where name = $1 returning name', [path])))).toEqual([{ name: path }]);
     });
   });
 

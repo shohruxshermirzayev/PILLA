@@ -123,3 +123,21 @@ create table storage.objects (
 alter table storage.buckets enable row level security;
 alter table storage.objects enable row level security;
 grant all on storage.buckets, storage.objects to anon, authenticated, service_role;
+
+-- Haqiqiy Storage'dagi `protect_delete` triggerining nusxasi: storage jadvallaridan to'g'ridan-to'g'ri o'chirish taqiqlangan,
+-- fayllar faqat Storage API orqali o'chiriladi (aks holda faylning o'zi bekor qolardi). API xizmati so'rov ichida
+-- `storage.allow_delete_query` ni 'true' qiladi; testlar Storage API'ni shu sozlama bilan taqlid qiladi.
+create function storage.protect_delete() returns trigger
+language plpgsql
+as $$
+begin
+  if coalesce(current_setting('storage.allow_delete_query', true), 'false') != 'true' then
+    raise exception 'Direct deletion from storage tables is not allowed. Use the Storage API instead.'
+      using hint = 'This prevents accidental data loss from orphaned objects.', errcode = '42501';
+  end if;
+  return null;
+end;
+$$;
+
+create trigger protect_objects_delete before delete on storage.objects for each statement execute function storage.protect_delete();
+create trigger protect_buckets_delete before delete on storage.buckets for each statement execute function storage.protect_delete();
