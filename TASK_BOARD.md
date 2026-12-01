@@ -18,12 +18,12 @@ Holatlar: `TODO` → `IN_PROGRESS` → `READY_FOR_REVIEW` → `IN_REVIEW` → `M
 | DB-05 | Tech Admin vaqtinchalik to'liq kirishi | DB | MERGED | — | RBAC-04 | merge 0bdb6b5 | PGlite 436 · haqiqiy Supabase 467 · CI: [46488782880](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46488782880) ✅ |
 | DB-06 | Sinov tozalagichi ixtiyoriy jadvallarsiz ishlaydi (qo'shimcha, 17 tadan tashqari) | DB | MERGED | — | QA | merge b53f05e | PGlite 439 · CI: [46513687141](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46513687141) ✅ |
 | WEB-01 | Parolni tiklash: server, `/recover`, Admin tugmasi, chegara | WEB | MERGED | — | AUTH-07, AUTH-11 | eab9b51 (merge: develop) | veb 213/45 · integration 30 · brauzer 42 · CI: [46485516567](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46485516567) ✅ |
-| WEB-02 | 404 sahifa JavaScript'siz (K-13) | WEB | TODO | — | — | — | — |
-| WEB-03 | Seanslar sahifasi | WEB | BLOCKED (lokal bazaga migratsiya — Q-1, egasi ruxsati; DB-01) | DB-01 | AUTH-09 | — | — |
-| WEB-04 | Yangi qurilma ogohlantirishi, xavfsizlik hodisalari | WEB | BLOCKED (lokal bazaga migratsiya — Q-1, egasi ruxsati; DB-02) | DB-02 | AUTH-10 | — | — |
-| WEB-05 | Admin: muassasalar sahifasi | WEB | BLOCKED (lokal bazaga migratsiya — Q-1, egasi ruxsati; DB-03) | DB-03 | D-47 | — | — |
-| WEB-06 | Email tasdiqlash va tiklash sahifalari | WEB | BLOCKED (lokal bazaga migratsiya — Q-1, egasi ruxsati; DB-04) | DB-04 | AUTH-05, AUTH-07 | — | — |
-| WEB-07 | Tech Admin paneli | WEB | BLOCKED (lokal bazaga migratsiya — Q-1, egasi ruxsati; DB-05) | DB-05 | RBAC-04 | — | — |
+| WEB-02 | 404 sahifa JavaScript'siz (K-13) — fayl o'chirmasdan | WEB | IN_PROGRESS (yangi sessiya) | — | — | — | — |
+| WEB-03 | Seanslar sahifasi | WEB | TODO (sahifa; integration/brauzer testlari CI'da — lokal baza Q-1 kutmoqda) | DB-01 | AUTH-09 | — | — |
+| WEB-04 | Yangi qurilma ogohlantirishi, xavfsizlik hodisalari | WEB | TODO (sahifa; integration/brauzer testlari CI'da — lokal baza Q-1 kutmoqda) | DB-02 | AUTH-10 | — | — |
+| WEB-05 | Admin: muassasalar sahifasi | WEB | TODO (sahifa; integration/brauzer testlari CI'da — lokal baza Q-1 kutmoqda) | DB-03 | D-47 | — | — |
+| WEB-06 | Email tasdiqlash va tiklash sahifalari | WEB | TODO (sahifa; integration/brauzer testlari CI'da — lokal baza Q-1 kutmoqda) | DB-04 | AUTH-05, AUTH-07 | — | — |
+| WEB-07 | Tech Admin paneli | WEB | TODO (sahifa; integration/brauzer testlari CI'da — lokal baza Q-1 kutmoqda) | DB-05 | RBAC-04 | — | — |
 | AI-01 | Next.js ↔ AI ichki autentifikatsiyasi (AI tomoni) | AI | MERGED | — | Phase 4 | d0676a9 (develop'ga merge) | — · CI: [46486725914](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46486725914) ✅ |
 | AI-02 | Budjet, tezlik chegarasi, taxminiy narx | AI | MERGED | — | Phase 4 | 0bbbf69 (develop'ga merge) | pytest 130 · CI: [46487722033](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46487722033) ✅ |
 | AI-03 | Matn yaratish manzili (soxta provayder) | AI | MERGED | — | Phase 4 | 35652fd (develop'ga merge) | pytest 157 · CI: [46489779604](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46489779604) ✅ |
@@ -51,3 +51,19 @@ Bog'liq WEB vazifalari uchun DB vazifasi `MERGED` bo'lishi va migratsiya lokal b
 |---|---|---|---|
 | 2026-11-30 | DB-01 | Tugatilgan seansning kirish tokeni 1 soatgacha RPC/RLS'da ishlaydi (koordinator 23:10) | ha: e6b7db2 — `private.session_active()`, is_active/has_permission seansga bog'landi |
 | 2026-11-30 23:10 | DB-01 (5e96ce3) | Seans o'chirilgach kirish JWT'si `jwt_expiry` (1 soat) davomida RLS/RPC'da amal qiladi: `is_active()`/`has_permission()` seans mavjudligini tekshirmaydi; izoh noto'g'ri. So'rov: `private.session_active()` va helper'larga qo'shish | — |
+
+## Qolgan ishlar bosqichi (2026-12-01, docs/REMAINING_WORK_COMPLETION_REPORT.md)
+
+| ID | Vazifa | Agent | Holat | Talab |
+|---|---|---|---|---|
+| DB-07 | Yopiq video saqlash (ticket 02 qarori): bucket, RLS, yo'l sxemasi | DB | IN_PROGRESS | P, A modullari uchun asos |
+| DB-08 | IP saqlash muddati va hisobni anonimlashtirish mexanizmi (muddat — egasi, B-05) | DB | TODO | SECURITY_AND_PRIVACY |
+| AI-07 | Pedagogik prompt QORALAMALARI (DRAFT; ishchi chaqiruv faqat Expert tasdig'idan keyin) | AI | IN_PROGRESS | AI_MULTI_AGENT_ARCHITECTURE |
+| AI-08 | Claude/OpenAI/Gemini adapterlari: rasmiy hujjatga muvofiqlik, shartnoma testlari (jonli sinov — B-07) | AI | TODO | M6 §7 |
+| AI-09 | Manba va iqtibos talabi, retrieval interfeysi (RAG'ning 1-qadami) | AI | TODO | RAG_KNOWLEDGE_BASE |
+| MOD-* | Beshta modul | — | BLOCKED (egasining ochiq qarorlari: ticket 01, 03–12) | MODULE_SPECIFICATIONS |
+| PAY-* | Click/Payme, buyurtma, huquq | — | BLOCKED (B-09; loyiha moduli yo'q) | PAYMENT_ARCHITECTURE |
+| RES-* | Tadqiqot: rozilik, psevdonim, guruhlar | — | BLOCKED (B-10, B-05) | SCIENTIFIC_RESEARCH_METHODOLOGY |
+| OPS-1 | Lokal bazaga 6 migratsiya | — | BLOCKED (Q-1) | — |
+| OPS-2 | 26 ta sinov qoldig'ini o'chirish | — | BLOCKED (egasining ruxsati) | — |
+| OPS-3 | `~/pnpm-lock.yaml`, `~/node_modules` tiklash | — | BLOCKED (egasining ruxsati) | — |
