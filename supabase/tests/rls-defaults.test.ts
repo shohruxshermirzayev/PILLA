@@ -33,6 +33,7 @@ const EXPECTED_TABLE_GRANTS = [
   'authenticated: SELECT on registration_reviews',
   'authenticated: SELECT on role_permissions',
   'authenticated: SELECT on roles',
+  'authenticated: SELECT on school_evaluations',
   'authenticated: SELECT on security_events',
   'authenticated: SELECT on security_events_masked',
   'authenticated: SELECT on sensitive_access_grants',
@@ -57,15 +58,19 @@ const EXPECTED_FUNCTION_GRANTS = [
   'authenticated: health()',
   'authenticated: list_my_security_events(integer)',
   'authenticated: list_my_sessions()',
+  'authenticated: practice_document_upload_status()',
   'authenticated: read_sensitive_profile(uuid)',
   'authenticated: resubmit_registration(text, text, text, text, uuid, text, text, text, smallint, text, date, text)',
   'authenticated: review_registration(uuid, registration_decision, text)',
+  'authenticated: review_school_evaluation(uuid, text, text)',
   'authenticated: revoke_expert_assignment(uuid)',
   'authenticated: revoke_role(uuid, text)',
   'authenticated: revoke_sensitive_access(uuid)',
   'authenticated: set_institution_archived(uuid, boolean)',
+  'authenticated: set_practice_document_settings(boolean, bigint, integer)',
   'authenticated: set_profile_blocked(uuid, boolean, text)',
   'authenticated: set_video_upload_settings(boolean, bigint, integer, bigint)',
+  'authenticated: submit_school_evaluation(text, text, text, bigint)',
   'authenticated: update_institution(uuid, jsonb)',
   'authenticated: video_upload_status()',
   'service_role: anonymize_profile(uuid)',
@@ -115,6 +120,7 @@ describe('standart himoya: RLS va ruxsatlar', () => {
         'registration_reviews',
         'role_permissions',
         'roles',
+        'school_evaluations',
         'security_events',
         'sensitive_access_grants',
         'user_roles',
@@ -232,9 +238,13 @@ describe('standart himoya: RLS va ruxsatlar', () => {
        order by 1`,
     );
     expect(rows.map((row) => row.grant)).toEqual([
+      'authenticated: can_review_practice_object(text)',
       'authenticated: has_permission(text, permission_scope)',
       'authenticated: is_active()',
       'authenticated: is_assigned_expert(uuid, text)',
+      'authenticated: practice_object_unreferenced(text)',
+      'authenticated: practice_quota_ok(uuid)',
+      'authenticated: practice_uploads_allowed()',
       'authenticated: video_quota_ok(uuid)',
       'authenticated: video_uploads_allowed()',
       'service_role: has_permission(text, permission_scope)',
@@ -262,6 +272,7 @@ describe('standart himoya: RLS va ruxsatlar', () => {
     expect(tables).toEqual([
       { table_name: 'email_tokens', rls: true },
       { table_name: 'known_devices', rls: true },
+      { table_name: 'practice_document_settings', rls: true },
       { table_name: 'rate_limits', rls: true },
       { table_name: 'recovery_codes', rls: true },
       { table_name: 'video_upload_settings', rls: true },
@@ -287,7 +298,7 @@ describe('standart himoya: RLS va ruxsatlar', () => {
 
   it.each(['anon', 'authenticated'])("%s roli jadvalni tozalay olmaydi (TRUNCATE RLS'ga bo'ysunmaydi)", async (role) => {
     await db.query(`set local role ${role}`);
-    for (const table of ['profiles', 'roles', 'permissions', 'role_permissions', 'user_roles', 'institutions', 'registration_reviews', 'security_events', 'sensitive_access_grants', 'expert_assignments']) {
+    for (const table of ['profiles', 'roles', 'permissions', 'role_permissions', 'user_roles', 'institutions', 'registration_reviews', 'security_events', 'sensitive_access_grants', 'expert_assignments', 'school_evaluations']) {
       const failure = await expectFailure(db, () => db.query(`truncate public.${table} cascade`));
       expect(failure.code).toBe(SQLSTATE.insufficientPrivilege);
     }
@@ -312,6 +323,7 @@ describe('standart himoya: RLS va ruxsatlar', () => {
       'sensitive_access_grants',
       'expert_assignments',
       'assigned_students',
+      'school_evaluations',
     ]) {
       const failure = await expectFailure(db, () => db.query(`select 1 from public.${table} limit 1`));
       expect(failure.code).toBe(SQLSTATE.insufficientPrivilege);
