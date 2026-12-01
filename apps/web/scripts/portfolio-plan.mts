@@ -14,6 +14,8 @@ export interface ManifestDocument {
   title: string;
   issuer: string | null;
   issuedOn: string | null;
+  /** Qisqa tavsif (ixtiyoriy; hujjat sahifasida ko'rinadi). */
+  description: string | null;
   sortOrder: number;
   /** Qo'shimcha burish, soat mili bo'yicha (90° soat miliga teskari = 270). */
   rotation: Rotation;
@@ -69,6 +71,7 @@ export function parseManifest(raw: unknown): { ok: true; manifest: Manifest } | 
     const title = typeof entry.title === "string" ? entry.title.normalize("NFC").trim() : "";
     const issuer = optionalText(entry.issuer);
     const issuedOn = optionalText(entry.issuedOn);
+    const description = optionalText(entry.description);
     const rotation = entry.rotation ?? 0;
     const sortOrder = entry.sortOrder ?? 0;
     if (typeof entry.file !== "string" || !entry.file.toLowerCase().endsWith(".pdf")) errors.push(`${at}.file: PDF fayl yo'li kerak`);
@@ -77,6 +80,7 @@ export function parseManifest(raw: unknown): { ok: true; manifest: Manifest } | 
     if (title.length < 1 || title.length > 200) errors.push(`${at}.title: 1–200 belgi`);
     if (issuer === undefined || (issuer !== null && issuer.length > 200)) errors.push(`${at}.issuer: 200 belgigacha matn yoki null`);
     if (issuedOn === undefined || (issuedOn !== null && !/^\d{4}-\d{2}-\d{2}$/.test(issuedOn))) errors.push(`${at}.issuedOn: YYYY-MM-DD yoki null`);
+    if (description === undefined || (description !== null && description.length > 2000)) errors.push(`${at}.description: 2000 belgigacha matn yoki null`);
     if (![0, 90, 180, 270].includes(rotation as number)) errors.push(`${at}.rotation: 0, 90, 180 yoki 270`);
     if (!Number.isInteger(sortOrder) || Math.abs(sortOrder as number) > 100000) errors.push(`${at}.sortOrder: butun son`);
     if (typeof entry.publish !== "boolean") errors.push(`${at}.publish: true yoki false`);
@@ -91,6 +95,7 @@ export function parseManifest(raw: unknown): { ok: true; manifest: Manifest } | 
       title,
       issuer: issuer ?? null,
       issuedOn: issuedOn ?? null,
+      description: description?.normalize("NFC").trim() || null,
       sortOrder: sortOrder as number,
       rotation: rotation as Rotation,
       publish: entry.publish === true,
@@ -111,6 +116,7 @@ export interface ExistingDocument {
   title: string;
   issuer: string | null;
   issuedOn: string | null;
+  description: string | null;
   sortOrder: number;
   rotation: Rotation;
   status: "draft" | "published";
@@ -147,6 +153,7 @@ export function planDocument(wanted: ManifestDocument, existing: ExistingDocumen
     existing.section !== wanted.section ||
     existing.issuer !== wanted.issuer ||
     existing.issuedOn !== wanted.issuedOn ||
+    existing.description !== wanted.description ||
     existing.sortOrder !== wanted.sortOrder;
   if (detailsDiffer) steps.push({ kind: "updateDetails" });
 

@@ -164,6 +164,7 @@ async function readExisting(id: string): Promise<ExistingDocument> {
   const form = page.locator("form").filter({ has: page.locator('input[name="title"]') });
   const value = (selector: string) => form.locator(selector).inputValue();
   const issuer = await value('input[name="issuer"]');
+  const description = (await value('textarea[name="description"]')).normalize("NFC").trim();
   const issuedOn = await value('input[name="issuedOn"]');
   return {
     id,
@@ -172,6 +173,7 @@ async function readExisting(id: string): Promise<ExistingDocument> {
     section: await value('select[name="section"]'),
     issuer: issuer === "" ? null : issuer,
     issuedOn: issuedOn === "" ? null : issuedOn,
+    description: description === "" ? null : description,
     sortOrder: Number(await value('input[name="sortOrder"]')),
     rotation: Number(await box.getAttribute("data-rotation")) as Rotation,
     status: (await box.getAttribute("data-portfolio-status")) === "published" ? "published" : "draft",
@@ -185,6 +187,7 @@ async function fillDetails(scope: ReturnType<Page["locator"]>, doc: ManifestDocu
   await scope.locator('select[name="section"]').selectOption(doc.section);
   await scope.locator('input[name="issuedOn"]').fill(doc.issuedOn ?? "");
   await scope.locator('input[name="issuer"]').fill(doc.issuer ?? "");
+  await scope.locator('textarea[name="description"]').fill(doc.description ?? "");
   await scope.locator('input[name="sortOrder"]').fill(String(doc.sortOrder));
 }
 

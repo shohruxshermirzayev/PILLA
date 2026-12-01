@@ -375,6 +375,51 @@ describe('Admin portfoliosi', () => {
       ]);
     });
 
+    it("egasining taqsimoti (13 e'lon, 6 qoralama): anon faqat e'lon qilinganlarni va ularning rasmlarini ko'radi", async () => {
+      // 2026-12-01 qarori: hujjatlar va guruhlar manifestdagidek; qoralamalar 50, 60, 80, 90, 120, 140.
+      const plan: [number, string, boolean][] = [
+        [10, 'state_award', true], [20, 'state_award', true], [30, 'state_award', true],
+        [40, 'international', true], [50, 'international', false], [60, 'international', false], [70, 'international', true],
+        [80, 'copyright', false], [90, 'copyright', false],
+        [110, 'professional_development', true], [120, 'professional_development', false], [130, 'professional_development', true],
+        [140, 'professional_development', false], [150, 'professional_development', true], [160, 'professional_development', true],
+        [170, 'professional_development', true], [180, 'professional_development', true], [190, 'professional_development', true],
+        [200, 'institute', true],
+      ];
+      const admin = await member('admin');
+      const items = new Map<number, { id: string; revision: string; publish: boolean }>();
+      for (const [order, section, publish] of plan) {
+        const item = await created(admin);
+        await as(admin, async () => {
+          await putPages(item.id, item.revision, 1);
+          await db.query('select public.complete_portfolio_previews($1, $2, 1)', [item.id, item.revision]);
+          await db.query("select public.update_portfolio_achievement($1, 'certificate', $2, null, '2025-06-08', null, $3, $4)", [item.id, `Hujjat ${order}`, order, section]);
+          if (publish) await db.query("select public.set_portfolio_achievement_status($1, 'published')", [item.id]);
+        });
+        items.set(order, { ...item, publish });
+      }
+      const published = [...items.values()].filter((item) => item.publish);
+      const drafts = [...items.values()].filter((item) => !item.publish);
+      expect(published).toHaveLength(13);
+      expect(drafts).toHaveLength(6);
+
+      // Ochiq ro'yxat: aynan 13 ta, hech bir qoralama yo'q; kirgan talaba ham xuddi shuni ko'radi.
+      const anonIds = (await asAnon(() => publicList())).map((row) => row.id as string).sort();
+      expect(anonIds).toEqual(published.map((item) => item.id).sort());
+      const student = await member('student');
+      expect((await as(student, () => publicList())).map((row) => row.id as string).sort()).toEqual(anonIds);
+      // Mualliflik guvohnomalari guruhida e'lon qilingan hujjat yo'q — guruh ochiq ro'yxatda umuman chiqmaydi.
+      expect((await asAnon(() => publicList())).some((row) => row.section === 'copyright')).toBe(false);
+
+      // Rasmlar: anon faqat e'lon qilinganlarning sahifasini o'qiy oladi, qoralamalarnikini — yo'q.
+      const visible = new Set(await asAnon(() => visibleObjects(PREVIEWS)));
+      for (const item of published) expect(visible.has(pagePath(item.id, item.revision, 1))).toBe(true);
+      for (const item of drafts) expect(visible.has(pagePath(item.id, item.revision, 1))).toBe(false);
+      expect(visible.size).toBe(13);
+      // Asl PDF: hech biri anon'ga ochiq emas.
+      expect(await asAnon(() => visibleObjects(ORIGINALS))).toEqual([]);
+    });
+
     it("anon yutuq yarata, o'zgartira, e'lon qila va o'chira olmaydi (funksiyalar yopiq)", async () => {
       const admin = await member('admin');
       const draft = await created(admin);

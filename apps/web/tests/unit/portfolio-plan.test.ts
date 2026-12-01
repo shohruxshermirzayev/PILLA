@@ -9,6 +9,7 @@ const doc = (overrides: Partial<ManifestDocument> = {}): ManifestDocument => ({
   title: "Koʻkrak nishoni",
   issuer: "Vazirlik",
   issuedOn: "2019-12-06",
+  description: null,
   sortOrder: 10,
   rotation: 0,
   publish: true,
@@ -23,6 +24,7 @@ const done = (wanted: ManifestDocument, overrides: Partial<ExistingDocument> = {
   title: wanted.title,
   issuer: wanted.issuer,
   issuedOn: wanted.issuedOn,
+  description: wanted.description,
   sortOrder: wanted.sortOrder,
   rotation: wanted.rotation,
   status: wanted.publish ? "published" : "draft",
@@ -64,6 +66,7 @@ describe("qadamlar rejasi", () => {
     expect(kinds(planDocument(wanted, done(wanted, { section: "other" })))).toEqual(["updateDetails"]);
     expect(kinds(planDocument(wanted, done(wanted, { sortOrder: 0 })))).toEqual(["updateDetails"]);
     expect(kinds(planDocument(wanted, done(wanted, { issuedOn: "2020-01-01" })))).toEqual(["updateDetails"]);
+    expect(kinds(planDocument(doc({ description: "Kurs tugagan sana: 30.09.2025." }), done(wanted)))).toEqual(["updateDetails"]);
   });
 
   it("qoralamada qolishi kerak bo'lgan hujjat e'lon qilingan bo'lsa — qoralamaga qaytariladi", () => {
