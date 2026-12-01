@@ -2,20 +2,20 @@
 
 Faqat koordinator yozadi. **Progress faqat `MERGED` vazifalardan hisoblanadi**: testdan o'tgan, `develop` ga birlashtirilgan, push qilingan va CI yashil. Agent branchidagi yoki ko'rib chiqilayotgan ish hisobga olinmaydi ([docs/PARALLEL_AGENTS_PLAN.md](docs/PARALLEL_AGENTS_PLAN.md) 10.4).
 
-**Oxirgi yangilanish:** 2026-12-01 02:05 · **Asos:** `develop` @ `2c1ae2a` · **Oxirgi yashil CI:** [46510092737](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46510092737)
+**Oxirgi yangilanish:** 2026-12-01 11:35 · **Asos:** `develop` @ `c13d6c2` · **Oxirgi yashil CI:** [46590128294](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46590128294)
 
 ## Parallel ish progressi
 
 | Guruh | MERGED | Jami | Progress |
 |---|---|---|---|
-| DB | 5 | 5 | 100% |
-| WEB | 1 | 7 | 14% |
-| AI | 5 | 5 | 100% |
-| **Hammasi** | **11** | **17** | **65%** |
+| DB (asosiy 17 tadan) | 5 | 5 | 100% |
+| WEB (asosiy 17 tadan) | 1 | 7 | 14% |
+| AI (asosiy 17 tadan) | 5 | 5 | 100% |
+| **Asosiy 17 ta** | **11** | **17** | **65%** |
 
-Qo'shimcha (17 tadan tashqari, review'dan chiqqan): AI-06 — MERGED.
-Bloklangan: WEB-02 (WEB sessiyasida egasining ruxsat so'rovi), WEB-03…WEB-07 (lokal bazaga migratsiya — Q-1, egasi ruxsat bermagan).
-AI-04: texnik tuzilma birlashtirilgan; **pedagogik prompt matnlari joy egallovchi** (tasdiqlanmagan, ishchi chaqiruvda ishlatib bo'lmaydi) — matnlarni Expert/egasi beradi.
+Qolgan ishlar bosqichida qo'shimcha MERGED (CI yashil): DB-06, DB-07, DB-08, DB-09, DB-10, AI-06, AI-07, AI-08, AI-09.
+Bloklangan: WEB-02…WEB-07 (WEB sessiyasi ruxsat so'rovida; egasi kutishni tanladi). Modullar, to'lov, tadqiqot — egasining qarorlari va tashqi bog'liqliklar (B-07, B-09, B-10) — [docs/REMAINING_WORK_COMPLETION_REPORT.md](docs/REMAINING_WORK_COMPLETION_REPORT.md).
+AI-07: pedagogik promptlar **DRAFT** — Expert tasdig'isiz ishchi chaqiruvda ishlatilmaydi.
 
 ## Bungacha tayyor bo'lganlar (parallel ishdan oldin)
 

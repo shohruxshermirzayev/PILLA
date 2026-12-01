@@ -5,7 +5,7 @@ Faqat koordinator yozadi ([docs/PARALLEL_AGENTS_PLAN.md](docs/PARALLEL_AGENTS_PL
 Holatlar: `TODO` → `IN_PROGRESS` → `READY_FOR_REVIEW` → `IN_REVIEW` → `MERGED`; shuningdek `BLOCKED (sabab)`, `RETURNED (sabab)`.
 `MERGED` — merge oldidan tekshiruv o'tgan, `develop` da to'liq testlar yashil, push qilingan va CI yashil (run raqami bilan).
 
-**Oxirgi yangilanish:** 2026-11-30 — tungi integratsiya (egasi-sessiyasi koordinator vazifasida)
+**Oxirgi yangilanish:** 2026-12-01 11:35 — qolgan ishlar bosqichi (egasi-sessiyasi koordinator)
 
 ## Yordamchi agentlar vazifalari (17)
 
@@ -18,12 +18,12 @@ Holatlar: `TODO` → `IN_PROGRESS` → `READY_FOR_REVIEW` → `IN_REVIEW` → `M
 | DB-05 | Tech Admin vaqtinchalik to'liq kirishi | DB | MERGED | — | RBAC-04 | merge 0bdb6b5 | PGlite 436 · haqiqiy Supabase 467 · CI: [46488782880](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46488782880) ✅ |
 | DB-06 | Sinov tozalagichi ixtiyoriy jadvallarsiz ishlaydi (qo'shimcha, 17 tadan tashqari) | DB | MERGED | — | QA | merge b53f05e | PGlite 439 · CI: [46513687141](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46513687141) ✅ |
 | WEB-01 | Parolni tiklash: server, `/recover`, Admin tugmasi, chegara | WEB | MERGED | — | AUTH-07, AUTH-11 | eab9b51 (merge: develop) | veb 213/45 · integration 30 · brauzer 42 · CI: [46485516567](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46485516567) ✅ |
-| WEB-02 | 404 sahifa JavaScript'siz (K-13) — fayl o'chirmasdan | WEB | IN_PROGRESS (yangi sessiya) | — | — | — | — |
-| WEB-03 | Seanslar sahifasi | WEB | TODO (sahifa; integration/brauzer testlari CI'da — lokal baza Q-1 kutmoqda) | DB-01 | AUTH-09 | — | — |
-| WEB-04 | Yangi qurilma ogohlantirishi, xavfsizlik hodisalari | WEB | TODO (sahifa; integration/brauzer testlari CI'da — lokal baza Q-1 kutmoqda) | DB-02 | AUTH-10 | — | — |
-| WEB-05 | Admin: muassasalar sahifasi | WEB | TODO (sahifa; integration/brauzer testlari CI'da — lokal baza Q-1 kutmoqda) | DB-03 | D-47 | — | — |
-| WEB-06 | Email tasdiqlash va tiklash sahifalari | WEB | TODO (sahifa; integration/brauzer testlari CI'da — lokal baza Q-1 kutmoqda) | DB-04 | AUTH-05, AUTH-07 | — | — |
-| WEB-07 | Tech Admin paneli | WEB | TODO (sahifa; integration/brauzer testlari CI'da — lokal baza Q-1 kutmoqda) | DB-05 | RBAC-04 | — | — |
+| WEB-02 | 404 sahifa JavaScript'siz (K-13) — fayl o'chirmasdan | WEB | BLOCKED (WEB sessiyasi ruxsat so'rovida — egasi kutishni tanladi, 2026-12-01 11:3x) | — | — | — | — |
+| WEB-03 | Seanslar sahifasi | WEB | BLOCKED (WEB sessiyasi ruxsat so'rovida — egasi kutishni tanladi, 2026-12-01 11:3x) | DB-01 | AUTH-09 | — | — |
+| WEB-04 | Yangi qurilma ogohlantirishi, xavfsizlik hodisalari | WEB | BLOCKED (WEB sessiyasi ruxsat so'rovida — egasi kutishni tanladi, 2026-12-01 11:3x) | DB-02 | AUTH-10 | — | — |
+| WEB-05 | Admin: muassasalar sahifasi | WEB | BLOCKED (WEB sessiyasi ruxsat so'rovida — egasi kutishni tanladi, 2026-12-01 11:3x) | DB-03 | D-47 | — | — |
+| WEB-06 | Email tasdiqlash va tiklash sahifalari | WEB | BLOCKED (WEB sessiyasi ruxsat so'rovida — egasi kutishni tanladi, 2026-12-01 11:3x) | DB-04 | AUTH-05, AUTH-07 | — | — |
+| WEB-07 | Tech Admin paneli | WEB | BLOCKED (WEB sessiyasi ruxsat so'rovida — egasi kutishni tanladi, 2026-12-01 11:3x) | DB-05 | RBAC-04 | — | — |
 | AI-01 | Next.js ↔ AI ichki autentifikatsiyasi (AI tomoni) | AI | MERGED | — | Phase 4 | d0676a9 (develop'ga merge) | — · CI: [46486725914](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46486725914) ✅ |
 | AI-02 | Budjet, tezlik chegarasi, taxminiy narx | AI | MERGED | — | Phase 4 | 0bbbf69 (develop'ga merge) | pytest 130 · CI: [46487722033](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46487722033) ✅ |
 | AI-03 | Matn yaratish manzili (soxta provayder) | AI | MERGED | — | Phase 4 | 35652fd (develop'ga merge) | pytest 157 · CI: [46489779604](https://github.com/shohruxshermirzayev/PILLA/actions/runs/46489779604) ✅ |
