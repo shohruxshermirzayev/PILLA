@@ -127,6 +127,8 @@ Baza: Supabase PostgreSQL (D-26). Manba: `supabase/migrations/` dagi SQL (D-29).
 | `read_sensitive_profile(subject)` | faol Technical Administrator (ruxsati bor) | Niqobsiz to'liq profil. Har chaqiruv auditga yoziladi; ruxsat yo'q, tugagan yoki bekor qilingan bo'lsa `PL001` | ✅ baza (RBAC-04); sahifa ⏳ |
 | `video_upload_status()` | kirgan faol foydalanuvchi | Yopiq video yuklash holati: yoqilganmi, chegaralar, o'zi ishlatgan son va hajm | ✅ baza; sahifa ⏳ |
 | `set_video_upload_settings(yoqish, fayl hajmi, fayllar soni, umumiy hajm)` | `settings.manage` (Admin, aal2) | Yuklashni yoqish/o'chirish va chegaralarni o'zgartirish (berilmagan qiymat o'zgarmaydi); bucket hajm chegarasi ham yangilanadi; audit | ✅ baza |
+| `purge_security_events(muddat)` | faqat server (`service_role`) | Berilgan muddatdan eski `security_events` qatorlarida `ip`, `user_agent`, `device_hash` va `metadata` ni tozalaydi (qator qoladi); o'zgargan qatorlar sonini qaytaradi; audit. Rejalashtirilgan ish yoqilmagan | ✅ mexanizm; muddat — egasi belgilaydi (B-05) |
+| `anonymize_profile(foydalanuvchi)` | `users.manage` (Admin, aal2) yoki server (`service_role`) | Shaxsiy maydonlarni qaytarib bo'lmas tozalaydi, holat `deleted`, seanslar va qurilma/email/tiklash tokenlari o'chadi, rollar va vaqtinchalik to'liq kirish bekor qilinadi, audit. O'zi (`PL003`), allaqachon anonim (`PL002`), oxirgi faol Admin (`PL004`) rad etiladi | ✅ mexanizm; Auth va Storage qismi — server |
 | `rate_limit_hit(kalit, oyna, qiymat)`, `orphan_auth_user_id(username)` | faqat server (`service_role`) | Urinishlar hisoblagichi (kalit — xesh); ariza yaratilmay qolgan Auth hisobini topish (D-51) | ✅ (Phase 1) |
 
 **Seans tugatilgach nima to'xtaydi.** Tugatilgan seansning kirish tokeni (JWT) muddati tugaguncha (1 soat) PostgREST'da imzo bo'yicha yaroqli, shuning uchun `private.is_active()` va `private.has_permission()` tokendagi `session_id` seansi hali borligini ham tekshiradi (migratsiya `20261130210000_session_bound_access.sql`). Shu ikki funksiyaga tayanadigan hamma narsa — RLS siyosatlari, ko'rinishlar, Admin va Technical Administrator funksiyalari — seans tugatilishi bilan darhol to'xtaydi. `session_id` da'vosi bo'lmagan token (server kalitlari) avvalgidek ishlaydi. To'xtamaydi: Auth'ning o'z `/auth/v1/user` manzili (tokenni o'zi tekshiradi) va faqat `auth.uid()` ga tayanadigan egalik funksiyalari (`list_my_sessions`, `end_my_session`, `list_my_security_events`) — ular faqat foydalanuvchining o'z ma'lumotini beradi. `20261130160000_sessions.sql` izohidagi "baza holatni har so'rovda tekshiradi" degan jumla faqat holat (status, rol) uchun to'g'ri edi, seans uchun emas; fayl tahrirlanmaydi.
@@ -150,6 +152,23 @@ Egasi qarori 08-A: yopiq Storage + RLS + server bergan qisqa muddatli imzolangan
 | Metama'lumot jadvali | Qurilmadi: qaror talab qilmaydi; modulga xos jadvallar (`observation_maps` va b.) ochiq qarorlarga bog'liq |
 
 Cheklov: bazadagi siyosat fayl turini yo'l kengaytmasi bilan cheklaydi, mazmunini emas (Storage fayl mazmunini tekshirmaydi, virus tekshiruvi yo'q). Hajm chegarasini Storage xizmatining o'zi amal qildiradi; son va umumiy hajm — siyosat (yuklash boshlanganda, metama'lumotdagi `size` bo'yicha).
+
+## 3c. Shaxsiy ma'lumotni saqlash va anonimlashtirish
+
+**Saqlash muddati kodda yozilmagan: uni egasi va huquqshunos belgilaydi (B-05).** Quyida faqat mexanizm va nima tozalanishi.
+
+| Ma'lumot | Anonimlashtirishda (`anonymize_profile`) | Muddat bo'yicha (`purge_security_events`) |
+|---|---|---|
+| `profiles`: ism, familiya, otasining ismi, telefon, email, tug'ilgan sana va joy, muassasa, fakultet, yo'nalish, kurs, guruh | tozalanadi (`NULL`); `username` → `deleted_<id>`; holat `deleted`, `deleted_at` qo'yiladi | — |
+| `auth.sessions`, `private.known_devices`, `private.email_tokens`, `private.recovery_codes` | o'chiriladi | — |
+| `security_events`: `ip`, `user_agent`, `device_hash`, `metadata` | tozalanadi | tozalanadi (muddatdan eski qatorlar) |
+| `security_events`: tur, vaqt, foydalanuvchi kaliti | qoladi (iz) | qoladi |
+| `user_roles`, `sensitive_access_grants` | bekor qilinadi (yozuv qoladi) | — |
+| `audit_logs` (shu jumladan `ip` va `user_agent`), `registration_reviews` (qaror sababi) | **qoladi** — faqat qo'shiladigan jadvallar; ularning ichidagi shaxsiy maydonlar uchun alohida qaror kerak (B-05) | — |
+| Yopiq video fayllari (`private-videos/<user_id>/`) | bazada emas: server Storage API bilan o'chiradi (SQL bilan qatorni o'chirish faylni qoldiradi) | — |
+| Auth hisobi | server **yumshoq** o'chiradi (`should_soft_delete`): qattiq o'chirishni `profiles.id → auth.users.id` (`on delete restrict`) rad etadi; yumshoq o'chirish Auth'dagi email va telefonni bo'shatadi | — |
+
+`security_events` faqat qo'shiladi, lekin UPDATE faqat shaxsiy maydonlarni bo'shatishga ruxsat beradi (boshqa o'zgarish, DELETE va TRUNCATE rad etiladi); API rollarida UPDATE huquqi yo'q.
 
 ## 4. Migratsiyalar
 

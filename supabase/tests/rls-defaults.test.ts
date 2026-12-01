@@ -44,6 +44,7 @@ const EXPECTED_TABLE_GRANTS = [
 const EXPECTED_FUNCTION_GRANTS = [
   'anon: health()',
   'authenticated: admin_end_user_sessions(uuid)',
+  'authenticated: anonymize_profile(uuid)',
   'authenticated: create_institution(jsonb)',
   'authenticated: create_recovery_code(uuid)',
   'authenticated: end_my_other_sessions()',
@@ -63,6 +64,7 @@ const EXPECTED_FUNCTION_GRANTS = [
   'authenticated: set_video_upload_settings(boolean, bigint, integer, bigint)',
   'authenticated: update_institution(uuid, jsonb)',
   'authenticated: video_upload_status()',
+  'service_role: anonymize_profile(uuid)',
   'service_role: bootstrap_admin(uuid, text, text, text, text)',
   'service_role: confirm_email(text)',
   'service_role: consume_email_recovery(text)',
@@ -73,6 +75,7 @@ const EXPECTED_FUNCTION_GRANTS = [
   'service_role: issue_email_recovery(text)',
   'service_role: issue_email_verification(uuid)',
   'service_role: orphan_auth_user_id(text)',
+  'service_role: purge_security_events(interval)',
   'service_role: rate_limit_hit(text, integer, integer)',
   'service_role: record_security_event(uuid, text, text, text, text, jsonb)',
   'service_role: register_device(uuid, text, text, text)',
