@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { NextRequest } from "next/server";
 import { adminSession, formLocale, isSameOrigin, mapDatabaseError, NO_STORE, redirect } from "@/lib/portfolio/api";
-import { ORIGINALS_BUCKET, originalPath, sha256Hex } from "@/lib/portfolio/server";
+import { findDuplicateOriginal, ORIGINALS_BUCKET, originalPath, sha256Hex } from "@/lib/portfolio/server";
 import { parseAchievementFields, readPdfUpload } from "@/lib/portfolio/shared";
 
 /**
@@ -39,6 +39,12 @@ export async function POST(request: NextRequest): Promise<Response> {
   const revision = randomUUID();
   const path = originalPath(id, revision);
   const { session } = access;
+  const sha256 = sha256Hex(file.bytes);
+
+  // Aynan shu fayl allaqachon yuklangan bo'lsa — qayta yuklanmaydi (mavjud hujjatga havola bilan qaytariladi).
+  const duplicate = await findDuplicateOriginal(session, sha256);
+  if (duplicate === "error") return back("failed");
+  if (duplicate) return redirect(`/${locale}/admin/portfolio?error=duplicate&existing=${duplicate.id}`);
 
   const upload = await session.storage.from(ORIGINALS_BUCKET).upload(path, file.bytes, { contentType: "application/pdf", upsert: false });
   if (upload.error) {
@@ -54,7 +60,7 @@ export async function POST(request: NextRequest): Promise<Response> {
     p_issuer: fields.value.issuer,
     p_issued_on: fields.value.issuedOn,
     p_description: fields.value.description,
-    p_sha256: sha256Hex(file.bytes),
+    p_sha256: sha256,
     p_size: file.bytes.byteLength,
     p_section: fields.value.section,
     p_sort_order: fields.value.sortOrder,

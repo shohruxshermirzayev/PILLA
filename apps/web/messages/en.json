@@ -525,7 +525,8 @@
         "r90": "90° clockwise",
         "r180": "180°",
         "r270": "90° counter-clockwise"
-      }
+      },
+      "openExisting": "Open the existing document"
     },
     "errors": {
       "title": "Enter a title (up to 200 characters).",
@@ -538,6 +539,7 @@
       "fileMissing": "Choose a PDF file.",
       "fileTooLarge": "The file is larger than {size} MB.",
       "fileType": "Only PDF files are accepted.",
+      "duplicate": "This PDF file has already been uploaded. The same document can’t be added twice.",
       "notFound": "Not found, or you don’t have permission for this action.",
       "invalidState": "The state has changed: refresh the page and try again.",
       "invalid": "The data is invalid. Check it and try again.",

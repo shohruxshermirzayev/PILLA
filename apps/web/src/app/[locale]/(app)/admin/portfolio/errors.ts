@@ -10,6 +10,7 @@ const ERROR_KEYS = [
   "fileMissing",
   "fileTooLarge",
   "fileType",
+  "duplicate",
   "notFound",
   "invalidState",
   "invalid",

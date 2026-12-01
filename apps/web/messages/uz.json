@@ -525,7 +525,8 @@
         "r90": "90° soat mili boʻyicha",
         "r180": "180°",
         "r270": "90° soat miliga teskari"
-      }
+      },
+      "openExisting": "Mavjud hujjatni ochish"
     },
     "errors": {
       "title": "Nomini kiriting (200 belgigacha).",
@@ -538,6 +539,7 @@
       "fileMissing": "PDF faylni tanlang.",
       "fileTooLarge": "Fayl {size} MB dan katta.",
       "fileType": "Faqat PDF fayl qabul qilinadi.",
+      "duplicate": "Bu PDF fayl allaqachon yuklangan. Bitta hujjat ikki marta joylanmaydi.",
       "notFound": "Topilmadi yoki bu amal uchun ruxsat yoʻq.",
       "invalidState": "Holat oʻzgargan: sahifani yangilab, qayta urinib koʻring.",
       "invalid": "Maʼlumot notoʻgʻri. Tekshirib, qayta urinib koʻring.",

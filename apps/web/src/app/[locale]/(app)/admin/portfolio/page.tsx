@@ -8,7 +8,7 @@ import { AchievementFieldset } from "@/components/portfolio/achievement-fieldset
 import { primaryButton, quietButton } from "@/components/portfolio/buttons";
 import { Link } from "@/i18n/navigation";
 import { loadAdminAchievements, loadOwnerPhoto } from "@/lib/portfolio/server";
-import { MAX_PAGES, MAX_PDF_BYTES, MAX_PHOTO_BYTES } from "@/lib/portfolio/shared";
+import { isUuid, MAX_PAGES, MAX_PDF_BYTES, MAX_PHOTO_BYTES } from "@/lib/portfolio/shared";
 import { AdminUnavailable, requireAdmin } from "../guard";
 import { portfolioErrorKey } from "./errors";
 
@@ -150,8 +150,13 @@ async function Portfolio({
         </h2>
         <p className="mt-2 text-sm text-muted">{t("admin.privacyNote")}</p>
         {errorKey && (
-          <div className="mt-4">
+          <div className="mt-4 grid gap-2">
             <FormMessage tone="error">{t(`errors.${errorKey}`, { max: MAX_PAGES, size: MAX_PDF_BYTES / 1024 / 1024 })}</FormMessage>
+            {errorKey === "duplicate" && isUuid(search.existing) && (
+              <Link href={`/admin/portfolio/${search.existing}`} className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4">
+                {t("admin.openExisting")}
+              </Link>
+            )}
           </div>
         )}
         <form action="/api/admin/portfolio" method="post" encType="multipart/form-data" className="mt-6 grid gap-5">

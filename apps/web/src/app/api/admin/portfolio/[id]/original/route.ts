@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { NextRequest } from "next/server";
 import { adminSession, formLocale, isSameOrigin, mapDatabaseError, NO_STORE, redirect } from "@/lib/portfolio/api";
-import { loadAdminAchievement, ORIGINALS_BUCKET, originalPath, removeAchievementFiles, sha256Hex } from "@/lib/portfolio/server";
+import { findDuplicateOriginal, loadAdminAchievement, ORIGINALS_BUCKET, originalPath, removeAchievementFiles, sha256Hex } from "@/lib/portfolio/server";
 import { isUuid, readPdfUpload } from "@/lib/portfolio/shared";
 
 type Context = { params: Promise<{ id: string }> };
@@ -61,6 +61,12 @@ export async function POST(request: NextRequest, { params }: Context): Promise<R
   const revision = randomUUID();
   const path = originalPath(id, revision);
   const { session } = access;
+  const sha256 = sha256Hex(file.bytes);
+
+  // Shu fayl boshqa hujjat sifatida allaqachon yuklangan bo'lsa — almashtirilmaydi.
+  const duplicate = await findDuplicateOriginal(session, sha256, id);
+  if (duplicate === "error") return back("failed");
+  if (duplicate) return back("duplicate");
   const upload = await session.storage.from(ORIGINALS_BUCKET).upload(path, file.bytes, { contentType: "application/pdf", upsert: false });
   if (upload.error) {
     console.error(`[pilla-web] portfolio.replace.upload: ${upload.error.message}`);
@@ -69,7 +75,7 @@ export async function POST(request: NextRequest, { params }: Context): Promise<R
   const { error } = await session.rpc("replace_portfolio_original", {
     p_id: id,
     p_revision: revision,
-    p_sha256: sha256Hex(file.bytes),
+    p_sha256: sha256,
     p_size: file.bytes.byteLength,
   });
   if (error) {

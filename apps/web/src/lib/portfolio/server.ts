@@ -103,6 +103,19 @@ export async function loadAdminAchievement(session: SupabaseClient, id: string):
   return { ok: true, item: data ? toAdmin(data as unknown as Record<string, unknown>) : null };
 }
 
+/**
+ * Shu xeshli (aynan shu fayl) boshqa yutuq bormi — bir PDF ikki marta yuklanmasin. `exceptId` — almashtirilayotgan
+ * yutuqning o'zi. Admin seansi bilan (jadvalni faqat Admin o'qiydi); so'rov bajarilmasa `"error"`.
+ */
+export async function findDuplicateOriginal(session: SupabaseClient, sha256: string, exceptId?: string): Promise<{ id: string } | null | "error"> {
+  let query = session.from("portfolio_achievements").select("id").eq("sha256", sha256).limit(1);
+  if (exceptId) query = query.neq("id", exceptId);
+  const { data, error } = await query;
+  if (error) return "error";
+  const row = (data ?? [])[0] as { id?: unknown } | undefined;
+  return row && typeof row.id === "string" ? { id: row.id } : null;
+}
+
 export function sha256Hex(bytes: Uint8Array): string {
   return createHash("sha256").update(bytes).digest("hex");
 }
