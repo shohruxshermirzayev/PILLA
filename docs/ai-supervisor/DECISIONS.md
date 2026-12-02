@@ -1,0 +1,26 @@
+# DECISIONS — P moduli (qisqa jurnal)
+
+Toʻliq qarorlar jurnali: [`docs/DECISIONS.md`](../DECISIONS.md) (D-68, D-69, D-70). Bu fayl — nazoratchi uchun qisqa koʻrinish.
+
+## Qabul qilingan texnik qarorlar
+
+| Qaror | Sabab | Rad etilgan alternativa |
+|---|---|---|
+| Video va muqova server orqali, foydalanuvchi tokeni bilan oqim (D-68) | CSP brauzerning Supabase'ga ulanishini taqiqlaydi; har soʻrov RLS bilan tekshiriladi; keshda nusxa qolmaydi | Imzolangan havola (D-66): havola tarqalsa muddati tugaguncha ishlaydi, CSP'ni kengaytirish kerak |
+| RLS faqat `SELECT`; yozish faqat `SECURITY DEFINER` funksiyalar orqali (`search_path=''`) | Holatlar mashinasi va rol tekshiruvi bitta joyda, bazada | Jadvalga toʻgʻridan-toʻgʻri `INSERT/UPDATE` siyosatlari: holat oʻtishlarini nazorat qilish qiyin |
+| Xarita va rubrika versiyalanadi, tasdiqlangan versiya oʻzgarmaydi | Topshirilgan ish aniq versiyaga bogʻlanadi | Bitta oʻzgaruvchan xarita: eski natijalar maʼnosi oʻzgarib ketadi |
+| Ekspert xulosasisiz tasdiqlash bazada rad etiladi (D-69) | AI mazmuni tasdiqlangan deb koʻrinmasligi kerak | Faqat interfeysda ogohlantirish |
+| `minors_visible` aniq `false` boʻlmaguncha eʼlon yoʻq (B-05, D-69) | Huquqiy masala hal boʻlmagan; rozilik taxmin qilinmaydi | Ogohlantirish bilan eʼlonga ruxsat berish |
+| Yuklash Next orqali oqim, 2 GiB chegarasi | Brauzer Supabase'ga ulanmaydi (CSP) | Brauzerdan toʻgʻridan-toʻgʻri TUS — kelajak uchun tavsiya (texnik qarz) |
+| `env.ts`: boʻsh qiymat «berilmagan» deb hisoblanadi | `username-available` e2e testi lokal `.env.local` ga bogʻliq boʻlmasligi uchun | `NODE_ENV=test`: React ishlab chiqish versiyasini yuklaydi |
+
+## Egasining ruxsatini talab qiladigan qarorlar
+
+1. Q-1: `20261202100000` va `20261202100100` ni asosiy lokal bazaga qoʻllash (ekspert koʻrigidan keyin).
+2. Production bazasi va deploy.
+3. `main` / `develop` ga merge.
+4. B-05: voyaga yetmaganlar koʻringan videolar boʻyicha huquqiy qaror.
+5. Ekspertni tanlash va paketni yuborish (Claude yubormaydi).
+6. Ochiq savollar O-1 … O-9 (metodika, 7.2).
+7. Production uchun katta video yuklash usuli (texnik qarz TD-1).
+8. D-68 ni shartsiz tasdiqlash (hozir: shartli).
