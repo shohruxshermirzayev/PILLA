@@ -845,7 +845,8 @@
       "doneCount": "Reviewed ({count})",
       "moreWaiting": "Next submissions awaiting review",
       "olderDone": "Earlier reviewed submissions",
-      "backToStart": "Back to the start"
+      "backToStart": "Back to the start",
+      "pageEmpty": "No submissions left on this page. Go back to the start of the list."
     },
     "manage": {
       "title": "Lessons",

@@ -330,6 +330,30 @@ test("talaba: darsni topadi, videoni ko'radi, qaydlar bilan xaritani to'ldiradi 
   await page.reload();
   await expect(summaryAnalysis(page)).toHaveValue(/Qaytgandan keyin yozildi/);
 
+  // Saqlash bazaga yetdi, lekin javobi yo'qoldi (tarmoq uzildi); talaba yozishda davom etadi: keyingi saqlash soxta
+  // ziddiyatsiz o'tadi va oxirgi matn saqlanadi.
+  let dropped = false;
+  await page.route("**/*", async (route) => {
+    const request = route.request();
+    if (!dropped && request.method() === "POST" && request.headers()["next-action"] && (request.postData() ?? "").includes("Javob yoqoldi")) {
+      dropped = true;
+      await route.fetch();
+      await route.abort("failed");
+      return;
+    }
+    await route.continue();
+  });
+  await openSection(page, "summary");
+  await summaryAnalysis(page).fill("Maqsadni dars oxirida qayta tekshirish odat bo'lsin. Javob yoqoldi.");
+  await expect.poll(() => dropped, { timeout: 15_000 }).toBe(true);
+  await expect(shown(page, o.workspace.retry, true)).toBeVisible({ timeout: 15_000 });
+  await page.unroute("**/*");
+  await summaryAnalysis(page).fill("Maqsadni dars oxirida qayta tekshirish odat bo'lsin. Javob yoqoldi. Keyin yana yozildi.");
+  await expect(shown(page, /^Saqlandi/)).toBeVisible({ timeout: 15_000 });
+  await expect(shown(page, o.workspace.staleShort)).toHaveCount(0);
+  await page.reload();
+  await expect(summaryAnalysis(page)).toHaveValue(/Keyin yana yozildi/);
+
   await page.getByRole("button", { name: o.workspace.submit }).click();
   await page.getByRole("button", { name: o.workspace.confirmYes }).click();
   await expect(page).toHaveURL(/\/uz\/observation\/results\/[0-9a-f-]{36}\?submitted=1$/);

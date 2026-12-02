@@ -77,7 +77,7 @@ export type SaveResult = { ok: true; savedAt: string; revision: number } | { ok:
  * Avtosaqlash: javoblar (xaritaga moslab tozalanadi) va videodagi oxirgi joy. `revision` — brauzer oxirgi ko'rgan
  * javoblar versiyasi; boshqa oyna yoki qurilmada yangiroq javob saqlangan bo'lsa `stale` qaytadi va hech narsa yozilmaydi.
  */
-export async function saveAnswersAction(observationId: string, answers: Answers, at: number | null, revision: number): Promise<SaveResult> {
+export async function saveAnswersAction(observationId: string, answers: Answers, at: number | null, revision: number, unacknowledged: Answers | null = null): Promise<SaveResult> {
   if (!isUuid(observationId) || !Number.isSafeInteger(revision) || revision < 0) return { ok: false, error: "notFound" };
   let session: SupabaseClient;
   try {
@@ -105,6 +105,21 @@ export async function saveAnswersAction(observationId: string, answers: Answers,
       const { data: current } = await session.from("po_observations").select("answers, answers_revision").eq("id", observationId).maybeSingle();
       if (current && canonicalJson(current.answers) === canonicalJson(clean)) {
         return { ok: true, savedAt: new Date().toISOString(), revision: Number(current.answers_revision) };
+      }
+      // Bazada aynan shu oynaning javobi yo'qolgan oxirgi saqlashi turibdi (keyin talaba yozishda davom etgan): bu ham
+      // ziddiyat emas — yangi javoblar bazadagi versiya bilan bir marta qayta yoziladi (versiya tekshiruvi saqlanadi).
+      if (current && unacknowledged && canonicalJson(current.answers) === canonicalJson(sanitizeAnswers(map.value.structure, unacknowledged))) {
+        const { data: retried, error: retryError } = await session.rpc("po_save_observation", {
+          p_id: observationId,
+          p_answers: clean,
+          p_position: position(at),
+          p_revision: Number(current.answers_revision),
+        });
+        if (!retryError) return { ok: true, savedAt: new Date().toISOString(), revision: Number(retried) };
+        if (retryError.hint === "stale") return { ok: false, error: "stale" };
+        const mapped = mapDatabaseError(retryError.code);
+        if (mapped === "failed") console.error(`[pilla-web] observation.save: ${retryError.code}`);
+        return { ok: false, error: mapped };
       }
       return { ok: false, error: "stale" };
     }

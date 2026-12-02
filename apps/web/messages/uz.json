@@ -845,7 +845,8 @@
       "doneCount": "Koʻrib chiqilganlar ({count})",
       "moreWaiting": "Keyingi kutilayotgan ishlar",
       "olderDone": "Oldingi koʻrib chiqilgan ishlar",
-      "backToStart": "Roʻyxat boshiga"
+      "backToStart": "Roʻyxat boshiga",
+      "pageEmpty": "Bu sahifada ish qolmadi. Roʻyxat boshiga qayting."
     },
     "manage": {
       "title": "Darslar",

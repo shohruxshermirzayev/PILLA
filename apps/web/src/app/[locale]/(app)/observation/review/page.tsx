@@ -95,7 +95,13 @@ async function Queue({ params, searchParams }: { params: PageProps<"/[locale]/ob
         <h2 id="po-waiting" className="font-serif text-xl font-medium">
           {t("review.waiting", { count: counts.value.waiting })}
         </h2>
-        {waiting.length === 0 ? <div className="mt-3"><EmptyState>{t("review.waitingEmpty")}</EmptyState></div> : list(waiting)}
+        {waiting.length === 0 ? (
+          <div className="mt-3">
+            <EmptyState>{waitingCursor !== null && counts.value.waiting > 0 ? t("review.pageEmpty") : t("review.waitingEmpty")}</EmptyState>
+          </div>
+        ) : (
+          list(waiting)
+        )}
         {pager(
           waitingPage.value.hasMore ? { href: `/observation/review?waitingAfter=${encodeURIComponent(formatQueueCursor(waiting.at(-1)!))}`, label: t("review.moreWaiting") } : null,
           waitingCursor !== null,
@@ -106,7 +112,7 @@ async function Queue({ params, searchParams }: { params: PageProps<"/[locale]/ob
           <h2 id="po-done" className="font-serif text-xl font-medium">
             {t("review.doneCount", { count: counts.value.done })}
           </h2>
-          {done.length > 0 && list(done)}
+          {done.length > 0 ? list(done) : <div className="mt-3"><EmptyState>{t("review.pageEmpty")}</EmptyState></div>}
           {pager(
             donePage.value.hasMore ? { href: `/observation/review?doneBefore=${encodeURIComponent(formatQueueCursor(done.at(-1)!))}`, label: t("review.olderDone") } : null,
             doneCursor !== null,

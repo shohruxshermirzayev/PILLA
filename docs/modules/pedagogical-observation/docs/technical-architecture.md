@@ -82,12 +82,14 @@ apps/web/src/
 Maʼlumot yoʻqolmasligi:
 - **Reviziya:** har saqlash `answers_revision` bilan. Boshqa oyna yoki qurilmada yangiroq javob saqlangan boʻlsa, baza `PL002` (`hint: stale`) qaytaradi. Bu oyna yozmaydi, avtosaqlashni toʻxtatadi va foydalanuvchiga tushuntiradi.
   - Server avval bazadagi javoblarni yuborilgani bilan solishtiradi (`canonicalJson`). Ular bir xil boʻlsa, bu ziddiyat emas: oldingi saqlash yozilgan, faqat javobi yoʻqolgan. Versiya qabul qilinadi.
+  - Talaba javobi yoʻqolgan saqlashdan keyin yozishda davom etgan boʻlsa: brauzer «tasdiqlanmagan» javoblarni eslab qoladi (`unacknowledged`). Bazada aynan shular boʻlsa, server yangi javoblarni bazadagi versiya bilan bir marta qayta yozadi. Brauzer testi soʻrovni serverga yetkazib, javobini uzadi; mutatsion tekshiruvda tuzatishsiz test yiqiladi.
 - **Navbat:** saqlashlar qatʼiy navbat bilan ketadi (zanjirlangan promise). Har biri javoblar va versiyani oʻz navbatida oladi. Sahifadan chiqishdagi saqlash ham shu navbat orqali. Oʻzgarish boʻlmasa soʻrov yuborilmaydi.
 - **Zaxira:** saqlanmagan javoblar shu brauzer oynasida (`sessionStorage`, `po.answers.<id>`) saqlanadi va sahifa qayta ochilganda bir marta tiklanadi, faqat reviziya mos kelsa. Muvaffaqiyatli saqlash va topshirishdan keyin oʻchiriladi.
   - `sessionStorage` brauzer yopilganda oʻchadi: umumiy kompyuterda keyingi foydalanuvchiga matn qolmaydi.
   - `localStorage` va chiqishda tozalash (auth moduli) oʻrniga shu tanlandi.
 - **Kutilmagan xato:** `observation/error.tsx` — sabab koʻrsatilmaydi; «Qayta urinish» (`retry`) va bosh sahifa; jurnalga faqat `digest`.
-- **Baholovchi navbati (TD-2):** `po_review_queue(p_kind, p_cursor_at, p_cursor_id, p_limit)` — `waiting` (eng eskisi birinchi) va `done` (eng yangisi birinchi), `(submitted_at, id)` kursori bilan, 50 tadan. URL: `?waitingAfter=` / `?doneBefore=`. Kursor vaqti PostgREST bergan mikrosoniyali matn sifatida saqlanadi: JS `Date` ga aylantirilsa sahifalar oʻrtasida qator takrorlanishi yoki tushib qolishi mumkin. Sarlavhadagi son — `po_review_counts()`.
+- **Baholovchi navbati (TD-2):** unumdorlik — Admin huquqi bir marta hisoblanadi, qisman indeks `po_observations_review_idx`; buzilgan kursor qatʼiy ISO tekshiruvida rad etiladi (birinchi sahifa).
+- **Navbat sahifalash:** `po_review_queue(p_kind, p_cursor_at, p_cursor_id, p_limit)` — `waiting` (eng eskisi birinchi) va `done` (eng yangisi birinchi), `(submitted_at, id)` kursori bilan, 50 tadan. URL: `?waitingAfter=` / `?doneBefore=`. Kursor vaqti PostgREST bergan mikrosoniyali matn sifatida saqlanadi: JS `Date` ga aylantirilsa sahifalar oʻrtasida qator takrorlanishi yoki tushib qolishi mumkin. Sarlavhadagi son — `po_review_counts()`.
 - **Tarmoq xatosi:** server amali tashlansa (`throw`) natija xatoga aylanadi. Avtosaqlash, qaydlar va formalar qotib qolmaydi (`resilient.ts`, try/finally).
   - Next'ning redirect va notFound xatolari `unstable_rethrow` bilan qayta tashlanadi: muvaffaqiyatli amal xato deb koʻrsatilmaydi. Videodagi joy pauzada, tugaganda va ijro davomida ~15 soniyada saqlanadi; qaytib kelganda shu joydan davom etadi.
 

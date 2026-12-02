@@ -352,6 +352,8 @@ create table public.po_observations (
 );
 
 create index po_observations_student_idx on public.po_observations (student_id, updated_at desc);
+-- Baholovchi navbati va sanoq: faqat topshirilgan, baholangan va qaytarilgan kuzatuvlar.
+create index po_observations_review_idx on public.po_observations (status, student_id) where status in ('submitted', 'graded', 'returned');
 create trigger po_observations_set_updated_at before update on public.po_observations for each row execute function private.set_updated_at();
 
 create table public.po_notes (
@@ -1524,6 +1526,9 @@ as $$
 #variable_conflict use_column
 declare
   v_limit integer := least(greatest(coalesce(p_limit, 50), 1), 200);
+  -- private.po_can_review bilan bir xil qoida; Admin huquqi va joriy foydalanuvchi bir marta hisoblanadi.
+  v_uid uuid := (select auth.uid());
+  v_admin boolean := private.has_permission('assessments.grade', 'all');
 begin
   if p_kind is null or p_kind not in ('waiting', 'done') or ((p_cursor_at is null) <> (p_cursor_id is null)) then
     raise exception 'invalid queue request' using errcode = 'invalid_parameter_value';
@@ -1534,7 +1539,8 @@ begin
   join public.po_submissions s on s.observation_id = o.id and s.attempt = (select max(x.attempt) from public.po_submissions x where x.observation_id = o.id)
   join public.po_lessons l on l.id = o.lesson_id
   join public.profiles p on p.id = o.student_id
-  where private.po_can_review(o.student_id)
+  where o.student_id is distinct from v_uid
+    and (v_admin or private.is_assigned_expert(o.student_id, 'pedagogical_observation'))
     and case when p_kind = 'waiting' then o.status = 'submitted' else o.status in ('graded', 'returned') end
     and (p_cursor_at is null
       or (p_kind = 'waiting' and (s.submitted_at, s.id) > (p_cursor_at, p_cursor_id))
@@ -1551,14 +1557,24 @@ $$;
 -- Navbatdagi ishlar soni (sarlavha uchun; sahifalashdan qat'i nazar to'liq son).
 create function public.po_review_counts()
 returns table (waiting integer, done integer)
-language sql
+language plpgsql
 stable
 security definer
 set search_path = ''
 as $$
+#variable_conflict use_column
+declare
+  -- private.po_can_review bilan bir xil qoida; Admin huquqi va joriy foydalanuvchi bir marta hisoblanadi.
+  v_uid uuid := (select auth.uid());
+  v_admin boolean := private.has_permission('assessments.grade', 'all');
+begin
+  return query
   select (count(*) filter (where o.status = 'submitted'))::integer, (count(*) filter (where o.status in ('graded', 'returned')))::integer
   from public.po_observations o
-  where o.status in ('submitted', 'graded', 'returned') and private.po_can_review(o.student_id);
+  where o.status in ('submitted', 'graded', 'returned')
+    and o.student_id is distinct from v_uid
+    and (v_admin or private.is_assigned_expert(o.student_id, 'pedagogical_observation'));
+end;
 $$;
 
 -- Bitta topshirish egasining ismi va guruhi (baholash sahifasi uchun; navbat chegarasidan mustaqil). Ruxsat — po_can_review.

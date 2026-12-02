@@ -263,7 +263,7 @@ describe("P moduli: baholovchi navbati kursori (TD-2)", () => {
     const encoded = formatQueueCursor(item);
     expect(parseQueueCursor(encoded)).toEqual({ at: item.submittedAt, id: item.submissionId });
     expect(parseQueueCursor(decodeURIComponent(encodeURIComponent(encoded)))).toEqual({ at: item.submittedAt, id: item.submissionId });
-    for (const bad of [undefined, "", "~", "abc~0f8f2c1e-5b1a-4c55-9a51-2d1f3c4b5a6e", `${item.submittedAt}~not-a-uuid`, ["a", "b"]]) {
+    for (const bad of [undefined, "", "~", "abc~0f8f2c1e-5b1a-4c55-9a51-2d1f3c4b5a6e", "foo 1~0f8f2c1e-5b1a-4c55-9a51-2d1f3c4b5a6e", "2~0f8f2c1e-5b1a-4c55-9a51-2d1f3c4b5a6e", `${item.submittedAt}~not-a-uuid`, ["a", "b"]]) {
       expect(parseQueueCursor(bad), String(bad)).toBeNull();
     }
   });

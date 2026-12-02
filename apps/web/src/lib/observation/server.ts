@@ -311,11 +311,13 @@ export interface QueueCursor {
   id: string;
 }
 export const QUEUE_PAGE_SIZE = 50;
+const ISO_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?(Z|[+-]\d{2}(:\d{2})?)$/;
 
 export function parseQueueCursor(value: unknown): QueueCursor | null {
   if (typeof value !== "string") return null;
   const [at, id] = value.split("~");
-  if (!at || !id || !UUID_PATTERN.test(id) || Number.isNaN(Date.parse(at))) return null;
+  // Qat'iy ISO vaqt (PostgREST shunday beradi): `Date.parse` juda yumshoq — buzilgan kursor bazada xato beradi.
+  if (!at || !id || !UUID_PATTERN.test(id) || !ISO_TIMESTAMP.test(at) || Number.isNaN(Date.parse(at))) return null;
   return { at, id };
 }
 export const formatQueueCursor = (item: { submittedAt: string; submissionId: string }) => `${item.submittedAt}~${item.submissionId}`;

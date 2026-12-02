@@ -8,7 +8,7 @@ Sana: 2026-12-02. Tarmoq: `feat/p-pedagogical-observation`. Lokal tekshiruvlar a
 |---|---|---|---|
 | TypeScript | `tsc --noEmit` (apps/web) | 0 xato | — |
 | ESLint | `eslint` (P fayllari va testlar) | 0 xato, 0 ogohlantirish | — |
-| Tarjimalar | `pnpm i18n:check` | 4 til × 789 kalit, mos | `Observation` nomlar fazosi |
+| Tarjimalar | `pnpm i18n:check` | 4 til × 791 kalit, mos | `Observation` nomlar fazosi |
 | Yigʻish | `pnpm build` | Muvaffaqiyatli | 9 sahifa, 2 API yoʻli |
 | Veb birlik testlari | `vitest run` (apps/web) | 269 / 269 | 18 (`tests/unit/observation.test.ts`) + muhit |
 | Supabase sxemasi (PGlite) | `vitest run` (supabase) | 584 oʻtdi, 31 oʻtkazildi (haqiqiy Supabase talab qiladi) | 28 (`pedagogical-observation.test.ts`) + tozalash + RLS roʻyxati |
@@ -33,6 +33,10 @@ Migratsiya oʻzgargani uchun sinov stekida rollback → ikkala migratsiyani qayt
 | Run 98 | `906a068` | ✅ Muvaffaqiyatli |
 | Run 100, 101 | `f62b1b2`, `89b69cb` (hujjatlar) | ✅ Muvaffaqiyatli |
 | Run 102 | `3f5fa44` — xavfsizlik (S1–S9) va UX tuzatishlari, yangi CI chegaralari (PGlite 583, haqiqiy Supabase 614, birlik 266, brauzer 61) | ✅ Muvaffaqiyatli |
+| Run 103, 104 | `242ba32`, `6486e55` (hujjatlar) | ✅ Muvaffaqiyatli |
+| Run 105 | `fd6a138` — qayta audit tuzatishlari | ❌ **Yiqildi** — «Supabase lokal muhiti» ishida `supabase start` qadamida; keyingi qadamlar oʻtkazib yuborildi. Qolgan ishlar (birlik 268, PGlite 583, e2e 49 va boshqalar) oʻtdi. **Baho: infratuzilmadagi bir martalik nosozlik.** `fd6a138` migratsiyani oʻzgartirmagan (Run 102 dagi bilan bir xil fayl). Keyingi Run 108 shu qadamni muvaffaqiyatli oʻtdi. Run loglari avtorizatsiyasiz koʻrinmaydi va qayta ishga tushirish GitHub avtorizatsiyasini talab qiladi |
+| Run 106, 107 | `dc74ab2`, `880a5ba` | Bekor qilingan (yangi push, CI navbati) |
+| Run 108 | `bfad441` — TD-2, validatsiya, xato sahifasi (barcha oldingi oʻzgarishlar bilan) | ✅ Muvaffaqiyatli |
 
 **`username-available` testi CI'da muvaffaqiyatli** (Run 98 va 99). CI'da `apps/web/.env.local` yoʻq, shuning uchun bu test u yerda hech qachon muhitga bogʻliq boʻlmagan. Lokal kompyuterda ham tuzatishdan keyin oʻtadi (pastda, «Maʼlum cheklovlar»).
 
@@ -122,8 +126,19 @@ Video — sintetik sinov tasviri (VP9 MP4, 6 soniya, 43 KB): Playwright'ning Chr
 | Q-5 | Zaxira `localStorage` da chiqishdan keyin ham qolardi (umumiy kompyuter) | Past | Tuzatildi: `sessionStorage` |
 | Q-6 | Expert «voyaga yetmaganlar koʻrinadi» darsiga yuklasa va biriktirish xato bersa, faylni oʻchira olmaydi (yetim fayl) | Past | Qabul qilindi, TD-7 |
 
+### Uchinchi koʻrib chiqish (`fd6a138..bfad441`)
+
+| № | Topilma | Daraja | Holat |
+|---|---|---|---|
+| U-1 | Javobi yoʻqolgan saqlashdan keyin yozishda davom etilsa, soxta «stale» chiqib, keyingi matn yoʻqolishi mumkin edi | Oʻrta | Tuzatildi: brauzer tasdiqlanmagan javoblarni eslab qoladi, server ularni bazada topsa qayta yozadi. **Brauzer testi** (soʻrov serverga yetadi, javob uziladi) va **mutatsion tekshiruv**: tuzatishsiz test yiqiladi |
+| U-2 | Navbat har qatorda ruxsat funksiyasini chaqirardi; holat indeksi yoʻq | Past–oʻrta (unumdorlik) | Tuzatildi: Admin huquqi bir marta, qisman indeks; qoida oʻzgarmadi (baza testlari) |
+| U-3 | Buzilgan kursor (`Date.parse` yumshoq) sahifani «mavjud emas» qilardi | Past | Tuzatildi: qatʼiy ISO (+ birlik testi) |
+| U-4 | Kursor oxiridan keyin sanoq bilan zid boʻsh xabar | Past | Tuzatildi: «Bu sahifada ish qolmadi» |
+| U-5 | `flush` tashlasa topshirish tasdiqlash bosqichida qotishi mumkin edi | Past | Tuzatildi: `.catch(() => false)` |
+
 Yangi brauzer stsenariylari (talaba oqimi ichida):
 - ikki oyna (eski oyna yozmaydi, topshirish bloklanadi, bazada yangi javob);
+- javobi yoʻqolgan saqlashdan keyin yozishni davom ettirish;
 - zaxiradan tiklash;
 - yozib chiqib, «Orqaga» qaytish;
 - natijalar 360 px da 4 tilda.

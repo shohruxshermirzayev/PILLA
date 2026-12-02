@@ -4,6 +4,15 @@ Har bir muhim qaror yoki oʻzgarish: nima, nima uchun, foyda va xavf, qanday tek
 
 ## 2026-12-02 — 15 soatlik avtonom rejim
 
+### J-14. Uchinchi mustaqil koʻrib chiqish (U-1…U-5)
+
+- **Eng muhimi U-1:** tarmoq javobi yoʻqolgan saqlashdan keyin yozishni davom ettirish soxta ziddiyatga va matn yoʻqolishiga olib kelishi mumkin edi.
+- **Yechim:** «tasdiqlanmagan» javoblar serverda bazadagi bilan solishtiriladi. Mos kelsa, bir marta qayta yoziladi. Versiya tekshiruvi saqlanadi, faqat oʻz maʼlumoti.
+- **Tekshiruv:**
+  - Playwright saqlash soʻrovini serverga yetkazib javobini uzadi (`route.fetch` + `abort`); keyingi saqlash oʻtadi, qayta yuklashda matn joyida;
+  - mutatsion tekshiruv: tuzatish oʻchirilganda test yiqildi («Saqlandi» oʻrniga soxta ziddiyat).
+- **U-2…U-5:** unumdorlik (Admin huquqi bir marta, qisman indeks), qatʼiy kursor, boʻsh sahifa xabari, `flush` xatosida qotmaslik.
+
 ### J-13. Qolgan UX bandlari; TD-4 boʻyicha qaror
 
 - **Bajarildi:**

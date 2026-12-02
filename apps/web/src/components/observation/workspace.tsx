@@ -101,6 +101,8 @@ export function Workspace({
   // Oxirgi muvaffaqiyatli saqlangan javoblar (o'zgarish bo'lmasa so'rov yuborilmaydi).
   const lastSaved = useRef<Answers>(initialAnswers);
   const restoreChecked = useRef(false);
+  // Yuborilgan, lekin javobi kelmagan (tarmoq uzilgan) javoblar: server ularni bazada topsa, ziddiyat emas.
+  const unacknowledged = useRef<Answers | null>(null);
   const noteDraft = useRef(false);
   const lastSavedAnnouncement = useRef(0);
   const submitButton = useRef<HTMLButtonElement>(null);
@@ -126,9 +128,10 @@ export function Workspace({
       setSave({ kind: "saving" });
       let result: Awaited<ReturnType<typeof saveAnswersAction>>;
       try {
-        result = await saveAnswersAction(observationId, snapshot, player.current?.time() ?? null, revision.current);
+        result = await saveAnswersAction(observationId, snapshot, player.current?.time() ?? null, revision.current, unacknowledged.current);
       } catch {
-        // Tarmoq uzildi yoki server javob bermadi.
+        // Tarmoq uzildi yoki server javob bermadi: saqlash bazaga yetgan bo'lishi ham mumkin.
+        unacknowledged.current = snapshot;
         result = { ok: false, error: "failed" };
       }
       if (!result.ok) {
@@ -144,6 +147,7 @@ export function Workspace({
       }
       revision.current = result.revision;
       lastSaved.current = snapshot;
+      unacknowledged.current = null;
       if (answersRef.current === snapshot) {
         setDirty(false);
         writeBackup(observationId, null);
@@ -272,7 +276,7 @@ export function Workspace({
     setSubmitting(true);
     setSubmitError(null);
     try {
-      const saved = await flush();
+      const saved = await flush().catch(() => false);
       if (!saved) {
         setConfirming(false);
         setSubmitError({ message: stale.current ? t("staleTitle") : te("saveFailed"), missing: [] });
