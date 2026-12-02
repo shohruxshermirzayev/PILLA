@@ -17,7 +17,7 @@ Holat: talablar CONFIRMED; amalga oshirish Phase 1 dan boshlanadi. Bu hujjat yur
 |---|---|
 | Parol siyosati | Kamida 10 belgi, ko'pi bilan 72 bayt; keng tarqalgan parollar va oson ketma-ketliklar taqiqlangan; username'ga teng yoki undan yasalgan emas. Qoida: `packages/shared` (`validatePassword`); Supabase Auth ham 10 belgidan qisqasini qabul qilmaydi. Sizib chiqqan parollar bazasi bilan solishtirish yo'q (tashqi xizmat talab qilinadi) |
 | Admin tasdig'i | Tasdiqlanmagan hisob hech qanday ma'lumot ko'rmaydi (RLS); faqat o'z ariza holatini ko'radi. Amalga oshirilgan va testlangan (M4) |
-| 2FA | Admin va Expert uchun TOTP majburiy. Bazada tekshiriladi: bu rollarning ruxsatlari faqat TOTP'dan o'tgan seansda amal qiladi (M4) |
+| 2FA | TOTP ixtiyoriy (D-67), Admin va Expert'ga tavsiya etiladi. Yoqilgan bo'lsa bazada tekshiriladi: rol ruxsatlari faqat kod bilan tasdiqlangan seansda. Yoqilmagan Admin hisobini faqat parol himoya qiladi |
 | Seans | Avtomatik muddat; Admin uchun qisqaroq; masofadan tugatish; parol o'zgarsa barcha seanslar tugaydi |
 | Yangi qurilma | Ogohlantirish (platforma ichida, email bo'lsa) |
 | Shubhali faollik | Ko'p muvaffaqiyatsiz kirish, odatiy bo'lmagan joy: `security_events`, Admin'ga signal |

@@ -3,6 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import {
   asRole,
   createProfile,
+  enrollTotp,
   createTestDatabase,
   expectFailure,
   SQLSTATE,
@@ -398,10 +399,28 @@ describe('RLS: rollar bo\'yicha kirish', () => {
       );
     });
 
-    it("seans darajasi ko'rsatilmagan bo'lsa ham Admin huquqlari yo'q", async () => {
+    it("TOTP yoqilgan Admin: seans darajasi ko'rsatilmagan bo'lsa huquqlari yo'q", async () => {
       const world = await createWorld();
+      await enrollTotp(db, world.admin);
       const visible = await asRole(db, { role: 'authenticated', userId: world.admin }, visibleProfiles);
       expect(visible).toEqual([world.admin]);
+    });
+
+    it("TOTP ixtiyoriy (D-67): TOTP yoqmagan Admin parol bilan kirgan seansda huquqlarga ega", async () => {
+      const world = await createWorld();
+      const all = await as(world.admin, visibleProfiles, 'aal2');
+      expect(await asRole(db, { role: 'authenticated', userId: world.admin }, visibleProfiles)).toEqual(all);
+      expect(await asRole(db, { role: 'authenticated', userId: world.admin, claims: { aal: 'aal1' }, mfa: 'none' }, visibleProfiles)).toEqual(all);
+      expect(all.length).toBeGreaterThan(1);
+      // Tasdiqlanmagan (sozlash tugallanmagan) omil TOTP yoqilgan hisoblanmaydi.
+      await db.query(
+        "insert into auth.mfa_factors (id, user_id, factor_type, status, created_at, updated_at) values (gen_random_uuid(), $1, 'totp', 'unverified', now(), now())",
+        [world.admin],
+      );
+      expect(await asRole(db, { role: 'authenticated', userId: world.admin, claims: { aal: 'aal1' }, mfa: 'none' }, visibleProfiles)).toEqual(all);
+      // Omil tasdiqlangach — kod kiritilmagan seansda yana faqat o'z profili.
+      await enrollTotp(db, world.admin);
+      expect(await asRole(db, { role: 'authenticated', userId: world.admin, claims: { aal: 'aal1' }, mfa: 'none' }, visibleProfiles)).toEqual([world.admin]);
     });
 
     it("roli olib tashlangan Admin huquqlarini yo'qotadi", async () => {

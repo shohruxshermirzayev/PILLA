@@ -2,14 +2,14 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Locale } from "next-intl";
 import { connection } from "next/server";
-import { loadMfaState } from "@/lib/auth/mfa";
+import { loadMfaState, mfaSatisfied } from "@/lib/auth/mfa";
 import { EnvironmentError } from "@/lib/env";
 import { localizedName } from "@/lib/institutions";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
 /**
  * Admin bo'limi uchun ma'lumot. Hammasi Adminning o'z seansi bilan o'qiladi: baza Admin ruxsatlarini faqat
- * faol hisob, faol Admin roli va ikki bosqichli kirishdan o'tgan seansda beradi (RLS). Bu yerdagi tekshiruv
+ * faol hisob, faol Admin roli va faol seansda beradi; TOTP yoqilgan bo'lsa — kod bilan tasdiqlangan seansda (RLS, D-67). Bu yerdagi tekshiruv
  * foydalanuvchini to'g'ri sahifaga yo'naltirish uchun, himoya esa bazada.
  */
 export type AdminAccess =
@@ -17,7 +17,7 @@ export type AdminAccess =
   | { kind: "unavailable" }
   /** Admin emas: sahifa "topilmadi" deb javob beradi (bo'lim mavjudligi oshkor qilinmaydi). */
   | { kind: "forbidden" }
-  /** Admin, lekin seans ikki bosqichli kirishdan o'tmagan: hisob sahifasida kod so'raladi. */
+  /** Admin TOTP'ni yoqqan, lekin seans kod bilan tasdiqlanmagan: hisob sahifasida kod so'raladi (D-67). */
   | { kind: "needs_mfa" }
   | { kind: "ok"; session: SupabaseClient; userId: string };
 
@@ -44,7 +44,7 @@ export async function checkAdminAccess(): Promise<AdminAccess> {
   const codes = (roles ?? []).map((role) => String(role.role_code));
   if (!codes.includes("admin")) return { kind: "forbidden" };
   const mfa = await loadMfaState(session, codes, typeof claims?.claims?.aal === "string" ? claims.claims.aal : null);
-  if (!mfa.verified) return { kind: "needs_mfa" };
+  if (!mfaSatisfied(mfa)) return { kind: "needs_mfa" };
   return { kind: "ok", session, userId };
 }
 

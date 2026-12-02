@@ -93,7 +93,20 @@ export function TotpVerify({ factorId }: { factorId: string }) {
   );
 }
 
-/** Birinchi marta: QR kod va kalit, so'ng kod bilan tasdiqlash. */
+/** TOTP yoqilgan: hisob sahifasidagi holat. */
+export function TotpEnabled() {
+  const t = useTranslations("Mfa.enabled");
+  return (
+    <section aria-labelledby="totp-enabled" className="mt-8 rounded-2xl border border-line bg-surface p-5 sm:p-8">
+      <h2 id="totp-enabled" className="text-xl font-semibold">
+        {t("title")}
+      </h2>
+      <p className="mt-2 max-w-[62ch] text-[0.95rem] text-muted">{t("body")}</p>
+    </section>
+  );
+}
+
+/** TOTP'ni yoqish (ixtiyoriy, D-67): QR kod va kalit, so'ng kod bilan tasdiqlash. Hisob sahifasidagi bo'lim. */
 export function TotpSetup() {
   const t = useTranslations("Mfa.setup");
   const [started, start, starting] = useActionState(startTotpAction, { attempt: 0 } as TotpState);
@@ -103,10 +116,10 @@ export function TotpSetup() {
   const hydrated = useHydrated();
 
   return (
-    <section aria-labelledby="totp-setup" className="rounded-2xl border border-line bg-surface p-6 sm:p-8">
-      <h1 id="totp-setup" className="font-serif text-[clamp(1.75rem,4vw,2.25rem)] leading-tight font-medium">
+    <section aria-labelledby="totp-setup" className="mt-8 rounded-2xl border border-line bg-surface p-6 sm:p-8">
+      <h2 id="totp-setup" className="text-xl font-semibold">
         {t("title")}
-      </h1>
+      </h2>
       <p className="mt-3 max-w-[62ch] leading-relaxed text-muted">{t("body")}</p>
 
       {!enrollment ? (

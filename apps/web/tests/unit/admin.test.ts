@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sanitizeSearch } from "@/lib/admin";
-import { qrCodeDataUrl, requiresMfa } from "@/lib/auth/mfa";
+import { mfaSatisfied, qrCodeDataUrl, requiresMfa } from "@/lib/auth/mfa";
 
 describe("Admin qidiruvi", () => {
   it("harflar, raqamlar, bo'shliq, nuqta, pastki chiziq, tutuq va chiziqcha saqlanadi", () => {
@@ -21,12 +21,18 @@ describe("Admin qidiruvi", () => {
 });
 
 describe("ikki bosqichli kirish", () => {
-  it("Admin va Expert uchun majburiy, Student va Technical Administrator uchun emas", () => {
+  it("xodim rollari (Admin, Expert) — TOTP tavsiya etiladigan rollar; Student va Technical Administrator emas", () => {
     expect(requiresMfa(["admin"])).toBe(true);
     expect(requiresMfa(["student", "expert"])).toBe(true);
     expect(requiresMfa(["student"])).toBe(false);
     expect(requiresMfa(["tech_admin"])).toBe(false);
     expect(requiresMfa([])).toBe(false);
+  });
+
+  it("TOTP ixtiyoriy (D-67): yoqilmagan bo'lsa parol yetarli, yoqilgan bo'lsa kod bilan tasdiqlangan seans kerak", () => {
+    expect(mfaSatisfied({ enrolled: false, verified: false })).toBe(true);
+    expect(mfaSatisfied({ enrolled: true, verified: false })).toBe(false);
+    expect(mfaSatisfied({ enrolled: true, verified: true })).toBe(true);
   });
 
   it("QR kod SVG matni rasm manziliga aylantiriladi; tayyor manzil o'zgarmaydi", () => {

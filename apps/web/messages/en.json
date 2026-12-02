@@ -325,8 +325,8 @@
   },
   "Mfa": {
     "setup": {
-      "title": "Set up two-step sign-in",
-      "body": "Two-step sign-in is required for your role. An authenticator app on your phone (for example, Google Authenticator or Microsoft Authenticator) shows a new code every 30 seconds; you enter it together with your password when you sign in.",
+      "title": "Two-step sign-in (optional)",
+      "body": "Turn it on for extra protection. An authenticator app on your phone (for example, Google Authenticator or Microsoft Authenticator) shows a new code every 30 seconds; once it’s on, you’ll enter that code together with your password when you sign in. Recommended for administrators and experts.",
       "start": "Start setup",
       "starting": "Preparing…",
       "step1": "Scan the QR code in the app.",
@@ -349,6 +349,10 @@
     "errors": {
       "invalid": "The code is wrong or has expired. Enter the new code from the app.",
       "format": "Enter 6 digits"
+    },
+    "enabled": {
+      "title": "Two-step sign-in is on",
+      "body": "When you sign in, you’ll enter the code from your authenticator app together with your password."
     }
   },
   "Admin": {

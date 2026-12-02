@@ -8,7 +8,7 @@
 // ADMIN_PASSWORD o'zgaruvchilarida berilishi mumkin.
 //
 // Baza bu amalni faqat tizimda faol Admin bo'lmaganda bajaradi. Keyingi Adminlarni Admin tayinlaydi.
-// Admin birinchi kirishda ikki bosqichli kirishni (TOTP) sozlaydi: busiz Admin huquqlari ishlamaydi.
+// Ikki bosqichli kirish (TOTP) ixtiyoriy (D-67): Admin uni hisob sahifasida yoqadi; yoqilgach kirishda kod so'raladi.
 //
 // Node.js 24 TypeScript'ni o'zi o'qiydi (turlar olib tashlanadi): yig'ish kerak emas.
 
@@ -114,7 +114,7 @@ async function main(): Promise<number> {
     console.error(`${MESSAGES[result.reason]}${result.detail ? ` (${result.detail})` : ""}.`);
     return 1;
   }
-  console.log(`Admin yaratildi: ${result.username}. Endi kiring va ikki bosqichli kirishni (TOTP) sozlang.`);
+  console.log(`Admin yaratildi: ${result.username}. Endi kiring. Ikki bosqichli kirishni (TOTP) hisob sahifasida yoqish tavsiya etiladi.`);
   return 0;
 }
 

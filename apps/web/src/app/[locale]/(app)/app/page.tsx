@@ -6,12 +6,13 @@ import { Suspense } from "react";
 import { ApplicationSummary, StatusPanel, StudentHome } from "@/components/account/account-sections";
 import { ChangePasswordForm } from "@/components/account/change-password-form";
 import { ResubmitForm } from "@/components/account/resubmit-form";
-import { TotpSetup, TotpVerify } from "@/components/account/totp";
+import { TotpEnabled, TotpSetup, TotpVerify } from "@/components/account/totp";
 import { FormSkeleton } from "@/components/auth/auth-page";
 import { redirect } from "next/navigation";
 import { getPathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { type AccountProfile, loadAccount } from "@/lib/account";
+import { mfaSatisfied } from "@/lib/auth/mfa";
 import { todayInTashkent } from "@/lib/auth/registration-schema";
 import { loadInstitutions } from "@/lib/institutions";
 
@@ -50,12 +51,13 @@ async function Account({ params }: { params: PageProps<"/[locale]/app">["params"
   const { profile, review, roles, institutionLabel, mfa } = view;
   switch (profile.status) {
     case "active":
-      // Admin va Expert: ikki bosqichli kirishdan o'tmaguncha rol huquqlari ishlamaydi (bazada ham).
-      if (mfa?.required && !mfa.verified) return mfa.factorId ? <TotpVerify factorId={mfa.factorId} /> : <TotpSetup />;
+      // TOTP ixtiyoriy (D-67). Yoqilgan bo'lsa — kod kiritilmaguncha hisob ochilmaydi (bazada ham rol huquqlari yo'q).
+      if (mfa && !mfaSatisfied(mfa) && mfa.factorId) return <TotpVerify factorId={mfa.factorId} />;
       return (
         <>
-          <StudentHome firstName={profile.firstName} roles={roles} staff={Boolean(mfa?.required)} />
+          <StudentHome firstName={profile.firstName} roles={roles} staff={Boolean(mfa?.staff)} />
           <ChangePasswordForm />
+          {mfa?.enrolled ? <TotpEnabled /> : <TotpSetup />}
         </>
       );
     case "pending":

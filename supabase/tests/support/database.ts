@@ -167,6 +167,11 @@ export interface RequestIdentity {
   userId?: string;
   /** Qo'shimcha JWT maydonlari, masalan `{ aal: 'aal2' }`. */
   claims?: Record<string, unknown>;
+  /**
+   * `aal1` seansda TOTP holati: standart — omil yoqilgan (kod kiritilmagan); `'none'` — TOTP umuman yoqilmagan
+   * (ixtiyoriy TOTP, D-67: rol huquqlari parol bilan ham ishlaydi).
+   */
+  mfa?: 'enrolled' | 'none';
 }
 
 const API_ROLES = new Set(['anon', 'authenticated', 'service_role']);
@@ -180,6 +185,17 @@ const API_ROLES = new Set(['anon', 'authenticated', 'service_role']);
  */
 export async function asRole<T>(db: TestDatabase, identity: RequestIdentity, action: () => Promise<T>): Promise<T> {
   if (!API_ROLES.has(identity.role)) throw new Error(`Noma'lum API roli: ${identity.role}`);
+  // `aal1` seans testlarda "TOTP yoqilgan, lekin kod kiritilmagan" holatni bildiradi: TOTP ixtiyoriy (D-67), shu
+  // holatda rol huquqlari ishlamasligi kerak. Omil shu yerda (rol almashtirishdan oldin) qo'shiladi. TOTP yoqmagan
+  // foydalanuvchining parol bilan kirgan seansini sinash uchun — `mfa: 'none'`.
+  if (identity.userId && identity.claims?.aal === 'aal1' && identity.mfa !== 'none') {
+    await db.query(
+      `insert into auth.mfa_factors (id, user_id, factor_type, status, created_at, updated_at)
+       select gen_random_uuid(), u.id, 'totp', 'verified', now(), now() from auth.users u
+       where u.id = $1 and not exists (select 1 from auth.mfa_factors f where f.user_id = u.id and f.status = 'verified')`,
+      [identity.userId],
+    );
+  }
   const claims = {
     role: identity.role,
     ...(identity.userId ? { sub: identity.userId } : {}),
@@ -195,6 +211,14 @@ export async function asRole<T>(db: TestDatabase, identity: RequestIdentity, act
     await db.query('reset role').catch(() => undefined);
     await db.query("select set_config('request.jwt.claims', '', true)").catch(() => undefined);
   }
+}
+
+/** Foydalanuvchiga tasdiqlangan TOTP omili (TOTP yoqilgan hisob; D-67). Test tranzaksiyasi ichida. */
+export async function enrollTotp(db: TestDatabase, userId: string): Promise<void> {
+  await db.query(
+    "insert into auth.mfa_factors (id, user_id, factor_type, status, created_at, updated_at) values (gen_random_uuid(), $1, 'totp', 'verified', now(), now())",
+    [userId],
+  );
 }
 
 let counter = 0;

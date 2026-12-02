@@ -13,7 +13,7 @@ Har bir talabda: raqam, faza, holat (✅ bajarildi · ⏳ rejalashtirilgan). Man
 | AUTH-05 | Email berilsa tasdiqlanadi | 1 | ⏳ |
 | AUTH-06 | Kirish username + parol bilan; tasdiqlanmagan hisob faqat ariza holatini ko'radi | 1 | ✅ (baza, server, sahifa; brauzer testlari bilan) |
 | AUTH-07 | Parol tiklash: email orqali yoki Admin yaratgan bir martalik kod bilan; Admin parolni ko'rmaydi | 1 | 🔄 Admin kodi: baza qismi ✅ (D-56), server va sahifa ⏳; email orqali ⏳ (AUTH-05, B-06) |
-| AUTH-08 | Admin va Expert uchun 2FA (TOTP) majburiy | 1 | ✅ bazada tekshiriladi va interfeysda sozlanadi/so'raladi (D-53), brauzer testlari bilan |
+| AUTH-08 | 2FA (TOTP) — ixtiyoriy, Admin va Expert'ga tavsiya (D-67; avval majburiy) | 1 | ✅ hisob sahifasida yoqiladi; yoqilgan bo'lsa kirishda so'raladi va bazada tekshiriladi, brauzer testlari bilan |
 | AUTH-09 | Seanslar ro'yxati, masofadan tugatish, avtomatik muddat | 1 | ⏳ |
 | AUTH-10 | Yangi qurilmadan kirish haqida ogohlantirish; shubhali faollikni qayd etish | 1 | ⏳ |
 | AUTH-11 | Urinishlar chegarasi (kirish, ro'yxat, tiklash) | 1 | ✅ kirish, ro'yxat, username tekshiruvi (D-51); ⏳ tiklash (AUTH-07 bilan) |

@@ -1,4 +1,3 @@
-import { totp } from "@pilla/supabase/test-support/api";
 import { createClient } from "@supabase/supabase-js";
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import en from "../../messages/en.json";
@@ -22,8 +21,6 @@ test.describe.configure({ mode: "serial" });
 const p = uz.Portfolio;
 let accounts: TestAccounts;
 let adminUsername = "";
-let totpSecret = "";
-let lastStep = -1;
 const created = new Set<string>();
 
 interface TestDoc {
@@ -70,34 +67,13 @@ async function removePortfolio(ids: string[]): Promise<void> {
   await accounts.query("delete from public.portfolio_achievements where id = any($1::uuid[])", [ids]);
 }
 
-async function freshCode(): Promise<string> {
-  let step = Math.floor(Date.now() / 30_000);
-  if (step <= lastStep) {
-    await new Promise((resolve) => setTimeout(resolve, (lastStep + 1) * 30_000 - Date.now() + 500));
-    step = Math.floor(Date.now() / 30_000);
-  }
-  lastStep = step;
-  return totp(totpSecret);
-}
-
-/** Admin kiradi; birinchi marta TOTP sozlanadi, keyin kod bilan tasdiqlanadi. */
+/** Admin kiradi. TOTP ixtiyoriy (D-67) va bu Admin uchun yoqilmagan: parol yetarli. */
 async function signInAdmin(page: Page): Promise<void> {
   const f = uz.Auth.fields;
   await page.goto("/uz/login");
   await page.getByLabel(f.username.label, { exact: true }).fill(adminUsername);
   await page.getByLabel(f.password.label, { exact: true }).fill(accounts.password);
   await page.getByRole("button", { name: uz.Auth.login.submit, exact: true }).click();
-  if (!totpSecret) {
-    await expect(page.getByRole("heading", { level: 1, name: uz.Mfa.setup.title })).toBeVisible();
-    await page.getByRole("button", { name: uz.Mfa.setup.start }).click();
-    totpSecret = (await page.getByTestId("totp-secret").textContent())?.trim() ?? "";
-    await page.getByLabel(uz.Mfa.code.label, { exact: true }).fill(await freshCode());
-    await page.getByRole("button", { name: uz.Mfa.setup.submit }).click();
-  } else {
-    await expect(page.getByRole("heading", { level: 1, name: uz.Mfa.verify.title })).toBeVisible();
-    await page.getByLabel(uz.Mfa.code.label, { exact: true }).fill(await freshCode());
-    await page.getByRole("button", { name: uz.Mfa.verify.submit }).click();
-  }
   await expect(page.getByRole("link", { name: uz.Account.home.adminLink })).toBeVisible();
 }
 

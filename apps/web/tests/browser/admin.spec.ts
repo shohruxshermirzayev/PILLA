@@ -5,8 +5,8 @@ import { TestAccounts } from "./support/accounts";
 import { expectNoAxeViolations, expectNoHorizontalScroll } from "./support/axe";
 
 /**
- * Admin: ikki bosqichli kirish (TOTP), arizalar navbati va qarorlar, foydalanuvchilar — haqiqiy brauzerda.
- * Testlar ketma-ket: birinchisi Admin uchun TOTP'ni sozlaydi, keyingilari shu omil bilan kiradi.
+ * Admin: ixtiyoriy ikki bosqichli kirish (TOTP, D-67), arizalar navbati va qarorlar, foydalanuvchilar — haqiqiy brauzerda.
+ * Testlar ketma-ket: birinchisi Admin uchun TOTP'ni yoqadi, keyingilari shu omil bilan kiradi.
  */
 test.describe.configure({ mode: "serial" });
 
@@ -68,13 +68,14 @@ async function registerStudent(browser: Browser, label: string): Promise<{ page:
 /** Navbatdagi ariza kartasi (foydalanuvchi nomi bo'yicha). */
 const applicationCard = (page: Page, username: string) => page.locator("main li").filter({ hasText: username });
 
-test("Admin birinchi kirishda TOTP sozlaydi; busiz Admin bo'limi ochilmaydi", async ({ page }) => {
+test("TOTP ixtiyoriy (D-67): Admin TOTP'siz Admin bo'limiga kiradi va hisob sahifasida TOTP'ni o'zi yoqadi", async ({ page }) => {
   await signIn(page, adminUsername);
-  await expect(page.getByRole("heading", { level: 1, name: uz.Mfa.setup.title })).toBeVisible();
-
-  // TOTP'siz Admin bo'limiga kirib bo'lmaydi: hisob sahifasiga qaytariladi.
+  // Majburiy sozlash sahifasi yo'q: hisob sahifasi, Admin havolasi va ixtiyoriy TOTP bo'limi.
+  await expect(page.getByRole("link", { name: uz.Account.home.adminLink })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: uz.Mfa.setup.title })).toBeVisible();
   await page.goto("/uz/admin");
-  await expect(page).toHaveURL(/\/uz\/app$/);
+  await expect(page).toHaveURL(/\/uz\/admin$/);
+  await page.goto("/uz/app");
 
   await expectNoAxeViolations(page);
   await page.getByRole("button", { name: uz.Mfa.setup.start }).click();
@@ -90,8 +91,19 @@ test("Admin birinchi kirishda TOTP sozlaydi; busiz Admin bo'limi ochilmaydi", as
 
   await page.getByLabel(uz.Mfa.code.label, { exact: true }).fill(await freshCode());
   await page.getByRole("button", { name: uz.Mfa.setup.submit }).click();
+  await expect(page.getByRole("heading", { level: 2, name: uz.Mfa.enabled.title })).toBeVisible();
   await expect(page.getByRole("link", { name: uz.Account.home.adminLink })).toBeVisible();
   await expect(page.getByText(uz.Account.home.staffIntro)).toBeVisible();
+});
+
+test("TOTP yoqilgach: kod kiritilmaguncha Admin bo'limi ochilmaydi", async ({ browser }) => {
+  const page = await (await browser.newContext()).newPage();
+  await signIn(page, adminUsername);
+  await expect(page.getByRole("heading", { level: 1, name: uz.Mfa.verify.title })).toBeVisible();
+  await page.goto("/uz/admin");
+  await expect(page).toHaveURL(/\/uz\/app$/);
+  await expect(page.getByRole("heading", { level: 1, name: uz.Mfa.verify.title })).toBeVisible();
+  await page.context().close();
 });
 
 test("keyingi kirishda kod so'raladi; Admin arizani ko'rib chiqadi, talaba natijani ko'radi", async ({ page, browser }) => {

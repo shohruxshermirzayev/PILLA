@@ -57,6 +57,21 @@ create table auth.sessions (
   ip inet
 );
 
+-- Ikki bosqichli kirish omillari: TOTP ixtiyoriy (D-67) — rol huquqlari omil TASDIQLANGAN foydalanuvchida aal2 talab
+-- qiladi (`private.mfa_satisfied()`). Nom, tur va qiymatlar haqiqiy GoTrue jadvali bilan bir xil (kerakli ustunlar).
+create type auth.factor_type as enum ('totp', 'webauthn', 'phone', 'recovery_code');
+create type auth.factor_status as enum ('unverified', 'verified');
+create table auth.mfa_factors (
+  id uuid not null primary key,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  friendly_name text,
+  factor_type auth.factor_type not null,
+  status auth.factor_status not null,
+  created_at timestamptz not null,
+  updated_at timestamptz not null,
+  secret text
+);
+
 -- Supabase Auth'da email yagona (SSO hisoblaridan tashqari). Username'ning yagonaligi ham shunga
 -- tayanadi: har bir username bitta texnik manzilga aylanadi (D-45).
 create unique index users_email_partial_key on auth.users (email) where (is_sso_user = false);

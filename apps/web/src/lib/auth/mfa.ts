@@ -3,12 +3,14 @@ import { accessV2 } from "@pilla/shared";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 /**
- * Ikki bosqichli kirish (AUTH-08, TOTP). Admin va Expert rollarining ruxsatlari bazada faqat `aal2`
- * seansda amal qiladi (M4); bu modul foydalanuvchini o'sha holatga olib boradi.
+ * Ikki bosqichli kirish (AUTH-08, TOTP). Ixtiyoriy (D-67): foydalanuvchi hisob sahifasida yoqadi; yoqilgan bo'lsa
+ * kirishda kod so'raladi va rol huquqlari bazada faqat kod bilan tasdiqlangan (`aal2`) seansda amal qiladi.
  */
 export interface MfaState {
-  /** Foydalanuvchining rollaridan biri ikki bosqichli kirishni talab qiladi. */
-  required: boolean;
+  /** Xodim roli (Admin, Expert): TOTP'ni yoqish tavsiya etiladi (majburiy emas, D-67). */
+  staff: boolean;
+  /** Foydalanuvchida tasdiqlangan TOTP omili bor (TOTP yoqilgan). */
+  enrolled: boolean;
   /** Seans ikki bosqichli kirishdan o'tganmi. */
   verified: boolean;
   /** Tasdiqlangan TOTP omili (bo'lsa): kirishda kod shu omil bilan tekshiriladi. */
@@ -20,18 +22,21 @@ export function requiresMfa(roles: readonly string[]): boolean {
 }
 
 /**
+ * TOTP ixtiyoriy (D-67): yoqilmagan bo'lsa parol bilan kirgan seans yetarli; yoqilgan bo'lsa seans kod bilan
+ * tasdiqlangan bo'lishi shart. Bazadagi `private.mfa_satisfied()` bilan bir xil qoida.
+ */
+export function mfaSatisfied(state: Pick<MfaState, "enrolled" | "verified">): boolean {
+  return !state.enrolled || state.verified;
+}
+
+/**
  * `aal` — tekshirilgan tokendagi daraja (`getClaims()` natijasi). Omillar ro'yxati Auth xizmatidan so'raladi
- * (`listFactors` foydalanuvchini server orqali tekshiradi; cookie'dagi ma'lumotga tayanilmaydi).
+ * (faqat tasdiqlangan omillar).
  */
 export async function loadMfaState(session: SupabaseClient, roles: readonly string[], aal: string | null): Promise<MfaState> {
-  const required = requiresMfa(roles);
   const { data: factors } = await session.auth.mfa.listFactors();
-  return {
-    required,
-    verified: aal === "aal2",
-    // `totp` ro'yxatida faqat tasdiqlangan omillar.
-    factorId: factors?.totp?.[0]?.id ?? null,
-  };
+  const factorId = factors?.totp?.[0]?.id ?? null;
+  return { staff: requiresMfa(roles), enrolled: factorId !== null, verified: aal === "aal2", factorId };
 }
 
 export type TotpEnrollment = { factorId: string; qrCode: string; secret: string };
