@@ -35,7 +35,7 @@ export default async function PortfolioPage() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-8 sm:py-20">
       <header className="grid items-center gap-8 md:grid-cols-[minmax(0,15rem)_1fr] md:gap-12">
-        <Suspense fallback={<div className="aspect-[4/5] w-full max-w-60 animate-pulse rounded-3xl bg-surface-2 motion-reduce:animate-none" aria-hidden="true" />}>
+        <Suspense fallback={<div className="aspect-[4/5] w-full max-w-44 animate-pulse md:max-w-60 rounded-3xl bg-surface-2 motion-reduce:animate-none" aria-hidden="true" />}>
           <OwnerPhoto alt={t("owner.photoAlt")} />
         </Suspense>
         <div className="max-w-3xl">
@@ -61,7 +61,7 @@ export default async function PortfolioPage() {
 /** Surat Admin yuklagan bo'lsa ko'rsatiladi; yo'q bo'lsa — ism bosh harflari bilan neytral belgi. */
 async function OwnerPhoto({ alt }: { alt: string }) {
   const photo = await ownerPhoto();
-  const frame = "aspect-[4/5] w-full max-w-60 overflow-hidden rounded-3xl border border-line bg-surface-2 shadow-[0_18px_40px_-24px_rgb(42_27_46/0.55)]";
+  const frame = "aspect-[4/5] w-full max-w-44 overflow-hidden md:max-w-60 rounded-3xl border border-line bg-surface-2 shadow-[0_18px_40px_-24px_rgb(42_27_46/0.55)]";
   if (!photo) {
     return (
       <div className={`${frame} flex items-center justify-center font-serif text-5xl text-muted`} aria-hidden="true">
@@ -87,7 +87,7 @@ async function OwnerPhoto({ alt }: { alt: string }) {
 /** Yuklanish holati: mundarija va kartochkalar shakli (joy oldindan band — sahifa siljimaydi). */
 function AchievementsSkeleton({ label }: { label: string }) {
   return (
-    <div className="mt-8 lg:grid lg:grid-cols-[12rem_1fr] lg:gap-12" aria-busy="true">
+    <div className="mt-8 lg:grid lg:grid-cols-[14rem_1fr] lg:gap-12" aria-busy="true">
       <p className="sr-only" role="status">
         {label}
       </p>
@@ -133,7 +133,7 @@ async function Achievements() {
 
   const groups = groupBySection(result.items);
   return (
-    <div className="mt-8 lg:grid lg:grid-cols-[12rem_1fr] lg:gap-12">
+    <div className="mt-8 lg:grid lg:grid-cols-[14rem_1fr] lg:gap-12">
       <nav aria-label={t("public.contents")} className="mb-10 lg:mb-0">
         <ul className="flex flex-wrap gap-2 lg:sticky lg:top-8 lg:flex-col lg:gap-1">
           {groups.map((group) => (
@@ -153,7 +153,7 @@ async function Achievements() {
       <div className="grid gap-14">
         {groups.map((group) => (
           <section key={group.section} id={sectionId(group.section)} aria-labelledby={`${sectionId(group.section)}-title`} className="scroll-mt-8">
-            <h3 id={`${sectionId(group.section)}-title`} className="flex items-baseline gap-3 font-serif text-xl font-medium">
+            <h3 id={`${sectionId(group.section)}-title`} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 font-serif text-xl font-medium">
               {t(`fields.sections.${group.section}`)}
               <span className="font-sans text-sm font-normal text-muted">{t("public.count", { count: group.items.length })}</span>
             </h3>
@@ -178,7 +178,7 @@ async function AchievementCard({ item }: { item: PublicAchievement }) {
   return (
     <Link
       href={`/portfolio/${item.id}`}
-      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface transition-shadow duration-150 hover:shadow-[0_14px_36px_-18px_rgb(42_27_46/0.5)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface transition-[box-shadow,translate] duration-200 hover:shadow-[0_14px_36px_-18px_rgb(42_27_46/0.5)] motion-safe:hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
     >
       <div className="relative aspect-[4/3] bg-surface-2">
         <Image

@@ -415,7 +415,10 @@
       "back": "All achievements",
       "contents": "Sections",
       "retry": "Try again",
-      "count": "{count, plural, one {# document} other {# documents}}"
+      "count": "{count, plural, one {# document} other {# documents}}",
+      "documentNav": "Other documents",
+      "previousDocument": "Previous document",
+      "nextDocument": "Next document"
     },
     "gallery": {
       "page": "Page {page} of {total}",

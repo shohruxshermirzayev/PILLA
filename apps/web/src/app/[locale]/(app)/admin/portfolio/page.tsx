@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { AdminNav } from "@/components/admin/admin-nav";
@@ -8,7 +9,7 @@ import { AchievementFieldset } from "@/components/portfolio/achievement-fieldset
 import { primaryButton, quietButton } from "@/components/portfolio/buttons";
 import { Link } from "@/i18n/navigation";
 import { loadAdminAchievements, loadOwnerPhoto } from "@/lib/portfolio/server";
-import { isUuid, MAX_PAGES, MAX_PDF_BYTES, MAX_PHOTO_BYTES } from "@/lib/portfolio/shared";
+import { groupBySection, imageVersion, isUuid, MAX_PAGES, MAX_PDF_BYTES, MAX_PHOTO_BYTES, pageImageUrl } from "@/lib/portfolio/shared";
 import { AdminUnavailable, requireAdmin } from "../guard";
 import { portfolioErrorKey } from "./errors";
 
@@ -69,28 +70,56 @@ async function Portfolio({
         {result.items.length === 0 ? (
           <p className="mt-6 rounded-2xl border border-dashed border-line px-6 py-10 text-center text-muted">{t("admin.empty")}</p>
         ) : (
-          <ul className="mt-6 divide-y divide-line rounded-2xl border border-line bg-surface">
-            {result.items.map((item) => (
-              <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-7">
-                <div className="grid gap-1">
-                  <Link href={`/admin/portfolio/${item.id}`} className="font-semibold underline-offset-4 hover:underline">
-                    {item.title}
-                  </Link>
-                  <p className="text-sm text-muted">
-                    {t(`fields.categories.${item.category}`)}
-                    {item.issuedOn && ` · ${format.dateTime(new Date(`${item.issuedOn}T00:00:00Z`), { dateStyle: "long", timeZone: "UTC" })}`}
-                    {item.pageCount !== null && ` · ${t("admin.pages", { count: item.pageCount })}`}
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2 text-sm">
-                  <span className="rounded-full border border-line px-2.5 py-0.5">{t(`admin.status.${item.status}`)}</span>
-                  <span className={`rounded-full px-2.5 py-0.5 ${item.previewStatus === "failed" ? "bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] text-danger" : "bg-surface-2"}`}>
-                    {t(`admin.previewStatus.${item.previewStatus}`)}
-                  </span>
-                </div>
-              </li>
+          <div className="mt-6 grid gap-8">
+            {groupBySection(result.items).map((group) => (
+              <section key={group.section} aria-labelledby={`admin-section-${group.section}`}>
+                <h2 id={`admin-section-${group.section}`} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 font-serif text-lg font-medium">
+                  {t(`fields.sections.${group.section}`)}
+                  <span className="font-sans text-sm font-normal text-muted">{t("public.count", { count: group.items.length })}</span>
+                </h2>
+                <ul className="mt-3 divide-y divide-line rounded-2xl border border-line bg-surface">
+                  {group.items.map((item) => (
+                    <li key={item.id} className="flex flex-wrap items-center gap-4 px-4 py-3 sm:px-5">
+                      <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-lg bg-surface-2" aria-hidden="true">
+                        {item.previewStatus === "ready" && item.pageCount !== null && (
+                          <Image
+                            src={pageImageUrl(item.id, item.revision, 1, imageVersion(item.updatedAt))}
+                            alt=""
+                            fill
+                            sizes="5rem"
+                            unoptimized
+                            className="object-contain p-1.5"
+                          />
+                        )}
+                      </div>
+                      <div className="grid min-w-0 flex-1 gap-1">
+                        <Link href={`/admin/portfolio/${item.id}`} className="font-semibold underline-offset-4 hover:underline">
+                          {item.title}
+                        </Link>
+                        <p className="text-sm text-muted">
+                          {t(`fields.categories.${item.category}`)}
+                          {item.issuedOn && ` · ${format.dateTime(new Date(`${item.issuedOn}T00:00:00Z`), { dateStyle: "long", timeZone: "UTC" })}`}
+                          {item.pageCount !== null && ` · ${t("admin.pages", { count: item.pageCount })}`}
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap gap-2 text-sm">
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 ${item.status === "published" ? "bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-primary" : "border border-line"}`}
+                        >
+                          {t(`admin.status.${item.status}`)}
+                        </span>
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 ${item.previewStatus === "failed" ? "bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] text-danger" : "bg-surface-2"}`}
+                        >
+                          {t(`admin.previewStatus.${item.previewStatus}`)}
+                        </span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </section>
             ))}
-          </ul>
+          </div>
         )}
       </section>
 

@@ -415,7 +415,10 @@
       "back": "Barcha yutuqlar",
       "contents": "Boʻlimlar",
       "retry": "Qayta urinish",
-      "count": "{count, plural, one {# ta hujjat} other {# ta hujjat}}"
+      "count": "{count, plural, one {# ta hujjat} other {# ta hujjat}}",
+      "documentNav": "Boshqa hujjatlar",
+      "previousDocument": "Oldingi hujjat",
+      "nextDocument": "Keyingi hujjat"
     },
     "gallery": {
       "page": "{page}-sahifa, jami {total}",

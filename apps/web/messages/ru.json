@@ -415,7 +415,10 @@
       "back": "Все достижения",
       "contents": "Разделы",
       "retry": "Попробовать снова",
-      "count": "{count, plural, one {# документ} few {# документа} many {# документов} other {# документа}}"
+      "count": "{count, plural, one {# документ} few {# документа} many {# документов} other {# документа}}",
+      "documentNav": "Другие документы",
+      "previousDocument": "Предыдущий документ",
+      "nextDocument": "Следующий документ"
     },
     "gallery": {
       "page": "Страница {page} из {total}",

@@ -6,7 +6,7 @@ import { PageGallery } from "@/components/portfolio/page-gallery";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { publishedAchievements } from "@/lib/portfolio/public";
-import { PLACEHOLDER_ID, isUuid, pageImageUrl } from "@/lib/portfolio/shared";
+import { groupBySection, PLACEHOLDER_ID, isUuid, pageImageUrl } from "@/lib/portfolio/shared";
 
 export function generateStaticParams() {
   return [{ id: PLACEHOLDER_ID }];
@@ -74,23 +74,60 @@ async function Achievement({ params }: { params: PageProps<"/[locale]/portfolio/
     src: pageImageUrl(item.id, item.revision, index + 1),
     alt: t("gallery.pageAlt", { title: item.title, page: index + 1 }),
   }));
-  const meta = [
-    t(`fields.sections.${item.section}`),
-    t(`fields.categories.${item.category}`),
-    item.issuer,
-    item.issuedOn && format.dateTime(new Date(`${item.issuedOn}T00:00:00Z`), { dateStyle: "long", timeZone: "UTC" }),
-  ].filter(Boolean);
+  const details: [string, string][] = [
+    [t("fields.section"), t(`fields.sections.${item.section}`)],
+    [t("fields.category"), t(`fields.categories.${item.category}`)],
+    ...(item.issuer ? ([[t("fields.issuer"), item.issuer]] as [string, string][]) : []),
+    ...(item.issuedOn
+      ? ([[t("fields.issuedOn"), format.dateTime(new Date(`${item.issuedOn}T00:00:00Z`), { dateStyle: "long", timeZone: "UTC" })]] as [string, string][])
+      : []),
+    [t("admin.pagesTitle"), String(item.pageCount)],
+  ];
+
+  // Oldingi va keyingi hujjat — ochiq sahifadagi tartibda (guruhlar, guruh ichida yangisi birinchi).
+  const ordered = groupBySection(result.items).flatMap((group) => group.items);
+  const index = ordered.findIndex((candidate) => candidate.id === item.id);
+  const previous = index > 0 ? ordered[index - 1] : undefined;
+  const next = index >= 0 && index < ordered.length - 1 ? ordered[index + 1] : undefined;
+  const neighbour =
+    "group flex min-h-11 flex-col justify-center gap-0.5 rounded-xl border border-line px-4 py-3 transition-colors duration-150 hover:border-primary";
 
   return (
     <article className="mt-8">
       <header className="max-w-3xl">
-        <h1 className="font-serif text-[clamp(1.75rem,4vw,2.5rem)] leading-tight font-medium">{item.title}</h1>
-        <p className="mt-2 text-muted">{meta.join(" · ")}</p>
+        <p className="text-sm font-medium text-primary">{t(`fields.sections.${item.section}`)}</p>
+        <h1 className="mt-2 font-serif text-[clamp(1.75rem,4vw,2.5rem)] leading-tight font-medium text-balance">{item.title}</h1>
         {item.description && <p className="mt-4 leading-relaxed whitespace-pre-line">{item.description}</p>}
+        <dl className="mt-6 grid gap-x-8 gap-y-3 border-y border-line py-5 text-[0.95rem] sm:grid-cols-[auto_1fr]">
+          {details.map(([term, value]) => (
+            <div key={term} className="contents">
+              <dt className="text-muted">{term}</dt>
+              <dd className="font-medium">{value}</dd>
+            </div>
+          ))}
+        </dl>
       </header>
       <div className="mt-10">
         <PageGallery pages={pages} title={item.title} optimize />
       </div>
+      {(previous || next) && (
+        <nav aria-label={t("public.documentNav")} className="mt-14 grid gap-4 border-t border-line pt-8 sm:grid-cols-2">
+          {previous ? (
+            <Link href={`/portfolio/${previous.id}`} className={neighbour} rel="prev">
+              <span className="text-sm text-muted">← {t("public.previousDocument")}</span>
+              <span className="font-medium leading-snug group-hover:text-primary">{previous.title}</span>
+            </Link>
+          ) : (
+            <span aria-hidden="true" />
+          )}
+          {next && (
+            <Link href={`/portfolio/${next.id}`} className={`${neighbour} sm:text-right`} rel="next">
+              <span className="text-sm text-muted">{t("public.nextDocument")} →</span>
+              <span className="font-medium leading-snug group-hover:text-primary">{next.title}</span>
+            </Link>
+          )}
+        </nav>
+      )}
     </article>
   );
 }

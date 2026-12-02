@@ -415,7 +415,10 @@
       "back": "Барча ютуқлар",
       "contents": "Бўлимлар",
       "retry": "Қайта уриниш",
-      "count": "{count, plural, one {# та ҳужжат} other {# та ҳужжат}}"
+      "count": "{count, plural, one {# та ҳужжат} other {# та ҳужжат}}",
+      "documentNav": "Бошқа ҳужжатлар",
+      "previousDocument": "Олдинги ҳужжат",
+      "nextDocument": "Кейинги ҳужжат"
     },
     "gallery": {
       "page": "{page}-саҳифа, жами {total}",

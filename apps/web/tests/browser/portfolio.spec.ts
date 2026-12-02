@@ -103,6 +103,12 @@ async function signInAdmin(page: Page): Promise<void> {
 
 const status = (page: Page) => page.locator("[data-preview-status]");
 
+/** Dizaynni ko'z bilan tekshirish uchun ixtiyoriy skrinshot (faqat PORTFOLIO_SCREENSHOT_DIR berilsa; CI'da yo'q). */
+async function snapshot(page: Page, name: string): Promise<void> {
+  const dir = process.env.PORTFOLIO_SCREENSHOT_DIR;
+  if (dir) await page.screenshot({ path: `${dir}/${name}.png`, fullPage: true });
+}
+
 /** Admin yuklash formasi orqali yangi yutuq; yutuq sahifasining id va reviziyasi qaytadi. */
 async function upload(page: Page, doc: { title: string; pdf: Buffer }, fields: { section: string; category: string; issuedOn: string; sortOrder: number }) {
   await page.goto("/uz/admin/portfolio");
@@ -149,6 +155,10 @@ test("Admin PDF yuklaydi: sahifa rasmlari brauzerda chiziladi va hujjat e'lon qi
   await page.getByRole("button", { name: p.admin.publish, exact: true }).click();
   await expect(status(page)).toHaveAttribute("data-portfolio-status", "published");
   await expectNoAxeViolations(page);
+  await snapshot(page, "admin-item");
+  await page.goto("/uz/admin/portfolio");
+  await expectNoAxeViolations(page);
+  await snapshot(page, "admin-list");
 });
 
 test("yonboshlab skaner qilingan hujjat: burish sahifani yangilamasdan rasmlarni qayta chizadi", async ({ page }) => {
@@ -240,6 +250,8 @@ test("hujjat sahifasi: barcha sahifalar, kattalashtirish oynasi (← → Esc), o
   await expect(dialog.getByText(p.gallery.page.replace("{page}", "1").replace("{total}", "2"))).toBeVisible();
   await page.keyboard.press("ArrowRight");
   await expect(dialog.getByText(p.gallery.page.replace("{page}", "2").replace("{total}", "2"))).toBeVisible();
+  // Oxirgi sahifada "→" o'chadi: fokus oynadan tushib qolmasligi kerak.
+  await expect(dialog.locator(":focus")).toHaveCount(1);
   await page.keyboard.press("ArrowLeft");
   await expect(dialog.getByText(p.gallery.page.replace("{page}", "1").replace("{total}", "2"))).toBeVisible();
   await page.keyboard.press("Escape");
