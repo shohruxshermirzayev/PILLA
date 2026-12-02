@@ -21,16 +21,23 @@ export const pageClass = "mx-auto w-full max-w-6xl px-4 py-8 sm:px-8 sm:py-12";
 export const titleClass = "font-serif text-[clamp(1.75rem,4vw,2.375rem)] leading-tight font-medium";
 
 type Tone = "neutral" | "primary" | "success" | "warning" | "danger";
-const TONES: Record<Tone, string> = {
-  neutral: "border border-line text-muted",
-  primary: "bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-primary",
-  success: "bg-[color-mix(in_srgb,var(--success)_14%,transparent)] text-success",
-  warning: "bg-[color-mix(in_srgb,var(--warning)_14%,transparent)] text-warning",
-  danger: "bg-[color-mix(in_srgb,var(--danger)_12%,transparent)] text-danger",
+// Matn doim asosiy rangda (yorug' mavzuda yashil va to'q sariq matn och fonda 4,5:1 ga yetmaydi); holat rangi —
+// fon va nuqtada. Holat matnning o'zida aytiladi, rang qo'shimcha belgi.
+const TONES: Record<Tone, { box: string; dot: string }> = {
+  neutral: { box: "border border-line", dot: "bg-muted" },
+  primary: { box: "bg-[color-mix(in_srgb,var(--primary)_12%,transparent)]", dot: "bg-primary" },
+  success: { box: "bg-[color-mix(in_srgb,var(--success)_14%,transparent)]", dot: "bg-success" },
+  warning: { box: "bg-[color-mix(in_srgb,var(--warning)_16%,transparent)]", dot: "bg-warning" },
+  danger: { box: "bg-[color-mix(in_srgb,var(--danger)_12%,transparent)]", dot: "bg-danger" },
 };
 
 export function Badge({ tone = "neutral", children }: { tone?: Tone; children: ReactNode }) {
-  return <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-sm whitespace-nowrap ${TONES[tone]}`}>{children}</span>;
+  return (
+    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-sm whitespace-nowrap text-ink ${TONES[tone].box}`}>
+      <span aria-hidden="true" className={`h-1.5 w-1.5 shrink-0 rounded-full ${TONES[tone].dot}`} />
+      {children}
+    </span>
+  );
 }
 
 export const OBSERVATION_TONE = { in_progress: "primary", submitted: "warning", returned: "danger", graded: "success" } as const;
@@ -93,5 +100,14 @@ export function DraftNotice({ children }: { children: ReactNode }) {
     <div role="note" className="rounded-xl border border-[color-mix(in_srgb,var(--warning)_45%,transparent)] bg-[color-mix(in_srgb,var(--warning)_8%,transparent)] px-4 py-3 text-[0.95rem] leading-snug">
       {children}
     </div>
+  );
+}
+
+/** <details> ochilish belgisi (ota elementda `group` bo'lishi kerak). */
+export function Chevron() {
+  return (
+    <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0 text-muted transition-transform duration-150 group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" focusable="false">
+      <path d="m5 7.5 5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }

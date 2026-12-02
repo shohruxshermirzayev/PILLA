@@ -38,7 +38,7 @@ export function ReviewForm({ submissionId, rubric }: { submissionId: string; rub
             <span className="text-sm text-muted">{t("weight", { weight: criterion.weight })}</span>
           </div>
           {criterion.focus && pickText(criterion.focus, locale) && <p className="mt-1 text-sm leading-relaxed text-muted">{pickText(criterion.focus, locale)}</p>}
-          <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {[...rubric.levels]
               .sort((a, b) => b.value - a.value)
               .map((level) => {

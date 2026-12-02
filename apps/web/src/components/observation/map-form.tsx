@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import type { Note } from "@/lib/observation/server";
 import { type Answers, formatTimestamp, type MapStructure, pickText, type Rating, RATINGS, type SectionAnswer, type SectionGap, ANALYSIS_MAX } from "@/lib/observation/shared";
-import { textareaClass } from "./ui";
+import { Chevron, textareaClass } from "./ui";
 
 /**
  * Diagnostik kuzatuv xaritasi: har bir bo'limda ko'rsatkichlar (4 baho), tahlil matni va dalil — shu bo'limga
@@ -52,7 +52,7 @@ export function MapForm({
               <span
                 aria-hidden="true"
                 className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold tabular-nums ${
-                  gap ? "border border-line text-muted" : "bg-[color-mix(in_srgb,var(--success)_16%,transparent)] text-success"
+                  gap ? "border border-line text-muted" : "bg-success text-bg"
                 }`}
               >
                 {gap ? index + 1 : "✓"}
@@ -62,9 +62,7 @@ export function MapForm({
                 {section.group === "synthesis" && <span className="ml-2 text-sm font-normal text-muted">{t("synthesis")}</span>}
               </span>
               <span className="sr-only">{gap ? t("incomplete") : t("complete")}</span>
-              <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0 text-muted transition-transform duration-150 group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" focusable="false">
-                <path d="m5 7.5 5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+              <Chevron />
             </summary>
 
             <div className="grid gap-5 border-t border-line px-4 py-4 sm:px-5">

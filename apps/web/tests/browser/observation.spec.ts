@@ -1,0 +1,352 @@
+import path from "node:path";
+import { createClient } from "@supabase/supabase-js";
+import { type Browser, expect, type Page, test } from "@playwright/test";
+import en from "../../messages/en.json";
+import ru from "../../messages/ru.json";
+import uzCyrl from "../../messages/uz-Cyrl.json";
+import uz from "../../messages/uz.json";
+import { TestAccounts } from "./support/accounts";
+import { expectNoAxeViolations, expectNoHorizontalScroll } from "./support/axe";
+
+/**
+ * P moduli — Pedagogik kuzatuv (docs/modules/pedagogical-observation/) haqiqiy brauzer va haqiqiy Supabase bilan:
+ * Admin xarita va rubrikani tasdiqlaydi, dars yaratadi, video va muqova yuklaydi, rozilikni tasdiqlab e'lon qiladi;
+ * talaba darsni topadi, videoni ko'radi, vaqt belgili qayd qo'shadi/tahrirlaydi/o'chiradi, xaritani to'ldiradi
+ * (avtosaqlash, sahifa yangilangach saqlangan), topshiradi; Admin qaytaradi; talaba tuzatib qayta topshiradi; Admin
+ * baholaydi; talaba natija va tarixni ko'radi. Kirish nazorati va 4 til ham tekshiriladi.
+ *
+ * Video — sintetik sinov tasviri (fixtures/sample-lesson.mp4, VP9, 6 soniya): haqiqiy odam tasviri ishlatilmaydi.
+ * Testlar ketma-ket; yaratilgan fayllar Storage API orqali, qatorlar sinov hisoblari bilan birga o'chiriladi.
+ */
+test.describe.configure({ mode: "serial" });
+
+const o = uz.Observation;
+const VIDEO = path.join(__dirname, "fixtures", "sample-lesson.mp4");
+const POSTER = path.join(__dirname, "fixtures", "sample-poster.png");
+const fill = (template: string, values: Record<string, string | number>) => template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ""));
+
+/** Next.js oldingi sahifalarni yashirin saqlaydi: tekshiruv faqat ko'rinib turgan elementga. */
+const shown = (page: Page, text: string | RegExp, exact = false) => page.getByText(text, { exact }).filter({ visible: true }).first();
+
+/** Dizaynni ko'z bilan tekshirish uchun ixtiyoriy skrinshot (faqat OBSERVATION_SCREENSHOT_DIR berilsa; CI'da yo'q). */
+async function snapshot(page: Page, name: string): Promise<void> {
+  const dir = process.env.OBSERVATION_SCREENSHOT_DIR;
+  if (!dir) return;
+  await page.screenshot({ path: `${dir}/${name}.png`, fullPage: true });
+  await page.emulateMedia({ colorScheme: "dark" });
+  // Rang o'tishlari (150 ms) tugashini kutish: aks holda skrinshotda oraliq ranglar chiqadi.
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${dir}/${name}-dark.png`, fullPage: true });
+  await page.emulateMedia({ colorScheme: "light" });
+}
+
+/** Xarita bo'limini ochadi (yopiq bo'lsa sarlavhasini bosib). */
+async function openSection(page: Page, code: string): Promise<void> {
+  const section = page.locator(`#section-${code}`).filter({ visible: true }).first();
+  if (!(await section.evaluate((element: HTMLDetailsElement) => element.open))) await section.locator("summary").click();
+  await expect(section).toHaveAttribute("open", "");
+}
+
+let accounts: TestAccounts;
+let adminUsername = "";
+let learnerUsername = "";
+let adminPage: Page;
+let learnerPage: Page;
+let lessonId = "";
+let observationId = "";
+const names = { map: "", rubric: "", lesson: "", sectionA: "Darsning maqsadi", sectionB: "Umumiy xulosa" };
+const indicators = ["Maqsad o'quvchilarga tushunarli aytildi", "Topshiriqlar maqsadga xizmat qildi"];
+const criteria = ["Dalillar sifati", "Xulosa asosliligi"];
+
+const MAP = {
+  sections: [
+    {
+      code: "goal",
+      group: "observation",
+      title: { uz: names.sectionA },
+      indicators: indicators.map((text, index) => ({ code: `goal_i${index + 1}`, text: { uz: text } })),
+      analysis: { prompt: { uz: "Maqsadga erishilganini qanday dalillar ko'rsatdi?" }, required: true, minChars: 30 },
+      evidence: { required: true, min: 1 },
+    },
+    {
+      code: "summary",
+      group: "synthesis",
+      title: { uz: names.sectionB },
+      indicators: [],
+      analysis: { prompt: { uz: "Asosiy xulosangiz va tavsiyangiz" }, required: true, minChars: 20 },
+      evidence: { required: false, min: 0 },
+    },
+  ],
+};
+const RUBRIC = {
+  levels: [
+    { value: 1, label: { uz: "Boshlang'ich" } },
+    { value: 2, label: { uz: "Rivojlanayotgan" } },
+    { value: 3, label: { uz: "Yetarli" } },
+    { value: 4, label: { uz: "Namunali" } },
+  ],
+  criteria: [
+    { code: "evidence", title: { uz: criteria[0] }, weight: 60, descriptors: { "4": { uz: "Har bir xulosa vaqt belgili dalil bilan." } } },
+    { code: "conclusion", title: { uz: criteria[1] }, weight: 40 },
+  ],
+  bands: [
+    { min: 88, label: { uz: "Yuqori daraja" } },
+    { min: 75, label: { uz: "Yaxshi daraja" } },
+    { min: 50, label: { uz: "Rivojlanish bosqichi" } },
+    { min: 0, label: { uz: "Boshlang'ich bosqich" } },
+  ],
+};
+
+test.beforeAll(async ({ browser }) => {
+  accounts = await TestAccounts.connect();
+  adminUsername = await accounts.admin();
+  learnerUsername = await accounts.activeUser("po_learner");
+  const s = accounts.suffix;
+  names.map = `Sinov xaritasi ${s}`;
+  names.rubric = `Sinov rubrikasi ${s}`;
+  names.lesson = `Sinov darsi: unli tovushlar ${s}`;
+  // Xarita va rubrika qoralamalari — Admin nomidan (aal2) baza funksiyasi orqali; tasdiqlash interfeysda tekshiriladi.
+  const adminId = await accounts.userId(adminUsername);
+  await asUser(adminId, "select public.po_create_map_version($1, $2, $3)", [`br_map_${s}`, { uz: names.map }, MAP]);
+  await asUser(adminId, "select public.po_create_rubric_version($1, $2, $3)", [`br_rubric_${s}`, { uz: names.rubric }, RUBRIC]);
+  adminPage = await signedIn(browser, adminUsername);
+  learnerPage = await signedIn(browser, learnerUsername);
+});
+
+test.afterAll(async () => {
+  try {
+    if (lessonId) {
+      const storage = createClient(process.env.SUPABASE_API_URL!, process.env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false } }).storage;
+      const listed = await storage.from("observation-media").list(`lessons/${lessonId}`);
+      const files = (listed.data ?? []).map((entry) => `lessons/${lessonId}/${entry.name}`);
+      if (files.length) await storage.from("observation-media").remove(files);
+    }
+  } finally {
+    await accounts?.cleanup();
+  }
+});
+
+async function asUser(userId: string, sql: string, params: unknown[]): Promise<void> {
+  await accounts.query("begin");
+  try {
+    await accounts.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify({ sub: userId, role: "authenticated", aal: "aal2" })]);
+    await accounts.query("set local role authenticated");
+    await accounts.query(sql, params);
+    await accounts.query("commit");
+  } catch (error) {
+    await accounts.query("rollback");
+    throw error;
+  }
+}
+
+async function signedIn(browser: Browser, username: string): Promise<Page> {
+  const page = await (await browser.newContext({ locale: "uz-UZ" })).newPage();
+  // Tasdiqlash oynalari (window.confirm) — "Ha".
+  page.on("dialog", (dialog) => void dialog.accept());
+  const f = uz.Auth.fields;
+  await page.goto("/uz/login");
+  await page.getByLabel(f.username.label, { exact: true }).fill(username);
+  await page.getByLabel(f.password.label, { exact: true }).fill(accounts.password);
+  await page.getByRole("button", { name: uz.Auth.login.submit, exact: true }).click();
+  await expect(page).toHaveURL(/\/uz\/app$/);
+  return page;
+}
+
+test("Admin: xarita va rubrikani tasdiqlaydi, dars yaratadi, video va muqova yuklaydi, rozilik bilan e'lon qiladi", async () => {
+  const page = adminPage;
+  const m = o.manage;
+  for (const title of [names.map, names.rubric]) {
+    await page.goto("/uz/observation/manage/versions");
+    await page.getByRole("link", { name: `${title} — v1` }).click();
+    await page.getByRole("button", { name: m.versions.approve }).click();
+    await expect(shown(page, o.versionStatus.approved, true)).toBeVisible();
+  }
+
+  await page.goto("/uz/observation/manage/lessons/new");
+  await page.getByRole("textbox", { name: m.form.title, exact: true }).fill(names.lesson);
+  await page.getByRole("textbox", { name: m.form.topic, exact: true }).fill("Unli tovushlar");
+  await page.getByLabel(m.form.objective).fill("O'quvchilar unli tovushlarni eshitib ajrata oladi va misol keltiradi.");
+  await page.getByLabel(m.form.instructions).fill("O'qituvchi savollaridan keyin kutish vaqtiga e'tibor bering.");
+  await page.getByLabel(m.form.map, { exact: true }).selectOption({ label: `${names.map} — v1 (${o.versionStatus.approved})` });
+  await page.getByLabel(m.form.rubric, { exact: true }).selectOption({ label: `${names.rubric} — v1 (${o.versionStatus.approved})` });
+  await page.getByRole("button", { name: m.form.create }).click();
+  await expect(page).toHaveURL(/\/uz\/observation\/manage\/lessons\/[0-9a-f-]{36}\?created=1$/);
+  lessonId = /lessons\/([0-9a-f-]{36})/.exec(page.url())![1]!;
+  await expect(shown(page, m.created)).toBeVisible();
+
+  await page.getByLabel(m.media.chooseVideo).setInputFiles(VIDEO);
+  await page.getByRole("button", { name: m.media.upload, exact: true }).first().click();
+  await expect(shown(page, m.media.uploaded)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByLabel(m.media.replaceVideo)).toBeVisible();
+  await page.getByLabel(m.media.choosePoster).setInputFiles(POSTER);
+  await page.getByRole("button", { name: m.media.upload, exact: true }).nth(1).click();
+  await expect(page.getByLabel(m.media.replacePoster)).toBeVisible({ timeout: 30_000 });
+  // Brauzer o'qigan davomiylik saqlangan (0:06).
+  await expect(shown(page, /^0:06/)).toBeVisible();
+
+  await page.getByRole("button", { name: m.confirmConsent }).click();
+  await expect(shown(page, fill(m.consentGiven, { date: "" }).replace(/\.$/, "").trim())).toBeVisible();
+  await page.getByRole("button", { name: m.publish, exact: true }).click();
+  await expect(shown(page, o.lessonStatus.published, true)).toBeVisible();
+  // E'lon qilingach video almashtirilmaydi.
+  await expect(shown(page, m.mediaLocked)).toBeVisible();
+  await snapshot(page, "manage-lesson");
+});
+
+test("talaba: darsni topadi, videoni ko'radi, qaydlar bilan xaritani to'ldiradi va topshiradi", async () => {
+  const page = learnerPage;
+  await page.goto("/uz/observation");
+  await expect(page.getByRole("heading", { level: 1, name: o.home.title })).toBeVisible();
+  // Kutubxona qidiruvi.
+  await snapshot(page, "home");
+  await page.getByLabel(o.library.search).fill(accounts.suffix);
+  await expect(shown(page, fill(o.library.found, { count: 1 }))).toBeVisible();
+  await page.getByRole("link", { name: names.lesson }).click();
+  await expect(page).toHaveURL(new RegExp(`/uz/observation/lessons/${lessonId}$`));
+  await page.getByRole("button", { name: o.lesson.start }).click();
+
+  // Video server orqali yuklanadi; boshqaruv ishlaydi.
+  const video = page.locator("video");
+  await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.readyState), { timeout: 20_000 }).toBeGreaterThan(0);
+  await expect(shown(page, "0:00 / 0:06")).toBeVisible();
+  await snapshot(page, "workspace-start");
+  await page.getByRole("button", { name: fill(o.player.forward, { seconds: 10 }) }).click();
+  await expect.poll(() => video.evaluate((element: HTMLVideoElement) => Math.round(element.currentTime))).toBe(6);
+  await page.getByRole("button", { name: fill(o.player.back, { seconds: 10 }) }).click();
+  await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.currentTime)).toBe(0);
+  await page.getByLabel(o.player.speed).selectOption("1.5");
+  await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.playbackRate)).toBe(1.5);
+
+  // Qayd: qo'shish (bo'limga dalil), tahrirlash; ikkinchisini qo'shib o'chirish.
+  const n = o.notes;
+  await page.getByRole("textbox", { name: n.newLabel, exact: true }).fill("O'qituvchi maqsadni doskaga yozdi");
+  await page.getByLabel(n.time, { exact: true }).fill("0:03");
+  await page.getByLabel(n.section).selectOption({ label: names.sectionA });
+  await page.getByRole("button", { name: n.add }).click();
+  await expect(page.getByRole("region", { name: n.title }).getByRole("button", { name: fill(n.jump, { time: "0:03" }) })).toBeVisible();
+  // Qayd xarita bo'limida dalil sifatida ham ko'rinadi.
+  await expect(page.locator("#section-goal").getByRole("button", { name: fill(o.map.jump, { time: "0:03" }) })).toBeVisible();
+  await expect(page.getByRole("button", { name: fill(o.player.jumpToNote, { time: "0:03" }) })).toBeVisible();
+  await page.getByRole("button", { name: fill(n.editAt, { time: "0:03" }) }).click();
+  await page.getByRole("textbox", { name: n.editLabel, exact: true }).fill("O'qituvchi maqsadni doskaga yozdi va o'quvchilar bilan o'qidi");
+  await page.getByRole("button", { name: n.update }).click();
+  await expect(shown(page, "o'quvchilar bilan o'qidi")).toBeVisible();
+  // Tahrirlashda vaqt saqlanadi (joriy video vaqti bilan almashtirilmaydi).
+  await expect(page.getByRole("region", { name: n.title }).getByRole("button", { name: fill(n.jump, { time: "0:03" }) })).toBeVisible();
+  await page.getByRole("textbox", { name: n.newLabel, exact: true }).fill("Vaqtincha qayd");
+  await page.getByLabel(n.time, { exact: true }).fill("5");
+  await page.getByRole("button", { name: n.add }).click();
+  await page.getByRole("button", { name: fill(n.deleteAt, { time: "0:05" }) }).click();
+  await expect(page.getByText("Vaqtincha qayd").filter({ visible: true })).toHaveCount(0);
+
+  // Xarita: hali to'liq emas — topshirish o'chiq.
+  await expect(page.getByRole("button", { name: o.workspace.submit })).toBeDisabled();
+  for (const indicator of indicators) {
+    await page.getByRole("radiogroup", { name: indicator }).getByText(o.ratings.observed, { exact: true }).click();
+  }
+  await page.getByLabel(MAP.sections[0]!.analysis.prompt.uz).fill("Maqsad doskada yozildi va dars oxirida o'quvchilar bilan tekshirildi (0:03).");
+  await openSection(page, "summary");
+  await page.getByLabel(MAP.sections[1]!.analysis.prompt.uz).fill("Maqsadni dars oxirida qayta tekshirish odat bo'lsin.");
+  await expect(shown(page, /^Saqlandi/)).toBeVisible({ timeout: 15_000 });
+
+  // Sahifa yangilangach hammasi saqlangan.
+  await page.reload();
+  await expect(page.getByLabel(MAP.sections[0]!.analysis.prompt.uz)).toHaveValue(/dars oxirida o'quvchilar bilan tekshirildi/);
+  await expect(page.getByRole("radiogroup", { name: indicators[0]! }).getByRole("radio", { name: o.ratings.observed })).toBeChecked();
+  await expect(shown(page, "o'quvchilar bilan o'qidi")).toBeVisible();
+  await expect(page.getByRole("region", { name: n.title }).getByRole("button", { name: fill(n.jump, { time: "0:03" }) })).toBeVisible();
+  await expectNoAxeViolations(page);
+  await snapshot(page, "workspace");
+
+  await page.getByRole("button", { name: o.workspace.submit }).click();
+  await page.getByRole("button", { name: o.workspace.confirmYes }).click();
+  await expect(page).toHaveURL(/\/uz\/observation\/results\/[0-9a-f-]{36}\?submitted=1$/);
+  observationId = /results\/([0-9a-f-]{36})/.exec(page.url())![1]!;
+  await expect(shown(page, o.results.submittedMessage)).toBeVisible();
+  await expect(shown(page, fill(o.results.awaiting, { attempt: 1 }))).toBeVisible();
+});
+
+async function review(decision: "returned" | "graded", levels: [number, number], comment: string) {
+  const page = adminPage;
+  await page.goto("/uz/observation/review");
+  await page.getByRole("link", { name: "Karimova Aziza" }).first().click();
+  await expect(page.getByRole("heading", { level: 1, name: names.lesson })).toBeVisible();
+  for (const [index, title] of criteria.entries()) {
+    await page.getByRole("group", { name: title }).getByRole("radio", { name: new RegExp(`^${levels[index]} — `) }).check();
+  }
+  if (decision === "graded") await snapshot(page, "review");
+  await page.getByLabel(decision === "returned" ? o.review.improvements : o.review.strengths, { exact: true }).fill(comment);
+  await page.getByRole("button", { name: decision === "returned" ? o.review.return : o.review.grade, exact: true }).click();
+  await expect(shown(page, decision === "returned" ? o.review.returnedMessage : o.review.gradedMessage)).toBeVisible();
+}
+
+test("Admin qaytaradi, talaba tuzatib qayta topshiradi, Admin baholaydi; natija va tarix ko'rinadi", async () => {
+  await review("returned", [2, 2], "Xulosani dalil bilan kengaytiring.");
+
+  const page = learnerPage;
+  await page.goto(`/uz/observation/lessons/${lessonId}`);
+  await expect(shown(page, o.lesson.returnedTitle)).toBeVisible();
+  await expect(shown(page, "Xulosani dalil bilan kengaytiring.")).toBeVisible();
+  await openSection(page, "summary");
+  await page.getByLabel(MAP.sections[1]!.analysis.prompt.uz).fill("Maqsadni dars oxirida qayta tekshirish odat bo'lsin: 0:03 dagi lahza buni ko'rsatdi.");
+  await expect(shown(page, /^Saqlandi/)).toBeVisible({ timeout: 15_000 });
+  await page.getByRole("button", { name: o.workspace.resubmit }).click();
+  await page.getByRole("button", { name: o.workspace.confirmYes }).click();
+  await expect(shown(page, fill(o.results.awaiting, { attempt: 2 }))).toBeVisible();
+
+  await review("graded", [4, 3], "Dalillar aniq va vaqt belgisi bilan.");
+
+  await page.goto(`/uz/observation/results/${observationId}`);
+  // 60 × 4/4 + 40 × 3/4 = 90 → "Yuqori daraja" (≥ 88).
+  await expect(shown(page, "90%")).toBeVisible();
+  await expect(shown(page, "Yuqori daraja")).toBeVisible();
+  await expect(shown(page, "Dalillar aniq va vaqt belgisi bilan.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: o.results.historyTitle })).toBeVisible();
+  await expect(shown(page, fill(o.results.attempt, { attempt: 1 }))).toBeVisible();
+  await expect(shown(page, o.results.aiNotice)).toBeVisible();
+  await expectNoAxeViolations(page);
+  await snapshot(page, "results");
+});
+
+test("kirish nazorati: talaba boshqaruvga kira olmaydi; video faqat kirgan foydalanuvchiga Range bilan beriladi", async ({ browser }) => {
+  const page = learnerPage;
+  // Sahifa oqim bilan yuboriladi: "topilmadi" holati sahifa mazmunida (HTTP holati qobiq yuborilgach o'zgarmaydi).
+  for (const path of ["/uz/observation/manage", "/uz/observation/review", "/uz/observation/manage/versions", `/uz/observation/manage/lessons/${lessonId}`]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { name: uz.NotFound.title })).toBeVisible();
+  }
+  await expect(page.getByRole("link", { name: o.nav.manage })).toHaveCount(0);
+  const partial = await page.request.get(`/api/observation/lessons/${lessonId}/video`, { headers: { Range: "bytes=0-99" } });
+  expect(partial.status()).toBe(206);
+  expect(partial.headers()["content-range"]).toMatch(/^bytes 0-99\//);
+  expect((await partial.body()).byteLength).toBe(100);
+
+  const anonymous = await (await browser.newContext()).request.get(`/api/observation/lessons/${lessonId}/video`);
+  expect(anonymous.status()).toBe(404);
+  const anonymousPage = await (await browser.newContext()).newPage();
+  await anonymousPage.goto("/uz/observation");
+  await expect(anonymousPage).toHaveURL(/\/uz\/login$/);
+});
+
+test("telefon (360 px): bosh sahifa, dars va natijalar gorizontal aylanmaydi", async () => {
+  const page = learnerPage;
+  await page.setViewportSize({ width: 360, height: 780 });
+  try {
+    for (const path of ["/uz/observation", `/uz/observation/lessons/${lessonId}`, `/uz/observation/results/${observationId}`]) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true }).first()).toBeVisible();
+      await expectNoHorizontalScroll(page);
+    }
+  } finally {
+    await page.setViewportSize({ width: 1280, height: 720 });
+  }
+});
+
+test("modul 4 tilda ochiladi", async () => {
+  const page = learnerPage;
+  for (const [locale, messages] of [["ru", ru], ["en", en], ["uz-Cyrl", uzCyrl]] as const) {
+    await page.goto(`/${locale}/observation`);
+    await expect(page.getByRole("heading", { level: 1, name: messages.Observation.home.title })).toBeVisible();
+    await expect(page.getByRole("heading", { name: messages.Observation.library.title })).toBeVisible();
+  }
+});

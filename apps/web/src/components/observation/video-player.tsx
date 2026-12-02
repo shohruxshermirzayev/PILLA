@@ -261,7 +261,7 @@ export function VideoPlayer({
             <span aria-hidden="true" className="text-sm tabular-nums">+10</span>
           </button>
           <span className="px-2 text-sm tabular-nums" aria-hidden="true">
-            {formatTimestamp(current)} / {formatTimestamp(duration)}
+            {formatTimestamp(current)} / {duration > 0 ? formatTimestamp(duration) : "–:––"}
           </span>
 
           <div className="ml-auto flex items-center gap-1">

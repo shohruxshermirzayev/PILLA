@@ -46,6 +46,8 @@ export function NotesPanel({
   const te = useTranslations("Observation.errors");
   const id = useId();
   const body = useRef<HTMLTextAreaElement>(null);
+  // Dastur fokus berganda (tahrirlash, bo'limga qayd) vaqt allaqachon qo'yilgan: fokus uni joriy vaqt bilan almashtirmasin.
+  const keepTime = useRef(false);
   const [draft, setDraft] = useState("");
   const [time, setTime] = useState("");
   const [section, setSection] = useState("");
@@ -62,6 +64,7 @@ export function NotesPanel({
       setEditing(null);
       setSection(code ?? "");
       setTime(formatTimestamp(player.current?.time() ?? 0));
+      keepTime.current = true;
       body.current?.focus();
       body.current?.scrollIntoView({ block: "center", behavior: "smooth" });
     },
@@ -143,7 +146,8 @@ export function NotesPanel({
             value={draft}
             placeholder={t("placeholder")}
             onFocus={() => {
-              if (!time && !editing) capture();
+              if (!keepTime.current && !time && !editing) capture();
+              keepTime.current = false;
             }}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => {
@@ -259,6 +263,7 @@ export function NotesPanel({
                       setDraft(note.body);
                       setTime(formatTimestamp(note.atSeconds));
                       setSection(note.sectionCode ?? "");
+                      keepTime.current = true;
                       body.current?.focus();
                     }}
                     aria-label={t("editAt", { time: formatTimestamp(note.atSeconds) })}

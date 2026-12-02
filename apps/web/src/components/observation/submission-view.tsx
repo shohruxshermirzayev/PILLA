@@ -1,13 +1,13 @@
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import type { Review, Submission } from "@/lib/observation/server";
 import { type Answers, formatTimestamp, type MapStructure, pickText, type RubricStructure } from "@/lib/observation/shared";
-import { Badge } from "./ui";
+import { Badge, Chevron } from "./ui";
 
 /**
  * Topshirilgan ish (o'zgarmas nusxa) va uning bahosi — talaba natijalari va baholovchi sahifasi uchun.
  * Xarita yoki rubrika o'qib bo'lmasa (masalan, iste'moldan chiqarilgan), xom kodlar ko'rsatiladi.
  */
-export async function AnswersView({ map, answers, notes }: { map: MapStructure | null; answers: Answers; notes: Submission["notes"] }) {
+export async function AnswersView({ map, answers, notes, expanded = false }: { map: MapStructure | null; answers: Answers; notes: Submission["notes"]; expanded?: boolean }) {
   const t = await getTranslations("Observation");
   const locale = await getLocale();
   const sections = map?.sections ?? Object.keys(answers).map((code) => ({ code, title: { uz: code }, indicators: [], analysis: { prompt: { uz: "" }, required: false, minChars: 0 } }));
@@ -17,8 +17,11 @@ export async function AnswersView({ map, answers, notes }: { map: MapStructure |
         const answer = answers[section.code] ?? {};
         const evidence = notes.filter((note) => note.section_code === section.code);
         return (
-          <details key={section.code} className="rounded-2xl border border-line bg-surface">
-            <summary className="flex min-h-12 cursor-pointer items-center px-4 font-medium sm:px-5">{pickText(section.title, locale)}</summary>
+          <details key={section.code} open={expanded || undefined} className="group rounded-2xl border border-line bg-surface">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 font-medium sm:px-5 [&::-webkit-details-marker]:hidden">
+              {pickText(section.title, locale)}
+              <Chevron />
+            </summary>
             <div className="grid gap-4 border-t border-line px-4 py-4 sm:px-5">
               {section.indicators.length > 0 && (
                 <ul className="grid gap-2">
@@ -57,8 +60,11 @@ export async function AnswersView({ map, answers, notes }: { map: MapStructure |
         );
       })}
       {notes.some((note) => note.section_code === null) && (
-        <details className="rounded-2xl border border-line bg-surface">
-          <summary className="flex min-h-12 cursor-pointer items-center px-4 font-medium sm:px-5">{t("results.otherNotes")}</summary>
+        <details open={expanded || undefined} className="group rounded-2xl border border-line bg-surface">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 font-medium sm:px-5 [&::-webkit-details-marker]:hidden">
+            {t("results.otherNotes")}
+            <Chevron />
+          </summary>
           <ul className="grid gap-1.5 border-t border-line px-4 py-4 sm:px-5">
             {notes
               .filter((note) => note.section_code === null)

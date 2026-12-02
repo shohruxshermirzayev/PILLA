@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/auth/auth-page";
 import { StartForm } from "@/components/observation/start-form";
-import { BackLink, Badge, DraftNotice, OBSERVATION_TONE, pageClass, titleClass } from "@/components/observation/ui";
+import { BackLink, Badge, Chevron, DraftNotice, OBSERVATION_TONE, pageClass, titleClass } from "@/components/observation/ui";
 import { ObservationUnavailable } from "@/components/observation/unavailable";
 import { Workspace } from "@/components/observation/workspace";
 import { Link } from "@/i18n/navigation";
@@ -105,8 +105,11 @@ async function LessonView({ params }: { params: PageProps<"/[locale]/observation
   return (
     <>
       {header}
-      <details className="mt-4 rounded-2xl border border-line bg-surface">
-        <summary className="flex min-h-12 cursor-pointer items-center px-4 font-medium sm:px-5">{t("lesson.taskToggle")}</summary>
+      <details className="group mt-4 rounded-2xl border border-line bg-surface">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 font-medium sm:px-5 [&::-webkit-details-marker]:hidden">
+          {t("lesson.taskToggle")}
+          <Chevron />
+        </summary>
         <div className="border-t border-line px-4 py-4 sm:px-5">
           <LessonBrief lesson={current} compact />
         </div>

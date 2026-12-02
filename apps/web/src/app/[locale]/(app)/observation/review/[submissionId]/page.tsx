@@ -87,7 +87,7 @@ async function ReviewDetail({ params }: { params: PageProps<"/[locale]/observati
               {t("review.workTitle")}
             </h2>
             <div className="mt-3">
-              <AnswersView map={map.value?.structure ?? null} answers={submission.answers} notes={submission.notes} />
+              <AnswersView map={map.value?.structure ?? null} answers={submission.answers} notes={submission.notes} expanded />
             </div>
           </section>
         </div>
