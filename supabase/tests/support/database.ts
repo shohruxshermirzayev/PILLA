@@ -123,6 +123,8 @@ export interface DatabaseFailure {
   message: string;
   /** Buzilgan cheklov nomi (bo'lsa). */
   constraint: string | undefined;
+  /** Xato izohi (`raise ... using hint = ...`), bo'lsa. */
+  hint?: string | undefined;
 }
 
 /**
@@ -138,11 +140,12 @@ export async function expectFailure(db: TestDatabase, action: () => Promise<unkn
     await action();
   } catch (error) {
     await db.query(`rollback to savepoint ${savepoint}`);
-    const failure = error as { code?: string; message?: string; constraint?: string };
+    const failure = error as { code?: string; message?: string; constraint?: string; hint?: string };
     return {
       code: failure.code ?? '',
       message: failure.message ?? String(error),
       constraint: failure.constraint,
+      hint: failure.hint,
     };
   }
   await db.query(`release savepoint ${savepoint}`);

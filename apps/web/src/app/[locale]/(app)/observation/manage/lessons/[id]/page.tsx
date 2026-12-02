@@ -203,7 +203,7 @@ async function EditLesson({
                 )}
                 <div className="flex flex-wrap gap-2">
                   {current.status !== "published" && (
-                    <LessonStatusButton id={current.id} status="published" label={t("manage.publish")} pendingLabel={t("manage.saving")} tone="primary" confirmText={ready ? t("manage.publishConfirm") : undefined} />
+                    <LessonStatusButton id={current.id} status="published" label={t("manage.publish")} pendingLabel={t("manage.saving")} tone="primary" confirmText={t("manage.publishConfirm")} disabled={!ready} />
                   )}
                   {current.status === "published" && (
                     <LessonStatusButton id={current.id} status="archived" label={t("manage.archive")} pendingLabel={t("manage.saving")} tone="danger" confirmText={t("manage.archiveConfirm")} />
@@ -212,7 +212,7 @@ async function EditLesson({
                     <LessonStatusButton id={current.id} status="draft" label={t("manage.toDraft")} pendingLabel={t("manage.saving")} />
                   )}
                 </div>
-                {!ready && current.status === "draft" && <p className="text-sm text-muted">{t("manage.notReady")}</p>}
+                {!ready && current.status !== "published" && <p className="text-sm text-muted">{t("manage.notReady")}</p>}
               </div>
             ) : (
               <p className="text-sm text-muted">{t("manage.expertPublish")}</p>

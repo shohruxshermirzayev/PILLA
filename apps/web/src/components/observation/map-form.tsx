@@ -58,10 +58,11 @@ export function MapForm({
               >
                 {gap ? index + 1 : "✓"}
               </span>
-              <span id={headingId} className="min-w-0 flex-1 font-medium">
+              {/* Bo'lim sarlavhasi — ekran o'quvchisida sarlavhalar bo'yicha o'tish uchun (summary ichida ruxsat etilgan). */}
+              <h3 id={headingId} className="min-w-0 flex-1 text-base font-medium">
                 {pickText(section.title, locale)}
                 {section.group === "synthesis" && <span className="ml-2 text-sm font-normal text-muted">{t("synthesis")}</span>}
-              </span>
+              </h3>
               <span className="sr-only">{gap ? t("incomplete") : t("complete")}</span>
               <Chevron />
             </summary>

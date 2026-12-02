@@ -16,13 +16,22 @@ async function accessToken(session: SupabaseClient): Promise<string | null> {
   return data.session?.access_token ?? null;
 }
 
+/**
+ * Storage'ga uzatiladigan `Range`: faqat bitta oraliq — `bytes=100-`, `bytes=100-199` yoki oxiri `bytes=-500`.
+ * Bo'sh (`bytes=-`), bir nechta oraliq yoki boshqa birlik — null (to'liq fayl beriladi; HTTP buni ruxsat etadi).
+ */
+export function forwardableRange(range: string | null): string | null {
+  return range && /^bytes=(\d+-\d*|-\d+)$/.test(range) ? range : null;
+}
+
 /** Faylni o'qish (Range qo'llab-quvvatlanadi). Ruxsat yo'q yoki fayl yo'q — null. */
 export async function streamObject(session: SupabaseClient, path: string, range: string | null, signal?: AbortSignal): Promise<Response | null> {
   const token = await accessToken(session);
   if (!token) return null;
   const env = serverEnv();
   const headers: Record<string, string> = { Authorization: `Bearer ${token}`, apikey: env.SUPABASE_PUBLISHABLE_KEY };
-  if (range && /^bytes=\d*-\d*$/.test(range)) headers.Range = range;
+  const forwarded = forwardableRange(range);
+  if (forwarded) headers.Range = forwarded;
   let upstream: Response;
   try {
     upstream = await fetch(`${env.SUPABASE_URL}/storage/v1/object/authenticated/${MEDIA_BUCKET}/${encodePath(path)}`, { headers, cache: "no-store", signal });

@@ -89,6 +89,21 @@ describe('P moduli: pedagogik kuzatuv', () => {
       size,
       mimetype,
     ]);
+  /** Javoblarni saqlash: talaba oxirgi ko'rgan versiya bilan (ilova ham shunday qiladi). */
+  const save = async (obs: string, answers: unknown, at: number | null = null) => {
+    const [row] = await db.query<{ v: number }>('select answers_revision as v from public.po_observations where id = $1', [obs]);
+    return db.query<{ v: number }>('select public.po_save_observation($1, $2, $3, $4) as v', [obs, answers, at, row?.v ?? 0]);
+  };
+  /** Storage API'ning yuklab olish so'rovi (`GET /object/authenticated/...`): Storage `storage.operation` ni o'rnatadi. */
+  const asStorage = async <T>(operation: string, action: () => Promise<T>): Promise<T> => {
+    await db.query("select set_config('storage.operation', $1, true)", [operation]);
+    try {
+      return await action();
+    } finally {
+      await db.query("select set_config('storage.operation', '', true)").catch(() => undefined);
+    }
+  };
+  const download = <T>(action: () => Promise<T>) => asStorage('storage.object.get_authenticated', action);
   const auditActions = () => db.query<{ action: string }>("select action from public.audit_logs where action like 'po.%' order by seq").then((r) => r.map((x) => x.action));
 
   /** Admin: tasdiqlangan xarita va rubrika, video va rozilik bilan e'lon qilingan dars. */
@@ -225,7 +240,8 @@ describe('P moduli: pedagogik kuzatuv', () => {
         void map;
         await db.query('select public.po_set_lesson_consent($1, false)', [lesson]);
       });
-      expect(await db.query('select status, published_at from public.po_lessons where id = $1', [lesson])).toEqual([{ status: 'draft', published_at: null }]);
+      // Bir marta e'lon qilingan dars qoralamaga qaytmaydi — arxivga o'tadi (video, xarita va rubrika qotgan).
+      expect(await db.query('select status, published_at is not null as published from public.po_lessons where id = $1', [lesson])).toEqual([{ status: 'archived', published: true }]);
     });
 
     it("B-05: voyaga yetmaganlar ko'rinmasligi aniq belgilanmaguncha e'lon qilinmaydi; ko'rinadi deb belgilansa dars yopiladi, fayl qoladi", async () => {
@@ -243,7 +259,12 @@ describe('P moduli: pedagogik kuzatuv', () => {
       expect(await db.query('select status, minors_visible from public.po_lessons where id = $1', [lesson])).toEqual([{ status: 'archived', minors_visible: true }]);
       // Fayl o'chirilmaydi, lekin talabaga berilmaydi.
       expect(await db.query('select 1 as v from storage.objects where bucket_id = $1 and name = $2', [BUCKET, video])).toEqual([{ v: 1 }]);
-      expect(await as(learner, () => db.query('select 1 from storage.objects where bucket_id = $1 and name = $2', [BUCKET, video]))).toEqual([]);
+      expect(await as(learner, () => download(() => db.query('select 1 from storage.objects where bucket_id = $1 and name = $2', [BUCKET, video])))).toEqual([]);
+      // Admin faylni ko'radi; modul Experti (kontent tayyorlovchi) — yo'q (B-05: faqat Admin).
+      expect(await as(admin, () => db.query('select 1 as v from storage.objects where bucket_id = $1 and name = $2', [BUCKET, video]))).toEqual([{ v: 1 }]);
+      const inst = await institution();
+      await as(admin, () => db.query("select public.assign_expert($1, $2, 'pedagogical_observation')", [expert, inst]));
+      expect(await as(expert, () => download(() => db.query('select 1 from storage.objects where bucket_id = $1 and name = $2', [BUCKET, video])))).toEqual([]);
       // Qayta e'lon: "ko'rinadi" yoki belgilanmagan holatda — rad etiladi.
       expect((await expectFailure(db, () => as(admin, () => db.query("select public.po_set_lesson_status($1, 'published')", [lesson])))).code).toBe(DATABASE_ERRORS.invalidState);
       // Yangi qoralama dars: video yuklangach belgi bo'sh; video almashtirilsa yana bo'shaydi.
@@ -274,8 +295,14 @@ describe('P moduli: pedagogik kuzatuv', () => {
       await as(admin, () => putObject(stray, 'image/jpeg'));
       expect((await expectFailure(db, () => as(learner, () => putObject(`lessons/${lesson}/video-${randomUUID()}.mp4`)))).code).toBe(SQLSTATE.insufficientPrivilege);
       expect((await expectFailure(db, () => as(admin, () => putObject(`boshqa/${lesson}/video.mp4`)))).code).toBe(SQLSTATE.insufficientPrivilege);
-      const visible = await as(learner, () => db.query<{ name: string }>('select name from storage.objects where bucket_id = $1', [BUCKET]).then((r) => r.map((x) => x.name)));
+      const visible = await as(learner, () => download(() => db.query<{ name: string }>('select name from storage.objects where bucket_id = $1', [BUCKET]).then((r) => r.map((x) => x.name))));
       expect(visible).toEqual([video]);
+      // Talaba faylni faqat yuklab oladi: imzolangan havola (muddatsiz, ruxsatni qayta tekshirmaydi), ro'yxat va boshqa
+      // Storage amallari uchun fayl ko'rinmaydi.
+      for (const operation of ['storage.object.sign', 'storage.object.sign_many', 'storage.object.list', 'object.get_authenticated_info', '']) {
+        const seen = await as(learner, () => asStorage(operation, () => db.query('select name from storage.objects where bucket_id = $1', [BUCKET])));
+        expect(seen, operation).toEqual([]);
+      }
       // Storage jadvali anon'ga ham ochiq (Supabase standarti) — fayllarni RLS yashiradi.
       expect(await asAnon(() => db.query('select name from storage.objects where bucket_id = $1', [BUCKET]))).toEqual([]);
       const deleted = await as(learner, () => viaStorageApi(db, () => db.query('delete from storage.objects where bucket_id = $1 returning name', [BUCKET])));
@@ -304,9 +331,71 @@ describe('P moduli: pedagogik kuzatuv', () => {
       await as(learner, () => db.query('select public.po_start_observation($1)', [lesson]));
       await as(admin, () => db.query('select public.po_set_lesson_consent($1, false)', [lesson]));
       expect(await one<string>('select status as v from public.po_lessons where id = $1', [lesson])).toBe('archived');
-      expect(await as(learner, () => db.query('select name from storage.objects where bucket_id = $1 and name = $2', [BUCKET, video]))).toEqual([]);
+      expect(await as(learner, () => download(() => db.query('select name from storage.objects where bucket_id = $1 and name = $2', [BUCKET, video])))).toEqual([]);
       // Bir marta e'lon qilingan dars qoralamaga qaytmaydi.
       expect((await expectFailure(db, () => as(admin, () => db.query("select public.po_set_lesson_status($1, 'draft')", [lesson])))).code).toBe(DATABASE_ERRORS.invalidState);
+    });
+
+    it("e'lon qilingan dars (talabalar ishlamagan bo'lsa ham) rozilik yoki B-05 belgisidan keyin arxivga o'tadi, qoralamaga emas", async () => {
+      const admin = await member('admin');
+      for (const close of ['select public.po_set_lesson_consent($1, false)', 'select public.po_set_lesson_minors($1, true)']) {
+        const { lesson } = await publishedLesson(admin);
+        await as(admin, () => db.query(close, [lesson]));
+        expect(await db.query('select status, published_at is not null as published from public.po_lessons where id = $1', [lesson]), close).toEqual([{ status: 'archived', published: true }]);
+      }
+    });
+
+    it("qoralamada muqova almashsa ham rozilik va voyaga yetmaganlar belgisi qayta tasdiqlanadi", async () => {
+      const admin = await member('admin');
+      await as(admin, async () => {
+        const lesson = await one<string>("select public.po_save_lesson(null, 'Dars nomi', null, 3, 'Mavzu', 'combined', 'Maqsad matni yetarli uzun', null, null, null, null) as v");
+        const video = `lessons/${lesson}/video-${randomUUID()}.mp4`;
+        await putObject(video);
+        await db.query("select public.po_attach_lesson_media($1, 'video', $2, 1000, 60)", [lesson, video]);
+        await db.query('select public.po_set_lesson_consent($1, true)', [lesson]);
+        await db.query('select public.po_set_lesson_minors($1, false)', [lesson]);
+        const poster = `lessons/${lesson}/poster-${randomUUID()}.png`;
+        await putObject(poster, 'image/png');
+        await db.query("select public.po_attach_lesson_media($1, 'poster', $2, 1000)", [lesson, poster]);
+        expect(await db.query('select consent_confirmed_at, minors_visible from public.po_lessons where id = $1', [lesson])).toEqual([{ consent_confirmed_at: null, minors_visible: null }]);
+      });
+    });
+
+    it("ikki oyna: eski nusxa yangi javoblarni ustidan yoza olmaydi (stale); javoblar bazada ham tekshiriladi", async () => {
+      const admin = await member('admin');
+      const learner = await member('student');
+      const { lesson } = await publishedLesson(admin);
+      await as(learner, async () => {
+        const obs = await one<string>('select public.po_start_observation($1) as v', [lesson]);
+        // Ikkala oyna 0-versiyani ko'rgan; birinchisi saqlaydi.
+        expect(await one<number>('select public.po_save_observation($1, $2, null, 0) as v', [obs, { goals: COMPLETE.goals }])).toBe(1);
+        const stale = await expectFailure(db, () => db.query('select public.po_save_observation($1, $2, null, 0)', [obs, { conclusion: COMPLETE.conclusion }]));
+        expect([stale.code, stale.hint]).toEqual([DATABASE_ERRORS.invalidState, 'stale']);
+        expect(await one<unknown>('select answers as v from public.po_observations where id = $1', [obs])).toEqual({ goals: COMPLETE.goals });
+        // Faqat joy (javobsiz) — versiyasiz ham saqlanadi, versiya o'zgarmaydi.
+        expect(await one<number>('select public.po_save_observation($1, null, 120, null) as v', [obs])).toBe(1);
+        // Noto'g'ri tuzilma: noma'lum bo'lim, uzun matn, noma'lum baho, noto'g'ri tur.
+        for (const bad of [
+          { boshqa: { analysis: 'x' } },
+          { goals: { analysis: 'a'.repeat(5001) } },
+          { goals: { indicators: { goal_stated: 'excellent' } } },
+          { goals: { skipped: 'yes' } },
+          { goals: 'matn' },
+        ]) {
+          expect((await expectFailure(db, () => db.query('select public.po_save_observation($1, $2, null, 1)', [obs, bad]))).code).toBe(INVALID);
+        }
+        expect(await one<number>('select answers_revision as v from public.po_observations where id = $1', [obs])).toBe(1);
+      });
+    });
+
+    it("dars tahrirlanganda audit qaysi maydonlar o'zgarganini yozadi", async () => {
+      const admin = await member('admin');
+      const { lesson, map, rubric } = await publishedLesson(admin);
+      await as(admin, () =>
+        db.query("select public.po_save_lesson($1, 'Unli tovushlar', 'Ona tili', 1, 'Unli tovushlar', 'new_knowledge', 'Unli tovushlarni ajrata olish va talaffuz qilish', null, 'Yangi koʻrsatma', $2, $3)", [lesson, map, rubric]),
+      );
+      const [row] = await db.query<{ metadata: { changed: string[]; status: string } }>("select metadata from public.audit_logs where action = 'po.lesson_updated' order by seq desc limit 1");
+      expect(row!.metadata).toEqual({ status: 'published', changed: ['objective', 'instructions'] });
     });
 
     it("qoralama videosi almashtirilsa rozilik bekor bo'ladi (rozilik aniq video uchun)", async () => {
@@ -348,7 +437,7 @@ describe('P moduli: pedagogik kuzatuv', () => {
       const submission = await as(learner, async () => {
         const obs = await one<string>('select public.po_start_observation($1) as v', [lesson]);
         await db.query("select public.po_add_note($1, 30, 'Dalil', 'goals')", [obs]);
-        await db.query('select public.po_save_observation($1, $2, null)', [obs, COMPLETE]);
+        await save(obs, COMPLETE, null);
         return one<string>('select public.po_submit_observation($1) as v', [obs]);
       });
       await as(admin, async () => {
@@ -370,11 +459,11 @@ describe('P moduli: pedagogik kuzatuv', () => {
         expect(await one<string[]>('select public.po_observation_missing($1) as v', [obs])).toEqual(['goals', 'conclusion']);
         const note = await one<string>("select public.po_add_note($1, 515, 'Oʻqituvchi muammoli savol bilan boshladi', 'goals') as v", [obs]);
         expect((await expectFailure(db, () => db.query("select public.po_add_note($1, 10, 'x', 'mavjud_emas')", [obs]))).code).toBe(INVALID);
-        await db.query('select public.po_save_observation($1, $2, 600)', [obs, { goals: COMPLETE.goals }]);
+        await save(obs, { goals: COMPLETE.goals }, 600);
         expect(await one<string[]>('select public.po_observation_missing($1) as v', [obs])).toEqual(['conclusion']);
         const incomplete = await expectFailure(db, () => db.query('select public.po_submit_observation($1)', [obs]));
         expect(incomplete.code).toBe(DATABASE_ERRORS.invalidState);
-        await db.query('select public.po_save_observation($1, $2, null)', [obs, COMPLETE]);
+        await save(obs, COMPLETE, null);
         const submission = await one<string>('select public.po_submit_observation($1) as v', [obs]);
         const [snapshot] = await db.query<{ attempt: number; notes: { id: string; at_seconds: number }[] }>(
           'select attempt, notes from public.po_submissions where id = $1',
@@ -383,7 +472,7 @@ describe('P moduli: pedagogik kuzatuv', () => {
         expect(snapshot!.attempt).toBe(1);
         expect(snapshot!.notes.map((n) => [n.id, n.at_seconds])).toEqual([[note, 515]]);
         // Topshirilgach tahrirlab bo'lmaydi; oxirgi ko'rilgan vaqt esa saqlanadi.
-        expect((await expectFailure(db, () => db.query('select public.po_save_observation($1, $2, 0)', [obs, COMPLETE]))).code).toBe(DATABASE_ERRORS.invalidState);
+        expect((await expectFailure(db, () => save(obs, COMPLETE, 0))).code).toBe(DATABASE_ERRORS.invalidState);
         expect((await expectFailure(db, () => db.query("select public.po_add_note($1, 1, 'x', null)", [obs]))).code).toBe(DATABASE_ERRORS.invalidState);
         await db.query('select public.po_save_position($1, 700)', [obs]);
       });
@@ -395,13 +484,13 @@ describe('P moduli: pedagogik kuzatuv', () => {
       const { lesson } = await publishedLesson(admin);
       await as(learner, async () => {
         const obs = await one<string>('select public.po_start_observation($1) as v', [lesson]);
-        await db.query('select public.po_save_observation($1, $2, null)', [obs, { goals: { skipped: true, analysis: 'Qisqa sabab' }, conclusion: COMPLETE.conclusion }]);
+        await save(obs, { goals: { skipped: true, analysis: 'Qisqa sabab' }, conclusion: COMPLETE.conclusion }, null);
         expect(await one<string[]>('select public.po_observation_missing($1) as v', [obs])).toEqual(['goals']);
         const reason = 'Bu nazorat darsi edi: maqsad eʼlon qilinmadi, chunki dars toʻliq yozma ishga bagʻishlangan.';
-        await db.query('select public.po_save_observation($1, $2, null)', [obs, { goals: { skipped: true, analysis: reason }, conclusion: COMPLETE.conclusion }]);
+        await save(obs, { goals: { skipped: true, analysis: reason }, conclusion: COMPLETE.conclusion }, null);
         expect(await one<string[]>('select public.po_observation_missing($1) as v', [obs])).toEqual([]);
         // Xulosa (synthesis) bo'limini "bo'lmadi" deb o'tkazib bo'lmaydi: belgi e'tiborga olinmaydi, tahlil baribir kerak.
-        await db.query('select public.po_save_observation($1, $2, null)', [obs, { goals: { skipped: true, analysis: reason }, conclusion: { skipped: true } }]);
+        await save(obs, { goals: { skipped: true, analysis: reason }, conclusion: { skipped: true } }, null);
         expect(await one<string[]>('select public.po_observation_missing($1) as v', [obs])).toEqual(['conclusion']);
       });
     });
@@ -421,7 +510,7 @@ describe('P moduli: pedagogik kuzatuv', () => {
           expect(await db.query(`select 1 from public.${table}`), table).toEqual([]);
         }
         expect((await expectFailure(db, () => db.query("select public.po_add_note($1, 1, 'x', null)", [obs]))).code).toBe(DATABASE_ERRORS.notFound);
-        expect((await expectFailure(db, () => db.query('select public.po_save_observation($1, $2, 1)', [obs, {}]))).code).toBe(DATABASE_ERRORS.notFound);
+        expect((await expectFailure(db, () => save(obs, {}, 1))).code).toBe(DATABASE_ERRORS.notFound);
       });
     });
   });
@@ -432,7 +521,7 @@ describe('P moduli: pedagogik kuzatuv', () => {
       return as(learner, async () => {
         const obs = await one<string>('select public.po_start_observation($1) as v', [lesson]);
         await db.query("select public.po_add_note($1, 30, 'Dalil', 'goals')", [obs]);
-        await db.query('select public.po_save_observation($1, $2, null)', [obs, COMPLETE]);
+        await save(obs, COMPLETE, null);
         const submission = await one<string>('select public.po_submit_observation($1) as v', [obs]);
         return { obs, submission };
       });
@@ -452,7 +541,7 @@ describe('P moduli: pedagogik kuzatuv', () => {
       });
       expect(await one<string>('select status as v from public.po_observations where id = $1', [obs])).toBe('returned');
       const second = await as(learner, async () => {
-        await db.query('select public.po_save_observation($1, $2, null)', [obs, { ...COMPLETE, conclusion: { analysis: `${COMPLETE.conclusion.analysis} Tavsiyalar qoʻshildi.` } }]);
+        await save(obs, { ...COMPLETE, conclusion: { analysis: `${COMPLETE.conclusion.analysis} Tavsiyalar qoʻshildi.` } }, null);
         return one<string>('select public.po_submit_observation($1) as v', [obs]);
       });
       await as(admin, () => db.query("select public.po_review_submission($1, $2, 'graded', null, null, null)", [second, { evidence_quality: 4, conclusion_quality: 4 }]));
@@ -477,7 +566,7 @@ describe('P moduli: pedagogik kuzatuv', () => {
       const submission = await as(learner, async () => {
         const obs = await one<string>('select public.po_start_observation($1) as v', [lesson]);
         await db.query("select public.po_add_note($1, 30, 'Dalil', 'goals')", [obs]);
-        await db.query('select public.po_save_observation($1, $2, null)', [obs, COMPLETE]);
+        await save(obs, COMPLETE, null);
         return one<string>('select public.po_submit_observation($1) as v', [obs]);
       });
       await as(admin, async () => {

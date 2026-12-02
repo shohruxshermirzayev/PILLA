@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type RefObject, useId, useImperativeHandle, useRef, useState, useSyncExternalStore } from "react";
+import { type RefObject, useEffect, useId, useImperativeHandle, useRef, useState, useSyncExternalStore } from "react";
 import { addNoteAction, deleteNoteAction, type NoteInput, updateNoteAction } from "@/app/[locale]/(app)/observation/actions";
 import type { Note } from "@/lib/observation/server";
 import { formatTimestamp, NOTE_MAX, parseTimestamp } from "@/lib/observation/shared";
@@ -60,6 +60,7 @@ export function NotesPanel({
   editable,
   composer,
   onBusyChange,
+  onDraftChange,
   onReturnToSection,
 }: {
   observationId: string;
@@ -70,6 +71,8 @@ export function NotesPanel({
   editable: boolean;
   composer?: RefObject<ComposerControl | null>;
   onBusyChange?: (busy: boolean) => void;
+  /** Saqlanmagan qayd matni bormi (sahifadan chiqishda ogohlantirish uchun). */
+  onDraftChange?: (hasDraft: boolean) => void;
   /** Qayd xarita bo'limidan boshlangan bo'lsa, saqlangach shu bo'limga qaytish (telefonda joy yo'qolmasin). */
   onReturnToSection?: (code: string) => void;
 }) {
@@ -94,6 +97,12 @@ export function NotesPanel({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState("");
+
+  // Qayd matni bor-yo'qligi yuqoriga xabar qilinadi: sahifadan chiqishda saqlanmagan qayd ham ogohlantiradi.
+  const hasDraft = draft.trim() !== "" && (editing === null || notes.find((note) => note.id === editing)?.body !== draft);
+  useEffect(() => {
+    onDraftChange?.(hasDraft);
+  }, [hasDraft, onDraftChange]);
 
   const titleOf = (code: string | null) => sections.find((item) => item.code === code)?.title ?? null;
   const capture = () => setTime(formatTimestamp(player.current?.time() ?? 0));
@@ -138,10 +147,17 @@ export function NotesPanel({
     setPending(true);
     onBusyChange?.(true);
     setError(null);
-    const result = editing ? await updateNoteAction(editing, input) : await addNoteAction(observationId, input);
-    inFlight.current = false;
-    setPending(false);
-    onBusyChange?.(false);
+    let result: Awaited<ReturnType<typeof addNoteAction>>;
+    try {
+      result = editing ? await updateNoteAction(editing, input) : await addNoteAction(observationId, input);
+    } catch {
+      // Tarmoq uzildi yoki server javob bermadi: matn maydonda qoladi, qayta urinish mumkin.
+      result = { ok: false, error: "failed" };
+    } finally {
+      inFlight.current = false;
+      setPending(false);
+      onBusyChange?.(false);
+    }
     if (!result.ok) {
       setErrorField(result.error === "noteTime" ? "time" : "body");
       setError(te(result.error));
@@ -162,8 +178,14 @@ export function NotesPanel({
   const remove = async (note: Note) => {
     if (!window.confirm(t("confirmDelete"))) return;
     onBusyChange?.(true);
-    const result = await deleteNoteAction(note.id);
-    onBusyChange?.(false);
+    let result: Awaited<ReturnType<typeof deleteNoteAction>>;
+    try {
+      result = await deleteNoteAction(note.id);
+    } catch {
+      result = { ok: false, error: "failed" };
+    } finally {
+      onBusyChange?.(false);
+    }
     if (!result.ok) {
       setError(te(result.error));
       return;
@@ -234,7 +256,8 @@ export function NotesPanel({
                   id={`${id}-time`}
                   value={time}
                   onChange={(event) => setTime(event.target.value)}
-                  inputMode="numeric"
+                  inputMode="text"
+                  autoComplete="off"
                   placeholder="0:00"
                   aria-invalid={error && errorField === "time" ? true : undefined}
                   aria-describedby={error && errorField === "time" ? `${id}-error` : undefined}
@@ -330,6 +353,8 @@ export function NotesPanel({
                     className="min-h-11 rounded-full px-3 text-sm text-primary hover:underline disabled:opacity-50"
                     disabled={pending}
                     onClick={() => {
+                      // Yozilayotgan boshqa qayd ogohlantirishsiz almashtirilmaydi.
+                      if (hasDraft && editing !== note.id && !window.confirm(t("discardDraft"))) return;
                       setEditing(note.id);
                       setDraft(note.body);
                       setTime(formatTimestamp(note.atSeconds));

@@ -15,9 +15,38 @@ import { type PlayerHandle, VideoPlayer } from "./video-player";
  * Kuzatuv ish joyi: video, vaqt belgili qaydlar va diagnostik xarita bir sahifada. Javoblar o'zgarganidan 1,5 soniya
  * keyin avtomatik saqlanadi (va sahifadan chiqishda); videodagi joy pauzada va ijro davomida eslab qolinadi.
  * Topshirishdan oldin to'liqlik shu yerda va bazada tekshiriladi.
+ *
+ * Ma'lumot yo'qolmasligi:
+ * - har saqlash javoblar versiyasi (`revision`) bilan: boshqa oyna yoki qurilmada yangiroq javob saqlangan bo'lsa,
+ *   bu oyna uni ustidan yozmaydi (`stale`) va avtosaqlash to'xtaydi;
+ * - saqlanmagan javoblar shu brauzerda (localStorage) zaxira qilinadi va keyingi ochilishda tiklanadi (faqat versiya
+ *   mos kelsa); muvaffaqiyatli saqlangach o'chiriladi;
+ * - tarmoq xatosi saqlash holatini qotirib qo'ymaydi: «Qayta urinish» ishlaydi.
  */
 
-type SaveState = { kind: "idle" } | { kind: "saving" } | { kind: "saved"; at: Date } | { kind: "error" };
+type SaveState = { kind: "idle" } | { kind: "saving" } | { kind: "saved"; at: Date } | { kind: "error" } | { kind: "stale" };
+
+const backupKey = (observationId: string) => `po.answers.${observationId}`;
+type Backup = { revision: number; answers: Answers };
+
+function readBackup(observationId: string): Backup | null {
+  try {
+    const raw = window.localStorage.getItem(backupKey(observationId));
+    if (!raw) return null;
+    const value = JSON.parse(raw) as Partial<Backup>;
+    return typeof value.revision === "number" && value.answers && typeof value.answers === "object" ? (value as Backup) : null;
+  } catch {
+    return null;
+  }
+}
+function writeBackup(observationId: string, backup: Backup | null): void {
+  try {
+    if (backup) window.localStorage.setItem(backupKey(observationId), JSON.stringify(backup));
+    else window.localStorage.removeItem(backupKey(observationId));
+  } catch {
+    // Xotira yopiq yoki to'la — zaxirasiz ishlaydi.
+  }
+}
 
 export function Workspace({
   observationId,
@@ -28,6 +57,7 @@ export function Workspace({
   initialPosition,
   map,
   initialAnswers,
+  initialRevision,
   initialNotes,
 }: {
   observationId: string;
@@ -38,6 +68,7 @@ export function Workspace({
   initialPosition: number;
   map: MapStructure;
   initialAnswers: Answers;
+  initialRevision: number;
   initialNotes: Note[];
 }) {
   const t = useTranslations("Observation.workspace");
@@ -57,9 +88,17 @@ export function Workspace({
   const [submitting, setSubmitting] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [submitError, setSubmitError] = useState<{ message: string; missing: string[] } | null>(null);
+  const [restored, setRestored] = useState(false);
+  const [announcement, setAnnouncement] = useState("");
   const answersRef = useRef(answers);
+  const revision = useRef(initialRevision);
   const saving = useRef<Promise<boolean> | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stale = useRef(false);
+  const noteDraft = useRef(false);
+  const lastSavedAnnouncement = useRef(0);
+  const submitButton = useRef<HTMLButtonElement>(null);
+  const confirmButton = useRef<HTMLButtonElement>(null);
 
   const gaps = useMemo(() => sectionGaps(map, answers, notes.map((note) => ({ section_code: note.sectionCode }))), [map, answers, notes]);
   const complete = map.sections.length - gaps.length;
@@ -71,33 +110,85 @@ export function Workspace({
       clearTimeout(timer.current);
       timer.current = null;
     }
-    if (saving.current) await saving.current;
+    if (stale.current) return false;
+    if (saving.current) await saving.current.catch(() => false);
     const snapshot = answersRef.current;
     setSave({ kind: "saving" });
     const run = (async () => {
-      const result = await saveAnswersAction(observationId, snapshot, player.current?.time() ?? null);
+      let result: Awaited<ReturnType<typeof saveAnswersAction>>;
+      try {
+        result = await saveAnswersAction(observationId, snapshot, player.current?.time() ?? null, revision.current);
+      } catch {
+        // Tarmoq uzildi yoki server javob bermadi.
+        result = { ok: false, error: "failed" };
+      }
       if (!result.ok) {
-        setSave({ kind: "error" });
+        if (result.error === "stale") {
+          stale.current = true;
+          setSave({ kind: "stale" });
+          setAnnouncement(t("staleTitle"));
+        } else {
+          setSave({ kind: "error" });
+          setAnnouncement(t("saveError"));
+        }
         return false;
       }
-      if (answersRef.current === snapshot) setDirty(false);
-      setSave({ kind: "saved", at: new Date(result.savedAt) });
+      revision.current = result.revision;
+      if (answersRef.current === snapshot) {
+        setDirty(false);
+        writeBackup(observationId, null);
+      } else {
+        writeBackup(observationId, { revision: result.revision, answers: answersRef.current });
+      }
+      const at = new Date(result.savedAt);
+      setSave({ kind: "saved", at });
+      // Ekran o'quvchisi uchun «saqlandi» daqiqasiga ko'pi bilan bir marta (har pauzada emas).
+      if (Date.now() - lastSavedAnnouncement.current > 60_000) {
+        lastSavedAnnouncement.current = Date.now();
+        setAnnouncement(t("savedAt", { time: at }));
+      }
       return true;
     })();
     saving.current = run;
-    const ok = await run;
-    saving.current = null;
-    return ok;
-  }, [observationId]);
+    try {
+      return await run;
+    } finally {
+      saving.current = null;
+    }
+  }, [observationId, t]);
+
+  // Oldingi ochilishda saqlanmay qolgan javoblar (shu brauzerda) — versiya mos kelsa tiklanadi va saqlanadi.
+  useEffect(() => {
+    if (!editable) return;
+    // Brauzer xotirasi faqat brauzerda: tiklash sahifa chizilgandan keyin (keyingi siklda) bajariladi.
+    const restore = setTimeout(() => {
+      const backup = readBackup(observationId);
+      if (!backup) return;
+      if (backup.revision !== initialRevision || JSON.stringify(backup.answers) === JSON.stringify(initialAnswers)) {
+        writeBackup(observationId, null);
+        return;
+      }
+      answersRef.current = backup.answers;
+      setAnswers(backup.answers);
+      setDirty(true);
+      setRestored(true);
+      timer.current = setTimeout(() => void flush(), 500);
+    }, 0);
+    return () => clearTimeout(restore);
+    // Faqat birinchi ochilishda.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const onSectionChange = (code: string, answer: SectionAnswer) => {
     if (!editable) return;
     setAnswers((previous) => {
       const next = { ...previous, [code]: answer };
       answersRef.current = next;
+      if (!stale.current) writeBackup(observationId, { revision: revision.current, answers: next });
       return next;
     });
     setDirty(true);
+    if (stale.current) return;
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => void flush(), 1500);
   };
@@ -106,7 +197,7 @@ export function Workspace({
   useEffect(() => {
     if (!editable) return;
     const beforeUnload = (event: BeforeUnloadEvent) => {
-      if (dirty || saving.current) {
+      if (dirty || saving.current || noteDraft.current) {
         event.preventDefault();
         event.returnValue = "";
       }
@@ -132,7 +223,7 @@ export function Workspace({
   useEffect(
     () => () => {
       if (timer.current) clearTimeout(timer.current);
-      if (dirtyRef.current) void saveAnswersAction(observationId, answersRef.current, player.current?.time() ?? null);
+      if (dirtyRef.current && !stale.current) void saveAnswersAction(observationId, answersRef.current, player.current?.time() ?? null, revision.current).catch(() => undefined);
     },
     [observationId],
   );
@@ -152,30 +243,48 @@ export function Workspace({
     element.querySelector<HTMLElement>("summary")?.focus({ preventScroll: true });
   };
 
+  // Tasdiqlash bosqichi ochilsa fokus «Ha» tugmasiga; yopilsa — topshirish tugmasiga (fokus yo'qolmasin).
+  const confirmStep = useRef(false);
+  useEffect(() => {
+    if (confirming) confirmButton.current?.focus();
+    else if (confirmStep.current) submitButton.current?.focus();
+    confirmStep.current = confirming;
+  }, [confirming]);
+
   const submit = async () => {
     setSubmitting(true);
     setSubmitError(null);
-    const saved = await flush();
-    if (!saved) {
+    try {
+      const saved = await flush();
+      if (!saved) {
+        setConfirming(false);
+        setSubmitError({ message: stale.current ? t("staleTitle") : te("saveFailed"), missing: [] });
+        return;
+      }
+      let result: Awaited<ReturnType<typeof submitObservationAction>>;
+      try {
+        result = await submitObservationAction(observationId);
+      } catch {
+        result = { ok: false, error: "failed" };
+      }
+      setConfirming(false);
+      if (!result.ok) {
+        setSubmitError({ message: result.missing?.length ? t("missingTitle") : te(result.error), missing: result.missing ?? [] });
+        return;
+      }
+      writeBackup(observationId, null);
+      router.push(`/observation/results/${observationId}?submitted=1`);
+    } finally {
       setSubmitting(false);
-      setSubmitError({ message: te("saveFailed"), missing: [] });
-      return;
     }
-    const result = await submitObservationAction(observationId);
-    setSubmitting(false);
-    setConfirming(false);
-    if (!result.ok) {
-      setSubmitError({ message: result.missing?.length ? t("missingTitle") : te(result.error), missing: result.missing ?? [] });
-      return;
-    }
-    router.push(`/observation/results/${observationId}?submitted=1`);
   };
 
   const markers = useMemo(() => notes.map((note) => ({ id: note.id, at: note.atSeconds, label: note.body.slice(0, 80) })), [notes]);
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] lg:items-start">
-      <div className="grid gap-4 lg:sticky lg:top-4">
+    // scroll-mt: Tab bilan o'tilganda fokuslangan element sayt sarlavhasi va saqlash paneli ostida qolmasin (WCAG 2.4.11).
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] lg:items-start [&_:is(a,button,input,select,summary,textarea)]:scroll-mt-36">
+      <div className="grid gap-4 lg:sticky lg:top-20">
         {videoSrc ? (
           <div className="grid gap-1.5">
             <VideoPlayer src={videoSrc} poster={posterSrc} title={lessonTitle} initialTime={initialPosition} markers={markers} handle={player} onPause={rememberPosition} onProgress={rememberPosition} />
@@ -195,12 +304,15 @@ export function Workspace({
           editable={editable && !submitting}
           composer={composer}
           onBusyChange={setNotesBusy}
+          onDraftChange={(value) => {
+            noteDraft.current = value;
+          }}
           onReturnToSection={(code) => openSection(code)}
         />
       </div>
 
       <div className="grid gap-4">
-        <div className="sticky top-0 z-20 -mx-4 border-b border-line bg-bg/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border sm:px-5">
+        <div className="sticky top-16 z-20 -mx-4 border-b border-line bg-bg/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border sm:px-5">
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <div className="min-w-0">
               <p className="text-[0.95rem] font-medium">{t("progress", { done: complete, total: map.sections.length })}</p>
@@ -210,8 +322,10 @@ export function Workspace({
             </div>
             {editable && (
               <div className="flex items-center gap-2 text-sm text-muted">
-                <p role="status" aria-live="polite" className={save.kind === "error" ? "text-danger" : undefined}>
-                  {save.kind === "saving" || notesBusy
+                <p className={save.kind === "error" || save.kind === "stale" ? "text-danger" : undefined}>
+                  {save.kind === "stale"
+                    ? t("staleShort")
+                    : save.kind === "saving" || notesBusy
                     ? t("saving")
                     : save.kind === "error"
                       ? t("saveError")
@@ -226,11 +340,31 @@ export function Workspace({
                     {t("retry")}
                   </button>
                 )}
+                {/* Faqat muhim o'zgarishlar e'lon qilinadi: xato, ziddiyat va daqiqasiga bir marta «saqlandi». */}
+                <p className="sr-only" role="status" aria-live="polite">
+                  {announcement}
+                </p>
               </div>
             )}
           </div>
         </div>
 
+        {save.kind === "stale" && (
+          <div role="alert" className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_45%,transparent)] bg-[color-mix(in_srgb,var(--danger)_8%,transparent)] px-4 py-3 text-[0.95rem]">
+            <p className="font-medium text-danger">{t("staleTitle")}</p>
+            <p className="mt-1 leading-relaxed">{t("staleBody")}</p>
+            <button type="button" className={`mt-3 ${quietButton}`} onClick={() => window.location.reload()}>
+              {t("reload")}
+            </button>
+          </div>
+        )}
+        {restored && save.kind !== "stale" && (
+          <p role="status" className="rounded-xl border border-line bg-surface px-4 py-3 text-[0.95rem]">
+            {t("restored")}
+          </p>
+        )}
+
+        <h2 className="sr-only">{tm("title")}</h2>
         {map.intro && <p className="text-[0.95rem] leading-relaxed text-muted">{pickText(map.intro, locale)}</p>}
 
         <MapForm
@@ -288,13 +422,13 @@ export function Workspace({
             )}
             <div className="mt-4 flex flex-wrap gap-2">
               {!confirming ? (
-                <button type="button" className={primaryButton} disabled={gaps.length > 0 || submitting} onClick={() => setConfirming(true)}>
+                <button ref={submitButton} type="button" className={primaryButton} disabled={gaps.length > 0 || submitting || save.kind === "stale"} onClick={() => setConfirming(true)}>
                   {status === "returned" ? t("resubmit") : t("submit")}
                 </button>
               ) : (
                 <>
                   <p className="w-full text-[0.95rem]">{t("confirm")}</p>
-                  <button type="button" className={primaryButton} disabled={submitting} onClick={() => void submit()}>
+                  <button ref={confirmButton} type="button" className={primaryButton} disabled={submitting} onClick={() => void submit()}>
                     {submitting ? t("submitting") : t("confirmYes")}
                   </button>
                   <button type="button" className={quietButton} disabled={submitting} onClick={() => setConfirming(false)}>

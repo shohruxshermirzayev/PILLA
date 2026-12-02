@@ -617,7 +617,7 @@
     },
     "library": {
       "title": "Lesson library",
-      "intro": "Primary-school native language lessons. Filter by grade and lesson type.",
+      "intro": "Primary-school native-language lessons. Filter by grade, lesson type or status.",
       "search": "Search lessons",
       "searchPlaceholder": "Search by title, topic or goal",
       "grade": "Grade",
@@ -638,9 +638,9 @@
       "notStarted": "Not started"
     },
     "lessonTypes": {
-      "new_knowledge": "New material",
+      "new_knowledge": "Introducing new material",
       "reinforcement": "Reinforcement",
-      "repetition": "Recap",
+      "repetition": "Revision",
       "assessment": "Assessment",
       "combined": "Combined",
       "non_traditional": "Non-traditional"
@@ -714,7 +714,8 @@
       "deleteAt": "Delete the note at {time}",
       "confirmDelete": "Delete this note? This cannot be undone.",
       "saved": "Note saved ({time}).",
-      "pauseWhileWriting": "Pause the video while I write"
+      "pauseWhileWriting": "Pause the video while I write",
+      "discardDraft": "The note you are writing hasn't been saved. Discard it and edit another note?"
     },
     "map": {
       "synthesis": "Final analysis",
@@ -736,7 +737,8 @@
       "skip": "This stage did not happen in the lesson",
       "skipHint": "Indicators and evidence are not required; explain in at least {min} characters why it did not happen and whether it was needed.",
       "skipPrompt": "Why did this stage not happen, and was it needed in this lesson? Explain.",
-      "skipped": "Stage did not happen"
+      "skipped": "Stage did not happen",
+      "title": "Observation map"
     },
     "workspace": {
       "noVideo": "The video for this lesson is not available yet.",
@@ -745,7 +747,7 @@
       "saving": "Saving…",
       "unsaved": "You have unsaved changes",
       "savedAt": "Saved at {time, time, short}",
-      "saveError": "Could not save.",
+      "saveError": "Couldn't save. Your text is still on this page — check your connection and select “Try again”.",
       "retry": "Try again",
       "submitTitle": "Submit",
       "submitReady": "All sections are complete. Once submitted, the work cannot be edited until it has been reviewed.",
@@ -756,7 +758,12 @@
       "confirmYes": "Yes, submit",
       "confirmNo": "Go back",
       "submitting": "Submitting…",
-      "missingTitle": "Some sections are incomplete:"
+      "missingTitle": "Some sections are incomplete:",
+      "staleShort": "Not saved: the work was changed elsewhere",
+      "staleTitle": "This work was changed in another tab or on another device",
+      "staleBody": "To avoid overwriting newer answers, the latest changes in this tab were not saved. Copy any text you need, then reload the page to open the most recently saved answers.",
+      "reload": "Reload the page",
+      "restored": "Answers that weren't saved last time were restored from this browser and are being saved."
     },
     "lesson": {
       "metaTitle": "Lesson",
@@ -799,7 +806,7 @@
       "level": "Level",
       "points": "Points",
       "strengths": "Strengths",
-      "improvements": "To improve",
+      "improvements": "Areas to improve",
       "recommendations": "Recommendations",
       "analysis": "Analysis",
       "noAnswer": "No answer.",
@@ -826,7 +833,7 @@
       "total": "Total:",
       "strengths": "Strengths",
       "strengthsHint": "What the student noticed and justified well.",
-      "improvements": "To improve",
+      "improvements": "Areas to improve",
       "improvementsHint": "What was missing or misinterpreted. Required when returning work.",
       "recommendations": "Recommendations",
       "recommendationsHint": "Concrete steps for the next observation or the student's own lesson.",
@@ -870,10 +877,10 @@
         "map": "An approved observation map is selected",
         "rubric": "An approved rubric is selected",
         "video": "Video uploaded",
-        "consent": "Consent confirmed from everyone visible in the video (the teacher, pupils and their parents)",
+        "consent": "Written consent confirmed from everyone visible in the video (for example, the teacher)",
         "done": "done",
         "missing": "not done",
-        "minors": "An administrator has confirmed that no minors appear in the video (until the legal question is resolved)"
+        "minors": "An administrator has confirmed that no minors appear in the video (required until the legal question is resolved)"
       },
       "contentDraft": "The selected map or rubric is a draft. Before publishing, the project owner or an expert must review it and an administrator must approve it.",
       "consentGiven": "Consent confirmed: {date}.",
@@ -966,7 +973,8 @@
         "saving": "Saving…",
         "saved": "Draft saved.",
         "expertReview": "Expert review",
-        "expertReviewHint": "State who (name, role) reviewed it, when, and their conclusion. Pedagogical content cannot be approved without an expert review."
+        "expertReviewHint": "State who (name, role) reviewed it, when, and their conclusion. Pedagogical content cannot be approved without an expert review. At least 10 characters.",
+        "valid": "No errors found."
       },
       "minorsNotice": "The legal requirements for videos showing minors have not been settled yet: do not publish such videos. Confirm consent only if you hold written consent.",
       "minorsUnset": "It has not been marked whether minors appear in the video. The lesson cannot be published until it is.",
@@ -988,7 +996,7 @@
       "noteTooLong": "A note can be at most 1000 characters.",
       "noteTime": "Enter the time as 8:35 or 1:02:03.",
       "scoresMissing": "Choose a level for every criterion.",
-      "feedbackMissing": "Write feedback: “To improve” is required when returning work, and grading needs at least one comment.",
+      "feedbackMissing": "Write feedback: “Areas to improve” is required when returning work, and grading needs at least one comment.",
       "textTooLong": "Feedback can be at most 3000 characters.",
       "title": "The lesson title must be 3–200 characters.",
       "subject": "The subject must be 2–80 characters.",
@@ -1019,7 +1027,8 @@
         "lengthRequired": "The file size could not be determined.",
         "network": "The connection was lost. Try again."
       },
-      "expertReview": "Describe the expert review in 10–2000 characters: who, when, conclusion."
+      "expertReview": "Describe the expert review in 10–2000 characters: who, when, conclusion.",
+      "stale": "This work was changed in another tab or on another device. Reload the page."
     }
   }
 }

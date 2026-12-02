@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { type ReviewState, reviewSubmissionAction } from "@/app/[locale]/(app)/observation/actions";
 import { FormMessage } from "@/components/forms/fields";
 import { bandIndex, pickText, type RubricStructure, scorePercent } from "@/lib/observation/shared";
@@ -15,7 +15,14 @@ export function ReviewForm({ submissionId, rubric }: { submissionId: string; rub
   const t = useTranslations("Observation.review");
   const te = useTranslations("Observation.errors");
   const locale = useLocale();
-  const [state, action, pending] = useActionState<ReviewState, FormData>(reviewSubmissionAction, { attempt: 0 });
+  // Tarmoq uzilsa amal xato bilan qaytadi (xato sahifasi emas): darajalar va izohlar formada qoladi.
+  const [state, action, pending] = useActionState<ReviewState, FormData>(async (previous, formData) => {
+    try {
+      return await reviewSubmissionAction(previous, formData);
+    } catch {
+      return { attempt: previous.attempt + 1, error: "failed" };
+    }
+  }, { attempt: 0 });
   const [scores, setScores] = useState<Record<string, number>>({});
   // Izohlar holatda saqlanadi: server xato qaytarsa ham (forma qayta tiklanganda) yozilgan matn yo'qolmaydi.
   const [texts, setTexts] = useState({ strengths: "", improvements: "", recommendations: "" });
@@ -23,6 +30,13 @@ export function ReviewForm({ submissionId, rubric }: { submissionId: string; rub
   const percent = scorePercent(rubric, scores);
   const band = percent === null ? null : rubric.bands[bandIndex(rubric, percent)];
   const scored = Object.keys(scores).length;
+  const error = localError ?? state.error;
+  // Xato tugmalar yonida ko'rsatiladi va fokus oladi: baholovchi uzun formaning pastida tugmani bosgan.
+  const errorBox = useRef<HTMLDivElement>(null);
+  const [errorTick, setErrorTick] = useState(0);
+  useEffect(() => {
+    if (error) errorBox.current?.focus();
+  }, [error, state.attempt, errorTick]);
 
   return (
     <form
@@ -34,16 +48,17 @@ export function ReviewForm({ submissionId, rubric }: { submissionId: string; rub
         if (missing) {
           event.preventDefault();
           setLocalError("feedbackMissing");
+          setErrorTick((tick) => tick + 1);
           return;
         }
         setLocalError(null);
         if (decision === "graded" && !window.confirm(t("gradeConfirm"))) event.preventDefault();
       }}
-      className="grid gap-6"
+      // Pastdagi qotirilgan natija paneli va yuqoridagi sarlavha fokuslangan maydonni yopmasin (WCAG 2.4.11).
+      className="grid gap-6 [&_:is(button,input,textarea)]:scroll-mt-24 [&_:is(button,input,textarea)]:scroll-mb-28"
     >
       <input type="hidden" name="submissionId" value={submissionId} />
       <input type="hidden" name="locale" value={locale} />
-      {(localError ?? state.error) && <FormMessage tone="error">{te(localError ?? state.error!)}</FormMessage>}
 
       {rubric.criteria.map((criterion) => (
         <fieldset key={criterion.code} className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
@@ -117,11 +132,18 @@ export function ReviewForm({ submissionId, rubric }: { submissionId: string; rub
             maxLength={3000}
             value={texts[key]}
             onChange={(event) => setTexts((previous) => ({ ...previous, [key]: event.target.value }))}
-            aria-describedby={`review-${key}-hint`}
+            aria-describedby={`review-${key}-hint${error === "feedbackMissing" ? " review-error" : ""}`}
+            aria-invalid={error === "feedbackMissing" && key === "improvements" ? true : undefined}
             className={`mt-2 ${textareaClass}`}
           />
         </div>
       ))}
+
+      {error && (
+        <FormMessage tone="error" id="review-error" focusRef={errorBox}>
+          {te(error)}
+        </FormMessage>
+      )}
 
       <div className="flex flex-wrap gap-2">
         <button type="submit" name="decision" value="graded" className={primaryButton} disabled={pending}>

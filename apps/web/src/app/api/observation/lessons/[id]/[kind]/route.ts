@@ -31,6 +31,12 @@ export async function GET(request: NextRequest, { params }: Context): Promise<Re
     // Mijoz so'rovni to'xtatsa (sahifadan chiqish, boshqa joyga o'tish) Storage'dan oqim ham to'xtaydi.
     const upstream = await streamObject(session, path, kind === "video" ? request.headers.get("range") : null, request.signal);
     if (!upstream) return notFound;
+    if (upstream.status === 416) {
+      // So'ralgan oraliq fayldan tashqarida: bo'sh tana (Storage'ning JSON xato matni video sifatida uzatilmaydi).
+      await upstream.body?.cancel();
+      const size = /^bytes \*\/\d+$/.test(upstream.headers.get("content-range") ?? "") ? upstream.headers.get("content-range")! : null;
+      return new Response(null, { status: 416, headers: { "Cache-Control": "private, no-store", ...(size ? { "Content-Range": size } : {}) } });
+    }
     // Maxfiy fayl: brauzer va oraliq keshlar saqlamaydi; boshqa sayt sahifasiga joylab bo'lmaydi.
     const headers = new Headers({
       "Cache-Control": "private, no-store",

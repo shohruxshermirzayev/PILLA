@@ -1,6 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import { resilient } from "./resilient";
 import { useActionState, useEffect, useId, useRef, useState } from "react";
 import {
   cloneVersionAction,
@@ -49,14 +50,20 @@ export function LessonForm({ values, maps, rubrics, locked }: { values: LessonFo
   const tt = useTranslations("Observation.lessonTypes");
   const errorText = useErrorText();
   const locale = useLocale();
-  const [state, action, pending] = useActionState<ManageState, FormData>(saveLessonAction, { attempt: 0 });
+  const [state, action, pending] = useActionState<ManageState, FormData>(resilient(saveLessonAction), { attempt: 0 });
   const fieldError = (name: string) => (state.error === name ? errorText(state.error) : undefined);
   // Xato bo'lsa forma kiritilgan qiymatlar bilan qayta chiziladi (React forma amalidan keyin maydonlarni tiklaydi).
   const v = { ...values, ...(state.values ?? {}) } as Record<keyof LessonFormValues, string | number | undefined>;
   const generalError = state.error && !["title", "subject", "grade", "topic", "lessonType", "objective", "description", "instructions", "mapId", "rubricId"].includes(state.error) ? errorText(state.error) : undefined;
+  // Xato bo'lsa fokus xatoli maydonga (yoki umumiy xabarga) o'tadi: forma qayta chizilganda fokus yo'qolmasin.
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (!state.error) return;
+    formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"], [role="alert"]')?.focus();
+  }, [state.attempt, state.error]);
 
   return (
-    <form key={state.attempt} action={action} className="grid gap-5" noValidate>
+    <form key={state.attempt} ref={formRef} action={action} className="grid gap-5" noValidate>
       {values.id && <input type="hidden" name="id" value={values.id} />}
       <input type="hidden" name="locale" value={locale} />
       {generalError && <FormMessage tone="error">{generalError}</FormMessage>}
@@ -224,6 +231,18 @@ export function MediaUpload({ lessonId, kind, hasFile }: { lessonId: string; kin
     xhr.send(file);
   };
 
+  // Yuklash davomida sahifadan chiqilsa brauzer ogohlantiradi (katta video jimgina bekor bo'lmasin).
+  const uploading = progress !== null;
+  useEffect(() => {
+    if (!uploading) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [uploading]);
+
   return (
     <div className="grid gap-3">
       <label htmlFor={id} className="text-[0.95rem] font-medium">
@@ -281,6 +300,7 @@ export function ActionButton({
   pendingLabel,
   tone = "quiet",
   confirmText,
+  disabled = false,
 }: {
   action: (previous: ManageState, formData: FormData) => Promise<ManageState>;
   fields: Record<string, string>;
@@ -288,10 +308,12 @@ export function ActionButton({
   pendingLabel: string;
   tone?: "primary" | "quiet" | "danger";
   confirmText?: string;
+  /** Amal hozir mumkin emas (masalan, e'lon ro'yxati to'liq emas): sababi tugma yonida yoziladi. */
+  disabled?: boolean;
 }) {
   const errorText = useErrorText();
   const locale = useLocale();
-  const [state, formAction, pending] = useActionState<ManageState, FormData>(action, { attempt: 0 });
+  const [state, formAction, pending] = useActionState<ManageState, FormData>(resilient(action), { attempt: 0 });
   return (
     <form
       action={formAction}
@@ -305,7 +327,7 @@ export function ActionButton({
       ))}
       <input type="hidden" name="locale" value={locale} />
       <div>
-        <button type="submit" className={tone === "primary" ? primaryButton : tone === "danger" ? dangerButton : quietButton} disabled={pending}>
+        <button type="submit" className={tone === "primary" ? primaryButton : tone === "danger" ? dangerButton : quietButton} disabled={pending || disabled}>
           {pending ? pendingLabel : label}
         </button>
       </div>
@@ -318,8 +340,8 @@ export function ActionButton({
   );
 }
 
-export function LessonStatusButton(props: { id: string; status: "draft" | "published" | "archived"; label: string; pendingLabel: string; tone?: "primary" | "quiet" | "danger"; confirmText?: string }) {
-  return <ActionButton action={setLessonStatusAction} fields={{ id: props.id, status: props.status }} label={props.label} pendingLabel={props.pendingLabel} tone={props.tone} confirmText={props.confirmText} />;
+export function LessonStatusButton(props: { id: string; status: "draft" | "published" | "archived"; label: string; pendingLabel: string; tone?: "primary" | "quiet" | "danger"; confirmText?: string; disabled?: boolean }) {
+  return <ActionButton action={setLessonStatusAction} fields={{ id: props.id, status: props.status }} label={props.label} pendingLabel={props.pendingLabel} tone={props.tone} confirmText={props.confirmText} disabled={props.disabled} />;
 }
 
 export function ConsentButton(props: { id: string; confirmed: boolean; label: string; pendingLabel: string; confirmText?: string }) {
@@ -353,10 +375,11 @@ export function VersionJsonForm({ kind, id, title, structure, mode }: { kind: "m
   const t = useTranslations("Observation.manage.versions");
   const errorText = useErrorText();
   const locale = useLocale();
-  const [state, action, pending] = useActionState<ManageState, FormData>(mode === "edit" ? updateDraftVersionAction : createVersionAction, { attempt: 0 });
+  const [state, action, pending] = useActionState<ManageState, FormData>(resilient(mode === "edit" ? updateDraftVersionAction : createVersionAction), { attempt: 0 });
   const [titleText, setTitleText] = useState(title);
   const [structureText, setStructureText] = useState(structure);
   const [issues, setIssues] = useState<string[]>([]);
+  const [validated, setValidated] = useState(false);
 
   const check = () => {
     const found: string[] = [];
@@ -374,6 +397,7 @@ export function VersionJsonForm({ kind, id, title, structure, mode }: { kind: "m
       found.push(t("structureJson"));
     }
     setIssues(found);
+    setValidated(false);
     return found.length === 0;
   };
 
@@ -395,7 +419,10 @@ export function VersionJsonForm({ kind, id, title, structure, mode }: { kind: "m
         <label htmlFor="version-title" className="text-[0.95rem] font-medium">
           {t("titleLabel")}
         </label>
-        <textarea id="version-title" name="title" rows={3} value={titleText} onChange={(event) => setTitleText(event.target.value)} spellCheck={false} className={`mt-2 font-mono text-sm ${textareaClass}`} />
+        <textarea id="version-title" name="title" rows={3} value={titleText} onChange={(event) => {
+            setTitleText(event.target.value);
+            setValidated(false);
+          }} spellCheck={false} className={`mt-2 font-mono text-sm ${textareaClass}`} />
       </div>
       <div>
         <label htmlFor="version-structure" className="text-[0.95rem] font-medium">
@@ -406,11 +433,17 @@ export function VersionJsonForm({ kind, id, title, structure, mode }: { kind: "m
           name="structure"
           rows={24}
           value={structureText}
-          onChange={(event) => setStructureText(event.target.value)}
+          onChange={(event) => {
+            setStructureText(event.target.value);
+            setValidated(false);
+          }}
           spellCheck={false}
           className={`mt-2 font-mono text-sm ${textareaClass}`}
         />
       </div>
+      <p role="status" className="text-sm text-success">
+        {validated && issues.length === 0 ? t("valid") : ""}
+      </p>
       {issues.length > 0 && (
         <div role="alert" className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_45%,transparent)] bg-[color-mix(in_srgb,var(--danger)_8%,transparent)] px-4 py-3 text-sm text-danger">
           <p className="font-medium">{t("issues")}</p>
@@ -422,7 +455,7 @@ export function VersionJsonForm({ kind, id, title, structure, mode }: { kind: "m
         </div>
       )}
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={quietButton} onClick={() => check() && setIssues([])}>
+        <button type="button" className={quietButton} onClick={() => setValidated(check())}>
           {t("validate")}
         </button>
         <button type="submit" className={primaryButton} disabled={pending}>
@@ -451,7 +484,7 @@ export function VersionApproveForm({ kind, id }: { kind: "map" | "rubric"; id: s
   const t = useTranslations("Observation.manage.versions");
   const errorText = useErrorText();
   const locale = useLocale();
-  const [state, action, pending] = useActionState<ManageState, FormData>(setVersionStatusAction, { attempt: 0 });
+  const [state, action, pending] = useActionState<ManageState, FormData>(resilient(setVersionStatusAction), { attempt: 0 });
   const [review, setReview] = useState("");
   return (
     <form

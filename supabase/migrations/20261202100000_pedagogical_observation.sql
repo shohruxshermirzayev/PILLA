@@ -305,6 +305,8 @@ create table public.po_observations (
   student_id uuid not null references public.profiles (id),
   status text not null default 'in_progress',
   answers jsonb not null default '{}'::jsonb,
+  -- Javoblar versiyasi: har saqlashda +1. Eski nusxa (boshqa oyna yoki qurilma) yangi javoblarni ustidan yozmasligi uchun.
+  answers_revision integer not null default 0,
   last_position_seconds integer not null default 0,
   started_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
@@ -313,6 +315,7 @@ create table public.po_observations (
   constraint po_observations_answers_object check (jsonb_typeof(answers) = 'object'),
   constraint po_observations_answers_size check (octet_length(answers::text) < 200000),
   constraint po_observations_position check (last_position_seconds between 0 and 21600),
+  constraint po_observations_revision check (answers_revision >= 0),
   unique (lesson_id, student_id)
 );
 
@@ -486,27 +489,49 @@ as $$
   end;
 $$;
 
--- Faylni o'qish: kontent tayyorlovchilar — hammasini; boshqalar — dars ko'rinadigan bo'lsa (RLS'dagi qoida bilan bir xil)
--- va fayl darsning JORIY video yoki muqovasi bo'lsa.
+-- Storage so'rovi faylni o'qish (yuklab olish, Range bilan ham) uchunmi. Storage har amal uchun `storage.operation`
+-- ni o'rnatadi (masalan, `storage.object.get_authenticated`, `storage.object.sign`). Talaba fayl ruxsatidan foydalanib
+-- muddatsiz imzolangan havola (`/object/sign`) yarata olmasligi kerak: bunday havola rozilik bekor qilingandan yoki
+-- dars yopilgandan keyin ham ishlaydi (Storage imzolangan havolada ruxsatni qayta tekshirmaydi).
+-- Sozlama yo'q bo'lsa (eski Storage) — rad etiladi.
+create function private.po_storage_download() returns boolean
+language sql
+stable
+set search_path = ''
+as $$
+  select coalesce(current_setting('storage.operation', true), '') in ('storage.object.get_authenticated', 'object.get_authenticated');
+$$;
+
+-- Faylni o'qish:
+-- * Admin — hammasini;
+-- * modul Experti (kontent tayyorlovchi) — voyaga yetmaganlar ko'rinadi deb belgilangan darsdan tashqari hammasini (B-05);
+-- * boshqalar — faqat yuklab olish amali bilan, dars ko'rinadigan bo'lsa (RLS'dagi qoida bilan bir xil) va fayl darsning
+--   JORIY video yoki muqovasi bo'lsa.
 create function private.po_media_readable(p_name text) returns boolean
 language sql
 stable
 security definer
 set search_path = ''
 as $$
-  select private.po_can_edit() or exists (
+  select exists (
     select 1 from public.po_lessons l
     where l.id = private.po_media_lesson(p_name)
-      and (l.video_path = p_name or l.poster_path = p_name)
-      and l.consent_confirmed_at is not null
-      -- B-05: voyaga yetmaganlar ko'rinmasligi Admin tomonidan aniq belgilangan bo'lishi shart (arxivdagi darsda ham).
-      and l.minors_visible is false
-      and private.is_active()
-      and (l.status = 'published' or (l.status = 'archived' and private.po_archived_lesson_visible(l.id)))
+      and (
+        private.po_can_manage()
+        or (private.po_can_edit() and l.minors_visible is not true)
+        or ((l.video_path = p_name or l.poster_path = p_name)
+          and l.consent_confirmed_at is not null
+          -- B-05: voyaga yetmaganlar ko'rinmasligi Admin tomonidan aniq belgilangan bo'lishi shart (arxivdagi darsda ham).
+          and l.minors_visible is false
+          and private.is_active()
+          and (l.status = 'published' or (l.status = 'archived' and private.po_archived_lesson_visible(l.id)))
+          and private.po_storage_download())
+      )
   );
 $$;
 
 revoke all on function private.po_media_lesson(text) from public;
+revoke all on function private.po_storage_download() from public;
 revoke all on function private.po_media_readable(text) from public;
 grant execute on function private.po_media_lesson(text) to authenticated;
 grant execute on function private.po_media_readable(text) to authenticated;
@@ -818,7 +843,22 @@ begin
   exception when check_violation or not_null_violation then
     raise exception 'invalid lesson' using errcode = 'invalid_parameter_value';
   end;
-  perform private.audit('po.lesson_updated', 'po_lesson', v_id::text, '{}'::jsonb);
+  -- Qaysi maydonlar o'zgargani (qiymatlarsiz): e'lon qilingan darsdagi o'zgarishlarni kuzatish uchun.
+  perform private.audit('po.lesson_updated', 'po_lesson', v_id::text, jsonb_build_object(
+    'status', v_row.status,
+    'changed', to_jsonb(array_remove(array[
+      case when l.title is distinct from v_row.title then 'title' end,
+      case when l.subject is distinct from v_row.subject then 'subject' end,
+      case when l.grade is distinct from v_row.grade then 'grade' end,
+      case when l.topic is distinct from v_row.topic then 'topic' end,
+      case when l.lesson_type is distinct from v_row.lesson_type then 'lesson_type' end,
+      case when l.objective is distinct from v_row.objective then 'objective' end,
+      case when l.description is distinct from v_row.description then 'description' end,
+      case when l.instructions is distinct from v_row.instructions then 'instructions' end,
+      case when l.map_id is distinct from v_row.map_id then 'map' end,
+      case when l.rubric_id is distinct from v_row.rubric_id then 'rubric' end
+    ], null))))
+  from public.po_lessons l where l.id = v_id;
   return v_id;
 end;
 $$;
@@ -877,7 +917,13 @@ begin
     end;
   else
     v_old := v_row.poster_path;
-    update public.po_lessons set poster_path = p_path where id = p_id;
+    -- Qoralamada muqova ham video kabi: rozilik va voyaga yetmaganlar belgisi qayta tasdiqlanadi (muqovada ham bolalar
+    -- ko'rinishi mumkin). E'lon qilingan darsning muqovasini faqat Admin almashtiradi (yuqorida), interfeys ogohlantiradi.
+    update public.po_lessons set poster_path = p_path,
+      consent_confirmed_by = case when v_row.status = 'draft' then null else consent_confirmed_by end,
+      consent_confirmed_at = case when v_row.status = 'draft' then null else consent_confirmed_at end,
+      minors_visible = case when v_row.status = 'draft' then null else minors_visible end
+    where id = p_id;
   end if;
   perform private.audit('po.lesson_media', 'po_lesson', p_id::text, jsonb_build_object('kind', p_kind, 'size_bytes', p_size));
   return v_old;
@@ -906,11 +952,11 @@ begin
   if v_confirmed and v_row.video_path is null then
     raise exception 'no video to confirm' using errcode = 'PL002';
   end if;
-  -- Rozilik olib tashlansa dars darhol yopiladi: talabalar ishlay boshlagan bo'lsa — arxivga (ish va tarix saqlanadi,
-  -- lekin video endi hech kimga berilmaydi), aks holda — qoralamaga.
+  -- Rozilik olib tashlansa dars darhol yopiladi: bir marta e'lon qilingan bo'lsa — arxivga (talabalar ishi va tarixi
+  -- saqlanadi, video endi talabaga berilmaydi; e'lon qilingan dars qoralamaga qaytmaydi), aks holda — qoralamaga.
   v_status := case
     when v_confirmed or v_row.status = 'draft' then v_row.status
-    when exists (select 1 from public.po_observations where lesson_id = p_id) then 'archived'
+    when v_row.first_published_at is not null or exists (select 1 from public.po_observations where lesson_id = p_id) then 'archived'
     else 'draft'
   end;
   update public.po_lessons set
@@ -924,7 +970,7 @@ end;
 $$;
 
 -- B-05: Admin videoda voyaga yetmaganlar ko'rinadimi-yo'qligini belgilaydi. `true` — dars e'lon qilinmaydi; e'lon
--- qilingan bo'lsa darhol yopiladi (talabalar ishlagan bo'lsa — arxivga, aks holda qoralamaga), fayllar o'chirilmaydi.
+-- qilingan bo'lsa darhol arxivga o'tadi (e'lon qilingan dars qoralamaga qaytmaydi), fayllar o'chirilmaydi.
 create function public.po_set_lesson_minors(p_id uuid, p_visible boolean) returns void
 language plpgsql
 security definer
@@ -949,7 +995,7 @@ begin
   end if;
   v_status := case
     when not p_visible or v_row.status <> 'published' then v_row.status
-    when exists (select 1 from public.po_observations where lesson_id = p_id) then 'archived'
+    when v_row.first_published_at is not null or exists (select 1 from public.po_observations where lesson_id = p_id) then 'archived'
     else 'draft'
   end;
   update public.po_lessons set minors_visible = p_visible, status = v_status,
@@ -1065,25 +1111,60 @@ $$;
 
 revoke all on function private.po_own_editable_observation(uuid) from public;
 
--- Javoblar (null — o'zgarmaydi) va oxirgi ko'rilgan vaqt. Javoblar tuzilishi serverda tekshiriladi; bu yerda — shakl va hajm.
-create function public.po_save_observation(p_id uuid, p_answers jsonb, p_position integer) returns void
+-- Javoblar (null — o'zgarmaydi) va oxirgi ko'rilgan vaqt. Javoblar `p_revision` (talaba oxirgi ko'rgan versiya) mos
+-- kelsagina yoziladi: boshqa oyna yoki qurilmada saqlangan yangi javoblar eski nusxa bilan o'chib ketmaydi
+-- (PL002, hint `stale`). Yangi versiya qaytariladi. Tuzilma ilovada xaritaga moslab tozalanadi; bu yerda — bo'lim
+-- kodlari, shakl, baholar va matn uzunligi (to'g'ridan-to'g'ri API chaqiruvidan himoya).
+create function public.po_save_observation(p_id uuid, p_answers jsonb, p_position integer, p_revision integer) returns integer
 language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  v_row public.po_observations;
+  v_map jsonb;
+  v_key text;
+  v_value jsonb;
+  v_revision integer;
 begin
-  perform private.po_own_editable_observation(p_id);
-  if p_answers is not null and jsonb_typeof(p_answers) <> 'object' then
+  v_row := private.po_own_editable_observation(p_id);
+  if p_answers is null then
+    begin
+      update public.po_observations set last_position_seconds = coalesce(p_position, last_position_seconds) where id = p_id;
+    exception when check_violation then
+      raise exception 'invalid observation' using errcode = 'invalid_parameter_value';
+    end;
+    return v_row.answers_revision;
+  end if;
+  if jsonb_typeof(p_answers) <> 'object' then
     raise exception 'answers must be an object' using errcode = 'invalid_parameter_value';
   end if;
+  if p_revision is distinct from v_row.answers_revision then
+    raise exception 'answers were changed elsewhere' using errcode = 'PL002', hint = 'stale';
+  end if;
+  select m.structure into v_map from public.po_lessons l join public.po_maps m on m.id = l.map_id where l.id = v_row.lesson_id;
+  for v_key, v_value in select e.key, e.value from jsonb_each(p_answers) e loop
+    if not exists (select 1 from jsonb_array_elements(v_map -> 'sections') sec where sec ->> 'code' = v_key)
+       or jsonb_typeof(v_value) <> 'object'
+       or (v_value ? 'analysis' and (jsonb_typeof(v_value -> 'analysis') <> 'string' or char_length(v_value ->> 'analysis') > 5000))
+       or (v_value ? 'skipped' and jsonb_typeof(v_value -> 'skipped') <> 'boolean')
+       or (v_value ? 'indicators' and (jsonb_typeof(v_value -> 'indicators') <> 'object'
+         or exists (select 1 from jsonb_each(v_value -> 'indicators') r
+                    where jsonb_typeof(r.value) <> 'string' or r.value #>> '{}' not in ('observed', 'partial', 'not_observed', 'not_applicable')))) then
+      raise exception 'invalid answers' using errcode = 'invalid_parameter_value';
+    end if;
+  end loop;
   begin
     update public.po_observations set
-      answers = coalesce(p_answers, answers),
+      answers = p_answers,
+      answers_revision = answers_revision + 1,
       last_position_seconds = coalesce(p_position, last_position_seconds)
-    where id = p_id;
+    where id = p_id
+    returning answers_revision into v_revision;
   exception when check_violation then
     raise exception 'invalid observation' using errcode = 'invalid_parameter_value';
   end;
+  return v_revision;
 end;
 $$;
 
@@ -1475,7 +1556,7 @@ revoke all on function public.po_attach_lesson_media(uuid, text, text, bigint, i
 revoke all on function public.po_set_lesson_consent(uuid, boolean) from public;
 revoke all on function public.po_set_lesson_status(uuid, text) from public;
 revoke all on function public.po_start_observation(uuid) from public;
-revoke all on function public.po_save_observation(uuid, jsonb, integer) from public;
+revoke all on function public.po_save_observation(uuid, jsonb, integer, integer) from public;
 revoke all on function public.po_save_position(uuid, integer) from public;
 revoke all on function public.po_add_note(uuid, integer, text, text) from public;
 revoke all on function public.po_update_note(uuid, integer, text, text) from public;
@@ -1499,7 +1580,7 @@ grant execute on function public.po_attach_lesson_media(uuid, text, text, bigint
 grant execute on function public.po_set_lesson_consent(uuid, boolean) to authenticated;
 grant execute on function public.po_set_lesson_status(uuid, text) to authenticated;
 grant execute on function public.po_start_observation(uuid) to authenticated;
-grant execute on function public.po_save_observation(uuid, jsonb, integer) to authenticated;
+grant execute on function public.po_save_observation(uuid, jsonb, integer, integer) to authenticated;
 grant execute on function public.po_save_position(uuid, integer) to authenticated;
 grant execute on function public.po_add_note(uuid, integer, text, text) to authenticated;
 grant execute on function public.po_update_note(uuid, integer, text, text) to authenticated;

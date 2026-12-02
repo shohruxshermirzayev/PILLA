@@ -83,7 +83,7 @@ const EXPECTED_FUNCTION_GRANTS = [
   'authenticated: po_review_queue()',
   'authenticated: po_review_submission(uuid, jsonb, text, text, text, text)',
   'authenticated: po_save_lesson(uuid, text, text, integer, text, text, text, text, text, uuid, uuid)',
-  'authenticated: po_save_observation(uuid, jsonb, integer)',
+  'authenticated: po_save_observation(uuid, jsonb, integer, integer)',
   'authenticated: po_save_position(uuid, integer)',
   'authenticated: po_set_lesson_consent(uuid, boolean)',
   'authenticated: po_set_lesson_minors(uuid, boolean)',

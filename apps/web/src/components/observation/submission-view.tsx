@@ -129,12 +129,13 @@ export async function ReviewView({ review, rubric }: { review: Review; rubric: R
             const level = review.scores[criterion.code] ?? 0;
             return (
               <tr key={criterion.code} className="border-b border-line last:border-0">
-                <th scope="row" className="py-2.5 pr-3 font-normal">
+                <th scope="row" className="py-2.5 pr-3 font-normal [overflow-wrap:anywhere]">
                   {pickText(criterion.title, locale)}
                 </th>
                 <td className="py-2.5 pr-3">
-                  <span className="inline-flex items-center gap-2">
-                    <span aria-hidden="true" className="flex gap-0.5">
+                  <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+                    {/* Telefonda (360 px, ru/en uzun daraja nomlari) chiziqlar yashiriladi: jadval gorizontal aylanmasin. */}
+                    <span aria-hidden="true" className="hidden gap-0.5 sm:flex">
                       {[1, 2, 3, 4].map((step) => (
                         <span key={step} className={`h-2 w-4 rounded-sm ${step <= level ? "bg-thread" : "bg-surface-2"}`} />
                       ))}

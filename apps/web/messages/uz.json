@@ -714,7 +714,8 @@
       "deleteAt": "{time} dagi qaydni oʻchirish",
       "confirmDelete": "Qayd oʻchirilsinmi? Buni qaytarib boʻlmaydi.",
       "saved": "Qayd saqlandi ({time}).",
-      "pauseWhileWriting": "Yozayotganda videoni toʻxtatish"
+      "pauseWhileWriting": "Yozayotganda videoni toʻxtatish",
+      "discardDraft": "Yozilayotgan qayd saqlanmagan. Uni bekor qilib, boshqa qaydni tahrirlaysizmi?"
     },
     "map": {
       "synthesis": "Yakuniy tahlil",
@@ -736,7 +737,8 @@
       "skip": "Bu bosqich darsda boʻlmadi",
       "skipHint": "Koʻrsatkichlar va dalil talab qilinmaydi; nima uchun boʻlmaganini va u kerak edimi-yoʻqligini kamida {min} belgida asoslang.",
       "skipPrompt": "Nima uchun bu bosqich darsda boʻlmadi va u shu dars uchun kerak edimi? Asoslang.",
-      "skipped": "Bosqich darsda boʻlmagan"
+      "skipped": "Bosqich darsda boʻlmagan",
+      "title": "Kuzatuv xaritasi"
     },
     "workspace": {
       "noVideo": "Bu darsning videosi hozircha mavjud emas.",
@@ -745,7 +747,7 @@
       "saving": "Saqlanmoqda…",
       "unsaved": "Saqlanmagan oʻzgarish bor",
       "savedAt": "Saqlandi: {time, time, short}",
-      "saveError": "Saqlab boʻlmadi.",
+      "saveError": "Saqlab boʻlmadi. Matningiz shu sahifada turibdi — internetni tekshirib, «Qayta urinish»ni bosing.",
       "retry": "Qayta urinish",
       "submitTitle": "Topshirish",
       "submitReady": "Barcha boʻlimlar toʻliq. Topshirgach, ish baholanguncha tahrirlab boʻlmaydi.",
@@ -756,7 +758,12 @@
       "confirmYes": "Ha, topshirish",
       "confirmNo": "Qaytish",
       "submitting": "Topshirilmoqda…",
-      "missingTitle": "Baʼzi boʻlimlar toʻliq emas:"
+      "missingTitle": "Baʼzi boʻlimlar toʻliq emas:",
+      "staleShort": "Saqlanmadi: ish boshqa joyda oʻzgartirilgan",
+      "staleTitle": "Bu ish boshqa oyna yoki qurilmada oʻzgartirilgan",
+      "staleBody": "Yangiroq javoblarni oʻchirib yubormaslik uchun bu oynadagi oxirgi oʻzgarishlar saqlanmadi. Kerakli matnni nusxalab oling va sahifani yangilang: eng soʻnggi saqlangan javoblar ochiladi.",
+      "reload": "Sahifani yangilash",
+      "restored": "Oldingi safar saqlanmay qolgan javoblaringiz shu brauzerdan tiklandi va saqlanmoqda."
     },
     "lesson": {
       "metaTitle": "Dars",
@@ -870,10 +877,10 @@
         "map": "Tasdiqlangan kuzatuv xaritasi tanlangan",
         "rubric": "Tasdiqlangan rubrika tanlangan",
         "video": "Video yuklangan",
-        "consent": "Videoda koʻringan shaxslar (oʻqituvchi, oʻquvchilar va ularning ota-onalari) roziligi tasdiqlangan",
+        "consent": "Videoda koʻringan barcha shaxslarning (masalan, oʻqituvchining) yozma roziligi tasdiqlangan",
         "done": "bajarilgan",
         "missing": "bajarilmagan",
-        "minors": "Videoda voyaga yetmaganlar koʻrinmasligi Admin tomonidan belgilangan (huquqiy masala hal boʻlmaguncha)"
+        "minors": "Videoda voyaga yetmaganlar koʻrinmasligini Admin belgilagan (huquqiy masala hal boʻlguncha majburiy)"
       },
       "contentDraft": "Tanlangan xarita yoki rubrika qoralama. Eʼlon qilishdan oldin uni loyiha egasi yoki ekspert koʻrib chiqib, Admin tasdiqlashi kerak.",
       "consentGiven": "Rozilik tasdiqlangan: {date}.",
@@ -966,7 +973,8 @@
         "saving": "Saqlanmoqda…",
         "saved": "Qoralama saqlandi.",
         "expertReview": "Ekspert koʻrigi",
-        "expertReviewHint": "Kim (ism, lavozim), qachon koʻrib chiqqanini va xulosasini yozing. Ekspert koʻrigisiz pedagogik mazmun tasdiqlanmaydi."
+        "expertReviewHint": "Kim (ism, lavozim), qachon koʻrib chiqqanini va xulosasini yozing. Ekspert koʻrigisiz pedagogik mazmun tasdiqlanmaydi. Kamida 10 belgi.",
+        "valid": "Xato topilmadi."
       },
       "minorsNotice": "Voyaga yetmagan oʻquvchilar koʻringan videolar boʻyicha huquqiy talablar hali hal qilinmagan: bunday videoni eʼlon qilmang. Rozilikni faqat yozma rozilik qoʻlingizda boʻlsa tasdiqlang.",
       "minorsUnset": "Videoda voyaga yetmaganlar koʻrinadimi — hali belgilanmagan. Belgilanmaguncha dars eʼlon qilinmaydi.",
@@ -1019,7 +1027,8 @@
         "lengthRequired": "Fayl hajmi aniqlanmadi.",
         "network": "Tarmoq uzildi. Qayta urinib koʻring."
       },
-      "expertReview": "Ekspert koʻrigi haqida 10–2000 belgi yozing: kim, qachon, xulosa."
+      "expertReview": "Ekspert koʻrigi haqida 10–2000 belgi yozing: kim, qachon, xulosa.",
+      "stale": "Bu ish boshqa oyna yoki qurilmada oʻzgartirilgan. Sahifani yangilang."
     }
   }
 }

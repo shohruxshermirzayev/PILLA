@@ -70,11 +70,14 @@ export async function startObservationAction(previous: SimpleState, formData: Fo
   return { attempt: previous.attempt + 1 };
 }
 
-export type SaveResult = { ok: true; savedAt: string } | { ok: false; error: ActionError };
+export type SaveResult = { ok: true; savedAt: string; revision: number } | { ok: false; error: ActionError };
 
-/** Avtosaqlash: javoblar (xaritaga moslab tozalanadi) va videodagi oxirgi joy. */
-export async function saveAnswersAction(observationId: string, answers: Answers, at: number | null): Promise<SaveResult> {
-  if (!isUuid(observationId)) return { ok: false, error: "notFound" };
+/**
+ * Avtosaqlash: javoblar (xaritaga moslab tozalanadi) va videodagi oxirgi joy. `revision` — brauzer oxirgi ko'rgan
+ * javoblar versiyasi; boshqa oyna yoki qurilmada yangiroq javob saqlangan bo'lsa `stale` qaytadi va hech narsa yozilmaydi.
+ */
+export async function saveAnswersAction(observationId: string, answers: Answers, at: number | null, revision: number): Promise<SaveResult> {
+  if (!isUuid(observationId) || !Number.isSafeInteger(revision) || revision < 0) return { ok: false, error: "notFound" };
   let session: SupabaseClient;
   try {
     session = await getSupabaseServerClient();
@@ -93,13 +96,14 @@ export async function saveAnswersAction(observationId: string, answers: Answers,
   const clean = sanitizeAnswers(map.value.structure, answers);
   // Bazadagi chegara baytlarda (octet_length): kirill va ʻ/ʼ 2 bayt.
   if (Buffer.byteLength(JSON.stringify(clean), "utf8") >= 200_000) return { ok: false, error: "invalid" };
-  const { error: saveError } = await session.rpc("po_save_observation", { p_id: observationId, p_answers: clean, p_position: position(at) });
+  const { data: saved, error: saveError } = await session.rpc("po_save_observation", { p_id: observationId, p_answers: clean, p_position: position(at), p_revision: revision });
   if (saveError) {
+    if (saveError.hint === "stale") return { ok: false, error: "stale" };
     const mapped = mapDatabaseError(saveError.code);
     if (mapped === "failed") console.error(`[pilla-web] observation.save: ${saveError.code}`);
     return { ok: false, error: mapped };
   }
-  return { ok: true, savedAt: new Date().toISOString() };
+  return { ok: true, savedAt: new Date().toISOString(), revision: Number(saved) };
 }
 
 /** Videodagi joyni eslab qolish (pauza, sahifadan chiqish). */

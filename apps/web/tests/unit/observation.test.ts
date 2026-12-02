@@ -16,7 +16,8 @@ import {
   sectionGaps,
   SKIP_REASON_MIN,
 } from "@/lib/observation/shared";
-import { signatureGuard } from "@/lib/observation/storage";
+import { resilient } from "@/components/observation/resilient";
+import { forwardableRange, signatureGuard } from "@/lib/observation/storage";
 
 /** P moduli: umumiy qoidalar (src/lib/observation/shared.ts) — bazadagi qoidalar bilan bir xil bo'lishi shart. */
 
@@ -211,5 +212,30 @@ describe("P moduli: yuklanayotgan fayl turi tekshiruvi", () => {
     await expect(run("poster", [mp4], mp4.byteLength)).rejects.toThrow("unexpected file signature");
     await expect(run("video", [mp4, mp4], mp4.byteLength)).rejects.toThrow("body larger than declared");
     await expect(run("video", [mp4.subarray(0, 6)], 6)).rejects.toThrow("file too small");
+  });
+});
+
+describe("P moduli: video Range sarlavhasi (D-68)", () => {
+  it("faqat bitta oraliq Storage'ga uzatiladi; bo'sh, bir nechta yoki boshqa birlik — to'liq fayl", () => {
+    expect(forwardableRange("bytes=0-99")).toBe("bytes=0-99");
+    expect(forwardableRange("bytes=1000-")).toBe("bytes=1000-");
+    expect(forwardableRange("bytes=-500")).toBe("bytes=-500");
+    for (const value of [null, "", "bytes=-", "bytes=0-1,5-9", "items=0-9", "bytes= 0-9", "bytes=a-b"]) {
+      expect(forwardableRange(value), String(value)).toBeNull();
+    }
+  });
+});
+
+describe("P moduli: server amali tashlansa forma yo'qolmaydi", () => {
+  it("xato natijaga aylanadi: urinish soni oshadi, kiritilgan qiymatlar qaytadi", async () => {
+    const failing = resilient<{ attempt: number; error?: string; values?: Record<string, string> }>(async () => {
+      throw new TypeError("Failed to fetch");
+    });
+    const form = new FormData();
+    form.set("title", "Dars nomi");
+    form.set("file", new Blob(["x"]));
+    expect(await failing({ attempt: 2 }, form)).toEqual({ attempt: 3, error: "failed", saved: undefined, values: { title: "Dars nomi" } });
+    const ok = resilient<{ attempt: number; error?: string }>(async (previous) => ({ attempt: previous.attempt + 1 }));
+    expect(await ok({ attempt: 0 }, new FormData())).toEqual({ attempt: 1 });
   });
 });

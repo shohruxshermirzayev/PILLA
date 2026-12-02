@@ -199,10 +199,10 @@ test("Admin: xarita va rubrikani tasdiqlaydi, dars yaratadi, video va muqova yuk
 
   await page.getByRole("button", { name: m.confirmConsent }).click();
   await expect(shown(page, fill(m.consentGiven, { date: "" }).replace(/\.$/, "").trim())).toBeVisible();
-  // B-05: voyaga yetmaganlar belgilanmaguncha e'lon qilinmaydi (baza rad etadi).
+  // B-05: voyaga yetmaganlar belgilanmaguncha e'lon tugmasi faol emas, sababi yozilgan (baza ham rad etadi — baza testlari).
   await expect(shown(page, m.minorsUnset)).toBeVisible();
-  await page.getByRole("button", { name: m.publish, exact: true }).click();
-  await expect(shown(page, o.errors.invalidState)).toBeVisible();
+  await expect(page.getByRole("button", { name: m.publish, exact: true })).toBeDisabled();
+  await expect(shown(page, m.notReady)).toBeVisible();
   await page.getByRole("button", { name: m.markNoMinors }).click();
   await expect(shown(page, m.minorsNo)).toBeVisible();
   await page.getByRole("button", { name: m.publish, exact: true }).click();
@@ -356,10 +356,13 @@ async function sessionCookies(context: BrowserContext) {
   all.sort((a, b) => Number(a.name.split(".")[1] ?? 0) - Number(b.name.split(".")[1] ?? 0));
   return all;
 }
-function withExpiredAccessToken(cookies: Awaited<ReturnType<typeof sessionCookies>>) {
+function sessionOf(cookies: Awaited<ReturnType<typeof sessionCookies>>) {
   const raw = cookies.map((cookie) => cookie.value).join("");
   const json = raw.startsWith("base64-") ? Buffer.from(raw.slice(7), "base64url").toString("utf8") : decodeURIComponent(raw);
-  const session = JSON.parse(json) as { expires_at: number };
+  return JSON.parse(json) as { expires_at: number; access_token: string };
+}
+function withExpiredAccessToken(cookies: Awaited<ReturnType<typeof sessionCookies>>) {
+  const session = sessionOf(cookies);
   session.expires_at = Math.floor(Date.now() / 1000) - 60;
   const value = `base64-${Buffer.from(JSON.stringify(session), "utf8").toString("base64url")}`;
   const base = cookies[0]!;
@@ -389,13 +392,38 @@ test("D-68: video javobi — Range va Content-Range, Content-Type, maxfiy kesh, 
   expect(middle.headers()["content-range"]).toBe(`bytes 1000-1999/${size}`);
   expect(Buffer.compare(await middle.body(), readFileSync(VIDEO).subarray(1000, 2000))).toBe(0);
   // Fayldan tashqari oraliq — 416; noto'g'ri sarlavha e'tiborsiz qoldiriladi (to'liq fayl).
-  expect((await request.get(url, { headers: { Range: `bytes=${size + 10}-` } })).status()).toBe(416);
+  const outside = await request.get(url, { headers: { Range: `bytes=${size + 10}-` } });
+  expect(outside.status()).toBe(416);
+  // 416 tanasi bo'sh va video deb belgilanmagan (Storage'ning JSON xatosi uzatilmaydi).
+  expect(outside.headers()["content-type"] ?? "").not.toContain("video/");
+  expect((await outside.body()).byteLength).toBe(0);
+  expect(outside.headers()["cache-control"]).toBe("private, no-store");
+  // Bo'sh oraliq (`bytes=-`) e'tiborsiz qoldiriladi — to'liq fayl.
+  expect((await request.get(url, { headers: { Range: "bytes=-" } })).status()).toBe(200);
   const full = await request.get(url, { headers: { Range: "bytes=0-1,5-9" } });
   expect(full.status()).toBe(200);
   expect((await full.body()).byteLength).toBe(size);
   const poster = await request.get(`/api/observation/lessons/${lessonId}/poster`);
   expect(poster.headers()["content-type"]).toBe("image/png");
   expect(poster.headers()["cache-control"]).toBe("private, no-store");
+
+  // Talaba o'z tokeni bilan Storage'ga to'g'ridan-to'g'ri murojaat qilsa: faylni yuklab oladi (server yo'li ham shunday
+  // ishlaydi), lekin imzolangan havola ololmaydi — u muddatsiz bo'lishi va rozilik bekor qilingandan keyin ham ishlashi
+  // mumkin edi (Storage imzolangan havolada ruxsatni qayta tekshirmaydi).
+  const token = sessionOf(await sessionCookies(learnerPage.context())).access_token;
+  const [row] = await accounts.query<{ video_path: string }>("select video_path from public.po_lessons where id = $1", [lessonId]);
+  const storage = `${process.env.SUPABASE_API_URL}/storage/v1/object`;
+  const auth = { apikey: process.env.SUPABASE_PUBLISHABLE_KEY!, Authorization: `Bearer ${token}` };
+  const direct = await fetch(`${storage}/authenticated/observation-media/${row!.video_path}`, { headers: { ...auth, Range: "bytes=0-9" } });
+  expect(direct.status).toBe(206);
+  await direct.body?.cancel();
+  for (const [url, body] of [
+    [`${storage}/sign/observation-media/${row!.video_path}`, { expiresIn: 315_360_000 }],
+    [`${storage}/sign/observation-media`, { expiresIn: 60, paths: [row!.video_path] }],
+  ] as const) {
+    const sign = await fetch(url, { method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    expect(await sign.text(), url).not.toMatch(/signedURL"\s*:\s*"\//);
+  }
 });
 
 test("D-68: seans — yaroqsiz cookie, muddati o'tgan (yangilanadi), bekor qilingan va bloklangan hisob", async ({ browser }) => {

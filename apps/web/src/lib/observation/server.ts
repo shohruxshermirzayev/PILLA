@@ -177,6 +177,8 @@ export interface Observation {
   studentId: string;
   status: ObservationStatus;
   answers: Answers;
+  /** Javoblar versiyasi (bazada har saqlashda +1): eski oyna yangi javoblarni ustidan yozmasligi uchun. */
+  answersRevision: number;
   lastPositionSeconds: number;
   startedAt: string;
   updatedAt: string;
@@ -190,6 +192,7 @@ function toObservation(row: Record<string, unknown>): Observation {
     studentId: String(row.student_id),
     status: String(row.status) as ObservationStatus,
     answers: (row.answers ?? {}) as Answers,
+    answersRevision: Number(row.answers_revision ?? 0),
     lastPositionSeconds: Number(row.last_position_seconds ?? 0),
     startedAt: String(row.started_at),
     updatedAt: String(row.updated_at),
@@ -197,7 +200,7 @@ function toObservation(row: Record<string, unknown>): Observation {
   };
 }
 
-const OBSERVATION_COLUMNS = "id, lesson_id, student_id, status, answers, last_position_seconds, started_at, updated_at, submitted_at";
+const OBSERVATION_COLUMNS = "id, lesson_id, student_id, status, answers, answers_revision, last_position_seconds, started_at, updated_at, submitted_at";
 
 /** Kirgan foydalanuvchining kuzatuvlari (bosh sahifa va kutubxona holati uchun). */
 export async function loadMyObservations(session: SupabaseClient, userId: string): Promise<Loaded<Observation[]>> {
@@ -368,7 +371,8 @@ export async function loadCapabilities(session: SupabaseClient, userId: string):
   return { userId, canManage: isAdmin, canEdit: isAdmin || isModuleExpert, canReview: isAdmin || codes.includes("expert") };
 }
 
-export type ActionError = "notFound" | "invalidState" | "invalid" | "failed";
+/** `stale` — javoblar boshqa oyna yoki qurilmada o'zgartirilgan (bazada PL002, hint `stale`). */
+export type ActionError = "notFound" | "invalidState" | "invalid" | "failed" | "stale";
 
 export function mapDatabaseError(code: string | undefined): ActionError {
   switch (code) {

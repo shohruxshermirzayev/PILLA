@@ -145,6 +145,7 @@ async function LessonView({ params }: { params: PageProps<"/[locale]/observation
           initialPosition={mine.lastPositionSeconds}
           map={map.value.structure}
           initialAnswers={mine.answers}
+          initialRevision={mine.answersRevision}
           initialNotes={notes.value}
         />
       </div>
