@@ -19,6 +19,7 @@ import {
   SKIP_REASON_MIN,
 } from "@/lib/observation/shared";
 import { resilient } from "@/components/observation/resilient";
+import { formatQueueCursor, parseQueueCursor } from "@/lib/observation/server";
 import { forwardableRange, signatureGuard } from "@/lib/observation/storage";
 
 /** P moduli: umumiy qoidalar (src/lib/observation/shared.ts) — bazadagi qoidalar bilan bir xil bo'lishi shart. */
@@ -253,5 +254,17 @@ describe("P moduli: javoblarni solishtirish (yo'qolgan javobdan keyin)", () => {
     expect(canonicalJson({ a: [1, 2] })).not.toBe(canonicalJson({ a: [2, 1] }));
     expect(canonicalJson({ a: "x", b: undefined })).toBe(canonicalJson({ a: "x" }));
     expect(canonicalJson({ goal: { analysis: "matn" } })).not.toBe(canonicalJson({ goal: { analysis: "matn!" } }));
+  });
+});
+
+describe("P moduli: baholovchi navbati kursori (TD-2)", () => {
+  it("vaqt mikrosoniyagacha saqlanadi; noto'g'ri kursor — null (birinchi sahifa)", () => {
+    const item = { submittedAt: "2026-12-02T14:49:33.532123+00:00", submissionId: "0f8f2c1e-5b1a-4c55-9a51-2d1f3c4b5a6e" };
+    const encoded = formatQueueCursor(item);
+    expect(parseQueueCursor(encoded)).toEqual({ at: item.submittedAt, id: item.submissionId });
+    expect(parseQueueCursor(decodeURIComponent(encodeURIComponent(encoded)))).toEqual({ at: item.submittedAt, id: item.submissionId });
+    for (const bad of [undefined, "", "~", "abc~0f8f2c1e-5b1a-4c55-9a51-2d1f3c4b5a6e", `${item.submittedAt}~not-a-uuid`, ["a", "b"]]) {
+      expect(parseQueueCursor(bad), String(bad)).toBeNull();
+    }
   });
 });

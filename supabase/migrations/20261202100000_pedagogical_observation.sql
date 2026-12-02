@@ -134,6 +134,24 @@ create trigger po_rubrics_set_updated_at before update on public.po_rubrics for 
 
 -- Rubrika tuzilishining qat'iy tekshiruvi: mezonlar (kod, butun vazn > 0, yig'indi 100), darajalar 1..4, bandlar
 -- kamayish tartibida va oxirgisi 0. Baholashdagi hisob shunga tayanadi.
+-- Ko'p tilli matn (ilovadagi localizedTextSchema bilan bir xil): obyekt; `uz` — bo'sh bo'lmagan satr; `ru`, `en`, `uz-Cyrl`
+-- bo'lsa — satr; hammasi 3000 belgigacha. `p_uz_required = false` — `uz` ham ixtiyoriy (yo'riqnoma, izoh).
+create function private.po_text_ok(p_text jsonb, p_uz_required boolean default true) returns boolean
+language sql
+immutable
+set search_path = ''
+as $$
+  select coalesce(jsonb_typeof(p_text), '') = 'object'
+    and (case when p_text ? 'uz' then jsonb_typeof(p_text -> 'uz') = 'string' and char_length(p_text ->> 'uz') between (case when p_uz_required then 1 else 0 end) and 3000
+              else not p_uz_required end)
+    and not exists (
+      select 1 from jsonb_each(p_text) e
+      where e.key in ('ru', 'en', 'uz-Cyrl') and (jsonb_typeof(e.value) <> 'string' or char_length(e.value #>> '{}') > 3000)
+    );
+$$;
+
+revoke all on function private.po_text_ok(jsonb, boolean) from public;
+
 create function private.po_rubric_valid(p_structure jsonb) returns boolean
 language plpgsql
 immutable
@@ -151,7 +169,15 @@ begin
      or coalesce(jsonb_typeof(p_structure -> 'levels'), '') <> 'array' then
     return false;
   end if;
-  if exists (select 1 from jsonb_array_elements(p_structure -> 'levels') l where coalesce(jsonb_typeof(l -> 'value'), '') <> 'number') then
+  if exists (select 1 from jsonb_array_elements(p_structure -> 'levels') l where coalesce(jsonb_typeof(l -> 'value'), '') <> 'number' or not private.po_text_ok(l -> 'label'))
+     or jsonb_array_length(p_structure -> 'criteria') not between 1 and 20
+     or jsonb_array_length(p_structure -> 'bands') not between 1 and 10
+     or exists (select 1 from jsonb_array_elements(p_structure -> 'criteria') c
+                where not private.po_text_ok(c -> 'title') or (c ? 'focus' and not private.po_text_ok(c -> 'focus', false))
+                   or (c ? 'descriptors' and (jsonb_typeof(c -> 'descriptors') <> 'object'
+                       or exists (select 1 from jsonb_each(c -> 'descriptors') d where not private.po_text_ok(d.value)))))
+     or exists (select 1 from jsonb_array_elements(p_structure -> 'bands') b
+                where not private.po_text_ok(b -> 'label') or (b ? 'summary' and not private.po_text_ok(b -> 'summary', false))) then
     return false;
   end if;
   select array_agg((l ->> 'value')::numeric::integer order by (l ->> 'value')::numeric) into v_levels from jsonb_array_elements(p_structure -> 'levels') l;
@@ -199,7 +225,8 @@ declare
   v_section jsonb;
   v_indicator jsonb;
 begin
-  if coalesce(jsonb_typeof(p_structure -> 'sections'), '') <> 'array' then
+  if coalesce(jsonb_typeof(p_structure -> 'sections'), '') <> 'array' or jsonb_array_length(p_structure -> 'sections') not between 1 and 40
+     or (p_structure ? 'intro' and not private.po_text_ok(p_structure -> 'intro')) then
     return false;
   end if;
   for v_section in select * from jsonb_array_elements(p_structure -> 'sections') loop
@@ -207,18 +234,23 @@ begin
     if coalesce(jsonb_typeof(v_section -> 'analysis' -> 'required'), '') <> 'boolean'
        or coalesce(jsonb_typeof(v_section -> 'analysis' -> 'minChars'), '') <> 'number'
        or coalesce(jsonb_typeof(v_section -> 'evidence' -> 'required'), '') <> 'boolean'
-       or coalesce(jsonb_typeof(v_section -> 'evidence' -> 'min'), '') <> 'number' then
+       or coalesce(jsonb_typeof(v_section -> 'evidence' -> 'min'), '') <> 'number'
+       or coalesce(v_section ->> 'group', '') not in ('observation', 'synthesis')
+       or not private.po_text_ok(v_section -> 'title')
+       or not private.po_text_ok(v_section -> 'analysis' -> 'prompt')
+       or (v_section ? 'guidance' and not private.po_text_ok(v_section -> 'guidance', false)) then
       return false;
     end if;
     if coalesce(v_section ->> 'code', '') !~ '^[a-z][a-z0-9_]{2,40}$' or (v_section ->> 'code') = any(v_sections) then
       return false;
     end if;
     v_sections := v_sections || (v_section ->> 'code');
-    if jsonb_typeof(coalesce(v_section -> 'indicators', '[]'::jsonb)) <> 'array' then
+    if jsonb_typeof(coalesce(v_section -> 'indicators', '[]'::jsonb)) <> 'array' or jsonb_array_length(coalesce(v_section -> 'indicators', '[]'::jsonb)) > 12 then
       return false;
     end if;
     for v_indicator in select * from jsonb_array_elements(coalesce(v_section -> 'indicators', '[]'::jsonb)) loop
-      if coalesce(v_indicator ->> 'code', '') !~ '^[a-z][a-z0-9_]{2,40}$' or (v_indicator ->> 'code') = any(v_indicators) then
+      if coalesce(v_indicator ->> 'code', '') !~ '^[a-z][a-z0-9_]{2,40}$' or (v_indicator ->> 'code') = any(v_indicators)
+         or not private.po_text_ok(v_indicator -> 'text') then
         return false;
       end if;
       v_indicators := v_indicators || (v_indicator ->> 'code');
@@ -1466,8 +1498,12 @@ end;
 $$;
 
 -- Baholovchi navbati: o'zi ko'ra oladigan topshirishlar (oxirgi urinish), talaba ism-familiyasi va guruhi bilan
--- (telefon, email va boshqa shaxsiy ma'lumot yo'q — D-64).
-create function public.po_review_queue()
+-- (telefon, email va boshqa shaxsiy ma'lumot yo'q — D-64). Kursor bilan sahifalanadi (cheklangan sondagi qatorlar
+-- eski ishlarni yashirmasin):
+-- * `waiting` — baholash kutilayotgan ishlar, eng eskisi birinchi; kursor — oxirgi ko'rsatilgan (submitted_at, id) dan keyin;
+-- * `done` — ko'rib chiqilganlar (baholangan va qaytarilgan), eng yangisi birinchi; kursor — undan oldin.
+-- Har bir kuzatuvning faqat oxirgi urinishi. Ruxsat — po_can_review (Admin yoki biriktirilgan Expert, o'zinikini emas).
+create function public.po_review_queue(p_kind text, p_cursor_at timestamptz default null, p_cursor_id uuid default null, p_limit integer default 50)
 returns table (
   submission_id uuid,
   observation_id uuid,
@@ -1480,20 +1516,49 @@ returns table (
   status text,
   submitted_at timestamptz
 )
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  v_limit integer := least(greatest(coalesce(p_limit, 50), 1), 200);
+begin
+  if p_kind is null or p_kind not in ('waiting', 'done') or ((p_cursor_at is null) <> (p_cursor_id is null)) then
+    raise exception 'invalid queue request' using errcode = 'invalid_parameter_value';
+  end if;
+  return query
+  select s.id, o.id, l.id, l.title, p.first_name, p.last_name, p.group_name, s.attempt, o.status, s.submitted_at
+  from public.po_observations o
+  join public.po_submissions s on s.observation_id = o.id and s.attempt = (select max(x.attempt) from public.po_submissions x where x.observation_id = o.id)
+  join public.po_lessons l on l.id = o.lesson_id
+  join public.profiles p on p.id = o.student_id
+  where private.po_can_review(o.student_id)
+    and case when p_kind = 'waiting' then o.status = 'submitted' else o.status in ('graded', 'returned') end
+    and (p_cursor_at is null
+      or (p_kind = 'waiting' and (s.submitted_at, s.id) > (p_cursor_at, p_cursor_id))
+      or (p_kind = 'done' and (s.submitted_at, s.id) < (p_cursor_at, p_cursor_id)))
+  order by
+    case when p_kind = 'waiting' then s.submitted_at end asc,
+    case when p_kind = 'waiting' then s.id end asc,
+    case when p_kind = 'done' then s.submitted_at end desc,
+    case when p_kind = 'done' then s.id end desc
+  limit v_limit;
+end;
+$$;
+
+-- Navbatdagi ishlar soni (sarlavha uchun; sahifalashdan qat'i nazar to'liq son).
+create function public.po_review_counts()
+returns table (waiting integer, done integer)
 language sql
 stable
 security definer
 set search_path = ''
 as $$
-  select s.id, o.id, l.id, l.title, p.first_name, p.last_name, p.group_name, s.attempt, o.status, s.submitted_at
+  select (count(*) filter (where o.status = 'submitted'))::integer, (count(*) filter (where o.status in ('graded', 'returned')))::integer
   from public.po_observations o
-  join public.po_submissions s on s.observation_id = o.id and s.attempt = (select max(attempt) from public.po_submissions x where x.observation_id = o.id)
-  join public.po_lessons l on l.id = o.lesson_id
-  join public.profiles p on p.id = o.student_id
-  where private.po_can_review(o.student_id)
-  -- Kutilayotganlar — eng eskisi birinchi; ko'rib chiqilganlar — eng yangisi birinchi.
-  order by (o.status = 'submitted') desc, case when o.status = 'submitted' then s.submitted_at end asc, s.submitted_at desc
-  limit 500;
+  where o.status in ('submitted', 'graded', 'returned') and private.po_can_review(o.student_id);
 $$;
 
 -- Bitta topshirish egasining ismi va guruhi (baholash sahifasi uchun; navbat chegarasidan mustaqil). Ruxsat — po_can_review.
@@ -1564,7 +1629,8 @@ revoke all on function public.po_delete_note(uuid) from public;
 revoke all on function public.po_submit_observation(uuid) from public;
 revoke all on function public.po_observation_missing(uuid) from public;
 revoke all on function public.po_review_submission(uuid, jsonb, text, text, text, text) from public;
-revoke all on function public.po_review_queue() from public;
+revoke all on function public.po_review_queue(text, timestamptz, uuid, integer) from public;
+revoke all on function public.po_review_counts() from public;
 revoke all on function public.po_set_lesson_minors(uuid, boolean) from public;
 revoke all on function public.po_submission_student(uuid) from public;
 revoke all on function public.po_statistics() from public;
@@ -1588,7 +1654,8 @@ grant execute on function public.po_delete_note(uuid) to authenticated;
 grant execute on function public.po_submit_observation(uuid) to authenticated;
 grant execute on function public.po_observation_missing(uuid) to authenticated;
 grant execute on function public.po_review_submission(uuid, jsonb, text, text, text, text) to authenticated;
-grant execute on function public.po_review_queue() to authenticated;
+grant execute on function public.po_review_queue(text, timestamptz, uuid, integer) to authenticated;
+grant execute on function public.po_review_counts() to authenticated;
 grant execute on function public.po_set_lesson_minors(uuid, boolean) to authenticated;
 grant execute on function public.po_submission_student(uuid) to authenticated;
 grant execute on function public.po_statistics() to authenticated;

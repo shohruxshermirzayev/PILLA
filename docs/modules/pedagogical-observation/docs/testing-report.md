@@ -2,25 +2,25 @@
 
 Sana: 2026-12-02. Tarmoq: `feat/p-pedagogical-observation`. Lokal tekshiruvlar alohida sinov Supabase stekida (`pilla_iso`, portlar 55620–55624) bajarildi; asosiy lokal baza va production'ga tegilmagan.
 
-## Natijalar (oxirgi lokal ishga tushirish: `3f5fa44`, 2026-12-02)
+## Natijalar (oxirgi lokal ishga tushirish: 2026-12-02, TD-2 dan keyin)
 
 | Toʻplam | Buyruq | Natija | P moduli ulushi |
 |---|---|---|---|
 | TypeScript | `tsc --noEmit` (apps/web) | 0 xato | — |
 | ESLint | `eslint` (P fayllari va testlar) | 0 xato, 0 ogohlantirish | — |
-| Tarjimalar | `pnpm i18n:check` | 4 til × 786 kalit, mos | `Observation` nomlar fazosi |
+| Tarjimalar | `pnpm i18n:check` | 4 til × 789 kalit, mos | `Observation` nomlar fazosi |
 | Yigʻish | `pnpm build` | Muvaffaqiyatli | 9 sahifa, 2 API yoʻli |
-| Veb birlik testlari | `vitest run` (apps/web) | 268 / 268 | 17 (`tests/unit/observation.test.ts`) + muhit |
-| Supabase sxemasi (PGlite) | `vitest run` (supabase) | 583 oʻtdi, 31 oʻtkazildi (haqiqiy Supabase talab qiladi) | 27 (`pedagogical-observation.test.ts`) + tozalash + RLS roʻyxati |
-| Supabase sxemasi va rollar (haqiqiy Supabase) | `vitest run` + muhit | 614 / 614 | yuqoridagilar + Storage siyosatlari |
+| Veb birlik testlari | `vitest run` (apps/web) | 269 / 269 | 18 (`tests/unit/observation.test.ts`) + muhit |
+| Supabase sxemasi (PGlite) | `vitest run` (supabase) | 584 oʻtdi, 31 oʻtkazildi (haqiqiy Supabase talab qiladi) | 28 (`pedagogical-observation.test.ts`) + tozalash + RLS roʻyxati |
+| Supabase sxemasi va rollar (haqiqiy Supabase) | `vitest run` + muhit | 615 / 615 | yuqoridagilar + Storage siyosatlari |
 | Veb integratsiya (haqiqiy Supabase) | `pnpm test:integration` | 31 / 31 | regressiya |
 | Yigʻilgan server (e2e) | `pnpm test:e2e` | 49 / 49 | CSP `media-src` tekshiruvi |
 | Brauzer (Playwright, haqiqiy Supabase) | `pnpm test:browser` | 61 oʻtdi, 1 oʻtkazildi (yuklama oʻlchovi, faqat lokal) | 9 (`observation.spec.ts`) + 1 (`observation-load.spec.ts`) |
 
 CI chegaralari (`.github/workflows/ci.yml`) shu sonlarga koʻtarildi:
-- PGlite 583 (579 dan);
-- haqiqiy Supabase 614 (610 dan);
-- veb birlik 268 (264 dan);
+- PGlite 584 (579 dan);
+- haqiqiy Supabase 615 (610 dan);
+- veb birlik 269 (264 dan);
 - brauzer 61.
 
 Migratsiya oʻzgargani uchun sinov stekida rollback → ikkala migratsiyani qayta qoʻllash bajarildi. Yangi rollback skripti tranzaksiya ichida sinaldi.

@@ -9,6 +9,7 @@ import {
   mapStructureSchema,
   type RubricStructure,
   rubricStructureSchema,
+  UUID_PATTERN,
 } from "./shared";
 
 /**
@@ -304,23 +305,52 @@ export interface QueueItem {
   submittedAt: string;
 }
 
-export async function loadReviewQueue(session: SupabaseClient): Promise<Loaded<QueueItem[]>> {
-  const { data, error } = await session.rpc("po_review_queue");
+/** Navbat sahifasi kursori: oxirgi ko'rsatilgan topshirish (vaqt va identifikator). URL'da `vaqt~id` ko'rinishida. */
+export interface QueueCursor {
+  at: string;
+  id: string;
+}
+export const QUEUE_PAGE_SIZE = 50;
+
+export function parseQueueCursor(value: unknown): QueueCursor | null {
+  if (typeof value !== "string") return null;
+  const [at, id] = value.split("~");
+  if (!at || !id || !UUID_PATTERN.test(id) || Number.isNaN(Date.parse(at))) return null;
+  return { at, id };
+}
+export const formatQueueCursor = (item: { submittedAt: string; submissionId: string }) => `${item.submittedAt}~${item.submissionId}`;
+
+/**
+ * Baholovchi navbatining bir sahifasi: `waiting` — kutilayotganlar (eng eskisi birinchi), `done` — ko'rib chiqilganlar
+ * (eng yangisi birinchi). `hasMore` — keyingi sahifa bor (bitta ortiqcha qator so'raladi).
+ */
+export async function loadReviewQueue(
+  session: SupabaseClient,
+  kind: "waiting" | "done",
+  cursor: QueueCursor | null = null,
+  limit: number = QUEUE_PAGE_SIZE,
+): Promise<Loaded<{ items: QueueItem[]; hasMore: boolean }>> {
+  const { data, error } = await session.rpc("po_review_queue", { p_kind: kind, p_cursor_at: cursor?.at ?? null, p_cursor_id: cursor?.id ?? null, p_limit: limit + 1 });
   if (error) return { ok: false };
-  return {
-    ok: true,
-    value: ((data ?? []) as Record<string, unknown>[]).map((row) => ({
-      submissionId: String(row.submission_id),
-      observationId: String(row.observation_id),
-      lessonId: String(row.lesson_id),
-      lessonTitle: String(row.lesson_title),
-      studentName: `${String(row.student_last_name ?? "")} ${String(row.student_first_name ?? "")}`.trim(),
-      studentGroup: str(row.student_group),
-      attempt: Number(row.attempt),
-      status: String(row.status) as ObservationStatus,
-      submittedAt: String(row.submitted_at),
-    })),
-  };
+  const rows = ((data ?? []) as Record<string, unknown>[]).map((row) => ({
+    submissionId: String(row.submission_id),
+    observationId: String(row.observation_id),
+    lessonId: String(row.lesson_id),
+    lessonTitle: String(row.lesson_title),
+    studentName: `${String(row.student_last_name ?? "")} ${String(row.student_first_name ?? "")}`.trim(),
+    studentGroup: str(row.student_group),
+    attempt: Number(row.attempt),
+    status: String(row.status) as ObservationStatus,
+    submittedAt: String(row.submitted_at),
+  }));
+  return { ok: true, value: { items: rows.slice(0, limit), hasMore: rows.length > limit } };
+}
+
+export async function loadReviewCounts(session: SupabaseClient): Promise<Loaded<{ waiting: number; done: number }>> {
+  const { data, error } = await session.rpc("po_review_counts");
+  const row = Array.isArray(data) ? (data[0] as Record<string, unknown> | undefined) : undefined;
+  if (error || !row) return { ok: false };
+  return { ok: true, value: { waiting: Number(row.waiting ?? 0), done: Number(row.done ?? 0) } };
 }
 
 export interface Statistics {

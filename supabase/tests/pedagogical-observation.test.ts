@@ -172,7 +172,7 @@ describe('P moduli: pedagogik kuzatuv', () => {
       expect(failure.code).toBe(DATABASE_ERRORS.notFound);
     });
 
-    it("noto'g'ri tuzilish rad etiladi: takror kod, vaznlar yig'indisi ≠ 100, kasr vazn, bandlar tartibi", async () => {
+    it("noto'g'ri tuzilish rad etiladi: takror kod, vaznlar yig'indisi ≠ 100, kasr vazn, bandlar tartibi, matnlar, guruh va sonlar", async () => {
       const admin = await member('admin');
       const badMap = { sections: [MAP.sections[0], MAP.sections[0]] };
       const badRubrics = [
@@ -181,9 +181,25 @@ describe('P moduli: pedagogik kuzatuv', () => {
         { ...RUBRIC, bands: [RUBRIC.bands[1], RUBRIC.bands[0], RUBRIC.bands[3]] },
         { ...RUBRIC, bands: RUBRIC.bands.slice(0, 3) },
         { ...RUBRIC, levels: RUBRIC.levels.slice(0, 3) },
+        // Ilovadagi sxema bilan bir xil: matnlar, sonlar chegarasi (bazadan o'tib, ilovada tushib qolmasin).
+        { ...RUBRIC, criteria: [{ ...RUBRIC.criteria[0], title: { uz: '' } }, RUBRIC.criteria[1]] },
+        { ...RUBRIC, bands: [{ ...RUBRIC.bands[0], label: { ru: 'Без узбекского' } }, ...RUBRIC.bands.slice(1)] },
+        { ...RUBRIC, criteria: [{ ...RUBRIC.criteria[0], descriptors: { '4': 'matn' } }, RUBRIC.criteria[1]] },
+        { ...RUBRIC, bands: Array.from({ length: 11 }, (_, index) => ({ min: 100 - index * 10, label: t(`B${index}`) })) },
+      ];
+      const badMaps = [
+        { sections: [{ ...MAP.sections[0], group: 'boshqa' }, MAP.sections[1]] },
+        { sections: [{ ...MAP.sections[0], title: { uz: '' } }, MAP.sections[1]] },
+        { sections: [{ ...MAP.sections[0], analysis: { ...MAP.sections[0]!.analysis, prompt: 'matn' } }, MAP.sections[1]] },
+        { sections: [{ ...MAP.sections[0], indicators: [{ code: 'goal_stated', text: { uz: '' } }] }, MAP.sections[1]] },
+        { sections: [{ ...MAP.sections[0], indicators: Array.from({ length: 13 }, (_, index) => ({ code: `ind_${index}`, text: t('K') })) }] },
+        { sections: [] },
       ];
       await as(admin, async () => {
         expect((await expectFailure(db, () => db.query('select public.po_create_map_version($1, $2, $3)', ['test_map', t('X'), badMap]))).code).toBe(INVALID);
+        for (const map of badMaps) {
+          expect((await expectFailure(db, () => db.query('select public.po_create_map_version($1, $2, $3)', ['test_map', t('X'), map]))).code, JSON.stringify(map).slice(0, 80)).toBe(INVALID);
+        }
         for (const rubric of badRubrics) {
           expect((await expectFailure(db, () => db.query('select public.po_create_rubric_version($1, $2, $3)', ['test_rubric', t('R'), rubric]))).code).toBe(INVALID);
         }
@@ -622,16 +638,50 @@ describe('P moduli: pedagogik kuzatuv', () => {
       for (const actor of [outsider, learner]) {
         expect((await expectFailure(db, () => as(actor, () => db.query("select public.po_review_submission($1, $2, 'graded', null, null, null)", [submission, scores])))).code).toBe(DATABASE_ERRORS.notFound);
       }
-      expect(await as(outsider, () => db.query('select * from public.po_review_queue()'))).toEqual([]);
-      const queue = await as(assigned, () => db.query<Record<string, unknown>>('select * from public.po_review_queue()'));
+      expect(await as(outsider, () => db.query("select * from public.po_review_queue('waiting')"))).toEqual([]);
+      expect(await as(outsider, () => db.query('select * from public.po_review_counts()'))).toEqual([{ waiting: 0, done: 0 }]);
+      const queue = await as(assigned, () => db.query<Record<string, unknown>>("select * from public.po_review_queue('waiting')"));
       expect(queue).toHaveLength(1);
       expect(Object.keys(queue[0]!).sort()).toEqual(
         ['attempt', 'lesson_id', 'lesson_title', 'observation_id', 'status', 'student_first_name', 'student_group', 'student_last_name', 'submission_id', 'submitted_at'].sort(),
       );
       await as(assigned, () => db.query("select public.po_review_submission($1, $2, 'graded', null, null, null)", [submission, scores]));
+      // Baholangach «ko'rib chiqilganlar» ro'yxatiga o'tadi.
+      expect(await as(assigned, () => db.query("select submission_id from public.po_review_queue('waiting')"))).toEqual([]);
+      expect(await as(assigned, () => db.query("select submission_id from public.po_review_queue('done')"))).toEqual([{ submission_id: submission }]);
+      expect(await as(assigned, () => db.query('select * from public.po_review_counts()'))).toEqual([{ waiting: 0, done: 1 }]);
       const [stats] = await as(admin, () => db.query<{ s: Record<string, number> }>('select public.po_statistics() as s'));
       expect(stats!.s).toMatchObject({ lessons_published: 1, observations_graded: 1 });
       expect((await expectFailure(db, () => as(learner, () => db.query('select public.po_statistics()')))).code).toBe(DATABASE_ERRORS.notFound);
+    });
+
+    it("baholovchi navbati kursor bilan sahifalanadi: takrorsiz, tushib qolmasdan; noto'g'ri so'rov — 22023", async () => {
+      const admin = await member('admin');
+      const ids: string[] = [];
+      for (let index = 0; index < 3; index += 1) ids.push((await submitted(admin, await member('student'))).submission);
+      // Kursor vaqti mikrosoniyagacha aniq matn sifatida (ilova PostgREST'dan shunday oladi; JS Date millisoniyagacha kesadi).
+      const page = (kind: string, cursor: { submitted_at: string; submission_id: string } | null, limit: number) =>
+        as(admin, () =>
+          db.query<{ submission_id: string; submitted_at: string }>('select submission_id, submitted_at::text as submitted_at from public.po_review_queue($1, $2, $3, $4)', [
+            kind,
+            cursor?.submitted_at ?? null,
+            cursor?.submission_id ?? null,
+            limit,
+          ]),
+        );
+      const first = await page('waiting', null, 2);
+      const second = await page('waiting', first.at(-1)!, 2);
+      expect(first).toHaveLength(2);
+      expect(second).toHaveLength(1);
+      expect([...first, ...second].map((row) => row.submission_id).sort()).toEqual([...ids].sort());
+      expect(await page('waiting', second.at(-1)!, 2)).toEqual([]);
+      expect(await as(admin, () => db.query('select * from public.po_review_counts()'))).toEqual([{ waiting: 3, done: 0 }]);
+      for (const bad of [
+        "select * from public.po_review_queue('boshqa')",
+        "select * from public.po_review_queue('done', now(), null)",
+      ]) {
+        expect((await expectFailure(db, () => as(admin, () => db.query(bad)))).code, bad).toBe(INVALID);
+      }
     });
 
     it("Admin o'z kuzatuvini baholay olmaydi", async () => {

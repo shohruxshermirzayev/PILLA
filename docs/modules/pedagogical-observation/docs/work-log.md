@@ -4,6 +4,31 @@ Har bir muhim qaror yoki oʻzgarish: nima, nima uchun, foyda va xavf, qanday tek
 
 ## 2026-12-02 — 15 soatlik avtonom rejim
 
+### J-12. Bazadagi xarita va rubrika tekshiruvi ilova sxemasi bilan tenglashtirildi
+
+- **Nima:** `po_map_valid`, `po_rubric_valid` + yangi `private.po_text_ok`.
+  - Koʻp tilli matnlar: `uz` boʻsh emas, hammasi 3000 belgigacha.
+  - Boʻlim `group`.
+  - Sonlar: 1–40 boʻlim, ≤ 12 koʻrsatkich, 1–20 mezon, 1–10 natija darajasi.
+  - Daraja tavsiflari.
+- **Sabab:** mustaqil xavfsizlik tekshiruvi. Toʻgʻridan-toʻgʻri RPC bilan bazadan oʻtib Zod'dan oʻtmagan tuzilma ilovada jimgina tushib qolardi va dars sahifalari buzilardi (faqat kontent tayyorlovchi qila oladi).
+- **Xavf:** mavjud v1 mazmun rad etilishi. Tekshirildi: v1 xarita va rubrika qattiq tekshiruvdan oʻtadi (baza testi va sinov steki).
+- **Tekshiruv:**
+  - 10 ta yangi notoʻgʻri tuzilma holati rad etiladi;
+  - PGlite 584, haqiqiy Supabase 615;
+  - rollback tranzaksiyada sinaldi.
+
+### J-11. Keyingi vazifa tanlandi va bajarildi: baholovchi navbatida sahifalash (TD-2)
+
+- **Maqsad:** 500 dan ortiq topshirilgan ishda eskilari navbatda jimgina koʻrinmay qolmasin (toʻgʻrilik muammosi).
+- **Nega shu vazifa:** P doirasidagi qolgan ishlar ichida maʼlumot koʻrinmay qolishiga olib keladigan yagona band. TD-4 — qulaylik masalasi.
+- **Xavf:** SQL oʻzgarishi, ruxsatlar. Yumshatildi: ruxsat oʻzgarmadi (`po_can_review`), `search_path=''`, `SECURITY DEFINER`, API roʻyxati testi yangilandi.
+- **Topilgan nozik joy:** testda `node-pg` vaqtni JS `Date` ga aylantirib mikrosoniyalarni kesadi, natijada ikkinchi sahifada takror qator chiqdi. Ilova kursorni PostgREST matnidan oladi, shuning uchun aniq. Test matnga oʻtkazildi; arxitektura hujjatida ogohlantirish.
+- **Tekshiruv:**
+  - PGlite 584, haqiqiy Supabase 615;
+  - birlik 269;
+  - brauzer — navbat sahifasi baholash oqimida.
+
 ### J-10. Qayta audit: mustaqil koʻrib chiquvchi topilmalari (Q-1…Q-6)
 
 - **Nima:** saqlash navbati (zanjir), bir martalik tiklash, chiqishdagi saqlash navbat orqali, `unstable_rethrow`, yoʻqolgan javobni serverda solishtirish, `sessionStorage`.

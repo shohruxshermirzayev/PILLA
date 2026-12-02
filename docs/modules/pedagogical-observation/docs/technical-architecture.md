@@ -86,6 +86,7 @@ Maʼlumot yoʻqolmasligi:
 - **Zaxira:** saqlanmagan javoblar shu brauzer oynasida (`sessionStorage`, `po.answers.<id>`) saqlanadi va sahifa qayta ochilganda bir marta tiklanadi, faqat reviziya mos kelsa. Muvaffaqiyatli saqlash va topshirishdan keyin oʻchiriladi.
   - `sessionStorage` brauzer yopilganda oʻchadi: umumiy kompyuterda keyingi foydalanuvchiga matn qolmaydi.
   - `localStorage` va chiqishda tozalash (auth moduli) oʻrniga shu tanlandi.
+- **Baholovchi navbati (TD-2):** `po_review_queue(p_kind, p_cursor_at, p_cursor_id, p_limit)` — `waiting` (eng eskisi birinchi) va `done` (eng yangisi birinchi), `(submitted_at, id)` kursori bilan, 50 tadan. URL: `?waitingAfter=` / `?doneBefore=`. Kursor vaqti PostgREST bergan mikrosoniyali matn sifatida saqlanadi: JS `Date` ga aylantirilsa sahifalar oʻrtasida qator takrorlanishi yoki tushib qolishi mumkin. Sarlavhadagi son — `po_review_counts()`.
 - **Tarmoq xatosi:** server amali tashlansa (`throw`) natija xatoga aylanadi. Avtosaqlash, qaydlar va formalar qotib qolmaydi (`resilient.ts`, try/finally).
   - Next'ning redirect va notFound xatolari `unstable_rethrow` bilan qayta tashlanadi: muvaffaqiyatli amal xato deb koʻrsatilmaydi. Videodagi joy pauzada, tugaganda va ijro davomida ~15 soniyada saqlanadi; qaytib kelganda shu joydan davom etadi.
 

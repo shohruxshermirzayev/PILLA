@@ -819,7 +819,6 @@
       "intro": "Topshirilgan ishlar. Rubrika boʻyicha baholang yoki aniq izoh bilan tuzatishga qaytaring.",
       "waiting": "Baholash kutilmoqda ({count})",
       "waitingEmpty": "Baholash kutilayotgan ish yoʻq.",
-      "done": "Koʻrib chiqilganlar",
       "unnamed": "Ismi koʻrsatilmagan",
       "gradedMessage": "Ish baholandi. Talaba natijani koʻradi.",
       "returnedMessage": "Ish tuzatish uchun qaytarildi.",
@@ -842,7 +841,11 @@
       "returnHint": "Qaytarishda ham barcha mezonlarga daraja qoʻyiladi. Qaytarilgan ishni talaba tahrirlab qayta topshiradi; oldingi urinishlar tarixda saqlanadi.",
       "saving": "Saqlanmoqda…",
       "gradeConfirm": "Baho yakuniy: talaba uni darhol koʻradi. Davom etilsinmi?",
-      "previousImprovements": "Oldingi urinishda soʻralgan tuzatishlar"
+      "previousImprovements": "Oldingi urinishda soʻralgan tuzatishlar",
+      "doneCount": "Koʻrib chiqilganlar ({count})",
+      "moreWaiting": "Keyingi kutilayotgan ishlar",
+      "olderDone": "Oldingi koʻrib chiqilgan ishlar",
+      "backToStart": "Roʻyxat boshiga"
     },
     "manage": {
       "title": "Darslar",

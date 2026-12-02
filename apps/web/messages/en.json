@@ -819,7 +819,6 @@
       "intro": "Submitted work. Grade it against the rubric, or return it for revision with specific feedback.",
       "waiting": "Awaiting review ({count})",
       "waitingEmpty": "No work is awaiting review.",
-      "done": "Reviewed",
       "unnamed": "No name given",
       "gradedMessage": "The work has been graded. The student will see the result.",
       "returnedMessage": "The work has been returned for revision.",
@@ -842,7 +841,11 @@
       "returnHint": "Returning work also requires a level for every criterion. The student revises and resubmits returned work; earlier attempts are kept in the history.",
       "saving": "Saving…",
       "gradeConfirm": "The grade is final and the student will see it straight away. Continue?",
-      "previousImprovements": "Changes requested in the previous attempt"
+      "previousImprovements": "Changes requested in the previous attempt",
+      "doneCount": "Reviewed ({count})",
+      "moreWaiting": "Next submissions awaiting review",
+      "olderDone": "Earlier reviewed submissions",
+      "backToStart": "Back to the start"
     },
     "manage": {
       "title": "Lessons",
