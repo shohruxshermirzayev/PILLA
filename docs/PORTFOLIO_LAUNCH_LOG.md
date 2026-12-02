@@ -28,3 +28,19 @@ Kim uchun: loyiha egasi va ishni davom ettiradigan sessiya. Branch: `feat/portfo
 1. `git status`, `git log --oneline -5` — branch `feat/portfolio-launch`.
 2. Alohida stek: `supabase start --workdir <scratchpad>/iso` (nusxa: `supabase/config.jsonc` + `migrations`, `project_id` `pilla_iso`, portlar 55620–55624). Scratchpad tozalangan bo'lsa — qayta yaratish. Asosiy stek (`pilla`, 543xx) — egasining ma'lumoti, `db reset` taqiqlangan.
 3. Haqiqiy yuklash — **faqat egasining ruxsati bilan**: `cd apps/web && node scripts/portfolio-upload.mts --manifest "../../portfolio hujjatlar/_tayyor/portfolio-manifest.json"`.
+
+## Brauzerda ko'rish
+
+| Nima | Manzil | Ma'lumot |
+|---|---|---|
+| Asosiy lokal sayt (dev) | http://localhost:3000/uz/portfolio · http://localhost:3000/uz/admin/portfolio | Asosiy lokal baza — haqiqiy hujjatlar hali yuklanmagan, sahifa bo'sh holatni ko'rsatadi |
+| Dizayn namunasi (yig'ilgan ilova) | http://localhost:3211/uz/portfolio | Faqat alohida sinov steki (`pilla_iso`): 10 ta sun'iy "NAMUNA" hujjat, 1 ta qoralama (ko'rinmaydi). Haqiqiy hujjat va ism yo'q |
+
+Server to'xtab qolsa:
+
+```bash
+# Asosiy (3000): faqat port bo'sh bo'lsa
+lsof -nP -iTCP:3000 -sTCP:LISTEN || (cd ~/Dev/PILLA && corepack pnpm --filter @pilla/web dev)
+```
+
+Namuna serveri (3211) va `pilla_iso` steki vaqtinchalik; kerak bo'lmasa: `supabase stop --workdir <scratchpad>/iso --no-backup` (faqat sinov steki; asosiy `pilla` stekiga tegmaydi).
