@@ -139,33 +139,43 @@ declare
   v_band jsonb;
   v_levels integer[];
 begin
-  if jsonb_typeof(p_structure -> 'criteria') <> 'array' or jsonb_typeof(p_structure -> 'bands') <> 'array' or jsonb_typeof(p_structure -> 'levels') <> 'array' then
+  if coalesce(jsonb_typeof(p_structure -> 'criteria'), '') <> 'array' or coalesce(jsonb_typeof(p_structure -> 'bands'), '') <> 'array'
+     or coalesce(jsonb_typeof(p_structure -> 'levels'), '') <> 'array' then
     return false;
   end if;
-  select array_agg((l ->> 'value')::integer order by (l ->> 'value')::integer) into v_levels from jsonb_array_elements(p_structure -> 'levels') l;
+  if exists (select 1 from jsonb_array_elements(p_structure -> 'levels') l where coalesce(jsonb_typeof(l -> 'value'), '') <> 'number') then
+    return false;
+  end if;
+  select array_agg((l ->> 'value')::numeric::integer order by (l ->> 'value')::numeric) into v_levels from jsonb_array_elements(p_structure -> 'levels') l;
   if v_levels is distinct from array[1, 2, 3, 4] then
     return false;
   end if;
   for v_criterion in select * from jsonb_array_elements(p_structure -> 'criteria') loop
     if coalesce(v_criterion ->> 'code', '') !~ '^[a-z][a-z0-9_]{2,40}$' or (v_criterion ->> 'code') = any(v_codes)
-       or jsonb_typeof(v_criterion -> 'weight') <> 'number' or (v_criterion ->> 'weight')::numeric <> floor((v_criterion ->> 'weight')::numeric)
-       or (v_criterion ->> 'weight')::integer <= 0 then
+       or coalesce(jsonb_typeof(v_criterion -> 'weight'), '') <> 'number' then
+      return false;
+    end if;
+    if (v_criterion ->> 'weight')::numeric <> floor((v_criterion ->> 'weight')::numeric)
+       or (v_criterion ->> 'weight')::numeric not between 1 and 100 then
       return false;
     end if;
     v_codes := v_codes || (v_criterion ->> 'code');
     v_sum := v_sum + (v_criterion ->> 'weight')::integer;
   end loop;
-  if v_sum <> 100 then
+  if v_sum is distinct from 100 then
     return false;
   end if;
   for v_band in select * from jsonb_array_elements(p_structure -> 'bands') loop
-    if jsonb_typeof(v_band -> 'min') <> 'number' or (v_band ->> 'min')::numeric < 0 or (v_band ->> 'min')::numeric > 100
+    if coalesce(jsonb_typeof(v_band -> 'min'), '') <> 'number' then
+      return false;
+    end if;
+    if (v_band ->> 'min')::numeric < 0 or (v_band ->> 'min')::numeric > 100
        or (v_prev is not null and (v_band ->> 'min')::numeric >= v_prev) then
       return false;
     end if;
     v_prev := (v_band ->> 'min')::numeric;
   end loop;
-  return v_prev = 0;
+  return coalesce(v_prev = 0, false);
 end;
 $$;
 
@@ -181,10 +191,17 @@ declare
   v_section jsonb;
   v_indicator jsonb;
 begin
-  if jsonb_typeof(p_structure -> 'sections') <> 'array' then
+  if coalesce(jsonb_typeof(p_structure -> 'sections'), '') <> 'array' then
     return false;
   end if;
   for v_section in select * from jsonb_array_elements(p_structure -> 'sections') loop
+    -- Tur tekshiruvi kastdan oldin: noto'g'ri qiymat xato emas, false qaytaradi.
+    if coalesce(jsonb_typeof(v_section -> 'analysis' -> 'required'), '') <> 'boolean'
+       or coalesce(jsonb_typeof(v_section -> 'analysis' -> 'minChars'), '') <> 'number'
+       or coalesce(jsonb_typeof(v_section -> 'evidence' -> 'required'), '') <> 'boolean'
+       or coalesce(jsonb_typeof(v_section -> 'evidence' -> 'min'), '') <> 'number' then
+      return false;
+    end if;
     if coalesce(v_section ->> 'code', '') !~ '^[a-z][a-z0-9_]{2,40}$' or (v_section ->> 'code') = any(v_sections) then
       return false;
     end if;
@@ -198,8 +215,10 @@ begin
       end if;
       v_indicators := v_indicators || (v_indicator ->> 'code');
     end loop;
-    if coalesce((v_section -> 'analysis' ->> 'minChars')::integer, 0) not between 0 and 2000
-       or coalesce((v_section -> 'evidence' ->> 'min')::integer, 0) not between 0 and 20 then
+    if (v_section -> 'analysis' ->> 'minChars')::numeric not between 0 and 2000
+       or (v_section -> 'analysis' ->> 'minChars')::numeric <> floor((v_section -> 'analysis' ->> 'minChars')::numeric)
+       or (v_section -> 'evidence' ->> 'min')::numeric not between 0 and 20
+       or (v_section -> 'evidence' ->> 'min')::numeric <> floor((v_section -> 'evidence' ->> 'min')::numeric) then
       return false;
     end if;
   end loop;
@@ -233,6 +252,8 @@ create table public.po_lessons (
   consent_confirmed_by uuid references public.profiles (id),
   consent_confirmed_at timestamptz,
   published_at timestamptz,
+  -- Birinchi e'lon vaqti: shundan keyin video, xarita va rubrika qotadi (talabalar ishi shularga bog'langan).
+  first_published_at timestamptz,
   created_by uuid not null references public.profiles (id),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
@@ -370,6 +391,23 @@ $$;
 revoke all on function private.po_can_read_observation(uuid) from public;
 grant execute on function private.po_can_read_observation(uuid) to authenticated;
 
+-- Arxivdagi dars: unda o'z ishi bor faol talabaga va shu darsdagi biror ishni baholay oladiganlarga ko'rinadi.
+create function private.po_archived_lesson_visible(p_lesson uuid) returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.po_observations o
+    where o.lesson_id = p_lesson
+      and ((o.student_id = (select auth.uid()) and private.is_active()) or private.po_can_review(o.student_id))
+  );
+$$;
+
+revoke all on function private.po_archived_lesson_visible(uuid) from public;
+grant execute on function private.po_archived_lesson_visible(uuid) to authenticated;
+
 create policy po_maps_select on public.po_maps for select to authenticated
   using ((status = 'approved' and (select private.is_active())) or (select private.po_can_edit()));
 create policy po_rubrics_select on public.po_rubrics for select to authenticated
@@ -381,10 +419,7 @@ create policy po_lessons_select on public.po_lessons for select to authenticated
   using (
     (status = 'published' and (select private.is_active()))
     or (select private.po_can_edit())
-    or (status = 'archived' and (
-      (select private.has_permission('assessments.grade', 'all')) or (select private.has_permission('assessments.grade', 'assigned'))
-      or exists (select 1 from public.po_observations o where o.lesson_id = po_lessons.id and o.student_id = (select auth.uid()))
-    ))
+    or (status = 'archived' and private.po_archived_lesson_visible(id))
   );
 
 create policy po_observations_select on public.po_observations for select to authenticated
@@ -427,13 +462,9 @@ as $$
     select 1 from public.po_lessons l
     where l.id = private.po_media_lesson(p_name)
       and (l.video_path = p_name or l.poster_path = p_name)
-      and (
-        (l.status = 'published' and private.is_active())
-        or (l.status = 'archived' and (
-          private.has_permission('assessments.grade', 'all') or private.has_permission('assessments.grade', 'assigned')
-          or exists (select 1 from public.po_observations o where o.lesson_id = l.id and o.student_id = (select auth.uid()))
-        ))
-      )
+      and l.consent_confirmed_at is not null
+      and private.is_active()
+      and (l.status = 'published' or (l.status = 'archived' and private.po_archived_lesson_visible(l.id)))
   );
 $$;
 
@@ -442,15 +473,50 @@ revoke all on function private.po_media_readable(text) from public;
 grant execute on function private.po_media_lesson(text) to authenticated;
 grant execute on function private.po_media_readable(text) to authenticated;
 
-create policy po_media_insert on storage.objects for insert to authenticated
-  with check (
-    bucket_id = 'observation-media' and private.po_media_lesson(name) is not null and (select private.po_can_edit())
-    and exists (select 1 from public.po_lessons l where l.id = private.po_media_lesson(name))
+-- Yuklash: qoralama darsga — kontent tayyorlovchi; e'lon qilingan yoki arxivdagi darsga — faqat Admin va faqat muqova.
+create function private.po_media_writable(p_name text) returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.po_lessons l
+    where l.id = private.po_media_lesson(p_name)
+      and ((l.status = 'draft' and l.first_published_at is null and private.po_can_edit())
+        or (split_part(p_name, '/', 3) like 'poster-%' and private.po_can_manage()))
   );
+$$;
+
+-- O'chirish: joriy video yoki muqova emas bo'lsa (almashtirilgandan keyingi eski fayl) — yuqoridagi kabi; e'lon
+-- qilingan darsning joriy fayllarini hech kim to'g'ridan-to'g'ri o'chira olmaydi.
+create function private.po_media_deletable(p_name text) returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.po_lessons l
+    where l.id = private.po_media_lesson(p_name)
+      and (
+        (l.status = 'draft' and l.first_published_at is null and private.po_can_edit())
+        or (private.po_can_manage() and p_name is distinct from l.video_path and p_name is distinct from l.poster_path)
+      )
+  );
+$$;
+
+revoke all on function private.po_media_writable(text) from public;
+revoke all on function private.po_media_deletable(text) from public;
+grant execute on function private.po_media_writable(text) to authenticated;
+grant execute on function private.po_media_deletable(text) to authenticated;
+
+create policy po_media_insert on storage.objects for insert to authenticated
+  with check (bucket_id = 'observation-media' and private.po_media_lesson(name) is not null and private.po_media_writable(name));
 create policy po_media_select on storage.objects for select to authenticated
   using (bucket_id = 'observation-media' and private.po_media_readable(name));
 create policy po_media_delete on storage.objects for delete to authenticated
-  using (bucket_id = 'observation-media' and (select private.po_can_edit()));
+  using (bucket_id = 'observation-media' and private.po_media_deletable(name));
 
 -- ---------------------------------------------------------------------------------------------
 -- 7. Kontent funksiyalari: xarita va rubrika versiyalari.
@@ -467,7 +533,7 @@ begin
   if not private.po_can_edit() then
     raise exception 'not found' using errcode = 'PL001';
   end if;
-  if not private.po_map_valid(p_structure) then
+  if p_code is null or p_title is null or p_structure is null or not coalesce(private.po_map_valid(p_structure), false) then
     raise exception 'invalid map structure' using errcode = 'invalid_parameter_value';
   end if;
   perform pg_advisory_xact_lock(hashtext('po_maps:' || coalesce(p_code, '')));
@@ -493,7 +559,7 @@ begin
   if not private.po_can_edit() then
     raise exception 'not found' using errcode = 'PL001';
   end if;
-  if not private.po_map_valid(p_structure) then
+  if p_title is null or p_structure is null or not coalesce(private.po_map_valid(p_structure), false) then
     raise exception 'invalid map structure' using errcode = 'invalid_parameter_value';
   end if;
   begin
@@ -523,7 +589,7 @@ begin
   if not private.po_can_edit() then
     raise exception 'not found' using errcode = 'PL001';
   end if;
-  if not private.po_rubric_valid(p_structure) then
+  if p_code is null or p_title is null or p_structure is null or not coalesce(private.po_rubric_valid(p_structure), false) then
     raise exception 'invalid rubric structure' using errcode = 'invalid_parameter_value';
   end if;
   perform pg_advisory_xact_lock(hashtext('po_rubrics:' || coalesce(p_code, '')));
@@ -549,7 +615,7 @@ begin
   if not private.po_can_edit() then
     raise exception 'not found' using errcode = 'PL001';
   end if;
-  if not private.po_rubric_valid(p_structure) then
+  if p_title is null or p_structure is null or not coalesce(private.po_rubric_valid(p_structure), false) then
     raise exception 'invalid rubric structure' using errcode = 'invalid_parameter_value';
   end if;
   begin
@@ -653,6 +719,9 @@ begin
   if not private.po_can_edit() then
     raise exception 'not found' using errcode = 'PL001';
   end if;
+  if p_grade is null or p_grade not between 1 and 4 then
+    raise exception 'invalid grade' using errcode = 'invalid_parameter_value';
+  end if;
   if p_map_id is not null and not exists (select 1 from public.po_maps where id = p_map_id and status <> 'retired') then
     raise exception 'unknown map' using errcode = 'invalid_parameter_value';
   end if;
@@ -683,7 +752,8 @@ begin
   if v_row.status <> 'draft' and not private.po_can_manage() then
     raise exception 'only drafts can be edited' using errcode = 'PL002';
   end if;
-  if v_row.status <> 'draft' and (p_map_id is distinct from v_row.map_id or p_rubric_id is distinct from v_row.rubric_id) then
+  if (v_row.status <> 'draft' or v_row.first_published_at is not null)
+     and (p_map_id is distinct from v_row.map_id or p_rubric_id is distinct from v_row.rubric_id) then
     raise exception 'map and rubric are fixed after publishing' using errcode = 'PL002';
   end if;
   begin
@@ -717,6 +787,7 @@ as $$
 declare
   v_row public.po_lessons;
   v_old text;
+  v_meta jsonb;
 begin
   if not private.po_can_edit() then
     raise exception 'not found' using errcode = 'PL001';
@@ -730,10 +801,18 @@ begin
      or p_size is null or p_size <= 0 then
     raise exception 'invalid media' using errcode = 'invalid_parameter_value';
   end if;
-  if not exists (select 1 from storage.objects o where o.bucket_id = 'observation-media' and o.name = p_path) then
+  select o.metadata into v_meta from storage.objects o where o.bucket_id = 'observation-media' and o.name = p_path;
+  if not found then
     raise exception 'file not uploaded' using errcode = 'PL001';
   end if;
-  if p_kind = 'video' and v_row.status <> 'draft' then
+  if (v_meta ->> 'size') ~ '^[0-9]+$' and (v_meta ->> 'size')::bigint <> p_size then
+    raise exception 'size does not match the stored object' using errcode = 'invalid_parameter_value';
+  end if;
+  if (p_kind = 'video' and coalesce(v_meta ->> 'mimetype', 'video/mp4') <> 'video/mp4')
+     or (p_kind = 'poster' and coalesce(v_meta ->> 'mimetype', 'image/jpeg') not in ('image/jpeg', 'image/png', 'image/webp')) then
+    raise exception 'type does not match the stored object' using errcode = 'invalid_parameter_value';
+  end if;
+  if p_kind = 'video' and (v_row.status <> 'draft' or v_row.first_published_at is not null) then
     raise exception 'video of a published lesson cannot be replaced' using errcode = 'PL002';
   end if;
   if v_row.status <> 'draft' and not private.po_can_manage() then
@@ -743,7 +822,10 @@ begin
   if p_kind = 'video' then
     v_old := v_row.video_path;
     begin
-      update public.po_lessons set video_path = p_path, video_size_bytes = p_size, duration_seconds = p_duration where id = p_id;
+      -- Rozilik aniq bir video uchun: video almashsa, rozilik qayta tasdiqlanadi.
+      update public.po_lessons set video_path = p_path, video_size_bytes = p_size, duration_seconds = p_duration,
+        consent_confirmed_by = null, consent_confirmed_at = null
+      where id = p_id;
     exception when check_violation then
       raise exception 'invalid media' using errcode = 'invalid_parameter_value';
     end;
@@ -763,20 +845,35 @@ language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  v_row public.po_lessons;
+  v_confirmed boolean := coalesce(p_confirmed, false);
+  v_status text;
 begin
   if not private.po_can_manage() then
     raise exception 'not found' using errcode = 'PL001';
   end if;
-  update public.po_lessons set
-    consent_confirmed_by = case when p_confirmed then (select auth.uid()) end,
-    consent_confirmed_at = case when p_confirmed then now() end,
-    status = case when not p_confirmed and status = 'published' then 'draft' else status end,
-    published_at = case when not p_confirmed and status = 'published' then null else published_at end
-  where id = p_id;
+  select * into v_row from public.po_lessons where id = p_id for update;
   if not found then
     raise exception 'not found' using errcode = 'PL001';
   end if;
-  perform private.audit('po.lesson_consent', 'po_lesson', p_id::text, jsonb_build_object('confirmed', p_confirmed));
+  if v_confirmed and v_row.video_path is null then
+    raise exception 'no video to confirm' using errcode = 'PL002';
+  end if;
+  -- Rozilik olib tashlansa dars darhol yopiladi: talabalar ishlay boshlagan bo'lsa — arxivga (ish va tarix saqlanadi,
+  -- lekin video endi hech kimga berilmaydi), aks holda — qoralamaga.
+  v_status := case
+    when v_confirmed or v_row.status = 'draft' then v_row.status
+    when exists (select 1 from public.po_observations where lesson_id = p_id) then 'archived'
+    else 'draft'
+  end;
+  update public.po_lessons set
+    consent_confirmed_by = case when v_confirmed then (select auth.uid()) end,
+    consent_confirmed_at = case when v_confirmed then now() end,
+    status = v_status,
+    published_at = case when v_status = 'draft' then null else published_at end
+  where id = p_id;
+  perform private.audit('po.lesson_consent', 'po_lesson', p_id::text, jsonb_build_object('confirmed', v_confirmed, 'status', v_status));
 end;
 $$;
 
@@ -802,18 +899,23 @@ begin
     return;
   end if;
   if p_status = 'published' then
-    if v_row.video_path is null or v_row.consent_confirmed_at is null
-       or not exists (select 1 from public.po_maps where id = v_row.map_id and status = 'approved')
-       or not exists (select 1 from public.po_rubrics where id = v_row.rubric_id and status = 'approved') then
+    -- Xarita va rubrika qatorlari qulflanadi: e'lon paytida ular parallel ravishda iste'moldan chiqarilmasin.
+    perform 1 from public.po_maps where id = v_row.map_id and status = 'approved' for share;
+    if not found then
+      raise exception 'lesson is not ready to publish' using errcode = 'PL002';
+    end if;
+    perform 1 from public.po_rubrics where id = v_row.rubric_id and status = 'approved' for share;
+    if not found or v_row.video_path is null or v_row.consent_confirmed_at is null then
       raise exception 'lesson is not ready to publish' using errcode = 'PL002';
     end if;
   end if;
-  -- Talabalar ishlay boshlagan darsni qoralamaga qaytarib bo'lmaydi (faqat arxivga).
-  if p_status = 'draft' and exists (select 1 from public.po_observations where lesson_id = p_id) then
-    raise exception 'lesson has observations' using errcode = 'PL002';
+  -- Bir marta e'lon qilingan darsni qoralamaga qaytarib bo'lmaydi (faqat arxivga): video, xarita va rubrika qotgan.
+  if p_status = 'draft' and (v_row.first_published_at is not null or exists (select 1 from public.po_observations where lesson_id = p_id)) then
+    raise exception 'lesson was published' using errcode = 'PL002';
   end if;
   update public.po_lessons set status = p_status,
-    published_at = case when p_status = 'published' then now() when p_status = 'draft' then null else published_at end
+    published_at = case when p_status = 'published' then now() when p_status = 'draft' then null else published_at end,
+    first_published_at = case when p_status = 'published' then coalesce(first_published_at, now()) else first_published_at end
   where id = p_id;
   perform private.audit('po.lesson_status', 'po_lesson', p_id::text, jsonb_build_object('status', p_status));
 end;
@@ -833,7 +935,8 @@ begin
   if not private.is_active() then
     raise exception 'not found' using errcode = 'PL001';
   end if;
-  if not exists (select 1 from public.po_lessons where id = p_lesson and status = 'published') then
+  perform 1 from public.po_lessons where id = p_lesson and status = 'published' for share;
+  if not found then
     raise exception 'not found' using errcode = 'PL001';
   end if;
   insert into public.po_observations (lesson_id, student_id) values (p_lesson, (select auth.uid()))
@@ -1073,6 +1176,9 @@ begin
     raise exception 'observation is incomplete' using errcode = 'PL002', hint = array_to_string(v_missing, ',');
   end if;
   select coalesce(max(attempt), 0) + 1 into v_attempt from public.po_submissions where observation_id = p_id;
+  if v_attempt > 50 then
+    raise exception 'too many attempts' using errcode = 'PL002';
+  end if;
   insert into public.po_submissions (observation_id, attempt, map_id, rubric_id, answers, notes)
   values (
     p_id, v_attempt, v_lesson.map_id, v_lesson.rubric_id, v_obs.answers,
@@ -1146,19 +1252,20 @@ begin
     raise exception 'invalid review' using errcode = 'invalid_parameter_value';
   end if;
   select structure into v_rubric from public.po_rubrics where id = v_sub.rubric_id;
-  for v_criterion in select * from jsonb_array_elements(v_rubric -> 'criteria') loop
-    if jsonb_typeof(p_scores -> (v_criterion ->> 'code')) <> 'number' then
-      raise exception 'every criterion must be scored' using errcode = 'invalid_parameter_value';
-    end if;
-    v_level := (p_scores ->> (v_criterion ->> 'code'))::numeric;
-    if v_level::numeric <> (p_scores ->> (v_criterion ->> 'code'))::numeric or v_level not between 1 and 4 then
-      raise exception 'level must be 1..4' using errcode = 'invalid_parameter_value';
-    end if;
-    v_percent := v_percent + (v_criterion ->> 'weight')::numeric * v_level / 4;
-  end loop;
-  if (select count(*) from jsonb_object_keys(p_scores)) <> jsonb_array_length(v_rubric -> 'criteria') then
+  if exists (
+    select 1 from jsonb_object_keys(p_scores) k
+    where not exists (select 1 from jsonb_array_elements(v_rubric -> 'criteria') c where c ->> 'code' = k)
+  ) then
     raise exception 'unknown criteria in scores' using errcode = 'invalid_parameter_value';
   end if;
+  for v_criterion in select * from jsonb_array_elements(v_rubric -> 'criteria') loop
+    if coalesce(jsonb_typeof(p_scores -> (v_criterion ->> 'code')), '') <> 'number'
+       or (p_scores ->> (v_criterion ->> 'code'))::numeric not in (1, 2, 3, 4) then
+      raise exception 'every criterion must be scored 1..4' using errcode = 'invalid_parameter_value';
+    end if;
+    v_level := (p_scores ->> (v_criterion ->> 'code'))::numeric::integer;
+    v_percent := v_percent + (v_criterion ->> 'weight')::numeric * v_level / 4;
+  end loop;
   v_percent := round(v_percent, 2);
   for v_b in select * from jsonb_array_elements(v_rubric -> 'bands') loop
     if v_percent >= (v_b ->> 'min')::numeric then
@@ -1227,13 +1334,18 @@ begin
   return jsonb_build_object(
     'lessons_published', (select count(*) from public.po_lessons where status = 'published'),
     'lessons_draft', (select count(*) from public.po_lessons where status = 'draft'),
-    'observations_in_progress', (select count(*) from public.po_observations where status = 'in_progress'),
-    'observations_submitted', (select count(*) from public.po_observations where status = 'submitted'),
-    'observations_returned', (select count(*) from public.po_observations where status = 'returned'),
-    'observations_graded', (select count(*) from public.po_observations where status = 'graded'),
+    -- Expert — faqat o'zi baholay oladigan talabalar bo'yicha; Admin — hammasi.
+    'observations_in_progress', (select count(*) from public.po_observations o where status = 'in_progress' and (private.po_can_manage() or private.po_can_review(o.student_id))),
+    'observations_submitted', (select count(*) from public.po_observations o where status = 'submitted' and (private.po_can_manage() or private.po_can_review(o.student_id))),
+    'observations_returned', (select count(*) from public.po_observations o where status = 'returned' and (private.po_can_manage() or private.po_can_review(o.student_id))),
+    'observations_graded', (select count(*) from public.po_observations o where status = 'graded' and (private.po_can_manage() or private.po_can_review(o.student_id))),
     'average_percent', (
-      select round(avg(r.percent), 1) from public.po_reviews r
-      where r.decision = 'graded' and r.created_at = (select max(x.created_at) from public.po_reviews x where x.submission_id = r.submission_id)
+      select round(avg(r.percent), 1)
+      from public.po_reviews r
+      join public.po_submissions s on s.id = r.submission_id
+      join public.po_observations o on o.id = s.observation_id
+      where r.decision = 'graded' and (private.po_can_manage() or private.po_can_review(o.student_id))
+        and r.created_at = (select max(x.created_at) from public.po_reviews x where x.submission_id = r.submission_id)
     )
   );
 end;

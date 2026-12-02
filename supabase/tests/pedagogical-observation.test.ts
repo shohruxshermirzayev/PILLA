@@ -185,9 +185,10 @@ describe('P moduli: pedagogik kuzatuv', () => {
       const admin = await member('admin');
       const { lesson, map, rubric } = await publishedLesson(admin);
       await as(admin, async () => {
-        const video = `lessons/${lesson}/video-${randomUUID()}.mp4`;
-        await putObject(video);
-        expect((await expectFailure(db, () => db.query("select public.po_attach_lesson_media($1, 'video', $2, 1000, 60)", [lesson, video]))).code).toBe(
+        // E'lon qilingan darsga yangi video fayl yuklanmaydi (Storage siyosati) — biriktirish ham rad etiladi.
+        expect((await expectFailure(db, () => putObject(`lessons/${lesson}/video-${randomUUID()}.mp4`))).code).toBe(SQLSTATE.insufficientPrivilege);
+        const existing = await one<string>('select video_path as v from public.po_lessons where id = $1', [lesson]);
+        expect((await expectFailure(db, () => db.query("select public.po_attach_lesson_media($1, 'video', $2, 1000, 60)", [lesson, existing]))).code).toBe(
           DATABASE_ERRORS.invalidState,
         );
         const other = await one<string>('select public.po_create_map_version($1, $2, $3) as v', ['diagnostic_map', t('X'), MAP]);
@@ -208,8 +209,9 @@ describe('P moduli: pedagogik kuzatuv', () => {
       const admin = await member('admin');
       const learner = await member('student');
       const { lesson, video } = await publishedLesson(admin);
-      const stray = `lessons/${lesson}/video-${randomUUID()}.mp4`;
-      await as(admin, () => putObject(stray));
+      // Muqovani e'lon qilingan darsga ham Admin yuklay oladi; u joriy emas — talabaga ko'rinmaydi.
+      const stray = `lessons/${lesson}/poster-${randomUUID()}.jpg`;
+      await as(admin, () => putObject(stray, 'image/jpeg'));
       expect((await expectFailure(db, () => as(learner, () => putObject(`lessons/${lesson}/video-${randomUUID()}.mp4`)))).code).toBe(SQLSTATE.insufficientPrivilege);
       expect((await expectFailure(db, () => as(admin, () => putObject(`boshqa/${lesson}/video.mp4`)))).code).toBe(SQLSTATE.insufficientPrivilege);
       const visible = await as(learner, () => db.query<{ name: string }>('select name from storage.objects where bucket_id = $1', [BUCKET]).then((r) => r.map((x) => x.name)));
@@ -218,6 +220,82 @@ describe('P moduli: pedagogik kuzatuv', () => {
       expect(await asAnon(() => db.query('select name from storage.objects where bucket_id = $1', [BUCKET]))).toEqual([]);
       const deleted = await as(learner, () => viaStorageApi(db, () => db.query('delete from storage.objects where bucket_id = $1 returning name', [BUCKET])));
       expect(deleted).toEqual([]);
+    });
+  });
+
+  describe('mustaqil xavfsizlik tekshiruvidan keyingi himoyalar', () => {
+    it("modul Experti e'lon qilingan darsning videosini Storage orqali o'chira va almashtira olmaydi", async () => {
+      const admin = await member('admin');
+      const expert = await member('expert');
+      const inst = await institution();
+      await as(admin, () => db.query("select public.assign_expert($1, $2, 'pedagogical_observation')", [expert, inst]));
+      const { lesson, video } = await publishedLesson(admin);
+      const deleted = await as(expert, () => viaStorageApi(db, () => db.query('delete from storage.objects where bucket_id = $1 and name = $2 returning name', [BUCKET, video])));
+      expect(deleted).toEqual([]);
+      expect((await expectFailure(db, () => as(expert, () => putObject(`lessons/${lesson}/video-${randomUUID()}.mp4`)))).code).toBe(SQLSTATE.insufficientPrivilege);
+      // Admin ham joriy videoni to'g'ridan-to'g'ri o'chira olmaydi.
+      expect(await as(admin, () => viaStorageApi(db, () => db.query('delete from storage.objects where bucket_id = $1 and name = $2 returning name', [BUCKET, video])))).toEqual([]);
+    });
+
+    it("rozilik olib tashlansa, talabalar ishlagan dars arxivga o'tadi (qoralamaga emas) va video talabaga berilmaydi", async () => {
+      const admin = await member('admin');
+      const learner = await member('student');
+      const { lesson, video } = await publishedLesson(admin);
+      await as(learner, () => db.query('select public.po_start_observation($1)', [lesson]));
+      await as(admin, () => db.query('select public.po_set_lesson_consent($1, false)', [lesson]));
+      expect(await one<string>('select status as v from public.po_lessons where id = $1', [lesson])).toBe('archived');
+      expect(await as(learner, () => db.query('select name from storage.objects where bucket_id = $1 and name = $2', [BUCKET, video]))).toEqual([]);
+      // Bir marta e'lon qilingan dars qoralamaga qaytmaydi.
+      expect((await expectFailure(db, () => as(admin, () => db.query("select public.po_set_lesson_status($1, 'draft')", [lesson])))).code).toBe(DATABASE_ERRORS.invalidState);
+    });
+
+    it("qoralama videosi almashtirilsa rozilik bekor bo'ladi (rozilik aniq video uchun)", async () => {
+      const admin = await member('admin');
+      await as(admin, async () => {
+        const lesson = await one<string>("select public.po_save_lesson(null, 'Dars nomi', null, 3, 'Mavzu', 'combined', 'Maqsad matni yetarli uzun', null, null, null, null) as v");
+        const first = `lessons/${lesson}/video-${randomUUID()}.mp4`;
+        await putObject(first);
+        await db.query("select public.po_attach_lesson_media($1, 'video', $2, 1000, 60)", [lesson, first]);
+        await db.query('select public.po_set_lesson_consent($1, true)', [lesson]);
+        const second = `lessons/${lesson}/video-${randomUUID()}.mp4`;
+        await putObject(second);
+        await db.query("select public.po_attach_lesson_media($1, 'video', $2, 1000, 60)", [lesson, second]);
+        expect(await one<string | null>('select consent_confirmed_at as v from public.po_lessons where id = $1', [lesson])).toBeNull();
+        // Hajm Storage'dagi bilan mos bo'lishi shart.
+        const third = `lessons/${lesson}/video-${randomUUID()}.mp4`;
+        await putObject(third);
+        expect((await expectFailure(db, () => db.query("select public.po_attach_lesson_media($1, 'video', $2, 999, 60)", [lesson, third]))).code).toBe(INVALID);
+      });
+    });
+
+    it("vazni yo'q mezon, min'siz band va noto'g'ri turdagi xarita maydonlari rad etiladi (NULL orqali chetlab o'tilmaydi)", async () => {
+      const admin = await member('admin');
+      await as(admin, async () => {
+        const noWeight = { ...RUBRIC, criteria: [{ code: 'aaa', title: t('a') }, { code: 'bbb', title: t('b'), weight: 999 }] };
+        const noMin = { ...RUBRIC, bands: [{ label: t('x') }, { min: 0, label: t('y') }] };
+        for (const rubric of [noWeight, noMin]) {
+          expect((await expectFailure(db, () => db.query('select public.po_create_rubric_version($1, $2, $3)', ['observation_rubric', t('R'), rubric]))).code).toBe(INVALID);
+        }
+        const badMap = { sections: [{ ...MAP.sections[0], analysis: { prompt: t('x'), required: 'yes', minChars: 'abc' } }] };
+        expect((await expectFailure(db, () => db.query('select public.po_create_map_version($1, $2, $3)', ['diagnostic_map', t('X'), badMap]))).code).toBe(INVALID);
+      });
+    });
+
+    it("baholashda noma'lum mezon yoki chegaradan tashqari qiymat — aniq xato (22023)", async () => {
+      const admin = await member('admin');
+      const learner = await member('student');
+      const { lesson } = await publishedLesson(admin);
+      const submission = await as(learner, async () => {
+        const obs = await one<string>('select public.po_start_observation($1) as v', [lesson]);
+        await db.query("select public.po_add_note($1, 30, 'Dalil', 'goals')", [obs]);
+        await db.query('select public.po_save_observation($1, $2, null)', [obs, COMPLETE]);
+        return one<string>('select public.po_submit_observation($1) as v', [obs]);
+      });
+      await as(admin, async () => {
+        for (const scores of [{ evidence_quality: 3, bogus: 2 }, { evidence_quality: 1e300, conclusion_quality: 2 }]) {
+          expect((await expectFailure(db, () => db.query("select public.po_review_submission($1, $2, 'graded', null, null, null)", [submission, scores]))).code).toBe(INVALID);
+        }
+      });
     });
   });
 
