@@ -4,6 +4,7 @@ import { hasLocale, type Locale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { ApplicationSummary, StatusPanel, StudentHome } from "@/components/account/account-sections";
+import { ChangePasswordForm } from "@/components/account/change-password-form";
 import { ResubmitForm } from "@/components/account/resubmit-form";
 import { TotpSetup, TotpVerify } from "@/components/account/totp";
 import { FormSkeleton } from "@/components/auth/auth-page";
@@ -51,7 +52,12 @@ async function Account({ params }: { params: PageProps<"/[locale]/app">["params"
     case "active":
       // Admin va Expert: ikki bosqichli kirishdan o'tmaguncha rol huquqlari ishlamaydi (bazada ham).
       if (mfa?.required && !mfa.verified) return mfa.factorId ? <TotpVerify factorId={mfa.factorId} /> : <TotpSetup />;
-      return <StudentHome firstName={profile.firstName} roles={roles} staff={Boolean(mfa?.required)} />;
+      return (
+        <>
+          <StudentHome firstName={profile.firstName} roles={roles} staff={Boolean(mfa?.required)} />
+          <ChangePasswordForm />
+        </>
+      );
     case "pending":
       return (
         <>

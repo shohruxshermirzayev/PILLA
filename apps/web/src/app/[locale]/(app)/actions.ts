@@ -6,14 +6,15 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getPathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
-import { type FormState, formText } from "@/lib/auth/form-state";
+import { type FormState, formText, stateFromFailure } from "@/lib/auth/form-state";
 import { parseResubmission, RESUBMISSION_FIELDS, type ResubmissionField } from "@/lib/auth/registration-schema";
 import { logAuthError } from "@/lib/auth/result";
 import { startTotpEnrollment, type TotpEnrollment, verifyTotpCode } from "@/lib/auth/mfa";
+import { CHANGE_PASSWORD_FIELDS, changePassword, type ChangePasswordField } from "@/lib/auth/change-password";
 import { createRateLimiter, RATE_LIMITS, RateLimitUnavailableError, secondsUntilWindowEnds } from "@/lib/auth/rate-limit";
 import { EnvironmentError } from "@/lib/env";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseAnonClient, createSupabaseServerClient } from "@/lib/supabase/server";
 
 /** Hisob sahifasining server amallari: arizani qayta yuborish, ikki bosqichli kirish. Chiqish — `POST /api/auth/logout`. */
 
@@ -152,4 +153,78 @@ export async function verifyTotpAction(previous: TotpState, formData: FormData):
     return next({ error: "UNAVAILABLE" });
   }
   redirect(getPathname({ href: "/app", locale }));
+}
+
+// ---------------------------------------------------------------------------------------------
+// Parolni almashtirish (kirgan foydalanuvchi, joriy parol bilan).
+// ---------------------------------------------------------------------------------------------
+
+export interface ChangePasswordState extends FormState<ChangePasswordField> {
+  /** Parol almashtirildi. */
+  changed?: boolean;
+}
+
+export async function changePasswordAction(previous: ChangePasswordState, formData: FormData): Promise<ChangePasswordState> {
+  const locale = localeFrom(formData);
+  const raw = Object.fromEntries(CHANGE_PASSWORD_FIELDS.map((field) => [field, formText(formData, field)])) as Record<ChangePasswordField, string>;
+  // Xatodan keyin parol maydonlari qayta to'ldirilmaydi.
+  const next = (extra: Omit<ChangePasswordState, "attempt">): ChangePasswordState => ({ attempt: previous.attempt + 1, ...extra });
+
+  let needsMfa = false;
+  try {
+    const session = createSupabaseServerClient(await cookies());
+    const { data } = await session.auth.getClaims();
+    const claims = data?.claims;
+    const userId = typeof claims?.sub === "string" ? claims.sub : null;
+    const email = typeof claims?.email === "string" ? claims.email : null;
+    if (!userId || !email) redirect(getPathname({ href: "/login", locale }));
+
+    // Ikki bosqichli kirish yoqilgan hisobda faqat shu bosqichdan o'tgan seans parolni almashtira oladi.
+    const assurance = await session.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (assurance.error) return next({ code: "UNAVAILABLE" });
+    if (assurance.data.nextLevel === "aal2" && assurance.data.currentLevel !== "aal2") {
+      needsMfa = true;
+    } else {
+      const profile = await session.from("profiles").select("username").eq("id", userId).maybeSingle();
+      if (profile.error || !profile.data) return next({ code: "UNAVAILABLE" });
+
+      const admin = createSupabaseAdminClient();
+      const result = await changePassword(
+        {
+          limiter: createRateLimiter(admin),
+          verifyPassword: async (password) => {
+            // Alohida, xotiradagi seans: tekshiruv tugashi bilan yopiladi (foydalanuvchining joriy seansiga tegmaydi).
+            const probe = createSupabaseAnonClient();
+            const { data: signedIn, error } = await probe.auth.signInWithPassword({ email, password });
+            if (error) {
+              if (error.code === "invalid_credentials") return "invalid";
+              logAuthError("change_password.verify", error);
+              return "unavailable";
+            }
+            if (signedIn.session) await probe.auth.signOut({ scope: "local" });
+            return signedIn.user?.id === userId ? "ok" : "invalid";
+          },
+          // Foydalanuvchining o'z seansi bilan: Auth boshqa seanslarni yopadi, joriy seans esa yangilanaveradi.
+          // (Maxfiy kalit bilan almashtirilsa, Auth joriy seansni ham yopadi — foydalanuvchi bir soatdan keyin chiqib ketardi.)
+          updatePassword: async (password) => {
+            const { error } = await session.auth.updateUser({ password });
+            if (error) logAuthError("change_password.update", error);
+            return !error;
+          },
+          endOtherSessions: async () => !(await session.rpc("end_my_other_sessions")).error,
+        },
+        { id: userId, username: String(profile.data.username) },
+        raw,
+      );
+      if (!result.ok) return { ...stateFromFailure(previous, result, {}), values: undefined };
+      return next({ changed: true });
+    }
+  } catch (error) {
+    if (error instanceof RateLimitUnavailableError) return next({ code: "UNAVAILABLE" });
+    if (!(error instanceof EnvironmentError)) throw error;
+    console.error(`[pilla-web] ${error.message}`);
+    return next({ code: "UNAVAILABLE" });
+  }
+  if (needsMfa) redirect(getPathname({ href: "/app", locale }));
+  return next({ code: "INTERNAL" });
 }

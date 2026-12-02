@@ -206,7 +206,8 @@
         "too_short": "Parol kamida 10 belgidan iborat boʻlsin",
         "too_long": "Parol juda uzun",
         "too_common": "Bu parol oson topiladi. Kutilmagan soʻzlar va belgilarni birlashtiring",
-        "same_as_username": "Parol foydalanuvchi nomiga oʻxshamasin"
+        "same_as_username": "Parol foydalanuvchi nomiga oʻxshamasin",
+        "same_as_current": "Yangi parol joriy paroldan farq qilsin"
       },
       "passwordConfirm": {
         "mismatch": "Parollar mos kelmadi"
@@ -231,6 +232,9 @@
       "institutionId": {
         "required": "Roʻyxatdan tanlang yoki muassasa nomini yozing",
         "invalid": "Muassasani roʻyxatdan qayta tanlang"
+      },
+      "currentPassword": {
+        "invalid_current": "Joriy parol notoʻgʻri"
       }
     },
     "errors": {
@@ -307,6 +311,16 @@
     "missingProfile": {
       "title": "Hisob maʼlumotlari topilmadi",
       "body": "Bu hisob uchun ariza topilmadi. Tizimdan chiqing va qayta roʻyxatdan oʻting yoki administratorga murojaat qiling."
+    },
+    "password": {
+      "title": "Parolni almashtirish",
+      "intro": "Joriy parolingizni kiriting, keyin yangi parolni ikki marta yozing. Parol almashtirilgach boshqa qurilmalardagi seanslar tugatiladi.",
+      "current": "Joriy parol",
+      "new": "Yangi parol",
+      "confirm": "Yangi parolni takrorlang",
+      "submit": "Parolni almashtirish",
+      "pending": "Almashtirilmoqda…",
+      "changed": "Parol almashtirildi. Keyingi kirishda yangi paroldan foydalaning."
     }
   },
   "Mfa": {

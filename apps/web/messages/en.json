@@ -206,7 +206,8 @@
         "too_short": "The password needs at least 10 characters",
         "too_long": "The password is too long",
         "too_common": "This password is easy to guess. Combine unexpected words and characters",
-        "same_as_username": "The password must not resemble the username"
+        "same_as_username": "The password must not resemble the username",
+        "same_as_current": "The new password must differ from the current one"
       },
       "passwordConfirm": {
         "mismatch": "The passwords do not match"
@@ -231,6 +232,9 @@
       "institutionId": {
         "required": "Choose from the list or type the university name",
         "invalid": "Choose the university from the list again"
+      },
+      "currentPassword": {
+        "invalid_current": "The current password is incorrect"
       }
     },
     "errors": {
@@ -307,6 +311,16 @@
     "missingProfile": {
       "title": "Account details not found",
       "body": "There is no application for this account. Sign out and register again, or contact the administrator."
+    },
+    "password": {
+      "title": "Change password",
+      "intro": "Enter your current password, then type the new one twice. Sessions on other devices are ended after the change.",
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "Repeat the new password",
+      "submit": "Change password",
+      "pending": "Changing…",
+      "changed": "Your password has been changed. Use the new password next time you sign in."
     }
   },
   "Mfa": {

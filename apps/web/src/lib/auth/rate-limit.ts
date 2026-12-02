@@ -37,6 +37,8 @@ export const RATE_LIMITS = {
   recoverAccount: { name: "recover:account", windowSeconds: 60 * 60, limit: 10 },
   /** Bitta manzildan barcha tiklash urinishlari. */
   recoverIp: { name: "recover:ip", windowSeconds: 60 * 60, limit: 30 },
+  /** Kirgan foydalanuvchi parolni o'zgartirayotganda noto'g'ri joriy parol (o'g'irlangan seans bilan terib topishdan). */
+  changePasswordAccount: { name: "change-password:account", windowSeconds: 15 * 60, limit: 5 },
 } as const satisfies Record<string, RateLimitRule>;
 
 /** Hisoblagich ishlamayapti (baza javob bermadi). Bunday holatda amal bajarilmaydi. */
