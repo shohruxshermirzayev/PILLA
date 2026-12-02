@@ -66,17 +66,18 @@
    - U-3 — qatʼiy kursor.
    - U-4, U-5.
 
-## 4. Hozirgi vazifa (⏳)
+## 4. Hozirgi vazifa
 
 Yakuniy CI va yakuniy hisobot. Qolgan ishlar egasining qaroriga bogʻliq (8-boʻlim).
 
 ## 5. Tugallanmagan ishlar
 
-- ⏳ Qayta audit va uning topilmalari.
-- 🔮 Keyingi muhim ish (qayta auditdan keyin tanlanadi). Nomzodlar:
-  - baholovchi navbatida sahifalash (TD-2);
-  - telefonda boʻlim ichida qayd (TD-4);
-  - ekspert xulosasini qabul qilish jarayonini kuchaytirish (O-9 qaroridan keyin).
+Claude mustaqil bajara oladigan ishlar tugadi. Qolganlari egasining qarori yoki tashqi maʼlumot talab qiladi:
+- ekspert koʻrigi (paket tayyor) → mazmun tuzatishlari → Q-1;
+- B-05 huquqiy qaror;
+- TD-1, TD-9, TD-10 (infratuzilma, tarif);
+- TD-4 (sinov davri maʼlumoti);
+- O-1…O-9.
 
 ## 6. Muammolar
 
