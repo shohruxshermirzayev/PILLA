@@ -1,139 +1,138 @@
 # CHATGPT-HANDOFF — P moduli (Pedagogik kuzatuv)
 
-**Yangilangan:** 2026-12-02 19:50 (lokal vaqt). 15 soatlik avtonom rejim davom etmoqda.
+**Yangilangan:** 2026-12-02 ~20:45. 15 soatlik avtonom rejim davom etmoqda.
 **Belgilar:** ✅ haqiqiy, tekshirilgan · ⏳ jarayonda · 🔮 taxmin yoki reja.
 
 ## 1. Loyihaning joriy holati
 
-- ✅ P moduli toʻliq ishlaydi.
-  - Talaba: kutubxona, video, vaqt belgili qaydlar, 13 boʻlimli xarita, avtosaqlash, topshirish, natijalar, tarix.
-  - Baholovchi: rubrika, qaytarish.
-  - Admin: darslar, video, rozilik, versiyalar, statistika.
-  - 4 til.
-- ✅ Migratsiyalar faqat alohida sinov stekida (`pilla_iso`) qoʻllangan. Asosiy lokal va production bazaga tegilmagan (Q-1).
-- ✅ Pedagogik mazmun — AI qoralamasi. Ekspert koʻrmagan; ekspert xulosasisiz tasdiqlash bazada rad etiladi.
-- ✅ B-05 bloki ishlaydi: voyaga yetmaganlar koʻrinishi aniq `false` boʻlmaguncha eʼlon yoʻq.
-- ✅ D-68 (video server orqali) — egasi **shartli tasdiqladi** (2026-12-02). Shart: TD-1.
-- ⏳ Ikki mustaqil tekshiruv topilmalari tuzatilmoqda (pastda).
+- ✅ **Modul toʻliq ishlaydi:** talaba, baholovchi va Admin interfeyslari, 4 til.
+- ✅ **Xavfsizlik:** ikki mustaqil tekshiruv topilmalari tuzatildi.
+  - S1: talaba Storage'dan imzolangan havola ololmaydi.
+  - S2: eski oyna yangi javoblarni oʻchirmaydi.
+  - Shuningdek S3–S9.
+- ✅ **UX:** tarmoq xatosida maʼlumot yoʻqolmaydi, accessibility yaxshilandi.
+- ✅ **Migratsiyalar** faqat alohida sinov stekida (`pilla_iso`). Asosiy lokal va production bazaga tegilmagan (Q-1).
+- ✅ **Pedagogik mazmun** — AI qoralamasi. Ekspert paketi yuborishga tayyor, lekin **yuborilmagan** (egasi yuboradi).
+- ✅ **B-05 bloki** ishlaydi va kuchaytirilgan.
+- ✅ **D-68** — shartli tasdiqlangan (egasi). Shart: TD-1.
 
 ## 2. Oxirgi commit va branch
 
 | | |
 |---|---|
 | Branch | `feat/p-pedagogical-observation` |
-| HEAD (lokal = remote) | `f62b1b2` — docs(ai-supervisor): holat fayllari |
-| Undan oldingi | `55fc31d` — Q-1 auditi, D-68 auditi, ekspert paketi, D-69 (CI Run 99 ✅) |
-| Commit qilinmagan (⏳) | 4 hujjat (D-68 auditi, Q-1 auditi, `tech-debt.md`, `resumable-upload-design.md`); migratsiya, rollback va 2 test fayli (xavfsizlik tuzatishlari, **hali test qilinmagan**) |
-| `main`/`develop` merge, deploy | Yoʻq |
+| HEAD (lokal = remote) | `242ba32` — docs: ekspert paketi, D-68 qayta tekshiruv, testlar va CI hisoboti |
+| Oxirgi kod commiti | `3f5fa44` — xavfsizlik (S1–S9) va UX tuzatishlari |
+| CI | Run 99–102 ✅; `242ba32` ⏳ |
+| `main`/`develop` merge, deploy, migratsiya qoʻllash | Yoʻq |
 
 ## 3. Oxirgi bajarilgan ish (✅)
 
-1. **Repo auditi:** lokal = remote, CI Run 99 yashil.
-2. **Holat fayllari:** `docs/ai-supervisor/` (shu papka) yaratildi va push qilindi.
-3. **Tajriba 1 (sinov steki):** yuklash 5 MB dan keyin uzilsa:
-   - `storage.objects` da 0 qator;
-   - diskda fayl yoʻq.
-   - Xulosa: TD-1 koʻrish xavfsizligiga taʼsir qilmaydi.
-4. **Tajriba 2 (sinov steki, vaqtinchalik `zz-probe` bucket, keyin tozalandi):**
-   - oddiy foydalanuvchi tokeni bilan `POST /storage/v1/object/sign` → **10 yillik imzolangan havola berildi**;
-   - Storage amal nomlari aniqlandi: yuklab olish `storage.object.get_authenticated`, imzolash `storage.object.sign`.
-5. **Hujjatlar:**
-   - D-68 auditiga «shartli tasdiqlangan» holati va «yuklash koʻrishga taʼsir qilmaydi» boʻlimi;
-   - Q-1 tayyorlik roʻyxati, zaxira, qoʻllash va rollback rejasi (Supabase CLI 3.4 buyruqlari tekshirilgan);
-   - texnik qarzlar roʻyxati (TD-1…TD-8);
-   - resumable upload texnik loyihasi (kod yozilmagan, egasi koʻrsatmasi boʻyicha).
+1. **Xavfsizlik (migratsiya faylining oʻzi, chunki u hech qayerda qoʻllanmagan):**
+   - `po_storage_download()` + `po_media_readable`: talabaga faqat `storage.object.get_authenticated`;
+   - `answers_revision` + `po_save_observation(p_id, p_answers, p_position, p_revision)` (`hint: stale`), javoblar bazada tekshiriladi;
+   - rozilik yoki B-05 belgisi eʼlon qilingan darsni arxivga oʻtkazadi;
+   - qoralamada muqova rozilikni tozalaydi;
+   - audit tafsiloti; B-05 videosi faqat Admin; 416 tuzatildi.
+2. **UX:**
+   - `resilient.ts` (server amali tashlansa forma yoʻqolmaydi);
+   - `workspace.tsx`: reviziya, brauzer zaxirasi, try/finally, fokus, jim ekran oʻquvchi xabarlari;
+   - sticky panel `top-16`; scroll-margin;
+   - eʼlon tugmasi tayyor boʻlmaguncha faol emas;
+   - tarjimalar.
+3. **Ekspert paketi:**
+   - `expert-review/open-questions.md` (26 savol × 7 band);
+   - `docs/sources-review.md` (normativ hujjatlarning amaldagi holati: VMQ №187 eskirgan; amaldagi boshlangʻich ona tili DTS matni topilmadi);
+   - README'da yuborish roʻyxati va xat qoralamasi.
+4. **Hujjatlar:**
+   - D-68 auditiga qayta tekshiruv;
+   - testlar hisobotiga CI Run 99–102 va CI–lokal farqlari;
+   - TD-1…TD-10, ish jurnali, Q-1 yangi xeshlar.
 
 ## 4. Hozirgi vazifa (⏳)
 
-Kod va xavfsizlik tekshiruvi topilmalarini tuzatish. Migratsiya faylining oʻzi oʻzgartiriladi: u hali hech bir asosiy bazaga qoʻllanmagan.
-
-| Kod | Muammo | Tuzatish | Holat |
-|---|---|---|---|
-| S1 | Talaba oʻz tokeni bilan muddatsiz imzolangan havola oladi; rozilik bekor qilingach yoki B-05 belgilangach ham ishlaydi | Storage siyosati: talabaga faqat yuklab olish amali (`private.po_storage_download()`) | SQL yozildi, test ⏳ |
-| S2 | Ikki oyna yoki qurilma: eski nusxa yangi javoblarni oʻchiradi | `answers_revision`; `po_save_observation(..., p_revision)` mos kelmasa PL002 (`hint: stale`) | SQL yozildi; ilova va UI ⏳ |
-| S3 | Rozilik yoki B-05 belgisi oʻzgarsa, bir marta eʼlon qilingan dars qoralamaga qaytardi | `first_published_at` boʻlsa — arxiv | SQL yozildi |
-| S4 | Qoralamada muqova almashsa rozilik qayta soʻralmasdi | Muqova ham rozilik va B-05 belgisini tozalaydi (qoralamada) | SQL yozildi |
-| S5 | Javoblar bazada tekshirilmasdi (toʻgʻridan-toʻgʻri API) | Boʻlim kodlari, shakl, baholar, matn ≤ 5000 | SQL yozildi |
-| S7 | `po.lesson_updated` auditida tafsilot yoʻq | Oʻzgargan maydonlar roʻyxati | SQL yozildi |
-| S9 | Modul Experti B-05 «koʻrinadi» videosini oʻqiy olardi | Faqat Admin | SQL yozildi |
-| S8, L1 | 416 javobi sarlavhalari; 5000 belgidan uzun matn jimgina kesiladi | — | ⏳ |
-
-Undan keyin — UX tekshiruvi topilmalari (A1–D19), toʻliq roʻyxat: `CURRENT-STATE.md`.
+Qayta audit: [NEXT-TASK.md](NEXT-TASK.md).
+- mustaqil kod koʻrigi (`55fc31d..HEAD`);
+- brauzerda vizual tekshiruv;
+- hujjatlar izchilligi.
 
 ## 5. Tugallanmagan ishlar
 
-- ⏳ S1–S9 testlari: PGlite, keyin sinov stekida haqiqiy Supabase.
-- ⏳ S2 ilova qismi: server action va UI (`stale` holati).
-- ⏳ UX topilmalari:
-  - tarmoq xatosida avtosaqlash qotib qoladi;
-  - saqlash holati sarlavha ostida qoladi;
-  - qayd qoralamasi himoyalanmagan;
-  - baholovchi xatoda izohlarini yoʻqotadi;
-  - accessibility, 360 px, tarjimalar.
-- ⏳ Pedagogik manbalar tadqiqoti (fon agenti ishlamoqda).
-- ⏳ Ochiq savollarning 7 maydonli roʻyxati (ekspert uchun), `work-log.md`.
-- ⏳ Toʻliq regressiya, commit, push, CI.
+- ⏳ Qayta audit va uning topilmalari.
+- 🔮 Keyingi muhim ish (qayta auditdan keyin tanlanadi). Nomzodlar:
+  - baholovchi navbatida sahifalash (TD-2);
+  - telefonda boʻlim ichida qayd (TD-4);
+  - ekspert xulosasini qabul qilish jarayonini kuchaytirish (O-9 qaroridan keyin).
 
 ## 6. Muammolar
 
-- 🔮 **Rate limiting.** P amallarida soʻrovlar sonini cheklash yoʻq.
-  - Qator oʻsishi chegaralangan: 300 qayd, 50 urinish, 200 KB javob.
-  - Loyihadagi cheklagich (`lib/auth/rate-limit.ts`, auth moduli) maxfiy kalit va har urinishda bazaga yozish talab qiladi. Shuning uchun avtosaqlashga qoʻllanmadi.
-  - Tavsiya: proksi darajasida cheklash (texnik qarz TD-9, yoziladi).
-- **TD-1:** katta videoni sekin tarmoqda yuklash (300 s).
-- **Imzolangan havola qolgan Editor'larda.** Modul Experti va Admin hali ham imzolangan havola yarata oladi (ishonchli xodimlar).
-  - Production tavsiyasi: `/storage/v1/object/sign/observation-media/*` ni gateway'da yopish yoki Supabase API'ni faqat serverga ochish.
+- **TD-1:** katta videoni sekin tarmoqda yuklash (300 s). Faqat Admin yuklashi; koʻrish xavfsizligiga taʼsir qilmaydi (tajriba bilan tekshirilgan).
+- **TD-9:** P amallarida rate limiting yoʻq. Proksi darajasida tavsiya etiladi.
+- **TD-10:** Admin va modul Experti hali imzolangan havola yarata oladi. Production'da gateway'da yopish tavsiya etiladi.
+- **Normativ asos:** amaldagi boshlangʻich «Ona tili va oʻqish savodxonligi» DTS va dastur matni ochiq manbada topilmadi (E-13).
 
 ## 7. Qabul qilingan qarorlar (bu sessiyada)
 
 | Qaror | Sabab | Rad etilgan alternativa |
 |---|---|---|
-| S1 — operatsiya boʻyicha ruxsat (`storage.operation`) | Imzolashni yopadi, D-68 dizayni (maxfiy kalitsiz) saqlanadi | Video yoʻlini maxfiy kalit bilan oqimlash (D-68 tamoyilini buzadi); rozilik bekor qilinganda faylni koʻchirish (eʼlon davomida berilgan havolalarni yopmaydi) |
-| S2 — reviziya raqami (`answers_revision`) | `updated_at` joy saqlashda ham oʻzgaradi va notoʻgʻri ziddiyat beradi | Faqat oʻzgargan boʻlimlarni birlashtirish (bir boʻlim ichida baribir yoʻqotish) |
-| S4 — eʼlondan keyin muqovani Admin almashtirishi saqlandi (ogohlantirish bilan) | Ataylab qilingan imkoniyat; talabalar ishini buzmaydi | Muqovani qotirish; rozilikni tozalab darsni yopish |
-| Rate limiting — infratuzilma darajasida | Avtosaqlash yukini ikki baravar oshirmaslik; boshqa modulga tegmaslik | Auth modulidagi cheklagich |
-| Migratsiya faylini tahrirlash (yangi migratsiya emas) | Fayl hech bir asosiy bazaga qoʻllanmagan (Q-1) | Qoʻshimcha migratsiya fayli |
+| S1 — Storage amal nomi boʻyicha ruxsat | Imzolashni yopadi, D-68 (maxfiy kalitsiz) saqlanadi | Maxfiy kalit bilan oqim; faylni koʻchirish |
+| S2 — `answers_revision` | `updated_at` joy saqlashda ham oʻzgaradi | Boʻlimlarni birlashtirish |
+| Migratsiya faylining oʻzi tahrirlandi | Hech qayerda qoʻllanmagan; yaxlit audit | Qoʻshimcha migratsiya |
+| Eʼlondan keyin muqovani Admin almashtirishi saqlandi | Ataylab qilingan imkoniyat; UI va qoʻllanmada ogohlantirish | Muqovani qotirish |
+| Rate limiting — infratuzilma (TD-9) | Auth cheklagichi maxfiy kalit va har urinishda bazaga yozish talab qiladi | Auth cheklagichini ulash |
+| Rubrika tavsiflaridagi ziddiyat tuzatildi | Ilova xatti-harakatiga moslash; ekspertga oʻzgarishlar jadvali | Ekspertgacha qoldirish |
 
 ## 8. Foydalanuvchi ruxsatini talab qiladiganlar
 
-1. Q-1: migratsiyalarni asosiy lokal bazaga qoʻllash (ekspert koʻrigidan keyin).
+1. **Q-1:** migratsiyalarni asosiy lokal bazaga qoʻllash (ekspert koʻrigidan keyin; reja `migration-audit.md` §7).
 2. Production baza va deploy; `main`/`develop` ga merge.
-3. B-05 huquqiy qaror.
-4. Ekspertni tanlash va paketni yuborish (Claude yubormaydi, ekspert nomini toʻqimaydi).
-5. Metodika ochiq savollari O-1…O-9.
-6. TD-1: production yuklash usuli va Supabase tarifi (pullik).
-7. D-68 ni shartsiz tasdiqlash.
-8. Yetim fayllarni avtomatik oʻchirish (TD-7) — fayl oʻchirish amali.
+3. **B-05:** huquqiy qaror.
+4. Ekspertni tanlash va paketni yuborish.
+5. O-1…O-9 (`open-questions.md`, B guruhi).
+6. **TD-1:** production yuklash usuli va tarif (pullik).
+7. TD-9, TD-10: infratuzilma sozlamalari.
+8. D-68 shartsiz tasdiq.
+9. Yetim fayllarni avtomatik oʻchirish (TD-7).
 
-## 9. Oxirgi test natijalari
+## 9. Oxirgi test natijalari (✅ haqiqiy)
 
 | Toʻplam | Natija | Qayerda |
 |---|---|---|
-| CI Run 99 | ✅ muvaffaqiyatli | `55fc31d` |
-| Birlik / e2e / PGlite / haqiqiy Supabase / integratsiya / brauzer | ✅ 264 / 49 / 579 (+31 oʻtkazildi) / 610 / 31 / 61 (+1 oʻtkazildi) | `76f3910`, lokal |
-| Joriy oʻzgarishlar (S1–S9) | ⏳ **hali ishga tushirilmagan** | — |
+| TypeScript, ESLint | 0 xato | lokal |
+| i18n | 786 kalit × 4 til | lokal |
+| Build | ✅ | lokal |
+| Veb birlik | 266/266 | lokal, CI |
+| e2e | 49/49 | lokal, CI |
+| PGlite | 583 (+31 oʻtkazildi) | lokal, CI |
+| Haqiqiy Supabase | 614/614 | sinov steki, CI |
+| Integratsiya | 31/31 | sinov steki, CI |
+| Brauzer | 61 (+1 oʻtkazildi) | sinov steki, CI |
+| CI | Run 102 (`3f5fa44`) ✅ | GitHub Actions |
 
 ## 10. Keyingi 5 ustuvor vazifa
 
-1. S1–S9: PGlite testlari (yangi testlar: imzolash rad etiladi, eski reviziya rad etiladi, notoʻgʻri javoblar, arxiv, muqova), keyin sinov stekiga qayta qoʻllash va haqiqiy Supabase testlari.
-2. S2 ilova qismi va UX A1–A6 (maʼlumot yoʻqotmaslik).
-3. Accessibility va 360 px (B7–B12, C13), tarjimalar.
-4. Ochiq savollar hujjati (7 maydon) va rasmiy manbalar bilan metodika tekshiruvi.
-5. Toʻliq regressiya → commit → push → CI → holat fayllari.
+1. Mustaqil qayta kod koʻrigi (`55fc31d..HEAD`) va topilmalarni tuzatish.
+2. Brauzerda vizual tekshiruv: ish joyi, «stale», tiklash, baholash xatosi, 360 px ru/en, qorongʻi mavzu.
+3. Hujjatlar izchilligi (raqamlar, xeshlar, havolalar).
+4. Keyingi P vazifasini tanlash va bajarish (TD-2 yoki TD-4 — foyda, xavf va natija oldindan belgilanadi).
+5. Yakuniy regressiya, push, CI, holat fayllari.
 
 ## 11. ChatGPT tekshirishi kerak boʻlgan fayllar
 
 - `supabase/migrations/20261202100000_pedagogical_observation.sql`:
-  - `private.po_storage_download`, `private.po_media_readable` (S1, S9);
-  - `public.po_save_observation` (S2, S5);
-  - `po_set_lesson_consent`, `po_set_lesson_minors` (S3);
-  - `po_attach_lesson_media` (S4);
-  - `po_save_lesson` audit (S7).
-- `supabase/tests/pedagogical-observation.test.ts`: `save` va `download` yordamchilari.
-- `apps/web/src/lib/observation/storage.ts`, `apps/web/src/app/api/observation/**`.
-- `docs/modules/pedagogical-observation/docs/{d68-security-audit,migration-audit,tech-debt,resumable-upload-design}.md`.
+  - `private.po_storage_download`, `private.po_media_readable`;
+  - `public.po_save_observation`;
+  - `po_set_lesson_consent`, `po_set_lesson_minors`, `po_attach_lesson_media`, `po_save_lesson`.
+- `apps/web/src/components/observation/workspace.tsx`: reviziya, zaxira, `flush`, `submit`.
+- `apps/web/src/components/observation/resilient.ts`, `review-form.tsx`, `manage-forms.tsx`.
+- `apps/web/src/app/api/observation/lessons/[id]/[kind]/route.ts`, `apps/web/src/lib/observation/storage.ts`.
+- `docs/modules/pedagogical-observation/expert-review/open-questions.md`, `docs/sources-review.md`.
 
 ## 12. Claude tavsiyasi
 
-- **S1 eng muhim tuzatish:** u B-05 va rozilik kafolatini toʻldiradi. Production'da qoʻshimcha ravishda Storage imzolash yoʻlini gateway'da yopish tavsiya etiladi.
-- **Q-1:** ekspert koʻrigi va shu tuzatishlardan keyin qoʻllash maʼqul. Qoʻllashdan oldin `migration-audit.md` §7 dagi xeshlar yangilanadi.
+- **Ekspert paketini yuborish.** Egasi yuborishi uchun hammasi tayyor. Ekspert xulosasigacha Q-1 ni qoʻllamaslik maʼqul: tuzatishlar v1 seed'ga kiritiladi.
+- **Production oldidan uchta infratuzilma qarori:**
+  - TD-1 — imzolangan TUS yuklash;
+  - TD-9 — gateway rate limiting;
+  - TD-10 — Storage imzolash yoʻlini yopish.
+- **Normativ asos:** amaldagi DTS matnini Taʼlim va ilm-fan vazirligi yoki RTM dan olish (E-13).
