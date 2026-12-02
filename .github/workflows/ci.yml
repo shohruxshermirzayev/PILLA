@@ -82,7 +82,7 @@ jobs:
           pnpm --filter @pilla/web test --reporter=default --reporter=github-actions --reporter=json --outputFile.json="$RUNNER_TEMP/web-report.json"
           node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-report.json" 241 "veb-server (birlik)"
           pnpm --filter @pilla/web test:e2e --reporter=default --reporter=github-actions --reporter=json --outputFile.json="$RUNNER_TEMP/web-e2e-report.json"
-          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-e2e-report.json" 45 "veb-server (yig'ilgan server)"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-e2e-report.json" 49 "veb-server (yig'ilgan server)"
 
       # Eski tizimning har bir testi yangi tizimda o'z o'rniga ega (docs/M3_REPORT.md, docs/M5_REPORT.md).
       # Kutayotgan test qolmagan: bog'lanmagan eski test paydo bo'lsa bu qadam yiqiladi.
