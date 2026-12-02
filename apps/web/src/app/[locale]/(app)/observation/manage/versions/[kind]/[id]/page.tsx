@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/auth/auth-page";
 import { FormMessage } from "@/components/forms/fields";
-import { CloneVersionButton, VersionJsonForm, VersionStatusButton } from "@/components/observation/manage-forms";
+import { CloneVersionButton, VersionApproveForm, VersionJsonForm, VersionStatusButton } from "@/components/observation/manage-forms";
 import { BackLink, Badge, DraftNotice, pageClass, titleClass, VERSION_TONE } from "@/components/observation/ui";
 import { ObservationUnavailable } from "@/components/observation/unavailable";
 import { requireObservationUser } from "@/lib/observation/guard";
@@ -73,11 +73,17 @@ async function VersionDetail({
           <DraftNotice>{t("manage.versions.draftNotice")}</DraftNotice>
         </div>
       )}
+      {version.expertReview && (
+        <section aria-labelledby="po-expert-review" className="mt-4 rounded-2xl border border-line bg-surface-2 p-4 sm:p-5">
+          <h2 id="po-expert-review" className="text-[0.95rem] font-medium">
+            {t("manage.versions.expertReview")}
+          </h2>
+          <p className="mt-1.5 text-[0.95rem] leading-relaxed whitespace-pre-line">{version.expertReview}</p>
+        </section>
+      )}
 
       <div className="mt-6 flex flex-wrap gap-3">
-        {access.caps.canManage && version.status === "draft" && (
-          <VersionStatusButton kind={kind} id={version.id} status="approved" label={t("manage.versions.approve")} pendingLabel={t("manage.saving")} confirmText={t("manage.versions.approveConfirm")} />
-        )}
+        {access.caps.canManage && version.status === "draft" && <VersionApproveForm kind={kind} id={version.id} />}
         {access.caps.canManage && version.status === "approved" && (
           <VersionStatusButton kind={kind} id={version.id} status="retired" label={t("manage.versions.retire")} pendingLabel={t("manage.saving")} confirmText={t("manage.versions.retireConfirm")} />
         )}

@@ -86,6 +86,9 @@ create table public.po_maps (
   created_by uuid references public.profiles (id),
   approved_by uuid references public.profiles (id),
   approved_at timestamptz,
+  -- Ekspert ko'rigi: kim, qachon ko'rib chiqdi va xulosasi (Admin tasdiqlashda yozadi). Pedagogik mazmun ekspert
+  -- ko'rigisiz tasdiqlanmaydi (egasining qarori, 2026-12-02).
+  expert_review text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint po_maps_code_format check (code ~ '^[a-z][a-z0-9_]{2,40}$'),
@@ -95,6 +98,7 @@ create table public.po_maps (
   constraint po_maps_sections check (jsonb_typeof(structure -> 'sections') = 'array' and jsonb_array_length(structure -> 'sections') between 1 and 40),
   constraint po_maps_size check (octet_length(structure::text) < 300000),
   constraint po_maps_approval check ((status = 'draft') = (approved_at is null)),
+  constraint po_maps_expert_review check ((status = 'draft') or char_length(btrim(coalesce(expert_review, ''))) between 10 and 2000),
   unique (code, version)
 );
 
@@ -108,6 +112,9 @@ create table public.po_rubrics (
   created_by uuid references public.profiles (id),
   approved_by uuid references public.profiles (id),
   approved_at timestamptz,
+  -- Ekspert ko'rigi: kim, qachon ko'rib chiqdi va xulosasi (Admin tasdiqlashda yozadi). Pedagogik mazmun ekspert
+  -- ko'rigisiz tasdiqlanmaydi (egasining qarori, 2026-12-02).
+  expert_review text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint po_rubrics_code_format check (code ~ '^[a-z][a-z0-9_]{2,40}$'),
@@ -118,6 +125,7 @@ create table public.po_rubrics (
   constraint po_rubrics_bands check (jsonb_typeof(structure -> 'bands') = 'array' and jsonb_array_length(structure -> 'bands') between 1 and 10),
   constraint po_rubrics_size check (octet_length(structure::text) < 200000),
   constraint po_rubrics_approval check ((status = 'draft') = (approved_at is null)),
+  constraint po_rubrics_expert_review check ((status = 'draft') or char_length(btrim(coalesce(expert_review, ''))) between 10 and 2000),
   unique (code, version)
 );
 
@@ -251,6 +259,9 @@ create table public.po_lessons (
   status text not null default 'draft',
   consent_confirmed_by uuid references public.profiles (id),
   consent_confirmed_at timestamptz,
+  -- Videoda voyaga yetmaganlar ko'rinadimi (Admin aniq belgilaydi; null — belgilanmagan). Huquqiy talablar (B-05)
+  -- hal qilinmaguncha faqat `false` bo'lgan dars e'lon qilinadi. Video almashtirilsa qayta belgilanadi.
+  minors_visible boolean,
   published_at timestamptz,
   -- Birinchi e'lon vaqti: shundan keyin video, xarita va rubrika qotadi (talabalar ishi shularga bog'langan).
   first_published_at timestamptz,
@@ -278,7 +289,7 @@ create table public.po_lessons (
   constraint po_lessons_consent_pair check ((consent_confirmed_by is null) = (consent_confirmed_at is null)),
   constraint po_lessons_publish_ready check (
     status <> 'published' or (video_path is not null and map_id is not null and rubric_id is not null
-      and consent_confirmed_at is not null and published_at is not null)
+      and consent_confirmed_at is not null and published_at is not null and minors_visible is false)
   )
 );
 
@@ -488,6 +499,8 @@ as $$
     where l.id = private.po_media_lesson(p_name)
       and (l.video_path = p_name or l.poster_path = p_name)
       and l.consent_confirmed_at is not null
+      -- B-05: voyaga yetmaganlar ko'rinmasligi Admin tomonidan aniq belgilangan bo'lishi shart (arxivdagi darsda ham).
+      and l.minors_visible is false
       and private.is_active()
       and (l.status = 'published' or (l.status = 'archived' and private.po_archived_lesson_visible(l.id)))
   );
@@ -659,7 +672,7 @@ end;
 $$;
 
 -- Tasdiqlash yoki iste'moldan chiqarish: faqat Admin. Tasdiqlangan versiya o'zgarmaydi.
-create function public.po_set_map_status(p_id uuid, p_status text) returns void
+create function public.po_set_map_status(p_id uuid, p_status text, p_expert_review text default null) returns void
 language plpgsql
 security definer
 set search_path = ''
@@ -680,7 +693,11 @@ begin
   if p_status = 'retired' and exists (select 1 from public.po_lessons where map_id = p_id and status = 'published') then
     raise exception 'used by a published lesson' using errcode = 'PL002';
   end if;
+  if p_status = 'approved' and char_length(btrim(coalesce(p_expert_review, ''))) not between 10 and 2000 then
+    raise exception 'expert review is required' using errcode = 'invalid_parameter_value';
+  end if;
   update public.po_maps set status = p_status,
+    expert_review = case when p_status = 'approved' then btrim(p_expert_review) else expert_review end,
     approved_by = case when p_status = 'approved' then (select auth.uid()) else approved_by end,
     approved_at = case when p_status = 'approved' then now() else approved_at end
   where id = p_id;
@@ -688,7 +705,7 @@ begin
 end;
 $$;
 
-create function public.po_set_rubric_status(p_id uuid, p_status text) returns void
+create function public.po_set_rubric_status(p_id uuid, p_status text, p_expert_review text default null) returns void
 language plpgsql
 security definer
 set search_path = ''
@@ -709,7 +726,11 @@ begin
   if p_status = 'retired' and exists (select 1 from public.po_lessons where rubric_id = p_id and status = 'published') then
     raise exception 'used by a published lesson' using errcode = 'PL002';
   end if;
+  if p_status = 'approved' and char_length(btrim(coalesce(p_expert_review, ''))) not between 10 and 2000 then
+    raise exception 'expert review is required' using errcode = 'invalid_parameter_value';
+  end if;
   update public.po_rubrics set status = p_status,
+    expert_review = case when p_status = 'approved' then btrim(p_expert_review) else expert_review end,
     approved_by = case when p_status = 'approved' then (select auth.uid()) else approved_by end,
     approved_at = case when p_status = 'approved' then now() else approved_at end
   where id = p_id;
@@ -849,7 +870,7 @@ begin
     begin
       -- Rozilik aniq bir video uchun: video almashsa, rozilik qayta tasdiqlanadi.
       update public.po_lessons set video_path = p_path, video_size_bytes = p_size, duration_seconds = p_duration,
-        consent_confirmed_by = null, consent_confirmed_at = null
+        consent_confirmed_by = null, consent_confirmed_at = null, minors_visible = null
       where id = p_id;
     exception when check_violation then
       raise exception 'invalid media' using errcode = 'invalid_parameter_value';
@@ -902,6 +923,42 @@ begin
 end;
 $$;
 
+-- B-05: Admin videoda voyaga yetmaganlar ko'rinadimi-yo'qligini belgilaydi. `true` — dars e'lon qilinmaydi; e'lon
+-- qilingan bo'lsa darhol yopiladi (talabalar ishlagan bo'lsa — arxivga, aks holda qoralamaga), fayllar o'chirilmaydi.
+create function public.po_set_lesson_minors(p_id uuid, p_visible boolean) returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_row public.po_lessons;
+  v_status text;
+begin
+  if not private.po_can_manage() then
+    raise exception 'not found' using errcode = 'PL001';
+  end if;
+  if p_visible is null then
+    raise exception 'value required' using errcode = 'invalid_parameter_value';
+  end if;
+  select * into v_row from public.po_lessons where id = p_id for update;
+  if not found then
+    raise exception 'not found' using errcode = 'PL001';
+  end if;
+  if v_row.video_path is null then
+    raise exception 'no video' using errcode = 'PL002';
+  end if;
+  v_status := case
+    when not p_visible or v_row.status <> 'published' then v_row.status
+    when exists (select 1 from public.po_observations where lesson_id = p_id) then 'archived'
+    else 'draft'
+  end;
+  update public.po_lessons set minors_visible = p_visible, status = v_status,
+    published_at = case when v_status = 'draft' then null else published_at end
+  where id = p_id;
+  perform private.audit('po.lesson_minors', 'po_lesson', p_id::text, jsonb_build_object('minors_visible', p_visible, 'status', v_status));
+end;
+$$;
+
 create function public.po_set_lesson_status(p_id uuid, p_status text) returns void
 language plpgsql
 security definer
@@ -932,6 +989,10 @@ begin
     perform 1 from public.po_rubrics where id = v_row.rubric_id and status = 'approved' for share;
     if not found or v_row.video_path is null or v_row.consent_confirmed_at is null then
       raise exception 'lesson is not ready to publish' using errcode = 'PL002';
+    end if;
+    -- B-05: voyaga yetmaganlar ko'rinmasligi aniq belgilanmagan yoki ko'rinadi — e'lon qilinmaydi.
+    if v_row.minors_visible is distinct from false then
+      raise exception 'minors visibility not cleared' using errcode = 'PL002';
     end if;
   end if;
   -- Bir marta e'lon qilingan darsni qoralamaga qaytarib bo'lmaydi (faqat arxivga): video, xarita va rubrika qotgan.
@@ -1407,8 +1468,8 @@ revoke all on function public.po_create_map_version(text, jsonb, jsonb) from pub
 revoke all on function public.po_update_map_draft(uuid, jsonb, jsonb) from public;
 revoke all on function public.po_create_rubric_version(text, jsonb, jsonb) from public;
 revoke all on function public.po_update_rubric_draft(uuid, jsonb, jsonb) from public;
-revoke all on function public.po_set_map_status(uuid, text) from public;
-revoke all on function public.po_set_rubric_status(uuid, text) from public;
+revoke all on function public.po_set_map_status(uuid, text, text) from public;
+revoke all on function public.po_set_rubric_status(uuid, text, text) from public;
 revoke all on function public.po_save_lesson(uuid, text, text, integer, text, text, text, text, text, uuid, uuid) from public;
 revoke all on function public.po_attach_lesson_media(uuid, text, text, bigint, integer) from public;
 revoke all on function public.po_set_lesson_consent(uuid, boolean) from public;
@@ -1423,6 +1484,7 @@ revoke all on function public.po_submit_observation(uuid) from public;
 revoke all on function public.po_observation_missing(uuid) from public;
 revoke all on function public.po_review_submission(uuid, jsonb, text, text, text, text) from public;
 revoke all on function public.po_review_queue() from public;
+revoke all on function public.po_set_lesson_minors(uuid, boolean) from public;
 revoke all on function public.po_submission_student(uuid) from public;
 revoke all on function public.po_statistics() from public;
 
@@ -1430,8 +1492,8 @@ grant execute on function public.po_create_map_version(text, jsonb, jsonb) to au
 grant execute on function public.po_update_map_draft(uuid, jsonb, jsonb) to authenticated;
 grant execute on function public.po_create_rubric_version(text, jsonb, jsonb) to authenticated;
 grant execute on function public.po_update_rubric_draft(uuid, jsonb, jsonb) to authenticated;
-grant execute on function public.po_set_map_status(uuid, text) to authenticated;
-grant execute on function public.po_set_rubric_status(uuid, text) to authenticated;
+grant execute on function public.po_set_map_status(uuid, text, text) to authenticated;
+grant execute on function public.po_set_rubric_status(uuid, text, text) to authenticated;
 grant execute on function public.po_save_lesson(uuid, text, text, integer, text, text, text, text, text, uuid, uuid) to authenticated;
 grant execute on function public.po_attach_lesson_media(uuid, text, text, bigint, integer) to authenticated;
 grant execute on function public.po_set_lesson_consent(uuid, boolean) to authenticated;
@@ -1446,5 +1508,6 @@ grant execute on function public.po_submit_observation(uuid) to authenticated;
 grant execute on function public.po_observation_missing(uuid) to authenticated;
 grant execute on function public.po_review_submission(uuid, jsonb, text, text, text, text) to authenticated;
 grant execute on function public.po_review_queue() to authenticated;
+grant execute on function public.po_set_lesson_minors(uuid, boolean) to authenticated;
 grant execute on function public.po_submission_student(uuid) to authenticated;
 grant execute on function public.po_statistics() to authenticated;

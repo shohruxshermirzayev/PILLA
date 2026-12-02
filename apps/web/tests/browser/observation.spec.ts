@@ -1,6 +1,7 @@
+import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { type Browser, type BrowserContext, expect, type Page, test } from "@playwright/test";
 import en from "../../messages/en.json";
 import ru from "../../messages/ru.json";
 import uzCyrl from "../../messages/uz-Cyrl.json";
@@ -139,8 +140,17 @@ async function asUser(userId: string, sql: string, params: unknown[]): Promise<v
   }
 }
 
+const cspViolations = (page: Page) => page.evaluate(() => (window as unknown as { __csp?: string[] }).__csp ?? []);
+
 async function signedIn(browser: Browser, username: string): Promise<Page> {
   const page = await (await browser.newContext({ locale: "uz-UZ" })).newPage();
+  // CSP buzilishlari yoziladi (D-68: video va muqova CSP bilan mos bo'lishi kerak).
+  await page.addInitScript(() => {
+    document.addEventListener("securitypolicyviolation", (event) => {
+      const store = window as unknown as { __csp?: string[] };
+      (store.__csp ??= []).push(`${event.violatedDirective} ${event.blockedURI}`);
+    });
+  });
   // Tasdiqlash oynalari (window.confirm) — "Ha".
   page.on("dialog", (dialog) => void dialog.accept());
   const f = uz.Auth.fields;
@@ -158,6 +168,9 @@ test("Admin: xarita va rubrikani tasdiqlaydi, dars yaratadi, video va muqova yuk
   for (const title of [names.map, names.rubric]) {
     await page.goto("/uz/observation/manage/versions");
     await page.getByRole("link", { name: `${title} — v1` }).click();
+    // Ekspert ko'rigi yozuvisiz tasdiqlash tugmasi faol emas.
+    await expect(page.getByRole("button", { name: m.versions.approve })).toBeDisabled();
+    await page.getByLabel(m.versions.expertReview, { exact: true }).fill("Sinov eksperti (metodist), 2026-12-02: mazmun koʻrib chiqildi.");
     await page.getByRole("button", { name: m.versions.approve }).click();
     await expect(shown(page, o.versionStatus.approved, true)).toBeVisible();
   }
@@ -186,10 +199,18 @@ test("Admin: xarita va rubrikani tasdiqlaydi, dars yaratadi, video va muqova yuk
 
   await page.getByRole("button", { name: m.confirmConsent }).click();
   await expect(shown(page, fill(m.consentGiven, { date: "" }).replace(/\.$/, "").trim())).toBeVisible();
+  // B-05: voyaga yetmaganlar belgilanmaguncha e'lon qilinmaydi (baza rad etadi).
+  await expect(shown(page, m.minorsUnset)).toBeVisible();
+  await page.getByRole("button", { name: m.publish, exact: true }).click();
+  await expect(shown(page, o.errors.invalidState)).toBeVisible();
+  await page.getByRole("button", { name: m.markNoMinors }).click();
+  await expect(shown(page, m.minorsNo)).toBeVisible();
   await page.getByRole("button", { name: m.publish, exact: true }).click();
   await expect(shown(page, o.lessonStatus.published, true)).toBeVisible();
   // E'lon qilingach video almashtirilmaydi.
   await expect(shown(page, m.mediaLocked)).toBeVisible();
+  // Yuklash (blob: orqali davomiylik) va video ko'rish CSP bilan mos.
+  expect(await cspViolations(page)).toEqual([]);
   await snapshot(page, "manage-lesson");
 });
 
@@ -256,6 +277,7 @@ test("talaba: darsni topadi, videoni ko'radi, qaydlar bilan xaritani to'ldiradi 
   await expect(shown(page, "o'quvchilar bilan o'qidi")).toBeVisible();
   await expect(page.getByRole("region", { name: n.title }).getByRole("button", { name: fill(n.jump, { time: "0:03" }) })).toBeVisible();
   await expectNoAxeViolations(page);
+  expect(await cspViolations(page)).toEqual([]);
   await snapshot(page, "workspace");
 
   await page.getByRole("button", { name: o.workspace.submit }).click();
@@ -328,6 +350,85 @@ test("kirish nazorati: talaba boshqaruvga kira olmaydi; video faqat kirgan foyda
   await expect(anonymousPage).toHaveURL(/\/uz\/login$/);
 });
 
+/** Seans cookie'si (bitta yoki bo'laklangan `.0`, `.1`, …) → JSON va qaytadan (muddatni o'zgartirish uchun). */
+async function sessionCookies(context: BrowserContext) {
+  const all = (await context.cookies()).filter((cookie) => cookie.name === "pilla-session" || /^pilla-session\.\d+$/.test(cookie.name));
+  all.sort((a, b) => Number(a.name.split(".")[1] ?? 0) - Number(b.name.split(".")[1] ?? 0));
+  return all;
+}
+function withExpiredAccessToken(cookies: Awaited<ReturnType<typeof sessionCookies>>) {
+  const raw = cookies.map((cookie) => cookie.value).join("");
+  const json = raw.startsWith("base64-") ? Buffer.from(raw.slice(7), "base64url").toString("utf8") : decodeURIComponent(raw);
+  const session = JSON.parse(json) as { expires_at: number };
+  session.expires_at = Math.floor(Date.now() / 1000) - 60;
+  const value = `base64-${Buffer.from(JSON.stringify(session), "utf8").toString("base64url")}`;
+  const base = cookies[0]!;
+  // Bitta cookie sifatida (o'lchami chegaradan oshmaydi); bo'laklar o'rnini bosadi.
+  return [{ name: "pilla-session", value, domain: base.domain, path: "/", httpOnly: true, sameSite: base.sameSite, secure: base.secure, expires: base.expires }];
+}
+
+test("D-68: video javobi — Range va Content-Range, Content-Type, maxfiy kesh, boshqa saytga joylashga taqiq", async () => {
+  const request = learnerPage.request;
+  const url = `/api/observation/lessons/${lessonId}/video`;
+  const size = statSync(VIDEO).size;
+  const first = await request.get(url, { headers: { Range: "bytes=0-99" } });
+  expect(first.status()).toBe(206);
+  const headers = first.headers();
+  expect(headers["content-type"]).toBe("video/mp4");
+  expect(headers["content-range"]).toBe(`bytes 0-99/${size}`);
+  expect(headers["accept-ranges"]).toBe("bytes");
+  expect(headers["cache-control"]).toBe("private, no-store");
+  expect(headers["cross-origin-resource-policy"]).toBe("same-origin");
+  expect(headers["x-content-type-options"]).toBe("nosniff");
+  expect((await first.body()).byteLength).toBe(100);
+  // Oxirgi baytlar (suffix) va o'rtadagi oraliq.
+  const tail = await request.get(url, { headers: { Range: "bytes=-100" } });
+  expect(tail.status()).toBe(206);
+  expect(tail.headers()["content-range"]).toBe(`bytes ${size - 100}-${size - 1}/${size}`);
+  const middle = await request.get(url, { headers: { Range: "bytes=1000-1999" } });
+  expect(middle.headers()["content-range"]).toBe(`bytes 1000-1999/${size}`);
+  expect(Buffer.compare(await middle.body(), readFileSync(VIDEO).subarray(1000, 2000))).toBe(0);
+  // Fayldan tashqari oraliq — 416; noto'g'ri sarlavha e'tiborsiz qoldiriladi (to'liq fayl).
+  expect((await request.get(url, { headers: { Range: `bytes=${size + 10}-` } })).status()).toBe(416);
+  const full = await request.get(url, { headers: { Range: "bytes=0-1,5-9" } });
+  expect(full.status()).toBe(200);
+  expect((await full.body()).byteLength).toBe(size);
+  const poster = await request.get(`/api/observation/lessons/${lessonId}/poster`);
+  expect(poster.headers()["content-type"]).toBe("image/png");
+  expect(poster.headers()["cache-control"]).toBe("private, no-store");
+});
+
+test("D-68: seans — yaroqsiz cookie, muddati o'tgan (yangilanadi), bekor qilingan va bloklangan hisob", async ({ browser }) => {
+  const url = `/api/observation/lessons/${lessonId}/video`;
+  const viewer = await accounts.activeUser("po_viewer");
+  const range = { headers: { Range: "bytes=0-9" } };
+
+  const garbage = await browser.newContext();
+  await garbage.addCookies([{ name: "pilla-session", value: "base64-eyJub3QiOiJhIHNlc3Npb24ifQ", url: test.info().project.use.baseURL! }]);
+  expect((await garbage.request.get(url, range)).status()).toBe(404);
+
+  // Muddati o'tgan access token: server refresh token bilan yangilaydi va yangi cookie qaytaradi.
+  const a = (await signedIn(browser, viewer)).context();
+  const expired = await browser.newContext();
+  await expired.addCookies(withExpiredAccessToken(await sessionCookies(a)));
+  const refreshed = await expired.request.get(url, range);
+  expect(refreshed.status()).toBe(206);
+  expect(refreshed.headersArray().some((header) => header.name.toLowerCase() === "set-cookie" && header.value.startsWith("pilla-session"))).toBe(true);
+
+  // Chiqilgan (bekor qilingan) seansning muddati o'tgan nusxasi yangilanmaydi — 404.
+  const bPage = await signedIn(browser, viewer);
+  const revokedCopy = await browser.newContext();
+  await revokedCopy.addCookies(withExpiredAccessToken(await sessionCookies(bPage.context())));
+  const logout = await bPage.request.post("/api/auth/logout", { headers: { Origin: new URL(bPage.url()).origin }, maxRedirects: 0 });
+  expect(logout.status()).toBeLessThan(400);
+  expect((await revokedCopy.request.get(url, range)).status()).toBe(404);
+
+  // Hisob bloklansa (faol emas), amaldagi seans bilan ham video berilmaydi.
+  const viewerId = await accounts.userId(viewer);
+  await accounts.query("update public.profiles set status = 'blocked' where id = $1", [viewerId]);
+  expect((await a.request.get(url, range)).status()).toBe(404);
+});
+
 test("telefon (360 px): bosh sahifa, dars va natijalar gorizontal aylanmaydi", async () => {
   const page = learnerPage;
   await page.setViewportSize({ width: 360, height: 780 });
@@ -349,4 +450,18 @@ test("modul 4 tilda ochiladi", async () => {
     await expect(page.getByRole("heading", { level: 1, name: messages.Observation.home.title })).toBeVisible();
     await expect(page.getByRole("heading", { name: messages.Observation.library.title })).toBeVisible();
   }
+});
+
+test("D-68 va B-05: «voyaga yetmaganlar ko'rinadi» deb belgilansa dars yopiladi — talabaga video yo'q, fayl va ish saqlanadi", async () => {
+  await adminPage.goto(`/uz/observation/manage/lessons/${lessonId}`);
+  await adminPage.getByRole("button", { name: o.manage.markMinors }).click();
+  await expect(shown(adminPage, o.manage.minorsYes)).toBeVisible();
+  await expect(shown(adminPage, o.lessonStatus.archived, true)).toBeVisible();
+  const url = `/api/observation/lessons/${lessonId}/video`;
+  expect((await learnerPage.request.get(url, { headers: { Range: "bytes=0-9" } })).status()).toBe(404);
+  // Kontent tayyorlovchi faylni ko'ra oladi (o'chirilmagan).
+  expect((await adminPage.request.get(url, { headers: { Range: "bytes=0-9" } })).status()).toBe(206);
+  // Talabaning natijasi saqlangan.
+  await learnerPage.goto(`/uz/observation/results/${observationId}`);
+  await expect(shown(learnerPage, "90%")).toBeVisible();
 });

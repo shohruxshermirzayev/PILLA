@@ -17,13 +17,19 @@ async function accessToken(session: SupabaseClient): Promise<string | null> {
 }
 
 /** Faylni o'qish (Range qo'llab-quvvatlanadi). Ruxsat yo'q yoki fayl yo'q — null. */
-export async function streamObject(session: SupabaseClient, path: string, range: string | null): Promise<Response | null> {
+export async function streamObject(session: SupabaseClient, path: string, range: string | null, signal?: AbortSignal): Promise<Response | null> {
   const token = await accessToken(session);
   if (!token) return null;
   const env = serverEnv();
   const headers: Record<string, string> = { Authorization: `Bearer ${token}`, apikey: env.SUPABASE_PUBLISHABLE_KEY };
   if (range && /^bytes=\d*-\d*$/.test(range)) headers.Range = range;
-  const upstream = await fetch(`${env.SUPABASE_URL}/storage/v1/object/authenticated/${MEDIA_BUCKET}/${encodePath(path)}`, { headers, cache: "no-store" });
+  let upstream: Response;
+  try {
+    upstream = await fetch(`${env.SUPABASE_URL}/storage/v1/object/authenticated/${MEDIA_BUCKET}/${encodePath(path)}`, { headers, cache: "no-store", signal });
+  } catch {
+    // Mijoz uzildi (AbortError) yoki Storage javob bermadi — fayl berilmaydi.
+    return null;
+  }
   // 416 (so'ralgan oraliq fayldan tashqarida) brauzerga o'zicha uzatiladi.
   if (upstream.status !== 200 && upstream.status !== 206 && upstream.status !== 416) {
     await upstream.body?.cancel();

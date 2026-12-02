@@ -872,7 +872,8 @@
         "video": "Video uploaded",
         "consent": "Consent confirmed from everyone visible in the video (the teacher, pupils and their parents)",
         "done": "done",
-        "missing": "not done"
+        "missing": "not done",
+        "minors": "An administrator has confirmed that no minors appear in the video (until the legal question is resolved)"
       },
       "contentDraft": "The selected map or rubric is a draft. Before publishing, the project owner or an expert must review it and an administrator must approve it.",
       "consentGiven": "Consent confirmed: {date}.",
@@ -932,7 +933,7 @@
         "title": "Map and rubric",
         "detailTitle": "Version",
         "intro": "The observation map and grading rubric are versioned: an approved version never changes, and corrections are made in a new version (a copy). Submitted work is graded against its own version.",
-        "approvalNeeded": "There is no approved map or rubric. The first versions are drafts prepared with the help of artificial intelligence: lessons cannot be published until the project owner or an expert has reviewed them and an administrator has approved them.",
+        "approvalNeeded": "There is no approved map or rubric. The first versions are drafts prepared with the help of artificial intelligence, not approved academic material: lessons cannot be published until an expert has reviewed them and an administrator has approved them, recording the expert's conclusion.",
         "maps": "Observation maps",
         "rubrics": "Grading rubrics",
         "sections": "{count, plural, one {# section} other {# sections}}",
@@ -942,7 +943,7 @@
         "created": "A new draft version was created.",
         "draftNotice": "Draft: review the content and edit it if needed. It cannot be changed once approved.",
         "approve": "Approve",
-        "approveConfirm": "Has the project owner or an expert reviewed the content? An approved version cannot be changed.",
+        "approveConfirm": "Has the content been reviewed by an expert and does it match the conclusion above? An approved version cannot be changed.",
         "retire": "Retire",
         "retireConfirm": "The version will no longer be available for new lessons. Continue?",
         "clone": "New version from a copy",
@@ -963,9 +964,18 @@
         "saveDraft": "Save draft",
         "create": "Create",
         "saving": "Saving…",
-        "saved": "Draft saved."
+        "saved": "Draft saved.",
+        "expertReview": "Expert review",
+        "expertReviewHint": "State who (name, role) reviewed it, when, and their conclusion. Pedagogical content cannot be approved without an expert review."
       },
-      "minorsNotice": "The legal requirements for videos showing minors have not been settled yet: do not publish such videos. Confirm consent only if you hold written consent."
+      "minorsNotice": "The legal requirements for videos showing minors have not been settled yet: do not publish such videos. Confirm consent only if you hold written consent.",
+      "minorsUnset": "It has not been marked whether minors appear in the video. The lesson cannot be published until it is.",
+      "minorsYes": "Minors appear in the video: the lesson cannot be published until the legal requirements are resolved. The file is kept.",
+      "minorsNo": "Marked: no minors appear in the video.",
+      "markNoMinors": "No minors appear",
+      "markNoMinorsConfirm": "Have you watched the whole video, and do you confirm that no minor (pupil) appears in it?",
+      "markMinors": "Minors appear",
+      "markMinorsConfirm": "The lesson will not be published (if it is published, it will close immediately). The file and students' work are not deleted. Continue?"
     },
     "errors": {
       "unavailable": "The data could not be loaded right now. Refresh the page in a moment.",
@@ -1008,7 +1018,8 @@
         "uploadFailed": "The file could not be saved. Check the file type and size.",
         "lengthRequired": "The file size could not be determined.",
         "network": "The connection was lost. Try again."
-      }
+      },
+      "expertReview": "Describe the expert review in 10–2000 characters: who, when, conclusion."
     }
   }
 }

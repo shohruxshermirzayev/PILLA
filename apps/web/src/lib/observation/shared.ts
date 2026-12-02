@@ -6,6 +6,10 @@
 import { latinToCyrillic, type Locale } from "@pilla/shared";
 import { z } from "zod";
 
+// CSP `eval` ga ruxsat bermaydi: Zod JIT rejimida `new Function` ishlay oladimi-yo'qligini sinaydi va brauzer CSP
+// buzilishi haqida xabar beradi. JIT'siz rejim natijani o'zgartirmaydi, faqat bu sinovni o'chiradi (D-68, CSP).
+z.config({ jitless: true });
+
 export const MODULE_CODE = "pedagogical_observation";
 
 /** Matn 4 tilda: uz (lotin) majburiy; o'zbek kirill bo'lmasa lotindan transliteratsiya qilinadi. */

@@ -39,6 +39,10 @@ describe("Server muhit o'zgaruvchilari", () => {
   it("juda qisqa kalit rad etiladi", () => {
     expect(() => parseServerEnv({ ...valid, SUPABASE_PUBLISHABLE_KEY: "qisqa" })).toThrowError(EnvironmentError);
     expect(() => parseServerEnv({ ...valid, SUPABASE_SECRET_KEY: "qisqa" })).toThrowError(EnvironmentError);
+    // Bo'sh qiymat — "berilmagan" (KEY= yozilgan fayl yoki sinov serveri kalitni aniq o'chirgan).
+    const blank = parseServerEnv({ ...valid, SUPABASE_SECRET_KEY: "", TRUSTED_PROXY_COUNT: "" });
+    expect(blank.SUPABASE_SECRET_KEY).toBeUndefined();
+    expect(blank.TRUSTED_PROXY_COUNT).toBeUndefined();
   });
 
   it("xato xabarida qiymatlar yo'q: faqat nomlar", () => {

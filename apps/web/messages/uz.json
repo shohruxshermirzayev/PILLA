@@ -872,7 +872,8 @@
         "video": "Video yuklangan",
         "consent": "Videoda koʻringan shaxslar (oʻqituvchi, oʻquvchilar va ularning ota-onalari) roziligi tasdiqlangan",
         "done": "bajarilgan",
-        "missing": "bajarilmagan"
+        "missing": "bajarilmagan",
+        "minors": "Videoda voyaga yetmaganlar koʻrinmasligi Admin tomonidan belgilangan (huquqiy masala hal boʻlmaguncha)"
       },
       "contentDraft": "Tanlangan xarita yoki rubrika qoralama. Eʼlon qilishdan oldin uni loyiha egasi yoki ekspert koʻrib chiqib, Admin tasdiqlashi kerak.",
       "consentGiven": "Rozilik tasdiqlangan: {date}.",
@@ -932,7 +933,7 @@
         "title": "Xarita va rubrika",
         "detailTitle": "Versiya",
         "intro": "Kuzatuv xaritasi va baholash rubrikasi versiyalanadi: tasdiqlangan versiya oʻzgarmaydi, tuzatish uchun yangi versiya (nusxa) yaratiladi. Topshirilgan ishlar oʻz versiyasi bilan baholanadi.",
-        "approvalNeeded": "Tasdiqlangan xarita yoki rubrika yoʻq. Birinchi versiyalar sunʼiy intellekt yordamida tayyorlangan qoralama: loyiha egasi yoki ekspert koʻrib chiqib, Admin tasdiqlamaguncha dars eʼlon qilinmaydi.",
+        "approvalNeeded": "Tasdiqlangan xarita yoki rubrika yoʻq. Birinchi versiyalar sunʼiy intellekt yordamida tayyorlangan qoralama va tasdiqlangan ilmiy-metodik material emas: ekspert koʻrib chiqib, Admin uning xulosasini yozib tasdiqlamaguncha dars eʼlon qilinmaydi.",
         "maps": "Kuzatuv xaritalari",
         "rubrics": "Baholash rubrikalari",
         "sections": "{count, plural, other {# ta boʻlim}}",
@@ -942,7 +943,7 @@
         "created": "Yangi qoralama versiya yaratildi.",
         "draftNotice": "Qoralama: mazmunni koʻrib chiqing va kerak boʻlsa tahrirlang. Tasdiqlangach oʻzgartirib boʻlmaydi.",
         "approve": "Tasdiqlash",
-        "approveConfirm": "Mazmun loyiha egasi yoki ekspert tomonidan koʻrib chiqildimi? Tasdiqlangan versiyani oʻzgartirib boʻlmaydi.",
+        "approveConfirm": "Mazmun ekspert tomonidan koʻrib chiqilgan va yuqorida yozilgan xulosaga mosmi? Tasdiqlangan versiyani oʻzgartirib boʻlmaydi.",
         "retire": "Foydalanishdan chiqarish",
         "retireConfirm": "Versiyani yangi darslar uchun tanlab boʻlmaydi. Davom etilsinmi?",
         "clone": "Nusxadan yangi versiya",
@@ -963,9 +964,18 @@
         "saveDraft": "Qoralamani saqlash",
         "create": "Yaratish",
         "saving": "Saqlanmoqda…",
-        "saved": "Qoralama saqlandi."
+        "saved": "Qoralama saqlandi.",
+        "expertReview": "Ekspert koʻrigi",
+        "expertReviewHint": "Kim (ism, lavozim), qachon koʻrib chiqqanini va xulosasini yozing. Ekspert koʻrigisiz pedagogik mazmun tasdiqlanmaydi."
       },
-      "minorsNotice": "Voyaga yetmagan oʻquvchilar koʻringan videolar boʻyicha huquqiy talablar hali hal qilinmagan: bunday videoni eʼlon qilmang. Rozilikni faqat yozma rozilik qoʻlingizda boʻlsa tasdiqlang."
+      "minorsNotice": "Voyaga yetmagan oʻquvchilar koʻringan videolar boʻyicha huquqiy talablar hali hal qilinmagan: bunday videoni eʼlon qilmang. Rozilikni faqat yozma rozilik qoʻlingizda boʻlsa tasdiqlang.",
+      "minorsUnset": "Videoda voyaga yetmaganlar koʻrinadimi — hali belgilanmagan. Belgilanmaguncha dars eʼlon qilinmaydi.",
+      "minorsYes": "Videoda voyaga yetmaganlar koʻrinadi: huquqiy talablar hal qilinmaguncha dars eʼlon qilinmaydi. Fayl saqlanib qoladi.",
+      "minorsNo": "Belgilangan: videoda voyaga yetmaganlar koʻrinmaydi.",
+      "markNoMinors": "Voyaga yetmaganlar koʻrinmaydi",
+      "markNoMinorsConfirm": "Videoni toʻliq koʻrib chiqdingizmi va unda birorta voyaga yetmagan shaxs (oʻquvchi) koʻrinmasligini tasdiqlaysizmi?",
+      "markMinors": "Voyaga yetmaganlar koʻrinadi",
+      "markMinorsConfirm": "Dars eʼlon qilinmaydi (eʼlon qilingan boʻlsa — darhol yopiladi). Fayl va talabalar ishi oʻchirilmaydi. Davom etilsinmi?"
     },
     "errors": {
       "unavailable": "Maʼlumotlarni hozir yuklab boʻlmadi. Birozdan keyin sahifani yangilang.",
@@ -1008,7 +1018,8 @@
         "uploadFailed": "Faylni saqlab boʻlmadi. Fayl turi va hajmini tekshiring.",
         "lengthRequired": "Fayl hajmi aniqlanmadi.",
         "network": "Tarmoq uzildi. Qayta urinib koʻring."
-      }
+      },
+      "expertReview": "Ekspert koʻrigi haqida 10–2000 belgi yozing: kim, qachon, xulosa."
     }
   }
 }

@@ -5,7 +5,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/auth/auth-page";
 import { FormMessage } from "@/components/forms/fields";
-import { ConsentButton, LessonForm, LessonStatusButton, MediaUpload } from "@/components/observation/manage-forms";
+import { ConsentButton, LessonForm, LessonStatusButton, MediaUpload, MinorsButton } from "@/components/observation/manage-forms";
 import { BackLink, Badge, DraftNotice, LESSON_TONE, pageClass, titleClass } from "@/components/observation/ui";
 import { ObservationUnavailable } from "@/components/observation/unavailable";
 import { VideoPlayer } from "@/components/observation/video-player";
@@ -68,6 +68,7 @@ async function EditLesson({
     { key: "rubric", ok: rubric?.status === "approved" },
     { key: "video", ok: current.hasVideo },
     { key: "consent", ok: current.consentConfirmedAt !== null },
+    { key: "minors", ok: current.minorsVisible === false },
   ] as const;
   const ready = checklist.every((item) => item.ok);
 
@@ -183,6 +184,21 @@ async function EditLesson({
                     ) : (
                       <ConsentButton id={current.id} confirmed label={t("manage.confirmConsent")} pendingLabel={t("manage.saving")} confirmText={t("manage.consentConfirm")} />
                     )}
+                  </div>
+                )}
+                {current.hasVideo && (
+                  <div className="grid gap-2">
+                    <p className="text-[0.95rem]">
+                      {current.minorsVisible === null ? t("manage.minorsUnset") : current.minorsVisible ? t("manage.minorsYes") : t("manage.minorsNo")}
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {current.minorsVisible !== false && (
+                        <MinorsButton id={current.id} visible={false} label={t("manage.markNoMinors")} pendingLabel={t("manage.saving")} confirmText={t("manage.markNoMinorsConfirm")} />
+                      )}
+                      {current.minorsVisible !== true && (
+                        <MinorsButton id={current.id} visible label={t("manage.markMinors")} pendingLabel={t("manage.saving")} confirmText={t("manage.markMinorsConfirm")} />
+                      )}
+                    </div>
                   </div>
                 )}
                 <div className="flex flex-wrap gap-2">

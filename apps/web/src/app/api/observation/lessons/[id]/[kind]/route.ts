@@ -6,6 +6,9 @@ import { isUuid } from "@/lib/observation/shared";
 import { streamObject } from "@/lib/observation/storage";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
+const MEDIA_TYPES: Record<string, string> = { mp4: "video/mp4", jpg: "image/jpeg", png: "image/png", webp: "image/webp" };
+const mediaType = (path: string) => MEDIA_TYPES[path.slice(path.lastIndexOf(".") + 1)] ?? "application/octet-stream";
+
 type Context = { params: Promise<{ id: string; kind: string }> };
 
 /**
@@ -25,15 +28,24 @@ export async function GET(request: NextRequest, { params }: Context): Promise<Re
     const paths = await loadLessonMediaPaths(session, id);
     const path = kind === "video" ? paths?.video : paths?.poster;
     if (!path) return notFound;
-    const upstream = await streamObject(session, path, kind === "video" ? request.headers.get("range") : null);
+    // Mijoz so'rovni to'xtatsa (sahifadan chiqish, boshqa joyga o'tish) Storage'dan oqim ham to'xtaydi.
+    const upstream = await streamObject(session, path, kind === "video" ? request.headers.get("range") : null, request.signal);
     if (!upstream) return notFound;
-    const headers = new Headers({ "Cache-Control": "private, max-age=300", "X-Content-Type-Options": "nosniff" });
-    for (const name of ["content-type", "content-length", "content-range", "accept-ranges", "etag", "last-modified"]) {
+    // Maxfiy fayl: brauzer va oraliq keshlar saqlamaydi; boshqa sayt sahifasiga joylab bo'lmaydi.
+    const headers = new Headers({
+      "Cache-Control": "private, no-store",
+      Vary: "Cookie",
+      "X-Content-Type-Options": "nosniff",
+      "Cross-Origin-Resource-Policy": "same-origin",
+      "Content-Disposition": "inline",
+      // Tur Storage javobidan emas, saqlash yo'lidan olinadi (bazadagi tekshiruv bilan cheklangan kengaytmalar).
+      "Content-Type": mediaType(path),
+    });
+    for (const name of ["content-length", "content-range", "etag", "last-modified"]) {
       const value = upstream.headers.get(name);
       if (value) headers.set(name, value);
     }
     if (kind === "video") headers.set("Accept-Ranges", "bytes");
-    headers.set("Content-Disposition", "inline");
     return new Response(upstream.body, { status: upstream.status, headers });
   } catch (error) {
     if (!(error instanceof EnvironmentError)) throw error;

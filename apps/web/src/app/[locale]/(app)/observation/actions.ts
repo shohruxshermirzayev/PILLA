@@ -217,7 +217,7 @@ export async function reviewSubmissionAction(previous: ReviewState, formData: Fo
 
 export interface ManageState {
   attempt: number;
-  error?: ActionError | LessonFieldError | "json" | "structure" | "code";
+  error?: ActionError | LessonFieldError | "json" | "structure" | "code" | "expertReview";
   saved?: boolean;
   /** Xato bo'lsa kiritilgan qiymatlar (forma qayta tiklanganda yo'qolmasin). */
   values?: Record<string, string>;
@@ -347,7 +347,25 @@ export async function setVersionStatusAction(previous: ManageState, formData: Fo
   const id = formText(formData, "id");
   const status = formText(formData, "status");
   if (!kind || !isUuid(id) || !["approved", "retired"].includes(status)) return { attempt: previous.attempt + 1, error: "invalid" };
-  const result = await rpc(kind === "map" ? "po_set_map_status" : "po_set_rubric_status", { p_id: id, p_status: status });
+  // Tasdiqlash uchun ekspert ko'rigi yozuvi majburiy (kim, qachon, xulosa) — bazada ham tekshiriladi.
+  const expertReview = formText(formData, "expertReview").normalize("NFC").trim();
+  if (status === "approved" && (expertReview.length < 10 || expertReview.length > 2000)) return { attempt: previous.attempt + 1, error: "expertReview" };
+  const result = await rpc(kind === "map" ? "po_set_map_status" : "po_set_rubric_status", {
+    p_id: id,
+    p_status: status,
+    p_expert_review: status === "approved" ? expertReview : null,
+  });
+  if (!result.ok) return { attempt: previous.attempt + 1, error: result.error };
+  refresh();
+  return { attempt: previous.attempt + 1, saved: true };
+}
+
+/** B-05: videoda voyaga yetmaganlar ko'rinadimi (Admin). `yes` — dars e'lon qilinmaydi (e'lon qilingan bo'lsa yopiladi). */
+export async function setLessonMinorsAction(previous: ManageState, formData: FormData): Promise<ManageState> {
+  const id = formText(formData, "id");
+  const visible = formText(formData, "visible");
+  if (!isUuid(id) || (visible !== "yes" && visible !== "no")) return { attempt: previous.attempt + 1, error: "invalid" };
+  const result = await rpc("po_set_lesson_minors", { p_id: id, p_visible: visible === "yes" });
   if (!result.ok) return { attempt: previous.attempt + 1, error: result.error };
   refresh();
   return { attempt: previous.attempt + 1, saved: true };

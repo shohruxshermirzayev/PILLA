@@ -41,11 +41,13 @@ export interface Lesson {
   consentConfirmedAt: string | null;
   publishedAt: string | null;
   firstPublishedAt: string | null;
+  /** Videoda voyaga yetmaganlar ko'rinadimi (null — Admin hali belgilamagan; B-05). */
+  minorsVisible: boolean | null;
   updatedAt: string;
 }
 
 const LESSON_COLUMNS =
-  "id, title, subject, grade, topic, lesson_type, objective, description, instructions, duration_seconds, video_path, poster_path, video_size_bytes, map_id, rubric_id, status, consent_confirmed_at, published_at, first_published_at, updated_at";
+  "id, title, subject, grade, topic, lesson_type, objective, description, instructions, duration_seconds, video_path, poster_path, video_size_bytes, map_id, rubric_id, status, consent_confirmed_at, published_at, first_published_at, minors_visible, updated_at";
 
 const str = (value: unknown) => (typeof value === "string" ? value : null);
 
@@ -70,6 +72,7 @@ function toLesson(row: Record<string, unknown>): Lesson {
     consentConfirmedAt: str(row.consent_confirmed_at),
     publishedAt: str(row.published_at),
     firstPublishedAt: str(row.first_published_at),
+    minorsVisible: typeof row.minors_visible === "boolean" ? row.minors_visible : null,
     updatedAt: String(row.updated_at),
   };
 }
@@ -106,6 +109,7 @@ export interface Version<T> {
   structure: T;
   status: "draft" | "approved" | "retired";
   approvedAt: string | null;
+  expertReview: string | null;
   createdAt: string;
 }
 
@@ -120,6 +124,7 @@ function toVersion<T>(row: Record<string, unknown>, parse: (value: unknown) => T
     structure,
     status: String(row.status) as Version<T>["status"],
     approvedAt: str(row.approved_at),
+    expertReview: str(row.expert_review),
     createdAt: String(row.created_at),
   };
 }
@@ -133,7 +138,7 @@ const parseRubric = (value: unknown) => {
   return parsed.success ? parsed.data : null;
 };
 
-const VERSION_COLUMNS = "id, code, version, title, structure, status, approved_at, created_at";
+const VERSION_COLUMNS = "id, code, version, title, structure, status, approved_at, expert_review, created_at";
 
 export async function loadMaps(session: SupabaseClient): Promise<Loaded<Version<MapStructure>[]>> {
   const { data, error } = await session.from("po_maps").select(VERSION_COLUMNS).order("code").order("version", { ascending: false });

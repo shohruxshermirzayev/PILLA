@@ -8,6 +8,7 @@ import {
   type ManageState,
   saveLessonAction,
   setLessonConsentAction,
+  setLessonMinorsAction,
   setLessonStatusAction,
   setVersionStatusAction,
   updateDraftVersionAction,
@@ -426,6 +427,71 @@ export function VersionJsonForm({ kind, id, title, structure, mode }: { kind: "m
         </button>
         <button type="submit" className={primaryButton} disabled={pending}>
           {pending ? t("saving") : mode === "edit" ? t("saveDraft") : t("create")}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+export function MinorsButton(props: { id: string; visible: boolean; label: string; pendingLabel: string; confirmText: string }) {
+  return (
+    <ActionButton
+      action={setLessonMinorsAction}
+      fields={{ id: props.id, visible: props.visible ? "yes" : "no" }}
+      label={props.label}
+      pendingLabel={props.pendingLabel}
+      tone={props.visible ? "danger" : "quiet"}
+      confirmText={props.confirmText}
+    />
+  );
+}
+
+/** Versiyani tasdiqlash: ekspert ko'rigi yozuvi majburiy (kim, qachon, xulosa). */
+export function VersionApproveForm({ kind, id }: { kind: "map" | "rubric"; id: string }) {
+  const t = useTranslations("Observation.manage.versions");
+  const errorText = useErrorText();
+  const locale = useLocale();
+  const [state, action, pending] = useActionState<ManageState, FormData>(setVersionStatusAction, { attempt: 0 });
+  const [review, setReview] = useState("");
+  return (
+    <form
+      action={action}
+      onSubmit={(event) => {
+        if (!window.confirm(t("approveConfirm"))) event.preventDefault();
+      }}
+      className="grid w-full max-w-2xl gap-3 rounded-2xl border border-line bg-surface p-4 sm:p-5"
+    >
+      <input type="hidden" name="kind" value={kind} />
+      <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="status" value="approved" />
+      <input type="hidden" name="locale" value={locale} />
+      <label htmlFor="expert-review" className="text-[0.95rem] font-medium">
+        {t("expertReview")}
+      </label>
+      <p id="expert-review-hint" className="-mt-2 text-sm text-muted">
+        {t("expertReviewHint")}
+      </p>
+      <textarea
+        id="expert-review"
+        name="expertReview"
+        rows={4}
+        minLength={10}
+        maxLength={2000}
+        required
+        value={review}
+        onChange={(event) => setReview(event.target.value)}
+        aria-describedby="expert-review-hint"
+        aria-invalid={state.error === "expertReview" ? true : undefined}
+        className={textareaClass}
+      />
+      {state.error && (
+        <p role="alert" className="text-sm text-danger">
+          {errorText(state.error)}
+        </p>
+      )}
+      <div>
+        <button type="submit" className={primaryButton} disabled={pending || review.trim().length < 10}>
+          {pending ? t("saving") : t("approve")}
         </button>
       </div>
     </form>
