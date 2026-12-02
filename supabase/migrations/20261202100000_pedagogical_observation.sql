@@ -1158,6 +1158,14 @@ begin
     v_code := v_section ->> 'code';
     v_answer := coalesce(v_obs.answers -> v_code, '{}'::jsonb);
     v_ok := true;
+    -- Kuzatuv bo'limidagi bosqich darsda bo'lmagan bo'lsa (talaba belgilaydi): ko'rsatkich va dalil talab qilinmaydi,
+    -- lekin nima uchun bo'lmagani va kerak edimi-yo'qmi — kamida 40 belgili asoslash (shared.ts SKIP_REASON_MIN).
+    if v_section ->> 'group' = 'observation' and v_answer -> 'skipped' = 'true'::jsonb then
+      if char_length(btrim(coalesce(v_answer ->> 'analysis', ''))) < 40 then
+        v_missing := v_missing || v_code;
+      end if;
+      continue;
+    end if;
     for v_indicator in select * from jsonb_array_elements(coalesce(v_section -> 'indicators', '[]'::jsonb)) loop
       if coalesce(v_answer -> 'indicators' ->> (v_indicator ->> 'code'), '') not in ('observed', 'partial', 'not_observed', 'not_applicable') then
         v_ok := false;
@@ -1341,8 +1349,24 @@ as $$
   join public.po_lessons l on l.id = o.lesson_id
   join public.profiles p on p.id = o.student_id
   where private.po_can_review(o.student_id)
-  order by (o.status = 'submitted') desc, s.submitted_at asc
+  -- Kutilayotganlar — eng eskisi birinchi; ko'rib chiqilganlar — eng yangisi birinchi.
+  order by (o.status = 'submitted') desc, case when o.status = 'submitted' then s.submitted_at end asc, s.submitted_at desc
   limit 500;
+$$;
+
+-- Bitta topshirish egasining ismi va guruhi (baholash sahifasi uchun; navbat chegarasidan mustaqil). Ruxsat — po_can_review.
+create function public.po_submission_student(p_submission uuid)
+returns table (first_name text, last_name text, group_name text)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select p.first_name, p.last_name, p.group_name
+  from public.po_submissions s
+  join public.po_observations o on o.id = s.observation_id
+  join public.profiles p on p.id = o.student_id
+  where s.id = p_submission and private.po_can_review(o.student_id);
 $$;
 
 -- Statistika (Admin va modul Experti): darslar, kuzatuvlar holati, o'rtacha foiz. Faqat yig'ma sonlar.
@@ -1399,6 +1423,7 @@ revoke all on function public.po_submit_observation(uuid) from public;
 revoke all on function public.po_observation_missing(uuid) from public;
 revoke all on function public.po_review_submission(uuid, jsonb, text, text, text, text) from public;
 revoke all on function public.po_review_queue() from public;
+revoke all on function public.po_submission_student(uuid) from public;
 revoke all on function public.po_statistics() from public;
 
 grant execute on function public.po_create_map_version(text, jsonb, jsonb) to authenticated;
@@ -1421,4 +1446,5 @@ grant execute on function public.po_submit_observation(uuid) to authenticated;
 grant execute on function public.po_observation_missing(uuid) to authenticated;
 grant execute on function public.po_review_submission(uuid, jsonb, text, text, text, text) to authenticated;
 grant execute on function public.po_review_queue() to authenticated;
+grant execute on function public.po_submission_student(uuid) to authenticated;
 grant execute on function public.po_statistics() to authenticated;

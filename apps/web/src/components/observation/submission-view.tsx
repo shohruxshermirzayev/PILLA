@@ -1,6 +1,7 @@
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import type { Review, Submission } from "@/lib/observation/server";
-import { type Answers, formatTimestamp, type MapStructure, pickText, type RubricStructure } from "@/lib/observation/shared";
+import { type Answers, type MapStructure, pickText, type RubricStructure } from "@/lib/observation/shared";
+import { SeekTime } from "./review-player";
 import { Badge, Chevron } from "./ui";
 
 /**
@@ -23,7 +24,8 @@ export async function AnswersView({ map, answers, notes, expanded = false }: { m
               <Chevron />
             </summary>
             <div className="grid gap-4 border-t border-line px-4 py-4 sm:px-5">
-              {section.indicators.length > 0 && (
+              {answer.skipped && <Badge tone="neutral">{t("map.skipped")}</Badge>}
+              {!answer.skipped && section.indicators.length > 0 && (
                 <ul className="grid gap-2">
                   {section.indicators.map((indicator) => {
                     const rating = answer.indicators?.[indicator.code];
@@ -47,8 +49,8 @@ export async function AnswersView({ map, answers, notes, expanded = false }: { m
                   <p className="text-sm font-medium text-muted">{t("map.evidence")}</p>
                   <ul className="mt-1 grid gap-1.5">
                     {evidence.map((note) => (
-                      <li key={note.id} className="flex gap-2 text-[0.95rem]">
-                        <span className="shrink-0 rounded-full bg-surface-2 px-2 text-sm font-medium tabular-nums">{formatTimestamp(note.at_seconds)}</span>
+                      <li key={note.id} className="flex items-center gap-2 text-[0.95rem]">
+                        <SeekTime at={note.at_seconds} />
                         <span className="leading-snug">{note.body}</span>
                       </li>
                     ))}
@@ -69,8 +71,8 @@ export async function AnswersView({ map, answers, notes, expanded = false }: { m
             {notes
               .filter((note) => note.section_code === null)
               .map((note) => (
-                <li key={note.id} className="flex gap-2 text-[0.95rem]">
-                  <span className="shrink-0 rounded-full bg-surface-2 px-2 text-sm font-medium tabular-nums">{formatTimestamp(note.at_seconds)}</span>
+                <li key={note.id} className="flex items-center gap-2 text-[0.95rem]">
+                  <SeekTime at={note.at_seconds} />
                   <span className="leading-snug">{note.body}</span>
                 </li>
               ))}

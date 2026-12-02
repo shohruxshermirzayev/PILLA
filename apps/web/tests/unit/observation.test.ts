@@ -14,6 +14,7 @@ import {
   sanitizeAnswers,
   scorePercent,
   sectionGaps,
+  SKIP_REASON_MIN,
 } from "@/lib/observation/shared";
 import { signatureGuard } from "@/lib/observation/storage";
 
@@ -102,6 +103,19 @@ describe("P moduli: javoblar va to'liqlik", () => {
     const answers = { goals: { indicators: { goal_stated: "observed", goal_checked: "not_applicable" }, analysis: "Yetarlicha uzun tahlil" }, conclusion: { analysis: "Xulosa" } } as const;
     expect(sectionGaps(MAP, answers, [{ section_code: "goals" }])).toEqual([]);
     expect(sectionGaps(MAP, answers, [{ section_code: null }]).map((gap) => gap.code)).toEqual(["goals"]);
+  });
+});
+
+describe("P moduli: bosqich darsda bo'lmagan bo'lim", () => {
+  it("kuzatuv bo'limida — faqat asoslash (≥ 40 belgi) talab qilinadi; xulosa bo'limida belgi e'tiborga olinmaydi", () => {
+    const reason = "Bu nazorat darsi edi: maqsad e'lon qilinmadi, dars yozma ishga bag'ishlangan.";
+    expect(sanitizeAnswers(MAP, { goals: { skipped: true, analysis: reason }, conclusion: { skipped: true } })).toEqual({ goals: { skipped: true, analysis: reason } });
+    expect(sectionGaps(MAP, { goals: { skipped: true, analysis: "Qisqa" } }, []).map((gap) => [gap.code, gap.analysisShortBy])).toEqual([
+      ["goals", SKIP_REASON_MIN - 5],
+      ["conclusion", 5],
+    ]);
+    expect(sectionGaps(MAP, { goals: { skipped: true, analysis: reason }, conclusion: { analysis: "Xulosa" } }, [])).toEqual([]);
+    expect(sectionGaps(MAP, { goals: { skipped: true, analysis: reason }, conclusion: { skipped: true } as never }, [])[0]?.code).toBe("conclusion");
   });
 });
 

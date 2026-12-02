@@ -45,7 +45,8 @@ export async function POST(request: NextRequest, { params }: Context): Promise<R
 
     const path = `lessons/${id}/${kind}-${randomUUID()}.${extension}`;
     const uploaded = await uploadObject(session, path, request.body.pipeThrough(signatureGuard(kind, length)), contentType, length);
-    if (!uploaded) return json({ error: "uploadFailed" }, 422);
+    if (uploaded === "signature") return json({ error: "type" }, 415);
+    if (uploaded !== "ok") return json({ error: "uploadFailed" }, 422);
 
     const { data: previous, error } = await session.rpc("po_attach_lesson_media", {
       p_id: id,

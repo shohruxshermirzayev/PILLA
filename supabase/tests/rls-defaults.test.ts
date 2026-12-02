@@ -91,6 +91,7 @@ const EXPECTED_FUNCTION_GRANTS = [
   'authenticated: po_set_rubric_status(uuid, text)',
   'authenticated: po_start_observation(uuid)',
   'authenticated: po_statistics()',
+  'authenticated: po_submission_student(uuid)',
   'authenticated: po_submit_observation(uuid)',
   'authenticated: po_update_map_draft(uuid, jsonb, jsonb)',
   'authenticated: po_update_note(uuid, integer, text, text)',

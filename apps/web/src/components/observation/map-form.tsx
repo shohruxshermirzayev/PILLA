@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import type { Note } from "@/lib/observation/server";
-import { type Answers, formatTimestamp, type MapStructure, pickText, type Rating, RATINGS, type SectionAnswer, type SectionGap, ANALYSIS_MAX } from "@/lib/observation/shared";
+import { type Answers, formatTimestamp, type MapStructure, pickText, type Rating, RATINGS, type SectionAnswer, type SectionGap, ANALYSIS_MAX, SKIP_REASON_MIN } from "@/lib/observation/shared";
 import { Chevron, textareaClass } from "./ui";
 
 /**
@@ -38,7 +38,8 @@ export function MapForm({
         const answer = answers[section.code] ?? {};
         const gap = gaps.find((item) => item.code === section.code);
         const evidence = notes.filter((note) => note.sectionCode === section.code);
-        const minChars = section.analysis.required ? Math.max(section.analysis.minChars, 1) : 0;
+        const skipped = section.group === "observation" && answer.skipped === true;
+        const minChars = skipped ? SKIP_REASON_MIN : section.analysis.required ? Math.max(section.analysis.minChars, 1) : 0;
         const length = answer.analysis?.trim().length ?? 0;
         const headingId = `po-section-${section.code}`;
         return (
@@ -68,7 +69,23 @@ export function MapForm({
             <div className="grid gap-5 border-t border-line px-4 py-4 sm:px-5">
               {section.guidance && pickText(section.guidance, locale) && <p className="text-[0.95rem] leading-relaxed text-muted">{pickText(section.guidance, locale)}</p>}
 
-              {section.indicators.length > 0 && (
+              {section.group === "observation" && (
+                <label className={`flex min-h-11 items-start gap-3 rounded-xl border border-dashed border-line px-3 py-2.5 text-[0.95rem] ${editable ? "cursor-pointer" : "opacity-80"}`}>
+                  <input
+                    type="checkbox"
+                    checked={skipped}
+                    disabled={!editable}
+                    onChange={(event) => onChange(section.code, { ...answer, skipped: event.target.checked || undefined })}
+                    className="mt-1 h-4 w-4 shrink-0 accent-[var(--primary)]"
+                  />
+                  <span>
+                    <span className="font-medium">{t("skip")}</span>
+                    <span className="block text-sm text-muted">{t("skipHint", { min: SKIP_REASON_MIN })}</span>
+                  </span>
+                </label>
+              )}
+
+              {!skipped && section.indicators.length > 0 && (
                 <fieldset className="grid gap-3">
                   <legend className="text-[0.95rem] font-medium">{t("indicators")}</legend>
                   {section.indicators.map((indicator) => {
@@ -108,8 +125,8 @@ export function MapForm({
 
               <div>
                 <label htmlFor={`${section.code}-analysis`} className="flex flex-wrap items-baseline justify-between gap-2 text-[0.95rem] font-medium">
-                  <span>{pickText(section.analysis.prompt, locale)}</span>
-                  {!section.analysis.required && <span className="text-sm font-normal text-muted">{t("optional")}</span>}
+                  <span>{skipped ? t("skipPrompt") : pickText(section.analysis.prompt, locale)}</span>
+                  {!skipped && !section.analysis.required && <span className="text-sm font-normal text-muted">{t("optional")}</span>}
                 </label>
                 <textarea
                   id={`${section.code}-analysis`}
@@ -131,6 +148,7 @@ export function MapForm({
                 </p>
               </div>
 
+              {!skipped && (
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-[0.95rem] font-medium">
@@ -153,15 +171,16 @@ export function MapForm({
                   <ul className="mt-2 grid gap-1.5">
                     {evidence.map((note) => (
                       <li key={note.id} className="flex gap-2 text-sm">
-                        <button type="button" onClick={() => onJump(note.atSeconds)} className="h-7 shrink-0 rounded-full bg-surface-2 px-2 font-medium tabular-nums hover:underline" aria-label={t("jump", { time: formatTimestamp(note.atSeconds) })}>
+                        <button type="button" onClick={() => onJump(note.atSeconds)} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full bg-surface-2 px-2.5 font-medium tabular-nums hover:underline" aria-label={t("jump", { time: formatTimestamp(note.atSeconds) })}>
                           {formatTimestamp(note.atSeconds)}
                         </button>
-                        <span className="line-clamp-2 pt-1 leading-snug">{note.body}</span>
+                        <span className="line-clamp-2 self-center leading-snug">{note.body}</span>
                       </li>
                     ))}
                   </ul>
                 )}
               </div>
+              )}
             </div>
           </details>
         );

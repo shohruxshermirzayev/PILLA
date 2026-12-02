@@ -92,7 +92,12 @@ export type RubricStructure = z.infer<typeof rubricStructureSchema>;
 export interface SectionAnswer {
   indicators?: Record<string, Rating>;
   analysis?: string;
+  /** Kuzatuv bo'limidagi bosqich darsda bo'lmagan: ko'rsatkich va dalil o'rniga asoslash yoziladi. */
+  skipped?: boolean;
 }
+
+/** "Bosqich darsda bo'lmadi" asoslashining eng kam uzunligi (bazadagi po_missing_sections bilan bir xil). */
+export const SKIP_REASON_MIN = 40;
 export type Answers = Record<string, SectionAnswer>;
 
 export const ANALYSIS_MAX = 5000;
@@ -115,7 +120,8 @@ export function sanitizeAnswers(map: MapStructure, raw: unknown): Answers {
       if (Object.keys(ratings).length > 0) answer.indicators = ratings;
     }
     if (typeof entry.analysis === "string" && entry.analysis.trim() !== "") answer.analysis = entry.analysis.normalize("NFC").slice(0, ANALYSIS_MAX);
-    if (answer.indicators || answer.analysis) result[section.code] = answer;
+    if (section.group === "observation" && (entry as { skipped?: unknown }).skipped === true) answer.skipped = true;
+    if (answer.indicators || answer.analysis || answer.skipped) result[section.code] = answer;
   }
   return result;
 }
@@ -136,6 +142,11 @@ export function sectionGaps(map: MapStructure, answers: Answers, notes: readonly
   const gaps: SectionGap[] = [];
   for (const section of map.sections) {
     const answer = answers[section.code] ?? {};
+    if (section.group === "observation" && answer.skipped) {
+      const shortBy = Math.max(0, SKIP_REASON_MIN - (answer.analysis?.trim().length ?? 0));
+      if (shortBy) gaps.push({ code: section.code, unratedIndicators: 0, analysisShortBy: shortBy, evidenceMissing: 0 });
+      continue;
+    }
     const unratedIndicators = section.indicators.filter((indicator) => !answer.indicators?.[indicator.code]).length;
     const minChars = section.analysis.required ? Math.max(section.analysis.minChars, 1) : 0;
     const analysisShortBy = Math.max(0, minChars - (answer.analysis?.trim().length ?? 0));

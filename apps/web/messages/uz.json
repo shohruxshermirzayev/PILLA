@@ -593,7 +593,7 @@
         },
         "map": {
           "title": "Xaritani toʻldiring",
-          "body": "Har bir yoʻnalishda koʻrsatkichlarni belgilang va tahlil yozing."
+          "body": "Har bir boʻlimda koʻrsatkichlarni belgilang va tahlil yozing."
         },
         "feedback": {
           "title": "Fikr-mulohaza oling",
@@ -617,7 +617,7 @@
     },
     "library": {
       "title": "Darslar kutubxonasi",
-      "intro": "Boshlangʻich sinf ona tili darslari. Dars turini va sinfni tanlab saralang.",
+      "intro": "Boshlangʻich sinf ona tili darslari. Sinf, dars turi yoki holat boʻyicha filtrlang.",
       "search": "Darslarni qidirish",
       "searchPlaceholder": "Nom, mavzu yoki maqsad boʻyicha qidiring",
       "grade": "Sinf",
@@ -633,7 +633,7 @@
       "found": "Topilgan darslar: {count}",
       "empty": "Hozircha eʼlon qilingan dars yoʻq. Darslar qoʻshilgach shu yerda koʻrinadi.",
       "noMatch": "Tanlangan shartlarga mos dars yoʻq.",
-      "clear": "Saralashni tozalash",
+      "clear": "Filtrlarni tozalash",
       "topic": "Mavzu: {topic}",
       "notStarted": "Boshlanmagan"
     },
@@ -685,7 +685,8 @@
       "volume": "Ovoz balandligi",
       "speed": "Ijro tezligi",
       "fullscreen": "Toʻliq ekran",
-      "exitFullscreen": "Toʻliq ekrandan chiqish"
+      "exitFullscreen": "Toʻliq ekrandan chiqish",
+      "shortcuts": "Klaviatura (pleyer ichida): Probel yoki K — ijro/pauza, ← → — 5 soniya, J L — 10 soniya, M — ovoz, F — toʻliq ekran."
     },
     "notes": {
       "title": "Vaqt belgili qaydlar",
@@ -702,7 +703,7 @@
       "update": "Oʻzgarishni saqlash",
       "saving": "Saqlanmoqda…",
       "cancel": "Bekor qilish",
-      "filter": "Qaydlarni boʻlim boʻyicha saralash",
+      "filter": "Qaydlarni boʻlim boʻyicha filtrlash",
       "filterAll": "Barcha qaydlar",
       "emptyEditable": "Hali qayd yoʻq. Videoni koʻrayotib muhim lahzani yozing.",
       "empty": "Qayd yoʻq.",
@@ -711,7 +712,9 @@
       "editAt": "{time} dagi qaydni tahrirlash",
       "delete": "Oʻchirish",
       "deleteAt": "{time} dagi qaydni oʻchirish",
-      "confirmDelete": "Qayd oʻchirilsinmi? Buni qaytarib boʻlmaydi."
+      "confirmDelete": "Qayd oʻchirilsinmi? Buni qaytarib boʻlmaydi.",
+      "saved": "Qayd saqlandi ({time}).",
+      "pauseWhileWriting": "Yozayotganda videoni toʻxtatish"
     },
     "map": {
       "synthesis": "Yakuniy tahlil",
@@ -729,7 +732,11 @@
       "jump": "Videoda {time} ga oʻtish",
       "gapIndicators": "belgilanmagan koʻrsatkichlar: {count}",
       "gapAnalysis": "tahlilga yana {count} ta belgi kerak",
-      "gapEvidence": "yetishmayotgan dalil-qaydlar: {count}"
+      "gapEvidence": "yetishmayotgan dalil-qaydlar: {count}",
+      "skip": "Bu bosqich darsda boʻlmadi",
+      "skipHint": "Koʻrsatkichlar va dalil talab qilinmaydi; nima uchun boʻlmaganini va u kerak edimi-yoʻqligini kamida {min} belgida asoslang.",
+      "skipPrompt": "Nima uchun bu bosqich darsda boʻlmadi va u shu dars uchun kerak edimi? Asoslang.",
+      "skipped": "Bosqich darsda boʻlmagan"
     },
     "workspace": {
       "noVideo": "Bu darsning videosi hozircha mavjud emas.",
@@ -754,12 +761,12 @@
     "lesson": {
       "metaTitle": "Dars",
       "topic": "Mavzu",
-      "objective": "Dars maqsadi",
+      "objective": "Dars rejasidagi maqsad",
       "description": "Dars haqida",
       "instructions": "Kuzatuv topshirigʻi",
       "howTitle": "Qanday ishlaysiz",
       "how1": "Darsni oxirigacha koʻring; kerakli joyni toʻxtatib, qayta koʻring.",
-      "how2": "{count} ta yoʻnalish boʻyicha koʻrsatkichlarni belgilang va tahlil yozing.",
+      "how2": "{count} ta boʻlim boʻyicha koʻrsatkichlarni belgilang va tahlil yozing.",
       "how3": "Har bir xulosani vaqt belgili qayd bilan asoslang. Ish avtomatik saqlanadi.",
       "mapDraft": "Kuzatuv xaritasi hali tasdiqlanmagan qoralama: mazmuni oʻzgarishi mumkin.",
       "start": "Kuzatishni boshlash",
@@ -802,7 +809,7 @@
     "review": {
       "title": "Baholash",
       "detailTitle": "Ishni baholash",
-      "intro": "Sizga biriktirilgan talabalarning topshirgan ishlari. Rubrika boʻyicha baholang yoki aniq izoh bilan tuzatishga qaytaring.",
+      "intro": "Topshirilgan ishlar. Rubrika boʻyicha baholang yoki aniq izoh bilan tuzatishga qaytaring.",
       "waiting": "Baholash kutilmoqda ({count})",
       "waitingEmpty": "Baholash kutilayotgan ish yoʻq.",
       "done": "Koʻrib chiqilganlar",
@@ -823,10 +830,12 @@
       "improvementsHint": "Nima yetishmadi yoki notoʻgʻri talqin qilindi. Qaytarishda majburiy.",
       "recommendations": "Tavsiyalar",
       "recommendationsHint": "Keyingi kuzatuv yoki oʻz darsi uchun aniq qadamlar.",
-      "grade": "Baholash",
+      "grade": "Bahoni qoʻyish",
       "return": "Tuzatishga qaytarish",
-      "returnHint": "Qaytarilgan ishni talaba tahrirlab qayta topshiradi; oldingi urinishlar tarixda saqlanadi.",
-      "saving": "Saqlanmoqda…"
+      "returnHint": "Qaytarishda ham barcha mezonlarga daraja qoʻyiladi. Qaytarilgan ishni talaba tahrirlab qayta topshiradi; oldingi urinishlar tarixda saqlanadi.",
+      "saving": "Saqlanmoqda…",
+      "gradeConfirm": "Baho yakuniy: talaba uni darhol koʻradi. Davom etilsinmi?",
+      "previousImprovements": "Oldingi urinishda soʻralgan tuzatishlar"
     },
     "manage": {
       "title": "Darslar",
@@ -909,7 +918,7 @@
         "replaceVideo": "Videoni almashtirish (MP4)",
         "choosePoster": "Muqova rasmi",
         "replacePoster": "Muqovani almashtirish",
-        "videoHint": "MP4 (H.264), 2 GB gacha. Video almashtirilsa, rozilikni qayta tasdiqlash kerak.",
+        "videoHint": "MP4 (H.264), 2 GB gacha. Dars kesilmagan, toʻliq boʻlsin: vaqtga oid koʻrsatkichlar shunga tayanadi. Video almashtirilsa, rozilikni qayta tasdiqlash kerak.",
         "posterHint": "JPEG, PNG yoki WebP, 5 MB gacha; 16:9 nisbat tavsiya etiladi.",
         "upload": "Yuklash",
         "uploading": "Yuklanmoqda…",
@@ -956,7 +965,7 @@
         "saving": "Saqlanmoqda…",
         "saved": "Qoralama saqlandi."
       },
-      "minorsNotice": "Voyaga yetmagan oʻquvchilar koʻringan videolar boʻyicha huquqiy talablar (D-66, B-05) hal qilinmaguncha bunday videoni eʼlon qilmang. Rozilikni faqat yozma rozilik qoʻlingizda boʻlsa tasdiqlang."
+      "minorsNotice": "Voyaga yetmagan oʻquvchilar koʻringan videolar boʻyicha huquqiy talablar hali hal qilinmagan: bunday videoni eʼlon qilmang. Rozilikni faqat yozma rozilik qoʻlingizda boʻlsa tasdiqlang."
     },
     "errors": {
       "unavailable": "Maʼlumotlarni hozir yuklab boʻlmadi. Birozdan keyin sahifani yangilang.",
@@ -970,7 +979,7 @@
       "noteTime": "Vaqtni 8:35 yoki 1:02:03 koʻrinishida kiriting.",
       "scoresMissing": "Har bir mezon boʻyicha darajani tanlang.",
       "feedbackMissing": "Izoh yozing: qaytarishda «Yaxshilash kerak» majburiy, baholashda kamida bitta izoh kerak.",
-      "textTooLong": "Izoh 4000 belgidan oshmasin.",
+      "textTooLong": "Izoh 3000 belgidan oshmasin.",
       "title": "Dars nomi 3–200 belgi boʻlsin.",
       "subject": "Fan nomi 2–80 belgi boʻlsin.",
       "grade": "Sinfni tanlang (1–4).",

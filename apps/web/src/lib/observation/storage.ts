@@ -24,7 +24,8 @@ export async function streamObject(session: SupabaseClient, path: string, range:
   const headers: Record<string, string> = { Authorization: `Bearer ${token}`, apikey: env.SUPABASE_PUBLISHABLE_KEY };
   if (range && /^bytes=\d*-\d*$/.test(range)) headers.Range = range;
   const upstream = await fetch(`${env.SUPABASE_URL}/storage/v1/object/authenticated/${MEDIA_BUCKET}/${encodePath(path)}`, { headers, cache: "no-store" });
-  if (upstream.status !== 200 && upstream.status !== 206) {
+  // 416 (so'ralgan oraliq fayldan tashqarida) brauzerga o'zicha uzatiladi.
+  if (upstream.status !== 200 && upstream.status !== 206 && upstream.status !== 416) {
     await upstream.body?.cancel();
     return null;
   }
@@ -32,17 +33,21 @@ export async function streamObject(session: SupabaseClient, path: string, range:
 }
 
 /** Faylni yuklash (tana oqim sifatida). Muvaffaqiyatli bo'lsa true. */
+export type UploadResult = "ok" | "signature" | "failed";
+
 export async function uploadObject(
   session: SupabaseClient,
   path: string,
   body: ReadableStream<Uint8Array>,
   contentType: string,
   contentLength: number,
-): Promise<boolean> {
+): Promise<UploadResult> {
   const token = await accessToken(session);
-  if (!token) return false;
+  if (!token) return "failed";
   const env = serverEnv();
-  const response = await fetch(`${env.SUPABASE_URL}/storage/v1/object/${MEDIA_BUCKET}/${encodePath(path)}`, {
+  let response: Response;
+  try {
+    response = await fetch(`${env.SUPABASE_URL}/storage/v1/object/${MEDIA_BUCKET}/${encodePath(path)}`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -56,11 +61,19 @@ export async function uploadObject(
     // Node fetch: oqim tanasi uchun majburiy.
     duplex: "half",
   } as RequestInit & { duplex: "half" });
+  } catch (error) {
+    // Oqim fayl imzosi tekshiruvida to'xtatilgan (signatureGuard) yoki Storage javob bermadi.
+    const message = error instanceof Error ? `${error.message} ${error.cause instanceof Error ? error.cause.message : ""}` : "";
+    if (/unexpected file signature|body larger than declared|file too small/.test(message)) return "signature";
+    console.error("[pilla-web] observation.upload: fetch failed");
+    return "failed";
+  }
   if (!response.ok) {
     console.error(`[pilla-web] observation.upload: status=${response.status}`);
     await response.body?.cancel();
+    return "failed";
   }
-  return response.ok;
+  return "ok";
 }
 
 export async function removeObjects(session: SupabaseClient, paths: string[]): Promise<void> {

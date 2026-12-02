@@ -17,15 +17,33 @@ export function ReviewForm({ submissionId, rubric }: { submissionId: string; rub
   const locale = useLocale();
   const [state, action, pending] = useActionState<ReviewState, FormData>(reviewSubmissionAction, { attempt: 0 });
   const [scores, setScores] = useState<Record<string, number>>({});
+  // Izohlar holatda saqlanadi: server xato qaytarsa ham (forma qayta tiklanganda) yozilgan matn yo'qolmaydi.
+  const [texts, setTexts] = useState({ strengths: "", improvements: "", recommendations: "" });
+  const [localError, setLocalError] = useState<"feedbackMissing" | null>(null);
   const percent = scorePercent(rubric, scores);
   const band = percent === null ? null : rubric.bands[bandIndex(rubric, percent)];
   const scored = Object.keys(scores).length;
 
   return (
-    <form action={action} className="grid gap-6">
+    <form
+      action={action}
+      onSubmit={(event) => {
+        const decision = ((event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)?.value;
+        const has = (value: string) => value.trim().length > 0;
+        const missing = decision === "returned" ? !has(texts.improvements) : !has(texts.strengths) && !has(texts.improvements) && !has(texts.recommendations);
+        if (missing) {
+          event.preventDefault();
+          setLocalError("feedbackMissing");
+          return;
+        }
+        setLocalError(null);
+        if (decision === "graded" && !window.confirm(t("gradeConfirm"))) event.preventDefault();
+      }}
+      className="grid gap-6"
+    >
       <input type="hidden" name="submissionId" value={submissionId} />
       <input type="hidden" name="locale" value={locale} />
-      {state.error && <FormMessage tone="error">{te(state.error)}</FormMessage>}
+      {(localError ?? state.error) && <FormMessage tone="error">{te(localError ?? state.error!)}</FormMessage>}
 
       {rubric.criteria.map((criterion) => (
         <fieldset key={criterion.code} className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
@@ -92,7 +110,16 @@ export function ReviewForm({ submissionId, rubric }: { submissionId: string; rub
           <p id={`review-${key}-hint`} className="mt-0.5 text-sm text-muted">
             {t(`${key}Hint`)}
           </p>
-          <textarea id={`review-${key}`} name={key} rows={4} maxLength={4000} aria-describedby={`review-${key}-hint`} className={`mt-2 ${textareaClass}`} />
+          <textarea
+            id={`review-${key}`}
+            name={key}
+            rows={4}
+            maxLength={3000}
+            value={texts[key]}
+            onChange={(event) => setTexts((previous) => ({ ...previous, [key]: event.target.value }))}
+            aria-describedby={`review-${key}-hint`}
+            className={`mt-2 ${textareaClass}`}
+          />
         </div>
       ))}
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type RefObject, useId, useImperativeHandle, useRef, useState } from "react";
+import { type RefObject, useId, useImperativeHandle, useRef, useState, useSyncExternalStore } from "react";
 import { addNoteAction, deleteNoteAction, type NoteInput, updateNoteAction } from "@/app/[locale]/(app)/observation/actions";
 import type { Note } from "@/lib/observation/server";
 import { formatTimestamp, NOTE_MAX, parseTimestamp } from "@/lib/observation/shared";
@@ -12,6 +12,34 @@ import type { PlayerHandle } from "./video-player";
  * Vaqt belgili qaydlar: yozish boshlanganda videoning joriy vaqti olinadi (o'zgartirish mumkin), qayd xarita
  * bo'limiga dalil sifatida bog'lanadi. Ctrl/Cmd+Enter — saqlash. Har bir o'zgarish darhol serverga yoziladi.
  */
+
+/** "Yozayotganda videoni to'xtatish" sozlamasi — shu brauzerda eslab qolinadi (xotira yopiq bo'lsa ham ishlaydi). */
+const PAUSE_KEY = "po.pauseWhileWriting";
+const pauseListeners = new Set<() => void>();
+let pauseMemory: boolean | null = null;
+const pausePreference = {
+  subscribe(listener: () => void) {
+    pauseListeners.add(listener);
+    return () => pauseListeners.delete(listener);
+  },
+  get(): boolean {
+    if (pauseMemory !== null) return pauseMemory;
+    try {
+      return window.localStorage.getItem(PAUSE_KEY) !== "0";
+    } catch {
+      return true;
+    }
+  },
+  set(value: boolean) {
+    pauseMemory = value;
+    try {
+      window.localStorage.setItem(PAUSE_KEY, value ? "1" : "0");
+    } catch {
+      // saqlanmasa ham joriy sahifada ishlaydi
+    }
+    for (const listener of pauseListeners) listener();
+  },
+};
 
 export interface SectionOption {
   code: string;
@@ -32,6 +60,7 @@ export function NotesPanel({
   editable,
   composer,
   onBusyChange,
+  onReturnToSection,
 }: {
   observationId: string;
   notes: Note[];
@@ -41,6 +70,8 @@ export function NotesPanel({
   editable: boolean;
   composer?: RefObject<ComposerControl | null>;
   onBusyChange?: (busy: boolean) => void;
+  /** Qayd xarita bo'limidan boshlangan bo'lsa, saqlangach shu bo'limga qaytish (telefonda joy yo'qolmasin). */
+  onReturnToSection?: (code: string) => void;
 }) {
   const t = useTranslations("Observation.notes");
   const te = useTranslations("Observation.errors");
@@ -48,6 +79,14 @@ export function NotesPanel({
   const body = useRef<HTMLTextAreaElement>(null);
   // Dastur fokus berganda (tahrirlash, bo'limga qayd) vaqt allaqachon qo'yilgan: fokus uni joriy vaqt bilan almashtirmasin.
   const keepTime = useRef(false);
+  // Bir vaqtda bitta saqlash (Ctrl/Cmd+Enter takrorlanishi ikki marta qayd yaratmasin).
+  const inFlight = useRef(false);
+  // Qayd qaysi bo'limdan boshlangani va yozish paytida video to'xtatilganmi.
+  const origin = useRef<string | null>(null);
+  const resume = useRef(false);
+  const pauseWhileWriting = useSyncExternalStore(pausePreference.subscribe, pausePreference.get, () => true);
+  const [announcement, setAnnouncement] = useState("");
+  const [errorField, setErrorField] = useState<"time" | "body">("body");
   const [draft, setDraft] = useState("");
   const [time, setTime] = useState("");
   const [section, setSection] = useState("");
@@ -59,11 +98,14 @@ export function NotesPanel({
   const titleOf = (code: string | null) => sections.find((item) => item.code === code)?.title ?? null;
   const capture = () => setTime(formatTimestamp(player.current?.time() ?? 0));
 
+  const togglePause = (value: boolean) => pausePreference.set(value);
+
   useImperativeHandle(composer, () => ({
     startFor: (code) => {
       setEditing(null);
       setSection(code ?? "");
       setTime(formatTimestamp(player.current?.time() ?? 0));
+      origin.current = code;
       keepTime.current = true;
       body.current?.focus();
       body.current?.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -75,32 +117,46 @@ export function NotesPanel({
     setTime("");
     setEditing(null);
     setError(null);
+    origin.current = null;
   };
 
   const save = async () => {
+    if (inFlight.current) return;
     const at = parseTimestamp(time || formatTimestamp(player.current?.time() ?? 0));
     if (at === null) {
+      setErrorField("time");
       setError(te("noteTime"));
       return;
     }
     const input: NoteInput = { at, body: draft, section: section || null };
     if (!draft.trim()) {
+      setErrorField("body");
       setError(te("noteEmpty"));
       return;
     }
+    inFlight.current = true;
     setPending(true);
     onBusyChange?.(true);
     setError(null);
     const result = editing ? await updateNoteAction(editing, input) : await addNoteAction(observationId, input);
+    inFlight.current = false;
     setPending(false);
     onBusyChange?.(false);
     if (!result.ok) {
+      setErrorField(result.error === "noteTime" ? "time" : "body");
       setError(te(result.error));
       return;
     }
     const saved: Note = { id: result.id, atSeconds: at, body: draft.normalize("NFC").trim(), sectionCode: section || null };
     setNotes((previous) => [...previous.filter((note) => note.id !== saved.id), saved].sort((a, b) => a.atSeconds - b.atSeconds));
+    setAnnouncement(t("saved", { time: formatTimestamp(at) }));
+    const back = origin.current;
     reset();
+    if (resume.current) {
+      resume.current = false;
+      player.current?.play();
+    }
+    if (back) onReturnToSection?.(back);
   };
 
   const remove = async (note: Note) => {
@@ -148,16 +204,21 @@ export function NotesPanel({
             onFocus={() => {
               if (!keepTime.current && !time && !editing) capture();
               keepTime.current = false;
+              if (pauseWhileWriting && player.current?.playing()) {
+                player.current.pause();
+                resume.current = true;
+              }
             }}
+            readOnly={pending}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+              if (event.key === "Enter" && (event.metaKey || event.ctrlKey) && !event.repeat) {
                 event.preventDefault();
                 void save();
               }
             }}
-            aria-describedby={`${id}-hint${error ? ` ${id}-error` : ""}`}
-            aria-invalid={error ? true : undefined}
+            aria-describedby={`${id}-hint${error && errorField === "body" ? ` ${id}-error` : ""}`}
+            aria-invalid={error && errorField === "body" ? true : undefined}
             className={textareaClass}
           />
           <p id={`${id}-hint`} className="-mt-1 text-sm text-muted">
@@ -175,7 +236,9 @@ export function NotesPanel({
                   onChange={(event) => setTime(event.target.value)}
                   inputMode="numeric"
                   placeholder="0:00"
-                  className="h-11 w-full min-w-0 rounded-[10px] border border-line bg-surface px-3 text-[0.95rem] tabular-nums"
+                  aria-invalid={error && errorField === "time" ? true : undefined}
+                  aria-describedby={error && errorField === "time" ? `${id}-error` : undefined}
+                  className="h-11 w-full aria-[invalid=true]:border-danger min-w-0 rounded-[10px] border border-line bg-surface px-3 text-[0.95rem] tabular-nums"
                 />
                 <button type="button" onClick={capture} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line hover:border-muted/60" aria-label={t("captureTime")} title={t("captureTime")}>
                   <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" focusable="false">
@@ -214,6 +277,13 @@ export function NotesPanel({
               </button>
             )}
           </div>
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-muted">
+            <input type="checkbox" checked={pauseWhileWriting} onChange={(event) => togglePause(event.target.checked)} className="h-4 w-4 accent-[var(--primary)]" />
+            {t("pauseWhileWriting")}
+          </label>
+          <p className="sr-only" aria-live="polite">
+            {announcement}
+          </p>
         </form>
       )}
 
@@ -244,7 +314,7 @@ export function NotesPanel({
                 <button
                   type="button"
                   onClick={() => player.current?.seek(note.atSeconds)}
-                  className="inline-flex min-h-9 items-center gap-1 rounded-full bg-surface-2 px-2.5 text-sm font-medium tabular-nums hover:bg-[color-mix(in_srgb,var(--accent)_20%,transparent)]"
+                  className="inline-flex min-h-11 items-center gap-1 rounded-full bg-surface-2 px-2.5 text-sm font-medium tabular-nums hover:bg-[color-mix(in_srgb,var(--accent)_20%,transparent)]"
                   aria-label={t("jump", { time: formatTimestamp(note.atSeconds) })}
                 >
                   <span aria-hidden="true" className="h-2 w-2 rounded-full bg-thread" />
@@ -257,7 +327,8 @@ export function NotesPanel({
                 <div className="mt-1 flex gap-1">
                   <button
                     type="button"
-                    className="min-h-11 rounded-full px-3 text-sm text-primary hover:underline"
+                    className="min-h-11 rounded-full px-3 text-sm text-primary hover:underline disabled:opacity-50"
+                    disabled={pending}
                     onClick={() => {
                       setEditing(note.id);
                       setDraft(note.body);
@@ -270,7 +341,7 @@ export function NotesPanel({
                   >
                     {t("edit")}
                   </button>
-                  <button type="button" className="min-h-11 rounded-full px-3 text-sm text-danger hover:underline" onClick={() => void remove(note)} aria-label={t("deleteAt", { time: formatTimestamp(note.atSeconds) })}>
+                  <button type="button" className="min-h-11 rounded-full px-3 text-sm text-danger hover:underline disabled:opacity-50" disabled={pending} onClick={() => void remove(note)} aria-label={t("deleteAt", { time: formatTimestamp(note.atSeconds) })}>
                     {t("delete")}
                   </button>
                 </div>

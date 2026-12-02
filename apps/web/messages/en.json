@@ -593,7 +593,7 @@
         },
         "map": {
           "title": "Complete the map",
-          "body": "Rate the indicators in each area and write your analysis."
+          "body": "Rate the indicators and write your analysis in each section."
         },
         "feedback": {
           "title": "Get feedback",
@@ -640,7 +640,7 @@
     "lessonTypes": {
       "new_knowledge": "New material",
       "reinforcement": "Reinforcement",
-      "repetition": "Revision",
+      "repetition": "Recap",
       "assessment": "Assessment",
       "combined": "Combined",
       "non_traditional": "Non-traditional"
@@ -663,7 +663,7 @@
     },
     "ratings": {
       "observed": "Observed",
-      "partial": "Partly",
+      "partial": "Partial",
       "not_observed": "Not observed",
       "not_applicable": "Not applicable"
     },
@@ -685,7 +685,8 @@
       "volume": "Volume",
       "speed": "Playback speed",
       "fullscreen": "Full screen",
-      "exitFullscreen": "Exit full screen"
+      "exitFullscreen": "Exit full screen",
+      "shortcuts": "Keyboard (inside the player): Space or K — play/pause, ← → — 5 seconds, J L — 10 seconds, M — mute, F — full screen."
     },
     "notes": {
       "title": "Time-stamped notes",
@@ -711,7 +712,9 @@
       "editAt": "Edit the note at {time}",
       "delete": "Delete",
       "deleteAt": "Delete the note at {time}",
-      "confirmDelete": "Delete this note? This cannot be undone."
+      "confirmDelete": "Delete this note? This cannot be undone.",
+      "saved": "Note saved ({time}).",
+      "pauseWhileWriting": "Pause the video while I write"
     },
     "map": {
       "synthesis": "Final analysis",
@@ -719,17 +722,21 @@
       "incomplete": "incomplete",
       "indicators": "Indicators",
       "optional": "optional",
-      "analysisShort": "Write at least {count} more characters (minimum {min}).",
-      "analysisOk": "{count} characters — enough.",
-      "analysisCount": "{count} characters",
+      "analysisShort": "Write at least {count, plural, one {# more character} other {# more characters}} (minimum {min}).",
+      "analysisOk": "{count, plural, one {# character} other {# characters}} — enough.",
+      "analysisCount": "{count, plural, one {# character} other {# characters}}",
       "evidence": "Evidence",
       "evidenceCount": "{count} of {min}",
       "addEvidence": "Add a note to this section",
       "noEvidence": "No notes are linked to this section.",
       "jump": "Go to {time} in the video",
       "gapIndicators": "indicators not rated: {count}",
-      "gapAnalysis": "analysis needs {count} more characters",
-      "gapEvidence": "evidence notes missing: {count}"
+      "gapAnalysis": "analysis needs {count, plural, one {# more character} other {# more characters}}",
+      "gapEvidence": "evidence notes missing: {count}",
+      "skip": "This stage did not happen in the lesson",
+      "skipHint": "Indicators and evidence are not required; explain in at least {min} characters why it did not happen and whether it was needed.",
+      "skipPrompt": "Why did this stage not happen, and was it needed in this lesson? Explain.",
+      "skipped": "Stage did not happen"
     },
     "workspace": {
       "noVideo": "The video for this lesson is not available yet.",
@@ -754,12 +761,12 @@
     "lesson": {
       "metaTitle": "Lesson",
       "topic": "Topic",
-      "objective": "Lesson goal",
+      "objective": "Goal in the lesson plan",
       "description": "About the lesson",
       "instructions": "Observation task",
       "howTitle": "How it works",
       "how1": "Watch the whole lesson; pause and rewatch where needed.",
-      "how2": "Rate the indicators and write an analysis for {count} areas.",
+      "how2": "Rate the indicators and write an analysis for {count, plural, one {# section} other {# sections}}.",
       "how3": "Support every conclusion with a time-stamped note. Your work is saved automatically.",
       "mapDraft": "The observation map is an unapproved draft; its content may change.",
       "start": "Start observing",
@@ -802,7 +809,7 @@
     "review": {
       "title": "Review",
       "detailTitle": "Review work",
-      "intro": "Work submitted by students assigned to you. Grade it against the rubric, or return it for revision with specific feedback.",
+      "intro": "Submitted work. Grade it against the rubric, or return it for revision with specific feedback.",
       "waiting": "Awaiting review ({count})",
       "waitingEmpty": "No work is awaiting review.",
       "done": "Reviewed",
@@ -823,10 +830,12 @@
       "improvementsHint": "What was missing or misinterpreted. Required when returning work.",
       "recommendations": "Recommendations",
       "recommendationsHint": "Concrete steps for the next observation or the student's own lesson.",
-      "grade": "Grade",
+      "grade": "Submit grade",
       "return": "Return for revision",
-      "returnHint": "The student revises and resubmits returned work; earlier attempts are kept in the history.",
-      "saving": "Saving…"
+      "returnHint": "Returning work also requires a level for every criterion. The student revises and resubmits returned work; earlier attempts are kept in the history.",
+      "saving": "Saving…",
+      "gradeConfirm": "The grade is final and the student will see it straight away. Continue?",
+      "previousImprovements": "Changes requested in the previous attempt"
     },
     "manage": {
       "title": "Lessons",
@@ -909,7 +918,7 @@
         "replaceVideo": "Replace video (MP4)",
         "choosePoster": "Cover image",
         "replacePoster": "Replace cover image",
-        "videoHint": "MP4 (H.264), up to 2 GB. Replacing the video requires confirming consent again.",
+        "videoHint": "MP4 (H.264), up to 2 GB. The lesson should be uncut: the timing indicators depend on it. Replacing the video requires confirming consent again.",
         "posterHint": "JPEG, PNG or WebP, up to 5 MB; a 16:9 ratio is recommended.",
         "upload": "Upload",
         "uploading": "Uploading…",
@@ -940,8 +949,8 @@
         "content": "Content",
         "edit": "Edit draft",
         "editHint": "In JSON format. The structure is checked before saving.",
-        "minChars": "at least {count} characters",
-        "minEvidence": "at least {count} pieces of evidence",
+        "minChars": "at least {count, plural, one {# character} other {# characters}}",
+        "minEvidence": "at least {count, plural, one {# evidence note} other {# evidence notes}}",
         "bands": "Result levels",
         "code": "Code",
         "codeHint": "Lowercase Latin letters, digits and underscores, for example diagnostic_map.",
@@ -956,7 +965,7 @@
         "saving": "Saving…",
         "saved": "Draft saved."
       },
-      "minorsNotice": "Until the legal requirements for videos showing minors are resolved (D-66, B-05), do not publish such videos. Confirm consent only if you hold written consent."
+      "minorsNotice": "The legal requirements for videos showing minors have not been settled yet: do not publish such videos. Confirm consent only if you hold written consent."
     },
     "errors": {
       "unavailable": "The data could not be loaded right now. Refresh the page in a moment.",
@@ -970,7 +979,7 @@
       "noteTime": "Enter the time as 8:35 or 1:02:03.",
       "scoresMissing": "Choose a level for every criterion.",
       "feedbackMissing": "Write feedback: “To improve” is required when returning work, and grading needs at least one comment.",
-      "textTooLong": "Feedback can be at most 4000 characters.",
+      "textTooLong": "Feedback can be at most 3000 characters.",
       "title": "The lesson title must be 3–200 characters.",
       "subject": "The subject must be 2–80 characters.",
       "grade": "Choose a grade (1–4).",

@@ -15,6 +15,8 @@ export interface PlayerHandle {
   time: () => number;
   seek: (seconds: number) => void;
   pause: () => void;
+  play: () => void;
+  playing: () => boolean;
   focus: () => void;
 }
 
@@ -76,6 +78,8 @@ export function VideoPlayer({
       time: () => Math.floor(video.current?.currentTime ?? 0),
       seek,
       pause: () => video.current?.pause(),
+      play: () => void video.current?.play().catch(() => undefined),
+      playing: () => Boolean(video.current && !video.current.paused && !video.current.ended),
       focus: () => frame.current?.focus(),
     }),
     [seek],
@@ -175,8 +179,9 @@ export function VideoPlayer({
         onTimeUpdate={(event) => {
           const now = event.currentTarget.currentTime;
           setCurrent(now);
-          if (onProgress && Math.abs(now - lastProgress.current) >= 15) {
-            lastProgress.current = now;
+          // Ijro davomida ~15 soniyada bir marta (devor soati bo'yicha): oldinga-orqaga o'tish so'rovlar navbatini to'ldirmasin.
+          if (onProgress && !event.currentTarget.seeking && !event.currentTarget.paused && Date.now() - lastProgress.current >= 15_000) {
+            lastProgress.current = Date.now();
             onProgress(Math.floor(now));
           }
         }}
@@ -220,6 +225,8 @@ export function VideoPlayer({
                 key={marker.id}
                 type="button"
                 onClick={() => seek(marker.at)}
+                // Klaviatura bilan qaydlar ro'yxatidan o'tiladi: belgilar tugmalar oldida tab tartibini to'ldirmaydi.
+                tabIndex={-1}
                 title={`${formatTimestamp(marker.at)} — ${marker.label}`}
                 aria-label={t("jumpToNote", { time: formatTimestamp(marker.at) })}
                 className="absolute top-0 z-10 h-7 w-3 -translate-x-1/2 focus-visible:outline-2 focus-visible:outline-white"

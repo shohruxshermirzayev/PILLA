@@ -43,6 +43,7 @@ export function Workspace({
   const t = useTranslations("Observation.workspace");
   const te = useTranslations("Observation.errors");
   const tm = useTranslations("Observation.map");
+  const tp = useTranslations("Observation.player");
   const locale = useLocale();
   const router = useRouter();
   const editable = status === "in_progress" || status === "returned";
@@ -123,9 +124,18 @@ export function Workspace({
     };
   }, [dirty, editable, flush, observationId]);
 
-  useEffect(() => () => {
-    if (timer.current) clearTimeout(timer.current);
-  }, []);
+  // Sahifadan ilova ichida chiqilganda (Link) beforeunload ishlamaydi: saqlanmagan javoblar shu yerda yuboriladi.
+  const dirtyRef = useRef(false);
+  useEffect(() => {
+    dirtyRef.current = dirty;
+  }, [dirty]);
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+      if (dirtyRef.current) void saveAnswersAction(observationId, answersRef.current, player.current?.time() ?? null);
+    },
+    [observationId],
+  );
 
   const rememberPosition = useCallback(
     (seconds: number) => {
@@ -167,7 +177,10 @@ export function Workspace({
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] lg:items-start">
       <div className="grid gap-4 lg:sticky lg:top-4">
         {videoSrc ? (
-          <VideoPlayer src={videoSrc} poster={posterSrc} title={lessonTitle} initialTime={initialPosition} markers={markers} handle={player} onPause={rememberPosition} onProgress={rememberPosition} />
+          <div className="grid gap-1.5">
+            <VideoPlayer src={videoSrc} poster={posterSrc} title={lessonTitle} initialTime={initialPosition} markers={markers} handle={player} onPause={rememberPosition} onProgress={rememberPosition} />
+            <p className="text-sm text-muted">{tp("shortcuts")}</p>
+          </div>
         ) : (
           <div role="status" className="flex aspect-video items-center justify-center rounded-2xl bg-surface-2 p-6 text-center text-muted">
             {t("noVideo")}
@@ -179,9 +192,10 @@ export function Workspace({
           setNotes={(update) => setNotesState(update)}
           sections={sectionOptions}
           player={player}
-          editable={editable}
+          editable={editable && !submitting}
           composer={composer}
           onBusyChange={setNotesBusy}
+          onReturnToSection={(code) => openSection(code)}
         />
       </div>
 
@@ -195,24 +209,24 @@ export function Workspace({
               </div>
             </div>
             {editable && (
-              <p className="text-sm text-muted" role="status" aria-live="polite">
-                {save.kind === "saving" || notesBusy
-                  ? t("saving")
-                  : save.kind === "error"
-                    ? (
-                        <span className="text-danger">
-                          {t("saveError")}{" "}
-                          <button type="button" className="min-h-11 font-medium underline" onClick={() => void flush()}>
-                            {t("retry")}
-                          </button>
-                        </span>
-                      )
-                    : dirty
-                      ? t("unsaved")
-                      : save.kind === "saved"
-                        ? t("savedAt", { time: save.at })
-                        : t("autosave")}
-              </p>
+              <div className="flex items-center gap-2 text-sm text-muted">
+                <p role="status" aria-live="polite" className={save.kind === "error" ? "text-danger" : undefined}>
+                  {save.kind === "saving" || notesBusy
+                    ? t("saving")
+                    : save.kind === "error"
+                      ? t("saveError")
+                      : dirty
+                        ? t("unsaved")
+                        : save.kind === "saved"
+                          ? t("savedAt", { time: save.at })
+                          : t("autosave")}
+                </p>
+                {save.kind === "error" && !notesBusy && (
+                  <button type="button" className="min-h-11 font-medium text-danger underline" onClick={() => void flush()}>
+                    {t("retry")}
+                  </button>
+                )}
+              </div>
             )}
           </div>
         </div>
@@ -225,7 +239,7 @@ export function Workspace({
           onChange={onSectionChange}
           notes={notes}
           gaps={gaps}
-          editable={editable}
+          editable={editable && !submitting}
           onAddEvidence={(code) => composer.current?.startFor(code)}
           onJump={(seconds) => player.current?.seek(seconds)}
         />

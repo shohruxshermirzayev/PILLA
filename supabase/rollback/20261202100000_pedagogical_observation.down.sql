@@ -28,6 +28,7 @@ reset storage.allow_delete_query;
 -- Ochiq funksiyalar (ilova chaqiradiganlar).
 drop function public.po_statistics();
 drop function public.po_review_queue();
+drop function public.po_submission_student(uuid);
 drop function public.po_review_submission(uuid, jsonb, text, text, text, text);
 drop function public.po_observation_missing(uuid);
 drop function public.po_submit_observation(uuid);

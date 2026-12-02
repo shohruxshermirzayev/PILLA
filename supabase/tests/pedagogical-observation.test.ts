@@ -344,6 +344,23 @@ describe('P moduli: pedagogik kuzatuv', () => {
       });
     });
 
+    it("bosqich darsda bo'lmagan kuzatuv bo'limi: ko'rsatkich va dalilsiz, lekin kamida 40 belgili asoslash bilan to'liq hisoblanadi", async () => {
+      const admin = await member('admin');
+      const learner = await member('student');
+      const { lesson } = await publishedLesson(admin);
+      await as(learner, async () => {
+        const obs = await one<string>('select public.po_start_observation($1) as v', [lesson]);
+        await db.query('select public.po_save_observation($1, $2, null)', [obs, { goals: { skipped: true, analysis: 'Qisqa sabab' }, conclusion: COMPLETE.conclusion }]);
+        expect(await one<string[]>('select public.po_observation_missing($1) as v', [obs])).toEqual(['goals']);
+        const reason = 'Bu nazorat darsi edi: maqsad eʼlon qilinmadi, chunki dars toʻliq yozma ishga bagʻishlangan.';
+        await db.query('select public.po_save_observation($1, $2, null)', [obs, { goals: { skipped: true, analysis: reason }, conclusion: COMPLETE.conclusion }]);
+        expect(await one<string[]>('select public.po_observation_missing($1) as v', [obs])).toEqual([]);
+        // Xulosa (synthesis) bo'limini "bo'lmadi" deb o'tkazib bo'lmaydi: belgi e'tiborga olinmaydi, tahlil baribir kerak.
+        await db.query('select public.po_save_observation($1, $2, null)', [obs, { goals: { skipped: true, analysis: reason }, conclusion: { skipped: true } }]);
+        expect(await one<string[]>('select public.po_observation_missing($1) as v', [obs])).toEqual(['conclusion']);
+      });
+    });
+
     it("talaba boshqa talabaning kuzatuvi, qaydlari, topshirishi va bahosini ko'rmaydi va o'zgartira olmaydi", async () => {
       const admin = await member('admin');
       const a = await member('student');
@@ -428,6 +445,20 @@ describe('P moduli: pedagogik kuzatuv', () => {
         as(user, () => db.query<{ n: number }>('select (select count(*) from public.po_maps where id = $1)::int + (select count(*) from public.po_rubrics where id = $2)::int as n', [map, rubric]));
       expect(await visible(learner)).toEqual([{ n: 2 }]);
       expect(await visible(other)).toEqual([{ n: 0 }]);
+    });
+
+    it("topshirish egasining ismi va guruhi faqat baholay oladiganga beriladi (po_submission_student)", async () => {
+      const admin = await member('admin');
+      const inst = await institution();
+      const learner = await student(inst, '2-B');
+      const other = await member('student');
+      const expert = await member('expert');
+      const { submission } = await submitted(admin, learner);
+      const lookup = (user: string) => as(user, () => db.query<{ group_name: string }>('select group_name from public.po_submission_student($1)', [submission]));
+      expect(await lookup(admin)).toEqual([{ group_name: '2-B' }]);
+      expect(await lookup(learner)).toEqual([]);
+      expect(await lookup(other)).toEqual([]);
+      expect(await lookup(expert)).toEqual([]);
     });
 
     it("ballar to'liq va 1..4 butun bo'lishi shart", async () => {

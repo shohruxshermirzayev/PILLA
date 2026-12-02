@@ -31,7 +31,7 @@ TOTP ixtiyoriy (D-67): yoqilgan boʻlsa, barcha P sahifalari va baza funksiyalar
 | `po_submissions` | Topshirish nusxasi: javoblar, qaydlar, xarita va rubrika versiyasi | Oʻzgarmas; urinish raqami oshib boradi (≤ 50) |
 | `po_reviews` | Baho: mezonlar boʻyicha daraja, foiz, natija darajasi, uch izoh | Foiz bazada hisoblanadi; faqat oxirgi, baholanmagan urinish baholanadi |
 
-Javob tuzilmasi: `{ "<boʻlim kodi>": { "indicators": { "<koʻrsatkich kodi>": "observed|partial|not_observed|not_applicable" }, "analysis": "…" } }`. Server xaritaga moslab tozalaydi (`sanitizeAnswers`), baza esa topshirishda toʻliqlikni tekshiradi (`private.po_missing_sections`; brauzerdagi `sectionGaps` bilan bir xil qoida).
+Javob tuzilmasi: `{ "<boʻlim kodi>": { "indicators": { "<koʻrsatkich kodi>": "observed|partial|not_observed|not_applicable" }, "analysis": "…", "skipped": true? } }`. `skipped` — kuzatuv boʻlimidagi bosqich darsda boʻlmagan: koʻrsatkich va dalil talab qilinmaydi, `analysis` kamida 40 belgili asoslash boʻladi (sintez boʻlimlarida eʼtiborga olinmaydi). Server xaritaga moslab tozalaydi (`sanitizeAnswers`), baza esa topshirishda toʻliqlikni tekshiradi (`private.po_missing_sections`; brauzerdagi `sectionGaps` bilan bir xil qoida).
 
 **Hisob:** foiz = Σ (mezon vazni × daraja / 4), 2 xonagacha yaxlitlanadi; natija darajasi — foiz `min` dan katta yoki teng boʻlgan birinchi band. Brauzerdagi jonli hisob (`scorePercent`, `bandIndex`) bazadagi hisob bilan bir xil va birlik testlari bilan qoʻriqlanadi.
 
@@ -69,7 +69,8 @@ apps/web/src/
     notes-panel.tsx   — vaqt belgili qaydlar
     map-form.tsx      — diagnostik xarita
     workspace.tsx     — ish joyi: avtosaqlash (1,5 s), joyni eslab qolish, toʻliqlik, topshirish
-    review-form.tsx   — rubrika boʻyicha baholash, jonli foiz
+    review-form.tsx   — rubrika boʻyicha baholash, jonli foiz, yakuniy baho oldidan tasdiqlash
+    review-player.tsx — baholovchi sahifasi: video va ishdagi vaqt belgilari (bosilsa video shu soniyaga oʻtadi)
     manage-forms.tsx  — dars formasi, XHR yuklash (jarayon foizi), holat tugmalari, JSON qoralama tahriri
     submission-view.tsx, lesson-library.tsx, ui.tsx, …
 ```
@@ -82,3 +83,9 @@ apps/web/src/
 
 - `supabase/rollback/20261202100000_pedagogical_observation.down.sql` — barcha P obyektlari; bucket boʻsh boʻlmasa toʻxtaydi. Sinov bazasida tranzaksiya ichida tekshirilgan (oxirida bekor qilingan).
 - Sinov hisoblarini tozalash (`supabase/tests/support/api.ts`) P jadvallarini ham qamraydi.
+
+## 7. Maʼlum cheklovlar
+
+- `next start` soʻrov tanasini qabul qilishni 300 soniya bilan cheklaydi: juda katta videoni sekin tarmoqda yuklash uzilishi mumkin. Production uchun Storage'ga toʻgʻridan-toʻgʻri davom ettiriladigan yuklash (TUS) tavsiya etiladi.
+- Bitta qayd bitta boʻlimga biriktiriladi (koʻp boʻlimli bogʻlash — egasi va ekspert bilan kelishiladigan keyingi qadam).
+- Baholovchi navbati 500 ta yozuv bilan cheklangan (sahifalash keyingi qadam); bitta ishni ochish navbatga bogʻliq emas (`po_submission_student`).

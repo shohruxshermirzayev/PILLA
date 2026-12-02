@@ -7,9 +7,9 @@
     "en": "Lesson Observation Diagnostic Map"
   },
   "intro": {
-    "uz": "Namuna darsni koʻrish davomida muhim lahzalarni vaqt belgisi bilan qayd eting. Har bir boʻlimda koʻrsatkichlarni belgilang: kuzatildi, qisman, kuzatilmadi yoki tegishli emas. Har bir xulosangizni vaqt belgili izohga bogʻlang va «yaxshi» yoki «yomon» degan baho oʻrniga nima boʻlganini, bu nima uchun muhimligini va oʻquvchilar taʼlimiga qanday taʼsir qilganini yozing. Xaritani toʻldirish taxminan 45–60 daqiqa oladi.",
-    "ru": "Во время просмотра образцового урока фиксируйте важные моменты с отметкой времени. В каждом разделе отметьте индикаторы: наблюдалось, частично, не наблюдалось или неприменимо. Привязывайте каждый вывод к заметке с отметкой времени и вместо оценок «хорошо» или «плохо» описывайте, что произошло, почему это важно и как это повлияло на обучение учеников. Заполнение карты занимает примерно 45–60 минут.",
-    "en": "While watching the sample lesson, record key moments with time stamps. In each section, rate the indicators as observed, partial, not observed or not applicable. Link every conclusion to a time-stamped note and, instead of labelling things “good” or “bad”, describe what happened, why it matters and how it affected pupils' learning. Completing the map takes about 45–60 minutes."
+    "uz": "Namuna darsni koʻrish davomida muhim lahzalarni vaqt belgisi bilan qayd eting. Har bir boʻlimda koʻrsatkichlarni belgilang: kuzatildi, qisman, kuzatilmadi yoki tegishli emas. «Qisman» — koʻrsatkichning faqat bir qismi bajarilgan yoki u faqat ayrim lahzalarda kuzatilgan. Bosqich darsda umuman boʻlmagan boʻlsa, boʻlimda «Bu bosqich darsda boʻlmadi» belgisini qoʻying va sababini yozing. Har bir xulosangizni vaqt belgili qaydga bogʻlang va «yaxshi» yoki «yomon» degan baho oʻrniga nima boʻlganini, bu nima uchun muhimligini va oʻquvchilar taʼlimiga qanday taʼsir qilganini yozing. Xaritani toʻldirish taxminan 45–60 daqiqa oladi (videoni koʻrish vaqtidan tashqari).",
+    "ru": "Во время просмотра образцового урока фиксируйте важные моменты с отметкой времени. В каждом разделе отметьте индикаторы: наблюдалось, частично, не наблюдалось или неприменимо. «Частично» означает, что выполнена лишь часть индикатора или он наблюдался только в отдельные моменты. Если этапа на уроке не было совсем, отметьте в разделе «Этого этапа на уроке не было» и объясните почему. Привязывайте каждый вывод к заметке с отметкой времени и вместо оценок «хорошо» или «плохо» описывайте, что произошло, почему это важно и как это повлияло на обучение учеников. Заполнение карты занимает примерно 45–60 минут (не считая просмотра видео).",
+    "en": "While watching the sample lesson, record key moments with time stamps. In each section, rate the indicators as observed, partial, not observed or not applicable. “Partial” means only part of the indicator was met, or it was seen only at some moments. If a stage did not happen in the lesson at all, tick “This stage did not happen in the lesson” in that section and explain why. Link every conclusion to a time-stamped note and, instead of labelling things “good” or “bad”, describe what happened, why it matters and how it affected pupils' learning. Completing the map takes about 45–60 minutes (not counting watching the video)."
   },
   "sections": [
     {
@@ -61,14 +61,17 @@
       ],
       "analysis": {
         "prompt": {
-          "uz": "Kuzatuvingizga tayanib dars maqsadini oʻz soʻzlaringiz bilan yozing va u ona tili darsining qaysi yoʻnalishiga (savod oʻrgatish, oʻqish, grammatika, imlo, nutq oʻstirish) tegishli ekanini koʻrsating. Topshiriqlar maqsadga mos kelgan yoki mos kelmagan bir holatni vaqt belgisi bilan tahlil qiling.",
-          "ru": "Опираясь на наблюдение, сформулируйте цель урока своими словами и укажите, к какому направлению урока родного языка она относится (обучение грамоте, чтение, грамматика, орфография, развитие речи). Проанализируйте один эпизод с отметкой времени, где задания соответствовали или не соответствовали цели.",
-          "en": "Based on your observation, restate the lesson goal in your own words and identify which strand of the native-language lesson it belongs to (early literacy, reading, grammar, spelling, speech development). Analyse one time-stamped episode in which the tasks did or did not match the goal."
+          "uz": "Dars rejasidagi maqsadni darsda haqiqatda sodir boʻlgan ish bilan solishtiring: maqsad oʻquvchilarga qanday yetkazildi, qaysi topshiriq unga xizmat qildi va qaysi biri xizmat qilmadi? Maqsad ona tili darsining qaysi yoʻnalishiga (savod oʻrgatish, oʻqish, grammatika, imlo, nutq oʻstirish) tegishli ekanini koʻrsating va fikringizni vaqt belgisi bilan asoslang.",
+          "ru": "Сравните цель из плана урока с тем, что реально происходило на уроке: как цель была донесена до учеников, какое задание работало на неё, а какое нет? Укажите, к какому направлению урока родного языка (обучение грамоте, чтение, грамматика, орфография, развитие речи) относится цель, и подкрепите вывод отметкой времени.",
+          "en": "Compare the goal in the lesson plan with what actually happened in the lesson: how was the goal conveyed to pupils, which task served it and which did not? Name the area of the native-language lesson it belongs to (early literacy, reading, grammar, spelling, speech development) and support your view with a time stamp."
         },
         "required": true,
         "minChars": 100
       },
-      "evidence": { "required": true, "min": 1 }
+      "evidence": {
+        "required": true,
+        "min": 1
+      }
     },
     {
       "code": "lesson_opening",
@@ -111,14 +114,17 @@
       ],
       "analysis": {
         "prompt": {
-          "uz": "Darsning kirish qismi qancha davom etganini koʻrsating va oldingi bilimlar yangi mavzuni oʻzlashtirishga qanday zamin yaratganini (yoki yaratmaganini) dalil bilan tushuntiring.",
-          "ru": "Укажите, сколько длилась вводная часть, и с опорой на факты объясните, как предыдущие знания подготовили (или не подготовили) учеников к освоению новой темы.",
-          "en": "State how long the opening lasted and, with evidence, explain how prior knowledge did (or did not) prepare pupils to learn the new topic."
+          "uz": "Kirish qismida oldingi bilimlar yangi mavzuni oʻzlashtirishga qanday zamin yaratganini (yoki yaratmaganini) dalil bilan tushuntiring.",
+          "ru": "Объясните с опорой на доказательства, как во вводной части урока прежние знания подготовили (или не подготовили) учеников к освоению новой темы.",
+          "en": "Using evidence, explain how the opening of the lesson used prior knowledge to prepare pupils for the new topic (or failed to)."
         },
         "required": true,
         "minChars": 80
       },
-      "evidence": { "required": true, "min": 1 }
+      "evidence": {
+        "required": true,
+        "min": 1
+      }
     },
     {
       "code": "new_topic_explanation",
@@ -161,14 +167,17 @@
       ],
       "analysis": {
         "prompt": {
-          "uz": "Tushuntirishning izchilligini tahlil qiling: oʻqituvchi qaysi qadamlar orqali yangi bilimga olib keldi va 6–10 yoshli bola uchun qaysi qadam eng qiyin boʻlishi mumkin edi? Fikringizni vaqt belgili ikki holat bilan asoslang.",
-          "ru": "Проанализируйте последовательность объяснения: через какие шаги учитель подводил к новому знанию и какой шаг мог быть самым трудным для ребёнка 6–10 лет? Обоснуйте мнение двумя эпизодами с отметками времени.",
-          "en": "Analyse the sequence of the explanation: through which steps did the teacher lead pupils to the new knowledge, and which step was likely hardest for a 6–10-year-old? Support your view with two time-stamped episodes."
+          "uz": "Tushuntirishning izchilligini tahlil qiling: oʻqituvchi qaysi qadamlar orqali yangi bilimga olib keldi va 6–11 yoshli bola uchun qaysi qadam eng qiyin boʻlishi mumkin edi? Fikringizni vaqt belgili ikki holat bilan asoslang.",
+          "ru": "Проанализируйте последовательность объяснения: через какие шаги учитель подводил к новому знанию и какой шаг мог быть самым трудным для ребёнка 6–11 лет? Обоснуйте мнение двумя эпизодами с отметками времени.",
+          "en": "Analyse the sequence of the explanation: through which steps did the teacher lead pupils to the new knowledge, and which step was likely hardest for a 6–11-year-old? Support your view with two time-stamped episodes."
         },
         "required": true,
         "minChars": 120
       },
-      "evidence": { "required": true, "min": 2 }
+      "evidence": {
+        "required": true,
+        "min": 2
+      }
     },
     {
       "code": "native_language_methods",
@@ -215,6 +224,22 @@
             "ru": "Дидактическая игра или игровой элемент служили конкретной учебной цели, а не были просто развлечением.",
             "en": "A didactic game or play element served a clear learning purpose rather than being mere entertainment."
           }
+        },
+        {
+          "code": "consolidation_practice",
+          "text": {
+            "uz": "Yangi bilimni mustahkamlash uchun qiyinligi ortib boruvchi mashqlar bajarildi (namuna boʻyicha, mustaqil, ijodiy).",
+            "ru": "Для закрепления нового знания выполнялись упражнения возрастающей сложности (по образцу, самостоятельно, творчески).",
+            "en": "New knowledge was consolidated through exercises of increasing difficulty (following a model, independent, creative)."
+          }
+        },
+        {
+          "code": "writing_hygiene",
+          "text": {
+            "uz": "Yozuv mashqida oʻtirish holati, ruchkani toʻgʻri ushlash va harf elementlarini toʻgʻri yozishga eʼtibor berildi (yozuv boʻlmagan darsda — «Tegishli emas»).",
+            "ru": "Во время письма обращали внимание на посадку, правильное положение ручки и написание элементов букв (если письма на уроке не было — «Неприменимо»).",
+            "en": "During writing, attention was paid to posture, correct pen grip and forming letter elements (if there was no writing in the lesson, choose “Not applicable”)."
+          }
         }
       ],
       "analysis": {
@@ -226,7 +251,10 @@
         "required": true,
         "minChars": 120
       },
-      "evidence": { "required": true, "min": 2 }
+      "evidence": {
+        "required": true,
+        "min": 2
+      }
     },
     {
       "code": "pupil_speech",
@@ -276,7 +304,10 @@
         "required": true,
         "minChars": 100
       },
-      "evidence": { "required": true, "min": 2 }
+      "evidence": {
+        "required": true,
+        "min": 2
+      }
     },
     {
       "code": "independent_collaborative_work",
@@ -326,7 +357,10 @@
         "required": true,
         "minChars": 80
       },
-      "evidence": { "required": true, "min": 1 }
+      "evidence": {
+        "required": true,
+        "min": 1
+      }
     },
     {
       "code": "pupil_engagement",
@@ -376,7 +410,10 @@
         "required": true,
         "minChars": 80
       },
-      "evidence": { "required": true, "min": 1 }
+      "evidence": {
+        "required": true,
+        "min": 1
+      }
     },
     {
       "code": "teacher_approach",
@@ -387,17 +424,17 @@
         "en": "The teacher's pedagogical approach"
       },
       "guidance": {
-        "uz": "Oʻqituvchi 6–10 yoshli bolalarning yosh xususiyatlarini (diqqatning qisqa barqarorligi, harakatga ehtiyoj, koʻrgazmali-obrazli tafakkur), oʻquvchilar orasidagi farqlarni va sinf muhitini qanday hisobga olganini kuzating.",
-        "ru": "Понаблюдайте, как учитель учитывает возрастные особенности детей 6–10 лет (неустойчивость внимания, потребность в движении, наглядно-образное мышление), различия между учениками и атмосферу в классе.",
-        "en": "Observe how the teacher takes account of the age characteristics of 6–10-year-olds (short attention span, need for movement, concrete visual thinking), differences between pupils and the classroom climate."
+        "uz": "Oʻqituvchi 6–11 yoshli bolalarning yosh xususiyatlarini (diqqatning qisqa barqarorligi, harakatga ehtiyoj, koʻrgazmali-obrazli tafakkur), oʻquvchilar orasidagi farqlarni va sinf muhitini qanday hisobga olganini kuzating.",
+        "ru": "Понаблюдайте, как учитель учитывает возрастные особенности детей 6–11 лет (неустойчивость внимания, потребность в движении, наглядно-образное мышление), различия между учениками и атмосферу в классе.",
+        "en": "Observe how the teacher takes account of the age characteristics of 6–11-year-olds (short attention span, need for movement, concrete visual thinking), differences between pupils and the classroom climate."
       },
       "indicators": [
         {
           "code": "activity_variation",
           "text": {
-            "uz": "Faoliyat turlari oʻquvchilar diqqati susayishidan oldin almashtirildi (jismoniy daqiqa, harakatli mashq, ish shaklini oʻzgartirish).",
-            "ru": "Виды деятельности сменялись до того, как внимание учеников ослабевало (физкультминутка, упражнение с движением, смена формы работы).",
-            "en": "Activities were changed before pupils' attention flagged (a movement break, an exercise with movement, a change in the form of work)."
+            "uz": "Taxminan har 10–15 daqiqada faoliyat turi almashtirildi yoki harakatli daqiqa oʻtkazildi (jismoniy daqiqa, harakatli mashq, ish shaklini oʻzgartirish).",
+            "ru": "Примерно каждые 10–15 минут менялся вид деятельности или проводилась подвижная минутка (физкультминутка, упражнение с движением, смена формы работы).",
+            "en": "Roughly every 10–15 minutes the type of activity changed or there was a movement break (physical break, movement exercise, change of work format)."
           }
         },
         {
@@ -411,9 +448,9 @@
         {
           "code": "supportive_climate",
           "text": {
-            "uz": "Xayrixoh muhit yaratildi: oʻquvchilar xato qilishdan qoʻrqmasdan javob berdi.",
-            "ru": "Была создана доброжелательная атмосфера: ученики отвечали, не боясь ошибиться.",
-            "en": "A supportive climate was created: pupils answered without fear of making mistakes."
+            "uz": "Xato javobdan keyin oʻquvchi kulgi yoki tanbehga uchramadi va boshqa oʻquvchilar ham javob berishda davom etdi.",
+            "ru": "После неверного ответа ученика не высмеивали и не отчитывали, а другие ученики продолжали отвечать.",
+            "en": "After a wrong answer the pupil was not laughed at or scolded, and other pupils kept volunteering answers."
           }
         },
         {
@@ -434,7 +471,10 @@
         "required": true,
         "minChars": 120
       },
-      "evidence": { "required": true, "min": 2 }
+      "evidence": {
+        "required": true,
+        "min": 2
+      }
     },
     {
       "code": "time_management",
@@ -445,7 +485,7 @@
         "en": "Time management"
       },
       "guidance": {
-        "uz": "Vaqt belgili izohlaringiz asosida dars bosqichlarining taxminiy vaqt chizigʻini tuzing va vaqt qayerda samarali, qayerda behuda sarflanganini aniqlang.",
+        "uz": "Vaqt belgili qaydlaringiz asosida dars bosqichlarining taxminiy vaqt chizigʻini tuzing va vaqt qayerda samarali, qayerda behuda sarflanganini aniqlang.",
         "ru": "По своим заметкам с отметками времени составьте примерную хронологию этапов урока и определите, где время использовалось эффективно, а где терялось.",
         "en": "Using your time-stamped notes, sketch an approximate timeline of the lesson stages and identify where time was used well and where it was lost."
       },
@@ -469,9 +509,9 @@
         {
           "code": "lesson_closure_on_time",
           "text": {
-            "uz": "Yakuniy qism (xulosa, uy vazifasini tushuntirish) shoshilmasdan, belgilangan vaqtda yakunlandi.",
-            "ru": "Заключительная часть (подведение итогов, объяснение домашнего задания) прошла без спешки и завершилась вовремя.",
-            "en": "The closing part (summary, explanation of homework) was unhurried and finished on time."
+            "uz": "Yakuniy qism (xulosa, uy vazifasini tushuntirish) shoshilmasdan, qoʻngʻiroqdan oldin yakunlandi.",
+            "ru": "Заключительная часть (подведение итогов, объяснение домашнего задания) прошла без спешки и закончилась до звонка.",
+            "en": "The closing part (summing up, explaining homework) was not rushed and finished before the bell."
           }
         }
       ],
@@ -484,7 +524,10 @@
         "required": true,
         "minChars": 100
       },
-      "evidence": { "required": true, "min": 2 }
+      "evidence": {
+        "required": true,
+        "min": 2
+      }
     },
     {
       "code": "assessment_feedback",
@@ -500,6 +543,14 @@
         "en": "Observe how the teacher assesses pupils' work, how specific the feedback is, and how errors are dealt with."
       },
       "indicators": [
+        {
+          "code": "understanding_checked",
+          "text": {
+            "uz": "Oʻqituvchi yangi materialni tushunganlikni dars davomida tekshirdi (masalan, savol, signal kartochkalari, qisqa topshiriq).",
+            "ru": "Учитель проверял понимание нового материала по ходу урока (например, вопросами, сигнальными карточками, коротким заданием).",
+            "en": "The teacher checked understanding of the new material during the lesson (e.g. questions, signal cards, a short task)."
+          }
+        },
         {
           "code": "criteria_shared",
           "text": {
@@ -542,7 +593,10 @@
         "required": true,
         "minChars": 100
       },
-      "evidence": { "required": true, "min": 2 }
+      "evidence": {
+        "required": true,
+        "min": 2
+      }
     },
     {
       "code": "lesson_strengths",
@@ -553,7 +607,7 @@
         "en": "Strengths of the lesson"
       },
       "guidance": {
-        "uz": "Kuzatuv boʻlimlaridagi belgi va izohlaringizdan kelib chiqib, oʻquvchilar taʼlimiga eng koʻp hissa qoʻshgan amaliyotlarni ajrating.",
+        "uz": "Kuzatuv boʻlimlaridagi belgi va qaydlaringizdan kelib chiqib, oʻquvchilar taʼlimiga eng koʻp hissa qoʻshgan amaliyotlarni ajrating.",
         "ru": "Исходя из отметок и заметок в разделах наблюдения, выделите приёмы, которые больше всего способствовали обучению учеников.",
         "en": "Drawing on your ratings and notes in the observation sections, single out the practices that contributed most to pupils' learning."
       },
@@ -567,7 +621,10 @@
         "required": true,
         "minChars": 150
       },
-      "evidence": { "required": false, "min": 0 }
+      "evidence": {
+        "required": false,
+        "min": 0
+      }
     },
     {
       "code": "problems_and_improvements",
@@ -585,14 +642,17 @@
       "indicators": [],
       "analysis": {
         "prompt": {
-          "uz": "Har bir muammo uchun quyidagi tartibda yozing: 1) nima kuzatildi (vaqt belgisi); 2) qaysi koʻrsatkich bilan bogʻliq; 3) ehtimoliy sababi; 4) oʻquvchilar taʼlimiga taʼsiri; 5) ona tili metodikasi va yosh xususiyatlariga tayangan muqobil harakat; 6) taklif amalga oshsa, qanday natija kutiladi.",
-          "ru": "Для каждой проблемы пишите в таком порядке: 1) что наблюдалось (отметка времени); 2) с каким индикатором это связано; 3) вероятная причина; 4) влияние на обучение учеников; 5) альтернативное действие с опорой на методику родного языка и возрастные особенности; 6) какой результат ожидается, если предложение будет реализовано.",
-          "en": "For each problem, write in this order: 1) what was observed (time stamp); 2) which indicator it relates to; 3) the likely cause; 4) its effect on pupils' learning; 5) an alternative action grounded in native-language methodology and age characteristics; 6) the result you would expect if the suggestion were implemented."
+          "uz": "Har bir muammo uchun quyidagi tartibda yozing: 1) nima kuzatildi (kuzatuv boʻlimlaridagi qaydingizning vaqt belgisi); 2) qaysi koʻrsatkich bilan bogʻliq; 3) ehtimoliy sababi; 4) oʻquvchilar taʼlimiga taʼsiri; 5) ona tili metodikasi va yosh xususiyatlariga tayangan muqobil harakat; 6) taklif amalga oshsa, qanday natija kutiladi.",
+          "ru": "Для каждой проблемы напишите по порядку: 1) что наблюдалось (отметка времени вашей заметки из разделов наблюдения); 2) с каким индикатором это связано; 3) вероятная причина; 4) влияние на обучение учеников; 5) альтернативное действие с опорой на методику родного языка и возрастные особенности; 6) какой результат ожидается, если предложение будет реализовано.",
+          "en": "For each problem write, in order: 1) what was observed (the time stamp of your note in the observation sections); 2) which indicator it relates to; 3) the likely cause; 4) the effect on pupils' learning; 5) an alternative action grounded in native-language methodology and age characteristics; 6) the result you expect if the suggestion is implemented."
         },
         "required": true,
         "minChars": 300
       },
-      "evidence": { "required": true, "min": 1 }
+      "evidence": {
+        "required": false,
+        "min": 0
+      }
     },
     {
       "code": "overall_conclusion",
@@ -617,7 +677,10 @@
         "required": true,
         "minChars": 200
       },
-      "evidence": { "required": false, "min": 0 }
+      "evidence": {
+        "required": false,
+        "min": 0
+      }
     }
   ]
 }

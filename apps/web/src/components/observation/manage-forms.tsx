@@ -50,25 +50,27 @@ export function LessonForm({ values, maps, rubrics, locked }: { values: LessonFo
   const locale = useLocale();
   const [state, action, pending] = useActionState<ManageState, FormData>(saveLessonAction, { attempt: 0 });
   const fieldError = (name: string) => (state.error === name ? errorText(state.error) : undefined);
+  // Xato bo'lsa forma kiritilgan qiymatlar bilan qayta chiziladi (React forma amalidan keyin maydonlarni tiklaydi).
+  const v = { ...values, ...(state.values ?? {}) } as Record<keyof LessonFormValues, string | number | undefined>;
   const generalError = state.error && !["title", "subject", "grade", "topic", "lessonType", "objective", "description", "instructions", "mapId", "rubricId"].includes(state.error) ? errorText(state.error) : undefined;
 
   return (
-    <form action={action} className="grid gap-5" noValidate>
+    <form key={state.attempt} action={action} className="grid gap-5" noValidate>
       {values.id && <input type="hidden" name="id" value={values.id} />}
       <input type="hidden" name="locale" value={locale} />
       {generalError && <FormMessage tone="error">{generalError}</FormMessage>}
       {state.saved && <FormMessage tone="success">{t("saved")}</FormMessage>}
-      <TextField id="lesson-title" name="title" label={t("title")} defaultValue={values.title} error={fieldError("title")} maxLength={200} />
+      <TextField id="lesson-title" name="title" label={t("title")} defaultValue={String(v.title ?? "")} error={fieldError("title")} maxLength={200} />
       <div className="grid gap-5 sm:grid-cols-3">
-        <TextField id="lesson-subject" name="subject" label={t("subject")} defaultValue={values.subject} error={fieldError("subject")} maxLength={80} />
-        <SelectField id="lesson-grade" name="grade" label={t("grade")} defaultValue={String(values.grade)} error={fieldError("grade")}>
+        <TextField id="lesson-subject" name="subject" label={t("subject")} defaultValue={String(v.subject ?? "")} error={fieldError("subject")} maxLength={80} />
+        <SelectField id="lesson-grade" name="grade" label={t("grade")} defaultValue={String(v.grade ?? 1)} error={fieldError("grade")}>
           {[1, 2, 3, 4].map((grade) => (
             <option key={grade} value={grade}>
               {t("gradeValue", { grade })}
             </option>
           ))}
         </SelectField>
-        <SelectField id="lesson-type" name="lessonType" label={t("lessonType")} defaultValue={values.lessonType} error={fieldError("lessonType")}>
+        <SelectField id="lesson-type" name="lessonType" label={t("lessonType")} defaultValue={String(v.lessonType ?? "")} error={fieldError("lessonType")}>
           {LESSON_TYPES.map((type) => (
             <option key={type} value={type}>
               {tt(type)}
@@ -76,7 +78,7 @@ export function LessonForm({ values, maps, rubrics, locked }: { values: LessonFo
           ))}
         </SelectField>
       </div>
-      <TextField id="lesson-topic" name="topic" label={t("topic")} defaultValue={values.topic} error={fieldError("topic")} maxLength={200} />
+      <TextField id="lesson-topic" name="topic" label={t("topic")} defaultValue={String(v.topic ?? "")} error={fieldError("topic")} maxLength={200} />
       {(["objective", "description", "instructions"] as const).map((name) => (
         <div key={name}>
           <label htmlFor={`lesson-${name}`} className="flex items-baseline justify-between gap-3 text-[0.95rem] font-medium">
@@ -91,7 +93,7 @@ export function LessonForm({ values, maps, rubrics, locked }: { values: LessonFo
             name={name}
             rows={name === "objective" ? 3 : 5}
             maxLength={name === "objective" ? 1000 : 3000}
-            defaultValue={values[name]}
+            defaultValue={String(v[name] ?? "")}
             aria-invalid={fieldError(name) ? true : undefined}
             aria-describedby={`lesson-${name}-hint${fieldError(name) ? ` lesson-${name}-error` : ""}`}
             className={`mt-2 ${textareaClass}`}
@@ -110,7 +112,7 @@ export function LessonForm({ values, maps, rubrics, locked }: { values: LessonFo
             <input type="hidden" name="rubricId" value={values.rubricId} />
           </>
         )}
-        <SelectField id="lesson-map" name={locked ? "mapIdView" : "mapId"} label={t("map")} defaultValue={values.mapId} error={fieldError("mapId")} disabled={locked}>
+        <SelectField id="lesson-map" name={locked ? "mapIdView" : "mapId"} label={t("map")} defaultValue={String(v.mapId ?? "")} error={fieldError("mapId")} disabled={locked}>
           <option value="">{t("choose")}</option>
           {maps.map((item) => (
             <option key={item.id} value={item.id}>
@@ -118,7 +120,7 @@ export function LessonForm({ values, maps, rubrics, locked }: { values: LessonFo
             </option>
           ))}
         </SelectField>
-        <SelectField id="lesson-rubric" name={locked ? "rubricIdView" : "rubricId"} label={t("rubric")} defaultValue={values.rubricId} error={fieldError("rubricId")} disabled={locked}>
+        <SelectField id="lesson-rubric" name={locked ? "rubricIdView" : "rubricId"} label={t("rubric")} defaultValue={String(v.rubricId ?? "")} error={fieldError("rubricId")} disabled={locked}>
           <option value="">{t("choose")}</option>
           {rubrics.map((item) => (
             <option key={item.id} value={item.id}>

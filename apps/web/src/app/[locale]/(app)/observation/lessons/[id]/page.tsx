@@ -3,13 +3,14 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/auth/auth-page";
+import { LessonBrief } from "@/components/observation/lesson-brief";
 import { StartForm } from "@/components/observation/start-form";
 import { BackLink, Badge, Chevron, DraftNotice, OBSERVATION_TONE, pageClass, titleClass } from "@/components/observation/ui";
 import { ObservationUnavailable } from "@/components/observation/unavailable";
 import { Workspace } from "@/components/observation/workspace";
 import { Link } from "@/i18n/navigation";
 import { requireObservationUser } from "@/lib/observation/guard";
-import { loadLesson, loadMap, loadMyObservationForLesson, loadNotes, loadSubmissions, type Lesson } from "@/lib/observation/server";
+import { loadLesson, loadMap, loadMyObservationForLesson, loadNotes, loadSubmissions } from "@/lib/observation/server";
 import { formatTimestamp, isUuid, pickText, posterUrl, videoUrl, PLACEHOLDER_ID } from "@/lib/observation/shared";
 
 export function generateStaticParams() {
@@ -149,27 +150,5 @@ async function LessonView({ params }: { params: PageProps<"/[locale]/observation
       </div>
       <p className="mt-8 text-sm text-muted">{t("lesson.mapVersion", { title: pickText(map.value.title, access.locale), version: map.value.version })}</p>
     </>
-  );
-}
-
-async function LessonBrief({ lesson, compact = false }: { lesson: Lesson; compact?: boolean }) {
-  const t = await getTranslations("Observation.lesson");
-  const rows: [string, string | null][] = [
-    [t("topic"), lesson.topic],
-    [t("objective"), lesson.objective],
-    [t("description"), lesson.description],
-    [t("instructions"), lesson.instructions],
-  ];
-  return (
-    <dl className={`grid ${compact ? "gap-3" : "gap-5"}`}>
-      {rows
-        .filter((row): row is [string, string] => Boolean(row[1]))
-        .map(([label, value]) => (
-          <div key={label}>
-            <dt className="text-sm font-medium text-muted">{label}</dt>
-            <dd className="mt-1 max-w-[70ch] text-[1.02rem] leading-relaxed whitespace-pre-line">{value}</dd>
-          </div>
-        ))}
-    </dl>
   );
 }

@@ -91,7 +91,8 @@ export async function saveAnswersAction(observationId: string, answers: Answers,
   if (!map.ok) return { ok: false, error: "failed" };
   if (!map.value) return { ok: false, error: "notFound" };
   const clean = sanitizeAnswers(map.value.structure, answers);
-  if (JSON.stringify(clean).length > 200_000) return { ok: false, error: "invalid" };
+  // Bazadagi chegara baytlarda (octet_length): kirill va ʻ/ʼ 2 bayt.
+  if (Buffer.byteLength(JSON.stringify(clean), "utf8") >= 200_000) return { ok: false, error: "invalid" };
   const { error: saveError } = await session.rpc("po_save_observation", { p_id: observationId, p_answers: clean, p_position: position(at) });
   if (saveError) {
     const mapped = mapDatabaseError(saveError.code);
@@ -173,7 +174,8 @@ export interface ReviewState {
   error?: ActionError | "scoresMissing" | "feedbackMissing" | "textTooLong";
 }
 
-const FEEDBACK_MAX = 4000;
+// Bazadagi po_reviews_text_lengths cheklovi bilan bir xil.
+const FEEDBACK_MAX = 3000;
 
 export async function reviewSubmissionAction(previous: ReviewState, formData: FormData): Promise<ReviewState> {
   const next = previous.attempt + 1;
@@ -217,7 +219,12 @@ export interface ManageState {
   attempt: number;
   error?: ActionError | LessonFieldError | "json" | "structure" | "code";
   saved?: boolean;
+  /** Xato bo'lsa kiritilgan qiymatlar (forma qayta tiklanganda yo'qolmasin). */
+  values?: Record<string, string>;
 }
+
+const LESSON_FIELDS = ["title", "subject", "grade", "topic", "lessonType", "objective", "description", "instructions", "mapId", "rubricId"] as const;
+const lessonValues = (formData: FormData) => Object.fromEntries(LESSON_FIELDS.map((name) => [name, formText(formData, name)]));
 
 export async function saveLessonAction(previous: ManageState, formData: FormData): Promise<ManageState> {
   const next = previous.attempt + 1;
@@ -225,7 +232,7 @@ export async function saveLessonAction(previous: ManageState, formData: FormData
   const locale = localeOf(formText(formData, "locale"));
   if (id && !isUuid(id)) return { attempt: next, error: "notFound" };
   const fields = parseLessonFields(formData);
-  if (!fields.ok) return { attempt: next, error: fields.error };
+  if (!fields.ok) return { attempt: next, error: fields.error, values: lessonValues(formData) };
   const value = fields.value;
   const result = await rpc("po_save_lesson", {
     p_id: id || null,
@@ -240,7 +247,7 @@ export async function saveLessonAction(previous: ManageState, formData: FormData
     p_map_id: value.mapId,
     p_rubric_id: value.rubricId,
   });
-  if (!result.ok) return { attempt: next, error: result.error };
+  if (!result.ok) return { attempt: next, error: result.error, values: lessonValues(formData) };
   if (!id) redirect(`/${locale}/observation/manage/lessons/${String(result.data)}?created=1`);
   refresh();
   return { attempt: next, saved: true };

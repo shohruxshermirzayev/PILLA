@@ -7,10 +7,38 @@
     "en": "Observation Analysis Rubric"
   },
   "levels": [
-    { "value": 1, "label": { "uz": "Boshlangʻich", "ru": "Начальный", "en": "Beginning" } },
-    { "value": 2, "label": { "uz": "Rivojlanayotgan", "ru": "Развивающийся", "en": "Developing" } },
-    { "value": 3, "label": { "uz": "Malakali", "ru": "Компетентный", "en": "Proficient" } },
-    { "value": 4, "label": { "uz": "Namunali", "ru": "Образцовый", "en": "Exemplary" } }
+    {
+      "value": 1,
+      "label": {
+        "uz": "Boshlangʻich",
+        "ru": "Начальный",
+        "en": "Beginning"
+      }
+    },
+    {
+      "value": 2,
+      "label": {
+        "uz": "Rivojlanayotgan",
+        "ru": "Развивающийся",
+        "en": "Developing"
+      }
+    },
+    {
+      "value": 3,
+      "label": {
+        "uz": "Malakali",
+        "ru": "Компетентный",
+        "en": "Proficient"
+      }
+    },
+    {
+      "value": 4,
+      "label": {
+        "uz": "Namunali",
+        "ru": "Образцовый",
+        "en": "Exemplary"
+      }
+    }
   ],
   "criteria": [
     {
@@ -22,25 +50,25 @@
       },
       "weight": 10,
       "focus": {
-        "uz": "Talaba dars maqsadi va kutilgan natijalarni toʻgʻri aniqlaganmi, ularni ona tili darsining yoʻnalishiga bogʻlaganmi va dars qismlarini shu maqsad nuqtai nazaridan koʻrib chiqqanmi.",
-        "ru": "Правильно ли студент определил цель урока и ожидаемые результаты, соотнёс ли их с направлением урока родного языка и рассматривает ли части урока с точки зрения этой цели.",
-        "en": "Whether the student correctly identified the lesson goal and expected outcomes, linked them to the strand of the native-language lesson, and examined the parts of the lesson in light of that goal."
+        "uz": "Talaba dars rejasidagi maqsadni darsda haqiqatda sodir boʻlgan ish bilan toʻgʻri solishtirganmi, uni ona tili darsining yoʻnalishiga bogʻlaganmi va dars qismlarini shu maqsad nuqtai nazaridan koʻrib chiqqanmi.",
+        "ru": "Правильно ли студент сопоставил цель из плана урока с тем, что реально происходило на уроке, связал ли её с направлением урока родного языка и рассмотрел ли части урока с точки зрения этой цели.",
+        "en": "Did the student correctly compare the goal in the lesson plan with what actually happened, link it to the area of the native-language lesson, and look at the parts of the lesson in terms of that goal?"
       },
       "descriptors": {
         "1": {
-          "uz": "Maqsad aniqlanmagan yoki dars mavzusi bilan almashtirilgan; kutilgan natijalar haqida hech narsa aytilmagan.",
-          "ru": "Цель не определена или подменена темой урока; об ожидаемых результатах ничего не сказано.",
-          "en": "The goal is not identified or is confused with the lesson topic; expected outcomes are not mentioned."
+          "uz": "Maqsad tilga olinmagan yoki faqat dars rejasidan koʻchirilgan; u darsda nima boʻlgani bilan solishtirilmagan.",
+          "ru": "Цель не упомянута или просто переписана из плана урока; она не сопоставлена с тем, что происходило на уроке.",
+          "en": "The goal is not mentioned or is merely copied from the lesson plan; it is not compared with what happened in the lesson."
         },
         "2": {
-          "uz": "Maqsad umumiy tarzda toʻgʻri koʻrsatilgan, lekin kutilgan natijalar oʻquvchi harakati orqali ifodalanmagan va tahlilning boshqa qismlari maqsadga bogʻlanmagan.",
-          "ru": "Цель в общих чертах указана верно, но ожидаемые результаты не выражены через действия учеников, а остальные части анализа не связаны с целью.",
-          "en": "The goal is broadly correct, but expected outcomes are not framed as pupil actions and the rest of the analysis is not linked to the goal."
+          "uz": "Maqsad darsdagi ish bilan umumiy tarzda solishtirilgan, lekin qaysi topshiriq maqsadga xizmat qilgani yoki qilmagani dalil bilan koʻrsatilmagan.",
+          "ru": "Цель сопоставлена с работой на уроке в общих словах, но не показано на доказательствах, какое задание работало на цель, а какое нет.",
+          "en": "The goal is compared with the lesson in general terms, but there is no evidence of which task served the goal and which did not."
         },
         "3": {
-          "uz": "Maqsad va kutilgan natijalar aniq va toʻgʻri ifodalangan, ona tili darsi yoʻnalishiga bogʻlangan; topshiriqlarning maqsadga mosligi kamida bitta dalil bilan baholangan.",
-          "ru": "Цель и ожидаемые результаты сформулированы чётко и верно, соотнесены с направлением урока родного языка; соответствие заданий цели оценено хотя бы на одном подтверждённом примере.",
-          "en": "The goal and expected outcomes are stated clearly and correctly and linked to the native-language strand; the fit between tasks and goal is assessed with at least one piece of evidence."
+          "uz": "Maqsad darsdagi ish bilan aniq solishtirilgan va ona tili darsi yoʻnalishiga bogʻlangan; topshiriqlarning maqsadga mosligi kamida bitta vaqt belgili dalil bilan baholangan.",
+          "ru": "Цель чётко сопоставлена с работой на уроке и связана с направлением урока родного языка; соответствие заданий цели оценено хотя бы одним доказательством с отметкой времени.",
+          "en": "The goal is clearly compared with what happened and linked to the area of the native-language lesson; the fit of tasks to the goal is assessed with at least one time-stamped piece of evidence."
         },
         "4": {
           "uz": "Maqsad va natijalar aniq ifodalangan va butun tahlil uchun tayanch nuqtaga aylangan: talaba har bir bosqich va topshiriqni maqsadga erishishga qoʻshgan hissasi nuqtai nazaridan baholaydi, maqsad va amaliyot orasidagi nomuvofiqliklarni asoslab koʻrsatadi.",
@@ -94,18 +122,18 @@
       },
       "weight": 20,
       "focus": {
-        "uz": "Vaqt belgili izohlar aniq va konkretmi (kim nima dedi yoki qildi), ular tegishli koʻrsatkich va xulosaga bogʻlanganmi, dalillar xulosalarni haqiqatan qoʻllab-quvvatlaydimi.",
+        "uz": "Vaqt belgili qaydlar aniq va konkretmi (kim nima dedi yoki qildi), ular tegishli koʻrsatkich va xulosaga bogʻlanganmi, dalillar xulosalarni haqiqatan qoʻllab-quvvatlaydimi.",
         "ru": "Точны и конкретны ли заметки с отметками времени (кто что сказал или сделал), связаны ли они с соответствующими индикаторами и выводами, действительно ли доказательства подтверждают выводы.",
         "en": "Whether time-stamped notes are precise and concrete (who said or did what), whether they are linked to the relevant indicators and conclusions, and whether the evidence actually supports the conclusions."
       },
       "descriptors": {
         "1": {
-          "uz": "Dalillar yoʻq yoki faqat talab qilingan eng kam miqdorda rasmiyatchilik uchun biriktirilgan; izohlar umumiy («dars qiziqarli oʻtdi») va xulosaga bogʻlanmagan.",
-          "ru": "Доказательств нет или прикреплён лишь формальный минимум; заметки общие («урок прошёл интересно») и не связаны с выводами.",
-          "en": "Evidence is missing or only the required minimum is attached as a formality; notes are generic (“the lesson was interesting”) and not linked to conclusions."
+          "uz": "Dalillar yoʻq yoki biriktirilgan qaydlar xulosaga aloqador emas; qaydlar umumiy («dars qiziqarli oʻtdi») va xulosaga bogʻlanmagan.",
+          "ru": "Доказательств нет или прикреплённые заметки не относятся к выводу; заметки общие («урок прошёл интересно») и не связаны с выводами.",
+          "en": "There is no evidence, or the attached notes are unrelated to the conclusions; notes are general (“the lesson was interesting”) and not linked to conclusions."
         },
         "2": {
-          "uz": "Vaqt belgilari mavjud, lekin izohlarning bir qismi noaniq yoki voqeani emas, talabaning taassurotini aks ettiradi; dalil va xulosa orasidagi bogʻlanish har doim ham koʻrinmaydi.",
+          "uz": "Vaqt belgilari mavjud, lekin qaydlarning bir qismi noaniq yoki voqeani emas, talabaning taassurotini aks ettiradi; dalil va xulosa orasidagi bogʻlanish har doim ham koʻrinmaydi.",
           "ru": "Отметки времени есть, но часть заметок расплывчата или отражает впечатление студента, а не событие; связь между доказательством и выводом видна не всегда.",
           "en": "Time stamps are present, but some notes are vague or record the student's impression rather than the event; the link between evidence and conclusion is not always visible."
         },
@@ -130,9 +158,9 @@
       },
       "weight": 25,
       "focus": {
-        "uz": "Talaba kuzatilgan voqealarni ona tili oʻqitish metodikasi (savod oʻrgatish, oʻqish, lugʻat ishi, bogʻlanishli nutq, grammatika va imlo) hamda 6–10 yoshli bolalarning yosh xususiyatlari asosida tushuntira oladimi va sabab-oqibat bogʻlanishlarini koʻrsatadimi.",
-        "ru": "Может ли студент объяснить наблюдаемое с позиций методики преподавания родного языка (обучение грамоте, чтение, словарная работа, связная речь, грамматика и орфография) и возрастных особенностей детей 6–10 лет; показывает ли причинно-следственные связи.",
-        "en": "Whether the student can explain what was observed in terms of native-language teaching methodology (early literacy, reading, vocabulary work, coherent speech, grammar and spelling) and the age characteristics of 6–10-year-olds, and whether cause-and-effect links are shown."
+        "uz": "Talaba kuzatilgan voqealarni ona tili oʻqitish metodikasi (savod oʻrgatish, oʻqish, lugʻat ishi, bogʻlanishli nutq, grammatika va imlo) hamda 6–11 yoshli bolalarning yosh xususiyatlari asosida tushuntira oladimi va sabab-oqibat bogʻlanishlarini koʻrsatadimi.",
+        "ru": "Может ли студент объяснить наблюдаемое с позиций методики преподавания родного языка (обучение грамоте, чтение, словарная работа, связная речь, грамматика и орфография) и возрастных особенностей детей 6–11 лет; показывает ли причинно-следственные связи.",
+        "en": "Whether the student can explain what was observed in terms of native-language teaching methodology (early literacy, reading, vocabulary work, coherent speech, grammar and spelling) and the age characteristics of 6–11-year-olds, and whether cause-and-effect links are shown."
       },
       "descriptors": {
         "1": {
@@ -160,36 +188,36 @@
     {
       "code": "problem_identification",
       "title": {
-        "uz": "Metodik muammolarni aniqlash",
-        "ru": "Выявление методических проблем",
-        "en": "Identifying methodological problems"
+        "uz": "Kuchli tomonlar va muammolarni aniqlash",
+        "ru": "Выявление сильных сторон и проблем",
+        "en": "Identifying strengths and problems"
       },
       "weight": 10,
       "focus": {
-        "uz": "Aniqlangan muammolar haqiqatan muhim va dalillanganmi, ular shaxsga emas, pedagogik harakatga qaratilganmi, ehtimoliy sababi va oʻquvchilar taʼlimiga taʼsiri koʻrsatilganmi.",
-        "ru": "Действительно ли выявленные проблемы существенны и подтверждены фактами, касаются ли они педагогических действий (а не личности), указаны ли вероятная причина и влияние на обучение учеников.",
-        "en": "Whether the problems identified are genuinely important and evidenced, whether they concern teaching actions rather than the person, and whether the likely cause and effect on pupils' learning are stated."
+        "uz": "Aniqlangan kuchli tomonlar va muammolar haqiqatan muhim va dalillanganmi, ular shaxsga emas, pedagogik harakatga qaratilganmi, ularning sababi va oʻquvchilar taʼlimiga taʼsiri koʻrsatilganmi.",
+        "ru": "Действительно ли выявленные сильные стороны и проблемы значимы и подкреплены доказательствами, направлены ли они на педагогические действия, а не на личность, показаны ли их причины и влияние на обучение учеников.",
+        "en": "Are the strengths and problems identified genuinely important and evidenced, are they about teaching actions rather than the person, and are their causes and effect on pupils' learning shown?"
       },
       "descriptors": {
         "1": {
-          "uz": "Muammolar koʻrsatilmagan yoki faqat ikkinchi darajali tashqi omillar (texnika, sinf jihozi) va shaxsiy tanqid bilan cheklangan.",
-          "ru": "Проблемы не названы или ограничиваются второстепенными внешними факторами (техника, оборудование класса) и личной критикой.",
-          "en": "No problems are named, or only minor external factors (equipment, classroom furnishings) and personal criticism are mentioned."
+          "uz": "Kuchli tomonlar va muammolar koʻrsatilmagan yoki umumiy maqtov, ikkinchi darajali tashqi omillar (texnika, sinf jihozi) va shaxsiy tanqid bilan cheklangan.",
+          "ru": "Сильные стороны и проблемы не указаны или сводятся к общей похвале, второстепенным внешним факторам (техника, оборудование класса) и личной критике.",
+          "en": "Strengths and problems are missing or limited to general praise, minor external factors (equipment, classroom) and personal criticism."
         },
         "2": {
-          "uz": "Muammolar nomlangan, lekin dalilsiz yoki umumiy tarzda («faollik past edi»); sababi va oʻquvchilarga taʼsiri tushuntirilmagan.",
-          "ru": "Проблемы названы, но без доказательств или в общем виде («активность была низкой»); причина и влияние на учеников не объяснены.",
-          "en": "Problems are named but without evidence or only in general terms (“engagement was low”); the cause and effect on pupils are not explained."
+          "uz": "Kuchli tomonlar va muammolar nomlangan, lekin dalilsiz yoki umumiy tarzda («faollik past edi», «dars qiziqarli edi»); sababi va oʻquvchilarga taʼsiri tushuntirilmagan.",
+          "ru": "Сильные стороны и проблемы названы, но без доказательств или в общих словах («активность была низкой», «урок был интересным»); причины и влияние на учеников не объяснены.",
+          "en": "Strengths and problems are named but without evidence or only in general terms (“engagement was low”, “the lesson was interesting”); causes and effect on pupils are not explained."
         },
         "3": {
-          "uz": "Muhim metodik muammolar vaqt belgili dalil bilan koʻrsatilgan va tegishli koʻrsatkichga bogʻlangan; ehtimoliy sababi va oʻquvchilarga taʼsiri tushuntirilgan.",
-          "ru": "Существенные методические проблемы показаны с доказательствами и отметками времени и соотнесены с индикаторами; объяснены вероятная причина и влияние на учеников.",
-          "en": "Important methodological problems are shown with time-stamped evidence and linked to indicators; the likely cause and effect on pupils are explained."
+          "uz": "Muhim kuchli tomonlar va metodik muammolar vaqt belgili dalil bilan koʻrsatilgan va tegishli koʻrsatkichga bogʻlangan; ularning sababi va oʻquvchilarga taʼsiri tushuntirilgan.",
+          "ru": "Значимые сильные стороны и методические проблемы показаны с доказательствами с отметкой времени и связаны с соответствующими индикаторами; объяснены их причины и влияние на учеников.",
+          "en": "Important strengths and methodological problems are shown with time-stamped evidence and linked to the relevant indicators; their causes and effect on pupils are explained."
         },
         "4": {
-          "uz": "Muammolar ahamiyatiga koʻra saralangan va oʻzaro bogʻliqligi koʻrsatilgan (qaysi biri boshqasini keltirib chiqargan); talaba asosiy muammoni uning alomatidan farqlaydi.",
-          "ru": "Проблемы ранжированы по значимости, показана их взаимосвязь (какая из них вызвала другую); студент отличает основную проблему от её симптомов.",
-          "en": "Problems are ranked by importance and their interconnection is shown (which caused which); the student distinguishes the root problem from its symptoms."
+          "uz": "Kuchli tomonlar va muammolar ahamiyatiga koʻra saralangan va oʻzaro bogʻliqligi koʻrsatilgan (qaysi biri boshqasini keltirib chiqargan); talaba asosiy muammoni uning alomatidan farqlaydi va kuchli tomon nima uchun aynan shu sinf uchun samarali boʻlganini asoslaydi.",
+          "ru": "Сильные стороны и проблемы ранжированы по значимости и показана их взаимосвязь (что чем вызвано); студент отличает основную проблему от её симптома и обосновывает, почему сильная сторона была эффективна именно для этого класса.",
+          "en": "Strengths and problems are ranked by importance and their links shown (which caused which); the student separates the core problem from its symptom and explains why a strength worked for this particular class."
         }
       }
     },
@@ -269,38 +297,54 @@
   "bands": [
     {
       "min": 88,
-      "label": { "uz": "Namunali tahlil", "ru": "Образцовый анализ", "en": "Exemplary analysis" },
+      "label": {
+        "uz": "Namunali tahlil",
+        "ru": "Образцовый анализ",
+        "en": "Exemplary analysis"
+      },
       "summary": {
-        "uz": "Tahlil dalillarga toʻliq tayangan va metodik jihatdan chuqur. Expert uni boshqa talabalarga namuna sifatida koʻrsatishi mumkin.",
-        "ru": "Анализ полностью опирается на доказательства и методически глубок. Эксперт может показывать его другим студентам как образец.",
-        "en": "The analysis is fully evidence-based and methodologically deep. The Expert may use it as a model for other students."
+        "uz": "Tahlil dalillarga toʻliq tayangan va metodik jihatdan chuqur.",
+        "ru": "Анализ полностью опирается на доказательства и методически глубок.",
+        "en": "The analysis rests fully on evidence and is methodologically deep."
       }
     },
     {
       "min": 75,
-      "label": { "uz": "Malakali tahlil", "ru": "Компетентный анализ", "en": "Proficient analysis" },
+      "label": {
+        "uz": "Malakali tahlil",
+        "ru": "Компетентный анализ",
+        "en": "Proficient analysis"
+      },
       "summary": {
-        "uz": "Tahlil asosan dalillangan va metodik jihatdan toʻgʻri. Expert koʻrsatgan alohida jihatlarni takomillashtirish tavsiya etiladi.",
+        "uz": "Tahlil asosan dalillangan va metodik jihatdan toʻgʻri. ekspert koʻrsatgan alohida jihatlarni takomillashtirish tavsiya etiladi.",
         "ru": "Анализ в основном подтверждён доказательствами и методически верен. Рекомендуется доработать отдельные аспекты, отмеченные экспертом.",
-        "en": "The analysis is largely evidence-based and methodologically sound. Refining the specific points noted by the Expert is recommended."
+        "en": "The analysis is largely evidence-based and methodologically sound. Refining the specific points noted by the expert is recommended."
       }
     },
     {
       "min": 50,
-      "label": { "uz": "Rivojlanayotgan tahlil", "ru": "Развивающийся анализ", "en": "Developing analysis" },
+      "label": {
+        "uz": "Rivojlanayotgan tahlil",
+        "ru": "Развивающийся анализ",
+        "en": "Developing analysis"
+      },
       "summary": {
-        "uz": "Kuzatuv asosi mavjud, lekin dalillar yoki metodik tahlil yetarli emas. Expert izohlari asosida eng past baholangan mezonlarni qayta ishlash tavsiya etiladi.",
+        "uz": "Kuzatuv asosi mavjud, lekin dalillar yoki metodik tahlil yetarli emas. ekspert qaydlari asosida eng past baholangan mezonlarni qayta ishlash tavsiya etiladi.",
         "ru": "Основа наблюдения есть, но доказательств или методического анализа недостаточно. Рекомендуется доработать критерии с самыми низкими оценками с учётом комментариев эксперта.",
-        "en": "There is a basis of observation, but the evidence or methodological analysis is insufficient. Reworking the lowest-rated criteria in line with the Expert's comments is recommended."
+        "en": "There is a basis of observation, but the evidence or methodological analysis is insufficient. Reworking the lowest-rated criteria in line with the expert's comments is recommended."
       }
     },
     {
       "min": 0,
-      "label": { "uz": "Boshlangʻich daraja", "ru": "Начальный уровень", "en": "Beginning level" },
+      "label": {
+        "uz": "Boshlangʻich daraja",
+        "ru": "Начальный уровень",
+        "en": "Beginning level"
+      },
       "summary": {
-        "uz": "Tahlil asosan taassurot yoki voqealarni qayta hikoya qilishga tayangan. Expert izohlari bilan ishlab, tahlilni qayta topshirish tavsiya etiladi.",
+        "uz": "Tahlil asosan taassurot yoki voqealarni qayta hikoya qilishga tayangan. ekspert qaydlari bilan ishlab, tahlilni qayta topshirish tavsiya etiladi.",
         "ru": "Анализ в основном опирается на впечатления или пересказ событий. Рекомендуется поработать с комментариями эксперта и сдать анализ повторно.",
-        "en": "The analysis relies mainly on impressions or retelling events. Working through the Expert's comments and resubmitting the analysis is recommended."
+        "en": "The analysis relies mainly on impressions or retelling events. Working through the expert's comments and resubmitting the analysis is recommended."
       }
     }
   ]
