@@ -136,6 +136,12 @@ async function waitForAdmin(): Promise<void> {
   const deadline = Date.now() + 20 * 60_000;
   while (Date.now() < deadline) {
     await page.waitForTimeout(3000);
+    const path = new URL(page.url()).pathname;
+    // Kirish va TOTP tugagach hisob sahifasida Admin havolasi chiqadi — shunda portfolio bo'limiga o'zimiz o'tamiz.
+    // Kirish yoki kod sahifasida hech narsa qilinmaydi (Admin yozayotgan bo'lishi mumkin).
+    if (path === `/${locale}/app` && (await page.locator(`a[href="/${locale}/admin"]`).first().isVisible().catch(() => false))) {
+      await page.goto(listUrl);
+    }
     if (!page.url().startsWith(listUrl)) continue;
     if (await page.locator("#portfolio-title").isVisible().catch(() => false)) return;
   }
