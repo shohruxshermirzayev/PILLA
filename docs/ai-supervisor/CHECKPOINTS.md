@@ -2,6 +2,20 @@
 
 Yangilari yuqorida.
 
+## CP-1 — tekshiruvlar tugadi, tuzatishlar boshlandi (2026-12-02 19:50)
+
+- **Holat:** HEAD `f62b1b2` (holat fayllari push qilindi). Commit qilinmagan: hujjatlar va S1–S9 SQL tuzatishlari.
+- **Bajarildi:**
+  - D-68 hujjati shartli tasdiq bilan yangilandi;
+  - TD roʻyxati va resumable upload loyihasi yozildi;
+  - Q-1 zaxira va rollback rejasi yozildi;
+  - kod va UX tekshiruvlari yakunlandi;
+  - imzolangan havola muammosi sinov stekida tasdiqlandi va amal nomlari oʻlchandi.
+- **Xatolar va yechimlar:**
+  - Q-1 rejasidagi `--local` flag CLI 3.4 da yoʻq (lokal standart) → olib tashlandi;
+  - `po_storage_download` ga ortiqcha `grant` → olib tashlandi (eng kam ruxsat).
+- **Keyingi bosqich:** PGlite testlari → sinov steki → ilova qismi (S2) → UX.
+
 ## CP-0 — 15 soatlik avtonom rejim boshlandi (2026-12-02)
 
 - **Holat:** `55fc31d`, lokal = remote, ishchi papka toza, CI Run 99 muvaffaqiyatli.

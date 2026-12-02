@@ -13,6 +13,10 @@ Toʻliq qarorlar jurnali: [`docs/DECISIONS.md`](../DECISIONS.md) (D-68, D-69, D-
 | `minors_visible` aniq `false` boʻlmaguncha eʼlon yoʻq (B-05, D-69) | Huquqiy masala hal boʻlmagan; rozilik taxmin qilinmaydi | Ogohlantirish bilan eʼlonga ruxsat berish |
 | Yuklash Next orqali oqim, 2 GiB chegarasi | Brauzer Supabase'ga ulanmaydi (CSP) | Brauzerdan toʻgʻridan-toʻgʻri TUS — kelajak uchun tavsiya (texnik qarz) |
 | `env.ts`: boʻsh qiymat «berilmagan» deb hisoblanadi | `username-available` e2e testi lokal `.env.local` ga bogʻliq boʻlmasligi uchun | `NODE_ENV=test`: React ishlab chiqish versiyasini yuklaydi |
+| Talabaga Storage'da faqat yuklab olish amali (`storage.operation`) (S1, 2026-12-02) | Talaba oʻz tokeni bilan muddatsiz imzolangan havola olib, rozilik yoki B-05 cheklovini chetlab oʻtishi mumkin edi (sinov stekida tasdiqlangan) | Videoni maxfiy kalit bilan oqimlash; faylni koʻchirib havolalarni bekor qilish |
+| Javoblar reviziyasi (S2) | Ikki oyna yoki qurilmada eski nusxa yangi javoblarni oʻchirardi | Boʻlimlarni birlashtirish |
+| Rate limiting — proksi darajasida (texnik qarz) | Auth modulidagi cheklagich maxfiy kalit talab qiladi va har urinishni bazaga yozadi | Auth cheklagichini avtosaqlashga ulash |
+| D-68 — shartli tasdiqlangan (egasi, D-70) | 8/8 xavfsizlik talabi bajarilgan; TD-1 — samaradorlik sharti | — |
 
 ## Egasining ruxsatini talab qiladigan qarorlar
 

@@ -1,6 +1,8 @@
 # D-68 — videoni server orqali uzatish: xavfsizlik auditi
 
-Sana: 2026-12-02. Qaror: dars videosi va muqovasi imzolangan havola (D-66) oʻrniga **server orqali, foydalanuvchining oʻz tokeni bilan oqim** sifatida beriladi (`GET /api/observation/lessons/{id}/video|poster`). Egasining sharti: quyidagi talablar tekshirilmaguncha D-68 yakuniy tasdiqlangan deb belgilanmaydi.
+Sana: 2026-12-02. **Holat: SHARTLI TASDIQLANGAN** (egasi, 2026-12-02; D-70). Shart: TD-1 (katta videoni sekin tarmoqda yuklash) texnik qarz sifatida production oldidan hal qilinadi; quyidagi 8 talab testlar bilan har safar tekshirilib turadi.
+
+Qaror: dars videosi va muqovasi imzolangan havola (D-66) oʻrniga **server orqali, foydalanuvchining oʻz tokeni bilan oqim** sifatida beriladi (`GET /api/observation/lessons/{id}/video|poster`). Egasining sharti: quyidagi talablar tekshirilmaguncha D-68 yakuniy tasdiqlangan deb belgilanmaydi.
 
 Tekshiruv usuli:
 - avtomatik testlar (haqiqiy brauzer, yigʻilgan ilova, alohida sinov Supabase stekida);
@@ -45,8 +47,22 @@ Toʻrtta nusxa xotiraga yigʻilsa, oʻsish kamida 172 MB boʻlardi; oʻlchangani
 | Har bir koʻrish server orqali oʻtadi (trafik va ulanishlar) | Past–oʻrta | Kesh oʻchirilgani uchun trafik CDN'siz. Koʻp foydalanuvchida HLS yoki imzolangan havolaga oʻtish mumkin, yoʻl tuzilmasi bunga moslangan |
 | Bekor qilingan refresh token holatida server jurnaliga Auth xatosi yoziladi | Juda past | Jurnalda faqat xato kodi bor, token yoʻq |
 
+## Yuklash cheklovi koʻrish xavfsizligiga taʼsir qiladimi (2026-12-02)
+
+Egasi talabi: «Bu cheklov video tomosha qilish xavfsizligiga taʼsir qilmasligini tekshir». Natija: **taʼsir qilmaydi**.
+
+| Tekshiruv | Natija | Dalil |
+|---|---|---|
+| Uzilgan yuklash qisman fayl qoldiradimi? | Yoʻq | Sinov steki: 50 MB deb eʼlon qilingan yuklash 5 MB dan keyin uzildi → `storage.objects` da 0 qator, Storage konteyneri diskida fayl yoʻq, oʻqish rad etildi |
+| Uzilgan yuklash mavjud videoni buzadimi? | Yoʻq | Har yuklash yangi yoʻlga (`{kind}-{uuid}.{ext}`, `x-upsert: false`); dars yangi faylga faqat Storage «ok» dan keyin bogʻlanadi (`media/route.ts`) |
+| Talabaga tugallanmagan yoki bogʻlanmagan fayl berilishi mumkinmi? | Yoʻq | Koʻrish yoʻli faylni bazadagi dars yozuvidan oladi; Storage siyosati (`po_media_readable`) ham dars holatini tekshiradi |
+| 300 s chegarasi koʻrishni uzadimi? | Yoʻq | Node `requestTimeout` soʻrovni **qabul qilish** vaqtini cheklaydi; GET soʻrovi darhol qabul qilinadi, javob oqimi bu chegaraga kirmaydi |
+| Eʼlon qilingan darsga yuklash | Rad etiladi, yangi fayl oʻchiriladi | `po_attach_lesson_media` + brauzer testi («eʼlondan keyin video almashtirilmaydi») |
+
+Tajriba skripti sinov stekida ishga tushirildi; asosiy bazaga ulanilmagan. Kelajak yechimi: [resumable-upload-design.md](resumable-upload-design.md), qarz: [tech-debt.md](tech-debt.md) TD-1.
+
 ## Xulosa
 
-8 talabdan 8 tasi tekshirildi va bajarildi. 6-talab bitta shart bilan bajarildi: juda katta videoni yuklash vaqti.
+8 talabdan 8 tasi tekshirildi va bajarildi. 6-talab bitta shart bilan bajarildi: juda katta videoni sekin tarmoqda **yuklash** vaqti (TD-1). Bu shart koʻrish xavfsizligiga taʼsir qilmaydi (yuqoridagi boʻlim).
 
-D-68 qarori **PROPOSED** holatida qoladi. Uni **CONFIRMED** qilish egasining qaroridir. Tavsiya: yuklash shartini production rejasiga kiritgan holda tasdiqlash.
+**Holat (egasining qarori, 2026-12-02):** D-68 **shartli tasdiqlangan**. Shartsiz tasdiq uchun TD-1 boʻyicha production yechimi qabul qilinishi va D-68 ning 6- va 7-talabi qayta tekshirilishi kerak.

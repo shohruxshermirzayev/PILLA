@@ -3,14 +3,15 @@
 > Bu fayl ChatGPT nazoratchisi va keyingi Claude Code sessiyasi uchun. Faqat P moduli. Maxfiy qiymatlar yozilmaydi.
 > Ziddiyat boʻlsa Git, kod va testlarning haqiqiy holati asosiy hisoblanadi.
 
-**Yangilangan:** 2026-12-02, 15 soatlik avtonom rejimning boshlanishi.
+**Yangilangan:** 2026-12-02 19:50. 15 soatlik avtonom rejim davom etmoqda.
 
 ## Git
 
 | | Qiymat |
 |---|---|
 | Branch | `feat/p-pedagogical-observation` (`feat/portfolio-launch` ning `30a84ba` commitidan boshlangan) |
-| Oxirgi commit (lokal = remote) | `55fc31d` — docs(observation): Q-1 migratsiya auditi, D-68 xavfsizlik auditi, ekspert koʻrigi paketi, D-69 |
+| Oxirgi commit (lokal = remote) | `f62b1b2` — docs(ai-supervisor): holat fayllari (oldingi: `55fc31d`, CI Run 99 ✅) |
+| Commit qilinmagan | 4 hujjat + migratsiya, rollback, 2 test fayli (xavfsizlik tuzatishlari S1–S9, hali test qilinmagan) |
 | `main` / `develop` ga merge | Yoʻq (taqiqlangan) |
 | Production deploy | Yoʻq (taqiqlangan) |
 
@@ -24,9 +25,18 @@
 
 ## Hozir bajarilayotgan
 
-15 soatlik avtonom rejim (egasining topshirigʻi, 2026-12-02):
-1. Egasining yangi qarorlarini hujjatlashtirish: D-68 shartli tasdiq, texnik qarz, resumable upload tavsiyasi, Q-1 tayyorlik va zaxira rejasi, ochiq savollar roʻyxati, CI 99.
-2. Fonda uchta mustaqil tekshiruv ishlamoqda: kod va xavfsizlik, UX va tarjima, rasmiy pedagogik manbalar tadqiqoti. Natijalari kelgach tekshiriladi va tuzatiladi.
+1. ✅ Hujjatlar: D-68 shartli tasdiq, TD roʻyxati, resumable upload loyihasi, Q-1 tayyorlik va zaxira rejasi (commit qilinmagan).
+2. ✅ Ikki mustaqil tekshiruv tugadi:
+   - kod va xavfsizlik: kritik yoki yuqori topilma yoʻq; 2 oʻrta, 7 past;
+   - UX va tarjima: 19 band.
+3. ⏳ Xavfsizlik tuzatishlari S1–S9 (SQL yozildi, testlar yangilanmoqda). Tafsilot: `CHATGPT-HANDOFF.md` §4.
+4. ⏳ UX tuzatishlari:
+   - A1–A6: maʼlumot yoʻqotmaslik;
+   - B7–B12: accessibility;
+   - C13: 360 px;
+   - D14–D19: holatlar va matnlar;
+   - tarjimalar.
+5. ⏳ Pedagogik manbalar tadqiqoti (fon agenti).
 
 ## Test natijalari (haqiqiy)
 
@@ -40,7 +50,7 @@
 | Integratsiya | 31/31 | `76f3910`, lokal |
 | Brauzer (Playwright) | 61 oʻtdi, 1 oʻtkazildi (yuklama oʻlchovi) | `76f3910`, lokal |
 
-Bu sessiyada testlar hali qayta ishga tushirilmagan. Bu sessiyadagi yagona tajriba: sinov stekida yuklash oʻrtasida uzilsa Storage'da qisman obyekt qolmasligi tekshirildi (0 qator, diskda fayl yoʻq).
+Bu sessiyada test toʻplamlari hali qayta ishga tushirilmagan. Bu sessiyadagi tajribalar: imzolangan havola oddiy foydalanuvchiga berilishi (S1 sababi) tasdiqlandi; sinov stekida yuklash oʻrtasida uzilsa Storage'da qisman obyekt qolmasligi tekshirildi (0 qator, diskda fayl yoʻq).
 
 ## Ochiq muammolar
 

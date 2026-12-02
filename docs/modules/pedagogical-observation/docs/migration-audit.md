@@ -1,6 +1,6 @@
 # P moduli — migratsiyalar auditi (Q-1)
 
-Sana: 2026-12-02. Holat: **asosiy lokal bazaga va production'ga qoʻllanmagan** (egasining qarori, 2026-12-02). Audit faqat alohida sinov stekida (`pilla_iso`) va fayllar ustida bajarildi; asosiy bazaga ulanilmagan.
+Sana: 2026-12-02. Holat: **asosiy lokal bazaga va production'ga qoʻllanmagan** (egasining qarorlari, 2026-12-02: D-69, D-70). Ekspert koʻrigidan keyin, yakuniy kod va migratsiyalar tekshirilgach, alohida ruxsat soʻrash uchun tayyor holatda saqlanadi (7-boʻlim). Audit faqat alohida sinov stekida (`pilla_iso`) va fayllar ustida bajarildi; asosiy bazaga ulanilmagan.
 
 | Fayl | Qatorlar | SHA-256 |
 |---|---|---|
@@ -65,7 +65,7 @@ Funksiyalar quyidagilarga tayanadi: `private.is_active()`, `private.has_permissi
 ## 5. Orqaga qaytarish strategiyasi
 
 1. **Qoʻllashdan oldin zaxira** (egasi bajaradi):
-   - `supabase db dump --local -f ~/PILLA-backups/before-po-<sana>.sql`;
+   - batafsil buyruqlar — 7.3-boʻlim;
    - maʼlumotlar uchun `--data-only` bilan alohida dump.
    - Avvalgi bosqichlarda ham shunday qilingan (`~/PILLA-backups/`).
 2. **Rollback skripti:** `supabase/rollback/20261202100000_pedagogical_observation.down.sql`. U barcha P obyektlarini olib tashlaydi:
@@ -91,3 +91,73 @@ Funksiyalar quyidagilarga tayanadi: `private.is_active()`, `private.has_permissi
 | Production'ga qoʻllash | — | Alohida qaror va alohida reja (zaxira, texnik xizmat oynasi, Storage chegaralari) |
 
 **Xulosa:** ikkala migratsiya oʻz-oʻzidan yetarli. Ular mavjud jadval va maʼlumotlarni oʻzgartirmaydi, tranzaksiyada qoʻllanadi va rollback qilish mumkin. Asosiy bazaga qoʻllash uchun texnik toʻsiq topilmadi. Qoʻllash faqat egasining alohida ruxsati bilan: avval zaxira, keyin `supabase migration up`, keyin `pnpm test` (haqiqiy Supabase) bilan tekshiriladi.
+
+## 7. Qoʻllashga tayyorlik (egasining ruxsati uchun)
+
+Egasining qarori (2026-12-02, D-70): migratsiyalar ekspert koʻrigidan keyin, yakuniy kod va migratsiyalar tekshirilgach qoʻllanadi.
+
+### 7.1. Tayyorlik roʻyxati
+
+| № | Shart | Holat | Kim |
+|---|---|---|---|
+| 1 | Ekspert xarita va rubrikani koʻrib chiqdi, xulosa yozildi | ⏳ Kutilmoqda | Egasi, ekspert |
+| 2 | Ekspert tuzatishlari kiritildi (7.2) | ⏳ 1-banddan keyin | Claude |
+| 3 | Yakuniy kod va migratsiyalar mustaqil koʻrib chiqildi | ⏳ Shu bosqichdagi tekshiruvdan keyin yangilanadi | Claude |
+| 4 | Yakuniy fayllar bilan barcha testlar sinov stekida oʻtdi | ⏳ Yakuniy fayllardan keyin | Claude |
+| 5 | Yakuniy SHA-256 xeshlar shu hujjatga yozildi | ⏳ | Claude |
+| 6 | Zaxira olindi va tekshirildi (7.3) | ⏳ Qoʻllash kuni | Egasi |
+| 7 | Egasining aniq yozma ruxsati | ⏳ | Egasi |
+
+### 7.2. Ekspert tuzatishlari migratsiyaga qanday kiradi
+
+- **Qoʻllashdan oldin** (hozirgi holat): migratsiyalar hech bir asosiy bazaga qoʻllanmagan. Shuning uchun ekspert tuzatishlari:
+  - JSON manbaga kiritiladi (`supabase/content/pedagogical-observation/*.json`);
+  - `20261202100100_po_seed_content.sql` `build-seed.mjs` bilan qayta yaratiladi;
+  - v1 qoralama holatida qoladi.
+  - Keyin 3–5-bandlar takrorlanadi.
+- **Qoʻllangandan keyin:** migratsiya fayllari oʻzgartirilmaydi. Mazmun ilovada yangi versiya (v2) sifatida kiritiladi va Admin ekspert xulosasi bilan tasdiqlaydi.
+
+### 7.3. Zaxira rejasi (qoʻllash kuni, egasi bajaradi)
+
+Supabase CLI 3.x da `db dump`, `migration list` va `migration up` standart boʻyicha joriy papkadagi lokal stekka ulanadi (`--remote` berilmasa). Asosiy lokal stek: konteyner `supabase_db_pilla`, Storage hajmi (Docker volume) `supabase_storage_pilla`.
+
+```bash
+cd ~/Dev/PILLA                          # asosiy loyiha papkasi (sinov steki boshqa papkada)
+supabase status                      # asosiy stek ekanini tekshiring: DB konteyneri supabase_db_pilla
+supabase migration list      # 20261202090000 gacha qoʻllangan, 20261202100000 va 20261202100100 qoʻllanmagan
+B="$HOME/PILLA-backups/before-po-$(date +%Y%m%d-%H%M%S)"; mkdir -p "$B"
+supabase db dump -f "$B/schema.sql"                 # sxema
+supabase db dump --role-only -f "$B/roles.sql"      # rollar
+supabase db dump --data-only -f "$B/data.sql"       # maʼlumotlar
+docker run --rm -v supabase_storage_pilla:/data:ro -v "$B":/backup alpine \
+  tar czf /backup/storage.tgz -C /data .                   # Storage fayllari (Portfolio fayllari ham)
+ls -la "$B"                                                 # 4 ta fayl, hech biri 0 bayt emas
+grep -c "CREATE TABLE" "$B/schema.sql"                      # 0 dan katta
+shasum -a 256 supabase/migrations/20261202100000_pedagogical_observation.sql supabase/migrations/20261202100100_po_seed_content.sql
+```
+
+Xeshlar 7.1-roʻyxatning 5-bandidagi qiymatlarga teng boʻlishi shart. Teng boʻlmasa qoʻllanmaydi.
+
+### 7.4. Qoʻllash va tekshirish (egasining ruxsatidan keyin)
+
+```bash
+supabase migration up        # faqat qoʻllanmaganlar; db reset ishlatilmaydi
+supabase migration list      # ikkala versiya "local" ustunida
+docker exec supabase_db_pilla psql -U postgres -tAc "select count(*) from information_schema.tables where table_schema='public' and table_name like 'po\_%'"   # 7
+docker exec supabase_db_pilla psql -U postgres -tAc "select code, version, status from public.po_maps union all select code, version, status from public.po_rubrics"   # 2 qator, draft
+```
+
+Shundan keyin ilovada:
+- Portfolio va kirish ishlashini tekshirish (regressiya);
+- `/observation` ochilishini tekshirish.
+
+### 7.5. Orqaga qaytarish qarori
+
+| Holat | Harakat |
+|---|---|
+| `migration up` xato berdi | Hech narsa qilinmaydi: tranzaksiya bekor boʻlgan. Xato matni tahlil qilinadi |
+| Qoʻllandi, lekin ilovada muammo (P modulida maʼlumot yoʻq) | Rollback skripti (5-boʻlim), keyin `schema_migrations` dan ikki versiya oʻchiriladi |
+| Qoʻllandi va P modulida maʼlumot paydo boʻldi | Rollback modul maʼlumotini oʻchiradi. Avval P maʼlumotlarini alohida eksport qilish va egasining qarori kerak |
+| Mavjud maʼlumot buzilgani gumon qilinsa (kutilmaydi: migratsiya mavjud jadvallarga tegmaydi) | Ishni toʻxtatish; zaxiradan tiklash faqat egasining qarori bilan |
+
+**Production:** bu reja faqat asosiy **lokal** baza uchun. Production uchun alohida reja kerak: zaxira, texnik xizmat oynasi, Storage chegaralari, tarif, TD-1.
