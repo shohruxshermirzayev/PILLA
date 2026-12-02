@@ -2,6 +2,23 @@
 
 Yangilari yuqorida.
 
+## CP-3 — qayta audit, TD-2, validatsiya (2026-12-02 ~21:45)
+
+- **Holat:** HEAD `dc74ab2` (lokal = remote). Commitlar: `fd6a138` (qayta audit tuzatishlari), `dc74ab2` (TD-2 + validatsiya). CI kuzatilmoqda.
+- **Bajarildi:**
+  - mustaqil qayta koʻrib chiquvchi: Q-1…Q-6, tuzatildi yoki hujjatlashtirildi;
+  - vizual tekshiruv (skrinshotlar): ish joyi, «stale» xabari, sticky panel ekran koʻrinishida;
+  - yangi brauzer stsenariylari: ikki oyna, zaxiradan tiklash, «Orqaga», 360 px × 4 til;
+  - TD-2: baholovchi navbati kursor bilan sahifalanadi;
+  - `po_map_valid` va `po_rubric_valid` Zod bilan tenglashtirildi.
+- **Testlar (haqiqiy, sinov steki):** PGlite 584 (+31), haqiqiy Supabase 615, birlik 269, e2e 49, integratsiya 31, brauzer 61 (+1), tsc/eslint 0, i18n 789 × 4.
+- **Xatolar va yechimlar:**
+  - testda `node-pg` vaqtni millisoniyagacha kesib, sahifalar oʻrtasida takror qator chiqdi → test kursorni matn sifatida oladi (ilova allaqachon toʻgʻri);
+  - PGlite `bigint` ni son, Postgres matn qaytaradi → `po_review_counts` `integer` qaytaradi;
+  - plpgsql'da `attempt` ustuni nomi toʻqnashuvi → jadval nomi bilan.
+- **Halol eslatma:** Q-1 («Orqaga» + Activity) brauzerda takrorlanmadi. Mutatsion tekshiruvda brauzer testi yiqilmadi. Tuzatish himoya sifatida qoldi.
+- **Keyingi bosqich:** CI; keyin qolgan audit yoʻnalishlari (accessibility qolgan bandlari, hujjatlar izchilligi, yakuniy regressiya).
+
 ## CP-2 — xavfsizlik va UX tuzatishlari, ekspert paketi (2026-12-02 ~20:40)
 
 - **Holat:** `3f5fa44` push qilindi (kod: S1–S9, UX/a11y, tarjimalar, testlar, CI chegaralari). Undan keyingi commit: hujjatlar va rubrika tavsiflari (shu checkpoint bilan).

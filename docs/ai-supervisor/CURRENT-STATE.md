@@ -3,15 +3,15 @@
 > Bu fayl ChatGPT nazoratchisi va keyingi Claude Code sessiyasi uchun. Faqat P moduli. Maxfiy qiymatlar yozilmaydi.
 > Ziddiyat boʻlsa Git, kod va testlarning haqiqiy holati asosiy hisoblanadi.
 
-**Yangilangan:** 2026-12-02 ~20:40. 15 soatlik avtonom rejim davom etmoqda.
+**Yangilangan:** 2026-12-02 ~21:45. 15 soatlik avtonom rejim davom etmoqda.
 
 ## Git
 
 | | Qiymat |
 |---|---|
 | Branch | `feat/p-pedagogical-observation` (`feat/portfolio-launch` ning `30a84ba` commitidan boshlangan) |
-| Oxirgi kod commiti (lokal = remote) | `3f5fa44` — xavfsizlik (S1–S9) va UX tuzatishlari; CI Run 102 ✅ |
-| Keyingi commit | Hujjatlar, ekspert paketi, rubrika tavsiflari (shu yangilanish bilan) |
+| Oxirgi commit (lokal = remote) | `dc74ab2` — TD-2 (navbat sahifalash) + bazadagi validatsiya; CI ⏳ |
+| Oldingi | `fd6a138` qayta audit tuzatishlari; `3f5fa44` xavfsizlik va UX (CI Run 102 ✅) |
 | `main` / `develop` ga merge | Yoʻq (taqiqlangan) |
 | Production deploy | Yoʻq (taqiqlangan) |
 
@@ -25,27 +25,26 @@
 
 ## Hozir bajarilayotgan
 
-1. ✅ Xavfsizlik tuzatishlari S1–S9, UX va accessibility tuzatishlari (`3f5fa44`).
-2. ✅ Ekspert paketi yuborishga tayyor (`expert-review/`): xarita, rubrika, 26 ochiq savol, metodika, manbalar, shablon, xat qoralamasi.
-3. ✅ D-68 shartli tasdiq, TD-1…TD-10, resumable upload loyihasi, Q-1 tayyorlik va zaxira rejasi.
-4. ✅ CI Run 102 (`3f5fa44`) yashil; hujjatlar commiti CI'si ⏳.
-5. ⏳ Keyingi bosqich — qayta audit (NEXT-TASK.md).
+1. ✅ Xavfsizlik S1–S9, UX va accessibility (`3f5fa44`).
+2. ✅ Ekspert paketi yuborishga tayyor (yuborish — egasi).
+3. ✅ Qayta audit tuzatishlari (`fd6a138`): saqlash navbati, redirect, yoʻqolgan javob, `sessionStorage`.
+4. ✅ TD-2 navbat sahifalash, bazadagi validatsiya (`dc74ab2`).
+5. ⏳ CI (`fd6a138`, `dc74ab2`), keyin qolgan audit bandlari va yakuniy regressiya.
 
-## Test natijalari (haqiqiy, `3f5fa44` + rubrika tavsiflari, sinov steki)
+## Test natijalari (haqiqiy, `dc74ab2`, sinov steki)
 
 | Toʻplam | Natija |
 |---|---|
 | TypeScript, ESLint | 0 xato |
-| Tarjimalar | 786 kalit × 4 til |
+| Tarjimalar | 789 kalit × 4 til |
 | Build | Muvaffaqiyatli |
-| Veb birlik | 266/266 |
+| Veb birlik | 269/269 |
 | e2e | 49/49 |
-| Supabase PGlite | 583 oʻtdi, 31 oʻtkazildi |
-| Supabase haqiqiy (sinov steki) | 614/614 |
-| Integratsiya | 31/31 |
-| Brauzer (Playwright) | 61 oʻtdi, 1 oʻtkazildi (yuklama oʻlchovi) |
-| CI Run 99 (`55fc31d`) | ✅ |
-| CI Run 100, 101 (hujjatlar), Run 102 (`3f5fa44`) | ✅ muvaffaqiyatli |
+| Supabase PGlite | 584 oʻtdi, 31 oʻtkazildi |
+| Supabase haqiqiy (sinov steki) | 615/615 |
+| Integratsiya | 31/31 (`fd6a138` dan oldin; server kodi oʻzgarmagan qismlar) |
+| Brauzer (Playwright) | 61 oʻtdi, 1 oʻtkazildi |
+| CI | Run 99–102 ✅; `fd6a138`, `dc74ab2` ⏳ |
 
 ## Ochiq muammolar
 
@@ -53,4 +52,3 @@
 - Pedagogik mazmun — qoralama; ekspert koʻrigi va Admin tasdigʻi kerak.
 - B-05: huquqiy masala ochiq.
 - Texnik qarzlar TD-1…TD-10 (`docs/modules/pedagogical-observation/docs/tech-debt.md`), production oldidan muhimlari: TD-1 (katta video yuklash), TD-9 (rate limiting), TD-10 (Editor imzolash).
-- Baholovchi navbatida sahifalash yoʻq (500 qator).

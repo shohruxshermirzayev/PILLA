@@ -1,6 +1,6 @@
 # CHATGPT-HANDOFF — P moduli (Pedagogik kuzatuv)
 
-**Yangilangan:** 2026-12-02 ~20:45. 15 soatlik avtonom rejim davom etmoqda.
+**Yangilangan:** 2026-12-02 ~21:45. 15 soatlik avtonom rejim davom etmoqda.
 **Belgilar:** ✅ haqiqiy, tekshirilgan · ⏳ jarayonda · 🔮 taxmin yoki reja.
 
 ## 1. Loyihaning joriy holati
@@ -21,9 +21,9 @@
 | | |
 |---|---|
 | Branch | `feat/p-pedagogical-observation` |
-| HEAD (lokal = remote) | `242ba32` — docs: ekspert paketi, D-68 qayta tekshiruv, testlar va CI hisoboti |
-| Oxirgi kod commiti | `3f5fa44` — xavfsizlik (S1–S9) va UX tuzatishlari |
-| CI | Run 99–102 ✅; `242ba32` ⏳ |
+| HEAD (lokal = remote) | `dc74ab2` — TD-2 navbat sahifalash + bazadagi validatsiya |
+| Oldingi | `fd6a138` (qayta audit tuzatishlari), `3f5fa44` (xavfsizlik S1–S9 va UX) |
+| CI | Run 99–102 ✅; `fd6a138`, `dc74ab2` ⏳ |
 | `main`/`develop` merge, deploy, migratsiya qoʻllash | Yoʻq |
 
 ## 3. Oxirgi bajarilgan ish (✅)
@@ -49,12 +49,19 @@
    - testlar hisobotiga CI Run 99–102 va CI–lokal farqlari;
    - TD-1…TD-10, ish jurnali, Q-1 yangi xeshlar.
 
+5. **Qayta audit (`fd6a138`):**
+   - saqlash navbati (bir oynada soxta «stale» yoʻq);
+   - bir martalik tiklash;
+   - redirect qayta tashlanadi (`unstable_rethrow`);
+   - yoʻqolgan javob serverda solishtiriladi;
+   - zaxira `sessionStorage` da.
+   - Mutatsion tekshiruv halol natijasi: «Orqaga» + Activity holati brauzerda takrorlanmadi.
+6. **TD-2 (`dc74ab2`):** baholovchi navbati kursor bilan sahifalanadi, sarlavhada toʻliq son.
+7. **Validatsiya (`dc74ab2`):** `po_map_valid` va `po_rubric_valid` Zod bilan tenglashtirildi (`po_text_ok`).
+
 ## 4. Hozirgi vazifa (⏳)
 
-Qayta audit: [NEXT-TASK.md](NEXT-TASK.md).
-- mustaqil kod koʻrigi (`55fc31d..HEAD`);
-- brauzerda vizual tekshiruv;
-- hujjatlar izchilligi.
+CI natijasi, qolgan UX bandlari, hujjatlar izchilligi, yakuniy regressiya ([NEXT-TASK.md](NEXT-TASK.md)).
 
 ## 5. Tugallanmagan ishlar
 
@@ -99,23 +106,23 @@ Qayta audit: [NEXT-TASK.md](NEXT-TASK.md).
 | Toʻplam | Natija | Qayerda |
 |---|---|---|
 | TypeScript, ESLint | 0 xato | lokal |
-| i18n | 786 kalit × 4 til | lokal |
+| i18n | 789 kalit × 4 til | lokal |
 | Build | ✅ | lokal |
-| Veb birlik | 266/266 | lokal, CI |
-| e2e | 49/49 | lokal, CI |
-| PGlite | 583 (+31 oʻtkazildi) | lokal, CI |
-| Haqiqiy Supabase | 614/614 | sinov steki, CI |
-| Integratsiya | 31/31 | sinov steki, CI |
-| Brauzer | 61 (+1 oʻtkazildi) | sinov steki, CI |
-| CI | Run 102 (`3f5fa44`) ✅ | GitHub Actions |
+| Veb birlik | 269/269 | lokal |
+| e2e | 49/49 | lokal |
+| PGlite | 584 (+31 oʻtkazildi) | lokal |
+| Haqiqiy Supabase | 615/615 | sinov steki |
+| Integratsiya | 31/31 | sinov steki |
+| Brauzer | 61 (+1 oʻtkazildi) | sinov steki |
+| CI | Run 102 (`3f5fa44`) ✅; keyingilari ⏳ | GitHub Actions |
 
 ## 10. Keyingi 5 ustuvor vazifa
 
-1. Mustaqil qayta kod koʻrigi (`55fc31d..HEAD`) va topilmalarni tuzatish.
-2. Brauzerda vizual tekshiruv: ish joyi, «stale», tiklash, baholash xatosi, 360 px ru/en, qorongʻi mavzu.
-3. Hujjatlar izchilligi (raqamlar, xeshlar, havolalar).
-4. Keyingi P vazifasini tanlash va bajarish (TD-2 yoki TD-4 — foyda, xavf va natija oldindan belgilanadi).
-5. Yakuniy regressiya, push, CI, holat fayllari.
+1. CI natijasini tasdiqlash (`fd6a138`, `dc74ab2`).
+2. Qolgan UX bandlari: natijalar sahifasida baho blokiga sarlavha; TD-4 (telefonda boʻlim ichida qayd) zarurati baholanadi.
+3. Hujjatlar izchilligi (sonlar, xeshlar, havolalar).
+4. Yakuniy regressiya va yakuniy hisobot.
+5. Egasi qaytgach: ekspert paketini yuborish, Q-1 ruxsati, B-05, TD-1/9/10 infratuzilma qarorlari.
 
 ## 11. ChatGPT tekshirishi kerak boʻlgan fayllar
 
