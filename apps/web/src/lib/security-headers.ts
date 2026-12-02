@@ -15,6 +15,8 @@ export function securityHeaders(mode: "production" | "development"): { key: stri
     "style-src 'self' 'unsafe-inline'",
     // TOTP QR kodi `data:` manzil sifatida keladi.
     "img-src 'self' data: blob:",
+    // P moduli: video o'z server manzilimizdan; yuklashdan oldin tanlangan faylning davomiyligini o'qish uchun blob:.
+    "media-src 'self' blob:",
     "font-src 'self'",
     `connect-src 'self'${development ? " ws:" : ""}`,
     "object-src 'none'",

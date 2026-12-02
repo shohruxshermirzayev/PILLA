@@ -92,8 +92,8 @@ describe('P moduli: pedagogik kuzatuv', () => {
   /** Admin: tasdiqlangan xarita va rubrika, video va rozilik bilan e'lon qilingan dars. */
   const publishedLesson = async (admin: string) =>
     as(admin, async () => {
-      const map = await one<string>('select public.po_create_map_version($1, $2, $3) as v', ['diagnostic_map', t('Xarita'), MAP]);
-      const rubric = await one<string>('select public.po_create_rubric_version($1, $2, $3) as v', ['observation_rubric', t('Rubrika'), RUBRIC]);
+      const map = await one<string>('select public.po_create_map_version($1, $2, $3) as v', ['test_map', t('Xarita'), MAP]);
+      const rubric = await one<string>('select public.po_create_rubric_version($1, $2, $3) as v', ['test_rubric', t('Rubrika'), RUBRIC]);
       await db.query('select public.po_set_map_status($1, $2)', [map, 'approved']);
       await db.query('select public.po_set_rubric_status($1, $2)', [rubric, 'approved']);
       const lesson = await one<string>("select public.po_save_lesson(null, 'Unli tovushlar', 'Ona tili', 1, 'Unli tovushlar', 'new_knowledge', 'Unli tovushlarni ajrata olish', null, null, $1, $2) as v", [map, rubric]);
@@ -106,13 +106,28 @@ describe('P moduli: pedagogik kuzatuv', () => {
     });
 
   describe('xarita va rubrika', () => {
+    it("v1 qoralamalar (diagnostik xarita va rubrika) migratsiyada bor, qoralama holatida va bazadagi tekshiruvdan o'tadi", async () => {
+      const rows = await db.query<{ kind: string; status: string; valid: boolean; items: number }>(
+        `select 'map' as kind, status, private.po_map_valid(structure) as valid, jsonb_array_length(structure -> 'sections') as items
+           from public.po_maps where code = 'diagnostic_map' and version = 1
+         union all
+         select 'rubric', status, private.po_rubric_valid(structure), jsonb_array_length(structure -> 'criteria')
+           from public.po_rubrics where code = 'observation_rubric' and version = 1
+         order by kind`,
+      );
+      expect(rows).toEqual([
+        { kind: 'map', status: 'draft', valid: true, items: 13 },
+        { kind: 'rubric', status: 'draft', valid: true, items: 7 },
+      ]);
+    });
+
     it("Admin va modul Experti qoralama yaratadi; versiya oshadi; tasdiqlashni faqat Admin qiladi; tasdiqlangan o'zgarmaydi", async () => {
       const admin = await member('admin');
       const expert = await member('expert');
       const inst = await institution();
       await as(admin, () => db.query("select public.assign_expert($1, $2, 'pedagogical_observation')", [expert, inst]));
-      const v1 = await as(expert, () => one<string>('select public.po_create_map_version($1, $2, $3) as v', ['diagnostic_map', t('X'), MAP]));
-      const v2 = await as(admin, () => one<string>('select public.po_create_map_version($1, $2, $3) as v', ['diagnostic_map', t('X'), MAP]));
+      const v1 = await as(expert, () => one<string>('select public.po_create_map_version($1, $2, $3) as v', ['test_map', t('X'), MAP]));
+      const v2 = await as(admin, () => one<string>('select public.po_create_map_version($1, $2, $3) as v', ['test_map', t('X'), MAP]));
       expect(await db.query('select version, status from public.po_maps where id = any($1::uuid[]) order by version', [[v1, v2]])).toEqual([
         { version: 1, status: 'draft' },
         { version: 2, status: 'draft' },
@@ -127,10 +142,10 @@ describe('P moduli: pedagogik kuzatuv', () => {
     it("modulga biriktirilmagan Expert, talaba va TOTP'ni chetlab o'tgan Admin kontent yarata olmaydi", async () => {
       const admin = await member('admin');
       for (const actor of [await member('expert'), await member('student')]) {
-        const failure = await expectFailure(db, () => as(actor, () => db.query('select public.po_create_map_version($1, $2, $3)', ['diagnostic_map', t('X'), MAP])));
+        const failure = await expectFailure(db, () => as(actor, () => db.query('select public.po_create_map_version($1, $2, $3)', ['test_map', t('X'), MAP])));
         expect(failure.code).toBe(DATABASE_ERRORS.notFound);
       }
-      const failure = await expectFailure(db, () => as(admin, () => db.query('select public.po_create_map_version($1, $2, $3)', ['diagnostic_map', t('X'), MAP]), 'aal1'));
+      const failure = await expectFailure(db, () => as(admin, () => db.query('select public.po_create_map_version($1, $2, $3)', ['test_map', t('X'), MAP]), 'aal1'));
       expect(failure.code).toBe(DATABASE_ERRORS.notFound);
     });
 
@@ -145,9 +160,9 @@ describe('P moduli: pedagogik kuzatuv', () => {
         { ...RUBRIC, levels: RUBRIC.levels.slice(0, 3) },
       ];
       await as(admin, async () => {
-        expect((await expectFailure(db, () => db.query('select public.po_create_map_version($1, $2, $3)', ['diagnostic_map', t('X'), badMap]))).code).toBe(INVALID);
+        expect((await expectFailure(db, () => db.query('select public.po_create_map_version($1, $2, $3)', ['test_map', t('X'), badMap]))).code).toBe(INVALID);
         for (const rubric of badRubrics) {
-          expect((await expectFailure(db, () => db.query('select public.po_create_rubric_version($1, $2, $3)', ['observation_rubric', t('R'), rubric]))).code).toBe(INVALID);
+          expect((await expectFailure(db, () => db.query('select public.po_create_rubric_version($1, $2, $3)', ['test_rubric', t('R'), rubric]))).code).toBe(INVALID);
         }
       });
     });
@@ -155,9 +170,9 @@ describe('P moduli: pedagogik kuzatuv', () => {
     it("talaba faqat tasdiqlangan versiyalarni ko'radi", async () => {
       const admin = await member('admin');
       const learner = await member('student');
-      const draft = await as(admin, () => one<string>('select public.po_create_map_version($1, $2, $3) as v', ['diagnostic_map', t('X'), MAP]));
+      const draft = await as(admin, () => one<string>('select public.po_create_map_version($1, $2, $3) as v', ['test_map', t('X'), MAP]));
       const approved = await as(admin, async () => {
-        const id = await one<string>('select public.po_create_map_version($1, $2, $3) as v', ['diagnostic_map', t('X'), MAP]);
+        const id = await one<string>('select public.po_create_map_version($1, $2, $3) as v', ['test_map', t('X'), MAP]);
         await db.query("select public.po_set_map_status($1, 'approved')", [id]);
         return id;
       });
@@ -191,7 +206,7 @@ describe('P moduli: pedagogik kuzatuv', () => {
         expect((await expectFailure(db, () => db.query("select public.po_attach_lesson_media($1, 'video', $2, 1000, 60)", [lesson, existing]))).code).toBe(
           DATABASE_ERRORS.invalidState,
         );
-        const other = await one<string>('select public.po_create_map_version($1, $2, $3) as v', ['diagnostic_map', t('X'), MAP]);
+        const other = await one<string>('select public.po_create_map_version($1, $2, $3) as v', ['test_map', t('X'), MAP]);
         const change = () =>
           db.query("select public.po_save_lesson($1, 'Unli tovushlar', 'Ona tili', 1, 'Unli tovushlar', 'new_knowledge', 'Unli tovushlarni ajrata olish', null, null, $2, $3)", [
             lesson,
@@ -274,10 +289,10 @@ describe('P moduli: pedagogik kuzatuv', () => {
         const noWeight = { ...RUBRIC, criteria: [{ code: 'aaa', title: t('a') }, { code: 'bbb', title: t('b'), weight: 999 }] };
         const noMin = { ...RUBRIC, bands: [{ label: t('x') }, { min: 0, label: t('y') }] };
         for (const rubric of [noWeight, noMin]) {
-          expect((await expectFailure(db, () => db.query('select public.po_create_rubric_version($1, $2, $3)', ['observation_rubric', t('R'), rubric]))).code).toBe(INVALID);
+          expect((await expectFailure(db, () => db.query('select public.po_create_rubric_version($1, $2, $3)', ['test_rubric', t('R'), rubric]))).code).toBe(INVALID);
         }
         const badMap = { sections: [{ ...MAP.sections[0], analysis: { prompt: t('x'), required: 'yes', minChars: 'abc' } }] };
-        expect((await expectFailure(db, () => db.query('select public.po_create_map_version($1, $2, $3)', ['diagnostic_map', t('X'), badMap]))).code).toBe(INVALID);
+        expect((await expectFailure(db, () => db.query('select public.po_create_map_version($1, $2, $3)', ['test_map', t('X'), badMap]))).code).toBe(INVALID);
       });
     });
 

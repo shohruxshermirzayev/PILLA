@@ -1,0 +1,256 @@
+/**
+ * P moduli — Pedagogik kuzatuv: brauzer va server uchun umumiy qoidalar (docs/modules/pedagogical-observation/).
+ * Bazadagi qoidalar bilan bir xil (supabase/migrations/20261202100000_pedagogical_observation.sql): u yerda ham
+ * tekshiriladi — bu fayl foydalanuvchiga xatoni oldindan ko'rsatish va ma'lumotni tozalash uchun.
+ */
+import { latinToCyrillic, type Locale } from "@pilla/shared";
+import { z } from "zod";
+
+export const MODULE_CODE = "pedagogical_observation";
+
+/** Matn 4 tilda: uz (lotin) majburiy; o'zbek kirill bo'lmasa lotindan transliteratsiya qilinadi. */
+export type LocalizedText = { uz: string; ru?: string; en?: string; "uz-Cyrl"?: string };
+
+export function pickText(text: LocalizedText | null | undefined, locale: Locale | string): string {
+  if (!text) return "";
+  const own = (text as Record<string, string | undefined>)[locale];
+  if (own) return own;
+  if (locale === "uz-Cyrl") return latinToCyrillic(text.uz);
+  return text.uz;
+}
+
+export const LESSON_TYPES = ["new_knowledge", "reinforcement", "repetition", "assessment", "combined", "non_traditional"] as const;
+export type LessonType = (typeof LESSON_TYPES)[number];
+export const GRADES = [1, 2, 3, 4] as const;
+
+/** Ko'rsatkich bahosi: kuzatildi, qisman, kuzatilmadi, baholab bo'lmaydi (darsda bunday holat bo'lmagan). */
+export const RATINGS = ["observed", "partial", "not_observed", "not_applicable"] as const;
+export type Rating = (typeof RATINGS)[number];
+
+const CODE = /^[a-z][a-z0-9_]{2,40}$/;
+const text = (max: number) => z.string().max(max);
+export const localizedTextSchema = z.object({ uz: text(3000).min(1), ru: text(3000).optional(), en: text(3000).optional(), "uz-Cyrl": text(3000).optional() });
+
+export const mapSectionSchema = z.object({
+  code: z.string().regex(CODE),
+  group: z.enum(["observation", "synthesis"]),
+  title: localizedTextSchema,
+  guidance: localizedTextSchema.partial({ uz: true }).optional(),
+  indicators: z.array(z.object({ code: z.string().regex(CODE), text: localizedTextSchema })).max(12),
+  analysis: z.object({ prompt: localizedTextSchema, required: z.boolean(), minChars: z.number().int().min(0).max(2000) }),
+  evidence: z.object({ required: z.boolean(), min: z.number().int().min(0).max(20) }),
+});
+export type MapSection = z.infer<typeof mapSectionSchema>;
+
+export const mapStructureSchema = z
+  .object({ intro: localizedTextSchema.optional(), sections: z.array(mapSectionSchema).min(1).max(40) })
+  .superRefine((value, ctx) => {
+    const sections = new Set<string>();
+    const indicators = new Set<string>();
+    for (const section of value.sections) {
+      if (sections.has(section.code)) ctx.addIssue({ code: "custom", message: `duplicate section ${section.code}` });
+      sections.add(section.code);
+      for (const indicator of section.indicators) {
+        if (indicators.has(indicator.code)) ctx.addIssue({ code: "custom", message: `duplicate indicator ${indicator.code}` });
+        indicators.add(indicator.code);
+      }
+    }
+  });
+export type MapStructure = z.infer<typeof mapStructureSchema>;
+
+export const rubricStructureSchema = z
+  .object({
+    levels: z.array(z.object({ value: z.number().int().min(1).max(4), label: localizedTextSchema })).length(4),
+    criteria: z
+      .array(
+        z.object({
+          code: z.string().regex(CODE),
+          title: localizedTextSchema,
+          weight: z.number().int().positive(),
+          focus: localizedTextSchema.partial({ uz: true }).optional(),
+          descriptors: z.record(z.string(), localizedTextSchema).optional(),
+        }),
+      )
+      .min(1)
+      .max(20),
+    bands: z.array(z.object({ min: z.number().min(0).max(100), label: localizedTextSchema, summary: localizedTextSchema.partial({ uz: true }).optional() })).min(1).max(10),
+  })
+  .superRefine((value, ctx) => {
+    const levels = value.levels.map((level) => level.value).sort();
+    if (levels.join() !== "1,2,3,4") ctx.addIssue({ code: "custom", message: "levels must be 1..4" });
+    const codes = new Set(value.criteria.map((criterion) => criterion.code));
+    if (codes.size !== value.criteria.length) ctx.addIssue({ code: "custom", message: "duplicate criterion" });
+    if (value.criteria.reduce((sum, criterion) => sum + criterion.weight, 0) !== 100) ctx.addIssue({ code: "custom", message: "weights must sum to 100" });
+    for (let index = 1; index < value.bands.length; index += 1) {
+      if (value.bands[index]!.min >= value.bands[index - 1]!.min) ctx.addIssue({ code: "custom", message: "bands must be descending" });
+    }
+    if (value.bands.at(-1)?.min !== 0) ctx.addIssue({ code: "custom", message: "last band must start at 0" });
+  });
+export type RubricStructure = z.infer<typeof rubricStructureSchema>;
+
+/** Bir bo'lim javobi: ko'rsatkichlar bahosi va talabaning tahlili. */
+export interface SectionAnswer {
+  indicators?: Record<string, Rating>;
+  analysis?: string;
+}
+export type Answers = Record<string, SectionAnswer>;
+
+export const ANALYSIS_MAX = 5000;
+
+/** Xaritaga mos javoblarni qoldiradi: noma'lum bo'lim va ko'rsatkichlar, noto'g'ri baholar tashlanadi; matn kesiladi. */
+export function sanitizeAnswers(map: MapStructure, raw: unknown): Answers {
+  const source = raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
+  const result: Answers = {};
+  for (const section of map.sections) {
+    const value = source[section.code];
+    if (!value || typeof value !== "object" || Array.isArray(value)) continue;
+    const entry = value as { indicators?: unknown; analysis?: unknown };
+    const answer: SectionAnswer = {};
+    if (entry.indicators && typeof entry.indicators === "object" && !Array.isArray(entry.indicators)) {
+      const ratings: Record<string, Rating> = {};
+      for (const indicator of section.indicators) {
+        const rating = (entry.indicators as Record<string, unknown>)[indicator.code];
+        if (typeof rating === "string" && (RATINGS as readonly string[]).includes(rating)) ratings[indicator.code] = rating as Rating;
+      }
+      if (Object.keys(ratings).length > 0) answer.indicators = ratings;
+    }
+    if (typeof entry.analysis === "string" && entry.analysis.trim() !== "") answer.analysis = entry.analysis.normalize("NFC").slice(0, ANALYSIS_MAX);
+    if (answer.indicators || answer.analysis) result[section.code] = answer;
+  }
+  return result;
+}
+
+export interface NoteLike {
+  section_code: string | null;
+}
+
+/** Bo'lim nima uchun to'liq emas (bazadagi `po_missing_sections` bilan bir xil qoida). */
+export interface SectionGap {
+  code: string;
+  unratedIndicators: number;
+  analysisShortBy: number;
+  evidenceMissing: number;
+}
+
+export function sectionGaps(map: MapStructure, answers: Answers, notes: readonly NoteLike[]): SectionGap[] {
+  const gaps: SectionGap[] = [];
+  for (const section of map.sections) {
+    const answer = answers[section.code] ?? {};
+    const unratedIndicators = section.indicators.filter((indicator) => !answer.indicators?.[indicator.code]).length;
+    const minChars = section.analysis.required ? Math.max(section.analysis.minChars, 1) : 0;
+    const analysisShortBy = Math.max(0, minChars - (answer.analysis?.trim().length ?? 0));
+    const evidenceNeeded = section.evidence.required ? Math.max(section.evidence.min, 1) : 0;
+    const evidenceMissing = Math.max(0, evidenceNeeded - notes.filter((note) => note.section_code === section.code).length);
+    if (unratedIndicators || analysisShortBy || evidenceMissing) gaps.push({ code: section.code, unratedIndicators, analysisShortBy, evidenceMissing });
+  }
+  return gaps;
+}
+
+/** Foiz = Σ vazn × (daraja / 4), 2 xonagacha (bazadagi hisob bilan bir xil). Har bir mezon 1..4 butun bo'lishi shart. */
+export function scorePercent(rubric: RubricStructure, scores: Record<string, number>): number | null {
+  let total = 0;
+  for (const criterion of rubric.criteria) {
+    const level = scores[criterion.code];
+    if (!Number.isInteger(level) || level! < 1 || level! > 4) return null;
+    total += (criterion.weight * level!) / 4;
+  }
+  if (Object.keys(scores).length !== rubric.criteria.length) return null;
+  return Math.round(total * 100) / 100;
+}
+
+/** Natija darajasi: kamayish tartibidagi bandlardan birinchisi, foiz ≥ min. */
+export function bandIndex(rubric: RubricStructure, percent: number): number {
+  const index = rubric.bands.findIndex((band) => percent >= band.min);
+  return index === -1 ? rubric.bands.length - 1 : index;
+}
+
+/** Soniya → "m:ss" yoki "h:mm:ss". */
+export function formatTimestamp(seconds: number): string {
+  const total = Math.max(0, Math.floor(seconds));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const secs = String(total % 60).padStart(2, "0");
+  return hours > 0 ? `${hours}:${String(minutes).padStart(2, "0")}:${secs}` : `${minutes}:${secs}`;
+}
+
+/** "8:35", "08:35", "1:02:03" yoki soniya → soniya; noto'g'ri bo'lsa null. */
+export function parseTimestamp(value: string): number | null {
+  const trimmed = value.trim();
+  if (/^\d{1,5}$/.test(trimmed)) return Number(trimmed);
+  const match = /^(?:(\d{1,2}):)?(\d{1,2}):(\d{2})$/.exec(trimmed);
+  if (!match) return null;
+  const [, hours, minutes, seconds] = match;
+  if (Number(seconds) > 59 || (hours !== undefined && Number(minutes) > 59)) return null;
+  return Number(hours ?? 0) * 3600 + Number(minutes) * 60 + Number(seconds);
+}
+
+export const NOTE_MAX = 1000;
+export const MAX_TIME_SECONDS = 21600;
+
+export const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+export const isUuid = (value: unknown): value is string => typeof value === "string" && UUID_PATTERN.test(value);
+
+/** Dars maydonlari (Admin formasi). Xato bo'lsa birinchi noto'g'ri maydon nomi. */
+export interface LessonFields {
+  title: string;
+  subject: string;
+  grade: number;
+  topic: string;
+  lessonType: LessonType;
+  objective: string;
+  description: string | null;
+  instructions: string | null;
+  mapId: string | null;
+  rubricId: string | null;
+}
+export type LessonFieldError = "title" | "subject" | "grade" | "topic" | "lessonType" | "objective" | "description" | "instructions" | "mapId" | "rubricId";
+
+export function parseLessonFields(formData: FormData): { ok: true; value: LessonFields } | { ok: false; error: LessonFieldError } {
+  const get = (name: string) => {
+    const value = formData.get(name);
+    return typeof value === "string" ? value.normalize("NFC").trim() : "";
+  };
+  const title = get("title");
+  if (title.length < 3 || title.length > 200) return { ok: false, error: "title" };
+  const subject = get("subject") || "Ona tili";
+  if (subject.length < 2 || subject.length > 80) return { ok: false, error: "subject" };
+  const grade = Number(get("grade"));
+  if (!(GRADES as readonly number[]).includes(grade)) return { ok: false, error: "grade" };
+  const topic = get("topic");
+  if (topic.length < 2 || topic.length > 200) return { ok: false, error: "topic" };
+  const lessonType = get("lessonType");
+  if (!(LESSON_TYPES as readonly string[]).includes(lessonType)) return { ok: false, error: "lessonType" };
+  const objective = get("objective");
+  if (objective.length < 10 || objective.length > 1000) return { ok: false, error: "objective" };
+  const description = get("description");
+  if (description.length > 3000) return { ok: false, error: "description" };
+  const instructions = get("instructions");
+  if (instructions.length > 3000) return { ok: false, error: "instructions" };
+  const mapId = get("mapId");
+  if (mapId && !isUuid(mapId)) return { ok: false, error: "mapId" };
+  const rubricId = get("rubricId");
+  if (rubricId && !isUuid(rubricId)) return { ok: false, error: "rubricId" };
+  return {
+    ok: true,
+    value: {
+      title,
+      subject,
+      grade,
+      topic,
+      lessonType: lessonType as LessonType,
+      objective,
+      description: description || null,
+      instructions: instructions || null,
+      mapId: mapId || null,
+      rubricId: rubricId || null,
+    },
+  };
+}
+
+/** Media manzillari (server orqali; brauzer Supabase'ga to'g'ridan-to'g'ri murojaat qilmaydi — CSP). */
+export const videoUrl = (lessonId: string, version?: string) => `/api/observation/lessons/${lessonId}/video${version ? `?v=${encodeURIComponent(version)}` : ""}`;
+export const posterUrl = (lessonId: string, version?: string) => `/api/observation/lessons/${lessonId}/poster${version ? `?v=${encodeURIComponent(version)}` : ""}`;
+
+/** Video yuklash: MP4 (H.264), hajm chegarasi — Storage sozlamasiga qarab; ilova tomonida 2 GiB. */
+export const MAX_VIDEO_BYTES = 2 * 1024 * 1024 * 1024;
+export const MAX_POSTER_BYTES = 5 * 1024 * 1024;

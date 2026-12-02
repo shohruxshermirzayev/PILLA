@@ -1,0 +1,197 @@
+# P moduli — Pedagogik kuzatuv: metodik asos (QORALAMA)
+
+Fayllar:
+
+- Diagnostik xarita: `supabase/content/pedagogical-observation/diagnostic-map.v1.json`
+- Baholash rubrikasi: `supabase/content/pedagogical-observation/rubric.v1.json`
+
+## 1. Holat
+
+**Bu hujjat QORALAMA.** U loyiha egasi va ekspert-metodist koʻrib chiqishi uchun tayyorlangan. Ekspert tasdiqlamaguncha xarita va rubrika tasdiqlangan metodik vosita sifatida ishlatilmasligi kerak. Matnda biror rasmiy hujjat, standart, muallif yoki statistikaga havola yoʻq va ataylab qoʻyilmagan: tasdiqlash jarayonida kerakli manbalarni ekspert oʻzi qoʻshadi.
+
+Ekspert aynan quyidagilarni tekshirishi soʻraladi:
+
+1. Kuzatuv boʻlimlari va koʻrsatkichlar boshlangʻich sinf ona tili darsining haqiqiy amaliyotiga mosmi (savod oʻrgatish, oʻqish, grammatika, imlo, nutq oʻstirish darslari uchun).
+2. Koʻrsatkich matnlarida metodik atamalar toʻgʻri ishlatilganmi (masalan, «tovush» va «harf», «bogʻlanishli nutq», «izohli diktant», «tabaqalashtirilgan topshiriq»).
+3. Rubrika mezonlarining vaznlari pedagogik ahamiyatga mosmi.
+4. Har bir mezon uchun 1–4 daraja tavsiflari bir-biridan aniq farqlanadimi va ularni Expert bir xil talqin qila oladimi.
+5. Natija chegaralari (88 / 75 / 50) maqsadga muvofiqmi.
+6. Rus va ingliz tarjimalari metodik jihatdan aniqmi (atamalar mos keladimi).
+7. Talaba uchun ish hajmi (taxminan 45–60 daqiqa) realmi.
+
+## 2. Modul maqsadi va kompetensiyalar
+
+**Maqsad:** boʻlajak boshlangʻich sinf oʻqituvchisi namunali ona tili darsini tizimli kuzatish, kuzatganini dalil bilan qayd etish, ona tili oʻqitish metodikasi va 6–10 yoshli bolalarning yosh xususiyatlari nuqtai nazaridan tahlil qilish va asoslangan takliflar berish koʻnikmasini egallaydi.
+
+Quyidagi 10 kompetensiya egasining topshirigʻidagi yoʻnalishlar asosida ifodalangan. **Diqqat:** kompetensiyalarning rasmiy roʻyxati repozitoriyda hali yoʻq (qarorlar jurnalidagi O-06 ochiq). Agar egasining roʻyxati boshqacha soʻzlangan boʻlsa, jadval shu roʻyxatga moslab qayta yoziladi; xarita va rubrika tuzilmasi oʻzgarmaydi.
+
+| № | Kompetensiya | Xarita boʻlimlari | Rubrika mezonlari |
+|---|---|---|---|
+| 1 | Dars maqsadi va kutilgan natijalarni aniqlay olish | `lesson_goal` | `goal_understanding` |
+| 2 | Dars tuzilmasi va bosqichlarini (tashkiliy qism, faollashtirish, yangi mavzu, mustahkamlash, yakun) ajrata olish | `lesson_opening`, `new_topic_explanation`, `time_management` | `observation_accuracy` |
+| 3 | Pedagogik jarayonni xolis kuzatish va vaqt belgili dalil bilan qayd etish | barcha kuzatuv boʻlimlari (dalil talabi) | `evidence_quality`, `observation_accuracy` |
+| 4 | Ona tiliga xos metod va topshiriqlarni tahlil qilish | `native_language_methods`, `new_topic_explanation` | `methodological_analysis` |
+| 5 | Oʻquvchilar nutqiy faoliyatini baholash | `pupil_speech` | `methodological_analysis` |
+| 6 | Oʻquvchilar faolligi, mustaqil va hamkorlikdagi ishini tahlil qilish | `independent_collaborative_work`, `pupil_engagement` | `methodological_analysis`, `observation_accuracy` |
+| 7 | Yosh xususiyatlari va tabaqalashtirishni hisobga olishni baholash | `teacher_approach` | `methodological_analysis` |
+| 8 | Baholash va qayta aloqa sifatini tahlil qilish | `assessment_feedback` | `methodological_analysis` |
+| 9 | Metodik muammolarni aniqlash va asoslangan takliflar berish | `lesson_strengths`, `problems_and_improvements` | `problem_identification`, `improvement_justification` |
+| 10 | Umumiy pedagogik xulosa chiqarish va kasbiy refleksiya | `overall_conclusion` | `conclusion_reflection` |
+
+## 3. Kuzatuv jarayoni
+
+1. **Koʻrish.** Talaba namuna dars videosini (taxminan 40 daqiqa) koʻradi. Zarur boʻlsa toʻxtatib, qaytarib koʻradi.
+2. **Vaqt belgili izohlar.** Koʻrish davomida muhim lahzalarni videoning aniq vaqtiga bogʻlab yozadi: kim, nima dedi yoki qildi. Izoh voqeani tavsiflaydi, baho bermaydi (masalan, «12:40 — oʻqituvchi «olma» soʻzini boʻgʻinlarga ajratishni soʻradi, uch oʻquvchi xato qildi», «yaxshi tushuntirdi» emas).
+3. **Xarita.** Talaba 13 boʻlimni toʻldiradi: koʻrsatkichlarni belgilaydi, izohlarini boʻlimlarga biriktiradi va tahlil matnini yozadi. Bitta izoh bir nechta boʻlimga biriktirilishi mumkin.
+4. **Topshirish.** Ilova majburiy maydonlarni (tahlil matni uzunligi, biriktirilgan izohlar soni) tekshiradi. Bu tekshiruv faqat toʻliqlikni nazorat qiladi, mazmunni baholamaydi.
+5. **Expert tekshiruvi.** Expert (metodist) tahlilni rubrika boʻyicha baholaydi: har bir mezonga 1–4 daraja qoʻyadi va izoh yozadi.
+6. **Qayta aloqa va qayta topshirish.** Talaba daraja, umumiy natija va Expert izohlarini koʻradi. Natija past boʻlsa yoki Expert soʻrasa, talaba tahlilni qayta ishlab, yana topshiradi.
+
+**Vaqt hisobi (taxminiy, video koʻrishdan tashqari):** 34 koʻrsatkichni belgilash — 5–7 daqiqa; 10 kuzatuv boʻlimi tahlili (eng kamida 80–120 belgi) — 25–30 daqiqa; 3 sintez boʻlimi (150–300 belgi) — 15–20 daqiqa. Jami taxminan 45–60 daqiqa. Izohlar koʻrish vaqtida yoziladi, shuning uchun alohida vaqt hisoblanmagan.
+
+## 4. Xarita tuzilmasining asoslanishi
+
+### 4.1. Boʻlimlar
+
+Egasining topshirigʻidagi 15 yoʻnalish 13 boʻlimga joylashtirildi: 10 ta kuzatuv va 3 ta sintez boʻlimi.
+
+| № | Boʻlim (`code`) | Guruh | Koʻrsatkich | Kamida izoh | Kamida belgi | Yoʻnalish |
+|---|---|---|---|---|---|---|
+| 1 | `lesson_goal` | kuzatuv | 4 | 1 | 100 | 1 |
+| 2 | `lesson_opening` | kuzatuv | 3 | 1 | 80 | 2, 3 |
+| 3 | `new_topic_explanation` | kuzatuv | 3 | 2 | 120 | 4 |
+| 4 | `native_language_methods` | kuzatuv | 4 | 2 | 120 | 5 |
+| 5 | `pupil_speech` | kuzatuv | 3 | 2 | 100 | 6 |
+| 6 | `independent_collaborative_work` | kuzatuv | 3 | 1 | 80 | 7 |
+| 7 | `pupil_engagement` | kuzatuv | 3 | 1 | 80 | 8 |
+| 8 | `teacher_approach` | kuzatuv | 4 | 2 | 120 | 9 |
+| 9 | `time_management` | kuzatuv | 3 | 2 | 100 | 10 |
+| 10 | `assessment_feedback` | kuzatuv | 4 | 2 | 100 | 11 |
+| 11 | `lesson_strengths` | sintez | — | 0 | 150 | 12 |
+| 12 | `problems_and_improvements` | sintez | — | 1 | 300 | 13, 14 |
+| 13 | `overall_conclusion` | sintez | — | 0 | 200 | 15 |
+
+Har bir boʻlimning vazifasi:
+
+- **Dars maqsadi** — qolgan barcha tahlil uchun tayanch: maqsadni bilmasdan usul yoki vaqt taqsimotini baholab boʻlmaydi. Talaba maqsadni ona tili darsining yoʻnalishiga (savod oʻrgatish, oʻqish, grammatika, imlo, nutq oʻstirish) bogʻlaydi.
+- **Tashkiliy qism va faollashtirish** — boshlangʻich sinfda tashkiliy qism odatda bir necha daqiqa davom etadi va oldingi bilimni faollashtirish bilan uzviy bogʻlanadi, shuning uchun ikki yoʻnalish bitta boʻlimga birlashtirildi (pastga qarang).
+- **Yangi mavzuni tushuntirish** — qoida tayyor holda berilganmi yoki til misollaridan keltirib chiqarilganmi, lingvistik maʼlumot toʻgʻrimi («tovush» va «harf» farqi kabi kichik yoshda koʻp uchraydigan chalkashliklar), koʻrgazmalilik bormi.
+- **Ona tiliga xos metodlar** — modulning tadqiqot yoʻnalishi bilan bevosita bogʻliq boʻlim: tovush tahlili, boʻgʻinlab oʻqish, lugʻat ishi, imloviy mashqlar, didaktik oʻyinning taʼlimiy maqsadi.
+- **Nutqiy faoliyat** — ona tili darsining asosiy natijalaridan biri oʻquvchi nutqi; toʻliq javob, bogʻlanishli nutq topshirigʻi va oʻquvchi nutqi ulushi alohida kuzatiladi.
+- **Mustaqil va hamkorlikdagi ish** — yoʻriqnoma aniqligi, vazifalar taqsimoti, natijalar muhokamasi.
+- **Faollik va ishtirok** — kim gapirdi, kim jim qoldi, savollar fikrlashni talab qildimi.
+- **Pedagogik yondashuv** — 6–10 yoshli bolalarning yosh xususiyatlari (diqqatning qisqa barqarorligi, harakatga ehtiyoj, koʻrgazmali-obrazli tafakkur), tabaqalashtirish, sinf muhiti va oʻqituvchi nutqining namuna boʻlishi.
+- **Vaqtni boshqarish** — talaba izohlari asosida bosqichlarning vaqt chizigʻini tuzadi; shu sababli bu boʻlim kamida 2 ta izoh talab qiladi.
+- **Baholash va qayta aloqa** — mezonlarning oldindan maʼlumligi, qayta aloqaning aniqligi, xatolar bilan ishlash, oʻz-oʻzini va oʻzaro baholash.
+- **Kuchli tomonlar**, **Muammolar va takliflar**, **Umumiy xulosa** — kuzatuv boʻlimlaridagi maʼlumotni umumlashtiradi; yangi kuzatuv emas, sintez talab qilinadi.
+
+### 4.2. Nima birlashtirildi va nima uchun
+
+- **2 + 3 → `lesson_opening`.** Boshlangʻich sinf darsida tashkiliy qism va oldingi bilimni faollashtirish vaqt jihatidan qisqa va bir-biriga uzviy bogʻlangan. Alohida boʻlim talabani bir xil 3–5 daqiqalik lavha haqida ikki marta yozishga majbur qilardi.
+- **13 + 14 → `problems_and_improvements`.** Taklif faqat aniq muammoga javob boʻlgandagina maʼnoli. Alohida boʻlimlarda talaba muammoni ikki marta qayta yozishi yoki taklifni muammodan uzib qoʻyishi mumkin edi. Birlashgan boʻlimda qatʼiy tartib bor: kuzatilgan voqea (vaqt) → koʻrsatkich → sabab → oʻquvchilarga taʼsiri → muqobil harakat → kutilgan natija. Rubrikada esa muammo va taklif alohida mezon bilan baholanadi, shuning uchun birlashtirish baholash aniqligini kamaytirmaydi.
+- **Kuchli tomonlar (12) alohida qoldirildi**, chunki aks holda talabalar faqat kamchilik izlashga moyil boʻladi; muvozanatli tahlil ijobiy amaliyotni ham dalil bilan koʻrsatishni talab qiladi.
+- **Takrorlanishga yoʻl qoʻyilmadi:** masalan, «tushunilganlikni tekshirish» va «xatolar bilan ishlash» faqat `assessment_feedback` boʻlimida; «oʻqituvchi nutqi namunasi» faqat `teacher_approach` boʻlimida; «koʻrgazmali vositalar» faqat `new_topic_explanation` boʻlimida; «didaktik oʻyin» faqat `native_language_methods` boʻlimida. Koʻrsatkich kodlari butun xarita boʻyicha yagona.
+
+### 4.3. Nega toʻrt xil belgi: kuzatildi / qisman / kuzatilmadi / tegishli emas
+
+- **Ikki xil belgi (ha/yoʻq) yetarli emas:** sinfda koʻp hodisalar qisman roʻy beradi (masalan, maqsad aytildi, lekin oʻquvchi harakati orqali emas). «Qisman» belgisi talabani nozik farqni koʻrishga oʻrgatadi va Expert uchun kuzatuv aniqligining koʻrsatkichi boʻladi.
+- **«Tegishli emas»** alohida kerak, chunki har bir darsda har bir koʻrsatkich boʻlishi shart emas (masalan, oʻqish darsida guruh ishi rejalashtirilmagan boʻlishi mumkin). Usiz talaba «kuzatilmadi» belgisini qoʻyib, oʻqituvchini notoʻgʻri ayblashi mumkin edi.
+- **Koʻrsatkichlar ball bermaydi.** Ular talabaning kuzatuvini tuzilmalashtiradi va Expert uchun tahlilning izchilligini tekshirish vositasi boʻladi. Ball faqat rubrika orqali, Expert tomonidan qoʻyiladi.
+
+### 4.4. Nega dalil majburiy
+
+Metodik tahlilning asosiy xavfi — subyektiv baho («dars yaxshi oʻtdi»). Har bir kuzatuv boʻlimi kamida bitta vaqt belgili izohni talab qiladi; tushuntirish, metodlar, nutq, pedagogik yondashuv, vaqt va baholash boʻlimlarida kamida ikkita, chunki ularda bitta lahzadan umumiy xulosa chiqarish xavfi yuqori. Shunday qilib har bir xulosa quyidagi zanjirga bogʻlanadi:
+
+**kuzatilgan voqea → video vaqti → pedagogik dalil → talabaning tahlili.**
+
+Dalil talabi Expertga ham qulay: u har bir daʼvoni videoning tegishli soniyasida tekshira oladi. Sintez boʻlimlarida dalil ixtiyoriy (kuzatuv boʻlimlaridagi dalillarga tayaniladi), faqat «Muammolar va takliflar» boʻlimida kamida bitta izoh talab qilinadi, chunki dalilsiz muammo daʼvosi adolatsiz tanqidga aylanishi mumkin.
+
+`minChars` qiymatlari faqat juda qisqa, mazmunsiz javoblarning oldini oladi; ular sifat mezoni emas. Sifatni rubrika belgilaydi.
+
+## 5. Rubrika va hisoblash modeli
+
+### 5.1. Mezonlar va vaznlar
+
+| Mezon (`code`) | Vazn | Nima uchun shu vazn |
+|---|---|---|
+| `goal_understanding` — Dars maqsadini tushunish | 10 | Tahlilning boshlangʻich nuqtasi, lekin aniqlash nisbatan sodda vazifa. |
+| `observation_accuracy` — Kuzatish aniqligi | 15 | Xolis va toʻgʻri kuzatuvsiz tahlil ishonchsiz; biroq bu hali tahlil emas. |
+| `evidence_quality` — Dalillar sifati | 20 | Modulning asosiy talabi — har bir xulosa dalilga tayanishi. |
+| `methodological_analysis` — Metodik tahlil sifati | 25 | Eng muhim kasbiy natija: kuzatilganni ona tili metodikasi va yosh xususiyatlari orqali tushuntirish. |
+| `problem_identification` — Muammolarni aniqlash | 10 | Tanqidiy fikrlash; muammo dalil va metodik tahlilga tayanadi. |
+| `improvement_justification` — Takliflarning asoslanganligi | 10 | Kuzatuvdan oʻz amaliyotiga koʻprik. |
+| `conclusion_reflection` — Yakuniy xulosa va refleksiya | 10 | Yaxlit umumlashtirish va kasbiy refleksiya. |
+| **Jami** | **100** | |
+
+Dalillar sifati va metodik tahlil birgalikda 45% ni tashkil etadi: bu modulning «subyektiv baho emas, dalilga asoslangan metodik tahlil» degan asosiy gʻoyasini aks ettiradi. Alohida «rasmiy toʻliqlik» mezoni yoʻq, chunki toʻliqlikni ilova topshirishda tekshiradi; bunga ball berish kuchsiz tahlilni sunʼiy koʻtargan boʻlardi.
+
+### 5.2. Daraja tavsiflarining mantigʻi
+
+Toʻrt daraja: **1 — Boshlangʻich, 2 — Rivojlanayotgan, 3 — Malakali, 4 — Namunali.** Bu analitik rubrika: har bir mezon alohida baholanadi. Tavsiflar quyidagi umumiy tamoyil asosida yozilgan:
+
+- **1** — talab bajarilmagan yoki taassurot va qayta hikoya darajasida;
+- **2** — talab qisman bajarilgan: element bor, lekin dalil, aniqlik yoki asoslash yetishmaydi;
+- **3** — talab toʻliq va toʻgʻri bajarilgan; bu daraja «qabul qilinadigan kasbiy daraja» hisoblanadi;
+- **4** — talabdan yuqori: boʻlimlararo bogʻlanish, muqobillarni solishtirish, ustuvorlik belgilash, oʻz cheklovlarini anglash.
+
+Har bir tavsif kuzatiladigan belgilarga tayanadi (masalan, «har bir asosiy xulosa kamida bitta mos dalilga tayanadi»), «yaxshi», «yetarli» kabi noaniq soʻzlarga emas. Shuning uchun Expert darajani talaba matnidagi aniq belgilarga qarab tanlaydi.
+
+### 5.3. Formula
+
+Ilova quyidagi formulani ishlatadi (oʻzgartirilmaydi):
+
+**foiz = Σ vazn × (daraja / 4)**
+
+Umumiy natija — foizi `min` qiymatidan katta yoki teng boʻlgan birinchi chegara (chegaralar `min` boʻyicha kamayish tartibida).
+
+**Misol.**
+
+| Mezon | Vazn | Daraja | Hissa |
+|---|---|---|---|
+| `goal_understanding` | 10 | 3 | 10 × 3/4 = 7,5 |
+| `observation_accuracy` | 15 | 3 | 15 × 3/4 = 11,25 |
+| `evidence_quality` | 20 | 2 | 20 × 2/4 = 10 |
+| `methodological_analysis` | 25 | 3 | 25 × 3/4 = 18,75 |
+| `problem_identification` | 10 | 2 | 10 × 2/4 = 5 |
+| `improvement_justification` | 10 | 3 | 10 × 3/4 = 7,5 |
+| `conclusion_reflection` | 10 | 4 | 10 × 4/4 = 10 |
+| **Jami** | 100 | | **70** |
+
+70 ≥ 50, lekin 70 < 75 → **Rivojlanayotgan tahlil**. Bu natija pedagogik jihatdan mantiqiy: aksariyat mezonlar «Malakali» boʻlsa-da, eng katta vaznli mezonlardan biri (dalillar) past, shuning uchun talaba dalillarini kuchaytirib qayta ishlashi kerak.
+
+### 5.4. Natija chegaralari
+
+Barcha mezonlar bir xil darajada boʻlsa, foiz quyidagicha boʻladi: hammasi 1 → 25%, 2 → 50%, 3 → 75%, 4 → 100%. Eng past mumkin boʻlgan foiz 25%. Chegaralar oʻrtacha vaznli darajaga bogʻlab tanlandi:
+
+| `min` | Natija | Oʻrtacha vaznli daraja | Maʼnosi |
+|---|---|---|---|
+| 88 | Namunali tahlil | ≈ 3,5 va undan yuqori | Mezonlarning katta qismi (vazn boʻyicha) 4-darajada |
+| 75 | Malakali tahlil | 3,0 va undan yuqori | Oʻrtacha «Malakali» — qabul qilinadigan kasbiy daraja |
+| 50 | Rivojlanayotgan tahlil | 2,0 va undan yuqori | Asos bor, lekin qayta ishlash kerak |
+| 0 | Boshlangʻich daraja | 2,0 dan past (25–49%) | Tahlil asosan taassurotga tayangan |
+
+Izoh: foiz kasr boʻlishi mumkin (masalan, 87,5). 87,5 < 88 boʻlgani uchun bu natija «Malakali» hisoblanadi. 88 chegarasi ataylab 87,5 dan yuqori qoʻyildi: «Namunali» natija uchun yarmidan koʻpi emas, vazn boʻyicha aniq koʻpchilik mezonlar 4-darajada boʻlishi kerak.
+
+### 5.5. Kim baholaydi
+
+**Baholashni faqat Expert (metodist) bajaradi.** Platformada AI yoki avtomatik baholash yoʻq. Ilova faqat Expert qoʻygan darajalardan yuqoridagi formula boʻyicha vaznli jamini ochiq hisoblaydi va har bir mezonning hissasini koʻrsatadi. Topshirishdagi avtomatik tekshiruv faqat majburiy maydonlar toʻldirilganini nazorat qiladi va ballga taʼsir qilmaydi.
+
+## 6. Qoralamani koʻrib chiquvchi ekspert uchun tavsiyalar
+
+1. **Sinov baholash.** Bitta namuna videoga 3–5 ta talaba tahlilini ikki Expert mustaqil baholasin. Daraja farqi koʻpincha 1 dan oshadigan mezonlar tavsifini aniqlashtirish kerak.
+2. **Koʻrsatkichlarni dars turiga qarab tekshirish.** Savod oʻrgatish (1-sinf), oʻqish, grammatika va imlo, nutq oʻstirish darslari uchun koʻrsatkichlarning qaysilari doim «tegishli emas» boʻlib qolayotganini koʻring. Kerak boʻlsa dars turiga xos qoʻshimcha koʻrsatkich qoʻshish yoki koʻrsatkich matnidagi misollarni almashtirish mumkin.
+3. **Atamalar.** Koʻrsatkichlardagi metodik atamalarni amaldagi oʻquv dasturi va darsliklarda ishlatiladigan atamalarga moslang; zarur boʻlsa rasmiy manbalarni metodik hujjatga ekspert qoʻshsin.
+4. **Vaznlar.** Agar modulning birinchi bosqichda asosiy maqsadi kuzatish koʻnikmasi boʻlsa, `observation_accuracy` vaznini oshirib, `conclusion_reflection` vaznini kamaytirish mumkin (yigʻindi 100 boʻlib qolishi shart).
+5. **Namuna tahlillar.** Har bir daraja uchun qisqa namuna parcha (anchor) tayyorlash Expertlar orasidagi kelishuvni oshiradi va talabalar uchun ham tushunarli boʻladi.
+6. **Tarjimalar.** Rus va ingliz matnlaridagi metodik atamalarni ikki tilni biladigan metodist tekshirsin.
+
+## 7. Loyiha egasi uchun ochiq savollar
+
+1. **Kompetensiyalar roʻyxati.** Topshiriqdagi 10 kompetensiyaning rasmiy matni qanday? 2-boʻlimdagi jadval ish varianti; rasmiy roʻyxat (O-06) kelganda moslashtiriladi.
+2. **Qayta topshirish qoidasi.** Qaysi natijada qayta topshirish majburiy? Taklif: «Boshlangʻich daraja» boʻlsa qayta topshirish tavsiya etiladi; qoʻshimcha ravishda `evidence_quality` yoki `methodological_analysis` 1-darajada boʻlsa, umumiy foizdan qatʼi nazar qayta topshirish talab qilinsin. Hozirgi hisoblash modeli bunday shartni qoʻllamaydi — bu ilovada alohida qaror talab qiladi.
+3. **Qayta topshirishlar soni** cheklanadimi va har bir urinish alohida saqlanadimi (oʻsish dinamikasi uchun)?
+4. **Natija kompetensiya profiliga** qanday oʻtadi: rubrika mezonlari 2-boʻlimdagi jadval boʻyicha kompetensiyalarga bogʻlanadimi?
+5. **Dars turlari.** Video kutubxonada qaysi dars turlari boʻladi (savod oʻrgatish, oʻqish, grammatika, nutq oʻstirish)? Agar turlar juda farq qilsa, xaritaning dars turiga xos variantlari kerak boʻlishi mumkin.
+6. **Vaqt.** 45–60 daqiqa video koʻrish vaqtidan tashqari hisoblangan. Bu topshiriqning rejalashtirilgan hajmiga mosmi?
+7. **«Tegishli emas» belgisi** uchun izoh majburiy boʻlsinmi? Bu belgidan suiisteʼmol qilinishining oldini oladi, lekin ish hajmini oshiradi.
+8. **Expert izohi** har bir mezon uchun majburiy boʻlsinmi yoki faqat 1–2 darajalar uchunmi?

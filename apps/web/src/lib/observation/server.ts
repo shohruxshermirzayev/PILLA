@@ -1,0 +1,378 @@
+import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { DATABASE_ERRORS } from "@pilla/shared";
+import {
+  type Answers,
+  type LessonType,
+  type LocalizedText,
+  type MapStructure,
+  mapStructureSchema,
+  type RubricStructure,
+  rubricStructureSchema,
+} from "./shared";
+
+/**
+ * P moduli: server tomonidagi o'qish. Hammasi foydalanuvchining o'z seansi bilan — ruxsatni baza (RLS) beradi:
+ * talaba faqat o'zini, Expert faqat biriktirilgan talabalarni, Admin hammasini ko'radi.
+ */
+
+export const MEDIA_BUCKET = "observation-media";
+
+export type LessonStatus = "draft" | "published" | "archived";
+export type ObservationStatus = "in_progress" | "submitted" | "returned" | "graded";
+
+export interface Lesson {
+  id: string;
+  title: string;
+  subject: string;
+  grade: number;
+  topic: string;
+  lessonType: LessonType;
+  objective: string;
+  description: string | null;
+  instructions: string | null;
+  durationSeconds: number | null;
+  hasVideo: boolean;
+  hasPoster: boolean;
+  videoSizeBytes: number | null;
+  mapId: string | null;
+  rubricId: string | null;
+  status: LessonStatus;
+  consentConfirmedAt: string | null;
+  publishedAt: string | null;
+  updatedAt: string;
+}
+
+const LESSON_COLUMNS =
+  "id, title, subject, grade, topic, lesson_type, objective, description, instructions, duration_seconds, video_path, poster_path, video_size_bytes, map_id, rubric_id, status, consent_confirmed_at, published_at, updated_at";
+
+const str = (value: unknown) => (typeof value === "string" ? value : null);
+
+function toLesson(row: Record<string, unknown>): Lesson {
+  return {
+    id: String(row.id),
+    title: String(row.title),
+    subject: String(row.subject),
+    grade: Number(row.grade),
+    topic: String(row.topic),
+    lessonType: String(row.lesson_type) as LessonType,
+    objective: String(row.objective),
+    description: str(row.description),
+    instructions: str(row.instructions),
+    durationSeconds: row.duration_seconds == null ? null : Number(row.duration_seconds),
+    hasVideo: typeof row.video_path === "string",
+    hasPoster: typeof row.poster_path === "string",
+    videoSizeBytes: row.video_size_bytes == null ? null : Number(row.video_size_bytes),
+    mapId: str(row.map_id),
+    rubricId: str(row.rubric_id),
+    status: String(row.status) as LessonStatus,
+    consentConfirmedAt: str(row.consent_confirmed_at),
+    publishedAt: str(row.published_at),
+    updatedAt: String(row.updated_at),
+  };
+}
+
+type Loaded<T> = { ok: true; value: T } | { ok: false };
+
+/** Darslar: talabaga — e'lon qilinganlar; kontent tayyorlovchiga — hammasi (RLS). */
+export async function loadLessons(session: SupabaseClient, options: { status?: LessonStatus } = {}): Promise<Loaded<Lesson[]>> {
+  let query = session.from("po_lessons").select(LESSON_COLUMNS).order("grade").order("published_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false }).limit(500);
+  if (options.status) query = query.eq("status", options.status);
+  const { data, error } = await query;
+  if (error) return { ok: false };
+  return { ok: true, value: ((data ?? []) as unknown as Record<string, unknown>[]).map(toLesson) };
+}
+
+export async function loadLesson(session: SupabaseClient, id: string): Promise<Loaded<Lesson | null>> {
+  const { data, error } = await session.from("po_lessons").select(LESSON_COLUMNS).eq("id", id).maybeSingle();
+  if (error) return { ok: false };
+  return { ok: true, value: data ? toLesson(data as unknown as Record<string, unknown>) : null };
+}
+
+/** Darsning ichki fayl yo'llari (media manzillari uchun; brauzerga berilmaydi). */
+export async function loadLessonMediaPaths(session: SupabaseClient, id: string): Promise<{ video: string | null; poster: string | null } | null> {
+  const { data, error } = await session.from("po_lessons").select("video_path, poster_path").eq("id", id).maybeSingle();
+  if (error || !data) return null;
+  return { video: str(data.video_path), poster: str(data.poster_path) };
+}
+
+export interface Version<T> {
+  id: string;
+  code: string;
+  version: number;
+  title: LocalizedText;
+  structure: T;
+  status: "draft" | "approved" | "retired";
+  approvedAt: string | null;
+  createdAt: string;
+}
+
+function toVersion<T>(row: Record<string, unknown>, parse: (value: unknown) => T | null): Version<T> | null {
+  const structure = parse(row.structure);
+  if (!structure) return null;
+  return {
+    id: String(row.id),
+    code: String(row.code),
+    version: Number(row.version),
+    title: row.title as LocalizedText,
+    structure,
+    status: String(row.status) as Version<T>["status"],
+    approvedAt: str(row.approved_at),
+    createdAt: String(row.created_at),
+  };
+}
+
+const parseMap = (value: unknown) => {
+  const parsed = mapStructureSchema.safeParse(value);
+  return parsed.success ? parsed.data : null;
+};
+const parseRubric = (value: unknown) => {
+  const parsed = rubricStructureSchema.safeParse(value);
+  return parsed.success ? parsed.data : null;
+};
+
+const VERSION_COLUMNS = "id, code, version, title, structure, status, approved_at, created_at";
+
+export async function loadMaps(session: SupabaseClient): Promise<Loaded<Version<MapStructure>[]>> {
+  const { data, error } = await session.from("po_maps").select(VERSION_COLUMNS).order("code").order("version", { ascending: false });
+  if (error) return { ok: false };
+  return { ok: true, value: ((data ?? []) as unknown as Record<string, unknown>[]).map((row) => toVersion(row, parseMap)).filter((v): v is Version<MapStructure> => v !== null) };
+}
+
+export async function loadRubrics(session: SupabaseClient): Promise<Loaded<Version<RubricStructure>[]>> {
+  const { data, error } = await session.from("po_rubrics").select(VERSION_COLUMNS).order("code").order("version", { ascending: false });
+  if (error) return { ok: false };
+  return { ok: true, value: ((data ?? []) as unknown as Record<string, unknown>[]).map((row) => toVersion(row, parseRubric)).filter((v): v is Version<RubricStructure> => v !== null) };
+}
+
+export async function loadMap(session: SupabaseClient, id: string): Promise<Loaded<Version<MapStructure> | null>> {
+  const { data, error } = await session.from("po_maps").select(VERSION_COLUMNS).eq("id", id).maybeSingle();
+  if (error) return { ok: false };
+  return { ok: true, value: data ? toVersion(data as unknown as Record<string, unknown>, parseMap) : null };
+}
+
+export async function loadRubric(session: SupabaseClient, id: string): Promise<Loaded<Version<RubricStructure> | null>> {
+  const { data, error } = await session.from("po_rubrics").select(VERSION_COLUMNS).eq("id", id).maybeSingle();
+  if (error) return { ok: false };
+  return { ok: true, value: data ? toVersion(data as unknown as Record<string, unknown>, parseRubric) : null };
+}
+
+export interface Note {
+  id: string;
+  atSeconds: number;
+  sectionCode: string | null;
+  body: string;
+}
+
+export interface Observation {
+  id: string;
+  lessonId: string;
+  studentId: string;
+  status: ObservationStatus;
+  answers: Answers;
+  lastPositionSeconds: number;
+  startedAt: string;
+  updatedAt: string;
+  submittedAt: string | null;
+}
+
+function toObservation(row: Record<string, unknown>): Observation {
+  return {
+    id: String(row.id),
+    lessonId: String(row.lesson_id),
+    studentId: String(row.student_id),
+    status: String(row.status) as ObservationStatus,
+    answers: (row.answers ?? {}) as Answers,
+    lastPositionSeconds: Number(row.last_position_seconds ?? 0),
+    startedAt: String(row.started_at),
+    updatedAt: String(row.updated_at),
+    submittedAt: str(row.submitted_at),
+  };
+}
+
+const OBSERVATION_COLUMNS = "id, lesson_id, student_id, status, answers, last_position_seconds, started_at, updated_at, submitted_at";
+
+/** Kirgan foydalanuvchining kuzatuvlari (bosh sahifa va kutubxona holati uchun). */
+export async function loadMyObservations(session: SupabaseClient, userId: string): Promise<Loaded<Observation[]>> {
+  const { data, error } = await session.from("po_observations").select(OBSERVATION_COLUMNS).eq("student_id", userId).order("updated_at", { ascending: false }).limit(500);
+  if (error) return { ok: false };
+  return { ok: true, value: ((data ?? []) as unknown as Record<string, unknown>[]).map(toObservation) };
+}
+
+export async function loadObservation(session: SupabaseClient, id: string): Promise<Loaded<Observation | null>> {
+  const { data, error } = await session.from("po_observations").select(OBSERVATION_COLUMNS).eq("id", id).maybeSingle();
+  if (error) return { ok: false };
+  return { ok: true, value: data ? toObservation(data as unknown as Record<string, unknown>) : null };
+}
+
+export async function loadMyObservationForLesson(session: SupabaseClient, userId: string, lessonId: string): Promise<Loaded<Observation | null>> {
+  const { data, error } = await session.from("po_observations").select(OBSERVATION_COLUMNS).eq("student_id", userId).eq("lesson_id", lessonId).maybeSingle();
+  if (error) return { ok: false };
+  return { ok: true, value: data ? toObservation(data as unknown as Record<string, unknown>) : null };
+}
+
+export async function loadNotes(session: SupabaseClient, observationId: string): Promise<Loaded<Note[]>> {
+  const { data, error } = await session.from("po_notes").select("id, at_seconds, section_code, body").eq("observation_id", observationId).order("at_seconds").order("created_at");
+  if (error) return { ok: false };
+  return {
+    ok: true,
+    value: ((data ?? []) as Record<string, unknown>[]).map((row) => ({ id: String(row.id), atSeconds: Number(row.at_seconds), sectionCode: str(row.section_code), body: String(row.body) })),
+  };
+}
+
+export interface Review {
+  id: string;
+  reviewerId: string;
+  decision: "graded" | "returned";
+  scores: Record<string, number>;
+  percent: number;
+  bandIndex: number;
+  strengths: string | null;
+  improvements: string | null;
+  recommendations: string | null;
+  createdAt: string;
+}
+
+export interface Submission {
+  id: string;
+  observationId: string;
+  attempt: number;
+  mapId: string;
+  rubricId: string;
+  answers: Answers;
+  notes: { id: string; at_seconds: number; section_code: string | null; body: string }[];
+  submittedAt: string;
+  reviews: Review[];
+}
+
+/** Kuzatuvning barcha topshirishlari (yangisi birinchi) va ularning baholari (yangisi birinchi). */
+export async function loadSubmissions(session: SupabaseClient, observationId: string): Promise<Loaded<Submission[]>> {
+  const { data, error } = await session
+    .from("po_submissions")
+    .select("id, observation_id, attempt, map_id, rubric_id, answers, notes, submitted_at, po_reviews(id, reviewer_id, decision, scores, percent, band_index, strengths, improvements, recommendations, created_at)")
+    .eq("observation_id", observationId)
+    .order("attempt", { ascending: false });
+  if (error) return { ok: false };
+  return {
+    ok: true,
+    value: ((data ?? []) as Record<string, unknown>[]).map((row) => ({
+      id: String(row.id),
+      observationId: String(row.observation_id),
+      attempt: Number(row.attempt),
+      mapId: String(row.map_id),
+      rubricId: String(row.rubric_id),
+      answers: (row.answers ?? {}) as Answers,
+      notes: (row.notes ?? []) as Submission["notes"],
+      submittedAt: String(row.submitted_at),
+      reviews: ((row.po_reviews ?? []) as Record<string, unknown>[])
+        .map((review) => ({
+          id: String(review.id),
+          reviewerId: String(review.reviewer_id),
+          decision: String(review.decision) as Review["decision"],
+          scores: (review.scores ?? {}) as Record<string, number>,
+          percent: Number(review.percent),
+          bandIndex: Number(review.band_index),
+          strengths: str(review.strengths),
+          improvements: str(review.improvements),
+          recommendations: str(review.recommendations),
+          createdAt: String(review.created_at),
+        }))
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+    })),
+  };
+}
+
+export interface QueueItem {
+  submissionId: string;
+  observationId: string;
+  lessonId: string;
+  lessonTitle: string;
+  studentName: string;
+  studentGroup: string | null;
+  attempt: number;
+  status: ObservationStatus;
+  submittedAt: string;
+}
+
+export async function loadReviewQueue(session: SupabaseClient): Promise<Loaded<QueueItem[]>> {
+  const { data, error } = await session.rpc("po_review_queue");
+  if (error) return { ok: false };
+  return {
+    ok: true,
+    value: ((data ?? []) as Record<string, unknown>[]).map((row) => ({
+      submissionId: String(row.submission_id),
+      observationId: String(row.observation_id),
+      lessonId: String(row.lesson_id),
+      lessonTitle: String(row.lesson_title),
+      studentName: `${String(row.student_last_name ?? "")} ${String(row.student_first_name ?? "")}`.trim(),
+      studentGroup: str(row.student_group),
+      attempt: Number(row.attempt),
+      status: String(row.status) as ObservationStatus,
+      submittedAt: String(row.submitted_at),
+    })),
+  };
+}
+
+export interface Statistics {
+  lessonsPublished: number;
+  lessonsDraft: number;
+  inProgress: number;
+  submitted: number;
+  returned: number;
+  graded: number;
+  averagePercent: number | null;
+}
+
+export async function loadStatistics(session: SupabaseClient): Promise<Loaded<Statistics>> {
+  const { data, error } = await session.rpc("po_statistics");
+  if (error || !data) return { ok: false };
+  const value = data as Record<string, unknown>;
+  return {
+    ok: true,
+    value: {
+      lessonsPublished: Number(value.lessons_published ?? 0),
+      lessonsDraft: Number(value.lessons_draft ?? 0),
+      inProgress: Number(value.observations_in_progress ?? 0),
+      submitted: Number(value.observations_submitted ?? 0),
+      returned: Number(value.observations_returned ?? 0),
+      graded: Number(value.observations_graded ?? 0),
+      averagePercent: value.average_percent == null ? null : Number(value.average_percent),
+    },
+  };
+}
+
+/** Kirgan foydalanuvchining P modulidagi vakolatlari (sahifalarni ko'rsatish uchun; himoya bazada). */
+export interface Capabilities {
+  userId: string;
+  canEdit: boolean;
+  canManage: boolean;
+  canReview: boolean;
+}
+
+export async function loadCapabilities(session: SupabaseClient, userId: string): Promise<Capabilities | null> {
+  const [roles, assignments] = await Promise.all([
+    session.from("user_roles").select("role_code").eq("user_id", userId).is("revoked_at", null).is("scope_type", null),
+    session.from("expert_assignments").select("id").eq("expert_id", userId).eq("module_code", "pedagogical_observation").is("revoked_at", null).limit(1),
+  ]);
+  if (roles.error) return null;
+  const codes = (roles.data ?? []).map((row) => String(row.role_code));
+  const isAdmin = codes.includes("admin");
+  const isModuleExpert = codes.includes("expert") && (assignments.data ?? []).length > 0;
+  return { userId, canManage: isAdmin, canEdit: isAdmin || isModuleExpert, canReview: isAdmin || codes.includes("expert") };
+}
+
+export type ActionError = "notFound" | "invalidState" | "invalid" | "failed";
+
+export function mapDatabaseError(code: string | undefined): ActionError {
+  switch (code) {
+    case DATABASE_ERRORS.notFound:
+      return "notFound";
+    case DATABASE_ERRORS.invalidState:
+      return "invalidState";
+    case "22023":
+    case "23514":
+      return "invalid";
+    default:
+      return "failed";
+  }
+}
