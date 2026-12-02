@@ -270,7 +270,13 @@ async function saveFirstPage(id: string, doc: ManifestDocument): Promise<string 
 async function ensurePhoto(): Promise<string> {
   if (!photoPath) return "manifestda yo'q";
   await page.goto(listUrl);
-  if (!(await page.getByText(label.photoNone, { exact: true }).isVisible())) return "allaqachon yuklangan";
+  // Sahifa (oqim bilan) to'liq chizilishini kutish: surat bo'limidagi yuklash maydoni ko'ringach holat aniq.
+  // Maydon yorlig'i surat bor-yo'qligini bildiradi ("Surat yuklash" yoki "Suratni almashtirish").
+  const fileLabel = page.locator('label[for="owner-photo-file"]');
+  await fileLabel.waitFor({ state: "visible" });
+  const labelText = (await fileLabel.textContent())?.trim();
+  if (labelText === label.photoReplace) return "allaqachon yuklangan";
+  if (labelText !== label.photoUpload) throw new Error("Surat bo'limining holatini aniqlab bo'lmadi");
   const form = page.locator('form[action="/api/admin/portfolio/photo"]').filter({ has: page.locator('input[type="file"]') });
   await form.locator('input[type="file"]').setInputFiles(photoPath);
   await form.getByRole("button", { name: label.photoSave, exact: true }).click();

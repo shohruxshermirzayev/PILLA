@@ -15,7 +15,7 @@ Kim uchun: loyiha egasi va ishni davom ettiradigan sessiya. Branch: `feat/portfo
 | Dizayn: hujjat sahifasi (ma'lumotlar, oldingi/keyingi), Admin ro'yxati guruhlab, ochiq ro'yxat | ✅ |
 | Yig'ilgan server testlari: bo'sh, xato, guruhlar 4 tilda, hujjat sahifasi, topilmagan hujjat | ✅ 4 ta yangi |
 | `feat/portfolio-launch` GitHub'da, CI | ✅ push qilingan; CI natijasi — git tarixi va yakuniy hisobot |
-| Haqiqiy 13 hujjatni yuklash | ⏸ egasining ruxsatini kutadi (Admin kirishi va TOTP — egasi) |
+| Haqiqiy 13 hujjatni yuklash | ✅ 2026-12-02: Admin sahifasi orqali yuklandi va e'lon qilindi; xesh va nom bo'yicha 13/13 mos; profil surati yuklandi; qayta ishga tushirish — o'zgarishsiz |
 
 **Ma'lum cheklovlar:**
 - Topilmagan hujjat manzili HTTP 200 qaytaradi (`noindex` va "topilmadi" mazmuni bilan). Sabab: `cacheComponents` da sahifa oqim bilan yuboriladi. Haqiqiy 404 uchun e'lon qilinganlar ro'yxatini keshlash kerak — e'lon bekor qilinganda kesh xavfi sababli qilinmadi.
