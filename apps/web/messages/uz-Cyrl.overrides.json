@@ -4,5 +4,20 @@
   "Auth.fields.username.placeholder": "aziza_karimova",
   "Auth.fields.email.placeholder": "aziza@example.uz",
   "Mfa.setup.body": "Ҳисобингизни қўшимча ҳимоя қилиш учун ёқинг. Телефонингиздаги аутентификатор иловаси (масалан, Google Authenticator ёки Microsoft Authenticator) ҳар 30 сонияда янги код беради; ёқилгандан кейин киришда парол билан бирга шу код сўралади. Администратор ва экспертларга тавсия этилади.",
-  "Portfolio.owner.position": "Наманган давлат педагогика институти Педагогика факультети Бошланғич таълим инновациялари кафедраси доценти, педагогика фанлари бўйича фалсафа доктори (PhD)"
+  "Portfolio.owner.position": "Наманган давлат педагогика институти Педагогика факультети Бошланғич таълим инновациялари кафедраси доценти, педагогика фанлари бўйича фалсафа доктори (PhD)",
+  "Observation.notes.hint": "Ёзишни бошлаганингизда видеонинг жорий вақти олинади. Ctrl ёки Cmd + Enter — сақлаш.",
+  "Observation.manage.media.chooseVideo": "Видео файл (MP4)",
+  "Observation.manage.media.replaceVideo": "Видеони алмаштириш (MP4)",
+  "Observation.manage.media.videoHint": "MP4 (H.264), 2 ГБ гача. Видео алмаштирилса, розиликни қайта тасдиқлаш керак.",
+  "Observation.manage.media.posterHint": "JPEG, PNG ёки WebP, 5 МБ гача; 16:9 нисбат тавсия этилади.",
+  "Observation.manage.versions.editHint": "JSON кўринишида. Сақлашдан олдин тузилма текширилади.",
+  "Observation.manage.versions.codeHint": "Лотин кичик ҳарфлари, рақам ва пастки чизиқ; масалан, diagnostic_map.",
+  "Observation.manage.versions.titleLabel": "Номи (JSON: uz, ru, en)",
+  "Observation.manage.versions.structureLabel": "Тузилма (JSON)",
+  "Observation.manage.versions.titleJson": "Номи тўғри JSON эмас.",
+  "Observation.manage.versions.structureJson": "Тузилма тўғри JSON эмас.",
+  "Observation.errors.json": "JSON матнида синтаксис хатоси бор.",
+  "Observation.errors.code": "Код лотин кичик ҳарфи билан бошлансин ва 3–41 белги бўлсин (a–z, 0–9, _).",
+  "Observation.errors.videoType": "Видео MP4 форматида бўлсин.",
+  "Observation.errors.posterType": "Муқова JPEG, PNG ёки WebP бўлсин."
 }

@@ -11,12 +11,12 @@ export const MODULE_CODE = "pedagogical_observation";
 /** Matn 4 tilda: uz (lotin) majburiy; o'zbek kirill bo'lmasa lotindan transliteratsiya qilinadi. */
 export type LocalizedText = { uz: string; ru?: string; en?: string; "uz-Cyrl"?: string };
 
-export function pickText(text: LocalizedText | null | undefined, locale: Locale | string): string {
+export function pickText(text: Partial<LocalizedText> | null | undefined, locale: Locale | string): string {
   if (!text) return "";
   const own = (text as Record<string, string | undefined>)[locale];
   if (own) return own;
-  if (locale === "uz-Cyrl") return latinToCyrillic(text.uz);
-  return text.uz;
+  if (!text.uz) return "";
+  return locale === "uz-Cyrl" ? latinToCyrillic(text.uz) : text.uz;
 }
 
 export const LESSON_TYPES = ["new_knowledge", "reinforcement", "repetition", "assessment", "combined", "non_traditional"] as const;
@@ -186,6 +186,12 @@ export function parseTimestamp(value: string): number | null {
 
 export const NOTE_MAX = 1000;
 export const MAX_TIME_SECONDS = 21600;
+
+/**
+ * `[id]` sahifalari uchun yig'ish paytidagi namunaviy parametr (Cache Components kamida bittasini talab qiladi:
+ * sahifa qobig'i oldindan tayyorlanadi). Bunday yozuv yo'q — so'rovda "topilmadi" qaytadi.
+ */
+export const PLACEHOLDER_ID = "00000000-0000-0000-0000-000000000000";
 
 export const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 export const isUuid = (value: unknown): value is string => typeof value === "string" && UUID_PATTERN.test(value);

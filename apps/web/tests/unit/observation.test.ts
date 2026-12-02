@@ -1,0 +1,201 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import {
+  bandIndex,
+  formatTimestamp,
+  isUuid,
+  mapStructureSchema,
+  type MapStructure,
+  parseLessonFields,
+  parseTimestamp,
+  pickText,
+  rubricStructureSchema,
+  type RubricStructure,
+  sanitizeAnswers,
+  scorePercent,
+  sectionGaps,
+} from "@/lib/observation/shared";
+import { signatureGuard } from "@/lib/observation/storage";
+
+/** P moduli: umumiy qoidalar (src/lib/observation/shared.ts) — bazadagi qoidalar bilan bir xil bo'lishi shart. */
+
+const content = (name: string) => JSON.parse(readFileSync(new URL(`../../../../supabase/content/pedagogical-observation/${name}`, import.meta.url), "utf8")) as Record<string, unknown>;
+const structureOf = (value: Record<string, unknown>) => {
+  const rest = { ...value };
+  for (const key of ["code", "version", "title"]) delete rest[key];
+  return rest;
+};
+
+const t = (uz: string) => ({ uz });
+const MAP: MapStructure = {
+  sections: [
+    {
+      code: "goals",
+      group: "observation",
+      title: t("Maqsad"),
+      indicators: [
+        { code: "goal_stated", text: t("Maqsad aytildi") },
+        { code: "goal_checked", text: t("Maqsad tekshirildi") },
+      ],
+      analysis: { prompt: t("Tahlil"), required: true, minChars: 10 },
+      evidence: { required: true, min: 1 },
+    },
+    {
+      code: "conclusion",
+      group: "synthesis",
+      title: t("Xulosa"),
+      indicators: [],
+      analysis: { prompt: t("Xulosa"), required: true, minChars: 5 },
+      evidence: { required: false, min: 0 },
+    },
+  ],
+};
+const RUBRIC: RubricStructure = {
+  levels: [1, 2, 3, 4].map((value) => ({ value, label: t(String(value)) })),
+  criteria: [
+    { code: "evidence_quality", title: t("Dalil"), weight: 60 },
+    { code: "conclusion_quality", title: t("Xulosa"), weight: 40 },
+  ],
+  bands: [
+    { min: 88, label: t("Yuqori") },
+    { min: 75, label: t("Yaxshi") },
+    { min: 50, label: t("Rivojlanayotgan") },
+    { min: 0, label: t("Boshlang'ich") },
+  ],
+};
+
+describe("P moduli: xarita va rubrika tuzilishi", () => {
+  it("v1 qoralamalar (supabase/content) sxemadan o'tadi: 13 bo'lim, 7 mezon, vaznlar yig'indisi 100", () => {
+    const map = mapStructureSchema.parse(structureOf(content("diagnostic-map.v1.json")));
+    const rubric = rubricStructureSchema.parse(structureOf(content("rubric.v1.json")));
+    expect(map.sections).toHaveLength(13);
+    expect(rubric.criteria).toHaveLength(7);
+    expect(rubric.criteria.reduce((sum, criterion) => sum + criterion.weight, 0)).toBe(100);
+  });
+
+  it("takror kod, vaznlar ≠ 100, o'suvchi bandlar va 0 dan boshlanmagan oxirgi band rad etiladi", () => {
+    expect(mapStructureSchema.safeParse({ sections: [MAP.sections[0], MAP.sections[0]] }).success).toBe(false);
+    expect(rubricStructureSchema.safeParse({ ...RUBRIC, criteria: [{ ...RUBRIC.criteria[0], weight: 50 }, RUBRIC.criteria[1]] }).success).toBe(false);
+    expect(rubricStructureSchema.safeParse({ ...RUBRIC, bands: [...RUBRIC.bands].reverse() }).success).toBe(false);
+    expect(rubricStructureSchema.safeParse({ ...RUBRIC, bands: RUBRIC.bands.slice(0, 3) }).success).toBe(false);
+    expect(rubricStructureSchema.safeParse(RUBRIC).success).toBe(true);
+  });
+});
+
+describe("P moduli: javoblar va to'liqlik", () => {
+  it("noma'lum bo'lim va ko'rsatkich, noto'g'ri baho va bo'sh tahlil tashlanadi; matn NFC ga keltiriladi", () => {
+    const clean = sanitizeAnswers(MAP, {
+      goals: { indicators: { goal_stated: "observed", goal_checked: "excellent", unknown: "observed" }, analysis: "óqituvchi", extra: 1 },
+      conclusion: { analysis: "   " },
+      hacker: { analysis: "x" },
+    });
+    expect(clean).toEqual({ goals: { indicators: { goal_stated: "observed" }, analysis: "ó".normalize("NFC") + "qituvchi" } });
+    expect(sanitizeAnswers(MAP, null)).toEqual({});
+    expect(sanitizeAnswers(MAP, [1, 2])).toEqual({});
+  });
+
+  it("bo'lim kamchiligi: baholanmagan ko'rsatkich, qisqa tahlil va yetishmagan dalil (bazadagi po_missing_sections kabi)", () => {
+    expect(sectionGaps(MAP, {}, [])).toEqual([
+      { code: "goals", unratedIndicators: 2, analysisShortBy: 10, evidenceMissing: 1 },
+      { code: "conclusion", unratedIndicators: 0, analysisShortBy: 5, evidenceMissing: 0 },
+    ]);
+    const answers = { goals: { indicators: { goal_stated: "observed", goal_checked: "not_applicable" }, analysis: "Yetarlicha uzun tahlil" }, conclusion: { analysis: "Xulosa" } } as const;
+    expect(sectionGaps(MAP, answers, [{ section_code: "goals" }])).toEqual([]);
+    expect(sectionGaps(MAP, answers, [{ section_code: null }]).map((gap) => gap.code)).toEqual(["goals"]);
+  });
+});
+
+describe("P moduli: baholash hisobi", () => {
+  it("foiz = Σ vazn × daraja/4 (bazadagi hisob bilan bir xil); to'liq bo'lmagan yoki noto'g'ri ball — null", () => {
+    expect(scorePercent(RUBRIC, { evidence_quality: 3, conclusion_quality: 2 })).toBe(65);
+    expect(scorePercent(RUBRIC, { evidence_quality: 4, conclusion_quality: 4 })).toBe(100);
+    expect(scorePercent(RUBRIC, { evidence_quality: 1, conclusion_quality: 1 })).toBe(25);
+    expect(scorePercent(RUBRIC, { evidence_quality: 3 })).toBeNull();
+    expect(scorePercent(RUBRIC, { evidence_quality: 3, conclusion_quality: 5 })).toBeNull();
+    expect(scorePercent(RUBRIC, { evidence_quality: 2.5, conclusion_quality: 2 })).toBeNull();
+    expect(scorePercent(RUBRIC, { evidence_quality: 3, conclusion_quality: 2, extra: 1 })).toBeNull();
+  });
+
+  it("natija darajasi — kamayish tartibidagi birinchi mos band", () => {
+    expect(bandIndex(RUBRIC, 100)).toBe(0);
+    expect(bandIndex(RUBRIC, 88)).toBe(0);
+    expect(bandIndex(RUBRIC, 87.99)).toBe(1);
+    expect(bandIndex(RUBRIC, 65)).toBe(2);
+    expect(bandIndex(RUBRIC, 0)).toBe(3);
+  });
+});
+
+describe("P moduli: vaqt, matn va maydonlar", () => {
+  it("vaqt belgisi: soniya ↔ m:ss / h:mm:ss", () => {
+    expect(formatTimestamp(0)).toBe("0:00");
+    expect(formatTimestamp(515)).toBe("8:35");
+    expect(formatTimestamp(3723)).toBe("1:02:03");
+    expect(formatTimestamp(-4)).toBe("0:00");
+    expect(parseTimestamp("8:35")).toBe(515);
+    expect(parseTimestamp("08:35")).toBe(515);
+    expect(parseTimestamp("1:02:03")).toBe(3723);
+    expect(parseTimestamp(" 42 ")).toBe(42);
+    for (const bad of ["8:75", "1:60:00", "abc", "", "8:5", "-3"]) expect(parseTimestamp(bad)).toBeNull();
+  });
+
+  it("4 tilda matn: o'z tili, bo'lmasa o'zbekcha; kirill — lotindan transliteratsiya", () => {
+    const text = { uz: "Dars maqsadi", ru: "Цель урока" };
+    expect(pickText(text, "ru")).toBe("Цель урока");
+    expect(pickText(text, "en")).toBe("Dars maqsadi");
+    expect(pickText(text, "uz-Cyrl")).toBe("Дарс мақсади");
+    expect(pickText({ ru: "Только" }, "en")).toBe("");
+    expect(pickText(null, "uz")).toBe("");
+  });
+
+  it("dars maydonlari: chegaralar va birinchi noto'g'ri maydon", () => {
+    const form = (values: Record<string, string>) => {
+      const data = new FormData();
+      for (const [key, value] of Object.entries({ title: "Unli tovushlar", grade: "1", topic: "Unlilar", lessonType: "new_knowledge", objective: "Unli tovushlarni ajrata oladi", ...values })) data.set(key, value);
+      return data;
+    };
+    const ok = parseLessonFields(form({}));
+    expect(ok).toEqual({
+      ok: true,
+      value: { title: "Unli tovushlar", subject: "Ona tili", grade: 1, topic: "Unlilar", lessonType: "new_knowledge", objective: "Unli tovushlarni ajrata oladi", description: null, instructions: null, mapId: null, rubricId: null },
+    });
+    expect(parseLessonFields(form({ title: "ab" }))).toEqual({ ok: false, error: "title" });
+    expect(parseLessonFields(form({ grade: "5" }))).toEqual({ ok: false, error: "grade" });
+    expect(parseLessonFields(form({ lessonType: "lecture" }))).toEqual({ ok: false, error: "lessonType" });
+    expect(parseLessonFields(form({ objective: "qisqa" }))).toEqual({ ok: false, error: "objective" });
+    expect(parseLessonFields(form({ mapId: "not-a-uuid" }))).toEqual({ ok: false, error: "mapId" });
+    expect(isUuid("3f1c2d4e-5a6b-4c7d-8e9f-0a1b2c3d4e5f")).toBe(true);
+    expect(isUuid("3F1C2D4E-5A6B-4C7D-8E9F-0A1B2C3D4E5F")).toBe(false);
+  });
+});
+
+describe("P moduli: yuklanayotgan fayl turi tekshiruvi", () => {
+  const run = async (kind: "video" | "poster", chunks: Uint8Array[], declared: number) => {
+    const source = new ReadableStream<Uint8Array>({
+      start(controller) {
+        for (const chunk of chunks) controller.enqueue(chunk);
+        controller.close();
+      },
+    });
+    const reader = source.pipeThrough(signatureGuard(kind, declared)).getReader();
+    let total = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) return total;
+      total += value.byteLength;
+    }
+  };
+  const mp4 = new Uint8Array([0, 0, 0, 24, ...new TextEncoder().encode("ftypisom"), 0, 0, 2, 0]);
+  const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]);
+
+  it("MP4 (ftyp) va PNG o'tadi, bo'laklarga bo'lingan sarlavha ham", async () => {
+    expect(await run("video", [mp4.subarray(0, 5), mp4.subarray(5)], mp4.byteLength)).toBe(mp4.byteLength);
+    expect(await run("poster", [png], png.byteLength)).toBe(png.byteLength);
+  });
+
+  it("noto'g'ri imzo, e'lon qilinganidan katta tana va juda kichik fayl rad etiladi", async () => {
+    await expect(run("video", [png], png.byteLength)).rejects.toThrow("unexpected file signature");
+    await expect(run("poster", [mp4], mp4.byteLength)).rejects.toThrow("unexpected file signature");
+    await expect(run("video", [mp4, mp4], mp4.byteLength)).rejects.toThrow("body larger than declared");
+    await expect(run("video", [mp4.subarray(0, 6)], 6)).rejects.toThrow("file too small");
+  });
+});

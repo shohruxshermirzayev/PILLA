@@ -1,0 +1,431 @@
+"use client";
+
+import { useLocale, useTranslations } from "next-intl";
+import { useActionState, useEffect, useId, useRef, useState } from "react";
+import {
+  cloneVersionAction,
+  createVersionAction,
+  type ManageState,
+  saveLessonAction,
+  setLessonConsentAction,
+  setLessonStatusAction,
+  setVersionStatusAction,
+  updateDraftVersionAction,
+} from "@/app/[locale]/(app)/observation/actions";
+import { FormMessage, SelectField, TextField } from "@/components/forms/fields";
+import { useRouter } from "@/i18n/navigation";
+import { LESSON_TYPES, localizedTextSchema, mapStructureSchema, MAX_POSTER_BYTES, MAX_VIDEO_BYTES, rubricStructureSchema } from "@/lib/observation/shared";
+import { dangerButton, primaryButton, quietButton, textareaClass } from "./ui";
+
+/** Kontent boshqaruvi formalari (Admin; qoralamani modul Experti ham tayyorlaydi). Ruxsat va holat qoidalari bazada. */
+
+export interface LessonFormValues {
+  id?: string;
+  title: string;
+  subject: string;
+  grade: number;
+  topic: string;
+  lessonType: string;
+  objective: string;
+  description: string;
+  instructions: string;
+  mapId: string;
+  rubricId: string;
+}
+
+export interface VersionOption {
+  id: string;
+  label: string;
+}
+
+function useErrorText() {
+  const te = useTranslations("Observation.errors");
+  return (error: ManageState["error"]) => (error ? te(error) : undefined);
+}
+
+export function LessonForm({ values, maps, rubrics, locked }: { values: LessonFormValues; maps: VersionOption[]; rubrics: VersionOption[]; locked: boolean }) {
+  const t = useTranslations("Observation.manage.form");
+  const tt = useTranslations("Observation.lessonTypes");
+  const errorText = useErrorText();
+  const locale = useLocale();
+  const [state, action, pending] = useActionState<ManageState, FormData>(saveLessonAction, { attempt: 0 });
+  const fieldError = (name: string) => (state.error === name ? errorText(state.error) : undefined);
+  const generalError = state.error && !["title", "subject", "grade", "topic", "lessonType", "objective", "description", "instructions", "mapId", "rubricId"].includes(state.error) ? errorText(state.error) : undefined;
+
+  return (
+    <form action={action} className="grid gap-5" noValidate>
+      {values.id && <input type="hidden" name="id" value={values.id} />}
+      <input type="hidden" name="locale" value={locale} />
+      {generalError && <FormMessage tone="error">{generalError}</FormMessage>}
+      {state.saved && <FormMessage tone="success">{t("saved")}</FormMessage>}
+      <TextField id="lesson-title" name="title" label={t("title")} defaultValue={values.title} error={fieldError("title")} maxLength={200} />
+      <div className="grid gap-5 sm:grid-cols-3">
+        <TextField id="lesson-subject" name="subject" label={t("subject")} defaultValue={values.subject} error={fieldError("subject")} maxLength={80} />
+        <SelectField id="lesson-grade" name="grade" label={t("grade")} defaultValue={String(values.grade)} error={fieldError("grade")}>
+          {[1, 2, 3, 4].map((grade) => (
+            <option key={grade} value={grade}>
+              {t("gradeValue", { grade })}
+            </option>
+          ))}
+        </SelectField>
+        <SelectField id="lesson-type" name="lessonType" label={t("lessonType")} defaultValue={values.lessonType} error={fieldError("lessonType")}>
+          {LESSON_TYPES.map((type) => (
+            <option key={type} value={type}>
+              {tt(type)}
+            </option>
+          ))}
+        </SelectField>
+      </div>
+      <TextField id="lesson-topic" name="topic" label={t("topic")} defaultValue={values.topic} error={fieldError("topic")} maxLength={200} />
+      {(["objective", "description", "instructions"] as const).map((name) => (
+        <div key={name}>
+          <label htmlFor={`lesson-${name}`} className="flex items-baseline justify-between gap-3 text-[0.95rem] font-medium">
+            <span>{t(name)}</span>
+            {name !== "objective" && <span className="text-sm font-normal text-muted">{t("optional")}</span>}
+          </label>
+          <p id={`lesson-${name}-hint`} className="mt-0.5 text-sm text-muted">
+            {t(`${name}Hint`)}
+          </p>
+          <textarea
+            id={`lesson-${name}`}
+            name={name}
+            rows={name === "objective" ? 3 : 5}
+            maxLength={name === "objective" ? 1000 : 3000}
+            defaultValue={values[name]}
+            aria-invalid={fieldError(name) ? true : undefined}
+            aria-describedby={`lesson-${name}-hint${fieldError(name) ? ` lesson-${name}-error` : ""}`}
+            className={`mt-2 ${textareaClass}`}
+          />
+          {fieldError(name) && (
+            <p id={`lesson-${name}-error`} className="mt-1.5 text-sm text-danger">
+              {fieldError(name)}
+            </p>
+          )}
+        </div>
+      ))}
+      <div className="grid gap-5 sm:grid-cols-2">
+        {locked && (
+          <>
+            <input type="hidden" name="mapId" value={values.mapId} />
+            <input type="hidden" name="rubricId" value={values.rubricId} />
+          </>
+        )}
+        <SelectField id="lesson-map" name={locked ? "mapIdView" : "mapId"} label={t("map")} defaultValue={values.mapId} error={fieldError("mapId")} disabled={locked}>
+          <option value="">{t("choose")}</option>
+          {maps.map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.label}
+            </option>
+          ))}
+        </SelectField>
+        <SelectField id="lesson-rubric" name={locked ? "rubricIdView" : "rubricId"} label={t("rubric")} defaultValue={values.rubricId} error={fieldError("rubricId")} disabled={locked}>
+          <option value="">{t("choose")}</option>
+          {rubrics.map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.label}
+            </option>
+          ))}
+        </SelectField>
+      </div>
+      {locked && <p className="-mt-2 text-sm text-muted">{t("lockedHint")}</p>}
+      <div>
+        <button type="submit" className={primaryButton} disabled={pending}>
+          {pending ? t("saving") : values.id ? t("save") : t("create")}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+/** Video yoki muqova yuklash: XHR (jarayon foizi), video davomiyligi brauzerda o'qiladi. */
+export function MediaUpload({ lessonId, kind, hasFile }: { lessonId: string; kind: "video" | "poster"; hasFile: boolean }) {
+  const t = useTranslations("Observation.manage.media");
+  const te = useTranslations("Observation.errors");
+  const router = useRouter();
+  const id = useId();
+  const input = useRef<HTMLInputElement>(null);
+  const request = useRef<XMLHttpRequest | null>(null);
+  const [progress, setProgress] = useState<number | null>(null);
+  const [message, setMessage] = useState<{ tone: "error" | "success"; text: string } | null>(null);
+
+  useEffect(() => () => request.current?.abort(), []);
+
+  const readDuration = (file: File) =>
+    new Promise<number | null>((resolve) => {
+      const url = URL.createObjectURL(file);
+      const probe = document.createElement("video");
+      probe.preload = "metadata";
+      const done = (value: number | null) => {
+        URL.revokeObjectURL(url);
+        resolve(value);
+      };
+      probe.onloadedmetadata = () => done(Number.isFinite(probe.duration) ? Math.round(probe.duration) : null);
+      probe.onerror = () => done(null);
+      probe.src = url;
+    });
+
+  const upload = async () => {
+    const file = input.current?.files?.[0];
+    setMessage(null);
+    if (!file) {
+      setMessage({ tone: "error", text: te("fileMissing") });
+      return;
+    }
+    const allowed = kind === "video" ? ["video/mp4"] : ["image/jpeg", "image/png", "image/webp"];
+    if (!allowed.includes(file.type)) {
+      setMessage({ tone: "error", text: te(kind === "video" ? "videoType" : "posterType") });
+      return;
+    }
+    if (file.size > (kind === "video" ? MAX_VIDEO_BYTES : MAX_POSTER_BYTES)) {
+      setMessage({ tone: "error", text: te(kind === "video" ? "videoTooLarge" : "posterTooLarge") });
+      return;
+    }
+    const duration = kind === "video" ? await readDuration(file) : null;
+    if (kind === "video" && duration === null) {
+      setMessage({ tone: "error", text: te("videoUnreadable") });
+      return;
+    }
+    const xhr = new XMLHttpRequest();
+    request.current = xhr;
+    xhr.open("POST", `/api/observation/manage/lessons/${lessonId}/media?kind=${kind}`);
+    xhr.setRequestHeader("Content-Type", file.type);
+    if (duration !== null) xhr.setRequestHeader("x-duration-seconds", String(duration));
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) setProgress(Math.round((event.loaded / event.total) * 100));
+    };
+    xhr.onload = () => {
+      setProgress(null);
+      request.current = null;
+      if (xhr.status >= 200 && xhr.status < 300) {
+        setMessage({ tone: "success", text: t("uploaded") });
+        if (input.current) input.current.value = "";
+        router.refresh();
+        return;
+      }
+      let code = "failed";
+      try {
+        code = (JSON.parse(xhr.responseText) as { error?: string }).error ?? "failed";
+      } catch {
+        // javob JSON emas
+      }
+      const known = ["tooLarge", "type", "invalid", "invalidState", "notFound", "uploadFailed", "lengthRequired"] as const;
+      const match = known.find((item) => item === code);
+      setMessage({ tone: "error", text: match ? te(`upload.${match}`) : te("failed") });
+    };
+    xhr.onerror = () => {
+      setProgress(null);
+      request.current = null;
+      setMessage({ tone: "error", text: te("upload.network") });
+    };
+    setProgress(0);
+    xhr.send(file);
+  };
+
+  return (
+    <div className="grid gap-3">
+      <label htmlFor={id} className="text-[0.95rem] font-medium">
+        {t(kind === "video" ? (hasFile ? "replaceVideo" : "chooseVideo") : hasFile ? "replacePoster" : "choosePoster")}
+      </label>
+      <p id={`${id}-hint`} className="-mt-2 text-sm text-muted">
+        {t(kind === "video" ? "videoHint" : "posterHint")}
+      </p>
+      <input
+        id={id}
+        ref={input}
+        type="file"
+        accept={kind === "video" ? "video/mp4" : "image/jpeg,image/png,image/webp"}
+        aria-describedby={`${id}-hint`}
+        disabled={progress !== null}
+        className="block w-full text-[0.95rem] file:mr-3 file:min-h-11 file:rounded-full file:border file:border-line file:bg-surface file:px-4 file:text-[0.95rem] file:text-ink hover:file:border-muted/60"
+      />
+      {progress !== null && (
+        <div>
+          <div className="h-2 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-label={t("progress")}>
+            <div className="h-full bg-primary transition-[width] duration-200" style={{ width: `${progress}%` }} />
+          </div>
+          <p className="mt-1 text-sm text-muted tabular-nums">{t("progressValue", { value: progress })}</p>
+        </div>
+      )}
+      {message && <FormMessage tone={message.tone}>{message.text}</FormMessage>}
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className={quietButton} onClick={() => void upload()} disabled={progress !== null}>
+          {progress !== null ? t("uploading") : t("upload")}
+        </button>
+        {progress !== null && (
+          <button
+            type="button"
+            className={quietButton}
+            onClick={() => {
+              request.current?.abort();
+              request.current = null;
+              setProgress(null);
+              setMessage({ tone: "error", text: t("cancelled") });
+            }}
+          >
+            {t("cancel")}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Kichik amal formasi (bitta tugma, ixtiyoriy tasdiqlash). */
+export function ActionButton({
+  action,
+  fields,
+  label,
+  pendingLabel,
+  tone = "quiet",
+  confirmText,
+}: {
+  action: (previous: ManageState, formData: FormData) => Promise<ManageState>;
+  fields: Record<string, string>;
+  label: string;
+  pendingLabel: string;
+  tone?: "primary" | "quiet" | "danger";
+  confirmText?: string;
+}) {
+  const errorText = useErrorText();
+  const locale = useLocale();
+  const [state, formAction, pending] = useActionState<ManageState, FormData>(action, { attempt: 0 });
+  return (
+    <form
+      action={formAction}
+      onSubmit={(event) => {
+        if (confirmText && !window.confirm(confirmText)) event.preventDefault();
+      }}
+      className="grid gap-2"
+    >
+      {Object.entries(fields).map(([name, value]) => (
+        <input key={name} type="hidden" name={name} value={value} />
+      ))}
+      <input type="hidden" name="locale" value={locale} />
+      <div>
+        <button type="submit" className={tone === "primary" ? primaryButton : tone === "danger" ? dangerButton : quietButton} disabled={pending}>
+          {pending ? pendingLabel : label}
+        </button>
+      </div>
+      {state.error && (
+        <p role="alert" className="text-sm text-danger">
+          {errorText(state.error)}
+        </p>
+      )}
+    </form>
+  );
+}
+
+export function LessonStatusButton(props: { id: string; status: "draft" | "published" | "archived"; label: string; pendingLabel: string; tone?: "primary" | "quiet" | "danger"; confirmText?: string }) {
+  return <ActionButton action={setLessonStatusAction} fields={{ id: props.id, status: props.status }} label={props.label} pendingLabel={props.pendingLabel} tone={props.tone} confirmText={props.confirmText} />;
+}
+
+export function ConsentButton(props: { id: string; confirmed: boolean; label: string; pendingLabel: string; confirmText?: string }) {
+  return (
+    <ActionButton action={setLessonConsentAction} fields={{ id: props.id, confirmed: props.confirmed ? "yes" : "no" }} label={props.label} pendingLabel={props.pendingLabel} tone={props.confirmed ? "primary" : "danger"} confirmText={props.confirmText} />
+  );
+}
+
+export function VersionStatusButton(props: { kind: "map" | "rubric"; id: string; status: "approved" | "retired"; label: string; pendingLabel: string; confirmText: string }) {
+  return (
+    <ActionButton
+      action={setVersionStatusAction}
+      fields={{ kind: props.kind, id: props.id, status: props.status }}
+      label={props.label}
+      pendingLabel={props.pendingLabel}
+      tone={props.status === "approved" ? "primary" : "danger"}
+      confirmText={props.confirmText}
+    />
+  );
+}
+
+export function CloneVersionButton(props: { kind: "map" | "rubric"; sourceId: string; label: string; pendingLabel: string }) {
+  return <ActionButton action={cloneVersionAction} fields={{ kind: props.kind, sourceId: props.sourceId }} label={props.label} pendingLabel={props.pendingLabel} />;
+}
+
+/**
+ * Versiya tuzilishini JSON sifatida tahrirlash (qoralama) yoki yangi kod bilan yaratish. Brauzerda Zod sxemasi
+ * bilan oldindan tekshiriladi (xato yo'li ko'rsatiladi); server va baza yana tekshiradi.
+ */
+export function VersionJsonForm({ kind, id, title, structure, mode }: { kind: "map" | "rubric"; id?: string; title: string; structure: string; mode: "edit" | "create" }) {
+  const t = useTranslations("Observation.manage.versions");
+  const errorText = useErrorText();
+  const locale = useLocale();
+  const [state, action, pending] = useActionState<ManageState, FormData>(mode === "edit" ? updateDraftVersionAction : createVersionAction, { attempt: 0 });
+  const [titleText, setTitleText] = useState(title);
+  const [structureText, setStructureText] = useState(structure);
+  const [issues, setIssues] = useState<string[]>([]);
+
+  const check = () => {
+    const found: string[] = [];
+    try {
+      const parsed = localizedTextSchema.safeParse(JSON.parse(titleText));
+      if (!parsed.success) found.push(...parsed.error.issues.map((issue) => `title.${issue.path.join(".")}: ${issue.message}`));
+    } catch {
+      found.push(t("titleJson"));
+    }
+    try {
+      const schema = kind === "map" ? mapStructureSchema : rubricStructureSchema;
+      const parsed = schema.safeParse(JSON.parse(structureText));
+      if (!parsed.success) found.push(...parsed.error.issues.slice(0, 12).map((issue) => `${issue.path.join(".") || "—"}: ${issue.message}`));
+    } catch {
+      found.push(t("structureJson"));
+    }
+    setIssues(found);
+    return found.length === 0;
+  };
+
+  return (
+    <form
+      action={action}
+      onSubmit={(event) => {
+        if (!check()) event.preventDefault();
+      }}
+      className="grid gap-4"
+    >
+      <input type="hidden" name="kind" value={kind} />
+      <input type="hidden" name="locale" value={locale} />
+      {id && <input type="hidden" name="id" value={id} />}
+      {state.error && <FormMessage tone="error">{errorText(state.error)}</FormMessage>}
+      {state.saved && <FormMessage tone="success">{t("saved")}</FormMessage>}
+      {mode === "create" && <TextField id="version-code" name="code" label={t("code")} hint={t("codeHint")} pattern="[a-z][a-z0-9_]{2,40}" maxLength={41} />}
+      <div>
+        <label htmlFor="version-title" className="text-[0.95rem] font-medium">
+          {t("titleLabel")}
+        </label>
+        <textarea id="version-title" name="title" rows={3} value={titleText} onChange={(event) => setTitleText(event.target.value)} spellCheck={false} className={`mt-2 font-mono text-sm ${textareaClass}`} />
+      </div>
+      <div>
+        <label htmlFor="version-structure" className="text-[0.95rem] font-medium">
+          {t("structureLabel")}
+        </label>
+        <textarea
+          id="version-structure"
+          name="structure"
+          rows={24}
+          value={structureText}
+          onChange={(event) => setStructureText(event.target.value)}
+          spellCheck={false}
+          className={`mt-2 font-mono text-sm ${textareaClass}`}
+        />
+      </div>
+      {issues.length > 0 && (
+        <div role="alert" className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_45%,transparent)] bg-[color-mix(in_srgb,var(--danger)_8%,transparent)] px-4 py-3 text-sm text-danger">
+          <p className="font-medium">{t("issues")}</p>
+          <ul className="mt-1 list-disc pl-5 font-mono">
+            {issues.map((issue) => (
+              <li key={issue}>{issue}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className={quietButton} onClick={() => check() && setIssues([])}>
+          {t("validate")}
+        </button>
+        <button type="submit" className={primaryButton} disabled={pending}>
+          {pending ? t("saving") : mode === "edit" ? t("saveDraft") : t("create")}
+        </button>
+      </div>
+    </form>
+  );
+}

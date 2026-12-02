@@ -40,11 +40,12 @@ export interface Lesson {
   status: LessonStatus;
   consentConfirmedAt: string | null;
   publishedAt: string | null;
+  firstPublishedAt: string | null;
   updatedAt: string;
 }
 
 const LESSON_COLUMNS =
-  "id, title, subject, grade, topic, lesson_type, objective, description, instructions, duration_seconds, video_path, poster_path, video_size_bytes, map_id, rubric_id, status, consent_confirmed_at, published_at, updated_at";
+  "id, title, subject, grade, topic, lesson_type, objective, description, instructions, duration_seconds, video_path, poster_path, video_size_bytes, map_id, rubric_id, status, consent_confirmed_at, published_at, first_published_at, updated_at";
 
 const str = (value: unknown) => (typeof value === "string" ? value : null);
 
@@ -68,6 +69,7 @@ function toLesson(row: Record<string, unknown>): Lesson {
     status: String(row.status) as LessonStatus,
     consentConfirmedAt: str(row.consent_confirmed_at),
     publishedAt: str(row.published_at),
+    firstPublishedAt: str(row.first_published_at),
     updatedAt: String(row.updated_at),
   };
 }

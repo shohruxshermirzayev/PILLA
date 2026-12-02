@@ -391,6 +391,31 @@ $$;
 revoke all on function private.po_can_read_observation(uuid) from public;
 grant execute on function private.po_can_read_observation(uuid) to authenticated;
 
+-- Foydalanishdan chiqarilgan xarita yoki rubrika ham o'qiladi, agar u foydalanuvchi ko'ra oladigan topshirishda
+-- ishlatilgan bo'lsa (talaba eski natijasini, baholovchi eski urinishni mezon nomlari bilan ko'radi).
+create function private.po_map_in_readable_submission(p_map uuid) returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (select 1 from public.po_submissions s where s.map_id = p_map and private.po_can_read_observation(s.observation_id));
+$$;
+
+create function private.po_rubric_in_readable_submission(p_rubric uuid) returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (select 1 from public.po_submissions s where s.rubric_id = p_rubric and private.po_can_read_observation(s.observation_id));
+$$;
+
+revoke all on function private.po_map_in_readable_submission(uuid) from public;
+revoke all on function private.po_rubric_in_readable_submission(uuid) from public;
+grant execute on function private.po_map_in_readable_submission(uuid) to authenticated;
+grant execute on function private.po_rubric_in_readable_submission(uuid) to authenticated;
+
 -- Arxivdagi dars: unda o'z ishi bor faol talabaga va shu darsdagi biror ishni baholay oladiganlarga ko'rinadi.
 create function private.po_archived_lesson_visible(p_lesson uuid) returns boolean
 language sql
@@ -409,9 +434,9 @@ revoke all on function private.po_archived_lesson_visible(uuid) from public;
 grant execute on function private.po_archived_lesson_visible(uuid) to authenticated;
 
 create policy po_maps_select on public.po_maps for select to authenticated
-  using ((status = 'approved' and (select private.is_active())) or (select private.po_can_edit()));
+  using ((status = 'approved' and (select private.is_active())) or (select private.po_can_edit()) or private.po_map_in_readable_submission(id));
 create policy po_rubrics_select on public.po_rubrics for select to authenticated
-  using ((status = 'approved' and (select private.is_active())) or (select private.po_can_edit()));
+  using ((status = 'approved' and (select private.is_active())) or (select private.po_can_edit()) or private.po_rubric_in_readable_submission(id));
 
 -- E'lon qilingan darslar faol foydalanuvchilarga; arxivdagisi — unda ishi bor talabaga va baholovchilarga;
 -- qoralamalar — kontent tayyorlovchilarga.

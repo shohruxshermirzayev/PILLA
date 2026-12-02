@@ -118,7 +118,13 @@ export function StudentHome({ firstName, roles, staff = false }: { firstName: st
               </span>
               <div>
                 <h3 className="font-semibold">{tm(`${module.code}.name`)}</h3>
-                <p className="mt-1.5 inline-flex rounded-full bg-surface-2 px-2.5 py-0.5 text-sm text-muted">{t("soon")}</p>
+                {module.code === "pedagogy" ? (
+                  <Link href="/observation" className="mt-1.5 inline-flex min-h-11 items-center text-[0.95rem] font-medium text-primary underline-offset-4 hover:underline">
+                    {t("openModule")}
+                  </Link>
+                ) : (
+                  <p className="mt-1.5 inline-flex rounded-full bg-surface-2 px-2.5 py-0.5 text-sm text-muted">{t("soon")}</p>
+                )}
               </div>
             </li>
           ))}

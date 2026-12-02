@@ -407,6 +407,29 @@ describe('P moduli: pedagogik kuzatuv', () => {
       expect((await expectFailure(db, () => as(admin, () => db.query("select public.po_review_submission($1, $2, 'graded', null, null, null)", [submission, { evidence_quality: 1, conclusion_quality: 1 }])))).code).toBe(DATABASE_ERRORS.invalidState);
     });
 
+    it("foydalanishdan chiqarilgan xarita va rubrika o'z topshirishi bor talabaga ko'rinadi, boshqa talabaga — yo'q", async () => {
+      const admin = await member('admin');
+      const learner = await member('student');
+      const other = await member('student');
+      const { lesson, map, rubric } = await publishedLesson(admin);
+      const submission = await as(learner, async () => {
+        const obs = await one<string>('select public.po_start_observation($1) as v', [lesson]);
+        await db.query("select public.po_add_note($1, 30, 'Dalil', 'goals')", [obs]);
+        await db.query('select public.po_save_observation($1, $2, null)', [obs, COMPLETE]);
+        return one<string>('select public.po_submit_observation($1) as v', [obs]);
+      });
+      await as(admin, async () => {
+        await db.query("select public.po_review_submission($1, $2, 'graded', 'Yaxshi', null, null)", [submission, { evidence_quality: 4, conclusion_quality: 3 }]);
+        await db.query("select public.po_set_lesson_status($1, 'archived')", [lesson]);
+        await db.query("select public.po_set_map_status($1, 'retired')", [map]);
+        await db.query("select public.po_set_rubric_status($1, 'retired')", [rubric]);
+      });
+      const visible = (user: string) =>
+        as(user, () => db.query<{ n: number }>('select (select count(*) from public.po_maps where id = $1)::int + (select count(*) from public.po_rubrics where id = $2)::int as n', [map, rubric]));
+      expect(await visible(learner)).toEqual([{ n: 2 }]);
+      expect(await visible(other)).toEqual([{ n: 0 }]);
+    });
+
     it("ballar to'liq va 1..4 butun bo'lishi shart", async () => {
       const admin = await member('admin');
       const learner = await member('student');

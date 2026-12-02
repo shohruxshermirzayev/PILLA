@@ -74,13 +74,13 @@ jobs:
       - name: "Himoya: Supabase sxemasi testlari soni"
         run: |
           pnpm --filter @pilla/supabase test --reporter=default --reporter=github-actions --reporter=json --outputFile.json="$RUNNER_TEMP/supabase-report.json"
-          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/supabase-report.json" 574 "Supabase sxemasi (PGlite)"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/supabase-report.json" 575 "Supabase sxemasi (PGlite)"
 
       # Veb-serverning server qatlami (M5): birlik testlari va yig'ilgan ilova haqiqiy server sifatida.
       - name: "Himoya: veb-server testlari soni"
         run: |
           pnpm --filter @pilla/web test --reporter=default --reporter=github-actions --reporter=json --outputFile.json="$RUNNER_TEMP/web-report.json"
-          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-report.json" 252 "veb-server (birlik)"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-report.json" 263 "veb-server (birlik)"
           pnpm --filter @pilla/web test:e2e --reporter=default --reporter=github-actions --reporter=json --outputFile.json="$RUNNER_TEMP/web-e2e-report.json"
           node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-e2e-report.json" 49 "veb-server (yig'ilgan server)"
 
@@ -344,7 +344,7 @@ jobs:
           export SUPABASE_DB_URL="$DB_URL" SUPABASE_API_URL="$API_URL"
           export SUPABASE_PUBLISHABLE_KEY="${PUBLISHABLE_KEY:-$ANON_KEY}" SUPABASE_SECRET_KEY="${SECRET_KEY:-$SERVICE_ROLE_KEY}"
           pnpm --filter @pilla/supabase test --reporter=default --reporter=github-actions --reporter=json --outputFile.json="$RUNNER_TEMP/supabase-report.json"
-          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/supabase-report.json" 605 "Supabase sxemasi va rollar (haqiqiy Supabase)"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/supabase-report.json" 606 "Supabase sxemasi va rollar (haqiqiy Supabase)"
           # Veb-serverning kirish qismi (ro'yxatdan o'tish, kirish, chiqish, seansni yangilash) haqiqiy Auth bilan.
           pnpm --filter @pilla/web test:integration --reporter=default --reporter=github-actions --reporter=json --outputFile.json="$RUNNER_TEMP/web-integration-report.json"
           node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-integration-report.json" 31 "veb-server va haqiqiy Supabase"

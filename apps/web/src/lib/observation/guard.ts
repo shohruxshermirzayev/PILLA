@@ -44,14 +44,13 @@ export async function requireObservationUser(requested: string, need: "student" 
   if (profileError) return { unavailable: true, locale };
   if (profile?.status !== "active") redirect(getPathname({ href: "/app", locale }));
 
+  // TOTP yoqilgan, lekin seans kod bilan tasdiqlanmagan — hisob sahifasiga (u yerda kod so'raladi; D-67).
+  const mfa = await loadMfaState(session, [], typeof data?.claims?.aal === "string" ? data.claims.aal : null);
+  if (!mfaSatisfied(mfa)) redirect(getPathname({ href: "/app", locale }));
+
   const caps = await loadCapabilities(session, String(userId));
   if (!caps) return { unavailable: true, locale };
-  if (need !== "student") {
-    const allowed = need === "editor" ? caps.canEdit : caps.canReview;
-    if (!allowed) notFound();
-    const roles = [caps.canManage ? "admin" : null, caps.canReview && !caps.canManage ? "expert" : null].filter((role): role is string => role !== null);
-    const mfa = await loadMfaState(session, roles, typeof data?.claims?.aal === "string" ? data.claims.aal : null);
-    if (!mfaSatisfied(mfa)) redirect(getPathname({ href: "/app", locale }));
-  }
+  if (need === "editor" && !caps.canEdit) notFound();
+  if (need === "reviewer" && !caps.canReview) notFound();
   return { locale, session, caps };
 }
