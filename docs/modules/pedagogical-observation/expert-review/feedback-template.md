@@ -37,10 +37,23 @@ Qisqa asoslash:
 
 Natija chegaralari (hozir 88 / 75 / 50 / 0):
 
-## 5. Ochiq savollar boʻyicha fikr (metodika, 7.1: E-1 … E-10)
+## 5. Ochiq savollar boʻyicha fikr ([open-questions.md](open-questions.md), A guruhi)
 
-| Savol | Fikr |
-|---|---|
+| Savol | Qaror | Asos yoki izoh |
+|---|---|---|
+| E-1 Boʻlim va koʻrsatkichlar | | |
+| E-2 Vaznlar | | |
+| E-3 Daraja tavsiflari, sinov baholash | | |
+| E-4 Chegaralar 88 / 75 / 50 | | |
+| E-5 «Qisman» taʼrifi | | |
+| E-6 «Bosqich darsda boʻlmadi» | | |
+| E-7 «Tegishli emas» izohi | | |
+| E-8 Yosh xususiyatlari | | |
+| E-9 Ru/en atamalar | | |
+| E-10 Namuna tahlillar (anchor) | | |
+| E-11 Kognitiv talab va sinf muhiti | | |
+| E-12 «Nima koʻrdim / nimani anglatadi» | | |
+| E-13 Amaldagi DTS va oʻquv dasturi | | |
 
 ## 6. Manbalar
 

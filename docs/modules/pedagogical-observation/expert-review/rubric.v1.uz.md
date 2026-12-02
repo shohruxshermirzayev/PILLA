@@ -2,7 +2,7 @@
 
 > **QORALAMA — tasdiqlangan ilmiy-metodik material emas.** Sunʼiy intellekt yordamida tayyorlangan; ekspert-metodist koʻrigi va Admin tasdigʻigacha ilovada hech bir dars bu mazmun bilan eʼlon qilinmaydi.
 
-Manba: `supabase/content/pedagogical-observation/rubric.v1.json` (sha256 198898a0ebd51669…); bu fayl `build-review-doc.mjs` bilan yaratilgan, qoʻlda tahrirlanmaydi.
+Manba: `supabase/content/pedagogical-observation/rubric.v1.json` (sha256 08a291b4d1108f95…); bu fayl `build-review-doc.mjs` bilan yaratilgan, qoʻlda tahrirlanmaydi.
 
 ## Darajalar
 
@@ -101,9 +101,9 @@ Manba: `supabase/content/pedagogical-observation/rubric.v1.json` (sha256 198898a
 ## Natija darajalari (foiz = Σ vazn × daraja / 4)
 
 - **88% dan** — Namunali tahlil: Tahlil dalillarga toʻliq tayangan va metodik jihatdan chuqur.
-- **75% dan** — Malakali tahlil: Tahlil asosan dalillangan va metodik jihatdan toʻgʻri. ekspert koʻrsatgan alohida jihatlarni takomillashtirish tavsiya etiladi.
-- **50% dan** — Rivojlanayotgan tahlil: Kuzatuv asosi mavjud, lekin dalillar yoki metodik tahlil yetarli emas. ekspert qaydlari asosida eng past baholangan mezonlarni qayta ishlash tavsiya etiladi.
-- **0% dan** — Boshlangʻich daraja: Tahlil asosan taassurot yoki voqealarni qayta hikoya qilishga tayangan. ekspert qaydlari bilan ishlab, tahlilni qayta topshirish tavsiya etiladi.
+- **75% dan** — Malakali tahlil: Tahlil asosan dalillangan va metodik jihatdan toʻgʻri. Ekspert koʻrsatgan alohida jihatlarni takomillashtirish tavsiya etiladi.
+- **50% dan** — Rivojlanayotgan tahlil: Kuzatuv asosi mavjud, lekin dalillar yoki metodik tahlil yetarli emas. Ekspert qaydlari asosida eng past baholangan mezonlar ustida ishlash tavsiya etiladi.
+- **0% dan** — Boshlangʻich daraja: Tahlil asosan taassurot yoki voqealarni qayta hikoya qilishga tayangan. Ekspert qaydlari bilan ishlash tavsiya etiladi: ish qaytarilgan boʻlsa — tahlilni tuzatib qayta topshiring, aks holda qaydlarni keyingi kuzatuvda qoʻllang.
 
 **Ekspert izohi:** _(ekspert toʻldiradi)_
 

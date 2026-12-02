@@ -61,17 +61,35 @@ Boshqa toʻrt modul va Portfolio kodiga tegilmagan.
 | D-68: xavfsizlik auditi sharti bilan | [d68-security-audit.md](d68-security-audit.md): 8/8 tekshirildi. Sarlavhalar kuchaytirildi (`no-store`, CORP, tur yoʻldan); mijoz uzilsa Storage soʻrovi bekor qilinadi; CSP'dagi Zod buzilishi yopildi. Holat PROPOSED, yakuniy tasdiq egasida |
 | `username-available` testining muhitga bogʻliqligi | Sabab aniqlandi va tuzatildi (`.env.local` oʻqilmagan); [testlar hisoboti](testing-report.md) |
 
-## 6. Egasidan kutilayotgan qarorlar
+## 6. 15 soatlik avtonom rejim (2026-12-02, D-70)
 
-1. **Q-1:** ikki migratsiyani asosiy lokal bazaga qoʻllash vaqti (qoʻllanmagan; audit tayyor).
-2. **Pedagogik mazmun:** xarita va rubrikani ekspert koʻrib chiqishi va Admin tasdiqlashi ([metodika](pedagogical-methodology.md), 6–7-boʻlimlar: ochiq savollar).
-3. **B-05:** voyaga yetmaganlar koʻringan videolar boʻyicha huquqiy talab.
-4. **D-68** ni yakuniy tasdiqlash (audit natijasi: 8/8, bitta shart bilan).
-5. **Video hajmi va yuklash usuli** production uchun (davom ettiriladigan yuklash yoki vaqt chegaralari).
+Batafsil: [ish jurnali](work-log.md). Natijalar:
 
-## 7. Qolgan ishlar (keyingi bosqich)
+| Yoʻnalish | Bajarildi | Hujjat |
+|---|---|---|
+| Mustaqil kod va xavfsizlik tekshiruvi | Kritik yoki yuqori topilma yoʻq. 2 oʻrta, 7 past topilma. Ulardan S1–S9 tuzatildi (eng muhimi: talaba oʻz tokeni bilan muddatsiz imzolangan havola ololmaydi). L1 tasdiqlanmadi. L4, L5 texnik qarzga yozildi (TD-7, TD-9) | [testlar hisoboti](testing-report.md), [D-68 auditi](d68-security-audit.md) |
+| UX, accessibility, tarjima tekshiruvi | 19 banddan maʼlumot yoʻqotish, accessibility, 360 px, holatlar va tarjima bandlari tuzatildi | [testlar hisoboti](testing-report.md) |
+| D-68 | Shartli tasdiq hujjatlashtirildi; uzilgan yuklash koʻrishga taʼsir qilmasligi sinov stekida tekshirildi; 8 talab qayta oʻtdi | [d68-security-audit.md](d68-security-audit.md) |
+| Resumable upload | Faqat texnik loyiha (kod yoʻq) | [resumable-upload-design.md](resumable-upload-design.md) |
+| Q-1 | Tayyorlik roʻyxati, zaxira, qoʻllash va rollback rejasi; yangi xeshlar; qoʻllanmagan | [migration-audit.md](migration-audit.md) §7 |
+| Ekspert paketi | Yuborishga tayyor: 26 ochiq savol 7 band bilan, manbalar tahlili, yuborish roʻyxati, xat qoralamasi. Yuborilmagan (egasi yuboradi) | [expert-review/](../expert-review/README.md) |
+| Texnik qarz | TD-1 … TD-10 | [tech-debt.md](tech-debt.md) |
+| Nazoratchi holat fayllari | `docs/ai-supervisor/` | [CURRENT-STATE](../../../ai-supervisor/CURRENT-STATE.md) |
 
-- Production uchun davom ettiriladigan video yuklash (TUS) va katta fayllarni haqiqiy tarmoqda sinash.
-- Qaydni bir nechta boʻlimga bogʻlash (egasi qaroriga koʻra).
-- Baholovchi navbatida sahifalash (500 dan ortiq ish).
-- Telefonda boʻlim ichida qayd yozish maydoni.
+Oʻzgargan kod: migratsiya va rollback, `apps/web` dagi P fayllari (amallar, ish joyi, qaydlar, baholash va boshqaruv formalari, video yoʻli, Storage), tarjimalar, testlar, CI chegaralari. Boshqa modullar va Portfolio'ga tegilmagan. Umumiy test yordamchisiga (`supabase/tests/support/database.ts`) faqat ixtiyoriy `hint` maydoni qoʻshildi.
+
+## 7. Egasidan kutilayotgan qarorlar
+
+1. **Q-1:** ekspert koʻrigidan keyin migratsiyalarni asosiy lokal bazaga qoʻllash (alohida ruxsat; reja tayyor).
+2. **Ekspert koʻrigi:** ekspertni tanlash va paketni yuborish; xulosadan keyin Admin tasdiqlashi.
+3. **B-05:** huquqiy talab.
+4. **D-68:** shartsiz tasdiq uchun TD-1 boʻyicha production qarori (tarif, yuklash usuli).
+5. **Ochiq savollar O-1 … O-9** ([open-questions.md](../expert-review/open-questions.md), B guruhi).
+6. **Infratuzilma:** rate limiting (TD-9), Storage imzolash yoʻlini yopish (TD-10).
+
+## 8. Qolgan ishlar (keyingi bosqich)
+
+- Production uchun davom ettiriladigan video yuklash (TD-1) va katta fayllarni haqiqiy tarmoqda sinash (TD-6).
+- Baholovchi navbatida sahifalash (TD-2).
+- Telefonda boʻlim ichida qayd yozish maydoni (TD-4).
+- Ekspert xulosasidan keyin mazmun tuzatishlari va namuna tahlillar (E-10).

@@ -1,0 +1,104 @@
+# P moduli — ish jurnali (qarorlar, foyda, xavf, tekshiruv)
+
+Har bir muhim qaror yoki oʻzgarish: nima, nima uchun, foyda va xavf, qanday tekshirildi, natija. Yangilari yuqorida. Qisqa nazoratchi koʻrinishi: [docs/ai-supervisor/](../../../ai-supervisor/CHECKPOINTS.md).
+
+## 2026-12-02 — 15 soatlik avtonom rejim
+
+### J-9. Rubrika natija tavsiflari tuzatildi (mazmun, qoralama)
+
+- **Nima:** 3 ta oʻzbekcha tavsifda nuqtadan keyin kichik harf; «Boshlangʻich» va «Rivojlanayotgan» tavsiflari yakuniy bahodan keyin ham «qayta topshiring» der edi, ilovada esa yakuniy bahodan keyin qayta topshirib boʻlmaydi.
+- **Foyda:** talaba notoʻgʻri koʻrsatma olmaydi.
+- **Xavf:** pedagogik mazmunga tegish. Yumshatildi: faqat ilova xatti-harakatiga moslash; ekspert paketidagi «Mazmundagi oʻzgarishlar» jadvaliga yozildi.
+- **Tekshiruv:**
+  - seed va ekspert hujjatlari JSON dan qayta yaratildi;
+  - sinov stekida rollback va qayta qoʻllash;
+  - PGlite 583, haqiqiy Supabase 614, birlik 266.
+
+### J-8. Ekspert paketi yuborishga tayyor holga keltirildi
+
+- **Nima:**
+  - [open-questions.md](../expert-review/open-questions.md): 26 savol (E-1…E-13, O-1…O-9, H-1, H-2, T-1, T-2), 7 band bilan;
+  - [sources-review.md](sources-review.md): normativ va ilmiy manbalar, amaldagi holati va tekshirish darajasi;
+  - README'da yuborish roʻyxati, xeshlar, xat qoralamasi;
+  - shablonda E-1…E-13.
+- **Foyda:** ekspert har bir savolga aniq qaror bera oladi; eskirgan hujjat (VMQ №187) amaldagi standart deb koʻrsatilmaydi.
+- **Xavf:** AI toʻplagan manba notoʻgʻri talqin qilinishi. Yumshatildi: har manbada tekshirish darajasi; [AI] va [M] ajratilgan; maqola mazmuni «tekshirilsin» deb belgilangan.
+- **Tekshiruv:** manbalar fon agenti tomonidan lex.uz, president.uz, gov.uz, Crossref orqali tekshirilgan; repozitoriyga faqat tekshirilganlik darajasi bilan kiritildi.
+- **Qilinmagan (ruxsat talab qiladi):** ekspertga yuborish, ekspert nomi yoki roziligi.
+
+### J-7. Rate limiting — infratuzilma darajasida (TD-9)
+
+- **Nima:** P amallariga soʻrovlar sonini cheklash kodda qoʻshilmadi; texnik qarz sifatida yozildi.
+- **Sabab:**
+  - loyihadagi cheklagich (`lib/auth/rate-limit.ts`) maxfiy kalit talab qiladi va har urinishni bazaga yozadi: avtosaqlash yuki ikki baravar oshadi;
+  - auth moduliga tegish kerak boʻladi;
+  - bazada vaqt boʻyicha cheklov testlarda ishonchsiz.
+- **Xavf:** production'gacha kirgan foydalanuvchi yuklama hujumi qila oladi (qator oʻsishi chegaralangan).
+- **Tavsiya:** gateway yoki proksida cheklash.
+
+### J-6. UX va accessibility tuzatishlari (`3f5fa44`)
+
+- **Nima:**
+  - tarmoq xatosida qotib qolmaslik (avtosaqlash, qaydlar, barcha formalar — `resilient.ts`);
+  - javoblarni brauzerda zaxiralash;
+  - sticky panel sarlavha ostidan chiqarildi;
+  - fokus sticky ostida qolmaydi;
+  - baholash xatosi tugma yonida va fokus oladi;
+  - ekran oʻquvchi xabarlari kamaytirildi;
+  - xarita boʻlimlarida `h3`;
+  - eʼlon tugmasi tayyor boʻlmaguncha faol emas;
+  - JSON tekshiruvi natijasi koʻrinadi;
+  - 360 px jadval;
+  - tarjimalar.
+- **Foyda:** talaba va baholovchi maʼlumotni yoʻqotmaydi; WCAG 2.2 (2.4.11 fokus yashirilmasligi, 4.1.3 holat xabarlari).
+- **Xavf:** brauzer zaxirasi umumiy kompyuterda saqlanmagan matnni qoldirishi. Yumshatildi: faqat saqlanmagan qism; muvaffaqiyatli saqlash va topshirishda oʻchiriladi; kalit kuzatuv identifikatori boʻyicha.
+- **Tekshiruv:** tsc, eslint, birlik 266 (`resilient`, `forwardableRange` testlari), brauzer 61 (axe, 360 px, 4 til).
+- **Tasdiqlanmagan topilma:** L1 (5000 belgi kesilishi): `maxLength` allaqachon bor.
+
+### J-5. Xavfsizlik tuzatishlari S1–S9 (`3f5fa44`)
+
+- **Nima:**
+  - S1 — talabaga Storage'da faqat yuklab olish (`storage.operation`);
+  - S2 — javoblar reviziyasi;
+  - S3 — eʼlon qilingan dars arxivga;
+  - S4 — qoralamada muqova rozilikni tozalaydi;
+  - S5 — javoblar bazada tekshiriladi;
+  - S7 — audit tafsiloti;
+  - S8 — 416;
+  - S9 — B-05 videosi faqat Admin.
+- **Sabab:** mustaqil xavfsizlik tekshiruvi. S1 sinov stekida tasdiqlangan: oddiy foydalanuvchi tokeni bilan 10 yillik imzolangan havola berildi.
+- **Rad etilgan alternativalar (S1):**
+  - videoni maxfiy kalit bilan oqimlash — D-68 tamoyilini buzadi;
+  - rozilik bekor qilinganda faylni koʻchirish — eʼlon davomida berilgan havolalarni yopmaydi.
+- **Xavf:** Storage amal nomlari kelajakdagi Storage versiyasida oʻzgarishi. Yumshatildi:
+  - `storage.` prefiksli va prefikssiz nomlar qabul qilinadi;
+  - sozlama yoʻq boʻlsa rad etiladi (xavfsiz tomonga);
+  - brauzer testi haqiqiy Storage bilan yuklab olishni (206) tekshiradi — oʻzgarsa CI darhol koʻrsatadi.
+- **Tekshiruv:**
+  - rollback → qayta qoʻllash (sinov steki);
+  - PGlite 583 (+4), haqiqiy Supabase 614 (+4);
+  - brauzer: talaba tokeni bilan imzolash havola bermaydi, yuklab olish 206.
+
+### J-4. Migratsiya faylining oʻzi tahrirlandi (yangi migratsiya emas)
+
+- **Sabab:** `20261202100000` hech bir asosiy bazaga qoʻllanmagan (Q-1). Bitta yaxlit migratsiya auditni soddalashtiradi.
+- **Xavf:** fayl allaqachon qoʻllangan muhit bilan nomuvofiqlik. Bunday muhit faqat sinov steki — u rollback va qayta qoʻllash bilan yangilandi. Asosiy baza va production'ga qoʻllanmagan.
+- **Tekshiruv:** [migration-audit.md](migration-audit.md) da yangi xeshlar va oʻzgarishlar tarixi.
+
+### J-3. Uzilgan yuklash koʻrish xavfsizligiga taʼsir qilmaydi (D-68, TD-1)
+
+- **Tekshiruv:** sinov stekida 50 MB deb eʼlon qilingan yuklash 5 MB dan keyin uzildi:
+  - `storage.objects` da 0 qator;
+  - diskda fayl yoʻq;
+  - oʻqish rad etildi.
+- **Natija:** [d68-security-audit.md](d68-security-audit.md).
+
+### J-2. D-68 shartli tasdiqlangan; resumable upload faqat loyiha
+
+- **Egasining qarori (D-70):** yangi yuklash arxitekturasi qurilmaydi.
+- **Natija:** [resumable-upload-design.md](resumable-upload-design.md) — imzolangan TUS yuklash tavsiya etiladi (Supabase hujjati asosida).
+
+### J-1. Holat fayllari (ChatGPT nazoratchisi uchun)
+
+- **Nima:** `docs/ai-supervisor/` dagi 5 ta fayl.
+- **Yangilanish:** har bosqich, commit va test toʻplamidan keyin.

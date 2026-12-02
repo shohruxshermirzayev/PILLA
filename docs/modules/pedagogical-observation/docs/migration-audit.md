@@ -4,17 +4,25 @@ Sana: 2026-12-02. Holat: **asosiy lokal bazaga va production'ga qoʻllanmagan** 
 
 | Fayl | Qatorlar | SHA-256 |
 |---|---|---|
-| `supabase/migrations/20261202100000_pedagogical_observation.sql` | 1513 | `40b175f3bd38abbbf54fa847a4360b7e6647ba9d5df4d9991b25920f8c366deb` |
-| `supabase/migrations/20261202100100_po_seed_content.sql` | 13 | `1143e59c460e95c0b7f5ba2e019a5a5fc413f595277e67050234da1c5d53aaf3` |
-| `supabase/rollback/20261202100000_pedagogical_observation.down.sql` | — | `83bae99d9c77453976cbf7e68061bfcb7e03633f870d75e758cb6e138c515a52` |
+| `supabase/migrations/20261202100000_pedagogical_observation.sql` | 1594 | `92489d1178ca801a66def0b7e4267ace9167a90652cf47035bfc52e505894410` |
+| `supabase/migrations/20261202100100_po_seed_content.sql` | 13 | `39e22ee5d030571b1f436e261b05ed051e58925ad845c85589e784c3f6465033` |
+| `supabase/rollback/20261202100000_pedagogical_observation.down.sql` | — | `6c7975294aa76617c2c438c58cf55af186a7f976c2bff886a297837cc066bb73` |
 
-Xeshlar shu hisobot yozilgan commitdagi fayllarga tegishli. Qoʻllashdan oldin fayl oʻzgarmaganini `shasum -a 256` bilan tekshiring.
+Xeshlar 2026-12-02 dagi hujjatlar commitidagi fayllarga tegishli (sxema — `3f5fa44`, mazmun — rubrika tavsiflari tuzatilgandan keyin). Bu **yakuniy emas**: ekspert tuzatishlaridan keyin qayta hisoblanadi (7.1, 5-band). Qoʻllashdan oldin fayl oʻzgarmaganini `shasum -a 256` bilan tekshiring.
+
+**Oʻzgarishlar tarixi (migratsiya hech bir asosiy bazaga qoʻllanmagani uchun faylning oʻzi tahrirlanadi):**
+
+| Sana, commit | Oʻzgarish | Sabab |
+|---|---|---|
+| 2026-12-02, `55fc31d` | Dastlabki audit (1513 qator) | — |
+| 2026-12-02, `3f5fa44` | `po_storage_download()` va `po_media_readable` (talabaga faqat yuklab olish; B-05 videosini faqat Admin oʻqiydi); `answers_revision` va `po_save_observation(…, p_revision)` (eski oyna yangi javoblarni ustidan yozmaydi, javoblar bazada tekshiriladi); rozilik va B-05 belgisi eʼlon qilingan darsni arxivga oʻtkazadi; qoralamada muqova rozilikni tozalaydi; `po.lesson_updated` audit tafsiloti | Mustaqil xavfsizlik tekshiruvi topilmalari ([testlar hisoboti](testing-report.md)) |
+| 2026-12-02, mazmun | `20261202100100` qayta yaratildi: rubrikaning 3 ta natija tavsifida bosh harf, «Boshlangʻich» va «Rivojlanayotgan» tavsiflari yakuniy baho bilan ziddiyatsiz qilindi | UX tekshiruvi; mazmun qoralama, ekspert koʻrigiga kiritilgan |
 
 ## 1. Nima qoʻshiladi
 
 **`20261202100000` — sxema:**
 - 7 ta yangi jadval: `po_maps`, `po_rubrics`, `po_lessons`, `po_observations`, `po_notes`, `po_submissions`, `po_reviews`. Hammasi boʻsh yaratiladi.
-- 40 ta funksiya: 23 tasi `public` (ilova chaqiradi), 17 tasi `private` (RLS va Storage siyosatlari ichida ishlatiladi).
+- 41 ta funksiya: 23 tasi `public` (ilova chaqiradi), 18 tasi `private` (RLS va Storage siyosatlari ichida ishlatiladi).
 - Yangi yopiq Storage bucket `observation-media`: chegara 2 GiB; turlar MP4, JPEG, PNG, WebP.
 - `storage.objects` jadvalida 3 ta siyosat: `po_media_insert`, `po_media_select`, `po_media_delete`.
 - 5 ta `updated_at` triggeri (faqat yangi jadvallarda).
@@ -45,10 +53,10 @@ Funksiyalar quyidagilarga tayanadi: `private.is_active()`, `private.has_permissi
 | RLS barcha yangi jadvallarda | 7/7 yoqilgan |
 | Siyosatlar | Har jadvalda faqat `SELECT`; yozish faqat funksiyalar orqali |
 | Jadval ruxsatlari | `authenticated` — faqat `SELECT`; `anon` — hech narsa |
-| `SECURITY DEFINER` funksiyalar | 37/40 (qolgan 3 tasi — sof tekshiruv funksiyalari); **hammasida `search_path = ''`** |
+| `SECURITY DEFINER` funksiyalar | 37/41 (qolgan 4 tasi — sof tekshiruv funksiyalari, jumladan `po_storage_download`); **hammasida `search_path = ''`** (sinov stekida tekshirilgan, `3f5fa44`) |
 | `anon` chaqira oladigan funksiya | 0 |
 | `public` funksiyalar ruxsati | `revoke all … from public` + `grant execute … to authenticated` (23/23) |
-| Avtomatik testlar | `rls-defaults.test.ts`: API rollari chaqira oladigan funksiyalar roʻyxati aynan kutilganiga teng; `pedagogical-observation.test.ts`: 23 test (rollar, holatlar, Storage, B-05, ekspert koʻrigi) |
+| Avtomatik testlar | `rls-defaults.test.ts`: API rollari chaqira oladigan funksiyalar roʻyxati aynan kutilganiga teng; `pedagogical-observation.test.ts`: 27 test (rollar, holatlar, Storage amallari, B-05, ekspert koʻrigi, reviziya) |
 | Oʻz ishini baholash | Taqiqlangan (`po_can_review`) |
 | Audit | Har bir yozuvchi funksiya `private.audit` ga yozadi |
 
@@ -76,7 +84,7 @@ Funksiyalar quyidagilarga tayanadi: `private.is_active()`, `private.has_permissi
 5. **Qaytarib boʻlmaydigan qism:** rollback modulning barcha maʼlumotlarini oʻchiradi (darslar, kuzatuvlar, baholar). Shuning uchun 1-qadam majburiy. Audit jurnalidagi yozuvlar qoladi.
 
 **Sinab koʻrilgan (sinov stekida):**
-- toʻliq rollback tranzaksiya ichida: 0 jadval, 0 funksiya, 0 bucket, 0 siyosat qoladi;
+- toʻliq rollback tranzaksiya ichida: 0 jadval, 0 funksiya, 0 bucket, 0 siyosat qoladi (`3f5fa44` dagi skript bilan qayta sinaldi);
 - rollback → ikkala migratsiyani qayta qoʻllash: toza oʻtadi;
 - mazmun qayta qoʻllanganda takrorlanmaydi.
 
@@ -102,8 +110,8 @@ Egasining qarori (2026-12-02, D-70): migratsiyalar ekspert koʻrigidan keyin, ya
 |---|---|---|---|
 | 1 | Ekspert xarita va rubrikani koʻrib chiqdi, xulosa yozildi | ⏳ Kutilmoqda | Egasi, ekspert |
 | 2 | Ekspert tuzatishlari kiritildi (7.2) | ⏳ 1-banddan keyin | Claude |
-| 3 | Yakuniy kod va migratsiyalar mustaqil koʻrib chiqildi | ⏳ Shu bosqichdagi tekshiruvdan keyin yangilanadi | Claude |
-| 4 | Yakuniy fayllar bilan barcha testlar sinov stekida oʻtdi | ⏳ Yakuniy fayllardan keyin | Claude |
+| 3 | Yakuniy kod va migratsiyalar mustaqil koʻrib chiqildi | ✅ 2026-12-02: mustaqil tekshiruv topilmalari `3f5fa44` da tuzatildi. Ekspert tuzatishlaridan keyin qayta koʻriladi | Claude |
+| 4 | Yakuniy fayllar bilan barcha testlar sinov stekida oʻtdi | ✅ `3f5fa44`: rollback → qayta qoʻllash, PGlite 583, haqiqiy Supabase 614, brauzer 61. Ekspert tuzatishlaridan keyin takrorlanadi | Claude |
 | 5 | Yakuniy SHA-256 xeshlar shu hujjatga yozildi | ⏳ | Claude |
 | 6 | Zaxira olindi va tekshirildi (7.3) | ⏳ Qoʻllash kuni | Egasi |
 | 7 | Egasining aniq yozma ruxsati | ⏳ | Egasi |

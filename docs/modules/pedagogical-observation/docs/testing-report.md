@@ -2,22 +2,54 @@
 
 Sana: 2026-12-02. Tarmoq: `feat/p-pedagogical-observation`. Lokal tekshiruvlar alohida sinov Supabase stekida (`pilla_iso`, portlar 55620–55624) bajarildi; asosiy lokal baza va production'ga tegilmagan.
 
-## Natijalar
+## Natijalar (oxirgi lokal ishga tushirish: `3f5fa44`, 2026-12-02)
 
 | Toʻplam | Buyruq | Natija | P moduli ulushi |
 |---|---|---|---|
 | TypeScript | `tsc --noEmit` (apps/web) | 0 xato | — |
 | ESLint | `eslint` (P fayllari va testlar) | 0 xato, 0 ogohlantirish | — |
-| Tarjimalar | `pnpm i18n:check` | 4 til × 766 kalit, mos | 380 kalit (`Observation` 379 + hisob kartasi 1) |
+| Tarjimalar | `pnpm i18n:check` | 4 til × 786 kalit, mos | `Observation` nomlar fazosi |
 | Yigʻish | `pnpm build` | Muvaffaqiyatli | 9 sahifa, 2 API yoʻli |
-| Veb birlik testlari | `vitest run` (apps/web) | 264 / 264 | 12 (`tests/unit/observation.test.ts`) + muhit (`env.test.ts`) |
-| Supabase sxemasi (PGlite) | `vitest run` (supabase) | 579 oʻtdi, 31 oʻtkazildi (haqiqiy Supabase talab qiladi) | 23 (`pedagogical-observation.test.ts`) + 1 tozalash + RLS roʻyxati |
-| Supabase sxemasi va rollar (haqiqiy Supabase) | `vitest run` + muhit | 610 / 610 | yuqoridagilar + Storage siyosatlari |
+| Veb birlik testlari | `vitest run` (apps/web) | 266 / 266 | 14 (`tests/unit/observation.test.ts`) + muhit |
+| Supabase sxemasi (PGlite) | `vitest run` (supabase) | 583 oʻtdi, 31 oʻtkazildi (haqiqiy Supabase talab qiladi) | 27 (`pedagogical-observation.test.ts`) + tozalash + RLS roʻyxati |
+| Supabase sxemasi va rollar (haqiqiy Supabase) | `vitest run` + muhit | 614 / 614 | yuqoridagilar + Storage siyosatlari |
 | Veb integratsiya (haqiqiy Supabase) | `pnpm test:integration` | 31 / 31 | regressiya |
-| Yigʻilgan server (e2e) | `pnpm test:e2e` | 49 / 49 (lokal ham — pastga qarang) | CSP `media-src` tekshiruvi |
+| Yigʻilgan server (e2e) | `pnpm test:e2e` | 49 / 49 | CSP `media-src` tekshiruvi |
 | Brauzer (Playwright, haqiqiy Supabase) | `pnpm test:browser` | 61 oʻtdi, 1 oʻtkazildi (yuklama oʻlchovi, faqat lokal) | 9 (`observation.spec.ts`) + 1 (`observation-load.spec.ts`) |
 
-CI chegaralari (`.github/workflows/ci.yml`) shu sonlarga koʻtarildi: PGlite 579, haqiqiy Supabase 610, veb birlik 264, brauzer 61.
+CI chegaralari (`.github/workflows/ci.yml`) shu sonlarga koʻtarildi:
+- PGlite 583 (579 dan);
+- haqiqiy Supabase 614 (610 dan);
+- veb birlik 266 (264 dan);
+- brauzer 61.
+
+Migratsiya oʻzgargani uchun sinov stekida rollback → ikkala migratsiyani qayta qoʻllash bajarildi. Yangi rollback skripti tranzaksiya ichida sinaldi.
+
+## CI natijalari (GitHub Actions)
+
+| Ishga tushirish | Commit | Natija |
+|---|---|---|
+| Run 99 | `55fc31d` — Q-1 auditi, D-68 auditi, ekspert paketi, D-69 | ✅ Muvaffaqiyatli. Barcha ishlar, jumladan `username-available` e2e testi, haqiqiy Supabase va brauzer testlari |
+| Run 98 | `906a068` | ✅ Muvaffaqiyatli |
+| Run 100, 101 | `f62b1b2`, `89b69cb` (hujjatlar) | ✅ Muvaffaqiyatli |
+| Run 102 | `3f5fa44` — xavfsizlik (S1–S9) va UX tuzatishlari, yangi CI chegaralari (PGlite 583, haqiqiy Supabase 614, birlik 266, brauzer 61) | ✅ Muvaffaqiyatli |
+
+**`username-available` testi CI'da muvaffaqiyatli** (Run 98 va 99). CI'da `apps/web/.env.local` yoʻq, shuning uchun bu test u yerda hech qachon muhitga bogʻliq boʻlmagan. Lokal kompyuterda ham tuzatishdan keyin oʻtadi (pastda, «Maʼlum cheklovlar»).
+
+## CI va lokal muhit farqlari
+
+Maxfiy qiymatlar keltirilmaydi; faqat qayerdan olinishi.
+
+| Jihat | CI (GitHub Actions) | Lokal (shu hisobotdagi natijalar) |
+|---|---|---|
+| Supabase | Har ishda yangi `supabase start` (CLI 3.4.0, versiya va nazorat yigʻindisi `.github/actions/setup-supabase-cli` da), keyin `supabase db reset` | Alohida sinov steki `pilla_iso` (portlar 55620–55624). Asosiy lokal stek (`supabase_db_pilla`) ishlatilmaydi. CLI ham 3.4.0, Storage `v1.98.8` |
+| Migratsiyalar | Har ishda boshidan qoʻllanadi | Sinov stekida rollback va qayta qoʻllash bilan yangilanadi |
+| Kalitlar va manzillar | `supabase status -o env` dan, vaqtinchalik faylga yoziladi, shu zahoti oʻchiriladi, logga chiqmaydi | Sinov stekining `supabase status` qiymatlari (lokal demo kalitlar), jarayon muhitiga beriladi |
+| `apps/web/.env.local` | Yoʻq | Bor (egasining lokal fayli; **oʻqilmagan**). Next.js berilmagan oʻzgaruvchilarni undan toʻldiradi. Testlar barcha kerakli oʻzgaruvchilarni jarayon muhitida aniq beradi, shuning uchun fayldagi qiymatlar ishlatilmaydi |
+| Brauzer | Playwright Chromium | Oʻrnatilgan Chrome (`PLAYWRIGHT_CHANNEL=chrome`) |
+| Server porti | 3210 | 3210. 3000-portdagi dev serverga tegilmaydi |
+| Yuklama oʻlchovi | Ishlamaydi | Faqat `OBSERVATION_LOAD_FILE` berilsa |
+| OT | Ubuntu (GitHub runner) | macOS |
 
 ## Nima tekshiriladi
 
@@ -64,6 +96,22 @@ Video — sintetik sinov tasviri (VP9 MP4, 6 soniya, 43 KB): Playwright'ning Chr
 | Baholovchi dalilni videoda tez tekshira olmasdi; oldingi talab koʻrinmasdi | Pedagogik tekshiruv | Vaqt belgilari videoni shu soniyaga olib boradi; dars maʼlumoti va oldingi «Yaxshilash kerak» koʻrsatiladi |
 | Mazmun: kuchli tomonlar baholanmasdi; tushunganlikni tekshirish, mustahkamlash, yozuv gigiyenasi koʻrsatkichi yoʻq edi; kuzatib boʻlmaydigan va takrorlanuvchi koʻrsatkichlar; maqsad koʻrinib turgani uchun «maqsadni oʻz soʻzingiz bilan yozing» maʼnosiz edi | Pedagogik tekshiruv | Rubrika va xarita tuzatildi (37 koʻrsatkich), metodika hujjati amalga oshirilgan narsaga moslashtirildi, tasdiqlanmagan daʼvolar belgilandi |
 | ru/en: sonlar bilan grammatik moslik, atamalar birligi, tugma nomlari | Pedagogik tekshiruv | ICU koʻplik shakllari, «boʻlim», «qayd», «Bahoni qoʻyish» (+ tasdiqlash) |
+| **Talaba oʻz tokeni bilan Storage'dan muddatsiz imzolangan havola olardi** (rozilik va B-05 chetlab oʻtilardi) | Mustaqil xavfsizlik tekshiruvi (2026-12-02), sinov stekida tasdiqlangan | Storage siyosati amal nomini tekshiradi; talabaga faqat yuklab olish (+ baza va brauzer testlari) |
+| Ikki oyna yoki qurilma: eski nusxa yangi javoblarni oʻchirardi | Mustaqil tekshiruv | `answers_revision`; eski nusxa saqlanmaydi, foydalanuvchiga tushuntiriladi (+ test) |
+| Rozilik yoki B-05 belgisidan keyin eʼlon qilingan dars qoralamaga qaytardi | Mustaqil tekshiruv | Arxivga oʻtadi (+ test) |
+| Qoralamada muqova almashsa rozilik qayta soʻralmasdi | Mustaqil tekshiruv | Rozilik va B-05 belgisi tozalanadi (+ test) |
+| Javoblar bazada tekshirilmasdi (toʻgʻridan-toʻgʻri API) | Mustaqil tekshiruv | Boʻlim, shakl, baho, uzunlik bazada (+ test) |
+| B-05 «koʻrinadi» videosi modul Expertiga ochiq edi | Mustaqil tekshiruv | Faqat Admin (+ test) |
+| 416 javobida JSON matni `video/mp4` deb uzatilardi | Mustaqil tekshiruv | Boʻsh tana (+ birlik va brauzer testi) |
+| Tarmoq xatosida avtosaqlash «Saqlanmoqda…» da, qayd maydoni «faqat oʻqish»da qotib qolardi | UX tekshiruvi | Xato ushlanadi, «Qayta urinish» ishlaydi |
+| Saqlanmagan javoblar faqat xotirada edi | UX tekshiruvi | Shu brauzerda zaxira, keyingi ochilishda tiklanadi (faqat reviziya mos kelsa) |
+| Saqlash paneli va «Qayta urinish» sayt sarlavhasi ostida qolardi | UX tekshiruvi | Panel sarlavhadan pastda qotiriladi; fokus sticky elementlar ostida qolmaydi |
+| Baholovchi xatoda izohlarini yoʻqotishi mumkin edi; xato forma tepasida koʻrinmasdi | UX tekshiruvi | Amal xatosi formada qoladi; xabar tugmalar yonida va fokus oladi |
+| Eʼlon roʻyxati toʻliq boʻlmasa ham «Eʼlon qilish» faol edi | UX tekshiruvi | Tugma faol emas, sababi yozilgan (brauzer testi yangilandi) |
+| 360 px da ru/en mezonlar jadvali kengayib ketishi mumkin edi | UX tekshiruvi | Telefonda chiziqlar yashiriladi, matn qatorga oʻtadi |
+| Xarita boʻlimlarida sarlavha yoʻq edi; tasdiqlash bosqichida fokus yoʻqolardi; vaqt maydoni telefonda «:» ni bermasdi | UX tekshiruvi | `h3`, fokus boshqaruvi, `inputMode="text"` |
+
+**Tasdiqlanmagan topilma:** «5000 belgidan uzun tahlil jimgina kesiladi» (mustaqil tekshiruv, L1). Tahlil maydonida `maxLength={ANALYSIS_MAX}` allaqachon bor (`map-form.tsx`), brauzer uzunroq matn kiritishga yoʻl qoʻymaydi.
 
 ## Maʼlum cheklovlar
 

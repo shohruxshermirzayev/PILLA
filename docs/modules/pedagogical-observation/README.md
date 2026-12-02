@@ -12,10 +12,10 @@ Talaba (boʻlajak boshlangʻich sinf oʻqituvchisi) namuna darsning videosini ko
 | Baholovchi interfeysi: navbat, baholash, qaytarish | Tayyor, brauzerda testlangan |
 | Boshqaruv: darslar, video va muqova, rozilik, eʼlon, versiyalar, statistika | Tayyor, brauzerda testlangan |
 | 4 til: uz, uz-Cyrl, ru, en | Tayyor (`pnpm i18n:check`) |
-| Lokal asosiy bazaga qoʻllash | **Qoʻllanmagan** — egasining qarori (D-69); audit: [migration-audit.md](docs/migration-audit.md). Faqat alohida sinov bazasida |
-| Ekspert koʻrigi | Paket tayyor: [expert-review/](expert-review/README.md). Tasdiqlash uchun ekspert xulosasi majburiy |
-| B-05 (voyaga yetmaganlar) | Eʼlon bloklangan: Admin aniq belgilamaguncha dars eʼlon qilinmaydi |
-| D-68 (video server orqali) | Xavfsizlik auditi: [d68-security-audit.md](docs/d68-security-audit.md); yakuniy tasdiq egasida |
+| Lokal asosiy bazaga qoʻllash | **Qoʻllanmagan** — egasining qarori (D-69, D-70): ekspert koʻrigidan keyin alohida ruxsat bilan. Audit, zaxira va rollback rejasi: [migration-audit.md](docs/migration-audit.md). Faqat alohida sinov bazasida |
+| Ekspert koʻrigi | Yuborishga tayyor paket: [expert-review/](expert-review/README.md) (xarita, rubrika, [ochiq savollar](expert-review/open-questions.md), metodika, [manbalar](docs/sources-review.md), shablon). Tasdiqlash uchun ekspert xulosasi majburiy. Yuborishni egasi bajaradi |
+| B-05 (voyaga yetmaganlar) | Eʼlon bloklangan: Admin aniq belgilamaguncha dars eʼlon qilinmaydi; «koʻrinadi» videosini faqat Admin oʻqiydi; talaba imzolangan havola ololmaydi |
+| D-68 (video server orqali) | **Shartli tasdiqlangan** (egasi, D-70). Audit: [d68-security-audit.md](docs/d68-security-audit.md), 8/8; shart — TD-1 |
 | Production | Qoʻllanmagan (topshiriq boʻyicha) |
 
 ## Hujjatlar
@@ -26,8 +26,12 @@ Talaba (boʻlajak boshlangʻich sinf oʻqituvchisi) namuna darsning videosini ko
 - [Testlar hisoboti](docs/testing-report.md): qaysi testlar yozildi, natijalar, maʼlum cheklovlar.
 - [Bajarilgan ishlar hisoboti](docs/implementation-report.md): qarorlar, oʻzgargan fayllar, qolgan ishlar va egasidan kutilayotgan qarorlar.
 - [Migratsiyalar auditi (Q-1)](docs/migration-audit.md) va [D-68 xavfsizlik auditi](docs/d68-security-audit.md).
+- [Texnik qarzlar](docs/tech-debt.md) va [davom ettiriladigan yuklash loyihasi](docs/resumable-upload-design.md) (faqat tavsiya).
+- [Manbalar tahlili](docs/sources-review.md) — normativ va ilmiy asos, amaldagi holati bilan.
+- [Ish jurnali](docs/work-log.md) — qarorlar: foyda, xavf, tekshiruv.
+- Nazoratchi uchun holat fayllari: [docs/ai-supervisor/](../../ai-supervisor/CURRENT-STATE.md).
 - [Ekspert koʻrigi paketi](expert-review/README.md).
-- Qarorlar: [DECISIONS.md](../../DECISIONS.md) D-68, D-69.
+- Qarorlar: [DECISIONS.md](../../DECISIONS.md) D-68, D-69, D-70.
 
 ## Tez boshlash (lokal)
 

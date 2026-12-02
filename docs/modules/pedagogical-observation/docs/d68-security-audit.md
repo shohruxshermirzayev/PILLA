@@ -16,7 +16,7 @@ Barcha testlar `apps/web/tests/browser/observation.spec.ts` va `supabase/tests/p
 | # | Talab | Natija | Dalil |
 |---|---|---|---|
 | 1 | Har bir soʻrovda autentifikatsiya va avtorizatsiya | **Bajarildi** | Yoʻl har soʻrovda tokenni tekshiradi (`getClaims`). Dars yoʻli bazadan foydalanuvchi seansi bilan olinadi (RLS). Faylni Storage foydalanuvchi tokeni bilan RLS orqali beradi (`po_media_readable`). Server maxfiy kalitni ishlatmaydi |
-| 2 | Boshqa foydalanuvchi videosiga kirib boʻlmasligi | **Bajarildi** | Video shaxsiy emas, darsga tegishli. Talabaga faqat quyidagi shartlarning hammasi bajarilganda beriladi: dars eʼlon qilingan (yoki arxivda va unda talabaning ishi bor), rozilik tasdiqlangan, voyaga yetmaganlar koʻrinmasligi belgilangan, hisob faol. Testlangan: qoralama va boshqa fayl yoʻli (baza testi); «voyaga yetmaganlar koʻrinadi» → talabaga 404, kontent tayyorlovchiga 206; bloklangan hisob → 404; kirmagan → 404; talaba boshqaruv sahifalarida «topilmadi» |
+| 2 | Boshqa foydalanuvchi videosiga kirib boʻlmasligi | **Bajarildi** (2026-12-02 da kuchaytirildi, pastda) | Video shaxsiy emas, darsga tegishli. Talabaga faqat quyidagi shartlarning hammasi bajarilganda beriladi: dars eʼlon qilingan (yoki arxivda va unda talabaning ishi bor), rozilik tasdiqlangan, voyaga yetmaganlar koʻrinmasligi belgilangan, hisob faol. Testlangan: qoralama va boshqa fayl yoʻli (baza testi); «voyaga yetmaganlar koʻrinadi» → talabaga 404, kontent tayyorlovchiga 206; bloklangan hisob → 404; kirmagan → 404; talaba boshqaruv sahifalarida «topilmadi» |
 | 3 | HTTP Range va Content-Range | **Bajarildi** | Test qilingan holatlar: `bytes=0-99` → 206, `Content-Range: bytes 0-99/<hajm>`, 100 bayt; `bytes=-100` (oxiri) → 206; `bytes=1000-1999` → 206, baytlar faylning oʻsha qismiga aynan teng; fayldan tashqari oraliq → 416; notoʻgʻri sarlavha (`bytes=0-1,5-9`) eʼtiborsiz qoldiriladi → 200, toʻliq fayl. `Accept-Ranges: bytes` |
 | 4 | Video uchun toʻgʻri Content-Type | **Bajarildi** | Tur Storage javobidan olinmaydi, saqlash yoʻli kengaytmasidan aniqlanadi: video `video/mp4`, muqova `image/png`, `image/jpeg` yoki `image/webp`. Kengaytmalarni bazadagi cheklov belgilaydi. `X-Content-Type-Options: nosniff` (test) |
 | 5 | Maxfiy javoblar uchun Cache-Control | **Bajarildi** | `Cache-Control: private, no-store`, `Vary: Cookie` (test). Avval `private, max-age=300` edi. Oʻzgartirildi: rozilik bekor qilinsa yoki dars yopilsa, brauzer keshida nusxa qolmaydi. Xato javoblar ham `no-store` |
@@ -46,6 +46,25 @@ Toʻrtta nusxa xotiraga yigʻilsa, oʻsish kamida 172 MB boʻlardi; oʻlchangani
 | Chiqilgandan keyin access token muddati tugaguncha (1 soat) oʻgʻirlangan token bilan kirish | Past | JWT tabiati. Cookie `HttpOnly`, `SameSite=Lax`, ishchi rejimda `Secure`; chiqishda brauzerdan oʻchiriladi. Muddati oʻtgach yangilanmaydi (test) |
 | Har bir koʻrish server orqali oʻtadi (trafik va ulanishlar) | Past–oʻrta | Kesh oʻchirilgani uchun trafik CDN'siz. Koʻp foydalanuvchida HLS yoki imzolangan havolaga oʻtish mumkin, yoʻl tuzilmasi bunga moslangan |
 | Bekor qilingan refresh token holatida server jurnaliga Auth xatosi yoziladi | Juda past | Jurnalda faqat xato kodi bor, token yoʻq |
+| Admin va modul Experti imzolangan havola yarata oladi | Past (ishonchli xodimlar) | Production'da Storage imzolash yoʻlini gateway'da yopish (TD-10) |
+
+## Qayta tekshiruv va mustaqil topilma (2026-12-02, `3f5fa44`)
+
+Mustaqil kod va xavfsizlik tekshiruvi D-68 dizaynidagi bir boʻshliqni topdi. Sinov stekida tasdiqlandi va tuzatildi.
+
+| Topilma | Tasdiq | Tuzatish | Test |
+|---|---|---|---|
+| Talaba brauzerdan oʻz tokenini olib, Storage'ning `/object/sign` manzilidan **istalgan muddatli (masalan, 10 yillik) imzolangan havola** ola olardi. Bunday havola loginsiz ishlaydi va rozilik bekor qilingandan, B-05 belgilangandan, dars arxivlangandan yoki hisob bloklangandan keyin ham amal qiladi (Storage imzolangan havolada ruxsatni qayta tekshirmaydi) | Sinov steki: vaqtinchalik bucket va oddiy foydalanuvchi tokeni bilan `POST /object/sign` → 200, havola berildi | Storage siyosati endi Storage amal nomini tekshiradi (`storage.operation`). Talabaga faqat `storage.object.get_authenticated` (oddiy, Range va HEAD yuklab olish) ruxsat etiladi; imzolash, roʻyxat va boshqa amallarda fayl koʻrinmaydi. Amal nomlari sinov stekida oʻlchandi | Baza: imzolash, roʻyxat va maʼlumot amallarida fayl koʻrinmaydi. Brauzer (haqiqiy Storage): talaba tokeni bilan toʻgʻridan-toʻgʻri yuklab olish 206, imzolash (bitta va koʻp) havola bermaydi |
+| B-05 «koʻrinadi» deb belgilangan video modul Expertiga ham ochiq edi | Kodni koʻrib chiqish | Bunday videoni faqat Admin oʻqiydi | Baza testi |
+| 416 javobida Storage'ning JSON xato matni `video/mp4` deb uzatilardi; `bytes=-` uzatilardi | Kodni koʻrib chiqish | 416 — boʻsh tana, `no-store`; faqat bitta toʻgʻri oraliq uzatiladi | Birlik va brauzer testlari |
+
+**8 talab qayta tekshirildi:** `3f5fa44` bilan sinov stekida barcha D-68 brauzer testlari (javob sarlavhalari, Range, 416, seans holatlari, B-05, CSP) va baza testlari oʻtdi. Natija oʻzgarmadi: 8/8, 6-talab shart bilan.
+
+**Qolgan imkoniyat:** Admin va modul Experti (ishonchli xodimlar, kontent tayyorlovchilar) hali ham imzolangan havola yarata oladi. Production tavsiyasi:
+- `/storage/v1/object/sign/observation-media/*` yoʻlini API gateway'da yopish;
+- yoki Supabase API'ni faqat serverga ochish.
+
+Bu [tech-debt.md](tech-debt.md) TD-10 da qayd etilgan.
 
 ## Yuklash cheklovi koʻrish xavfsizligiga taʼsir qiladimi (2026-12-02)
 

@@ -2,6 +2,21 @@
 
 Yangilari yuqorida.
 
+## CP-2 — xavfsizlik va UX tuzatishlari, ekspert paketi (2026-12-02 ~20:40)
+
+- **Holat:** `3f5fa44` push qilindi (kod: S1–S9, UX/a11y, tarjimalar, testlar, CI chegaralari). Undan keyingi commit: hujjatlar va rubrika tavsiflari (shu checkpoint bilan).
+- **Bajarildi:**
+  - S1 — talaba imzolangan havola ololmaydi; S2 — reviziya; S3, S4, S5, S7, S8, S9;
+  - UX: tarmoq xatosiga chidamlilik, brauzer zaxirasi, sticky panel, fokus, baholash xatosi, eʼlon tugmasi, 360 px;
+  - ekspert paketi: `open-questions.md` (26 savol, 7 band), `sources-review.md`;
+  - texnik qarz TD-9 (rate limiting), TD-10 (Editor imzolash).
+- **Testlar (haqiqiy, sinov steki):** PGlite 583 (+31 oʻtkazildi), haqiqiy Supabase 614, veb birlik 266, e2e 49, integratsiya 31, brauzer 61 (+1 oʻtkazildi), tsc va eslint 0, i18n 786 × 4.
+- **Xatolar va yechimlar:**
+  - rollback skripti yangi imzoni kutgani uchun sinov stekida eski versiyani olib tashlamadi (tranzaksiya bekor boʻldi, zarar yoʻq) → eski versiya git'dagi eski rollback bilan olib tashlandi;
+  - lint: effekt ichida setState → tiklash `setTimeout` ga koʻchirildi;
+  - eski brauzer testi oʻchirilgan eʼlon tugmasini bosishni kutardi → «tugma faol emas va sababi koʻrinadi» deb yangilandi.
+- **Keyingi bosqich:** CI natijasi; keyin qayta audit (testlar, xavfsizlik, kod sifati, UX, metodika, hujjatlar).
+
 ## CP-1 — tekshiruvlar tugadi, tuzatishlar boshlandi (2026-12-02 19:50)
 
 - **Holat:** HEAD `f62b1b2` (holat fayllari push qilindi). Commit qilinmagan: hujjatlar va S1–S9 SQL tuzatishlari.

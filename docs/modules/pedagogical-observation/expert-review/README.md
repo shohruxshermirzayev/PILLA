@@ -8,20 +8,49 @@ Paket boshlangʻich taʼlim va ona tili oʻqitish metodikasi boʻyicha ekspert-m
 - xarita va rubrikaning pedagogik toʻgʻriligini tasdiqlash yoki tuzatish;
 - kerak boʻlsa manbalarni qoʻshish.
 
-## Materiallar
+## Materiallar (yuborish roʻyxati)
 
-| Fayl | Mazmuni |
-|---|---|
-| [diagnostic-map.v1.uz.md](diagnostic-map.v1.uz.md) · [ru](diagnostic-map.v1.ru.md) | Kuzatuv xaritasi: 13 boʻlim (10 kuzatuv + 3 yakuniy tahlil), 37 koʻrsatkich, tahlil topshiriqlari va talablar |
-| [rubric.v1.uz.md](rubric.v1.uz.md) · [ru](rubric.v1.ru.md) | Rubrika: 7 mezon, vaznlar, 1–4 daraja tavsiflari, natija darajalari |
-| [../docs/pedagogical-methodology.md](../docs/pedagogical-methodology.md) | Metodik asoslash: nima uchun shunday tuzilgan, hisoblash formulasi, ochiq savollar (7-boʻlim) |
-| [feedback-template.md](feedback-template.md) | Izoh shabloni |
+Ekspertga quyidagi tartibda yuboriladi. Hammasi shu repozitoriyda; PDF yoki Word kerak boʻlsa, Markdown fayllardan oʻzgartiriladi.
+
+| № | Fayl | Mazmuni | Majburiy |
+|---|---|---|---|
+| 1 | Shu fayl (README) | Paket tavsifi, nima soʻralyapti, tasdiqlash tartibi | Ha |
+| 2 | [diagnostic-map.v1.uz.md](diagnostic-map.v1.uz.md) · [ru](diagnostic-map.v1.ru.md) | Kuzatuv xaritasi: 13 boʻlim (10 kuzatuv + 3 yakuniy tahlil), 37 koʻrsatkich, tahlil topshiriqlari va talablar | Ha |
+| 3 | [rubric.v1.uz.md](rubric.v1.uz.md) · [ru](rubric.v1.ru.md) | Rubrika: 7 mezon, vaznlar, 1–4 daraja tavsiflari, natija darajalari | Ha |
+| 4 | [open-questions.md](open-questions.md) | **Barcha ochiq savollar** (metodika 7-boʻlimi): muammo, hozirgi taklif, ilmiy asos, kutiladigan qaror, xavf, tavsiya | Ha |
+| 5 | [../docs/pedagogical-methodology.md](../docs/pedagogical-methodology.md) | Metodik asoslash: nima uchun shunday tuzilgan, hisoblash formulasi | Ha |
+| 6 | [../docs/sources-review.md](../docs/sources-review.md) | Normativ va ilmiy manbalar: amaldagi holati va tekshirish darajasi (AI toʻplagan, ekspert tekshiradi) | Tavsiya |
+| 7 | [feedback-template.md](feedback-template.md) | Xulosa shabloni | Ha |
 
 Xarita va rubrika fayllari JSON manbadan avtomatik yaratilgan (`supabase/content/pedagogical-observation/build-review-doc.mjs`). Ilovada koʻrinadigan matn aynan shu. Har bir fayl boshida manbaning xesh boshlanishi bor: izoh qaysi matnga tegishli ekanini shu orqali aniqlash mumkin.
 
+| Manba | SHA-256 (2026-12-02) |
+|---|---|
+| `diagnostic-map.v1.json` | `36e4dcdc02d0837c70f18c8f85bf9695ec6046e9de4a4d91dda03f7edd3e70d1` |
+| `rubric.v1.json` | `08a291b4d1108f958299d8e24c0bcbd1fe2ead9267a9ac049409d9b9dcf10328` |
+
+**Yuborish va rasmiy tasdiq Claude tomonidan bajarilmaydi.** Ekspertni tanlash, paketni yuborish va ekspert roziligini olish — loyiha egasining ishi. Ekspert nomi hech qayerda toʻqilmaydi.
+
+### Mazmundagi oʻzgarishlar (ekspertga maʼlum boʻlishi uchun)
+
+| Sana | Oʻzgarish | Sabab |
+|---|---|---|
+| 2026-12-02 | Pedagogik tekshiruv (AI) natijasida: `problem_identification` mezoni «Kuchli tomonlar va muammolarni aniqlash» deb kengaytirildi; `understanding_checked`, `consolidation_practice`, `writing_hygiene` koʻrsatkichlari qoʻshildi; yosh 6–11; «Qisman» va «Bosqich darsda boʻlmadi» taʼriflari kirish matnida | Mustaqil pedagogik tekshiruv (testlar hisoboti) |
+| 2026-12-02 | Rubrika natija tavsiflari: bosh harf; «Boshlangʻich» va «Rivojlanayotgan» tavsiflari yakuniy baho bilan ziddiyatsiz («qayta topshiring» faqat ish qaytarilganda) | UX tekshiruvi |
+
+### Ekspertga xat (qoralama — egasi toʻldiradi va oʻzi yuboradi)
+
+> Hurmatli [ism-sharif],
+>
+> «PILLA» platformasining «Pedagogik kuzatuv» moduli uchun boshlangʻich sinf ona tili darsini kuzatish xaritasi va tahlilni baholash rubrikasini ekspert sifatida koʻrib chiqishingizni soʻraymiz. Materiallar sunʼiy intellekt yordamida tayyorlangan qoralama boʻlib, hali birorta mutaxassis tomonidan tasdiqlanmagan; sizning xulosangizsiz ular foydalanishga chiqarilmaydi.
+>
+> Ilova qilingan paketda: kuzatuv xaritasi, rubrika, ochiq savollar roʻyxati, metodik asoslash, manbalar tahlili va xulosa shabloni. Xulosani shablon boʻyicha, har bir izohni band kodiga bogʻlab yozishingizni soʻraymiz. Taxminiy hajm: [..] soat. Muddat: [..].
+>
+> Hurmat bilan, [ism-sharif, lavozim, aloqa]
+
 ## Nimani tekshirish kerak
 
-Metodika hujjatining 7.1-boʻlimidagi savollar (E-1 … E-10). Eng muhimlari:
+Metodika hujjatining 7.1-boʻlimidagi savollar (E-1 … E-13, toʻliq tahlil — [open-questions.md](open-questions.md)). Eng muhimlari:
 
 1. **Mazmun (E-1):**
    - boʻlim va koʻrsatkichlar boshlangʻich sinf ona tili darslarining haqiqiy amaliyotiga mosmi (savod oʻrgatish, oʻqish, grammatika, imlo, nutq oʻstirish);

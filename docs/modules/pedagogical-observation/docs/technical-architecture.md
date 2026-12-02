@@ -42,6 +42,7 @@ Javob tuzilmasi: `{ "<boʻlim kodi>": { "indicators": { "<koʻrsatkich kodi>": "
 - Bucket `observation-media` — **yopiq**, chegara 2 GiB, turlar: MP4, JPEG, PNG, WebP. Yoʻl: `lessons/<lesson_id>/video-<uuid>.mp4`, `poster-<uuid>.(jpg|png|webp)`.
 - **Yuklash:** `POST /api/observation/manage/lessons/{id}/media?kind=video|poster`. Tana — faylning oʻzi (multipart emas), Storage'ga **oqim** bilan, foydalanuvchi tokeni orqali uzatiladi (xotiraga yigʻilmaydi). Fayl turi birinchi baytlardan tekshiriladi (`signatureGuard`: MP4 `ftyp`, JPEG, PNG, WebP), eʼlon qilingan hajmdan oshsa oqim toʻxtaydi. Keyin `po_attach_lesson_media` Storage metamaʼlumotini (hajm, tur) tekshirib biriktiradi va eski faylni qaytaradi (u oʻchiriladi). Video almashtirilsa rozilik bekor boʻladi.
 - **Koʻrish:** `GET /api/observation/lessons/{id}/video|poster`. Server foydalanuvchi tokeni bilan Storage'dan oqim oladi. `Range` qoʻllab-quvvatlanadi (206, 416) — oldinga-orqaga oʻtish. Mijoz uzilsa Storage soʻrovi ham bekor qilinadi. Kirmagan, ruxsatsiz yoki fayl yoʻq — bir xil `404`. Sarlavhalar: `Content-Type` saqlash yoʻlidan olinadi, `Cache-Control: private, no-store`, `Vary: Cookie`, `X-Content-Type-Options: nosniff`, `Cross-Origin-Resource-Policy: same-origin`. Muddati oʻtgan access token refresh token bilan yangilanadi. Batafsil: [D-68 auditi](d68-security-audit.md).
+- **Storage amali boʻyicha ruxsat (2026-12-02).** Storage har soʻrovda amal nomini oʻrnatadi (`storage.operation`). `private.po_media_readable` talabaga faylni faqat yuklab olish amalida (`storage.object.get_authenticated` — oddiy, Range va HEAD) koʻrsatadi. Imzolash (`/object/sign`), roʻyxat va boshqa amallarda fayl koʻrinmaydi: talaba oʻz tokeni bilan muddatsiz havola ololmaydi. Amal nomlari CLI 3.4.0 dagi Storage `v1.98.8` da oʻlchangan; sozlama yoʻq boʻlsa talabaga rad etiladi (xavfsiz tomonga). Admin va modul Experti bundan mustasno (TD-10).
 - **Nega imzolangan havola emas (D-66 dan farqi):** CSP brauzerning Supabase'ga toʻgʻridan-toʻgʻri murojaatini taqiqlaydi (Portfolio bilan bir xil yondashuv). Server orqali oqimda har bir soʻrov RLS bilan qayta tekshiriladi, havolani boshqaga uzatib boʻlmaydi, rozilik bekor qilinsa video darhol yopiladi. Yoʻl tuzilmasi oʻzgarmagani uchun keyin HLS yoki imzolangan havolaga oʻtish mumkin.
 - CSP'ga `media-src 'self' blob:` qoʻshildi (`blob:` — yuklashdan oldin video davomiyligini brauzerda oʻqish uchun). Zod `jitless` rejimda ishlatiladi: aks holda u `new Function` bilan sinov qilib, CSP buzilishiga sabab boʻladi.
 - **Voyaga yetmaganlar (B-05):** Admin videoda voyaga yetmaganlar koʻrinadimi-yoʻqligini aniq belgilaydi (`po_set_lesson_minors`). `false` boʻlmaguncha dars eʼlon qilinmaydi; video va muqova talabaga berilmaydi (Storage siyosati). `true` belgilansa eʼlon qilingan dars darhol yopiladi, fayl oʻchirilmaydi.
@@ -76,7 +77,12 @@ apps/web/src/
     submission-view.tsx, lesson-library.tsx, ui.tsx, …
 ```
 
-**Avtosaqlash:** javob oʻzgargach 1,5 soniyadan keyin `saveAnswersAction` (bir vaqtda bitta soʻrov; kutayotgan saqlash tugagach navbatdagisi). Sahifa yashirilganda saqlanadi; saqlanmagan oʻzgarish bilan chiqishda brauzer ogohlantiradi. Videodagi joy pauzada, tugaganda va ijro davomida ~15 soniyada saqlanadi; qaytib kelganda shu joydan davom etadi.
+**Avtosaqlash:** javob oʻzgargach 1,5 soniyadan keyin `saveAnswersAction` (bir vaqtda bitta soʻrov; kutayotgan saqlash tugagach navbatdagisi). Sahifa yashirilganda saqlanadi; saqlanmagan oʻzgarish yoki yozilayotgan qayd bilan chiqishda brauzer ogohlantiradi.
+
+Maʼlumot yoʻqolmasligi:
+- **Reviziya:** har saqlash `answers_revision` bilan. Boshqa oyna yoki qurilmada yangiroq javob saqlangan boʻlsa, baza `PL002` (`hint: stale`) qaytaradi. Bu oyna yozmaydi, avtosaqlashni toʻxtatadi va foydalanuvchiga tushuntiradi.
+- **Zaxira:** saqlanmagan javoblar shu brauzerda (`localStorage`, `po.answers.<id>`) saqlanadi va keyingi ochilishda tiklanadi, faqat reviziya mos kelsa. Muvaffaqiyatli saqlash va topshirishdan keyin oʻchiriladi.
+- **Tarmoq xatosi:** server amali tashlansa (`throw`) natija xatoga aylanadi. Avtosaqlash, qaydlar va formalar qotib qolmaydi (`resilient.ts`, try/finally). Videodagi joy pauzada, tugaganda va ijro davomida ~15 soniyada saqlanadi; qaytib kelganda shu joydan davom etadi.
 
 **Sahifalar oqimi:** seansni oʻqiydigan qism `<Suspense>` ichida va `connection()` dan keyin. `[id]` sahifalari yigʻishda namunaviy parametr bilan tayyorlanadi (`PLACEHOLDER_ID`, mavjud yozuv emas).
 
@@ -87,6 +93,7 @@ apps/web/src/
 
 ## 7. Maʼlum cheklovlar
 
-- `next start` soʻrov tanasini qabul qilishni 300 soniya bilan cheklaydi: juda katta videoni sekin tarmoqda yuklash uzilishi mumkin. Production uchun Storage'ga toʻgʻridan-toʻgʻri davom ettiriladigan yuklash (TUS) tavsiya etiladi.
+- `next start` soʻrov tanasini qabul qilishni 300 soniya bilan cheklaydi: juda katta videoni sekin tarmoqda yuklash uzilishi mumkin (TD-1, [texnik loyiha](resumable-upload-design.md)).
+- Toʻliq texnik qarzlar roʻyxati: [tech-debt.md](tech-debt.md).
 - Bitta qayd bitta boʻlimga biriktiriladi (koʻp boʻlimli bogʻlash — egasi va ekspert bilan kelishiladigan keyingi qadam).
 - Baholovchi navbati 500 ta yozuv bilan cheklangan (sahifalash keyingi qadam); bitta ishni ochish navbatga bogʻliq emas (`po_submission_student`).

@@ -3,15 +3,15 @@
 > Bu fayl ChatGPT nazoratchisi va keyingi Claude Code sessiyasi uchun. Faqat P moduli. Maxfiy qiymatlar yozilmaydi.
 > Ziddiyat boʻlsa Git, kod va testlarning haqiqiy holati asosiy hisoblanadi.
 
-**Yangilangan:** 2026-12-02 19:50. 15 soatlik avtonom rejim davom etmoqda.
+**Yangilangan:** 2026-12-02 ~20:40. 15 soatlik avtonom rejim davom etmoqda.
 
 ## Git
 
 | | Qiymat |
 |---|---|
 | Branch | `feat/p-pedagogical-observation` (`feat/portfolio-launch` ning `30a84ba` commitidan boshlangan) |
-| Oxirgi commit (lokal = remote) | `f62b1b2` — docs(ai-supervisor): holat fayllari (oldingi: `55fc31d`, CI Run 99 ✅) |
-| Commit qilinmagan | 4 hujjat + migratsiya, rollback, 2 test fayli (xavfsizlik tuzatishlari S1–S9, hali test qilinmagan) |
+| Oxirgi kod commiti (lokal = remote) | `3f5fa44` — xavfsizlik (S1–S9) va UX tuzatishlari; CI Run 102 ✅ |
+| Keyingi commit | Hujjatlar, ekspert paketi, rubrika tavsiflari (shu yangilanish bilan) |
 | `main` / `develop` ga merge | Yoʻq (taqiqlangan) |
 | Production deploy | Yoʻq (taqiqlangan) |
 
@@ -25,37 +25,32 @@
 
 ## Hozir bajarilayotgan
 
-1. ✅ Hujjatlar: D-68 shartli tasdiq, TD roʻyxati, resumable upload loyihasi, Q-1 tayyorlik va zaxira rejasi (commit qilinmagan).
-2. ✅ Ikki mustaqil tekshiruv tugadi:
-   - kod va xavfsizlik: kritik yoki yuqori topilma yoʻq; 2 oʻrta, 7 past;
-   - UX va tarjima: 19 band.
-3. ⏳ Xavfsizlik tuzatishlari S1–S9 (SQL yozildi, testlar yangilanmoqda). Tafsilot: `CHATGPT-HANDOFF.md` §4.
-4. ⏳ UX tuzatishlari:
-   - A1–A6: maʼlumot yoʻqotmaslik;
-   - B7–B12: accessibility;
-   - C13: 360 px;
-   - D14–D19: holatlar va matnlar;
-   - tarjimalar.
-5. ⏳ Pedagogik manbalar tadqiqoti (fon agenti).
+1. ✅ Xavfsizlik tuzatishlari S1–S9, UX va accessibility tuzatishlari (`3f5fa44`).
+2. ✅ Ekspert paketi yuborishga tayyor (`expert-review/`): xarita, rubrika, 26 ochiq savol, metodika, manbalar, shablon, xat qoralamasi.
+3. ✅ D-68 shartli tasdiq, TD-1…TD-10, resumable upload loyihasi, Q-1 tayyorlik va zaxira rejasi.
+4. ✅ CI Run 102 (`3f5fa44`) yashil; hujjatlar commiti CI'si ⏳.
+5. ⏳ Keyingi bosqich — qayta audit (NEXT-TASK.md).
 
-## Test natijalari (haqiqiy)
+## Test natijalari (haqiqiy, `3f5fa44` + rubrika tavsiflari, sinov steki)
 
-| Toʻplam | Natija | Qachon |
-|---|---|---|
-| CI (GitHub Actions), Run 99 | Muvaffaqiyatli | `55fc31d` |
-| Veb birlik (vitest) | 264/264 | `76f3910`, lokal |
-| e2e (yigʻilgan server) | 49/49 | `76f3910`, lokal va CI |
-| Supabase PGlite | 579 oʻtdi, 31 oʻtkazildi | `76f3910`, lokal |
-| Supabase haqiqiy (sinov steki) | 610/610 | `76f3910`, lokal |
-| Integratsiya | 31/31 | `76f3910`, lokal |
-| Brauzer (Playwright) | 61 oʻtdi, 1 oʻtkazildi (yuklama oʻlchovi) | `76f3910`, lokal |
-
-Bu sessiyada test toʻplamlari hali qayta ishga tushirilmagan. Bu sessiyadagi tajribalar: imzolangan havola oddiy foydalanuvchiga berilishi (S1 sababi) tasdiqlandi; sinov stekida yuklash oʻrtasida uzilsa Storage'da qisman obyekt qolmasligi tekshirildi (0 qator, diskda fayl yoʻq).
+| Toʻplam | Natija |
+|---|---|
+| TypeScript, ESLint | 0 xato |
+| Tarjimalar | 786 kalit × 4 til |
+| Build | Muvaffaqiyatli |
+| Veb birlik | 266/266 |
+| e2e | 49/49 |
+| Supabase PGlite | 583 oʻtdi, 31 oʻtkazildi |
+| Supabase haqiqiy (sinov steki) | 614/614 |
+| Integratsiya | 31/31 |
+| Brauzer (Playwright) | 61 oʻtdi, 1 oʻtkazildi (yuklama oʻlchovi) |
+| CI Run 99 (`55fc31d`) | ✅ |
+| CI Run 100, 101 (hujjatlar), Run 102 (`3f5fa44`) | ✅ muvaffaqiyatli |
 
 ## Ochiq muammolar
 
 - Q-1: migratsiyalarni asosiy bazaga qoʻllash — egasining ruxsati kerak (ekspert koʻrigidan keyin).
 - Pedagogik mazmun — qoralama; ekspert koʻrigi va Admin tasdigʻi kerak.
 - B-05: huquqiy masala ochiq.
-- Katta videoni sekin tarmoqda yuklash (300 s) — texnik qarz.
+- Texnik qarzlar TD-1…TD-10 (`docs/modules/pedagogical-observation/docs/tech-debt.md`), production oldidan muhimlari: TD-1 (katta video yuklash), TD-9 (rate limiting), TD-10 (Editor imzolash).
 - Baholovchi navbatida sahifalash yoʻq (500 qator).

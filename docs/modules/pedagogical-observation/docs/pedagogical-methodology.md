@@ -16,7 +16,9 @@ Fayllar:
 
 Tasdiqlangan xarita va rubrika boʻlmaguncha birorta dars eʼlon qilinmaydi.
 
-Matnda rasmiy hujjat, standart, muallif yoki statistikaga havola yoʻq va ataylab qoʻyilmagan: kerakli manbalarni tasdiqlash jarayonida ekspert oʻzi qoʻshadi. Repozitoriyda manbasi topilmagan daʼvolar matnda «egasi tasdiqlashi kerak» deb belgilangan.
+Bu hujjat matnida rasmiy hujjat, standart, muallif yoki statistikaga havola yoʻq. Tasdiqlash jarayonida manbalarni ekspert qoʻshadi. Repozitoriyda manbasi topilmagan daʼvolar matnda «egasi tasdiqlashi kerak» deb belgilangan.
+
+**Manbalar tahlili (2026-12-02):** AI yordamida toʻplangan va tekshirilgan normativ va ilmiy manbalar roʻyxati — [sources-review.md](sources-review.md). Har bir manbada amaldagi holati va tekshirish darajasi bor; ular ekspert koʻrigi uchun **taklif**, tasdiqlangan asos emas. Muhim xulosa: VMQ №187 (2017) amaldagi standart manbai emas; amaldagi boshlangʻich «Ona tili va oʻqish savodxonligi» DTS va dastur matni ochiq manbada topilmadi (ochiq savol E-13).
 
 Ekspert aynan quyidagilarni tekshirishi soʻraladi:
 
@@ -197,6 +199,11 @@ Izoh: foiz kasr boʻlishi mumkin (masalan, 87,5). 87,5 < 88 boʻlgani uchun bu n
 ## 7. Ochiq savollar
 
 Savollar kim hal qilishi boʻyicha guruhlangan. «Hozirgi holat» ustunida ilovada hozir qanday ishlashi koʻrsatilgan. Bu yakuniy qaror emas, ishchi variant.
+
+**Har bir savolning toʻliq tahlili:** [expert-review/open-questions.md](../expert-review/open-questions.md). Unda har savol uchun muammo, hozirgi taklif, ilmiy asos, kutiladigan qaror, qaror qabul qilinmasa xavf va tavsiya etilgan yechim bor. Manbalar tahlilidan keyin qoʻshilgan savollar:
+- E-11 — kognitiv talab va sinf muhiti koʻrsatkichlari;
+- E-12 — «nima koʻrdim / nimani anglatadi»;
+- E-13 — amaldagi DTS va oʻquv dasturi.
 
 ### 7.1. Ekspert-metodist hal qiladi (mazmun)
 
