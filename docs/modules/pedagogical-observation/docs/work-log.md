@@ -4,6 +4,16 @@ Har bir muhim qaror yoki oʻzgarish: nima, nima uchun, foyda va xavf, qanday tek
 
 ## 2026-12-02 — 15 soatlik avtonom rejim
 
+### J-10. Qayta audit: mustaqil koʻrib chiquvchi topilmalari (Q-1…Q-6)
+
+- **Nima:** saqlash navbati (zanjir), bir martalik tiklash, chiqishdagi saqlash navbat orqali, `unstable_rethrow`, yoʻqolgan javobni serverda solishtirish, `sessionStorage`.
+- **Foyda:** bitta oynada soxta ziddiyat va «Orqaga» bosilganda takroriy dars yaratish xavfi yoʻqoladi; umumiy kompyuterda matn qolmaydi.
+- **Xavf:** `sessionStorage` brauzer yopilsa zaxirani yoʻqotadi. Qabul qilindi: asosiy holat (tarmoq uzilishi va sahifani yangilash) saqlanadi; maxfiylik ustun.
+- **Tekshiruv:**
+  - birlik 268;
+  - brauzer: ikki oyna, tiklash, «Orqaga», 360 px × 4 til.
+  - **Mutatsion tekshiruv halol natijasi:** Q-1 tuzatishi olib tashlanganda ham brauzer testi oʻtdi. Bu sozlamada «Orqaga» sahifani qayta oʻrnatadi, shuning uchun Q-1 brauzerda takrorlanmaydi. Tuzatish himoya sifatida qoldirildi va hujjatlashtirildi.
+
 ### J-9. Rubrika natija tavsiflari tuzatildi (mazmun, qoralama)
 
 - **Nima:** 3 ta oʻzbekcha tavsifda nuqtadan keyin kichik harf; «Boshlangʻich» va «Rivojlanayotgan» tavsiflari yakuniy bahodan keyin ham «qayta topshiring» der edi, ilovada esa yakuniy bahodan keyin qayta topshirib boʻlmaydi.

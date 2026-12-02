@@ -10,6 +10,7 @@ import { EnvironmentError } from "@/lib/env";
 import { type ActionError, loadMap, mapDatabaseError } from "@/lib/observation/server";
 import {
   type Answers,
+  canonicalJson,
   isUuid,
   type LessonFieldError,
   localizedTextSchema,
@@ -98,7 +99,15 @@ export async function saveAnswersAction(observationId: string, answers: Answers,
   if (Buffer.byteLength(JSON.stringify(clean), "utf8") >= 200_000) return { ok: false, error: "invalid" };
   const { data: saved, error: saveError } = await session.rpc("po_save_observation", { p_id: observationId, p_answers: clean, p_position: position(at), p_revision: revision });
   if (saveError) {
-    if (saveError.hint === "stale") return { ok: false, error: "stale" };
+    if (saveError.hint === "stale") {
+      // Oldingi saqlash bazaga yozilgan, lekin javobi yo'qolgan bo'lishi mumkin (tarmoq uzildi). Bazadagi javoblar aynan
+      // shu oynaniki bo'lsa — bu ziddiyat emas: versiya qabul qilinadi.
+      const { data: current } = await session.from("po_observations").select("answers, answers_revision").eq("id", observationId).maybeSingle();
+      if (current && canonicalJson(current.answers) === canonicalJson(clean)) {
+        return { ok: true, savedAt: new Date().toISOString(), revision: Number(current.answers_revision) };
+      }
+      return { ok: false, error: "stale" };
+    }
     const mapped = mapDatabaseError(saveError.code);
     if (mapped === "failed") console.error(`[pilla-web] observation.save: ${saveError.code}`);
     return { ok: false, error: mapped };

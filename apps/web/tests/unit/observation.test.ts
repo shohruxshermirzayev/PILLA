@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs";
+import { redirect } from "next/navigation";
 import { describe, expect, it } from "vitest";
 import {
   bandIndex,
+  canonicalJson,
   formatTimestamp,
   isUuid,
   mapStructureSchema,
@@ -237,5 +239,19 @@ describe("P moduli: server amali tashlansa forma yo'qolmaydi", () => {
     expect(await failing({ attempt: 2 }, form)).toEqual({ attempt: 3, error: "failed", saved: undefined, values: { title: "Dars nomi" } });
     const ok = resilient<{ attempt: number; error?: string }>(async (previous) => ({ attempt: previous.attempt + 1 }));
     expect(await ok({ attempt: 0 }, new FormData())).toEqual({ attempt: 1 });
+  });
+
+  it("muvaffaqiyatli amaldan keyingi redirect xato deb ushlanmaydi (qayta tashlanadi)", async () => {
+    const redirecting = resilient<{ attempt: number; error?: string }>(async () => redirect("/uz/observation/manage"));
+    await expect(redirecting({ attempt: 0 }, new FormData())).rejects.toMatchObject({ digest: expect.stringMatching(/^NEXT_REDIRECT/) });
+  });
+});
+
+describe("P moduli: javoblarni solishtirish (yo'qolgan javobdan keyin)", () => {
+  it("kalitlar tartibi ahamiyatsiz, qiymat farqi — farq", () => {
+    expect(canonicalJson({ b: { y: 1, x: "a" }, a: [2, 1] })).toBe(canonicalJson({ a: [2, 1], b: { x: "a", y: 1 } }));
+    expect(canonicalJson({ a: [1, 2] })).not.toBe(canonicalJson({ a: [2, 1] }));
+    expect(canonicalJson({ a: "x", b: undefined })).toBe(canonicalJson({ a: "x" }));
+    expect(canonicalJson({ goal: { analysis: "matn" } })).not.toBe(canonicalJson({ goal: { analysis: "matn!" } }));
   });
 });

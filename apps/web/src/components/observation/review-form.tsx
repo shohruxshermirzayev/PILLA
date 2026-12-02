@@ -1,6 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import { unstable_rethrow } from "next/navigation";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { type ReviewState, reviewSubmissionAction } from "@/app/[locale]/(app)/observation/actions";
 import { FormMessage } from "@/components/forms/fields";
@@ -19,7 +20,9 @@ export function ReviewForm({ submissionId, rubric }: { submissionId: string; rub
   const [state, action, pending] = useActionState<ReviewState, FormData>(async (previous, formData) => {
     try {
       return await reviewSubmissionAction(previous, formData);
-    } catch {
+    } catch (caught) {
+      // Muvaffaqiyatli baholashdan keyingi redirect xato emas.
+      unstable_rethrow(caught);
       return { attempt: previous.attempt + 1, error: "failed" };
     }
   }, { attempt: 0 });

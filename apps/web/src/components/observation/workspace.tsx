@@ -19,8 +19,11 @@ import { type PlayerHandle, VideoPlayer } from "./video-player";
  * Ma'lumot yo'qolmasligi:
  * - har saqlash javoblar versiyasi (`revision`) bilan: boshqa oyna yoki qurilmada yangiroq javob saqlangan bo'lsa,
  *   bu oyna uni ustidan yozmaydi (`stale`) va avtosaqlash to'xtaydi;
- * - saqlanmagan javoblar shu brauzerda (localStorage) zaxira qilinadi va keyingi ochilishda tiklanadi (faqat versiya
- *   mos kelsa); muvaffaqiyatli saqlangach o'chiriladi;
+ * - saqlanmagan javoblar shu brauzer oynasida (sessionStorage) zaxira qilinadi va sahifa qayta ochilganda tiklanadi
+ *   (faqat versiya mos kelsa); muvaffaqiyatli saqlangach o'chiriladi. sessionStorage brauzer yopilganda o'chadi: umumiy
+ *   kompyuterda (o'quv xonasi) keyingi foydalanuvchiga matn qolmaydi;
+ * - saqlashlar qat'iy navbat bilan (bir vaqtda bitta, har biri o'z vaqtidagi versiya bilan): bir oynada soxta ziddiyat
+ *   bo'lmaydi; sahifadan chiqishdagi saqlash ham shu navbat orqali;
  * - tarmoq xatosi saqlash holatini qotirib qo'ymaydi: «Qayta urinish» ishlaydi.
  */
 
@@ -31,7 +34,7 @@ type Backup = { revision: number; answers: Answers };
 
 function readBackup(observationId: string): Backup | null {
   try {
-    const raw = window.localStorage.getItem(backupKey(observationId));
+    const raw = window.sessionStorage.getItem(backupKey(observationId));
     if (!raw) return null;
     const value = JSON.parse(raw) as Partial<Backup>;
     return typeof value.revision === "number" && value.answers && typeof value.answers === "object" ? (value as Backup) : null;
@@ -41,8 +44,8 @@ function readBackup(observationId: string): Backup | null {
 }
 function writeBackup(observationId: string, backup: Backup | null): void {
   try {
-    if (backup) window.localStorage.setItem(backupKey(observationId), JSON.stringify(backup));
-    else window.localStorage.removeItem(backupKey(observationId));
+    if (backup) window.sessionStorage.setItem(backupKey(observationId), JSON.stringify(backup));
+    else window.sessionStorage.removeItem(backupKey(observationId));
   } catch {
     // Xotira yopiq yoki to'la — zaxirasiz ishlaydi.
   }
@@ -95,6 +98,9 @@ export function Workspace({
   const saving = useRef<Promise<boolean> | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stale = useRef(false);
+  // Oxirgi muvaffaqiyatli saqlangan javoblar (o'zgarish bo'lmasa so'rov yuborilmaydi).
+  const lastSaved = useRef<Answers>(initialAnswers);
+  const restoreChecked = useRef(false);
   const noteDraft = useRef(false);
   const lastSavedAnnouncement = useRef(0);
   const submitButton = useRef<HTMLButtonElement>(null);
@@ -105,16 +111,19 @@ export function Workspace({
   const sectionOptions = useMemo(() => map.sections.map((section) => ({ code: section.code, title: pickText(section.title, locale) })), [map, locale]);
   const titleOf = (code: string) => sectionOptions.find((item) => item.code === code)?.title ?? code;
 
-  const flush = useCallback(async (): Promise<boolean> => {
+  const flush = useCallback((): Promise<boolean> => {
     if (timer.current) {
       clearTimeout(timer.current);
       timer.current = null;
     }
-    if (stale.current) return false;
-    if (saving.current) await saving.current.catch(() => false);
-    const snapshot = answersRef.current;
-    setSave({ kind: "saving" });
-    const run = (async () => {
+    if (stale.current) return Promise.resolve(false);
+    // Har bir saqlash oldingisi tugagach boshlanadi va javoblar hamda versiyani O'SHA PAYTDA oladi: ikki saqlash bir
+    // versiya bilan ketmaydi (aks holda ikkinchisi o'z oynasida soxta «stale» olardi).
+    const run = async (): Promise<boolean> => {
+      if (stale.current) return false;
+      const snapshot = answersRef.current;
+      if (snapshot === lastSaved.current) return true;
+      setSave({ kind: "saving" });
       let result: Awaited<ReturnType<typeof saveAnswersAction>>;
       try {
         result = await saveAnswersAction(observationId, snapshot, player.current?.time() ?? null, revision.current);
@@ -134,6 +143,7 @@ export function Workspace({
         return false;
       }
       revision.current = result.revision;
+      lastSaved.current = snapshot;
       if (answersRef.current === snapshot) {
         setDirty(false);
         writeBackup(observationId, null);
@@ -148,23 +158,29 @@ export function Workspace({
         setAnnouncement(t("savedAt", { time: at }));
       }
       return true;
-    })();
-    saving.current = run;
-    try {
-      return await run;
-    } finally {
-      saving.current = null;
-    }
+    };
+    const next = (saving.current ?? Promise.resolve(true)).catch(() => false).then(run);
+    saving.current = next;
+    void next.finally(() => {
+      if (saving.current === next) saving.current = null;
+    });
+    return next;
   }, [observationId, t]);
+  const flushRef = useRef(flush);
+  useEffect(() => {
+    flushRef.current = flush;
+  }, [flush]);
 
   // Oldingi ochilishda saqlanmay qolgan javoblar (shu brauzerda) — versiya mos kelsa tiklanadi va saqlanadi.
   useEffect(() => {
-    if (!editable) return;
+    // Faqat bir marta: Next yashirilgan sahifani qayta ko'rsatganda (Activity, «Orqaga») effektlar qayta ishlaydi.
+    if (!editable || restoreChecked.current) return;
     // Brauzer xotirasi faqat brauzerda: tiklash sahifa chizilgandan keyin (keyingi siklda) bajariladi.
     const restore = setTimeout(() => {
+      restoreChecked.current = true;
       const backup = readBackup(observationId);
       if (!backup) return;
-      if (backup.revision !== initialRevision || JSON.stringify(backup.answers) === JSON.stringify(initialAnswers)) {
+      if (backup.revision !== revision.current || JSON.stringify(backup.answers) === JSON.stringify(answersRef.current)) {
         writeBackup(observationId, null);
         return;
       }
@@ -223,7 +239,8 @@ export function Workspace({
   useEffect(
     () => () => {
       if (timer.current) clearTimeout(timer.current);
-      if (dirtyRef.current && !stale.current) void saveAnswersAction(observationId, answersRef.current, player.current?.time() ?? null, revision.current).catch(() => undefined);
+      // Saqlash navbati orqali: versiya va zaxira to'g'ri yangilanadi (sahifa yashirilib, keyin qayta ko'rsatilishi mumkin).
+      if (dirtyRef.current && !stale.current) void flushRef.current();
     },
     [observationId],
   );

@@ -34,6 +34,8 @@ async function snapshot(page: Page, name: string): Promise<void> {
   const dir = process.env.OBSERVATION_SCREENSHOT_DIR;
   if (!dir) return;
   await page.screenshot({ path: `${dir}/${name}.png`, fullPage: true });
+  // Ekran ko'rinishi: qotirilgan (sticky) elementlar haqiqiy joyida — to'liq sahifa rasmida ular aylantirish joyida chiziladi.
+  await page.screenshot({ path: `${dir}/${name}-viewport.png` });
   await page.emulateMedia({ colorScheme: "dark" });
   // Rang o'tishlari (150 ms) tugashini kutish: aks holda skrinshotda oraliq ranglar chiqadi.
   await page.waitForTimeout(400);
@@ -214,7 +216,9 @@ test("Admin: xarita va rubrikani tasdiqlaydi, dars yaratadi, video va muqova yuk
   await snapshot(page, "manage-lesson");
 });
 
-test("talaba: darsni topadi, videoni ko'radi, qaydlar bilan xaritani to'ldiradi va topshiradi", async () => {
+test("talaba: darsni topadi, videoni ko'radi, qaydlar bilan xaritani to'ldiradi va topshiradi", async ({ browser }) => {
+  // Ikki oyna, zaxira va «Orqaga» stsenariylari bilan uzun oqim.
+  test.setTimeout(150_000);
   const page = learnerPage;
   await page.goto("/uz/observation");
   await expect(page.getByRole("heading", { level: 1, name: o.home.title })).toBeVisible();
@@ -279,6 +283,52 @@ test("talaba: darsni topadi, videoni ko'radi, qaydlar bilan xaritani to'ldiradi 
   await expectNoAxeViolations(page);
   expect(await cspViolations(page)).toEqual([]);
   await snapshot(page, "workspace");
+
+  // Ikki oyna: ikkinchi oynada javob saqlangach, eski oyna uni ustidan yozmaydi — tushuntiradi va topshirishni to'xtatadi.
+  const goalAnalysis = (target: Page) => target.getByLabel(MAP.sections[0]!.analysis.prompt.uz);
+  const summaryAnalysis = (target: Page) => target.getByLabel(MAP.sections[1]!.analysis.prompt.uz);
+  const other = await signedIn(browser, learnerUsername);
+  await other.goto(`/uz/observation/lessons/${lessonId}`);
+  await goalAnalysis(other).fill("Maqsad doskada yozildi va dars oxirida o'quvchilar bilan tekshirildi (0:03). Boshqa oynadan qo'shimcha.");
+  await expect(shown(other, /^Saqlandi/)).toBeVisible({ timeout: 15_000 });
+  await openSection(page, "summary");
+  await summaryAnalysis(page).fill("Maqsadni dars oxirida qayta tekshirish odat bo'lsin. Eski oyna matni.");
+  await expect(shown(page, o.workspace.staleTitle)).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("button", { name: o.workspace.submit })).toBeDisabled();
+  await snapshot(page, "workspace-stale");
+  await other.context().close();
+  await page.reload();
+  await expect(goalAnalysis(page)).toHaveValue(/Boshqa oynadan qo'shimcha/);
+  await expect(summaryAnalysis(page)).not.toHaveValue(/Eski oyna/);
+
+  // Saqlanmay qolgan javoblar shu brauzer oynasida (sessionStorage) zaxira qilinadi va qayta ochilganda tiklanadi (versiya mos kelsa).
+  const [saved] = await accounts.query<{ id: string; answers_revision: number; answers: Record<string, Record<string, unknown>> }>(
+    "select id, answers_revision, answers from public.po_observations where lesson_id = $1",
+    [lessonId],
+  );
+  const pending = { ...saved!.answers, summary: { ...saved!.answers.summary, analysis: "Maqsadni dars oxirida qayta tekshirish odat bo'lsin. Zaxiradan tiklangan." } };
+  await page.evaluate(([key, value]) => window.sessionStorage.setItem(key!, value!), [`po.answers.${saved!.id}`, JSON.stringify({ revision: saved!.answers_revision, answers: pending })]);
+  await page.reload();
+  await expect(shown(page, o.workspace.restored)).toBeVisible();
+  await expect(summaryAnalysis(page)).toHaveValue(/Zaxiradan tiklangan/);
+  await expect(shown(page, /^Saqlandi/)).toBeVisible({ timeout: 15_000 });
+  expect(await page.evaluate((key) => window.sessionStorage.getItem(key), `po.answers.${saved!.id}`)).toBeNull();
+
+  // Yozib, darhol boshqa sahifaga o'tib, «Orqaga» qaytish: chiqishdagi saqlash va qaytish bitta oynada soxta ziddiyat
+  // bermasligi, oxirgi matn saqlanishi kerak. (Eslatma: bu sozlamada «Orqaga» sahifani qayta o'rnatadi; yashirilgan
+  // sahifani qayta ko'rsatish (Activity) holati kod darajasida himoyalangan — bir martalik tiklash va saqlash navbati.)
+  await openSection(page, "summary");
+  await summaryAnalysis(page).fill("Maqsadni dars oxirida qayta tekshirish odat bo'lsin. Chiqishdan oldin yozildi.");
+  await page.getByRole("link", { name: o.nav.home, exact: true }).first().click();
+  await expect(page).toHaveURL(/\/uz\/observation$/);
+  await page.goBack();
+  await expect(page).toHaveURL(new RegExp(`/uz/observation/lessons/${lessonId}$`));
+  await openSection(page, "summary");
+  await summaryAnalysis(page).fill("Maqsadni dars oxirida qayta tekshirish odat bo'lsin. Qaytgandan keyin yozildi.");
+  await expect(shown(page, /^Saqlandi/)).toBeVisible({ timeout: 15_000 });
+  await expect(shown(page, o.workspace.staleShort)).toHaveCount(0);
+  await page.reload();
+  await expect(summaryAnalysis(page)).toHaveValue(/Qaytgandan keyin yozildi/);
 
   await page.getByRole("button", { name: o.workspace.submit }).click();
   await page.getByRole("button", { name: o.workspace.confirmYes }).click();
@@ -457,11 +507,13 @@ test("D-68: seans — yaroqsiz cookie, muddati o'tgan (yangilanadi), bekor qilin
   expect((await a.request.get(url, range)).status()).toBe(404);
 });
 
-test("telefon (360 px): bosh sahifa, dars va natijalar gorizontal aylanmaydi", async () => {
+test("telefon (360 px): bosh sahifa, dars va natijalar gorizontal aylanmaydi (natijalar — 4 tilda)", async () => {
   const page = learnerPage;
   await page.setViewportSize({ width: 360, height: 780 });
   try {
-    for (const path of ["/uz/observation", `/uz/observation/lessons/${lessonId}`, `/uz/observation/results/${observationId}`]) {
+    // Natijalar jadvalida daraja nomlari ru/en da uzunroq — har bir tilda tekshiriladi.
+    const results = ["uz", "uz-Cyrl", "ru", "en"].map((locale) => `/${locale}/observation/results/${observationId}`);
+    for (const path of ["/uz/observation", `/uz/observation/lessons/${lessonId}`, ...results]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true }).first()).toBeVisible();
       await expectNoHorizontalScroll(page);

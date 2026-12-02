@@ -10,7 +10,7 @@ Sana: 2026-12-02. Tarmoq: `feat/p-pedagogical-observation`. Lokal tekshiruvlar a
 | ESLint | `eslint` (P fayllari va testlar) | 0 xato, 0 ogohlantirish | — |
 | Tarjimalar | `pnpm i18n:check` | 4 til × 786 kalit, mos | `Observation` nomlar fazosi |
 | Yigʻish | `pnpm build` | Muvaffaqiyatli | 9 sahifa, 2 API yoʻli |
-| Veb birlik testlari | `vitest run` (apps/web) | 266 / 266 | 14 (`tests/unit/observation.test.ts`) + muhit |
+| Veb birlik testlari | `vitest run` (apps/web) | 268 / 268 | 17 (`tests/unit/observation.test.ts`) + muhit |
 | Supabase sxemasi (PGlite) | `vitest run` (supabase) | 583 oʻtdi, 31 oʻtkazildi (haqiqiy Supabase talab qiladi) | 27 (`pedagogical-observation.test.ts`) + tozalash + RLS roʻyxati |
 | Supabase sxemasi va rollar (haqiqiy Supabase) | `vitest run` + muhit | 614 / 614 | yuqoridagilar + Storage siyosatlari |
 | Veb integratsiya (haqiqiy Supabase) | `pnpm test:integration` | 31 / 31 | regressiya |
@@ -20,7 +20,7 @@ Sana: 2026-12-02. Tarmoq: `feat/p-pedagogical-observation`. Lokal tekshiruvlar a
 CI chegaralari (`.github/workflows/ci.yml`) shu sonlarga koʻtarildi:
 - PGlite 583 (579 dan);
 - haqiqiy Supabase 614 (610 dan);
-- veb birlik 266 (264 dan);
+- veb birlik 268 (264 dan);
 - brauzer 61.
 
 Migratsiya oʻzgargani uchun sinov stekida rollback → ikkala migratsiyani qayta qoʻllash bajarildi. Yangi rollback skripti tranzaksiya ichida sinaldi.
@@ -110,6 +110,23 @@ Video — sintetik sinov tasviri (VP9 MP4, 6 soniya, 43 KB): Playwright'ning Chr
 | Eʼlon roʻyxati toʻliq boʻlmasa ham «Eʼlon qilish» faol edi | UX tekshiruvi | Tugma faol emas, sababi yozilgan (brauzer testi yangilandi) |
 | 360 px da ru/en mezonlar jadvali kengayib ketishi mumkin edi | UX tekshiruvi | Telefonda chiziqlar yashiriladi, matn qatorga oʻtadi |
 | Xarita boʻlimlarida sarlavha yoʻq edi; tasdiqlash bosqichida fokus yoʻqolardi; vaqt maydoni telefonda «:» ni bermasdi | UX tekshiruvi | `h3`, fokus boshqaruvi, `inputMode="text"` |
+
+### Qayta audit (mustaqil koʻrib chiquvchi, `55fc31d..3f5fa44`)
+
+| № | Topilma | Daraja | Holat |
+|---|---|---|---|
+| Q-1 | Next sahifani yashirib saqlaganda («Orqaga», Activity) tiklash qayta ishlab, bitta oynada soxta «stale» berishi mumkin | Yuqori | Tuzatildi: tiklash bir marta va joriy versiya bilan; chiqishdagi saqlash navbat orqali. **Brauzerda takrorlanmadi**: bu sozlamada «Orqaga» sahifani qayta oʻrnatadi. Mutatsion tekshiruvda (tuzatish olib tashlanganda) brauzer testi yiqilmadi. Shuning uchun tuzatish kod darajasidagi himoya; brauzer testi foydalanuvchi koʻradigan xatti-harakatni tekshiradi |
+| Q-2 | Ikki saqlash bir vaqtda kutsa, bir xil versiya bilan ketib soxta «stale» beradi | Yuqori | Tuzatildi: zanjirlangan navbat, versiya va javoblar navbatda olinadi |
+| Q-3 | `resilient()` muvaffaqiyatli amaldan keyingi redirectni «Amal bajarilmadi» deb koʻrsatardi («Orqaga» bosilsa takroriy dars yaratish xavfi) | Oʻrta | Tuzatildi: `unstable_rethrow` (+ birlik testi) |
+| Q-4 | Saqlash bazaga yozilib, javobi yoʻqolsa, keyingi saqlash doimiy soxta «stale» olardi | Past–oʻrta | Tuzatildi: server bazadagi javoblarni yuborilgani bilan solishtiradi (`canonicalJson`, + birlik testi) |
+| Q-5 | Zaxira `localStorage` da chiqishdan keyin ham qolardi (umumiy kompyuter) | Past | Tuzatildi: `sessionStorage` |
+| Q-6 | Expert «voyaga yetmaganlar koʻrinadi» darsiga yuklasa va biriktirish xato bersa, faylni oʻchira olmaydi (yetim fayl) | Past | Qabul qilindi, TD-7 |
+
+Yangi brauzer stsenariylari (talaba oqimi ichida):
+- ikki oyna (eski oyna yozmaydi, topshirish bloklanadi, bazada yangi javob);
+- zaxiradan tiklash;
+- yozib chiqib, «Orqaga» qaytish;
+- natijalar 360 px da 4 tilda.
 
 **Tasdiqlanmagan topilma:** «5000 belgidan uzun tahlil jimgina kesiladi» (mustaqil tekshiruv, L1). Tahlil maydonida `maxLength={ANALYSIS_MAX}` allaqachon bor (`map-form.tsx`), brauzer uzunroq matn kiritishga yoʻl qoʻymaydi.
 

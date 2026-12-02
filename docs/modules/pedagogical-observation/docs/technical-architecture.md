@@ -81,8 +81,13 @@ apps/web/src/
 
 Maʼlumot yoʻqolmasligi:
 - **Reviziya:** har saqlash `answers_revision` bilan. Boshqa oyna yoki qurilmada yangiroq javob saqlangan boʻlsa, baza `PL002` (`hint: stale`) qaytaradi. Bu oyna yozmaydi, avtosaqlashni toʻxtatadi va foydalanuvchiga tushuntiradi.
-- **Zaxira:** saqlanmagan javoblar shu brauzerda (`localStorage`, `po.answers.<id>`) saqlanadi va keyingi ochilishda tiklanadi, faqat reviziya mos kelsa. Muvaffaqiyatli saqlash va topshirishdan keyin oʻchiriladi.
-- **Tarmoq xatosi:** server amali tashlansa (`throw`) natija xatoga aylanadi. Avtosaqlash, qaydlar va formalar qotib qolmaydi (`resilient.ts`, try/finally). Videodagi joy pauzada, tugaganda va ijro davomida ~15 soniyada saqlanadi; qaytib kelganda shu joydan davom etadi.
+  - Server avval bazadagi javoblarni yuborilgani bilan solishtiradi (`canonicalJson`). Ular bir xil boʻlsa, bu ziddiyat emas: oldingi saqlash yozilgan, faqat javobi yoʻqolgan. Versiya qabul qilinadi.
+- **Navbat:** saqlashlar qatʼiy navbat bilan ketadi (zanjirlangan promise). Har biri javoblar va versiyani oʻz navbatida oladi. Sahifadan chiqishdagi saqlash ham shu navbat orqali. Oʻzgarish boʻlmasa soʻrov yuborilmaydi.
+- **Zaxira:** saqlanmagan javoblar shu brauzer oynasida (`sessionStorage`, `po.answers.<id>`) saqlanadi va sahifa qayta ochilganda bir marta tiklanadi, faqat reviziya mos kelsa. Muvaffaqiyatli saqlash va topshirishdan keyin oʻchiriladi.
+  - `sessionStorage` brauzer yopilganda oʻchadi: umumiy kompyuterda keyingi foydalanuvchiga matn qolmaydi.
+  - `localStorage` va chiqishda tozalash (auth moduli) oʻrniga shu tanlandi.
+- **Tarmoq xatosi:** server amali tashlansa (`throw`) natija xatoga aylanadi. Avtosaqlash, qaydlar va formalar qotib qolmaydi (`resilient.ts`, try/finally).
+  - Next'ning redirect va notFound xatolari `unstable_rethrow` bilan qayta tashlanadi: muvaffaqiyatli amal xato deb koʻrsatilmaydi. Videodagi joy pauzada, tugaganda va ijro davomida ~15 soniyada saqlanadi; qaytib kelganda shu joydan davom etadi.
 
 **Sahifalar oqimi:** seansni oʻqiydigan qism `<Suspense>` ichida va `connection()` dan keyin. `[id]` sahifalari yigʻishda namunaviy parametr bilan tayyorlanadi (`PLACEHOLDER_ID`, mavjud yozuv emas).
 
