@@ -23,7 +23,7 @@
 | Branch | `feat/p-pedagogical-observation` |
 | HEAD (lokal = remote) | `e745342` — uchinchi koʻrib chiqish (U-1…U-5) |
 | Boshlangʻich (bu sessiya) | `55fc31d` |
-| CI | Run 108 (`bfad441`) ✅; Run 105 ❌ (infratuzilma — `supabase start`, migratsiya Run 102 bilan bir xil); `e745342` ⏳ |
+| CI | Run 108 (`bfad441`) ✅; Run 105 ❌ (infratuzilma — `supabase start`, migratsiya Run 102 bilan bir xil); Run 109 (`e745342`) ✅ |
 | `main`/`develop` merge, deploy, migratsiya qoʻllash | Yoʻq |
 
 ## 3. Oxirgi bajarilgan ish (✅)
@@ -121,7 +121,7 @@ Yakuniy CI va yakuniy hisobot. Qolgan ishlar egasining qaroriga bogʻliq (8-boʻ
 | Haqiqiy Supabase | 615/615 | sinov steki |
 | Integratsiya | 31/31 | sinov steki |
 | Brauzer | 61 (+1 oʻtkazildi) | sinov steki |
-| CI | Run 108 ✅; `e745342` ⏳ | GitHub Actions |
+| CI | Run 109 (`e745342`) ✅ | GitHub Actions |
 
 ## 10. Keyingi 5 ustuvor vazifa
 

@@ -4,7 +4,7 @@ Yangilari yuqorida.
 
 ## CP-4 — uchinchi koʻrib chiqish, CI tahlili (2026-12-02 ~22:40)
 
-- **Holat:** HEAD `e745342` (lokal = remote). CI Run 108 (`bfad441`) ✅; `e745342` CI ⏳.
+- **Holat:** HEAD `e745342` (lokal = remote). CI Run 108 (`bfad441`) ✅; Run 109 (`e745342`) ✅.
 - **Bajarildi:**
   - P boʻlimi uchun `error.tsx`; baho bloki sarlavhasi; ekspert uchun `proposed-v2-changes.md` (T-1…T-5); E-11 haqiqatga moslandi;
   - uchinchi mustaqil koʻrib chiqish U-1…U-5 tuzatildi.
