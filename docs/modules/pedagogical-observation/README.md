@@ -12,7 +12,10 @@ Talaba (boʻlajak boshlangʻich sinf oʻqituvchisi) namuna darsning videosini ko
 | Baholovchi interfeysi: navbat, baholash, qaytarish | Tayyor, brauzerda testlangan |
 | Boshqaruv: darslar, video va muqova, rozilik, eʼlon, versiyalar, statistika | Tayyor, brauzerda testlangan |
 | 4 til: uz, uz-Cyrl, ru, en | Tayyor (`pnpm i18n:check`) |
-| Lokal asosiy bazaga qoʻllash | **Egasining ruxsati kutilmoqda** (Q-1). Hozircha faqat alohida sinov bazasida |
+| Lokal asosiy bazaga qoʻllash | **Qoʻllanmagan** — egasining qarori (D-69); audit: [migration-audit.md](docs/migration-audit.md). Faqat alohida sinov bazasida |
+| Ekspert koʻrigi | Paket tayyor: [expert-review/](expert-review/README.md). Tasdiqlash uchun ekspert xulosasi majburiy |
+| B-05 (voyaga yetmaganlar) | Eʼlon bloklangan: Admin aniq belgilamaguncha dars eʼlon qilinmaydi |
+| D-68 (video server orqali) | Xavfsizlik auditi: [d68-security-audit.md](docs/d68-security-audit.md); yakuniy tasdiq egasida |
 | Production | Qoʻllanmagan (topshiriq boʻyicha) |
 
 ## Hujjatlar
@@ -22,13 +25,15 @@ Talaba (boʻlajak boshlangʻich sinf oʻqituvchisi) namuna darsning videosini ko
 - [Foydalanuvchi qoʻllanmasi](docs/user-guide.md): talaba, ekspert va Admin uchun qadamlar.
 - [Testlar hisoboti](docs/testing-report.md): qaysi testlar yozildi, natijalar, maʼlum cheklovlar.
 - [Bajarilgan ishlar hisoboti](docs/implementation-report.md): qarorlar, oʻzgargan fayllar, qolgan ishlar va egasidan kutilayotgan qarorlar.
-- Qaror: [DECISIONS.md](../../DECISIONS.md) D-68.
+- [Migratsiyalar auditi (Q-1)](docs/migration-audit.md) va [D-68 xavfsizlik auditi](docs/d68-security-audit.md).
+- [Ekspert koʻrigi paketi](expert-review/README.md).
+- Qarorlar: [DECISIONS.md](../../DECISIONS.md) D-68, D-69.
 
 ## Tez boshlash (lokal)
 
 1. Migratsiyalarni lokal bazaga qoʻllash (egasining ruxsati bilan): `supabase migration up`.
-2. Admin sifatida kiring → **Pedagogik kuzatuv → Xarita va rubrika**: v1 qoralamalarini koʻrib chiqing va tasdiqlang (yoki nusxa olib tahrirlang).
-3. **Darslar → Yangi dars**: maʼlumotlarni saqlang, MP4 video va muqovani yuklang, yozma rozilikni tasdiqlang, eʼlon qiling.
+2. Ekspert koʻrigidan soʻng Admin **Pedagogik kuzatuv → Xarita va rubrika** da versiyani ekspert xulosasi bilan tasdiqlaydi (yoki nusxa olib tahrirlaydi).
+3. **Darslar → Yangi dars**: maʼlumotlarni saqlang, MP4 video va muqovani yuklang, yozma rozilikni tasdiqlang, videoda voyaga yetmaganlar koʻrinmasligini belgilang, eʼlon qiling.
 4. Talaba hisobidan **Hisob sahifasi → Pedagogik kuzatuv → Ochish**.
 
 Lokal Supabase Storage fayl hajmini 50 MiB bilan cheklaydi (`supabase/config.jsonc`, `storage.file_size_limit`); katta video uchun bu sozlama oshiriladi. Bucket chegarasi 2 GiB.

@@ -7,7 +7,16 @@ Fayllar:
 
 ## 1. Holat
 
-**Bu hujjat QORALAMA.** U loyiha egasi va ekspert-metodist koʻrib chiqishi uchun tayyorlangan. Ekspert tasdiqlamaguncha xarita va rubrika tasdiqlangan metodik vosita sifatida ishlatilmasligi kerak. Matnda biror rasmiy hujjat, standart, muallif yoki statistikaga havola yoʻq va ataylab qoʻyilmagan: tasdiqlash jarayonida kerakli manbalarni ekspert oʻzi qoʻshadi.
+> **QORALAMA — tasdiqlangan ilmiy-metodik material emas.** Bu hujjat, kuzatuv xaritasi (13 boʻlim, 37 koʻrsatkich) va rubrika (7 mezon) sunʼiy intellekt yordamida tayyorlangan. Ular mustaqil (yana sunʼiy intellekt) tekshiruvdan oʻtib tuzatilgan, lekin **hali birorta ekspert-metodist tomonidan koʻrib chiqilmagan**.
+
+**Tasdiqlash tartibi.** Ilova bu tartibni majburiy qiladi:
+1. Ekspert-metodist mazmunni koʻrib chiqadi. Koʻrib chiqish uchun materiallar: [ekspert koʻrigi paketi](../expert-review/README.md).
+2. Kerak boʻlsa, tuzatishlar yangi versiyaga kiritiladi.
+3. Admin versiyani tasdiqlaydi va ekspert xulosasini (kim, qachon, xulosa) yozadi. Busiz tasdiqlash bazada rad etiladi.
+
+Tasdiqlangan xarita va rubrika boʻlmaguncha birorta dars eʼlon qilinmaydi.
+
+Matnda rasmiy hujjat, standart, muallif yoki statistikaga havola yoʻq va ataylab qoʻyilmagan: kerakli manbalarni tasdiqlash jarayonida ekspert oʻzi qoʻshadi. Repozitoriyda manbasi topilmagan daʼvolar matnda «egasi tasdiqlashi kerak» deb belgilangan.
 
 Ekspert aynan quyidagilarni tekshirishi soʻraladi:
 
@@ -185,15 +194,49 @@ Izoh: foiz kasr boʻlishi mumkin (masalan, 87,5). 87,5 < 88 boʻlgani uchun bu n
 5. **Namuna tahlillar.** Har bir daraja uchun qisqa namuna parcha (anchor) tayyorlash ekspertlar orasidagi kelishuvni oshiradi va talabalar uchun ham tushunarli boʻladi.
 6. **Tarjimalar.** Rus va ingliz matnlaridagi metodik atamalarni ikki tilni biladigan metodist tekshirsin.
 
-## 7. Loyiha egasi uchun ochiq savollar
+## 7. Ochiq savollar
 
-1. **Kompetensiyalar roʻyxati.** Topshiriqdagi 10 kompetensiyaning rasmiy matni qanday? 2-boʻlimdagi jadval ish varianti; rasmiy roʻyxat (O-06) kelganda moslashtiriladi.
-2. **Qayta topshirish qoidasi.** Qaysi natijada qayta topshirish majburiy? Taklif: «Boshlangʻich daraja» boʻlsa qayta topshirish tavsiya etiladi; qoʻshimcha ravishda `evidence_quality` yoki `methodological_analysis` 1-darajada boʻlsa, umumiy foizdan qatʼi nazar qayta topshirish talab qilinsin. Hozirgi hisoblash modeli bunday shartni qoʻllamaydi — bu ilovada alohida qaror talab qiladi.
-3. **Qayta topshirishlar soni** cheklanadimi va har bir urinish alohida saqlanadimi (oʻsish dinamikasi uchun)?
-4. **Natija kompetensiya profiliga** qanday oʻtadi: rubrika mezonlari 2-boʻlimdagi jadval boʻyicha kompetensiyalarga bogʻlanadimi?
-5. **Dars turlari.** Video kutubxonada qaysi dars turlari boʻladi (savod oʻrgatish, oʻqish, grammatika, nutq oʻstirish)? Agar turlar juda farq qilsa, xaritaning dars turiga xos variantlari kerak boʻlishi mumkin.
-6. **Vaqt.** 45–60 daqiqa video koʻrish vaqtidan tashqari hisoblangan. Bu topshiriqning rejalashtirilgan hajmiga mosmi?
-7. **«Tegishli emas» belgisi** uchun izoh majburiy boʻlsinmi? Bu belgidan suiisteʼmol qilinishining oldini oladi, lekin ish hajmini oshiradi.
-8. **Baholovchi izohi** hozir uchta umumiy maydon (kuchli tomonlar, yaxshilash, tavsiyalar). Har bir mezon uchun alohida izoh kerakmi?
-9. **Qayd bir nechta boʻlimga** biriktirilsinmi? Hozir bitta qayd — bitta boʻlim; bir lahza bir necha boʻlimni koʻrsatsa, talaba uni har biriga alohida yozadi yoki sintez boʻlimida vaqt belgisi bilan eslatadi.
-10. **Video kesilganmi?** Vaqtga oid koʻrsatkichlar toʻliq, kesilmagan darsni talab qiladi; Admin yuklashda bunga eʼtibor beradi.
+Savollar kim hal qilishi boʻyicha guruhlangan. «Hozirgi holat» ustunida ilovada hozir qanday ishlashi koʻrsatilgan. Bu yakuniy qaror emas, ishchi variant.
+
+### 7.1. Ekspert-metodist hal qiladi (mazmun)
+
+| № | Savol | Hozirgi holat | Taʼsiri |
+|---|---|---|---|
+| E-1 | Boʻlimlar va koʻrsatkichlar boshlangʻich sinf ona tili darslarining haqiqiy amaliyotiga mosmi? Metodik atamalar toʻgʻrimi? | 13 boʻlim, 37 koʻrsatkich (qoralama) | Xarita mazmuni |
+| E-2 | Rubrika mezonlarining vaznlari pedagogik ahamiyatga mosmi? | 10/15/20/25/10/10/10 | Bahoning tuzilishi |
+| E-3 | 1–4 daraja tavsiflari bir-biridan aniq farqlanadimi va ikki ekspert ularni bir xil talqin qila oladimi? | Tavsiflar yozilgan; sinov baholash (6-boʻlim, 1-band) oʻtkazilmagan | Baholash ishonchliligi |
+| E-4 | Natija chegaralari (88 / 75 / 50) maqsadga muvofiqmi? | 88 / 75 / 50 / 0 | Natija darajasi |
+| E-5 | «Qisman» belgisining taʼrifi va koʻp daʼvoli koʻrsatkichlarni boʻlish kerakmi? | «Qisman» — koʻrsatkichning bir qismi yoki ayrim lahzalarda | Kuzatish aniqligi mezoni |
+| E-6 | «Bu bosqich darsda boʻlmadi» qaysi boʻlimlarda ruxsat etilsin? | Barcha 10 ta kuzatuv boʻlimida, ≥ 40 belgili asoslash bilan | Talaba ish hajmi, dalil talabi |
+| E-7 | «Tegishli emas» belgisi uchun izoh majburiy boʻlsinmi? | Majburiy emas | Suiisteʼmolning oldi, ish hajmi |
+| E-8 | 6–11 yosh oraligʻi va yosh xususiyatlari haqidagi jumlalar toʻgʻrimi? | 6–11 yosh (1–4-sinf) | Matnlar |
+| E-9 | Rus va ingliz tarjimalaridagi metodik atamalar aniqmi? | Tarjima qilingan, metodist tekshirmagan | Ru/en foydalanuvchilar |
+| E-10 | Har bir daraja uchun namuna parcha (anchor) kerakmi? | Yoʻq | Ekspertlar kelishuvi |
+
+### 7.2. Loyiha egasi hal qiladi (jarayon va siyosat)
+
+| № | Savol | Hozirgi holat | Taʼsiri |
+|---|---|---|---|
+| O-1 | Kompetensiyalarning rasmiy roʻyxati (O-06). «10 kompetensiya» va «15 yoʻnalish» qayerdan olingan? | 2-boʻlimdagi jadval — ishchi variant; manbasi repozitoriyda topilmadi | 2-boʻlim jadvali, natija profili |
+| O-2 | Qaysi natijada qayta topshirish majburiy? | Baholovchi «Tuzatishga qaytarish» ni tanlaydi; foizga bogʻliq avtomatik qoida yoʻq | Baholash jarayoni |
+| O-3 | Qayta topshirishlar soni cheklanadimi? | Koʻpi bilan 50 urinish; har bir urinish va baho tarixda saqlanadi | Oʻsish dinamikasi |
+| O-4 | Natija kompetensiya profiliga qanday oʻtadi? | Oʻtmaydi (profil hali yoʻq) | Keyingi modullar |
+| O-5 | Kutubxonada qaysi dars turlari boʻladi? Dars turiga xos xarita kerakmi? | Bitta umumiy xarita; dars turi darsga yoziladi | Xarita versiyalari |
+| O-6 | Talaba ish hajmi rejalashtirilgan hajmga mosmi? | Xarita 45–60 daqiqa + video koʻrish (~45 daqiqa) | Topshiriq hajmi |
+| O-7 | Baholovchi izohi mezon boʻyicha alohida kerakmi? | Uchta umumiy maydon (kuchli tomonlar, yaxshilash, tavsiyalar) | Baholovchi ish hajmi |
+| O-8 | Bitta qaydni bir nechta boʻlimga bogʻlash kerakmi? | Bitta qayd — bitta boʻlim; sintez boʻlimlari yangi qayd talab qilmaydi | Interfeys va jadval |
+| O-9 | Ekspert koʻrigi qanday rasmiylashtiriladi: tizimdagi Expert hisobi orqalimi yoki tashqi ekspert xulosasini Admin yozadimi? | Admin tasdiqlashda ekspert xulosasini yozadi (majburiy) | Tasdiqlash jarayoni |
+
+### 7.3. Huquqiy (B-05) — hal boʻlmaguncha eʼlon bloklangan
+
+| № | Savol | Hozirgi holat |
+|---|---|---|
+| H-1 | Voyaga yetmagan oʻquvchilar koʻringan dars videolaridan taʼlim maqsadida foydalanish shartlari (rozilik shakli, saqlash, kirish huquqi) | Admin videoda voyaga yetmaganlar koʻrinmasligini aniq belgilamaguncha dars eʼlon qilinmaydi; «koʻrinadi» deb belgilansa dars yopiladi, video talabaga berilmaydi, fayl oʻchirilmaydi |
+| H-2 | Rozilik qanday hujjatlashtiriladi va qayerda saqlanadi? | Ilova faqat Admin tasdigʻini (kim, qachon) yozadi; rozilik hujjatining oʻzi tizimda saqlanmaydi va mavjudligi taxmin qilinmaydi |
+
+### 7.4. Texnik (keyingi bosqich)
+
+| № | Savol | Hozirgi holat |
+|---|---|---|
+| T-1 | Video kesilmaganligini qanday kafolatlash? | Admin uchun eslatma (yuklash maydonida); avtomatik tekshiruv yoʻq |
+| T-2 | Katta videoni yuklash usuli (production) | Server orqali oqim; 300 soniyalik chegara ([D-68 auditi](d68-security-audit.md)) |

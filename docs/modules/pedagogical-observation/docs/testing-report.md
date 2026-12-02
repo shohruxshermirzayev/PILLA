@@ -10,14 +10,14 @@ Sana: 2026-12-02. Tarmoq: `feat/p-pedagogical-observation`. Lokal tekshiruvlar a
 | ESLint | `eslint` (P fayllari va testlar) | 0 xato, 0 ogohlantirish | — |
 | Tarjimalar | `pnpm i18n:check` | 4 til × 766 kalit, mos | 380 kalit (`Observation` 379 + hisob kartasi 1) |
 | Yigʻish | `pnpm build` | Muvaffaqiyatli | 9 sahifa, 2 API yoʻli |
-| Veb birlik testlari | `vitest run` (apps/web) | 264 / 264 | 12 (`tests/unit/observation.test.ts`) |
-| Supabase sxemasi (PGlite) | `vitest run` (supabase) | 578 oʻtdi, 31 oʻtkazildi (haqiqiy Supabase talab qiladi) | 22 (`pedagogical-observation.test.ts`) + 1 tozalash + RLS roʻyxati |
-| Supabase sxemasi va rollar (haqiqiy Supabase) | `vitest run` + muhit | 609 / 609 | yuqoridagilar + Storage siyosatlari |
+| Veb birlik testlari | `vitest run` (apps/web) | 264 / 264 | 12 (`tests/unit/observation.test.ts`) + muhit (`env.test.ts`) |
+| Supabase sxemasi (PGlite) | `vitest run` (supabase) | 579 oʻtdi, 31 oʻtkazildi (haqiqiy Supabase talab qiladi) | 23 (`pedagogical-observation.test.ts`) + 1 tozalash + RLS roʻyxati |
+| Supabase sxemasi va rollar (haqiqiy Supabase) | `vitest run` + muhit | 610 / 610 | yuqoridagilar + Storage siyosatlari |
 | Veb integratsiya (haqiqiy Supabase) | `pnpm test:integration` | 31 / 31 | regressiya |
-| Yigʻilgan server (e2e) | `pnpm test:e2e` | 48 / 49 lokal — pastga qarang | CSP `media-src` tekshiruvi |
-| Brauzer (Playwright, haqiqiy Supabase) | `pnpm test:browser` | 58 / 58 | 6 (`tests/browser/observation.spec.ts`) |
+| Yigʻilgan server (e2e) | `pnpm test:e2e` | 49 / 49 (lokal ham — pastga qarang) | CSP `media-src` tekshiruvi |
+| Brauzer (Playwright, haqiqiy Supabase) | `pnpm test:browser` | 61 oʻtdi, 1 oʻtkazildi (yuklama oʻlchovi, faqat lokal) | 9 (`observation.spec.ts`) + 1 (`observation-load.spec.ts`) |
 
-CI chegaralari (`.github/workflows/ci.yml`) shu sonlarga koʻtarildi: PGlite 578, haqiqiy Supabase 609, veb birlik 264, brauzer 58.
+CI chegaralari (`.github/workflows/ci.yml`) shu sonlarga koʻtarildi: PGlite 579, haqiqiy Supabase 610, veb birlik 264, brauzer 61.
 
 ## Nima tekshiriladi
 
@@ -32,6 +32,12 @@ CI chegaralari (`.github/workflows/ci.yml`) shu sonlarga koʻtarildi: PGlite 578
 4. Kirish nazorati: talaba boshqaruv va baholash sahifalarida «topilmadi» koʻradi; video kirgan talabaga `Range` bilan `206` qaytaradi; kirmagan foydalanuvchiga `404`, sahifadan kirishga yoʻnaltiriladi.
 5. Telefon (360 px): bosh sahifa, dars va natijalar gorizontal aylanmaydi.
 6. Modul ru, en va uz-Cyrl tillarida ochiladi.
+7. **D-68 (video javobi):** Range (boshi, oxiri, oʻrtasi — baytlar faylga aynan teng), 416, notoʻgʻri sarlavha → toʻliq fayl; `Content-Type`, `Cache-Control: private, no-store`, `Cross-Origin-Resource-Policy`, `nosniff`.
+8. **D-68 (seans):** soxta cookie → 404; muddati oʻtgan access token → yangilanadi (206, yangi cookie); chiqilgan seansning nusxasi → 404; bloklangan hisob → 404.
+9. **B-05:** eʼlon voyaga yetmaganlar belgilanmaguncha rad etiladi; «koʻrinadi» → dars yopiladi, talabaga 404, Admin uchun 206, talabaning natijasi saqlanadi.
+10. **CSP:** ish joyi va boshqaruv sahifasida (yuklash, video) CSP buzilishi 0 ta.
+
+**Yuklama oʻlchovi** (`observation-load.spec.ts`, faqat `OBSERVATION_LOAD_FILE` bilan): 43 MB video, server xotirasi va vaqt — natijalar [D-68 auditida](d68-security-audit.md).
 
 Video — sintetik sinov tasviri (VP9 MP4, 6 soniya, 43 KB): Playwright'ning Chromium brauzeri H.264 ni oʻynatmaydi, VP9 ni oʻynatadi. Haqiqiy odam tasviri ishlatilmagan. Testlar oʻz maʼlumotlarini oxirida oʻchiradi (fayllar Storage API orqali, qatorlar sinov hisoblari bilan); tekshirildi — qoldiq yoʻq.
 
@@ -61,7 +67,11 @@ Video — sintetik sinov tasviri (VP9 MP4, 6 soniya, 43 KB): Playwright'ning Chr
 
 ## Maʼlum cheklovlar
 
-- **e2e: `username-available` testi lokal ravishda yiqiladi** («maxfiy kalit sozlanmagan server» holati). Sabab muhitda: lokal `next start` `apps/web/.env.local` faylini yuklab, kalitni oʻrnatadi (fayl oʻqilmadi). Test P moduliga aloqador emas; CI'da bu fayl yoʻq.
+- **e2e: `username-available` — tuzatildi.**
+  - **Sabab:** test «maxfiy kalit sozlanmagan» serverni tekshiradi, lekin kalitni bermaydi. Next.js berilmagan oʻzgaruvchini `apps/web/.env.local` dan toʻldiradi (`@next/env`: faqat `typeof process.env[key] === 'undefined'` boʻlsa). Shuning uchun lokal kompyuterda kalit oʻrnatilib qolardi. Fayl oʻqilmadi; sabab Next.js manba kodi va tajriba bilan aniqlandi.
+  - **Rad etilgan yechim:** `NODE_ENV=test` hujjatlashtirilgan (`.env.local` yuklanmaydi), lekin yigʻilgan serverda React'ning ishlab chiqish versiyasini yuklaydi.
+  - **Qoʻllangan yechim:** test kalitni aniq boʻsh beradi (`SUPABASE_SECRET_KEY: ""`), shunda Next uni fayldan toʻldirmaydi. Ilovada boʻsh qiymat «berilmagan» deb hisoblanadi (`env.ts`, birlik testi bilan). Bu production uchun ham toʻgʻri xatti-harakat: `KEY=` yozilgan joylash fayli — sozlanmagan kalit.
+  - **Natija:** lokal 49/49, CI'da ham.
 - Brauzer testi H.264 kodekini Chromium'da tekshira olmaydi (yuqoriga qarang); haqiqiy darslar uchun MP4/H.264 tavsiya etiladi — Chrome, Edge, Safari va Firefox uni oʻynatadi.
 - Katta video (yuzlab MB) yuklash lokal Storage chegarasi (50 MiB) sababli lokal testlanmagan; oqim bilan uzatish kichik faylda tekshirilgan.
 - **Juda katta video yuklash vaqti:** `next start` soʻrovni qabul qilishni 300 soniya bilan cheklaydi (Node.js standarti). Sekin tarmoqda gigabaytli video shu vaqtga sigʻmasligi mumkin. Production uchun tavsiya: Storage'ga toʻgʻridan-toʻgʻri, davom ettiriladigan yuklash (TUS yoki imzolangan yuklash havolasi) yoki server va proksi vaqt chegaralarini oshirish. Hozircha video hajmini oʻrtacha (masalan, 720p, bir necha yuz MB) saqlash tavsiya etiladi.

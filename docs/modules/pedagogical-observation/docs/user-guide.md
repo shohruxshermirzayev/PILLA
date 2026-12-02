@@ -21,9 +21,10 @@ Modulga kirish: **Hisob sahifasi → Modullar → Pedagogik kuzatuv → Ochish**
 
 ## Admin
 
-1. **Xarita va rubrika.** Birinchi versiyalar sunʼiy intellekt yordamida tayyorlangan **qoralama**. Mazmunni loyiha egasi yoki ekspert koʻrib chiqsin ([metodik asos](pedagogical-methodology.md), 6-boʻlim). Tuzatish uchun **Nusxadan yangi versiya** → JSON tahriri (**Tekshirish** xatolarni koʻrsatadi) → **Tasdiqlash**. Tasdiqlangan versiya oʻzgarmaydi.
+1. **Xarita va rubrika.** Birinchi versiyalar sunʼiy intellekt yordamida tayyorlangan **qoralama**. Mazmunni loyiha egasi yoki ekspert koʻrib chiqsin ([metodik asos](pedagogical-methodology.md), 6-boʻlim). Tuzatish uchun **Nusxadan yangi versiya** → JSON tahriri (**Tekshirish** xatolarni koʻrsatadi). **Tasdiqlash** formasiga ekspert koʻrigi yozuvini kiriting: kim, qachon, xulosa. Busiz tasdiqlab boʻlmaydi. Ekspert uchun materiallar: [expert-review/](../expert-review/README.md). Tasdiqlangan versiya oʻzgarmaydi.
 2. **Dars yaratish.** **Darslar → Yangi dars**: nom, fan, sinf, dars turi, mavzu, maqsad (oʻquvchi harakati orqali), tavsif, topshiriq, xarita va rubrika.
 3. **Video va muqova.** MP4 (H.264), 2 GB gacha; dars kesilmagan, toʻliq boʻlsin (vaqtga oid koʻrsatkichlar shunga tayanadi); muqova JPEG, PNG yoki WebP, 5 MB gacha. Yuklash jarayoni foizda koʻrinadi, toʻxtatish mumkin. Video almashtirilsa rozilik bekor boʻladi.
 4. **Rozilik.** Videoda koʻringan barcha shaxslardan (voyaga yetmaganlar uchun ota-onalaridan) yozma rozilik olinganini tasdiqlang. Voyaga yetmaganlar koʻringan videolar boʻyicha huquqiy talablar (B-05) hal qilinmaguncha bunday videoni eʼlon qilmang.
-5. **Eʼlon qilish.** Tayyorlik roʻyxati (tasdiqlangan xarita va rubrika, video, rozilik) toʻliq boʻlganda. Eʼlondan keyin xarita, rubrika va video qotadi. **Arxivga oʻtkazish** — dars kutubxonadan olinadi, ishlar saqlanadi. Rozilik bekor qilinsa dars darhol yopiladi.
-6. **Statistika** — **Darslar** sahifasining yuqorisida: eʼlon qilingan va qoralama darslar, kuzatuvlar holati, oʻrtacha natija.
+5. **Voyaga yetmaganlar.** Videoni toʻliq koʻrib chiqing va belgilang: **Voyaga yetmaganlar koʻrinmaydi** yoki **Voyaga yetmaganlar koʻrinadi**. Huquqiy masala (B-05) hal boʻlmaguncha faqat birinchi holatda dars eʼlon qilinadi. «Koʻrinadi» belgilansa dars yopiladi, fayl va talabalar ishi saqlanadi.
+6. **Eʼlon qilish.** Tayyorlik roʻyxati (tasdiqlangan xarita va rubrika, video, rozilik, voyaga yetmaganlar belgisi) toʻliq boʻlganda. Eʼlondan keyin xarita, rubrika va video qotadi. **Arxivga oʻtkazish** — dars kutubxonadan olinadi, ishlar saqlanadi. Rozilik bekor qilinsa dars darhol yopiladi.
+7. **Statistika** — **Darslar** sahifasining yuqorisida: eʼlon qilingan va qoralama darslar, kuzatuvlar holati, oʻrtacha natija.

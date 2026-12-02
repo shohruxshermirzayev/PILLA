@@ -51,15 +51,25 @@ Batafsil roʻyxat — [testlar hisoboti](testing-report.md), «Testlar topgan va
 
 Boshqa toʻrt modul va Portfolio kodiga tegilmagan.
 
-## 5. Egasidan kutilayotgan qarorlar
+## 5. Egasining 2026-12-02 qarorlari boʻyicha bajarilgan ishlar (D-69)
 
-1. **Q-1:** ikki migratsiyani (`20261202100000`, `20261202100100`) asosiy lokal bazaga qoʻllashga ruxsat. Hozir ular faqat alohida sinov stekida.
+| Qaror | Bajarildi |
+|---|---|
+| Q-1: migratsiyalar asosiy bazaga qoʻllanmaydi, audit va rollback hujjatlashtiriladi | [migration-audit.md](migration-audit.md). Mavjud maʼlumotga taʼsir yoʻq. 55 ms, bitta tranzaksiya. Rollback va qayta qoʻllash sinov stekida sinab koʻrildi. Asosiy bazaga ulanilmagan |
+| Pedagogik mazmun ekspert koʻrigiga tayyor; AI mazmuni tasdiqlangan deb koʻrsatilmaydi; tasdiqgacha eʼlon bloklangan | [expert-review/](../expert-review/README.md) (uz/ru, kodli bandlar, izoh shabloni). Ochiq savollar guruhlangan (metodika, 7-boʻlim). Tasdiqlash uchun ekspert xulosasi bazada majburiy |
+| B-05: voyaga yetmaganlar koʻringan video eʼlon qilinmaydi; fayllar oʻchirilmaydi; rozilik taxmin qilinmaydi | `minors_visible`: aniq `false` boʻlmaguncha eʼlon yoʻq, video talabaga berilmaydi. «Koʻrinadi» → dars yopiladi, fayl saqlanadi (testlar bilan) |
+| D-68: xavfsizlik auditi sharti bilan | [d68-security-audit.md](d68-security-audit.md): 8/8 tekshirildi. Sarlavhalar kuchaytirildi (`no-store`, CORP, tur yoʻldan); mijoz uzilsa Storage soʻrovi bekor qilinadi; CSP'dagi Zod buzilishi yopildi. Holat PROPOSED, yakuniy tasdiq egasida |
+| `username-available` testining muhitga bogʻliqligi | Sabab aniqlandi va tuzatildi (`.env.local` oʻqilmagan); [testlar hisoboti](testing-report.md) |
+
+## 6. Egasidan kutilayotgan qarorlar
+
+1. **Q-1:** ikki migratsiyani asosiy lokal bazaga qoʻllash vaqti (qoʻllanmagan; audit tayyor).
 2. **Pedagogik mazmun:** xarita va rubrikani ekspert koʻrib chiqishi va Admin tasdiqlashi ([metodika](pedagogical-methodology.md), 6–7-boʻlimlar: ochiq savollar).
 3. **B-05:** voyaga yetmaganlar koʻringan videolar boʻyicha huquqiy talab.
-4. **D-68** ni tasdiqlash (hozir PROPOSED).
+4. **D-68** ni yakuniy tasdiqlash (audit natijasi: 8/8, bitta shart bilan).
 5. **Video hajmi va yuklash usuli** production uchun (davom ettiriladigan yuklash yoki vaqt chegaralari).
 
-## 6. Qolgan ishlar (keyingi bosqich)
+## 7. Qolgan ishlar (keyingi bosqich)
 
 - Production uchun davom ettiriladigan video yuklash (TUS) va katta fayllarni haqiqiy tarmoqda sinash.
 - Qaydni bir nechta boʻlimga bogʻlash (egasi qaroriga koʻra).
