@@ -63,20 +63,37 @@ Boshqa toʻrt modul va Portfolio kodiga tegilmagan.
 
 ## 6. 15 soatlik avtonom rejim (2026-12-02, D-70)
 
-Batafsil: [ish jurnali](work-log.md). Natijalar:
+Batafsil: [ish jurnali](work-log.md) (J-1 … J-14), [testlar hisoboti](testing-report.md). Boshlangʻich commit `55fc31d`; oxirgi kod commiti `e745342`.
 
-| Yoʻnalish | Bajarildi | Hujjat |
+| Yoʻnalish | Natija | Hujjat |
 |---|---|---|
-| Mustaqil kod va xavfsizlik tekshiruvi | Kritik yoki yuqori topilma yoʻq. 2 oʻrta, 7 past topilma. Ulardan S1–S9 tuzatildi (eng muhimi: talaba oʻz tokeni bilan muddatsiz imzolangan havola ololmaydi). L1 tasdiqlanmadi. L4, L5 texnik qarzga yozildi (TD-7, TD-9) | [testlar hisoboti](testing-report.md), [D-68 auditi](d68-security-audit.md) |
-| UX, accessibility, tarjima tekshiruvi | 19 banddan maʼlumot yoʻqotish, accessibility, 360 px, holatlar va tarjima bandlari tuzatildi | [testlar hisoboti](testing-report.md) |
-| D-68 | Shartli tasdiq hujjatlashtirildi; uzilgan yuklash koʻrishga taʼsir qilmasligi sinov stekida tekshirildi; 8 talab qayta oʻtdi | [d68-security-audit.md](d68-security-audit.md) |
-| Resumable upload | Faqat texnik loyiha (kod yoʻq) | [resumable-upload-design.md](resumable-upload-design.md) |
-| Q-1 | Tayyorlik roʻyxati, zaxira, qoʻllash va rollback rejasi; yangi xeshlar; qoʻllanmagan | [migration-audit.md](migration-audit.md) §7 |
-| Ekspert paketi | Yuborishga tayyor: 26 ochiq savol 7 band bilan, manbalar tahlili, yuborish roʻyxati, xat qoralamasi. Yuborilmagan (egasi yuboradi) | [expert-review/](../expert-review/README.md) |
-| Texnik qarz | TD-1 … TD-10 | [tech-debt.md](tech-debt.md) |
-| Nazoratchi holat fayllari | `docs/ai-supervisor/` | [CURRENT-STATE](../../../ai-supervisor/CURRENT-STATE.md) |
+| Mustaqil tekshiruvlar | 4 marta (kod va xavfsizlik; UX va tarjima; qayta audit; uchinchi koʻrib chiqish). Kritik topilma yoʻq. Tasdiqlangan topilmalar tuzatildi yoki texnik qarzga yozildi | [testlar hisoboti](testing-report.md) |
+| Xavfsizlik | S1 — talaba Storage'dan muddatsiz imzolangan havola ola olardi (sinov stekida tasdiqlangan) → faqat yuklab olish. S2 — eski oyna javoblarni oʻchirardi → reviziya. S3–S9. Bazadagi xarita/rubrika tekshiruvi Zod bilan tenglashtirildi | [D-68 auditi](d68-security-audit.md) |
+| Maʼlumot yoʻqotmaslik | Tarmoq xatosida qotmaslik; brauzer zaxirasi (`sessionStorage`); saqlash navbati; javobi yoʻqolgan saqlash; redirect xato deb koʻrsatilmaydi | [texnik arxitektura](technical-architecture.md) |
+| UX va accessibility | Sticky panel, fokus boshqaruvi, sarlavhalar, jim ekran oʻquvchi xabarlari, eʼlon tugmasi holati, 360 px × 4 til, xato sahifasi, tarjimalar | — |
+| Yangi imkoniyat | TD-2: baholovchi navbati kursor bilan sahifalanadi | [tech-debt.md](tech-debt.md) |
+| D-68 | Shartli tasdiq hujjatlashtirildi; uzilgan yuklash koʻrishga taʼsir qilmasligi tekshirildi; 8 talab qayta oʻtdi | [d68-security-audit.md](d68-security-audit.md) |
+| Resumable upload | Faqat texnik loyiha | [resumable-upload-design.md](resumable-upload-design.md) |
+| Q-1 | Tayyorlik roʻyxati, zaxira, qoʻllash va rollback rejasi; yangi xeshlar; **qoʻllanmagan** | [migration-audit.md](migration-audit.md) §7 |
+| Ekspert paketi | Yuborishga tayyor: xarita, rubrika, 26 ochiq savol (7 band), manbalar tahlili, v2 takliflari, xat qoralamasi. **Yuborilmagan** | [expert-review/](../expert-review/README.md) |
+| Testlar (lokal, sinov steki) | PGlite 584 (+31 oʻtkazildi), haqiqiy Supabase 615, veb birlik 269, e2e 49, integratsiya 31, brauzer 61 (+1 oʻtkazildi), tsc va eslint 0, i18n 791 × 4 | [testlar hisoboti](testing-report.md) |
+| CI | Run 99–104, 108, **109 (`e745342`, oxirgi kod) ✅**. Run 105 ❌ (`supabase start`, infratuzilma) | [testlar hisoboti](testing-report.md) |
+| Nazoratchi fayllari | `docs/ai-supervisor/` (5 fayl, CP-0 … CP-4) | [CURRENT-STATE](../../../ai-supervisor/CURRENT-STATE.md) |
 
-Oʻzgargan kod: migratsiya va rollback, `apps/web` dagi P fayllari (amallar, ish joyi, qaydlar, baholash va boshqaruv formalari, video yoʻli, Storage), tarjimalar, testlar, CI chegaralari. Boshqa modullar va Portfolio'ga tegilmagan. Umumiy test yordamchisiga (`supabase/tests/support/database.ts`) faqat ixtiyoriy `hint` maydoni qoʻshildi.
+**Oʻzgargan kod:**
+- migratsiya va rollback;
+- `apps/web` dagi P fayllari: amallar, sahifalar, komponentlar, `lib/observation`, video yoʻli, xato sahifasi;
+- tarjimalar, testlar, CI chegaralari.
+
+Boshqa modullar va Portfolio'ga tegilmagan. Umumiy test yordamchisiga (`supabase/tests/support/database.ts`) faqat ixtiyoriy `hint` maydoni qoʻshildi.
+
+**Bajarilmagan (sababi bilan):**
+- Q-1 qoʻllash — ruxsat kerak;
+- ekspertga yuborish — egasining ishi;
+- B-05 — huquqiy;
+- TD-1, TD-9, TD-10 — infratuzilma va pullik qarorlar;
+- TD-4 — zarurat isbotlanmagan;
+- Run 105 ni qayta ishga tushirish — GitHub avtorizatsiyasi yoʻq.
 
 ## 7. Egasidan kutilayotgan qarorlar
 

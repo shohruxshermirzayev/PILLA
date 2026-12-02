@@ -2,6 +2,17 @@
 
 Yangilari yuqorida.
 
+## CP-4 — uchinchi koʻrib chiqish, CI tahlili (2026-12-02 ~22:40)
+
+- **Holat:** HEAD `e745342` (lokal = remote). CI Run 108 (`bfad441`) ✅; `e745342` CI ⏳.
+- **Bajarildi:**
+  - P boʻlimi uchun `error.tsx`; baho bloki sarlavhasi; ekspert uchun `proposed-v2-changes.md` (T-1…T-5); E-11 haqiqatga moslandi;
+  - uchinchi mustaqil koʻrib chiqish U-1…U-5 tuzatildi.
+  - U-1 (javobi yoʻqolgan saqlash) uchun brauzer testi tuzatishsiz yiqilishi mutatsion tekshiruvda isbotlandi.
+- **CI tahlili:** Run 105 (`fd6a138`) `supabase start` qadamida yiqilgan. Migratsiya Run 102 dagi bilan bir xil, Run 108 shu qadamni oʻtdi. Infratuzilma nosozligi deb baholandi va hujjatlashtirildi. Run 106/107 tez-tez push sababli bekor qilingan → endi CI tugaguncha push qilinmaydi.
+- **Testlar (haqiqiy):** PGlite 584 (+31), haqiqiy Supabase 615, birlik 269, e2e 49, integratsiya 31, brauzer 61 (+1), i18n 791 × 4.
+- **Keyingi bosqich:** CI natijasi; yakuniy audit va yakuniy hisobot tayyorlash.
+
 ## CP-3 — qayta audit, TD-2, validatsiya (2026-12-02 ~21:45)
 
 - **Holat:** HEAD `dc74ab2` (lokal = remote). Commitlar: `fd6a138` (qayta audit tuzatishlari), `dc74ab2` (TD-2 + validatsiya). CI kuzatilmoqda.

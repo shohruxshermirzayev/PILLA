@@ -3,15 +3,15 @@
 > Bu fayl ChatGPT nazoratchisi va keyingi Claude Code sessiyasi uchun. Faqat P moduli. Maxfiy qiymatlar yozilmaydi.
 > Ziddiyat boʻlsa Git, kod va testlarning haqiqiy holati asosiy hisoblanadi.
 
-**Yangilangan:** 2026-12-02 ~21:45. 15 soatlik avtonom rejim davom etmoqda.
+**Yangilangan:** 2026-12-02 ~22:40. 15 soatlik avtonom rejim davom etmoqda.
 
 ## Git
 
 | | Qiymat |
 |---|---|
 | Branch | `feat/p-pedagogical-observation` (`feat/portfolio-launch` ning `30a84ba` commitidan boshlangan) |
-| Oxirgi commit (lokal = remote) | `dc74ab2` — TD-2 (navbat sahifalash) + bazadagi validatsiya; CI ⏳ |
-| Oldingi | `fd6a138` qayta audit tuzatishlari; `3f5fa44` xavfsizlik va UX (CI Run 102 ✅) |
+| Oxirgi commit (lokal = remote) | `e745342` — uchinchi koʻrib chiqish (U-1…U-5); CI Run 109 ✅ |
+| Oldingi | `bfad441` (CI Run 108 ✅), `dc74ab2`, `fd6a138` (Run 105 — infratuzilma), `3f5fa44` (Run 102 ✅) |
 | `main` / `develop` ga merge | Yoʻq (taqiqlangan) |
 | Production deploy | Yoʻq (taqiqlangan) |
 
@@ -29,22 +29,24 @@
 2. ✅ Ekspert paketi yuborishga tayyor (yuborish — egasi).
 3. ✅ Qayta audit tuzatishlari (`fd6a138`): saqlash navbati, redirect, yoʻqolgan javob, `sessionStorage`.
 4. ✅ TD-2 navbat sahifalash, bazadagi validatsiya (`dc74ab2`).
-5. ⏳ CI (`fd6a138`, `dc74ab2`), keyin qolgan audit bandlari va yakuniy regressiya.
+5. ✅ Xato sahifasi, baho bloki sarlavhasi, ekspert uchun v2 takliflari (`bfad441`).
+6. ✅ Uchinchi koʻrib chiqish U-1…U-5 (`e745342`).
+7. ✅ CI Run 109 (`e745342`) yashil. Yakuniy hisobot tayyor.
 
-## Test natijalari (haqiqiy, `dc74ab2`, sinov steki)
+## Test natijalari (haqiqiy, `e745342`, sinov steki)
 
 | Toʻplam | Natija |
 |---|---|
 | TypeScript, ESLint | 0 xato |
-| Tarjimalar | 789 kalit × 4 til |
+| Tarjimalar | 791 kalit × 4 til |
 | Build | Muvaffaqiyatli |
 | Veb birlik | 269/269 |
 | e2e | 49/49 |
 | Supabase PGlite | 584 oʻtdi, 31 oʻtkazildi |
 | Supabase haqiqiy (sinov steki) | 615/615 |
-| Integratsiya | 31/31 (`fd6a138` dan oldin; server kodi oʻzgarmagan qismlar) |
+| Integratsiya | 31/31 |
 | Brauzer (Playwright) | 61 oʻtdi, 1 oʻtkazildi |
-| CI | Run 99–102 ✅; `fd6a138`, `dc74ab2` ⏳ |
+| CI | Run 108 (`bfad441`) ✅; Run 105 ❌ (infratuzilma, `supabase start`); Run 109 (`e745342`) ✅ |
 
 ## Ochiq muammolar
 

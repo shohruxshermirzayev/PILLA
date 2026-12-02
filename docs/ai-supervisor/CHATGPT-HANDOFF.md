@@ -1,6 +1,6 @@
 # CHATGPT-HANDOFF — P moduli (Pedagogik kuzatuv)
 
-**Yangilangan:** 2026-12-02 ~21:45. 15 soatlik avtonom rejim davom etmoqda.
+**Yangilangan:** 2026-12-02 ~22:45. 15 soatlik avtonom rejim yakunlanish bosqichida.
 **Belgilar:** ✅ haqiqiy, tekshirilgan · ⏳ jarayonda · 🔮 taxmin yoki reja.
 
 ## 1. Loyihaning joriy holati
@@ -21,9 +21,9 @@
 | | |
 |---|---|
 | Branch | `feat/p-pedagogical-observation` |
-| HEAD (lokal = remote) | `dc74ab2` — TD-2 navbat sahifalash + bazadagi validatsiya |
-| Oldingi | `fd6a138` (qayta audit tuzatishlari), `3f5fa44` (xavfsizlik S1–S9 va UX) |
-| CI | Run 99–102 ✅; `fd6a138`, `dc74ab2` ⏳ |
+| HEAD (lokal = remote) | `e745342` — uchinchi koʻrib chiqish (U-1…U-5) |
+| Boshlangʻich (bu sessiya) | `55fc31d` |
+| CI | Run 108 (`bfad441`) ✅; Run 105 ❌ (infratuzilma — `supabase start`, migratsiya Run 102 bilan bir xil); `e745342` ⏳ |
 | `main`/`develop` merge, deploy, migratsiya qoʻllash | Yoʻq |
 
 ## 3. Oxirgi bajarilgan ish (✅)
@@ -59,9 +59,16 @@
 6. **TD-2 (`dc74ab2`):** baholovchi navbati kursor bilan sahifalanadi, sarlavhada toʻliq son.
 7. **Validatsiya (`dc74ab2`):** `po_map_valid` va `po_rubric_valid` Zod bilan tenglashtirildi (`po_text_ok`).
 
+8. **Xato sahifasi va sarlavha (`bfad441`):** `observation/error.tsx` (Next 16 `retry`), baho bloki `h2`. Ekspert uchun `proposed-v2-changes.md`.
+9. **Uchinchi koʻrib chiqish (`e745342`):**
+   - U-1 — javobi yoʻqolgan saqlashdan keyin yozish. Brauzer testi soʻrovni serverga yetkazib javobni uzadi; mutatsion tekshiruvda tuzatishsiz yiqiladi.
+   - U-2 — navbat unumdorligi.
+   - U-3 — qatʼiy kursor.
+   - U-4, U-5.
+
 ## 4. Hozirgi vazifa (⏳)
 
-CI natijasi, qolgan UX bandlari, hujjatlar izchilligi, yakuniy regressiya ([NEXT-TASK.md](NEXT-TASK.md)).
+Yakuniy CI va yakuniy hisobot. Qolgan ishlar egasining qaroriga bogʻliq (8-boʻlim).
 
 ## 5. Tugallanmagan ishlar
 
@@ -106,7 +113,7 @@ CI natijasi, qolgan UX bandlari, hujjatlar izchilligi, yakuniy regressiya ([NEXT
 | Toʻplam | Natija | Qayerda |
 |---|---|---|
 | TypeScript, ESLint | 0 xato | lokal |
-| i18n | 789 kalit × 4 til | lokal |
+| i18n | 791 kalit × 4 til | lokal |
 | Build | ✅ | lokal |
 | Veb birlik | 269/269 | lokal |
 | e2e | 49/49 | lokal |
@@ -114,15 +121,15 @@ CI natijasi, qolgan UX bandlari, hujjatlar izchilligi, yakuniy regressiya ([NEXT
 | Haqiqiy Supabase | 615/615 | sinov steki |
 | Integratsiya | 31/31 | sinov steki |
 | Brauzer | 61 (+1 oʻtkazildi) | sinov steki |
-| CI | Run 102 (`3f5fa44`) ✅; keyingilari ⏳ | GitHub Actions |
+| CI | Run 108 ✅; `e745342` ⏳ | GitHub Actions |
 
 ## 10. Keyingi 5 ustuvor vazifa
 
-1. CI natijasini tasdiqlash (`fd6a138`, `dc74ab2`).
-2. Qolgan UX bandlari: natijalar sahifasida baho blokiga sarlavha; TD-4 (telefonda boʻlim ichida qayd) zarurati baholanadi.
-3. Hujjatlar izchilligi (sonlar, xeshlar, havolalar).
-4. Yakuniy regressiya va yakuniy hisobot.
-5. Egasi qaytgach: ekspert paketini yuborish, Q-1 ruxsati, B-05, TD-1/9/10 infratuzilma qarorlari.
+1. Egasi: ekspert paketini yuborish (`docs/modules/pedagogical-observation/expert-review/`).
+2. Egasi: B-05 huquqiy qaror; O-1…O-9.
+3. Ekspert xulosasidan keyin: tuzatishlar (v1 seed yoki ilovada v2), testlar, Q-1 xeshlari, keyin Q-1 ruxsati.
+4. Production oldidan: TD-1 (imzolangan TUS yuklash), TD-9 (gateway rate limiting), TD-10 (imzolash yoʻlini yopish).
+5. Sinov davri: TD-4 zaruratini telefon ulushi boʻyicha baholash; baholovchilararo kelishuv (E-3, E-10).
 
 ## 11. ChatGPT tekshirishi kerak boʻlgan fayllar
 

@@ -37,6 +37,7 @@ Migratsiya oʻzgargani uchun sinov stekida rollback → ikkala migratsiyani qayt
 | Run 105 | `fd6a138` — qayta audit tuzatishlari | ❌ **Yiqildi** — «Supabase lokal muhiti» ishida `supabase start` qadamida; keyingi qadamlar oʻtkazib yuborildi. Qolgan ishlar (birlik 268, PGlite 583, e2e 49 va boshqalar) oʻtdi. **Baho: infratuzilmadagi bir martalik nosozlik.** `fd6a138` migratsiyani oʻzgartirmagan (Run 102 dagi bilan bir xil fayl). Keyingi Run 108 shu qadamni muvaffaqiyatli oʻtdi. Run loglari avtorizatsiyasiz koʻrinmaydi va qayta ishga tushirish GitHub avtorizatsiyasini talab qiladi |
 | Run 106, 107 | `dc74ab2`, `880a5ba` | Bekor qilingan (yangi push, CI navbati) |
 | Run 108 | `bfad441` — TD-2, validatsiya, xato sahifasi (barcha oldingi oʻzgarishlar bilan) | ✅ Muvaffaqiyatli |
+| Run 109 | `e745342` — uchinchi koʻrib chiqish (U-1…U-5), yangi CI chegaralari (PGlite 584, haqiqiy Supabase 615, birlik 269, brauzer 61) | ✅ Muvaffaqiyatli |
 
 **`username-available` testi CI'da muvaffaqiyatli** (Run 98 va 99). CI'da `apps/web/.env.local` yoʻq, shuning uchun bu test u yerda hech qachon muhitga bogʻliq boʻlmagan. Lokal kompyuterda ham tuzatishdan keyin oʻtadi (pastda, «Maʼlum cheklovlar»).
 
