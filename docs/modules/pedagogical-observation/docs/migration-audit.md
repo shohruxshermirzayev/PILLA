@@ -113,7 +113,7 @@ Egasining qarori (2026-12-02, D-70): migratsiyalar ekspert koʻrigidan keyin, ya
 | 1 | Ekspert xarita va rubrikani koʻrib chiqdi, xulosa yozildi | ⏳ Kutilmoqda | Egasi, ekspert |
 | 2 | Ekspert tuzatishlari kiritildi (7.2) | ⏳ 1-banddan keyin | Claude |
 | 3 | Yakuniy kod va migratsiyalar mustaqil koʻrib chiqildi | ✅ 2026-12-02: mustaqil tekshiruv topilmalari `3f5fa44` da tuzatildi. Ekspert tuzatishlaridan keyin qayta koʻriladi | Claude |
-| 4 | Yakuniy fayllar bilan barcha testlar sinov stekida oʻtdi | ✅ `3f5fa44`: rollback → qayta qoʻllash, PGlite 583, haqiqiy Supabase 614, brauzer 61. Ekspert tuzatishlaridan keyin takrorlanadi | Claude |
+| 4 | Yakuniy fayllar bilan barcha testlar sinov stekida oʻtdi | ✅ `dc74ab2`: rollback → qayta qoʻllash, PGlite 584, haqiqiy Supabase 615, brauzer 61. Ekspert tuzatishlaridan keyin takrorlanadi | Claude |
 | 5 | Yakuniy SHA-256 xeshlar shu hujjatga yozildi | ⏳ | Claude |
 | 6 | Zaxira olindi va tekshirildi (7.3) | ⏳ Qoʻllash kuni | Egasi |
 | 7 | Egasining aniq yozma ruxsati | ⏳ | Egasi |

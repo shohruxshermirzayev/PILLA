@@ -128,6 +128,8 @@ Yangi brauzer stsenariylari (talaba oqimi ichida):
 - yozib chiqib, «Orqaga» qaytish;
 - natijalar 360 px da 4 tilda.
 
+**Qolgan UX bandlari (2026-12-02):** baho blokiga sarlavha; P boʻlimi uchun `error.tsx` (faqat build va tip tekshiruvi bilan tasdiqlangan — brauzerda xato sunʼiy chaqirilmaydi).
+
 **Tasdiqlanmagan topilma:** «5000 belgidan uzun tahlil jimgina kesiladi» (mustaqil tekshiruv, L1). Tahlil maydonida `maxLength={ANALYSIS_MAX}` allaqachon bor (`map-form.tsx`), brauzer uzunroq matn kiritishga yoʻl qoʻymaydi.
 
 ## Maʼlum cheklovlar

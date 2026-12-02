@@ -162,8 +162,11 @@ Ustuvorlik:
 ### E-11. Ikki qamrov boʻshligʻi: kognitiv talab va sinf muhiti (oʻrta, yangi)
 
 1. **Savol:** «kognitiv talab va tanqidiy fikrlash» hamda «sinf muhiti va ijtimoiy-emotsional qoʻllab-quvvatlash» koʻrsatkichlari qoʻshilsinmi?
-2. **Muammo:** xalqaro vositalarda bu sohalar alohida baholanadi, xaritada esa aniq koʻrsatkich yoʻq.
-3. **Hozirgi taklif:** yoʻq. Faollik (`pupil_engagement`) va yondashuv (`teacher_approach`) boʻlimlarida qisman.
+2. **Muammo:** xalqaro vositalarda bu sohalar alohida baholanadi. Xaritada ular **qisman** bor:
+   - `pupil_engagement.thinking_questions` — fikrlashni talab qiluvchi savollar;
+   - `teacher_approach.supportive_climate` — xato javobga munosabat.
+   - Topshiriqlarning kognitiv darajasi va oʻquvchilar fikr bildirishdan tortinmasligi alohida koʻrilmaydi.
+3. **Hozirgi taklif:** mavjud ikki koʻrsatkich. Qoʻshimcha takliflar — [proposed-v2-changes.md](proposed-v2-changes.md), T-2 va T-5.
 4. **Ilmiy asos:**
    - Teach: «tanqidiy fikrlash», «qoʻllab-quvvatlovchi muhit» [M: X-1];
    - OECD GTI: kognitiv faollik, ijtimoiy-emotsional qoʻllab-quvvatlash [M: X-2];
@@ -172,8 +175,9 @@ Ustuvorlik:
 5. **Ekspertdan kutiladigan qaror:** qoʻshish / qoʻshmaslik; qaysi boʻlimga; matn.
 6. **Qaror qabul qilinmasa xavf:** talaba darsning muhim jihatini tahlil qilmasdan qoladi; xarita xalqaro amaliyotdan orqada.
 7. **Tavsiya etilgan yechim:**
-   - `teacher_approach` ga «savollar fikrlashni talab qiladi (nima uchun, qanday qilib)» koʻrsatkichi;
-   - `pupil_engagement` ga «xatoga xayrixoh munosabat, oʻquvchilar savol berishdan qoʻrqmaydi» koʻrsatkichi.
+   - topshiriqlarning kognitiv darajasi uchun yangi koʻrsatkich (T-2);
+   - `supportive_climate` ni kengaytirish (T-5).
+   - Matnni tushunishni tekshirish koʻrsatkichi (T-1) ham shu qamrov masalasiga tegishli.
 
 ### E-12. Har bir boʻlimda «nima koʻrdim» va «bu nimani anglatadi»ni ajratish (oʻrta, yangi)
 

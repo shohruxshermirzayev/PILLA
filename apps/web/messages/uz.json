@@ -1031,7 +1031,8 @@
         "network": "Tarmoq uzildi. Qayta urinib koʻring."
       },
       "expertReview": "Ekspert koʻrigi haqida 10–2000 belgi yozing: kim, qachon, xulosa.",
-      "stale": "Bu ish boshqa oyna yoki qurilmada oʻzgartirilgan. Sahifani yangilang."
+      "stale": "Bu ish boshqa oyna yoki qurilmada oʻzgartirilgan. Sahifani yangilang.",
+      "unavailableTitle": "Sahifani ochib boʻlmadi"
     }
   }
 }

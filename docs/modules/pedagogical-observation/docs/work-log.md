@@ -4,6 +4,19 @@ Har bir muhim qaror yoki oʻzgarish: nima, nima uchun, foyda va xavf, qanday tek
 
 ## 2026-12-02 — 15 soatlik avtonom rejim
 
+### J-13. Qolgan UX bandlari; TD-4 boʻyicha qaror
+
+- **Bajarildi:**
+  - natijalar va baholash sahifasidagi baho blokiga sarlavha (qaror matni `h2`, takrorsiz);
+  - P boʻlimi uchun `error.tsx`: kutilmagan render xatosida sabab koʻrsatilmaydi; «Qayta urinish» (Next 16 `retry`) va bosh sahifa; sarlavha fokus oladi.
+- **Tekshiruv:**
+  - tsc, eslint, i18n, build;
+  - `error.tsx` brauzer testida chaqirilmaydi: xatoni sunʼiy kiritish kerak boʻladi, bu ishlab chiqarish kodiga tegish.
+- **TD-4 (telefonda boʻlim ichida qayd) bajarilmadi — ataylab.**
+  - Egasining talabi: «Yangi funksiya qoʻshishdan oldin uning haqiqiy zaruratini isbotla».
+  - Hozir: telefonda qayd paneli xarita ustida; boʻlimdan boshlangan qayd saqlangach shu boʻlimga qaytadi; 360 px testlari oʻtadi.
+  - Zarurat dalili (telefon ulushi, foydalanuvchi fikri) yoʻq. Sinov davridan keyin qaror.
+
 ### J-12. Bazadagi xarita va rubrika tekshiruvi ilova sxemasi bilan tenglashtirildi
 
 - **Nima:** `po_map_valid`, `po_rubric_valid` + yangi `private.po_text_ok`.

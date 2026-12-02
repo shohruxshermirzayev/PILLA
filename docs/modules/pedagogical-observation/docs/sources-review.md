@@ -94,10 +94,11 @@ Belgilar: **[M]** — manbaga tayanadi · **[AI]** — AI xulosasi yoki dizayn t
    - kasbiy nigoh tavsiflash → tushuntirish → bashoratga oʻtadi [M: V-1, V-3];
    - rubrikaga mosligi: tavsiflash = kuzatish aniqligi va dalil; tushuntirish = metodik tahlil; bashorat = takliflar [AI].
    - Bu metodik tahlilga eng katta vazn berishni asoslaydi. **Hech bir manba aniq vaznlarni va 88/75/50 chegaralarini belgilamaydi:** ular dizayn qarori [AI].
-4. **Qamrov tekshiruvi** [M: X-1, X-2, X-5]: maqsad, faollik, baholash va qayta aloqa, tabaqalashtirish, guruh ishi bor. Ikki boʻshliq [AI]:
-   - kognitiv talab va tanqidiy fikrlash;
-   - sinf muhiti va ijtimoiy-emotsional qoʻllab-quvvatlash.
-   - Yangi boʻlim emas, mavjud boʻlimlarga koʻrsatkich sifatida qoʻshish taklif etiladi.
+4. **Qamrov tekshiruvi** [M: X-1, X-2, X-5]: maqsad, faollik, baholash va qayta aloqa, tabaqalashtirish, guruh ishi bor. Qisman qamralgan ikki soha [AI]:
+   - kognitiv talab (`thinking_questions` bor, topshiriqlar darajasi yoʻq);
+   - sinf muhiti (`supportive_climate` bor, faqat xatoga munosabat).
+   - Matnni tushunishni tekshirish alohida koʻrsatkich emas.
+   - Aniq takliflar: [proposed-v2-changes.md](../expert-review/proposed-v2-changes.md).
 5. **Ishonchlilik** [M: R-1, R-2, R-6, R-7, X-1]: har bir namuna video uchun ekspertlar baholagan 3–4 namuna tahlil (anchor), namunaning 10–20 foizini ikki marta baholash, kelishuvni hisoblash.
 6. **Formativ foydalanish** [M: N-6, R-4]: rubrika va namuna tahlillar talabaga oldindan koʻrsatiladi; mezon boʻyicha qayta aloqa.
 7. **Kasbiy kontekst** [M: N-9, N-10, N-12]: modul «4+2» amaliyot va sertifikatlash imtihonining metodika qismiga tayyorlov sifatida joylashtirilishi mumkin [AI].

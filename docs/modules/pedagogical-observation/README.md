@@ -13,7 +13,7 @@ Talaba (boʻlajak boshlangʻich sinf oʻqituvchisi) namuna darsning videosini ko
 | Boshqaruv: darslar, video va muqova, rozilik, eʼlon, versiyalar, statistika | Tayyor, brauzerda testlangan |
 | 4 til: uz, uz-Cyrl, ru, en | Tayyor (`pnpm i18n:check`) |
 | Lokal asosiy bazaga qoʻllash | **Qoʻllanmagan** — egasining qarori (D-69, D-70): ekspert koʻrigidan keyin alohida ruxsat bilan. Audit, zaxira va rollback rejasi: [migration-audit.md](docs/migration-audit.md). Faqat alohida sinov bazasida |
-| Ekspert koʻrigi | Yuborishga tayyor paket: [expert-review/](expert-review/README.md) (xarita, rubrika, [ochiq savollar](expert-review/open-questions.md), metodika, [manbalar](docs/sources-review.md), shablon). Tasdiqlash uchun ekspert xulosasi majburiy. Yuborishni egasi bajaradi |
+| Ekspert koʻrigi | Yuborishga tayyor paket: [expert-review/](expert-review/README.md) (xarita, rubrika, [ochiq savollar](expert-review/open-questions.md), metodika, [manbalar](docs/sources-review.md), [v2 takliflari](expert-review/proposed-v2-changes.md), shablon). Tasdiqlash uchun ekspert xulosasi majburiy. Yuborishni egasi bajaradi |
 | B-05 (voyaga yetmaganlar) | Eʼlon bloklangan: Admin aniq belgilamaguncha dars eʼlon qilinmaydi; «koʻrinadi» videosini faqat Admin oʻqiydi; talaba imzolangan havola ololmaydi |
 | D-68 (video server orqali) | **Shartli tasdiqlangan** (egasi, D-70). Audit: [d68-security-audit.md](docs/d68-security-audit.md), 8/8; shart — TD-1 |
 | Production | Qoʻllanmagan (topshiriq boʻyicha) |

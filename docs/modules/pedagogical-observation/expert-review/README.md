@@ -20,7 +20,8 @@ Ekspertga quyidagi tartibda yuboriladi. Hammasi shu repozitoriyda; PDF yoki Word
 | 4 | [open-questions.md](open-questions.md) | **Barcha ochiq savollar** (metodika 7-boʻlimi): muammo, hozirgi taklif, ilmiy asos, kutiladigan qaror, xavf, tavsiya | Ha |
 | 5 | [../docs/pedagogical-methodology.md](../docs/pedagogical-methodology.md) | Metodik asoslash: nima uchun shunday tuzilgan, hisoblash formulasi | Ha |
 | 6 | [../docs/sources-review.md](../docs/sources-review.md) | Normativ va ilmiy manbalar: amaldagi holati va tekshirish darajasi (AI toʻplagan, ekspert tekshiradi) | Tavsiya |
-| 7 | [feedback-template.md](feedback-template.md) | Xulosa shabloni | Ha |
+| 7 | [proposed-v2-changes.md](proposed-v2-changes.md) | Manbalarga tayangan aniq takliflar (v1 ga kiritilmagan): matnni tushunish, kognitiv talab, tahlilning uch qadami | Tavsiya |
+| 8 | [feedback-template.md](feedback-template.md) | Xulosa shabloni | Ha |
 
 Xarita va rubrika fayllari JSON manbadan avtomatik yaratilgan (`supabase/content/pedagogical-observation/build-review-doc.mjs`). Ilovada koʻrinadigan matn aynan shu. Har bir fayl boshida manbaning xesh boshlanishi bor: izoh qaysi matnga tegishli ekanini shu orqali aniqlash mumkin.
 

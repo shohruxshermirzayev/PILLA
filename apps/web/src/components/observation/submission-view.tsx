@@ -93,10 +93,13 @@ export async function ReviewView({ review, rubric }: { review: Review; rubric: R
     return level ? pickText(level.label, locale) : String(value);
   };
   return (
-    <section className="rounded-2xl border border-line bg-surface p-4 sm:p-6">
+    <section aria-labelledby={`po-review-${review.id}`} className="rounded-2xl border border-line bg-surface p-4 sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm text-muted">{t(`results.decision.${review.decision}`)}</p>
+          {/* Ekran o'quvchisida sarlavhalar bo'yicha o'tish uchun: baho bloki o'z sarlavhasiga ega. */}
+          <h2 id={`po-review-${review.id}`} className="text-sm font-normal text-muted">
+            {t(`results.decision.${review.decision}`)}
+          </h2>
           <p className="mt-1 font-serif text-[2.75rem] leading-none font-medium tabular-nums">
             {format.number(review.percent, { maximumFractionDigits: 1 })}
             <span className="text-2xl text-muted">%</span>
