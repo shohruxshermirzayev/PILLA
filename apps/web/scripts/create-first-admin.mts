@@ -3,7 +3,7 @@
 //   pnpm --filter @pilla/web admin:create
 //
 // Kerak: SUPABASE_URL va SUPABASE_SECRET_KEY (server muhiti; apps/web/.env.local yoki o'zgaruvchilar).
-// Ma'lumotlar so'raladi: foydalanuvchi nomi, ism, familiya, telefon, parol (parol ekranda ko'rinmaydi).
+// Ma'lumotlar so'raladi: foydalanuvchi nomi, ism, familiya, telefon, parol (ekranda ko'rinmaydi, ikki marta kiritiladi).
 // Avtomatik ishlatish uchun ular ADMIN_USERNAME, ADMIN_FIRST_NAME, ADMIN_LAST_NAME, ADMIN_PHONE,
 // ADMIN_PASSWORD o'zgaruvchilarida berilishi mumkin.
 //
@@ -14,6 +14,7 @@
 
 import { authIdentifier, normalizeUsername, normalizeUzPhone, validatePassword, validateUsername } from "@pilla/shared";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { askNewPassword, createPrompter } from "./prompt.mts";
 
 export interface FirstAdminInput {
   username: string;
@@ -84,25 +85,6 @@ const MESSAGES: Record<Exclude<FirstAdminResult, { ok: true }>["reason"], string
   failed: "Amal bajarilmadi",
 };
 
-async function ask(question: string, hidden = false): Promise<string> {
-  const { createInterface } = await import("node:readline");
-  const rl = createInterface({ input: process.stdin, output: process.stdout, terminal: true });
-  if (hidden) {
-    // Parol terilayotganda ekranga chiqmaydi.
-    const output = rl as unknown as { _writeToOutput: (text: string) => void; output: NodeJS.WritableStream };
-    output._writeToOutput = (text: string) => {
-      if (text.includes(question)) output.output.write(text);
-    };
-  }
-  return new Promise((resolve) =>
-    rl.question(question, (answer) => {
-      rl.close();
-      if (hidden) process.stdout.write("\n");
-      resolve(answer);
-    }),
-  );
-}
-
 async function main(): Promise<number> {
   const url = process.env.SUPABASE_URL;
   const secretKey = process.env.SUPABASE_SECRET_KEY;
@@ -110,13 +92,22 @@ async function main(): Promise<number> {
     console.error("SUPABASE_URL va SUPABASE_SECRET_KEY berilmagan (namuna: repozitoriy ildizidagi .env.example).");
     return 2;
   }
-  const input: FirstAdminInput = {
-    username: process.env.ADMIN_USERNAME ?? (await ask("Foydalanuvchi nomi: ")),
-    firstName: process.env.ADMIN_FIRST_NAME ?? (await ask("Ism: ")),
-    lastName: process.env.ADMIN_LAST_NAME ?? (await ask("Familiya: ")),
-    phone: process.env.ADMIN_PHONE ?? (await ask("Telefon (+998 XX XXX XX XX): ")),
-    password: process.env.ADMIN_PASSWORD ?? (await ask("Parol (kamida 10 belgi): ", true)),
-  };
+  const prompter = createPrompter();
+  let input: FirstAdminInput;
+  try {
+    const username = process.env.ADMIN_USERNAME ?? (await prompter.ask("Foydalanuvchi nomi: "));
+    const firstName = process.env.ADMIN_FIRST_NAME ?? (await prompter.ask("Ism: "));
+    const lastName = process.env.ADMIN_LAST_NAME ?? (await prompter.ask("Familiya: "));
+    const phone = process.env.ADMIN_PHONE ?? (await prompter.ask("Telefon (+998 XX XXX XX XX): "));
+    const password = process.env.ADMIN_PASSWORD ?? (await askNewPassword(prompter, "Parol (kamida 10 belgi)"));
+    if (password === null) {
+      console.error("Parollar uch marta mos kelmadi. Hech narsa yaratilmadi.");
+      return 1;
+    }
+    input = { username, firstName, lastName, phone, password };
+  } finally {
+    prompter.close();
+  }
   const admin = createClient(url, secretKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const result = await createFirstAdmin(admin, input);
   if (!result.ok) {

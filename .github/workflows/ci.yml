@@ -347,7 +347,7 @@ jobs:
           node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/supabase-report.json" 585 "Supabase sxemasi va rollar (haqiqiy Supabase)"
           # Veb-serverning kirish qismi (ro'yxatdan o'tish, kirish, chiqish, seansni yangilash) haqiqiy Auth bilan.
           pnpm --filter @pilla/web test:integration --reporter=default --reporter=github-actions --reporter=json --outputFile.json="$RUNNER_TEMP/web-integration-report.json"
-          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-integration-report.json" 30 "veb-server va haqiqiy Supabase"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-integration-report.json" 31 "veb-server va haqiqiy Supabase"
 
       # Butun zanjir: Next.js /api/health → Supabase API shlyuzi → REST xizmati → baza (M5).
       - name: Yig'ish (veb-ilova)

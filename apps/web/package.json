@@ -15,7 +15,8 @@
     "i18n:check": "node scripts/i18n-check.mjs",
     "i18n:fix": "node scripts/i18n-check.mjs --fix",
     "i18n:cyrl": "node scripts/i18n-generate-cyrl.mjs",
-    "admin:create": "node --env-file-if-exists=.env.local scripts/create-first-admin.mts"
+    "admin:create": "node --env-file-if-exists=.env.local scripts/create-first-admin.mts",
+    "admin:password": "node --env-file-if-exists=.env.local scripts/set-admin-password.mts"
   },
   "dependencies": {
     "@pilla/shared": "workspace:*",
