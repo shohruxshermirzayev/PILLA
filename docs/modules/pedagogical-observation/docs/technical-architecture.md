@@ -1,0 +1,84 @@
+# P moduli — texnik arxitektura
+
+Modul mavjud stek ichida qurilgan: Next.js 16 (App Router, `cacheComponents`), next-intl (4 til), Supabase (Postgres, Auth, Storage). Yangi xizmat, rol yoki tashqi kutubxona qoʻshilmagan. Boshqa toʻrt modul va Portfolio kodiga tegilmagan; umumiy fayllardan faqat hisob sahifasidagi modul kartasi (havola), CSP (`media-src`) va tarjima fayllari oʻzgargan.
+
+## 1. Asosiy tamoyil: himoya bazada
+
+- Jadvallarda faqat **SELECT** siyosatlari (RLS). Har bir yozish — `SECURITY DEFINER` funksiya (`set search_path = ''`), u ruxsat, holat qoidasi va tuzilmani tekshiradi hamda auditga yozadi (`private.audit`).
+- Veb-ilova bazaga **foydalanuvchining oʻz seansi** bilan murojaat qiladi (maxfiy kalit ishlatilmaydi). Server kodidagi tekshiruvlar foydalanuvchiga xatoni oldindan koʻrsatish uchun; himoya ularga tayanmaydi.
+- Xato kodlari: `PL001` — topilmadi yoki ruxsat yoʻq (bir xil javob, maʼlumot oshkor qilinmaydi), `PL002` — holat mos emas, `22023` — notoʻgʻri qiymat. Interfeys kodni tarjima qiladi; sabab matni foydalanuvchiga chiqmaydi.
+
+## 2. Rollar va vakolatlar
+
+| Kim | Nima qila oladi | Bazadagi tekshiruv |
+|---|---|---|
+| Faol foydalanuvchi (talaba) | Eʼlon qilingan darslarni koʻradi, kuzatuv boshlaydi, oʻz ishini tahrirlaydi va topshiradi, oʻz natijasini koʻradi | `private.is_active()`, `student_id = auth.uid()` |
+| Modulga biriktirilgan Expert | Dars, xarita va rubrika **qoralamasini** tayyorlaydi; oʻziga biriktirilgan talabalar ishini baholaydi; statistika (faqat oʻz talabalari) | `po_is_module_expert()`, `po_can_review(student)` |
+| Admin | Hammasi: tasdiqlash, rozilik, eʼlon, arxiv, barcha ishlarni baholash | `has_permission('content.manage','all')`, `assessments.grade` |
+| Hech kim | Oʻz ishini baholash | `po_can_review` oʻzini istisno qiladi |
+
+TOTP ixtiyoriy (D-67): yoqilgan boʻlsa, barcha P sahifalari va baza funksiyalari faqat kod bilan tasdiqlangan seansda ishlaydi (`guard.ts` → `/app` sahifasiga yoʻnaltiradi).
+
+## 3. Maʼlumotlar modeli
+
+| Jadval | Vazifasi | Muhim qoidalar |
+|---|---|---|
+| `po_maps` | Diagnostik xarita versiyalari (`code`, `version`, `title`, `structure`) | Holat: `draft → approved → retired`. Tasdiqlangan versiya oʻzgarmaydi. Tuzilma `private.po_map_valid` bilan tekshiriladi |
+| `po_rubrics` | Rubrika versiyalari | Vaznlar butun son, yigʻindisi 100; 4 daraja; natija chegaralari kamayish tartibida, oxirgisi 0 |
+| `po_lessons` | Namuna dars: nom, fan, sinf (1–4), mavzu, dars turi, maqsad, tavsif, topshiriq, davomiylik, video va muqova yoʻli, xarita, rubrika, rozilik | Eʼlon uchun: tasdiqlangan xarita va rubrika, video, rozilik. Birinchi eʼlondan keyin xarita va rubrika qotadi, video almashtirilmaydi |
+| `po_observations` | Talabaning kuzatuvi: javoblar (`jsonb`), videodagi oxirgi joy | Bitta darsga bitta kuzatuv (`unique(lesson_id, student_id)`). Holat: `in_progress → submitted → returned/graded` |
+| `po_notes` | Vaqt belgili qaydlar (`at_seconds`, `section_code`, `body` ≤ 1000) | Faqat tahrirlanadigan kuzatuvda |
+| `po_submissions` | Topshirish nusxasi: javoblar, qaydlar, xarita va rubrika versiyasi | Oʻzgarmas; urinish raqami oshib boradi (≤ 50) |
+| `po_reviews` | Baho: mezonlar boʻyicha daraja, foiz, natija darajasi, uch izoh | Foiz bazada hisoblanadi; faqat oxirgi, baholanmagan urinish baholanadi |
+
+Javob tuzilmasi: `{ "<boʻlim kodi>": { "indicators": { "<koʻrsatkich kodi>": "observed|partial|not_observed|not_applicable" }, "analysis": "…" } }`. Server xaritaga moslab tozalaydi (`sanitizeAnswers`), baza esa topshirishda toʻliqlikni tekshiradi (`private.po_missing_sections`; brauzerdagi `sectionGaps` bilan bir xil qoida).
+
+**Hisob:** foiz = Σ (mezon vazni × daraja / 4), 2 xonagacha yaxlitlanadi; natija darajasi — foiz `min` dan katta yoki teng boʻlgan birinchi band. Brauzerdagi jonli hisob (`scorePercent`, `bandIndex`) bazadagi hisob bilan bir xil va birlik testlari bilan qoʻriqlanadi.
+
+**Foydalanishdan chiqarilgan versiyalar:** yangi darsga tanlanmaydi, lekin shu versiya ishlatilgan topshirishni koʻra oladigan foydalanuvchiga koʻrinadi (`po_map_in_readable_submission`, `po_rubric_in_readable_submission`), shunda eski natijalar mezon nomlari bilan ochiladi.
+
+## 4. Video va muqova
+
+- Bucket `observation-media` — **yopiq**, chegara 2 GiB, turlar: MP4, JPEG, PNG, WebP. Yoʻl: `lessons/<lesson_id>/video-<uuid>.mp4`, `poster-<uuid>.(jpg|png|webp)`.
+- **Yuklash:** `POST /api/observation/manage/lessons/{id}/media?kind=video|poster`. Tana — faylning oʻzi (multipart emas), Storage'ga **oqim** bilan, foydalanuvchi tokeni orqali uzatiladi (xotiraga yigʻilmaydi). Fayl turi birinchi baytlardan tekshiriladi (`signatureGuard`: MP4 `ftyp`, JPEG, PNG, WebP), eʼlon qilingan hajmdan oshsa oqim toʻxtaydi. Keyin `po_attach_lesson_media` Storage metamaʼlumotini (hajm, tur) tekshirib biriktiradi va eski faylni qaytaradi (u oʻchiriladi). Video almashtirilsa rozilik bekor boʻladi.
+- **Koʻrish:** `GET /api/observation/lessons/{id}/video|poster`. Server foydalanuvchi tokeni bilan Storage'dan oqim oladi (`Range` qoʻllab-quvvatlanadi — oldinga-orqaga oʻtish). Kirmagan, ruxsatsiz yoki fayl yoʻq — bir xil `404`. Javob `Cache-Control: private`.
+- **Nega imzolangan havola emas (D-66 dan farqi):** CSP brauzerning Supabase'ga toʻgʻridan-toʻgʻri murojaatini taqiqlaydi (Portfolio bilan bir xil yondashuv). Server orqali oqimda har bir soʻrov RLS bilan qayta tekshiriladi, havolani boshqaga uzatib boʻlmaydi, rozilik bekor qilinsa video darhol yopiladi. Yoʻl tuzilmasi oʻzgarmagani uchun keyin HLS yoki imzolangan havolaga oʻtish mumkin.
+- CSP'ga `media-src 'self' blob:` qoʻshildi (`blob:` — yuklashdan oldin video davomiyligini brauzerda oʻqish uchun).
+- **Rozilik:** eʼlon qilish uchun Admin videoda koʻringan shaxslarning yozma roziligini tasdiqlaydi. Rozilik bekor qilinsa dars darhol yopiladi (talabalar ishlagan boʻlsa — arxivga, ish va tarix saqlanadi). Voyaga yetmaganlar koʻringan videolar boʻyicha huquqiy talablar (B-05) hal qilinmaguncha bunday video eʼlon qilinmaydi (D-66; interfeysda ogohlantirish bor).
+
+## 5. Veb qatlam
+
+```
+apps/web/src/
+  lib/observation/
+    shared.ts     — brauzer va server uchun umumiy: Zod sxemalari, tozalash, toʻliqlik, hisob, vaqt formati, maydonlar
+    server.ts     — yuklovchilar (foydalanuvchi seansi bilan), vakolatlar, xato kodlari
+    storage.ts    — Storage oqimi (oʻqish/yuklash), fayl imzosi tekshiruvi
+    guard.ts      — sahifa kirish tekshiruvi (kirmagan, faol emas, TOTP, vakolat)
+    http.ts       — kichik HTTP yordamchilari (no-store, Origin tekshiruvi)
+  app/api/observation/…            — media yoʻllari (oqim)
+  app/[locale]/(app)/observation/
+    actions.ts                      — server amallari (har biri baza funksiyasini chaqiradi)
+    page.tsx                        — bosh sahifa va kutubxona
+    lessons/[id]/page.tsx           — topshiriq → ish joyi
+    results/[id]/page.tsx           — natijalar va tarix
+    review/page.tsx, review/[submissionId]/page.tsx
+    manage/page.tsx, manage/lessons/new, manage/lessons/[id], manage/versions, manage/versions/[kind]/[id]
+  components/observation/
+    video-player.tsx  — oʻz boshqaruvli pleyer (klaviatura, tezlik, ±10 s, toʻliq ekran, qaydlar belgisi)
+    notes-panel.tsx   — vaqt belgili qaydlar
+    map-form.tsx      — diagnostik xarita
+    workspace.tsx     — ish joyi: avtosaqlash (1,5 s), joyni eslab qolish, toʻliqlik, topshirish
+    review-form.tsx   — rubrika boʻyicha baholash, jonli foiz
+    manage-forms.tsx  — dars formasi, XHR yuklash (jarayon foizi), holat tugmalari, JSON qoralama tahriri
+    submission-view.tsx, lesson-library.tsx, ui.tsx, …
+```
+
+**Avtosaqlash:** javob oʻzgargach 1,5 soniyadan keyin `saveAnswersAction` (bir vaqtda bitta soʻrov; kutayotgan saqlash tugagach navbatdagisi). Sahifa yashirilganda saqlanadi; saqlanmagan oʻzgarish bilan chiqishda brauzer ogohlantiradi. Videodagi joy pauzada, tugaganda va ijro davomida ~15 soniyada saqlanadi; qaytib kelganda shu joydan davom etadi.
+
+**Sahifalar oqimi:** seansni oʻqiydigan qism `<Suspense>` ichida va `connection()` dan keyin. `[id]` sahifalari yigʻishda namunaviy parametr bilan tayyorlanadi (`PLACEHOLDER_ID`, mavjud yozuv emas).
+
+## 6. Orqaga qaytarish va tozalash
+
+- `supabase/rollback/20261202100000_pedagogical_observation.down.sql` — barcha P obyektlari; bucket boʻsh boʻlmasa toʻxtaydi. Sinov bazasida tranzaksiya ichida tekshirilgan (oxirida bekor qilingan).
+- Sinov hisoblarini tozalash (`supabase/tests/support/api.ts`) P jadvallarini ham qamraydi.

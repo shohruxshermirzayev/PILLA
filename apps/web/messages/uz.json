@@ -955,7 +955,8 @@
         "create": "Yaratish",
         "saving": "Saqlanmoqda…",
         "saved": "Qoralama saqlandi."
-      }
+      },
+      "minorsNotice": "Voyaga yetmagan oʻquvchilar koʻringan videolar boʻyicha huquqiy talablar (D-66, B-05) hal qilinmaguncha bunday videoni eʼlon qilmang. Rozilikni faqat yozma rozilik qoʻlingizda boʻlsa tasdiqlang."
     },
     "errors": {
       "unavailable": "Maʼlumotlarni hozir yuklab boʻlmadi. Birozdan keyin sahifani yangilang.",

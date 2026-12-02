@@ -172,6 +172,7 @@ async function EditLesson({
               <div className="grid gap-4">
                 {current.hasVideo && (
                   <div className="grid gap-2">
+                    {!current.consentConfirmedAt && <DraftNotice>{t("manage.minorsNotice")}</DraftNotice>}
                     <p className="text-[0.95rem]">
                       {current.consentConfirmedAt
                         ? t("manage.consentGiven", { date: format.dateTime(new Date(current.consentConfirmedAt), { dateStyle: "medium" }) })

@@ -955,7 +955,8 @@
         "create": "Create",
         "saving": "Saving…",
         "saved": "Draft saved."
-      }
+      },
+      "minorsNotice": "Until the legal requirements for videos showing minors are resolved (D-66, B-05), do not publish such videos. Confirm consent only if you hold written consent."
     },
     "errors": {
       "unavailable": "The data could not be loaded right now. Refresh the page in a moment.",
