@@ -66,7 +66,7 @@ Qo'shimcha (2026-12-03):
 1. `/uz/observation/manage` ochiladi, statistika 0, xato yo'q.
 2. `/manage/versions`: xarita v1 (13 bo'lim) va rubrika v1 (7 mezon) — «Qoralama»; «tasdiqlangan versiya yo'q» ogohlantirishi.
 3. Ekspert xulosasisiz tasdiqlashga urinish rad etiladi (formada xulosa maydoni majburiy).
-4. Admin → Foydalanuvchilar: ekspertni P moduliga biriktirish; ekspert `/observation/manage` ni ko'radi.
+4. Admin → Foydalanuvchilar: ekspertni P moduliga (muassasa, ixtiyoriy guruh) biriktirish; ekspert biriktirilgan talabalar ishini ko'radi. **Tuzatish (2026-12-03):** bu interfeys P branch'ida **yo'q** — avvalgi matn xato edi. Interfeys alohida `feat/admin-expert-assignments` branch'ida (Portfolio asosida) qo'shilmoqda; u birlashtirilguncha biriktirish faqat `public.assign_expert` funksiyasi orqali (Admin seansi, aal2) bajariladi.
 5. Yangi dars (qoralama): maydonlar, kutilgan davomiylik; video va muqova yuklash; davomiylik ogohlantirishi; «Bekor qilish» faylni biriktirmaydi.
 6. E'lon tugmasi faol emas va sababi ko'rsatiladi (tasdiqlangan xarita/rubrika yo'q).
 7. Til almashtirish (uz, Ўз, Рус, Eng), telefon kengligi.
@@ -84,7 +84,7 @@ Qo'shimcha (2026-12-03):
 13. Baholash: rubrika bo'yicha ball, qaytarish yoki baholash; o'z ishini baholay olmaydi.
 14. Talaba natija va tavsiyalarni ko'radi; qaytarilgan bo'lsa qayta topshiradi.
 
-Asosiy oqimlar (2, 5–6, 8–14) sinov stekidagi avtomatik brauzer testlarida tekshiriladi (`tests/browser/observation.spec.ts`); 4-qadam (ekspert biriktirish) — Admin bo'limining umumiy funksiyasi, asosiy muhitda qo'lda tekshiriladi.
+Asosiy oqimlar (2, 5–6, 8–14) sinov stekidagi avtomatik brauzer testlarida tekshiriladi (`tests/browser/observation.spec.ts`); 4-qadam (ekspert biriktirish) — Admin bo'limining umumiy funksiyasi; interfeysi `feat/admin-expert-assignments` branch'ida va o'sha branch'ning brauzer testida (`tests/browser/admin.spec.ts`) tekshiriladi, asosiy muhitda qo'lda tekshiriladi.
 
 ## 7. Tayyorlik ro'yxati
 
@@ -102,7 +102,7 @@ Asosiy oqimlar (2, 5–6, 8–14) sinov stekidagi avtomatik brauzer testlarida t
 | 10 | Ekspert xulosasi → tuzatish migratsiyasi → testlar | ❌ (9-banddan keyin; Claude ~1–2 kun) | Ekspert, Claude |
 | 11 | Haqiqiy dars videolari va yozma rozilik | ❌ | Egasi / mijoz |
 | 12 | B-05 (faqat voyaga yetmaganlar ko'rinadigan videolar) | ❌ | Egasi (huquqiy) |
-| 13 | Ekspertni P'ga biriktirish | ❌ (8-banddan keyin, 1 daqiqa) | Admin |
+| 13 | Ekspertni P'ga biriktirish | ❌ (8-banddan va `feat/admin-expert-assignments` birlashtirilgandan keyin, 1 daqiqa) | Admin |
 | 14 | Asosiy muhitda qabul sinovi (6-bo'lim) | ❌ | Egasi + Claude |
 
 **Bajarilgani: 6 / 14.** Claude bajara oladigan qismning hammasi tayyor; qolgan 8 tasi egasi, ekspert yoki mijozga bog'liq.
