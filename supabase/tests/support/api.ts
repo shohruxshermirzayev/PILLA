@@ -1,5 +1,6 @@
 import { createHmac } from 'node:crypto';
 import type pg from 'pg';
+import { assertSafeTestTarget } from './target-guard.js';
 
 /**
  * Ishlab turgan Supabase to'plamiga HTTP so'rovlar (REST API va Auth) — faqat to'liq yo'lda.
@@ -17,6 +18,8 @@ export interface ApiConfig {
 }
 
 export function apiConfig(): ApiConfig | null {
+  // Asosiy yoki tashqi bazaga yozuvchi testlar boshlanmaydi (fail-closed, target-guard.ts).
+  assertSafeTestTarget();
   const url = process.env.SUPABASE_API_URL;
   const publicKey = process.env.SUPABASE_PUBLISHABLE_KEY;
   const secretKey = process.env.SUPABASE_SECRET_KEY;

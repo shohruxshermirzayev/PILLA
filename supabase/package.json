@@ -6,7 +6,8 @@
   "license": "UNLICENSED",
   "type": "module",
   "exports": {
-    "./test-support/api": "./tests/support/api.ts"
+    "./test-support/api": "./tests/support/api.ts",
+    "./test-support/target-guard": "./tests/support/target-guard.ts"
   },
   "scripts": {
     "lint": "oxlint --type-aware tests/",

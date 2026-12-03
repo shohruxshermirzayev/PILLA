@@ -1,3 +1,4 @@
+import { assertSafeTestTarget } from "@pilla/supabase/test-support/target-guard";
 import { defineConfig, devices } from "@playwright/test";
 
 /**
@@ -7,6 +8,9 @@ import { defineConfig, devices } from "@playwright/test";
  *
  * Brauzer: CI'da Playwright'ning Chromium'i; lokalda `PLAYWRIGHT_CHANNEL=chrome` bilan o'rnatilgan Chrome.
  */
+// Asosiy yoki tashqi bazada brauzer testlari (ular hisob yaratadi) ishga tushmaydi — server ham (fail-closed).
+assertSafeTestTarget();
+
 const port = Number(process.env.PILLA_BROWSER_PORT ?? 3210);
 const baseURL = `http://localhost:${port}`;
 const channel = process.env.PLAYWRIGHT_CHANNEL || undefined;

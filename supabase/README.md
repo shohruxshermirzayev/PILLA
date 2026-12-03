@@ -45,16 +45,18 @@ pnpm --filter @pilla/shared build      # testlar umumiy paketdagi rollar ro'yxat
 # 1. Tez yo'l: jarayon ichidagi PostgreSQL (PGlite). Docker kerak emas.
 pnpm --filter @pilla/supabase test
 
-# 2. To'liq yo'l: ishlab turgan Supabase (supabase start yoki supabase db reset dan keyin).
-SUPABASE_DB_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres pnpm --filter @pilla/supabase test
+# 2. To'liq yo'l: ishlab turgan **alohida sinov steki** (asosiy stek portlari lokalda taqiqlangan, pastga qarang).
+SUPABASE_DB_URL=postgresql://postgres:postgres@127.0.0.1:<sinov-db-port>/postgres pnpm --filter @pilla/supabase test
 
-# 3. To'liq yo'l + REST API orqali haqiqiy tokenlar bilan rol testlari (tests/api).
-eval "$(supabase status -o env 2> /dev/null | sed 's/^/export /')"
+# 3. To'liq yo'l + REST API orqali haqiqiy tokenlar bilan rol testlari (tests/api). Sinov stekining papkasidan:
+eval "$(supabase status --workdir <sinov papkasi> -o env 2> /dev/null | sed 's/^/export /')"
 SUPABASE_DB_URL="$DB_URL" SUPABASE_API_URL="$API_URL" SUPABASE_PUBLISHABLE_KEY="$PUBLISHABLE_KEY" SUPABASE_SECRET_KEY="$SECRET_KEY" \
   pnpm --filter @pilla/supabase test
 ```
 
 Tez yo'lda Supabase yo'q; uning kerakli qismi (API rollari, `auth` sxemasi, `auth.uid()`) [tests/support/supabase-shim.sql](tests/support/supabase-shim.sql) bilan almashtiriladi. Bu almashtirish haqiqiy muhitga mosligi `tests/environment.test.ts` da tekshiriladi. Ba'zi narsalar faqat haqiqiy Supabase'da ko'rinadi (masalan, standart huquqlar), shuning uchun CI har doim ikkala yo'lni yuritadi.
+
+**Testlar asosiy bazada yurmaydi (fail-closed).** `SUPABASE_DB_URL` yoki `SUPABASE_API_URL` asosiy lokal stekning portiga (`config.jsonc`: API, baza, shadow) yoki shu kompyuterdan tashqaridagi serverga qarasa, to'liq yo'l testlari, veb integratsiya testlari va brauzer testlari (Playwright konfiguratsiyasi) bazaga ulanmasdan to'xtaydi: `UnsafeTestTargetError` ([tests/support/target-guard.ts](tests/support/target-guard.ts)). Istisno faqat GitHub Actions (stek har safar toza). O'chirib qo'yadigan o'zgaruvchi yo'q. Sabab: 2026-11-30 da integratsiya testlari asosiy bazada 26 ta test hisobini qoldirgan.
 
 **To'liq yo'l toza bazani talab qiladi.** Testlar bazada foydalanuvchi yo'q deb hisoblaydi (masalan, "yagona Admin" qoidasi va Admin ko'radigan profillar soni). Bazada profil bo'lsa testlar boshlanmaydi va sababini aytadi: `supabase db reset` (lokal ma'lumot o'chadi) yoki tez yo'ldan foydalaning.
 
