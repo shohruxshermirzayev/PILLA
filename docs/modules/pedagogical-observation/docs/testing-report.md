@@ -26,6 +26,8 @@ Sana: 2026-12-02, yangilangan 2026-12-03. Tarmoq: `feat/p-pedagogical-observatio
 
 CI chegaralari (`.github/workflows/ci.yml`): PGlite 586, haqiqiy Supabase 617, veb birlik 282, e2e 54, brauzer 64.
 
+**Keyingi tuzatish (J-22, 2026-12-03, bekor qilingan yuklash):** veb birlik 289 (+3), e2e 56 (+2: uzilishsiz yuklash biriktiriladi; mijoz uzilsa biriktirilmaydi va nusxa o'chiriladi — mutatsiyada yiqiladi), brauzer 64 o'tdi (1 o'tkazildi), build, tsc, ESLint 0 xato.
+
 **Keyingi tuzatish (J-21, 2026-12-03, P jadvallari bazada yoʻq holati):** tsc va ESLint 0 xato; tarjimalar 814 × 4; veb birlik **286 / 286** (+4: `PGRST205`/`PGRST202` → `notInstalled`, boshqa xato va boʻsh javob → `failed`, jurnalda faqat kod; `unavailableReason`; xabar 4 tilda); yigʻish va e2e 54 / 54; P va a11y brauzer testlari 19 / 19 (sinov steki). Qoʻlda: sinov stekida P migratsiyasi rollback qilinib, sahifa yangi xabarni koʻrsatgani va jurnalga kod yozilgani brauzerda tekshirildi (vaqtinchalik test, saqlanmagan), keyin migratsiyalar qayta qoʻllandi. «Jadval yoʻq» holati uchun doimiy brauzer testi yoʻq: CI'da bunday baza yoʻq. CI chegarasi (veb birlik 282) oʻzgartirilmadi — `ci.yml` umumiy fayl.
 
 Migratsiya ikki marta oʻzgardi (TD-5, TD-7): sinov stekida rollback (`psql -1`) va ikkala migratsiyani qayta qoʻllash bajarildi. Birinchi urinishda `-1` qoʻyilmagani sababli rollback yarim yoʻlda toʻxtadi (J-17); toʻgʻri buyruq bilan tiklandi.

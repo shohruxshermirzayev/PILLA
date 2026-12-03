@@ -215,6 +215,10 @@ test("Admin: xarita va rubrikani tasdiqlaydi, dars yaratadi, video va muqova yuk
   await expect(shown(page, new RegExp(m.media.remaining.replace("{time}", "\\d+:\\d{2}")))).toBeVisible();
   await page.getByRole("button", { name: m.media.cancel }).click();
   await expect(shown(page, m.media.cancelled)).toBeVisible();
+  // Bekor qilingan yuklash darsga biriktirilmaydi — hatto fayl serverga yetib bo'lgan bo'lsa ham (server so'rov signalini
+  // tekshiradi). Aks holda u keyinroq tugab, keyingi yuklangan videoning o'rnini egallashi mumkin edi.
+  await page.waitForTimeout(3000);
+  expect(await accounts.query<{ video_path: string | null }>("select video_path from public.po_lessons where id = $1", [lessonId])).toEqual([{ video_path: null }]);
   await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
   await cdp.detach();
   await page.getByLabel(m.media.chooseVideo).setInputFiles(VIDEO);
