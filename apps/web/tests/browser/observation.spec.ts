@@ -155,14 +155,22 @@ async function signedIn(browser: Browser, username: string): Promise<Page> {
   });
   // Tasdiqlash oynalari (window.confirm) — "Ha".
   page.on("dialog", (dialog) => void dialog.accept());
-  const f = uz.Auth.fields;
   await page.goto("/uz/login");
+  await logIn(page, username);
+  return page;
+}
+
+/** Kirish sahifasida username va parol bilan kirish (sahifa kirish formasida turgan bo'lishi kerak). */
+async function logIn(page: Page, username: string): Promise<void> {
+  const f = uz.Auth.fields;
   await page.getByLabel(f.username.label, { exact: true }).fill(username);
   await page.getByLabel(f.password.label, { exact: true }).fill(accounts.password);
   await page.getByRole("button", { name: uz.Auth.login.submit, exact: true }).click();
   await expect(page).toHaveURL(/\/uz\/app$/);
-  return page;
 }
+
+const goalAnalysis = (target: Page) => target.getByLabel(MAP.sections[0]!.analysis.prompt.uz);
+const summaryAnalysis = (target: Page) => target.getByLabel(MAP.sections[1]!.analysis.prompt.uz);
 
 test("Admin: xarita va rubrikani tasdiqlaydi, dars yaratadi, video va muqova yuklaydi, rozilik bilan e'lon qiladi", async () => {
   const page = adminPage;
@@ -216,9 +224,9 @@ test("Admin: xarita va rubrikani tasdiqlaydi, dars yaratadi, video va muqova yuk
   await snapshot(page, "manage-lesson");
 });
 
-test("talaba: darsni topadi, videoni ko'radi, qaydlar bilan xaritani to'ldiradi va topshiradi", async ({ browser }) => {
-  // Ikki oyna, zaxira va «Orqaga» stsenariylari bilan uzun oqim.
-  test.setTimeout(150_000);
+test("talaba: darsni topadi, videoni ko'radi, qaydlar bilan xaritani to'ldiradi; ikki oyna va brauzer zaxirasi", async ({ browser }) => {
+  // Ikki oyna va zaxira stsenariylari bilan uzun oqim.
+  test.setTimeout(120_000);
   const page = learnerPage;
   await page.goto("/uz/observation");
   await expect(page.getByRole("heading", { level: 1, name: o.home.title })).toBeVisible();
@@ -285,8 +293,6 @@ test("talaba: darsni topadi, videoni ko'radi, qaydlar bilan xaritani to'ldiradi 
   await snapshot(page, "workspace");
 
   // Ikki oyna: ikkinchi oynada javob saqlangach, eski oyna uni ustidan yozmaydi — tushuntiradi va topshirishni to'xtatadi.
-  const goalAnalysis = (target: Page) => target.getByLabel(MAP.sections[0]!.analysis.prompt.uz);
-  const summaryAnalysis = (target: Page) => target.getByLabel(MAP.sections[1]!.analysis.prompt.uz);
   const other = await signedIn(browser, learnerUsername);
   await other.goto(`/uz/observation/lessons/${lessonId}`);
   await goalAnalysis(other).fill("Maqsad doskada yozildi va dars oxirida o'quvchilar bilan tekshirildi (0:03). Boshqa oynadan qo'shimcha.");
@@ -312,30 +318,79 @@ test("talaba: darsni topadi, videoni ko'radi, qaydlar bilan xaritani to'ldiradi 
   await expect(shown(page, o.workspace.restored)).toBeVisible();
   await expect(summaryAnalysis(page)).toHaveValue(/Zaxiradan tiklangan/);
   await expect(shown(page, /^Saqlandi/)).toBeVisible({ timeout: 15_000 });
-  expect(await page.evaluate((key) => window.sessionStorage.getItem(key), `po.answers.${saved!.id}`)).toBeNull();
+  // Saqlangach matn brauzerda qolmaydi (faqat «saqlangan versiya» belgisi).
+  expect(await page.evaluate((key) => window.sessionStorage.getItem(key) ?? "", `po.answers.${saved!.id}`)).not.toContain("Zaxiradan tiklangan");
 
-  // Yozib, darhol boshqa sahifaga o'tib, «Orqaga» qaytish: chiqishdagi saqlash va qaytish bitta oynada soxta ziddiyat
-  // bermasligi, oxirgi matn saqlanishi kerak. (Eslatma: bu sozlamada «Orqaga» sahifani qayta o'rnatadi; yashirilgan
-  // sahifani qayta ko'rsatish (Activity) holati kod darajasida himoyalangan — bir martalik tiklash va saqlash navbati.)
+});
+
+test("talaba: ma'lumot yo'qolmaydi — «Orqaga» (Activity), javobi yo'qolgan va muvaffaqiyatsiz saqlash, internet uzilishi, seans tugashi; keyin topshiradi", async () => {
+  test.setTimeout(150_000);
+  const page = learnerPage;
+  const [row] = await accounts.query<{ id: string }>("select id from public.po_observations where lesson_id = $1", [lessonId]);
+  const key = `po.answers.${row!.id}`;
+  /** Brauzerdagi saqlanmagan javoblar zaxirasi (matni); «saqlangan versiya» belgisi matnsiz — bo'sh qator. */
+  const backup = () =>
+    page.evaluate((name) => {
+      const raw = window.sessionStorage.getItem(name);
+      return raw && !(JSON.parse(raw) as { saved?: boolean }).saved ? raw : "";
+    }, key);
+  const stored = async () => (await accounts.query<{ text: string | null }>("select answers -> 'summary' ->> 'analysis' as text from public.po_observations where id = $1", [row!.id]))[0]?.text ?? "";
+  const visibleSummary = () => page.locator("#section-summary").filter({ visible: true }).first();
+  /** Javoblarni saqlash so'rovini (matnida `marker` bor) server yetib bo'lmagandek to'xtatadi. */
+  const failSavesWith = (marker: string) =>
+    page.route("**/api/observation/answers/*", async (route) => {
+      if ((route.request().postData() ?? "").includes(marker)) return route.abort("failed");
+      return route.continue();
+    });
+  await page.goto(`/uz/observation/lessons/${lessonId}`);
+
+  // 1. «Orqaga»: Next sahifani yashirib saqlaydi (Activity — DOM va holat qoladi; tekshiriladi). Chiqishda saqlanmagan
+  // matn yuboriladi (bazada tekshiriladi), qaytgach bitta oynada soxta ziddiyat yo'q va oxirgi matn saqlanadi.
   await openSection(page, "summary");
+  await page.evaluate(() => document.querySelectorAll<HTMLElement>("#section-summary").forEach((element) => (element.dataset.probe = "kept")));
   await summaryAnalysis(page).fill("Maqsadni dars oxirida qayta tekshirish odat bo'lsin. Chiqishdan oldin yozildi.");
   await page.getByRole("link", { name: o.nav.home, exact: true }).first().click();
   await expect(page).toHaveURL(/\/uz\/observation$/);
+  await expect.poll(stored, { timeout: 15_000 }).toContain("Chiqishdan oldin yozildi");
   await page.goBack();
   await expect(page).toHaveURL(new RegExp(`/uz/observation/lessons/${lessonId}$`));
-  await openSection(page, "summary");
+  await expect(visibleSummary()).toHaveAttribute("data-probe", "kept");
   await summaryAnalysis(page).fill("Maqsadni dars oxirida qayta tekshirish odat bo'lsin. Qaytgandan keyin yozildi.");
+  // Holat yozuvidagi oldingi «Saqlandi» bilan adashmaslik uchun bazadan ham tekshiriladi (yangilash poygasi — 4-band).
+  await expect.poll(stored, { timeout: 15_000 }).toContain("Qaytgandan keyin yozildi");
   await expect(shown(page, /^Saqlandi/)).toBeVisible({ timeout: 15_000 });
   await expect(shown(page, o.workspace.staleShort)).toHaveCount(0);
   await page.reload();
   await expect(summaryAnalysis(page)).toHaveValue(/Qaytgandan keyin yozildi/);
 
+  // 2. Saqlash muvaffaqiyatsiz (server yetib bo'lmaydi), talaba boshqa sahifaga o'tib «Orqaga» qaytadi: yashirilgan sahifa
+  // qayta ko'rsatilganda brauzer zaxirasi o'chib ketmasligi kerak (Q-1: tiklash faqat bir marta). Keyin «Qayta urinish».
+  await failSavesWith("Saqlanmagan zaxira");
+  await openSection(page, "summary");
+  await summaryAnalysis(page).fill("Maqsadni dars oxirida qayta tekshirish odat bo'lsin. Saqlanmagan zaxira.");
+  await expect(shown(page, o.workspace.retry, true)).toBeVisible({ timeout: 15_000 });
+  expect(await backup()).toContain("Saqlanmagan zaxira");
+  await page.getByRole("link", { name: o.nav.home, exact: true }).first().click();
+  await expect(page).toHaveURL(/\/uz\/observation$/);
+  await page.goBack();
+  await expect(page).toHaveURL(new RegExp(`/uz/observation/lessons/${lessonId}$`));
+  await expect(summaryAnalysis(page)).toHaveValue(/Saqlanmagan zaxira/);
+  // Qayta ko'rsatilgandan keyingi effektlar ishlab bo'lishi uchun.
+  await page.waitForTimeout(1_000);
+  expect(await backup()).toContain("Saqlanmagan zaxira");
+  expect(await stored()).not.toContain("Saqlanmagan zaxira");
+  await page.unroute("**/api/observation/answers/*");
+  await shown(page, o.workspace.retry, true).click();
+  await expect(shown(page, /^Saqlandi/)).toBeVisible({ timeout: 15_000 });
+  expect(await backup()).toBe("");
+  expect(await stored()).toContain("Saqlanmagan zaxira");
+
   // Saqlash bazaga yetdi, lekin javobi yo'qoldi (tarmoq uzildi); talaba yozishda davom etadi: keyingi saqlash soxta
   // ziddiyatsiz o'tadi va oxirgi matn saqlanadi.
   let dropped = false;
-  await page.route("**/*", async (route) => {
+  await page.route("**/api/observation/answers/*", async (route) => {
     const request = route.request();
-    if (!dropped && request.method() === "POST" && request.headers()["next-action"] && (request.postData() ?? "").includes("Javob yoqoldi")) {
+    if (!dropped && (request.postData() ?? "").includes("Javob yoqoldi")) {
       dropped = true;
       await route.fetch();
       await route.abort("failed");
@@ -347,12 +402,55 @@ test("talaba: darsni topadi, videoni ko'radi, qaydlar bilan xaritani to'ldiradi 
   await summaryAnalysis(page).fill("Maqsadni dars oxirida qayta tekshirish odat bo'lsin. Javob yoqoldi.");
   await expect.poll(() => dropped, { timeout: 15_000 }).toBe(true);
   await expect(shown(page, o.workspace.retry, true)).toBeVisible({ timeout: 15_000 });
-  await page.unroute("**/*");
+  await page.unroute("**/api/observation/answers/*");
   await summaryAnalysis(page).fill("Maqsadni dars oxirida qayta tekshirish odat bo'lsin. Javob yoqoldi. Keyin yana yozildi.");
+  await expect.poll(stored, { timeout: 15_000 }).toContain("Keyin yana yozildi");
   await expect(shown(page, /^Saqlandi/)).toBeVisible({ timeout: 15_000 });
   await expect(shown(page, o.workspace.staleShort)).toHaveCount(0);
   await page.reload();
   await expect(summaryAnalysis(page)).toHaveValue(/Keyin yana yozildi/);
+
+
+  // 3. Internet butunlay uzildi: saqlash xato beradi, matn brauzer zaxirasida va maydonda qoladi; internet qaytgach
+  // «Qayta urinish» saqlaydi.
+  await page.context().setOffline(true);
+  await openSection(page, "summary");
+  await summaryAnalysis(page).fill("Maqsadni dars oxirida qayta tekshirish odat bo'lsin. Internet uzilganda yozildi.");
+  await expect(shown(page, o.workspace.retry, true)).toBeVisible({ timeout: 15_000 });
+  expect(await backup()).toContain("Internet uzilganda yozildi");
+  expect(await stored()).not.toContain("Internet uzilganda yozildi");
+  await page.context().setOffline(false);
+  await shown(page, o.workspace.retry, true).click();
+  await expect(shown(page, /^Saqlandi/)).toBeVisible({ timeout: 15_000 });
+  await expect.poll(stored).toContain("Internet uzilganda yozildi");
+  expect(await backup()).toBe("");
+
+  // 4. Yozib, avtosaqlashni kutmasdan sahifani yangilash: matn yo'qolmaydi (chiqishdagi saqlash `keepalive` bilan yoki
+  // brauzer zaxirasidan tiklanadi — qaysi biri tezroq bo'lsa).
+  await openSection(page, "summary");
+  await summaryAnalysis(page).fill("Maqsadni dars oxirida qayta tekshirish odat bo'lsin. Darhol yangilandi.");
+  await page.reload();
+  await openSection(page, "summary");
+  await expect(summaryAnalysis(page)).toHaveValue(/Darhol yangilandi/);
+  await expect.poll(stored, { timeout: 15_000 }).toContain("Darhol yangilandi");
+
+  // 5. Seans tugadi (cookie o'chdi): saqlash «seans tugagan» deb tushuntiradi, matn zaxirada; talaba shu oynada qayta
+  // kiradi va darsni ochadi — javob tiklanadi va saqlanadi.
+  await page.context().clearCookies();
+  await openSection(page, "summary");
+  await summaryAnalysis(page).fill("Maqsadni dars oxirida qayta tekshirish odat bo'lsin. Seans tugaganda yozildi.");
+  await expect(shown(page, o.workspace.signedOutTitle)).toBeVisible({ timeout: 15_000 });
+  expect(await backup()).toContain("Seans tugaganda yozildi");
+  await expectNoAxeViolations(page);
+  await page.getByRole("link", { name: o.workspace.signIn }).click();
+  await expect(page).toHaveURL(/\/uz\/login/);
+  await logIn(page, learnerUsername);
+  await page.goto(`/uz/observation/lessons/${lessonId}`);
+  await expect(shown(page, o.workspace.restored)).toBeVisible();
+  await expect(summaryAnalysis(page)).toHaveValue(/Seans tugaganda yozildi/);
+  await expect(shown(page, /^Saqlandi/)).toBeVisible({ timeout: 15_000 });
+  await expect.poll(stored).toContain("Seans tugaganda yozildi");
+  expect(await backup()).toBe("");
 
   await page.getByRole("button", { name: o.workspace.submit }).click();
   await page.getByRole("button", { name: o.workspace.confirmYes }).click();

@@ -763,7 +763,10 @@
       "staleTitle": "This work was changed in another tab or on another device",
       "staleBody": "To avoid overwriting newer answers, the latest changes in this tab were not saved. Copy any text you need, then reload the page to open the most recently saved answers.",
       "reload": "Reload the page",
-      "restored": "Answers that weren't saved last time were restored from this browser and are being saved."
+      "restored": "Answers that weren't saved last time were restored from this browser and are being saved.",
+      "signedOutTitle": "Answers not saved: your session has expired",
+      "signedOutBody": "Your answers are kept in this browser tab. Sign in again and open the lesson in this same tab — they will be restored and saved.",
+      "signIn": "Sign in again"
     },
     "lesson": {
       "metaTitle": "Lesson",
@@ -1033,7 +1036,8 @@
       },
       "expertReview": "Describe the expert review in 10–2000 characters: who, when, conclusion.",
       "stale": "This work was changed in another tab or on another device. Reload the page.",
-      "unavailableTitle": "This page couldn't be opened"
+      "unavailableTitle": "This page couldn't be opened",
+      "signedOut": "Your session has expired. Sign in again to continue."
     }
   }
 }

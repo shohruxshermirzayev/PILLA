@@ -147,6 +147,9 @@ export function LessonForm({ values, maps, rubrics, locked }: { values: LessonFo
   );
 }
 
+/** Video davomiyligini o'qish uchun eng ko'p kutish (metadata kelmasa — «o'qib bo'lmadi»). */
+const DURATION_PROBE_MS = 20_000;
+
 /** Video yoki muqova yuklash: XHR (jarayon foizi), video davomiyligi brauzerda o'qiladi. */
 export function MediaUpload({ lessonId, kind, hasFile }: { lessonId: string; kind: "video" | "poster"; hasFile: boolean }) {
   const t = useTranslations("Observation.manage.media");
@@ -165,10 +168,17 @@ export function MediaUpload({ lessonId, kind, hasFile }: { lessonId: string; kin
       const url = URL.createObjectURL(file);
       const probe = document.createElement("video");
       probe.preload = "metadata";
-      const done = (value: number | null) => {
+      let settled = false;
+      // Ba'zi fayllarda brauzer metadata hodisasini umuman bermaydi: yuklash cheksiz kutib qolmasin.
+      const timeout = setTimeout(() => done(null), DURATION_PROBE_MS);
+      function done(value: number | null) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timeout);
         URL.revokeObjectURL(url);
+        probe.removeAttribute("src");
         resolve(value);
-      };
+      }
       probe.onloadedmetadata = () => done(Number.isFinite(probe.duration) ? Math.round(probe.duration) : null);
       probe.onerror = () => done(null);
       probe.src = url;
@@ -220,7 +230,7 @@ export function MediaUpload({ lessonId, kind, hasFile }: { lessonId: string; kin
       }
       const known = ["tooLarge", "type", "invalid", "invalidState", "notFound", "uploadFailed", "lengthRequired"] as const;
       const match = known.find((item) => item === code);
-      setMessage({ tone: "error", text: match ? te(`upload.${match}`) : te("failed") });
+      setMessage({ tone: "error", text: match ? te(`upload.${match}`) : code === "signedOut" ? te("signedOut") : te("failed") });
     };
     xhr.onerror = () => {
       setProgress(null);

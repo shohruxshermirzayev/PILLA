@@ -7,10 +7,9 @@ import { hasLocale } from "next-intl";
 import { routing } from "@/i18n/routing";
 import { formText } from "@/lib/auth/form-state";
 import { EnvironmentError } from "@/lib/env";
-import { type ActionError, loadMap, mapDatabaseError } from "@/lib/observation/server";
+import { type ActionError, isSignedOut, mapDatabaseError } from "@/lib/observation/server";
 import {
-  type Answers,
-  canonicalJson,
+  clampPosition,
   isUuid,
   type LessonFieldError,
   localizedTextSchema,
@@ -19,7 +18,6 @@ import {
   NOTE_MAX,
   parseLessonFields,
   rubricStructureSchema,
-  sanitizeAnswers,
 } from "@/lib/observation/shared";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -42,6 +40,7 @@ async function rpc(name: string, args: Record<string, unknown>): Promise<Rpc> {
   }
   const { data, error } = await session.rpc(name, args);
   if (error) {
+    if (await isSignedOut(session)) return { ok: false, error: "signedOut" };
     const mapped = mapDatabaseError(error.code);
     if (mapped === "failed") console.error(`[pilla-web] observation.${name}: ${error.code}`);
     return { ok: false, error: mapped, hint: typeof error.hint === "string" ? error.hint : undefined };
@@ -49,7 +48,6 @@ async function rpc(name: string, args: Record<string, unknown>): Promise<Rpc> {
   return { ok: true, data };
 }
 
-const position = (value: unknown) => (typeof value === "number" && Number.isFinite(value) ? Math.min(MAX_TIME_SECONDS, Math.max(0, Math.floor(value))) : null);
 const localeOf = (value: string) => (hasLocale(routing.locales, value) ? value : routing.defaultLocale);
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -71,68 +69,9 @@ export async function startObservationAction(previous: SimpleState, formData: Fo
   return { attempt: previous.attempt + 1 };
 }
 
-export type SaveResult = { ok: true; savedAt: string; revision: number } | { ok: false; error: ActionError };
-
-/**
- * Avtosaqlash: javoblar (xaritaga moslab tozalanadi) va videodagi oxirgi joy. `revision` — brauzer oxirgi ko'rgan
- * javoblar versiyasi; boshqa oyna yoki qurilmada yangiroq javob saqlangan bo'lsa `stale` qaytadi va hech narsa yozilmaydi.
- */
-export async function saveAnswersAction(observationId: string, answers: Answers, at: number | null, revision: number, unacknowledged: Answers | null = null): Promise<SaveResult> {
-  if (!isUuid(observationId) || !Number.isSafeInteger(revision) || revision < 0) return { ok: false, error: "notFound" };
-  let session: SupabaseClient;
-  try {
-    session = await getSupabaseServerClient();
-  } catch (error) {
-    if (!(error instanceof EnvironmentError)) throw error;
-    return { ok: false, error: "failed" };
-  }
-  // Xarita darsdan olinadi (RLS: talaba faqat o'z kuzatuvini va e'lon qilingan darsni ko'radi).
-  const { data: row, error } = await session.from("po_observations").select("lesson_id, po_lessons(map_id)").eq("id", observationId).maybeSingle();
-  if (error) return { ok: false, error: "failed" };
-  const mapId = (row?.po_lessons as { map_id?: string } | null)?.map_id;
-  if (!row || !mapId) return { ok: false, error: "notFound" };
-  const map = await loadMap(session, mapId);
-  if (!map.ok) return { ok: false, error: "failed" };
-  if (!map.value) return { ok: false, error: "notFound" };
-  const clean = sanitizeAnswers(map.value.structure, answers);
-  // Bazadagi chegara baytlarda (octet_length): kirill va ʻ/ʼ 2 bayt.
-  if (Buffer.byteLength(JSON.stringify(clean), "utf8") >= 200_000) return { ok: false, error: "invalid" };
-  const { data: saved, error: saveError } = await session.rpc("po_save_observation", { p_id: observationId, p_answers: clean, p_position: position(at), p_revision: revision });
-  if (saveError) {
-    if (saveError.hint === "stale") {
-      // Oldingi saqlash bazaga yozilgan, lekin javobi yo'qolgan bo'lishi mumkin (tarmoq uzildi). Bazadagi javoblar aynan
-      // shu oynaniki bo'lsa — bu ziddiyat emas: versiya qabul qilinadi.
-      const { data: current } = await session.from("po_observations").select("answers, answers_revision").eq("id", observationId).maybeSingle();
-      if (current && canonicalJson(current.answers) === canonicalJson(clean)) {
-        return { ok: true, savedAt: new Date().toISOString(), revision: Number(current.answers_revision) };
-      }
-      // Bazada aynan shu oynaning javobi yo'qolgan oxirgi saqlashi turibdi (keyin talaba yozishda davom etgan): bu ham
-      // ziddiyat emas — yangi javoblar bazadagi versiya bilan bir marta qayta yoziladi (versiya tekshiruvi saqlanadi).
-      if (current && unacknowledged && canonicalJson(current.answers) === canonicalJson(sanitizeAnswers(map.value.structure, unacknowledged))) {
-        const { data: retried, error: retryError } = await session.rpc("po_save_observation", {
-          p_id: observationId,
-          p_answers: clean,
-          p_position: position(at),
-          p_revision: Number(current.answers_revision),
-        });
-        if (!retryError) return { ok: true, savedAt: new Date().toISOString(), revision: Number(retried) };
-        if (retryError.hint === "stale") return { ok: false, error: "stale" };
-        const mapped = mapDatabaseError(retryError.code);
-        if (mapped === "failed") console.error(`[pilla-web] observation.save: ${retryError.code}`);
-        return { ok: false, error: mapped };
-      }
-      return { ok: false, error: "stale" };
-    }
-    const mapped = mapDatabaseError(saveError.code);
-    if (mapped === "failed") console.error(`[pilla-web] observation.save: ${saveError.code}`);
-    return { ok: false, error: mapped };
-  }
-  return { ok: true, savedAt: new Date().toISOString(), revision: Number(saved) };
-}
-
 /** Videodagi joyni eslab qolish (pauza, sahifadan chiqish). */
 export async function savePositionAction(observationId: string, at: number): Promise<{ ok: boolean }> {
-  const value = position(at);
+  const value = clampPosition(at);
   if (!isUuid(observationId) || value === null) return { ok: false };
   const result = await rpc("po_save_position", { p_id: observationId, p_position: value });
   return { ok: result.ok };

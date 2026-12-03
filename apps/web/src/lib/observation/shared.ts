@@ -221,6 +221,46 @@ export const MAX_TIME_SECONDS = 21600;
  * `[id]` sahifalari uchun yig'ish paytidagi namunaviy parametr (Cache Components kamida bittasini talab qiladi:
  * sahifa qobig'i oldindan tayyorlanadi). Bunday yozuv yo'q — so'rovda "topilmadi" qaytadi.
  */
+/** Videodagi joy (soniya): butun, 0 … MAX_TIME_SECONDS; son bo'lmasa null. */
+export const clampPosition = (value: unknown): number | null =>
+  typeof value === "number" && Number.isFinite(value) ? Math.min(MAX_TIME_SECONDS, Math.max(0, Math.floor(value))) : null;
+
+/** Javoblarni saqlash natijasi (`POST /api/observation/answers/{id}`). */
+export type SaveResult =
+  | { ok: true; savedAt: string; revision: number }
+  | { ok: false; error: "notFound" | "invalidState" | "invalid" | "failed" | "stale" | "signedOut" };
+
+/** Saqlash so'rovi tanasining eng katta hajmi (baytda): javoblar bazada 200 KB bilan cheklangan, ikki nusxa + zaxira. */
+export const SAVE_BODY_MAX_BYTES = 450_000;
+
+/** Natijasi noma'lum (javobi kelmagan) yozuvlardan nechtasi eslab qolinadi va solishtiriladi. */
+export const UNACKNOWLEDGED_MAX = 3;
+
+export interface SaveRequest {
+  answers: Answers;
+  at: number | null;
+  revision: number;
+  /** Shu oyna yuborgan, lekin natijasi noma'lum javoblar (eskidan yangiga, ko'pi bilan UNACKNOWLEDGED_MAX). */
+  unacknowledged: Answers[];
+}
+
+const isPlainObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+
+/** Saqlash so'rovi tanasini tekshirish (shakl; mazmun xaritaga moslab serverda tozalanadi). */
+export function parseSaveRequest(raw: unknown): SaveRequest | null {
+  if (!isPlainObject(raw)) return null;
+  const { answers, at, revision, unacknowledged } = raw;
+  if (!isPlainObject(answers)) return null;
+  if (typeof revision !== "number" || !Number.isSafeInteger(revision) || revision < 0) return null;
+  if (at !== null && at !== undefined && clampPosition(at) === null) return null;
+  let candidates: Answers[] = [];
+  if (Array.isArray(unacknowledged)) {
+    if (unacknowledged.length > UNACKNOWLEDGED_MAX || !unacknowledged.every(isPlainObject)) return null;
+    candidates = unacknowledged as Answers[];
+  } else if (unacknowledged !== null && unacknowledged !== undefined) return null;
+  return { answers: answers as Answers, at: at === undefined || at === null ? null : (at as number), revision, unacknowledged: candidates };
+}
+
 export const PLACEHOLDER_ID = "00000000-0000-0000-0000-000000000000";
 
 export const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;

@@ -120,7 +120,7 @@ Video — sintetik sinov tasviri (VP9 MP4, 6 soniya, 43 KB): Playwright'ning Chr
 
 | № | Topilma | Daraja | Holat |
 |---|---|---|---|
-| Q-1 | Next sahifani yashirib saqlaganda («Orqaga», Activity) tiklash qayta ishlab, bitta oynada soxta «stale» berishi mumkin | Yuqori | Tuzatildi: tiklash bir marta va joriy versiya bilan; chiqishdagi saqlash navbat orqali. **Brauzerda takrorlanmadi**: bu sozlamada «Orqaga» sahifani qayta oʻrnatadi. Mutatsion tekshiruvda (tuzatish olib tashlanganda) brauzer testi yiqilmadi. Shuning uchun tuzatish kod darajasidagi himoya; brauzer testi foydalanuvchi koʻradigan xatti-harakatni tekshiradi |
+| Q-1 | Next sahifani yashirib saqlaganda («Orqaga», Activity) tiklash qayta ishlab, bitta oynada soxta «stale» berishi mumkin | Yuqori | Tuzatildi: tiklash bir marta va joriy versiya bilan; chiqishdagi saqlash navbat orqali. ~~Brauzerda takrorlanmadi~~ — **2026-12-03: isbotlandi** (J-15): Activity sahifani saqlaydi; muvaffaqiyatsiz saqlash + «Orqaga» stsenariysida guard olib tashlansa brauzer testi yiqiladi (zaxira oʻchadi) |
 | Q-2 | Ikki saqlash bir vaqtda kutsa, bir xil versiya bilan ketib soxta «stale» beradi | Yuqori | Tuzatildi: zanjirlangan navbat, versiya va javoblar navbatda olinadi |
 | Q-3 | `resilient()` muvaffaqiyatli amaldan keyingi redirectni «Amal bajarilmadi» deb koʻrsatardi («Orqaga» bosilsa takroriy dars yaratish xavfi) | Oʻrta | Tuzatildi: `unstable_rethrow` (+ birlik testi) |
 | Q-4 | Saqlash bazaga yozilib, javobi yoʻqolsa, keyingi saqlash doimiy soxta «stale» olardi | Past–oʻrta | Tuzatildi: server bazadagi javoblarni yuborilgani bilan solishtiradi (`canonicalJson`, + birlik testi) |

@@ -39,7 +39,8 @@ export async function POST(request: NextRequest, { params }: Context): Promise<R
     const session = await getSupabaseServerClient();
     const { data } = await session.auth.getClaims();
     const userId = data?.claims?.sub;
-    if (!userId) return new Response(null, { status: 404, headers: NO_STORE });
+    // Seans tugagan: Admin'ga qayta kirishni aytish (dars mavjudligi hali tekshirilmagan — hech narsa oshkor bo'lmaydi).
+    if (!userId) return json({ error: "signedOut" }, 401);
     const caps = await loadCapabilities(session, String(userId));
     if (!caps?.canEdit) return new Response(null, { status: 404, headers: NO_STORE });
 

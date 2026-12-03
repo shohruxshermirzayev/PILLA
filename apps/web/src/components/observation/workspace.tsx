@@ -2,10 +2,21 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { saveAnswersAction, savePositionAction, submitObservationAction } from "@/app/[locale]/(app)/observation/actions";
-import { useRouter } from "@/i18n/navigation";
+import { savePositionAction, submitObservationAction } from "@/app/[locale]/(app)/observation/actions";
+import { Link, useRouter } from "@/i18n/navigation";
 import type { Note, ObservationStatus } from "@/lib/observation/server";
-import { type Answers, type MapStructure, pickText, type SectionAnswer, sectionGaps } from "@/lib/observation/shared";
+import {
+  type Answers,
+  canonicalJson,
+  type MapStructure,
+  pickText,
+  sanitizeAnswers,
+  type SaveRequest,
+  type SaveResult,
+  type SectionAnswer,
+  sectionGaps,
+  UNACKNOWLEDGED_MAX,
+} from "@/lib/observation/shared";
 import { MapForm } from "./map-form";
 import { type ComposerControl, NotesPanel } from "./notes-panel";
 import { primaryButton, quietButton } from "./ui";
@@ -27,17 +38,28 @@ import { type PlayerHandle, VideoPlayer } from "./video-player";
  * - tarmoq xatosi saqlash holatini qotirib qo'ymaydi: «Qayta urinish» ishlaydi.
  */
 
-type SaveState = { kind: "idle" } | { kind: "saving" } | { kind: "saved"; at: Date } | { kind: "error" } | { kind: "stale" };
+// `error.signedOut` — seans tugagan: javoblar brauzer zaxirasida qoladi, qayta kirgach shu oynada tiklanadi.
+type SaveState = { kind: "idle" } | { kind: "saving" } | { kind: "saved"; at: Date } | { kind: "error"; signedOut?: boolean } | { kind: "stale" };
 
 const backupKey = (observationId: string) => `po.answers.${observationId}`;
-type Backup = { revision: number; answers: Answers };
+/**
+ * Brauzer zaxirasi: saqlanmagan javoblar (`answers`) yoki faqat belgi «bazada shu versiya saqlangan» (`saved`, matnsiz).
+ * Belgi poyga uchun: sahifa yangilanganda yangi sahifa server tomonida oldingi sahifaning saqlashi bazaga yozilishidan
+ * OLDIN chizilishi mumkin (eski versiya bilan) — keyin har saqlash soxta «stale» oladi. Yangi sahifa o'zidan yangiroq
+ * belgini ko'rsa, bazadagi holatni olish uchun bir marta qayta yuklanadi (2026-12-03 brauzer testida takrorlangan).
+ */
+type Backup = { revision: number; answers: Answers; pending?: Answers[]; saved?: false } | { revision: number; saved: true };
 
 function readBackup(observationId: string): Backup | null {
   try {
     const raw = window.sessionStorage.getItem(backupKey(observationId));
     if (!raw) return null;
-    const value = JSON.parse(raw) as Partial<Backup>;
-    return typeof value.revision === "number" && value.answers && typeof value.answers === "object" ? (value as Backup) : null;
+    const value = JSON.parse(raw) as { revision?: unknown; answers?: Answers; pending?: unknown; saved?: unknown };
+    if (typeof value.revision !== "number") return null;
+    if (value.saved === true) return { revision: value.revision, saved: true };
+    if (!value.answers || typeof value.answers !== "object") return null;
+    const pending = Array.isArray(value.pending) ? (value.pending.filter((item) => item && typeof item === "object").slice(-UNACKNOWLEDGED_MAX) as Answers[]) : [];
+    return { revision: value.revision, answers: value.answers, pending };
   } catch {
     return null;
   }
@@ -49,6 +71,30 @@ function writeBackup(observationId: string, backup: Backup | null): void {
   } catch {
     // Xotira yopiq yoki to'la — zaxirasiz ishlaydi.
   }
+}
+
+/** Brauzer `keepalive` so'rovlari tanasi jami ~64 KiB bilan cheklangan: kattaroq javob oddiy so'rov bilan ketadi. */
+const KEEPALIVE_MAX_BYTES = 60_000;
+
+/**
+ * Javoblarni saqlash — doimiy manzilga (server amaliga emas: u joriy sahifa manziliga yuboriladi va sahifadan chiqish
+ * paytida bajarilmay qolardi). `leaving` — sahifadan chiqish yoki oyna yashirilishi: `keepalive` bilan so'rov sahifa
+ * almashgandan yoki yopilgandan keyin ham yetib boradi. Javob kelmasa yoki tushunarsiz bo'lsa — xato tashlanadi
+ * (saqlash bazaga yetgan bo'lishi mumkin: chaqiruvchi buni hisobga oladi).
+ */
+async function postAnswers(observationId: string, request: SaveRequest, leaving: boolean): Promise<SaveResult> {
+  const body = JSON.stringify(request);
+  const response = await fetch(`/api/observation/answers/${observationId}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body,
+    cache: "no-store",
+    credentials: "same-origin",
+    keepalive: leaving && new Blob([body]).size <= KEEPALIVE_MAX_BYTES,
+  });
+  const result = (await response.json().catch(() => null)) as SaveResult | null;
+  if (!result || typeof result.ok !== "boolean") throw new Error(`save: ${response.status}`);
+  return result;
 }
 
 export function Workspace({
@@ -101,8 +147,9 @@ export function Workspace({
   // Oxirgi muvaffaqiyatli saqlangan javoblar (o'zgarish bo'lmasa so'rov yuborilmaydi).
   const lastSaved = useRef<Answers>(initialAnswers);
   const restoreChecked = useRef(false);
-  // Yuborilgan, lekin javobi kelmagan (tarmoq uzilgan) javoblar: server ularni bazada topsa, ziddiyat emas.
-  const unacknowledged = useRef<Answers | null>(null);
+  // Yuborilgan, lekin natijasi noma'lum javoblar (so'rov yo'lda, tarmoq uzilgan yoki sahifa yopilgan): bazada aynan
+  // shular turgan bo'lsa — bu shu oynaning o'z yozuvi, ziddiyat emas (server va zaxiradan tiklash shunga tayanadi).
+  const pending = useRef<Answers[]>([]);
   const noteDraft = useRef(false);
   const lastSavedAnnouncement = useRef(0);
   const submitButton = useRef<HTMLButtonElement>(null);
@@ -113,7 +160,7 @@ export function Workspace({
   const sectionOptions = useMemo(() => map.sections.map((section) => ({ code: section.code, title: pickText(section.title, locale) })), [map, locale]);
   const titleOf = (code: string) => sectionOptions.find((item) => item.code === code)?.title ?? code;
 
-  const flush = useCallback((): Promise<boolean> => {
+  const flush = useCallback((leaving = false): Promise<boolean> => {
     if (timer.current) {
       clearTimeout(timer.current);
       timer.current = null;
@@ -126,19 +173,33 @@ export function Workspace({
       const snapshot = answersRef.current;
       if (snapshot === lastSaved.current) return true;
       setSave({ kind: "saving" });
-      let result: Awaited<ReturnType<typeof saveAnswersAction>>;
+      // So'rov yo'lda: natijasi noma'lum. Sahifa shu paytda yopilsa ham zaxirada qoladi (keyingi ochilishda solishtiriladi).
+      const previousPending = pending.current;
+      pending.current = [...previousPending, snapshot].slice(-UNACKNOWLEDGED_MAX);
+      writeBackup(observationId, { revision: revision.current, answers: answersRef.current, pending: pending.current });
+      let result: SaveResult;
+      let unknown = false;
       try {
-        result = await saveAnswersAction(observationId, snapshot, player.current?.time() ?? null, revision.current, unacknowledged.current);
+        result = await postAnswers(
+          observationId,
+          { answers: snapshot, at: player.current?.time() ?? null, revision: revision.current, unacknowledged: previousPending },
+          leaving,
+        );
       } catch {
-        // Tarmoq uzildi yoki server javob bermadi: saqlash bazaga yetgan bo'lishi ham mumkin.
-        unacknowledged.current = snapshot;
+        // Tarmoq uzildi yoki server javob bermadi: saqlash bazaga yetgan bo'lishi ham mumkin (`pending` qoladi).
+        unknown = true;
         result = { ok: false, error: "failed" };
       }
+      // Server aniq rad etdi: bu so'rov yozilmagan; oldingi noma'lum yozuv (bo'lsa) hamon noma'lum.
+      if (!result.ok && !unknown) pending.current = previousPending;
       if (!result.ok) {
         if (result.error === "stale") {
           stale.current = true;
           setSave({ kind: "stale" });
           setAnnouncement(t("staleTitle"));
+        } else if (result.error === "signedOut") {
+          setSave({ kind: "error", signedOut: true });
+          setAnnouncement(t("signedOutTitle"));
         } else {
           setSave({ kind: "error" });
           setAnnouncement(t("saveError"));
@@ -147,10 +208,11 @@ export function Workspace({
       }
       revision.current = result.revision;
       lastSaved.current = snapshot;
-      unacknowledged.current = null;
+      pending.current = [];
       if (answersRef.current === snapshot) {
         setDirty(false);
-        writeBackup(observationId, null);
+        // Matn o'chiriladi, faqat «saqlangan versiya» belgisi qoladi (yangi sahifa bilan poyga — Backup ga qarang).
+        writeBackup(observationId, { revision: result.revision, saved: true });
       } else {
         writeBackup(observationId, { revision: result.revision, answers: answersRef.current });
       }
@@ -184,10 +246,25 @@ export function Workspace({
       restoreChecked.current = true;
       const backup = readBackup(observationId);
       if (!backup) return;
-      if (backup.revision !== revision.current || JSON.stringify(backup.answers) === JSON.stringify(answersRef.current)) {
+      if (backup.saved) {
+        writeBackup(observationId, null);
+        // Bu sahifa oldingi saqlash bazaga yozilishidan oldin chizilgan: bazadagi holatni olish uchun bir marta qayta
+        // yuklanadi (belgi o'chirilgan — takrorlanmaydi; saqlanmagan o'zgarish yo'q, sahifa hozirgina ochildi).
+        if (backup.revision > revision.current) window.location.reload();
+        return;
+      }
+      // Zaxira qaysi versiya ustida yozilgan: shu sahifa ko'rgan versiya, yoki bazadagi yangiroq versiya aynan shu oynaning
+      // natijasi noma'lum yozuvi (`pending`) bo'lsa — u ham (masalan, seans tugab qayta kirilganda). Boshqa oyna yoki
+      // qurilma yozgan bo'lsa — tiklanmaydi (yangiroq javoblar ustidan yozilmaydi).
+      const same = (left: Answers, right: Answers) => canonicalJson(sanitizeAnswers(map, left)) === canonicalJson(sanitizeAnswers(map, right));
+      const rendered = answersRef.current;
+      const onTop = backup.revision === revision.current || (backup.revision < revision.current && (backup.pending ?? []).some((candidate) => same(candidate, rendered)));
+      if (!onTop || same(backup.answers, rendered)) {
         writeBackup(observationId, null);
         return;
       }
+      // Versiya teng bo'lsa, oldingi oynaning noma'lum yozuvi hali bazaga yetmagan bo'lishi mumkin: server solishtiradi.
+      pending.current = backup.revision === revision.current ? (backup.pending ?? []) : [];
       answersRef.current = backup.answers;
       setAnswers(backup.answers);
       setDirty(true);
@@ -204,7 +281,7 @@ export function Workspace({
     setAnswers((previous) => {
       const next = { ...previous, [code]: answer };
       answersRef.current = next;
-      if (!stale.current) writeBackup(observationId, { revision: revision.current, answers: next });
+      if (!stale.current) writeBackup(observationId, { revision: revision.current, answers: next, pending: pending.current });
       return next;
     });
     setDirty(true);
@@ -224,7 +301,7 @@ export function Workspace({
     };
     const hidden = () => {
       if (document.visibilityState !== "hidden") return;
-      if (dirty) void flush();
+      if (dirty) void flush(true);
       else void savePositionAction(observationId, player.current?.time() ?? 0);
     };
     window.addEventListener("beforeunload", beforeUnload);
@@ -244,7 +321,7 @@ export function Workspace({
     () => () => {
       if (timer.current) clearTimeout(timer.current);
       // Saqlash navbati orqali: versiya va zaxira to'g'ri yangilanadi (sahifa yashirilib, keyin qayta ko'rsatilishi mumkin).
-      if (dirtyRef.current && !stale.current) void flushRef.current();
+      if (dirtyRef.current && !stale.current) void flushRef.current(true);
     },
     [observationId],
   );
@@ -377,6 +454,15 @@ export function Workspace({
             <button type="button" className={`mt-3 ${quietButton}`} onClick={() => window.location.reload()}>
               {t("reload")}
             </button>
+          </div>
+        )}
+        {save.kind === "error" && save.signedOut && (
+          <div role="alert" className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_45%,transparent)] bg-[color-mix(in_srgb,var(--danger)_8%,transparent)] px-4 py-3 text-[0.95rem]">
+            <p className="font-medium text-danger">{t("signedOutTitle")}</p>
+            <p className="mt-1 leading-relaxed">{t("signedOutBody")}</p>
+            <Link href="/login" className={`mt-3 inline-flex ${quietButton}`}>
+              {t("signIn")}
+            </Link>
           </div>
         )}
         {restored && save.kind !== "stale" && (

@@ -763,7 +763,10 @@
       "staleTitle": "Bu ish boshqa oyna yoki qurilmada oʻzgartirilgan",
       "staleBody": "Yangiroq javoblarni oʻchirib yubormaslik uchun bu oynadagi oxirgi oʻzgarishlar saqlanmadi. Kerakli matnni nusxalab oling va sahifani yangilang: eng soʻnggi saqlangan javoblar ochiladi.",
       "reload": "Sahifani yangilash",
-      "restored": "Oldingi safar saqlanmay qolgan javoblaringiz shu brauzerdan tiklandi va saqlanmoqda."
+      "restored": "Oldingi safar saqlanmay qolgan javoblaringiz shu brauzerdan tiklandi va saqlanmoqda.",
+      "signedOutTitle": "Javoblar saqlanmadi: seans tugagan",
+      "signedOutBody": "Javoblaringiz shu brauzer oynasida saqlab qoʻyildi. Qayta kiring va darsni shu oynada oching — ular tiklanadi va saqlanadi.",
+      "signIn": "Qayta kirish"
     },
     "lesson": {
       "metaTitle": "Dars",
@@ -1033,7 +1036,8 @@
       },
       "expertReview": "Ekspert koʻrigi haqida 10–2000 belgi yozing: kim, qachon, xulosa.",
       "stale": "Bu ish boshqa oyna yoki qurilmada oʻzgartirilgan. Sahifani yangilang.",
-      "unavailableTitle": "Sahifani ochib boʻlmadi"
+      "unavailableTitle": "Sahifani ochib boʻlmadi",
+      "signedOut": "Seans tugagan. Davom etish uchun qayta kiring."
     }
   }
 }

@@ -403,8 +403,23 @@ export async function loadCapabilities(session: SupabaseClient, userId: string):
   return { userId, canManage: isAdmin, canEdit: isAdmin || isModuleExpert, canReview: isAdmin || codes.includes("expert") };
 }
 
-/** `stale` — javoblar boshqa oyna yoki qurilmada o'zgartirilgan (bazada PL002, hint `stale`). */
-export type ActionError = "notFound" | "invalidState" | "invalid" | "failed" | "stale";
+/**
+ * `stale` — javoblar boshqa oyna yoki qurilmada o'zgartirilgan (bazada PL002, hint `stale`).
+ * `signedOut` — amal bajarilmadi, chunki seans tugagan yoki yaroqsiz (cookie o'chgan, chiqilgan): foydalanuvchiga
+ * qayta kirish taklif qilinadi; ish joyidagi javoblar brauzer zaxirasida qoladi.
+ */
+export type ActionError = "notFound" | "invalidState" | "invalid" | "failed" | "stale" | "signedOut";
+
+/**
+ * Amal bajarilmaganda sababni aniqlash: seans tugaganmi (cookie yo'q yoki token yaroqsiz). Faqat xato yo'lida
+ * chaqiriladi (muvaffaqiyatli amalga qo'shimcha so'rov yo'q). Auth serveri javob bermasa — seans tugagan deb
+ * hisoblanmaydi (oddiy xato).
+ */
+export async function isSignedOut(session: SupabaseClient): Promise<boolean> {
+  const { data, error } = await session.auth.getClaims();
+  if (error?.name === "AuthRetryableFetchError") return false;
+  return !data?.claims?.sub;
+}
 
 export function mapDatabaseError(code: string | undefined): ActionError {
   switch (code) {

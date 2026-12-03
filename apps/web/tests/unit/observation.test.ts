@@ -4,11 +4,13 @@ import { describe, expect, it } from "vitest";
 import {
   bandIndex,
   canonicalJson,
+  clampPosition,
   formatTimestamp,
   isUuid,
   mapStructureSchema,
   type MapStructure,
   parseLessonFields,
+  parseSaveRequest,
   parseTimestamp,
   pickText,
   rubricStructureSchema,
@@ -266,5 +268,46 @@ describe("P moduli: baholovchi navbati kursori (TD-2)", () => {
     for (const bad of [undefined, "", "~", "abc~0f8f2c1e-5b1a-4c55-9a51-2d1f3c4b5a6e", "foo 1~0f8f2c1e-5b1a-4c55-9a51-2d1f3c4b5a6e", "2~0f8f2c1e-5b1a-4c55-9a51-2d1f3c4b5a6e", `${item.submittedAt}~not-a-uuid`, ["a", "b"]]) {
       expect(parseQueueCursor(bad), String(bad)).toBeNull();
     }
+  });
+});
+
+describe("P moduli: javoblarni saqlash so'rovi (doimiy manzil, keepalive)", () => {
+  it("to'g'ri tana qabul qilinadi; at va unacknowledged ixtiyoriy", () => {
+    expect(parseSaveRequest({ answers: { goal: { analysis: "x" } }, at: 12.7, revision: 3, unacknowledged: [{ goal: { analysis: "y" } }] })).toEqual({
+      answers: { goal: { analysis: "x" } },
+      at: 12.7,
+      revision: 3,
+      unacknowledged: [{ goal: { analysis: "y" } }],
+    });
+    expect(parseSaveRequest({ answers: {}, revision: 0 })).toEqual({ answers: {}, at: null, revision: 0, unacknowledged: [] });
+    expect(parseSaveRequest({ answers: {}, revision: 0, unacknowledged: null })?.unacknowledged).toEqual([]);
+  });
+  it("noto'g'ri shakl rad etiladi", () => {
+    for (const bad of [
+      null,
+      [],
+      "x",
+      { answers: [], revision: 0 },
+      { answers: null, revision: 0 },
+      { answers: {}, revision: -1 },
+      { answers: {}, revision: 1.5 },
+      { answers: {}, revision: "1" },
+      { answers: {}, revision: Number.MAX_SAFE_INTEGER + 1 },
+      { answers: {}, revision: 0, at: "5" },
+      { answers: {}, revision: 0, at: Number.NaN },
+      { answers: {}, revision: 0, unacknowledged: {} },
+      { answers: {}, revision: 0, unacknowledged: "x" },
+      { answers: {}, revision: 0, unacknowledged: [{}, "x"] },
+      { answers: {}, revision: 0, unacknowledged: [{}, {}, {}, {}] },
+    ]) {
+      expect(parseSaveRequest(bad), JSON.stringify(bad)).toBeNull();
+    }
+  });
+  it("videodagi joy butun songa va chegaraga keltiriladi", () => {
+    expect(clampPosition(12.9)).toBe(12);
+    expect(clampPosition(-3)).toBe(0);
+    expect(clampPosition(10 ** 9)).toBe(21600);
+    expect(clampPosition(Number.POSITIVE_INFINITY)).toBeNull();
+    expect(clampPosition("5")).toBeNull();
   });
 });

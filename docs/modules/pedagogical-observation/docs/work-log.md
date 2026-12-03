@@ -2,6 +2,25 @@
 
 Har bir muhim qaror yoki oʻzgarish: nima, nima uchun, foyda va xavf, qanday tekshirildi, natija. Yangilari yuqorida. Qisqa nazoratchi koʻrinishi: [docs/ai-supervisor/](../../../ai-supervisor/CHECKPOINTS.md).
 
+## 2026-12-03 — yakuniy mustahkamlash (production-readiness auditi)
+
+### J-15. Q-1: tiklash brauzerda isbotlandi; sahifadan chiqishda saqlanmay qolish xatosi topildi va tuzatildi
+
+- **Tekshiruv natijasi (oldingi xulosa notoʻgʻri edi):** Next 16 Activity dars sahifasini «Orqaga»da **saqlaydi** (DOM belgisi saqlanishi bilan tekshirildi). J-5/Q-1 dagi «bu sozlamada «Orqaga» sahifani qayta oʻrnatadi» degan izoh notoʻgʻri; Q-1 mutatsiyasi oldin yiqilmagani — stsenariy guard muhim boʻlgan holatni qamramagani uchun.
+- **Topilgan xato (brauzer testi bilan):** javob yozilib, 1,5 soniya ichida ilova ichidagi boshqa sahifaga oʻtilsa, chiqishdagi saqlash **bajarilmasdi**: server amali yangi sahifa manziliga yuborilardi, u sahifa toʻplamida amal yoʻq — server HTML qaytarardi («An unexpected response was received from the server»). Matn faqat brauzer xotirasida qolardi.
+- **Yechim:** avtosaqlash doimiy manzilga koʻchirildi — `POST /api/observation/answers/{id}` (route handler; Origin tekshiruvi, JSON, 450 KB chegarasi, shakl tekshiruvi `parseSaveRequest`). Sahifadan chiqish va oyna yashirilishida `fetch` `keepalive` bilan (≤ 60 KB; oyna yopilganda ham yetib boradi). Saqlash mantigʻi `lib/observation/save.ts` ga koʻchdi; server amali `saveAnswersAction` olib tashlandi.
+- **Yangilash poygasi (testda takrorlandi va tuzatildi):** sahifa yangilanganda yangi sahifa oldingi sahifaning saqlashi bazaga yozilishidan **oldin** chizilishi mumkin — keyingi saqlash soxta «stale» olardi. Tuzatish:
+  - muvaffaqiyatli saqlashdan keyin brauzerda matnsiz belgi «saqlangan versiya N» qoladi; yangi sahifa oʻzidan yangiroq belgini koʻrsa, bir marta qayta yuklanadi;
+  - natijasi nomaʼlum yozuvlar (oxirgi 3 tasi) zaxirada va soʻrovda (`unacknowledged[]`) yuboriladi: bazada shulardan biri tursa — oʻz yozuvi, ziddiyat emas;
+  - zaxira bazadagi yangiroq versiya ustidan ham tiklanadi, agar u versiya aynan shu oynaning nomaʼlum yozuvi boʻlsa (seans tugab qayta kirish holati). Boshqa oyna yoki qurilmaning javobi ustidan yozilmaydi.
+- **Seans tugashi:** saqlash `signedOut` qaytaradi; ish joyida tushuntirish va «Qayta kirish» havolasi; javoblar shu oynada zaxirada, qayta kirgach tiklanadi va saqlanadi (4 tilda matn).
+- **Video davomiyligini oʻqish** (yuklash formasi) cheksiz kutib qolishi mumkin edi (metadata hodisasi kelmasa) — 20 s chegarasi.
+- **Testlar:**
+  - brauzer: yangi test — «Orqaga» (Activity saqlanishi va chiqishda bazaga yetish), muvaffaqiyatsiz saqlash + «Orqaga» (zaxira saqlanadi), javobi yoʻqolgan saqlash, internet uzilishi (`setOffline`), darhol yangilash, seans tugashi va qayta kirish;
+  - mutatsion: `restoreChecked` guard olib tashlansa test yiqiladi (zaxira oʻchadi) — Q-1 endi test bilan isbotlangan;
+  - barqarorlik: toʻliq P brauzer fayli 10 marta ketma-ket oʻtdi (tuzatishdan oldin taxminan har 3–4 yurgizishdan biri yiqilardi);
+  - birlik (`parseSaveRequest`, `clampPosition`), e2e (yangi manzil: 403, 404/405, 415, 400, 413, seanssiz — `signedOut`).
+
 ## 2026-12-02 — 15 soatlik avtonom rejim
 
 ### J-14. Uchinchi mustaqil koʻrib chiqish (U-1…U-5)
@@ -59,7 +78,7 @@ Har bir muhim qaror yoki oʻzgarish: nima, nima uchun, foyda va xavf, qanday tek
 - **Tekshiruv:**
   - birlik 268;
   - brauzer: ikki oyna, tiklash, «Orqaga», 360 px × 4 til.
-  - **Mutatsion tekshiruv halol natijasi:** Q-1 tuzatishi olib tashlanganda ham brauzer testi oʻtdi. Bu sozlamada «Orqaga» sahifani qayta oʻrnatadi, shuning uchun Q-1 brauzerda takrorlanmaydi. Tuzatish himoya sifatida qoldirildi va hujjatlashtirildi.
+  - **Mutatsion tekshiruv halol natijasi:** Q-1 tuzatishi olib tashlanganda ham brauzer testi oʻtdi. Bu sozlamada «Orqaga» sahifani qayta oʻrnatadi, shuning uchun Q-1 brauzerda takrorlanmaydi. Tuzatish himoya sifatida qoldirildi va hujjatlashtirildi. **2026-12-03 tuzatish: bu xulosa notoʻgʻri edi** — Activity sahifani saqlaydi; Q-1 endi brauzer testi va mutatsiya bilan isbotlangan (J-15).
 
 ### J-9. Rubrika natija tavsiflari tuzatildi (mazmun, qoralama)
 
