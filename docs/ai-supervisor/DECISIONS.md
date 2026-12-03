@@ -17,6 +17,7 @@ Toʻliq qarorlar jurnali: [`docs/DECISIONS.md`](../DECISIONS.md) (D-68, D-69, D-
 | Javoblar reviziyasi (S2) | Ikki oyna yoki qurilmada eski nusxa yangi javoblarni oʻchirardi | Boʻlimlarni birlashtirish |
 | Rate limiting: ilovada foydalanuvchi boʻyicha (xotirada, 2026-12-03) + gateway taklifi | Bitta `web` konteyneri rejalashtirilgan; bazaga yozuvsiz; IP va koʻp nusxa — gateway (G-2, G-3) | Auth cheklagichini avtosaqlashga ulash (maxfiy kalit, har urinish bazada) |
 | D-68 — shartli tasdiqlangan (egasi, D-70) | 8/8 xavfsizlik talabi bajarilgan; TD-1 — samaradorlik sharti | — |
+| I modulining nomi — «Innovatsion va integratsion yondashuv» (egasi, 2026-12-03; TEAM-ARCHITECTURE N-1) | Spetsifikatsiya va koddagi nom bilan mos | «Fanlararo integratsiya» |
 
 ## Egasining ruxsatini talab qiladigan qarorlar
 

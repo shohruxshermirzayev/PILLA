@@ -113,7 +113,7 @@ Ikki joyda belgilangan; ular **oʻzgartirilmaydi**.
 | L2 | Loyiha asosida mustaqil taʼlim | `project_learning` | `projects` |
 | A | Amaliyotga joriy qilish | `practice_portfolio` | `practice` |
 
-> **Diqqat:** topshiriqda I «Fanlararo integratsiya» deb atalgan. Spetsifikatsiya va kodda esa nomi «Innovatsion va integratsion yondashuv asosida amaliy darslar» (13-boʻlim, N-1).
+> **I modulining nomi (egasi tasdiqladi, 2026-12-03):** «Innovatsion va integratsion yondashuv». Spetsifikatsiya va UI matnidagi toʻliq nom — «Innovatsion va integratsion yondashuv asosida amaliy darslar». Avvalgi topshiriqdagi «Fanlararo integratsiya» nomi notoʻgʻri, ishlatilmaydi. Kodlar (`innovative_lessons`, `integration`) oʻzgarmaydi (N-1 yopildi).
 
 ### 4.2. Mavjud kod
 
@@ -400,7 +400,7 @@ Egasining alohida ruxsatisiz quyidagilar **bajarilmaydi**:
 
 | № | Masala | Nima maʼlum | Kim hal qiladi |
 |---|---|---|---|
-| N-1 | I modulining nomi | Topshiriqda «Fanlararo integratsiya»; kod va spetsifikatsiyada «Innovatsion va integratsion yondashuv asosida amaliy darslar» (`innovative_lessons`) | Egasi |
+| N-1 | I modulining nomi | ✅ **Yopildi (2026-12-03):** egasi tasdiqladi — «Innovatsion va integratsion yondashuv» (toʻliq: «… asosida amaliy darslar», `innovative_lessons`). «Fanlararo integratsiya» ishlatilmaydi | Egasi (hal qilindi) |
 | N-2 | L1 va L2 belgilari | Spetsifikatsiyada ikkalasi ham «L»; L1 = Lingvistika, L2 = Loyihalar deb topshiriqdan olindi | Egasi (tasdiqlash) |
 | N-3 | I, L1, L2, A marshrutlari, jadval prefikslari, bucket nomlari | Hech biri tanlanmagan (4.3 — taklif) | Koordinator + egasi |
 | N-4 | Tarjimalarni modul boʻyicha alohida fayllarga ajratish | Hozir bitta fayl; ajratish umumiy `request.ts` ni oʻzgartiradi | Koordinator |

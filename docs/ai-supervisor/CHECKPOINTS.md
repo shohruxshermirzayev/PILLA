@@ -6,6 +6,7 @@ Yangilari yuqorida.
 
 - [TEAM-ARCHITECTURE.md](TEAM-ARCHITECTURE.md) yaratildi (loyiha, egasi tasdiqlamagan): arxitektura, bogʻlanishlar, rollar, modul kodlari va mavjud kod, umumiy komponentlar, i18n, migratsiya qoidalari, fayl egaligi va taqiqlar, git/PR, birlashtirish tartibi, 13 ta noaniqlik.
 - Worktree va branch yaratilmadi; boshqa modullar kodiga tegilmadi. Faqat hujjat.
+- Egasi I modulining nomini tasdiqladi: «Innovatsion va integratsion yondashuv» → N-1 yopildi (DECISIONS). Kod va UI matni oʻzgartirilmadi.
 
 ## CP-6 — yakuniy mustahkamlash va production-readiness auditi (2026-12-03)
 
