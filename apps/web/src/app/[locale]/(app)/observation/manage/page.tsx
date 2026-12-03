@@ -6,7 +6,8 @@ import { Badge, EmptyState, LESSON_TONE, ObservationNav, pageClass, primaryButto
 import { ObservationUnavailable } from "@/components/observation/unavailable";
 import { Link } from "@/i18n/navigation";
 import { requireObservationUser } from "@/lib/observation/guard";
-import { loadLessons, loadStatistics } from "@/lib/observation/server";
+import { OrphanCleanupPanel } from "@/components/observation/manage-forms";
+import { loadLessons, loadMediaOrphans, loadStatistics } from "@/lib/observation/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -31,7 +32,11 @@ async function Manage({ params }: { params: PageProps<"/[locale]/observation/man
   if ("unavailable" in access) return <ObservationUnavailable />;
   const t = await getTranslations("Observation");
   const format = await getFormatter();
-  const [lessons, stats] = await Promise.all([loadLessons(access.session), loadStatistics(access.session)]);
+  const [lessons, stats, orphans] = await Promise.all([
+    loadLessons(access.session),
+    loadStatistics(access.session),
+    access.caps.canManage ? loadMediaOrphans(access.session) : Promise.resolve({ ok: false as const }),
+  ]);
   if (!lessons.ok) return <ObservationUnavailable />;
 
   const statItems = stats.ok
@@ -75,6 +80,17 @@ async function Manage({ params }: { params: PageProps<"/[locale]/observation/man
               <dd className="mt-1 font-serif text-2xl font-medium tabular-nums">{stats.value.averagePercent === null ? "—" : `${format.number(stats.value.averagePercent, { maximumFractionDigits: 1 })}%`}</dd>
             </div>
           </dl>
+        </section>
+      )}
+
+      {orphans.ok && (
+        // TD-7: biriktirilmay qolgan fayllar (faqat Admin). Tozalash — tugma bilan, avtomatik emas.
+        <section aria-labelledby="po-manage-orphans" className="mt-8 rounded-2xl border border-line bg-surface p-4 sm:p-5">
+          <h2 id="po-manage-orphans" className="font-serif text-xl font-medium">
+            {t("manage.orphans.title")}
+          </h2>
+          <p className="mt-2 max-w-[68ch] text-[0.95rem] text-muted">{t("manage.orphans.intro")}</p>
+          <OrphanCleanupPanel count={orphans.value.count} sizeMb={format.number(orphans.value.bytes / 1024 / 1024, { maximumFractionDigits: 1 })} />
         </section>
       )}
 

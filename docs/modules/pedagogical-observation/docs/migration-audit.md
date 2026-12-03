@@ -4,11 +4,11 @@ Sana: 2026-12-02 (xeshlar 2026-12-03 da yangilandi). Holat: **asosiy lokal bazag
 
 | Fayl | Qatorlar | SHA-256 |
 |---|---|---|
-| `supabase/migrations/20261202100000_pedagogical_observation.sql` | 1685 | `576e7fc6a7aa432a4ad9c6c7f28fe166f84a27bfc822e729f24b403d549e346e` |
+| `supabase/migrations/20261202100000_pedagogical_observation.sql` | 1741 | `49a25f26203b17b43cf4b471142343e5780c48bc37b2ea421ad98a8745183e24` |
 | `supabase/migrations/20261202100100_po_seed_content.sql` | 13 | `39e22ee5d030571b1f436e261b05ed051e58925ad845c85589e784c3f6465033` |
-| `supabase/rollback/20261202100000_pedagogical_observation.down.sql` | — | `33d21e172a568246963633aac6c2f1ac04a48555e96e0f52b9b74eacc8e1bd44` |
+| `supabase/rollback/20261202100000_pedagogical_observation.down.sql` | — | `e80674a5e43d42463e396c0a67d6bb2bb4cac1ac75e383012dcb2dc8aa579662` |
 
-Xeshlar 2026-12-03 dagi oxirgi holatga tegishli: sxema — kutilgan dars davomiyligi (TD-5) qoʻshilgandan keyin; mazmun — rubrika tavsiflari tuzatilgandan keyin (oʻzgarmagan). Bu **yakuniy emas**: ekspert tuzatishlaridan keyin qayta hisoblanadi (7.1, 5-band). Qoʻllashdan oldin fayl oʻzgarmaganini `shasum -a 256` bilan tekshiring.
+Xeshlar 2026-12-03 dagi oxirgi holatga tegishli: sxema — kutilgan dars davomiyligi (TD-5) va yetim fayllar funksiyalari (TD-7) qoʻshilgandan keyin; mazmun — rubrika tavsiflari tuzatilgandan keyin (oʻzgarmagan). Bu **yakuniy emas**: ekspert tuzatishlaridan keyin qayta hisoblanadi (7.1, 5-band). Qoʻllashdan oldin fayl oʻzgarmaganini `shasum -a 256` bilan tekshiring.
 
 **Oʻzgarishlar tarixi (migratsiya hech bir asosiy bazaga qoʻllanmagani uchun faylning oʻzi tahrirlanadi):**
 
@@ -21,12 +21,13 @@ Xeshlar 2026-12-03 dagi oxirgi holatga tegishli: sxema — kutilgan dars davomiy
 | 2026-12-02, TD-2 | `po_review_queue(p_kind, p_cursor_at, p_cursor_id, p_limit)` — kursor bilan sahifalash (avval 500 qator bilan cheklangan edi); yangi `po_review_counts()` | 500 dan ortiq ishda eskilari navbatda koʻrinmay qolardi |
 | 2026-12-02, mazmun | `20261202100100` qayta yaratildi: rubrikaning 3 ta natija tavsifida bosh harf, «Boshlangʻich» va «Rivojlanayotgan» tavsiflari yakuniy baho bilan ziddiyatsiz qilindi | UX tekshiruvi; mazmun qoralama, ekspert koʻrigiga kiritilgan |
 | 2026-12-03, TD-5 | `po_lessons.expected_duration_minutes smallint` (ixtiyoriy, 5–240, check); `po_save_lesson` ga oxirgi parametr `p_expected_minutes integer default null` (imzo 12 parametrli; grant, revoke va rollback yangilandi); auditda `expected_duration`. Sinov steki: rollback (`-1`) → qayta qoʻllash; PGlite 585, haqiqiy Supabase 616 | Video kesilmaganini tekshirish uchun Admin ogohlantirishi (T-1 tavsiyasi) |
+| 2026-12-03, TD-7 | `public.po_media_orphans(p_min_age_hours integer default 24)` (faqat Admin, faqat oʻqish: bucket'dagi, hech bir darsning joriy fayli boʻlmagan va 24 soatdan eski fayllar) va `public.po_record_media_cleanup(text[])` (har bir nomni qayta tekshiradi, audit `po.media_cleanup`). Grant, revoke, rollback yangilandi. Sinov steki: rollback (`-1`) → qayta qoʻllash; PGlite 586, haqiqiy Supabase 617 | Yetim fayllarni aniqlash va Admin tugmasi bilan tozalash |
 
 ## 1. Nima qoʻshiladi
 
 **`20261202100000` — sxema:**
 - 7 ta yangi jadval: `po_maps`, `po_rubrics`, `po_lessons`, `po_observations`, `po_notes`, `po_submissions`, `po_reviews`. Hammasi boʻsh yaratiladi.
-- 43 ta funksiya: 24 tasi `public` (ilova chaqiradi), 19 tasi `private` (RLS va Storage siyosatlari ichida ishlatiladi).
+- 45 ta funksiya: 26 tasi `public` (ilova chaqiradi), 19 tasi `private` (RLS va Storage siyosatlari ichida ishlatiladi).
 - Yangi yopiq Storage bucket `observation-media`: chegara 2 GiB; turlar MP4, JPEG, PNG, WebP.
 - `storage.objects` jadvalida 3 ta siyosat: `po_media_insert`, `po_media_select`, `po_media_delete`.
 - 5 ta `updated_at` triggeri (faqat yangi jadvallarda).

@@ -26,6 +26,8 @@ delete from storage.buckets where id = 'observation-media';
 reset storage.allow_delete_query;
 
 -- Ochiq funksiyalar (ilova chaqiradiganlar).
+drop function public.po_record_media_cleanup(text[]);
+drop function public.po_media_orphans(integer);
 drop function public.po_statistics();
 drop function public.po_review_queue(text, timestamptz, uuid, integer);
 drop function public.po_review_counts();

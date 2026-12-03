@@ -723,3 +723,31 @@ test("TD-9: so'rovlar chegarasi — tsiklda yuborilgan saqlashlar 429 oladi, bos
   const other = await adminPage.evaluate(async () => (await fetch(`/api/observation/answers/${crypto.randomUUID()}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answers: {}, revision: 0 }) })).status);
   expect(other).toBe(200);
 });
+
+test("TD-7: bog'lanmagan fayl — Admin ko'radi va tugma bilan o'chiradi; darsning joriy fayllari qoladi", async () => {
+  const storage = createClient(process.env.SUPABASE_API_URL!, process.env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false } }).storage.from("observation-media");
+  const orphan = `lessons/${lessonId}/video-${crypto.randomUUID()}.mp4`;
+  const uploaded = await storage.upload(orphan, readFileSync(VIDEO), { contentType: "video/mp4" });
+  expect(uploaded.error).toBeNull();
+  // Yuklash va biriktirish orasidagi oraliq (24 soat) o'tgandek.
+  await accounts.query("update storage.objects set created_at = now() - interval '2 days' where bucket_id = 'observation-media' and name = $1", [orphan]);
+  const [lesson] = await accounts.query<{ video_path: string; poster_path: string }>("select video_path, poster_path from public.po_lessons where id = $1", [lessonId]);
+  const names = async () => ((await storage.list(`lessons/${lessonId}`)).data ?? []).map((entry) => `lessons/${lessonId}/${entry.name}`);
+  expect(await names()).toEqual(expect.arrayContaining([orphan, lesson!.video_path, lesson!.poster_path]));
+
+  const page = adminPage;
+  const t = o.manage.orphans;
+  await page.goto("/uz/observation/manage");
+  await expect(page.getByRole("heading", { level: 2, name: t.title })).toBeVisible();
+  await expect(page.getByRole("button", { name: t.clean })).toBeVisible();
+  await page.getByRole("button", { name: t.clean }).click();
+  await expect(shown(page, /fayl oʻchirildi\.$/)).toBeVisible({ timeout: 15_000 });
+  await expect(shown(page, t.none)).toBeVisible();
+
+  const after = await names();
+  expect(after).not.toContain(orphan);
+  expect(after).toEqual(expect.arrayContaining([lesson!.video_path, lesson!.poster_path]));
+  const [audit] = await accounts.query<{ metadata: { requested: number; verified: number } }>("select metadata from public.audit_logs where action = 'po.media_cleanup' order by seq desc limit 1");
+  expect(audit!.metadata.verified).toBeGreaterThanOrEqual(1);
+  await expectNoAxeViolations(page);
+});

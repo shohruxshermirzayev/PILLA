@@ -996,7 +996,18 @@
       "markMinors": "Voyaga yetmaganlar koʻrinadi",
       "markMinorsConfirm": "Dars eʼlon qilinmaydi (eʼlon qilingan boʻlsa — darhol yopiladi). Fayl va talabalar ishi oʻchirilmaydi. Davom etilsinmi?",
       "durationShort": "Video {video} davom etadi, dars esa {expected} daqiqa deb koʻrsatilgan. Video kesilmaganini tekshiring. Bu ogohlantirish eʼlonni toʻxtatmaydi.",
-      "durationLong": "Video {video} davom etadi — koʻrsatilgan {expected} daqiqadan ancha uzun. Toʻgʻri fayl yuklanganini tekshiring. Bu ogohlantirish eʼlonni toʻxtatmaydi."
+      "durationLong": "Video {video} davom etadi — koʻrsatilgan {expected} daqiqadan ancha uzun. Toʻgʻri fayl yuklanganini tekshiring. Bu ogohlantirish eʼlonni toʻxtatmaydi.",
+      "orphans": {
+        "title": "Bogʻlanmagan fayllar",
+        "intro": "Yuklangan, lekin hech bir darsga biriktirilmagan video va muqovalar (masalan, yuklashdan keyin xato boʻlganda). Ular hech kimga koʻrsatilmaydi, faqat joy egallaydi. Faqat 24 soatdan eski fayllar hisoblanadi; darsning joriy fayllari hech qachon oʻchirilmaydi.",
+        "none": "Bogʻlanmagan fayl yoʻq.",
+        "found": "{count, plural, one {# ta fayl} other {# ta fayl}}, jami {size} MB.",
+        "clean": "Bogʻlanmagan fayllarni oʻchirish",
+        "cleaning": "Oʻchirilmoqda…",
+        "confirm": "{count, plural, one {# ta bogʻlanmagan fayl} other {# ta bogʻlanmagan fayl}} butunlay oʻchiriladi. Qaytarib boʻlmaydi. Davom etasizmi?",
+        "removed": "{count, plural, one {# ta fayl oʻchirildi.} other {# ta fayl oʻchirildi.}}",
+        "removedNone": "Oʻchiriladigan fayl qolmadi."
+      }
     },
     "errors": {
       "unavailable": "Maʼlumotlarni hozir yuklab boʻlmadi. Birozdan keyin sahifani yangilang.",

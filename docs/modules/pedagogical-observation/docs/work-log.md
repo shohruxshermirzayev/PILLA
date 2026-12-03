@@ -4,6 +4,15 @@ Har bir muhim qaror yoki oʻzgarish: nima, nima uchun, foyda va xavf, qanday tek
 
 ## 2026-12-03 — yakuniy mustahkamlash (production-readiness auditi)
 
+### J-19. TD-7: yetim fayllarni aniqlash va Admin tugmasi bilan tozalash
+
+- **Qachon qoladi:** biriktirish xato berib, oʻchirish ham muvaffaqiyatsiz boʻlganda; eski faylni oʻchirish muvaffaqiyatsiz boʻlganda; server yuklash va biriktirish oraligʻida toʻxtaganda; Expert «voyaga yetmaganlar koʻrinadi» darsiga yuklaganda (oʻchira olmaydi).
+- **Aniqlash:** `po_media_orphans()` — faqat Admin, faqat oʻqish; P bucket'idagi, hech bir darsning joriy video yoki muqovasi boʻlmagan va 24 soatdan eski fayllar (yosh fayl — hali biriktirilayotgan boʻlishi mumkin).
+- **Tozalash (avtomatik emas):** Admin tugmani bosadi va tasdiqlaydi. `po_record_media_cleanup()` har bir nomni shu paytda qayta tekshiradi va auditga yozadi. Server faqat tasdiqlangan nomlarni Admin'ning oʻz seansi bilan Storage API orqali oʻchiradi. Storage siyosati ham joriy fayllarni oʻchirishga yoʻl qoʻymaydi (ikki qatlam).
+- **Xavfsizlik isboti:** baza testi (joriy, yosh, boshqa bucket'dagi va mavjud boʻlmagan nomlar chiqarib tashlanadi; Expert va talaba — PL001; 1000 dan ortiq roʻyxat rad etiladi) va brauzer testi (yetim fayl oʻchadi, darsning joriy video va muqovasi qoladi, audit yozilgan, axe).
+- **Ataylab qilinmagan:** davriy avtomatik oʻchirish (cron) — ruxsat kerak. Men hech qanday haqiqiy faylni oʻchirmadim (faqat sinov stekidagi test fayllari).
+- **UX tuzatishi (test topgan):** tozalashdan keyin son 0 ga tushganda natija xabari yoʻqolardi — blok bitta doimiy komponentga birlashtirildi.
+
 ### J-18. TD-1: mavjud arxitektura doirasidagi yuklash yaxshilanishlari
 
 - **Aniqlangan cheklov:** Node `requestTimeout` = 300 000 ms (Node 24), `next start` uni oʻzgartirmaydi (`next/dist/server/lib/start-server.js` faqat `keepAliveTimeout` ni sozlaydi). Tezlik va hajm: 2 Mbit/s → ~75 MB, 10 Mbit/s → ~375 MB 5 daqiqada.

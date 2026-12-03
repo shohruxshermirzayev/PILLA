@@ -414,6 +414,41 @@ describe('P moduli: pedagogik kuzatuv', () => {
       expect(row!.metadata).toEqual({ status: 'published', changed: ['objective', 'instructions'] });
     });
 
+    it("TD-7: yetim fayllar — faqat Admin ko'radi; joriy fayl, yangi fayl va boshqa bucket ko'rinmaydi; tozalash qayta tekshiradi va auditga yozadi", async () => {
+      const admin = await member('admin');
+      const expert = await member('expert');
+      const student = await member('student');
+      const { lesson } = await publishedLesson(admin);
+      const current = await one<string>('select video_path as v from public.po_lessons where id = $1', [lesson]);
+      const orphan = `lessons/${lesson}/video-${randomUUID()}.mp4`;
+      const young = `lessons/${lesson}/poster-${randomUUID()}.png`;
+      // Qoralama paytida yuklanib, biriktirilmay qolgan fayllar (e'londan keyin Admin ham video yuklay olmaydi — siyosat).
+      await putObject(orphan, 'video/mp4', 4321);
+      await putObject(young, 'image/png', 10);
+      // Boshqa bucket'dagi fayl (P ga tegishli emas) — ko'rinmasligi kerak.
+      await db.query("insert into storage.buckets (id, name) values ('other-bucket', 'other-bucket') on conflict do nothing");
+      await db.query("insert into storage.objects (bucket_id, name, metadata) values ('other-bucket', $1, '{}'::jsonb)", [`lessons/${lesson}/video-${randomUUID()}.mp4`]);
+      await db.query("update storage.objects set created_at = now() - interval '2 days' where name = $1 or bucket_id = 'other-bucket'", [orphan]);
+      await db.query("update storage.objects set created_at = now() - interval '2 days' where name = $1", [current]);
+
+      const listed = await as(admin, () => db.query<{ name: string; size_bytes: string | number }>('select name, size_bytes from public.po_media_orphans()'));
+      expect(listed.map((row) => row.name)).toEqual([orphan]);
+      expect(Number(listed[0]!.size_bytes)).toBe(4321);
+      // Yosh fayl chegara 1 soat bo'lsa ham ko'rinmaydi (hozirgina yuklangan).
+      expect((await as(admin, () => db.query<{ name: string }>('select name from public.po_media_orphans(1)'))).map((row) => row.name)).toEqual([orphan]);
+      for (const user of [expert, student]) {
+        expect((await expectFailure(db, () => as(user, () => db.query('select * from public.po_media_orphans()')))).code).toBe('PL001');
+        expect((await expectFailure(db, () => as(user, () => db.query('select public.po_record_media_cleanup($1)', [[orphan]])))).code).toBe('PL001');
+      }
+
+      // Tozalash: joriy, yosh va mavjud bo'lmagan nomlar chiqarib tashlanadi; audit yoziladi.
+      const verified = await as(admin, () => one<string[]>('select public.po_record_media_cleanup($1) as v', [[orphan, current, young, 'lessons/x/y.mp4']]));
+      expect(verified).toEqual([orphan]);
+      const [audit] = await db.query<{ metadata: { requested: number; verified: number } }>("select metadata from public.audit_logs where action = 'po.media_cleanup' order by seq desc limit 1");
+      expect(audit!.metadata).toEqual({ requested: 4, verified: 1 });
+      expect((await expectFailure(db, () => as(admin, () => db.query('select public.po_record_media_cleanup($1)', [Array.from({ length: 1001 }, (_, i) => `n${i}`)])))).code).toBe(INVALID);
+    });
+
     it("TD-5: kutilgan dars davomiyligi (daqiqa) ixtiyoriy, 5–240 oralig'ida; o'zgarsa auditda", async () => {
       const admin = await member('admin');
       await as(admin, async () => {

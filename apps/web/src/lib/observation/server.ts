@@ -368,6 +368,14 @@ export interface Statistics {
   averagePercent: number | null;
 }
 
+/** Bog'lanmagan (yetim) fayllar: soni va jami hajmi (TD-7; faqat Admin — boshqalarga baza rad etadi). */
+export async function loadMediaOrphans(session: SupabaseClient): Promise<Loaded<{ count: number; bytes: number }>> {
+  const { data, error } = await session.rpc("po_media_orphans");
+  if (error || !Array.isArray(data)) return { ok: false };
+  const rows = data as { size_bytes?: unknown }[];
+  return { ok: true, value: { count: rows.length, bytes: rows.reduce((sum, row) => sum + Number(row.size_bytes ?? 0), 0) } };
+}
+
 export async function loadStatistics(session: SupabaseClient): Promise<Loaded<Statistics>> {
   const { data, error } = await session.rpc("po_statistics");
   if (error || !data) return { ok: false };

@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { resilient } from "./resilient";
 import { useActionState, useEffect, useId, useRef, useState } from "react";
 import {
+  cleanOrphanMediaAction,
   cloneVersionAction,
   createVersionAction,
   type ManageState,
@@ -594,5 +595,41 @@ export function VersionApproveForm({ kind, id }: { kind: "map" | "rubric"; id: s
         </button>
       </div>
     </form>
+  );
+}
+
+/**
+ * Yetim fayllar bloki (TD-7, faqat Admin): soni va hajmi, tozalash tugmasi (tasdiqlash bilan) va natija. Natija xabari
+ * sahifa yangilanib son 0 ga tushganda ham qoladi (komponent o'z joyida turadi).
+ */
+export function OrphanCleanupPanel({ count, sizeMb }: { count: number; sizeMb: string }) {
+  const t = useTranslations("Observation.manage.orphans");
+  const errorText = useErrorText();
+  const [state, formAction, pending] = useActionState<ManageState, FormData>(
+    resilient((previous: ManageState) => cleanOrphanMediaAction(previous)),
+    { attempt: 0 },
+  );
+  return (
+    <div className="mt-3 grid gap-3">
+      <p className="text-[0.95rem]">{count === 0 ? t("none") : t("found", { count, size: sizeMb })}</p>
+      {count > 0 && (
+        <form
+          action={formAction}
+          onSubmit={(event) => {
+            if (!window.confirm(t("confirm", { count }))) event.preventDefault();
+          }}
+        >
+          <button type="submit" className={dangerButton} disabled={pending}>
+            {pending ? t("cleaning") : t("clean")}
+          </button>
+        </form>
+      )}
+      {state.saved && <FormMessage tone="success">{state.count ? t("removed", { count: state.count }) : t("removedNone")}</FormMessage>}
+      {state.error && (
+        <p role="alert" className="text-sm text-danger">
+          {errorText(state.error)}
+        </p>
+      )}
+    </div>
   );
 }

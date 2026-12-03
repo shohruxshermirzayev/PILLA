@@ -1600,6 +1600,58 @@ as $$
   where s.id = p_submission and private.po_can_review(o.student_id);
 $$;
 
+-- Bog'lanmagan (yetim) fayllar (TD-7): Storage'da bor, lekin hech bir darsning joriy videosi yoki muqovasi emas —
+-- biriktirish xato berib, faylni o'chirish ham muvaffaqiyatsiz bo'lgan holatlar. Faqat Admin. Yangi fayllar
+-- (`p_min_age_hours` dan yosh) ko'rsatilmaydi: yuklash va biriktirish orasidagi oraliqqa tegilmasin. Faqat o'qish.
+create function public.po_media_orphans(p_min_age_hours integer default 24)
+returns table (name text, size_bytes bigint, created_at timestamptz)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+begin
+  if not private.po_can_manage() then
+    raise exception 'not found' using errcode = 'PL001';
+  end if;
+  return query
+    select o.name, coalesce((o.metadata ->> 'size')::bigint, 0), o.created_at
+    from storage.objects o
+    where o.bucket_id = 'observation-media'
+      and o.created_at < now() - make_interval(hours => greatest(1, least(coalesce(p_min_age_hours, 24), 8760)))
+      and not exists (select 1 from public.po_lessons l where l.video_path = o.name or l.poster_path = o.name)
+    order by o.created_at, o.name
+    limit 1000;
+end;
+$$;
+
+-- Yetim fayllarni tozalashdan oldin (Admin tugmasi, avtomatik emas): har bir nom SHU PAYTDA qayta tekshiriladi —
+-- faqat hozir ham bog'lanmagan va 24 soatdan eski fayllar qaytadi; server faqat shularni Storage API orqali (Admin
+-- seansi bilan) o'chiradi. Audit jurnaliga yoziladi.
+create function public.po_record_media_cleanup(p_names text[]) returns text[]
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_names text[];
+begin
+  if not private.po_can_manage() then
+    raise exception 'not found' using errcode = 'PL001';
+  end if;
+  if p_names is null or cardinality(p_names) > 1000 then
+    raise exception 'invalid list' using errcode = 'invalid_parameter_value';
+  end if;
+  select coalesce(array_agg(o.name order by o.name), '{}') into v_names
+  from public.po_media_orphans(24) o
+  where o.name = any (p_names);
+  perform private.audit('po.media_cleanup', 'storage', 'observation-media',
+    jsonb_build_object('requested', cardinality(p_names), 'verified', cardinality(v_names)));
+  return v_names;
+end;
+$$;
+
 -- Statistika (Admin va modul Experti): darslar, kuzatuvlar holati, o'rtacha foiz. Faqat yig'ma sonlar.
 create function public.po_statistics() returns jsonb
 language plpgsql
@@ -1658,6 +1710,8 @@ revoke all on function public.po_review_counts() from public;
 revoke all on function public.po_set_lesson_minors(uuid, boolean) from public;
 revoke all on function public.po_submission_student(uuid) from public;
 revoke all on function public.po_statistics() from public;
+revoke all on function public.po_media_orphans(integer) from public;
+revoke all on function public.po_record_media_cleanup(text[]) from public;
 
 grant execute on function public.po_create_map_version(text, jsonb, jsonb) to authenticated;
 grant execute on function public.po_update_map_draft(uuid, jsonb, jsonb) to authenticated;
@@ -1683,3 +1737,5 @@ grant execute on function public.po_review_counts() to authenticated;
 grant execute on function public.po_set_lesson_minors(uuid, boolean) to authenticated;
 grant execute on function public.po_submission_student(uuid) to authenticated;
 grant execute on function public.po_statistics() to authenticated;
+grant execute on function public.po_media_orphans(integer) to authenticated;
+grant execute on function public.po_record_media_cleanup(text[]) to authenticated;

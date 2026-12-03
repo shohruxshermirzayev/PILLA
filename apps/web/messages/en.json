@@ -996,7 +996,18 @@
       "markMinors": "Minors appear",
       "markMinorsConfirm": "The lesson will not be published (if it is published, it will close immediately). The file and students' work are not deleted. Continue?",
       "durationShort": "The video runs {video}, but the lesson is set to {expected} minutes. Check that the video is not cut short. This warning does not block publishing.",
-      "durationLong": "The video runs {video} — much longer than the {expected} minutes set for the lesson. Check that the right file was uploaded. This warning does not block publishing."
+      "durationLong": "The video runs {video} — much longer than the {expected} minutes set for the lesson. Check that the right file was uploaded. This warning does not block publishing.",
+      "orphans": {
+        "title": "Unlinked files",
+        "intro": "Videos and covers that were uploaded but are not attached to any lesson (for example, after an upload error). Nobody can see them; they only take up space. Only files older than 24 hours are counted; a lesson's current files are never deleted.",
+        "none": "There are no unlinked files.",
+        "found": "{count, plural, one {# file} other {# files}}, {size} MB in total.",
+        "clean": "Delete unlinked files",
+        "cleaning": "Deleting…",
+        "confirm": "{count, plural, one {# unlinked file} other {# unlinked files}} will be deleted permanently. This cannot be undone. Continue?",
+        "removed": "{count, plural, one {# file deleted.} other {# files deleted.}}",
+        "removedNone": "No files left to delete."
+      }
     },
     "errors": {
       "unavailable": "The data could not be loaded right now. Refresh the page in a moment.",

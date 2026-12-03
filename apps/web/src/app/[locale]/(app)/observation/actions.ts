@@ -8,7 +8,7 @@ import { routing } from "@/i18n/routing";
 import { formText } from "@/lib/auth/form-state";
 import { EnvironmentError } from "@/lib/env";
 import { allowObservationRequest, ruleForFunction, sessionSubject } from "@/lib/observation/rate-limit";
-import { type ActionError, isSignedOut, mapDatabaseError } from "@/lib/observation/server";
+import { type ActionError, isSignedOut, MEDIA_BUCKET, mapDatabaseError } from "@/lib/observation/server";
 import {
   clampPosition,
   isUuid,
@@ -186,6 +186,8 @@ export async function reviewSubmissionAction(previous: ReviewState, formData: Fo
 
 export interface ManageState {
   attempt: number;
+  /** Bajarilgan amal natijasi soni (masalan, o'chirilgan yetim fayllar). */
+  count?: number;
   error?: ActionError | LessonFieldError | "json" | "structure" | "code" | "expertReview";
   saved?: boolean;
   /** Xato bo'lsa kiritilgan qiymatlar (forma qayta tiklanganda yo'qolmasin). */
@@ -339,4 +341,39 @@ export async function setLessonMinorsAction(previous: ManageState, formData: For
   if (!result.ok) return { attempt: previous.attempt + 1, error: result.error };
   refresh();
   return { attempt: previous.attempt + 1, saved: true };
+}
+
+/**
+ * Yetim fayllarni tozalash (TD-7; faqat Admin, tugma bilan — avtomatik emas). Ro'yxat bazadan olinadi, har bir nom
+ * o'chirishdan oldin bazada qayta tekshiriladi va auditga yoziladi (`po_record_media_cleanup`); fayllar Admin'ning o'z
+ * seansi bilan Storage API orqali o'chiriladi (Storage siyosati joriy fayllarni o'chirishga yo'l qo'ymaydi).
+ */
+export async function cleanOrphanMediaAction(previous: ManageState): Promise<ManageState> {
+  const next = previous.attempt + 1;
+  const listed = await rpc("po_media_orphans", {});
+  if (!listed.ok) return { attempt: next, error: listed.error };
+  const names = (Array.isArray(listed.data) ? listed.data : []).map((row) => String((row as { name?: unknown }).name ?? "")).filter(Boolean);
+  if (names.length === 0) return { attempt: next, saved: true, count: 0 };
+  const verified = await rpc("po_record_media_cleanup", { p_names: names });
+  if (!verified.ok) return { attempt: next, error: verified.error };
+  const paths = Array.isArray(verified.data) ? verified.data.map(String) : [];
+  let session: SupabaseClient;
+  try {
+    session = await getSupabaseServerClient();
+  } catch (error) {
+    if (!(error instanceof EnvironmentError)) throw error;
+    return { attempt: next, error: "failed" };
+  }
+  let removed = 0;
+  for (let index = 0; index < paths.length; index += 100) {
+    const chunk = paths.slice(index, index + 100);
+    const { data, error } = await session.storage.from(MEDIA_BUCKET).remove(chunk);
+    if (error) {
+      console.error("[pilla-web] observation.orphan_cleanup: remove failed");
+      return { attempt: next, error: "failed", count: removed };
+    }
+    removed += data?.length ?? 0;
+  }
+  refresh();
+  return { attempt: next, saved: true, count: removed };
 }
