@@ -3,21 +3,23 @@
 > Bu fayl ChatGPT nazoratchisi va keyingi Claude Code sessiyasi uchun. Maxfiy qiymatlar yozilmaydi.
 > Ziddiyat bo'lsa Git, kod va testlarning haqiqiy holati asosiy hisoblanadi.
 
-**Yangilangan:** 2026-12-03 (+0500), avtonom rejim yakunida. P tayyorligi: [launch-readiness.md](../modules/pedagogical-observation/docs/launch-readiness.md).
+**Yangilangan:** 2026-12-03 (+0500), CP-12 dan keyin. P tayyorligi: [launch-readiness.md](../modules/pedagogical-observation/docs/launch-readiness.md).
 
 ## Branchlar va commitlar (hech biri `develop`/`main` ga merge qilinmagan)
 
 | Branch | Uchi | Mazmun | CI |
 |---|---|---|---|
-| `feat/p-pedagogical-observation` | `54cfb54` + shu commit | P moduli; J-21 (`7dee940`); I nomi (`73a4490`); tayyorlik hujjati (`04c3c1a`); nazoratchi fayllari | 123, 124 ✅; 131 ❌ (probe, vaqtinchalik); 133 ✅ |
+| `feat/p-pedagogical-observation` | `8d1f06d` + shu commit | P moduli; J-21; I nomi; tayyorlik hujjati (ekspert biriktirish da'vosi tuzatildi); nazoratchi fayllari | 135 ✅, 141 ✅ |
 | `fix/p-upload-cancel` (P ustida) | `212f3a7` | J-22: bekor qilingan video yuklash darsga biriktirilmaydi | Run 130 ✅ |
-| `fix/auth-session-isolation` (P ustida) | `291edf1` | Auth: «seans eskirgan» holati; `SESSION_COOKIE_SCOPE`; test bazasi himoyasi (fail-closed) | Run 126 ✅, 127 ✅, 128 ❌ (skaner), 129 ✅ |
-| `docs/coordinator-audit` (`develop` ustida) | `5640870` | COORDINATOR-AUDIT (12.3 loyiha, Q-6 regex'lari) | Run 125 ✅ |
-| `feat/i-integration` (`feat/portfolio-launch` ustida) | `e711202` | I moduli MVP — Fanlararo integratsiya (AI'siz) | Run 132 ✅ |
+| `fix/auth-session-isolation` (P ustida) | `291edf1` | Auth: «seans eskirgan» holati; `SESSION_COOKIE_SCOPE`; test bazasi himoyasi (fail-closed) | Run 129 ✅ |
+| `docs/coordinator-audit` (`develop` ustida) | `410a857` | COORDINATOR-AUDIT (12.3, Q-6 regex'lari, 12.4 branchlar va birlashtirish mashqi) | Run 143 ✅ |
+| `feat/i-integration` (`feat/portfolio-launch` ustida) | `bfbf83a` | I moduli MVP — Fanlararo integratsiya (AI'siz); biriktirilgan Expert brauzer testi; qo'llanma | Run 139 ✅, 140 ✅ |
+| `fix/form-message-contrast` (PL ustida) | `436e1c7` | Umumiy `FormMessage` muvaffaqiyat kontrasti | Run 136 ✅ |
+| `feat/admin-expert-assignments` (PL ustida) | `b27a121` | Admin → Foydalanuvchilar: ekspertni modul/muassasa/guruhga biriktirish (migratsiyasiz) | Run 142 ✅ |
 
 ## Muhit
 
-- **Asosiy papka** (`/Users/macbook/Dev/PILLA`) — dev server shu yerdan: doim P branchida (`fix/p-upload-cancel`). Boshqa modul ishi — koordinator papkasida (`/Users/macbook/Dev/PILLA-KOORDINATOR`); hozir u `develop` da, toza.
+- **Asosiy papka** (`/Users/macbook/Dev/PILLA`) — dev server shu yerdan: doim P branchida (`fix/p-upload-cancel`). Boshqa modul ishi — koordinator papkasida (`/Users/macbook/Dev/PILLA-KOORDINATOR`); hozir u `docs/coordinator-audit` da, toza.
 - Dev server (3000) — asosiy lokal stek `pilla` (`.env.local` zaxiradan tiklangan, A variant). P sahifasi «ishga tushirilmagan» deydi: P migratsiyalari asosiy bazada yo'q (Q-1).
 - Sinov steki `pilla_iso`: o'z JWT imzo kaliti (asosiy stekniki o'zgarmagan); sun'iy `sinov_admin` hisobi. Sozlamalar doimiy papkada: `/Users/macbook/Dev/PILLA-sinov-steki/` ([OWNER-ACTIONS.md](OWNER-ACTIONS.md) 4).
 - Asosiy baza: o'zgarmagan. To'liq zaxira olingan va tiklanishi tekshirilgan: `~/Dev/PILLA-backups/2026-12-03-before-q1/`. 26 ta test qoldig'ini o'chirish va Q-1 — egasi ruxsat bergan, lekin Claude Code'ning avtomatik xavfsizlik tekshiruvi rad etdi; tayyor buyruqlar — [OWNER-ACTIONS.md](OWNER-ACTIONS.md).
@@ -38,4 +40,4 @@
 - Q-1, ekspert paketi, B-05, O-1…O-9 — egasi.
 - Q-3/Q-4: GitHub Free'da private repo — branch himoyasi yo'q; Actions limiti joriy CI hajmidan 6–8 marta kam (COORDINATOR-AUDIT 12.3.3).
 - TD-1 (production yuklash usuli), TD-6, TD-9 gateway, TD-10, TD-7 production.
-- Umumiy `FormMessage` kontrasti; HTTP 404 o'rniga 200 («sahifa topilmadi» oqim bilan).
+- Umumiy `FormMessage` kontrasti — `fix/form-message-contrast` da tuzatilgan (merge kutilmoqda); HTTP 404 o'rniga 200 («sahifa topilmadi» oqim bilan).

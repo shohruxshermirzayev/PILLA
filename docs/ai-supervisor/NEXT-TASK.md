@@ -1,23 +1,22 @@
 # NEXT-TASK
 
-**Yangilangan:** 2026-12-03 (+0500), avtonom rejim yakunida.
+**Yangilangan:** 2026-12-03 (+0500), CP-12 dan keyin.
 
 ## Claude uchun faol vazifa yo'q — egasining qarorlari kutilmoqda
 
-Bajarilgan va CI'dan o'tgan: auth (`fix/auth-session-isolation`), J-22 (`fix/p-upload-cancel`), I moduli MVP (`feat/i-integration`), P tayyorlik hujjati va nazoratchi fayllari (`feat/p-pedagogical-observation`).
+Bajarilgan va CI'dan o'tgan: auth (`fix/auth-session-isolation`), J-22 (`fix/p-upload-cancel`), I moduli MVP va qo'llanmasi (`feat/i-integration`), umumiy kontrast (`fix/form-message-contrast`), ekspert biriktirish interfeysi (`feat/admin-expert-assignments`), P tayyorlik hujjati va nazoratchi fayllari (`feat/p-pedagogical-observation`).
 
 ## Egasi (tayyor buyruqlar — [OWNER-ACTIONS.md](OWNER-ACTIONS.md); zaxira olingan)
 
 1. **Q-1:** P migratsiyalarini asosiy lokal bazaga qo'llash (zaxira bilan). Migratsiyalar muzlatilgan — ekspertdan oldin ham mumkin ([launch-readiness.md](../modules/pedagogical-observation/docs/launch-readiness.md)).
 2. **26 ta test qoldig'ini o'chirish:** `~/Dev/PILLA-backups/2026-12-03-test-residue/delete-test-residue.sql`, `-v confirm=DELETE`.
-3. **PR va merge tartibi:** PL → P (+ J-22) → auth → I.
+3. **PR va merge tartibi:** PL → kontrast → admin ekspert biriktirish → P (+ J-22) → auth → I (konfliktlar va yechimlar — COORDINATOR-AUDIT 12.4.5).
 4. **I:** marshrut `/integration` va prefiks `il_` (Q-6), rus/ingliz nomi.
 5. Ekspert paketi; B-05; O-1…O-9; Q-3…Q-13.
 
 ## Claude (tasdiqdan keyin)
 
 - Q-1: zaxira → `supabase migration up` → qabul sinovi (launch-readiness 6-bo'lim).
-- Sinov steki sozlamalarini (konfiguratsiya, JWT kaliti) vaqtinchalik papkadan doimiy joyga ko'chirish.
 - I: rubrika tasdiqlangach baholash; fayl biriktirish (qaror bilan); umumiy `Home.modules.integration` nomi (koordinator).
 
 ## Testlar

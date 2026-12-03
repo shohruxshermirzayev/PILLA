@@ -1,6 +1,6 @@
 # CHATGPT-HANDOFF — PILLA (P, I, auth, koordinator)
 
-**Yangilangan:** 2026-12-03 (+0500), avtonom rejim yakunida.
+**Yangilangan:** 2026-12-03 (+0500), CP-12 dan keyin (branchlar jadvali — [CURRENT-STATE.md](CURRENT-STATE.md)).
 **Belgilar:** ✅ haqiqiy, tekshirilgan · ⏳ kutilmoqda · ❌ bajarilmagan · 🔮 reja.
 
 ## 1. Loyihaning joriy holati
@@ -8,6 +8,7 @@
 - ✅ **P moduli** — kod va testlar tayyor; tayyorlik ro'yxati 6/14 ([launch-readiness.md](../modules/pedagogical-observation/docs/launch-readiness.md)). ❌ Asosiy lokal bazada P jadvallari yo'q (Q-1) — sahifa «ishga tushirilmagan» panelini ko'rsatadi.
 - ✅ **I moduli (Fanlararo integratsiya)** — ishlaydigan MVP, AI'siz, alohida branch; CI ✅. Asosiy bazada yo'q (migratsiya faqat sinov stekida).
 - ✅ **Auth** — login muammosi tushuntirildi (sayt sinov bazasiga ulangan edi); «seans eskirgan» holati; muhitlar ajratildi; testlar asosiy bazaga ulanmaydi.
+- ✅ **Ekspert biriktirish interfeysi** (Admin → Foydalanuvchilar) — yangi `feat/admin-expert-assignments` branch, migratsiyasiz, CI Run 142 ✅. Oldin bu interfeys yo'q edi (tayyorlik hujjatidagi xato da'vo tuzatildi, CP-12); P va I ekspert oqimi shunga tayanadi.
 - ✅ Asosiy baza faqat o'qildi: 28 Auth hisobi (2 haqiqiy + 26 test qoldig'i), P va I jadvallari 0.
 
 ## 2. Oxirgi commitlar va branchlar (merge, PR yo'q)

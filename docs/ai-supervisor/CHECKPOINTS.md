@@ -2,6 +2,17 @@
 
 Yangilari yuqorida.
 
+## CP-12 — ekspert biriktirish interfeysi, I qo'llanmasi, tayyorlik hujjati tuzatildi (2026-12-03, avtonom rejim)
+
+- **Topilma:** P `launch-readiness.md` (4- va 13-band) va I qo'llanmasi Admin → Foydalanuvchilar sahifasida ekspertni modulga biriktirish mumkin deb yozgan — **xato**: interfeys yo'q edi, biriktirish faqat SQL (`public.assign_expert`) orqali. P va I ekspert oqimi shunga tayanadi.
+- **Bajarildi:**
+  - `feat/admin-expert-assignments` (PL ustida) `b27a121`: faol Expert qatorida biriktirishlar ro'yxati, bekor qilish, yangi biriktirish (modul, muassasa, ixtiyoriy guruh ≤ 40 — baza chegarasi bilan bir xil). Migratsiya yo'q. Brauzer testi: biriktirish, takror rad etiladi (`assignmentFailed`), bekor qilish (yozuv o'chirilmaydi), axe, 360 px. Lokal (sinov steki): tsc, ESLint, birlik 252, e2e 49, brauzer 53, skaner. **CI Run 142 ✅.**
+  - `feat/i-integration` `bfbf83a`: foydalanuvchi qo'llanmasi (talaba, Admin, ekspert). **Run 140 ✅** (`ebd2a45` — Run 139 ✅).
+  - `feat/p-pedagogical-observation` `8d1f06d`: tayyorlik hujjati tuzatildi. **Run 141 ✅.**
+  - `docs/coordinator-audit` `410a857`: 12.4 jadvali, PR tartibi (2a — admin branch P va I'dan oldin), birlashtirish mashqi qayta (`origin` bo'yicha): admin branch toza; I uchun yangi konflikt — `docs/CHANGELOG.md`. **Run 143 ✅.**
+  - `fix/form-message-contrast` `436e1c7`: **Run 136 ✅.**
+- **Asosiy baza:** tegilmagan. Push faqat feature branch'larga; merge yo'q.
+
 ## CP-11 — egasi «barcha vazifalarni o'zing yakunla» (2026-12-03)
 
 - **Bajarildi:** asosiy lokal bazaning to'liq zaxirasi (`pg_dump -Fc`, rollar, Storage 29 fayl) — vaqtinchalik bazaga tiklanib, qator sonlari jonli baza bilan bir xil chiqdi; vaqtinchalik baza o'chirildi. Sinov steki sozlamalari doimiy papkaga ko'chirildi. Egasi uchun tayyor buyruqlar: [OWNER-ACTIONS.md](OWNER-ACTIONS.md).
