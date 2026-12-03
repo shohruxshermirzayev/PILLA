@@ -2,6 +2,15 @@
 
 Yangilari yuqorida.
 
+## CP-9 — auth barqarorligi, muhitlarni ajratish, test qoldig'i, J-22, P tayyorligi (2026-12-03)
+
+- **Muhit:** `.env.local` asosiy stekka qaytarildi (A variant). Login muammosining sababi — sayt sinov stekiga ulangan edi, hisoblar asosiy bazada (dalil: sinov stekidagi urinishlar hisoblagichi).
+- **Auth** (`fix/auth-session-isolation`): `cee8898` «seans eskirgan» holati va qayta kirish tugmasi (Run 126 ✅); `5b07164` `SESSION_COOKIE_SCOPE` + sinov stekining o'z JWT kaliti (Run 127 ✅; isbot: tokenlar steklar orasida rad etiladi, asosiy stek kaliti va seanslari o'zgarmagan); `6054d0c` test bazasi himoyasi (fail-closed; isbot: asosiy port tuzog'i ostida 3/3 + 26 fayl + Playwright ulanishsiz to'xtadi) — Run 128 ❌ maxfiy kalit skaneri (test faylidagi soxta parolli manzillar); `291edf1` tuzatish (Run 129 ✅).
+- **26 ta test qoldig'i:** aniqlandi (web 16 kutilmoqda, rc 9, profilsiz 1; 2026-11-30 20:58 UTC), zaxira `~/Dev/PILLA-backups/2026-12-03-test-residue/` (131 qator), tiklash va o'chirish skripti sinov stekida tranzaksiyada sinaldi (ROLLBACK). **O'chirilmagan.**
+- **J-22** (`fix/p-upload-cancel` `212f3a7`): brauzer testida topilgan xato — bekor qilingan yuklash darsga biriktirilishi mumkin edi. E2E isbot (mutatsiyada yiqiladi). Run 130 — natija CURRENT-STATE/HANDOFF da.
+- **P tayyorligi:** [launch-readiness.md](../modules/pedagogical-observation/docs/launch-readiness.md) — asosiy baza 26/28 migratsiya, bog'liqliklar va xeshlar mos, to'qnashuv yo'q; ro'yxat 6/14.
+- **Koordinator:** `docs/coordinator-audit` (`5640870`, Run 125 ✅) — 12.3 loyiha, Q-6 regex'lari.
+
 ## CP-8 — P sahifasi maʼlumot yuklamasdi; I nomi tuzatildi (2026-12-03)
 
 - **Ildiz sabab:** dev server asosiy lokal stekka ulangan, u yerda P migratsiyalari qoʻllanmagan (Q-1, `PGRST205`). Kod tuzatishi `7dee940` (J-21): xato kodi jurnalga yoziladi, «modul bazada yoʻq» holati uchun alohida xabar. Testlar: birlik 286, e2e 54, P va a11y brauzer 19/19.

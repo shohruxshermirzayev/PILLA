@@ -19,6 +19,12 @@ Toʻliq qarorlar jurnali: [`docs/DECISIONS.md`](../DECISIONS.md) (D-68, D-69, D-
 | D-68 — shartli tasdiqlangan (egasi, D-70) | 8/8 xavfsizlik talabi bajarilgan; TD-1 — samaradorlik sharti | — |
 | ~~I modulining nomi — «Innovatsion va integratsion yondashuv» (egasi, 2026-12-03; TEAM-ARCHITECTURE N-1)~~ — **bekor qilingan**, keyingi qatorga qarang | Spetsifikatsiya va koddagi nom bilan mos | «Fanlararo integratsiya» |
 | I modulining rasmiy nomi — «Fanlararo integratsiya (integratsiyalashgan darslar)» (texnik rahbar, 2026-12-03; oldingi qatorni almashtiradi). «Innovatsion va integratsion yondashuv» — konseptual tavsif. Kodlar `innovative_lessons`, `integration` oʻzgarmaydi | Texnik rahbar qarori; COORDINATOR-AUDIT 12.1 bilan mos | «Innovatsion va integratsion yondashuv» rasmiy nom sifatida |
+| Login: dev server asosiy stekka qaytarildi (A variant, egasi, 2026-12-03); sinov stekiga qaytish — `.env.local.iso-20261203` | Haqiqiy hisoblar asosiy bazada | Hisoblarni sinov stekiga ko'chirish (taqiqlangan) |
+| Profil topilmasa Auth'dan (`getUser`) tekshirish: `stale_session` / `missing_profile` (auth, `cee8898`) | `getClaims` faqat imzoni tekshiradi; bir xil kalitli boshqa stek tokeni o'tadi | Har so'rovda `getUser` (qimmat); profilni avtomatik yaratish (taqiqlangan) |
+| Muhitlarni ajratish: `SESSION_COOKIE_SCOPE` (faqat lokal/sinov) + sinov stekining o'z JWT kaliti (`5b07164`) | Seanslar steklar orasida aralashmasin; asosiy stek o'zgarmasin | Asosiy stek kalitini almashtirish (taqiqlangan) |
+| Test bazasi himoyasi — fail-closed, istisno faqat GitHub Actions, o'chirish o'zgaruvchisi yo'q (`6054d0c`, `291edf1`) | 2026-11-30 da testlar asosiy bazada 26 ta hisob qoldirgan | Ogohlantirish bilan davom etish |
+| Bekor qilingan yuklash biriktirilmaydi: `request.signal` (J-22, `212f3a7`) | Eski yuklash yangisining o'rnini egallashi mumkin edi | Bazada vaqt bo'yicha solishtirish (yangi migratsiya kerak) |
+| Q-1 ni ekspertdan oldin qo'llash mumkin (taklif, egasi qaror qiladi) | Migratsiyalar muzlatilgan; tuzatishlar yangi migratsiya bilan; D-69 bazada majburiy | D-70 bo'yicha ekspertni kutish |
 
 ## Egasining ruxsatini talab qiladigan qarorlar
 

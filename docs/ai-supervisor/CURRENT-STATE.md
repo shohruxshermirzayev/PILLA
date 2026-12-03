@@ -1,62 +1,33 @@
-# CURRENT-STATE — P moduli (Pedagogik kuzatuv)
+# CURRENT-STATE — P moduli (Pedagogik kuzatuv) va koordinator ishlari
 
-> Bu fayl ChatGPT nazoratchisi va keyingi Claude Code sessiyasi uchun. Faqat P moduli. Maxfiy qiymatlar yozilmaydi.
-> Ziddiyat boʻlsa Git, kod va testlarning haqiqiy holati asosiy hisoblanadi.
+> Bu fayl ChatGPT nazoratchisi va keyingi Claude Code sessiyasi uchun. Maxfiy qiymatlar yozilmaydi.
+> Ziddiyat bo'lsa Git, kod va testlarning haqiqiy holati asosiy hisoblanadi.
 
-**Yangilangan:** 2026-12-03 (+0500), yakuniy mustahkamlash bosqichidan keyin. Toʻliq hisobot: [FINAL-OVERNIGHT-REPORT.md](FINAL-OVERNIGHT-REPORT.md) (2-qism).
+**Yangilangan:** 2026-12-03 (+0500), avtonom rejim davomida. P tayyorligi: [launch-readiness.md](../modules/pedagogical-observation/docs/launch-readiness.md).
 
-## Git
+## Branchlar va commitlar (hech biri `develop`/`main` ga merge qilinmagan)
 
-| | Qiymat |
-|---|---|
-| Branch | `feat/p-pedagogical-observation` |
-| Oxirgi kod commiti | `9c199b3` — kontrast, 360 px, axe; CI Run 119 ✅ |
-| Bu bosqich commitlari | `854868e` (Run 114 ✅), `60ff389` (115 ✅), `7c6b08d` (116 ✅), `8665494` (117 ✅), `215e319` (118 ✅), `9c199b3` (119 ✅), keyin hujjat commiti |
-| Bosqich boshlanishi | `beb3ca5` (Run 113 ✅) |
-| `main` / `develop` ga merge | Yoʻq (taqiqlangan) |
-| Production deploy | Yoʻq (taqiqlangan) |
+| Branch | Uchi | Mazmun | CI |
+|---|---|---|---|
+| `feat/p-pedagogical-observation` | `73a4490` + shu hujjatlar commiti | P moduli; J-21 (`7dee940`); I nomi tuzatildi (`73a4490`) | Run 123, 124 ✅ |
+| `fix/p-upload-cancel` (P ustida) | `212f3a7` | J-22: bekor qilingan video yuklash darsga biriktirilmaydi | Run 130 — CHECKPOINTS CP-9 |
+| `fix/auth-session-isolation` (P ustida) | `291edf1` | Auth: «seans eskirgan» holati; `SESSION_COOKIE_SCOPE`; test bazasi himoyasi (fail-closed) | Run 126 ✅, 127 ✅, 128 ❌ (skaner), 129 ✅ |
+| `docs/coordinator-audit` (`develop` ustida) | `5640870` | COORDINATOR-AUDIT (12.3 loyiha, Q-6 regex'lari) | Run 125 ✅ |
 
-## Tugallangan
+## Muhit
 
-- P moduli: talaba, baholovchi, Admin; 4 til. Funksional jihatdan toʻliq, sinov stekida va CI'da tekshirilgan.
-- **2026-12-03 bosqichi:**
-  - Q-1 tiklash brauzerda isbotlandi (mutatsiya);
-  - **chiqishda saqlanmaslik xatosi** topildi va tuzatildi (route handler + `keepalive`);
-  - yangilash poygasi va seans tugashi bilan tiklash;
-  - TD-9 (ilovada chegara), TD-5, TD-1 (yumshatish), TD-7 (aniqlash va qoʻlda tozalash);
-  - kontrast tuzatishi.
-- Baza: migratsiya fayli tahrirlandi (TD-5, TD-7). **Asosiy lokal va production bazaga qoʻllanmagan** (asosiy baza faqat oʻqib tekshirilgan: P migratsiyalari 0 ta). Yangi Q-1 xeshlari `migration-audit.md` da.
-- B-05 bloki saqlangan, ruxsatlar kengaytirilmagan.
+- Dev server (3000) — asosiy lokal stek `pilla` (`.env.local` zaxiradan tiklangan, A variant). P sahifasi «ishga tushirilmagan» deydi: P migratsiyalari asosiy bazada yo'q (Q-1).
+- Sinov steki `pilla_iso`: o'z JWT imzo kaliti (asosiy stekniki o'zgarmagan); sun'iy `sinov_admin` hisobi. Sozlamalari vaqtinchalik papkada (qayta yuklashda yo'qolishi mumkin).
+- Asosiy baza: faqat o'qilgan. 26 ta test qoldig'i — zaxira `~/Dev/PILLA-backups/2026-12-03-test-residue/` (o'chirish skripti tayyor, bajarilmagan).
 
-## Test natijalari (haqiqiy, lokal, sinov steki `pilla_iso`)
+## P moduli
 
-| Toʻplam | Natija |
-|---|---|
-| TypeScript, ESLint | 0 xato (1 ESLint ogohlantirishi P dan tashqarida) |
-| Tarjimalar | 813 kalit × 4 til |
-| Veb birlik | 282/282 |
-| e2e | 54/54 |
-| Integratsiya | 31/31 |
-| PGlite | 586 oʻtdi, 31 oʻtkazildi |
-| Haqiqiy Supabase | 617/617 |
-| Brauzer | 64 oʻtdi, 1 oʻtkazildi |
-| Barqarorlik | P brauzer fayli 10/10 ketma-ket |
-| CI | Run 114–118 ✅; Run 119 ✅ |
-
-## Jamoa arxitekturasi
-
-- [TEAM-ARCHITECTURE.md](TEAM-ARCHITECTURE.md) — besh modul agenti (P, I, L1, L2, A) uchun loyiha; egasining tasdigʻini va 13-boʻlimdagi noaniqliklar hal boʻlishini kutadi.
+- Kod va testlar tayyor; tayyorlik ro'yxati 6/14 (qolgani egasi, ekspert, mijoz). Asosiy bazada qo'llash uchun texnik to'siq yo'q; migratsiyalar muzlatilgani sababli Q-1 ni ekspertdan oldin qo'llash mumkin — egasining qarori.
+- Oxirgi testlar (P branch, lokal): birlik 286, PGlite 586 (+31), e2e 54, build; brauzer (observation + admin + a11y) — J-22 tuzatishidan keyin 24/24 (ikki marta). Haqiqiy Supabase sxema testlari lokal yurmaydi: sinov stekida `sinov_admin` bor (toza baza talab qilinadi), CI'da o'tadi.
 
 ## Ochiq muammolar
 
-- **Q-1:** migratsiyalarni qoʻllash — ruxsat kerak (ekspert koʻrigidan keyin).
-- **Pedagogik mazmun** — qoralama; ekspert koʻrigi kerak.
-- **B-05:** huquqiy masala ochiq.
-- **Texnik qarzlar:**
-  - TD-1 (resumable yoki chegara, infratuzilma);
-  - TD-6 (katta fayl staging'da);
-  - TD-9 gateway qismi;
-  - TD-10 (Supabase API'ni tashqariga ochmaslik tavsiya etiladi);
-  - TD-7 production'da tozalash qarori;
-  - TD-3, TD-4, TD-8.
-- **Boshqa modul:** umumiy `FormMessage` kontrasti (tegilmadi).
+- Q-1, ekspert paketi, B-05, O-1…O-9 — egasi.
+- Q-3/Q-4: GitHub Free'da private repo — branch himoyasi yo'q; Actions limiti joriy CI hajmidan 6–8 marta kam (COORDINATOR-AUDIT 12.3.3).
+- TD-1 (production yuklash usuli), TD-6, TD-9 gateway, TD-10, TD-7 production.
+- Umumiy `FormMessage` kontrasti; HTTP 404 o'rniga 200 («sahifa topilmadi» oqim bilan).

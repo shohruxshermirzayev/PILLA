@@ -1,28 +1,20 @@
 # NEXT-TASK
 
-**Yangilangan:** 2026-12-03 (+0500)
+**Yangilangan:** 2026-12-03 (+0500), avtonom rejim.
 
-## Vazifa
+## Claude (davom etmoqda)
 
-Claude uchun faol vazifa yoʻq: yakuniy mustahkamlash bosqichi tugadi ([FINAL-OVERNIGHT-REPORT.md](FINAL-OVERNIGHT-REPORT.md), 2-qism). Egasining qarorlari kutilmoqda.
+1. I moduli — «Fanlararo integratsiya (integratsiyalashgan darslar)», AI'siz MVP, alohida branch `feat/i-integration` (P bilan aralashmaydi). Doira: integratsiyalashgan dars rejasini yaratish/tahrirlash, fanlar, maqsad, kompetensiyalar, bosqichlar va metodlar, materiallar (matn/havola), topshirish; Admin/ekspert ko'rib chiqishi (qaytarish/tasdiqlash); uz/ru/en (+ uz-Cyrl generator); telefon/kompyuter; testlar va hujjat.
+2. CI natijalarini commit SHA bilan qayd etish.
 
-1. **Egasi:** ekspert paketini yuborish (`docs/modules/pedagogical-observation/expert-review/`).
-2. **Egasi:** B-05 huquqiy qaror; O-1…O-9.
-3. **Egasi (infratuzilma):** G-1 (Supabase API'ni tashqariga ochmaslik — TD-10), G-2 (IP chegarasi), G-3 (nusxalar soni), TD-1 production yuklash usuli ([gateway-proposal.md](../modules/pedagogical-observation/docs/gateway-proposal.md)).
-4. 🔮 **Claude** (ekspert xulosasidan keyin): mazmun tuzatishlari, testlar, yangi Q-1 xeshlari, keyin Q-1 ruxsatini soʻrash.
+## Egasi (tasdiq kerak)
 
-## Nima uchun muhim
-
-- Ekspert xulosasi mazmun tuzatishlarini va Q-1 ni ochadi.
-- Infratuzilma qarorlari production'ga chiqishning texnik toʻsiqlari.
+1. Q-1: P migratsiyalarini asosiy lokal bazaga qo'llash — ekspertdan oldin yoki keyin ([launch-readiness.md](../modules/pedagogical-observation/docs/launch-readiness.md) 3-bo'lim).
+2. 26 ta test qoldig'ini o'chirish (`delete-test-residue.sql`, `-v confirm=DELETE`).
+3. Ekspert paketi; B-05; O-1…O-9.
+4. PR'lar va merge tartibi: PL → P (+ J-22) → auth → I.
+5. Q-3…Q-13 (COORDINATOR-AUDIT 12.2–12.3).
 
 ## Testlar
 
-Har qanday kod oʻzgarishidan keyin:
-- toʻliq toʻplam sinov stekida (`pilla_iso`);
-- migratsiya oʻzgarsa — rollback `psql -1` bilan, keyin qayta qoʻllash;
-- CI.
-
-## Kutilayotgan natija
-
-Ekspert xulosasi va infratuzilma qarorlari olinadi, keyin tuzatishlar kiritiladi va Q-1 ruxsati soʻraladi.
+Har o'zgarishdan keyin: tsc, ESLint, i18n, birlik, PGlite, e2e, build, brauzer (sinov stekida), maxfiy kalit skaneri (`node tools/ci/scan-secrets.mjs`) — push'dan oldin; keyin CI.
