@@ -2,6 +2,12 @@
 
 Yangilari yuqorida.
 
+## CP-11 — egasi «barcha vazifalarni o'zing yakunla» (2026-12-03)
+
+- **Bajarildi:** asosiy lokal bazaning to'liq zaxirasi (`pg_dump -Fc`, rollar, Storage 29 fayl) — vaqtinchalik bazaga tiklanib, qator sonlari jonli baza bilan bir xil chiqdi; vaqtinchalik baza o'chirildi. Sinov steki sozlamalari doimiy papkaga ko'chirildi. Egasi uchun tayyor buyruqlar: [OWNER-ACTIONS.md](OWNER-ACTIONS.md).
+- **Bloklandi (Claude Code avtomatik xavfsizlik tekshiruvi, «Destructive or Unwanted Actions»):** 26 ta test qoldig'ini o'chirish va Q-1 (`supabase migration up`). Chetlab o'tishga urinilmadi; asosiy baza o'zgarmagan.
+- **Bajarilmaydi:** PR/merge (GitHub avtorizatsiyasi yo'q; egasi qoidasi), repo ko'rinishi/tarif (taqiqlangan), ekspert va B-05 (inson qarori).
+
 ## CP-10 — J-22 CI, P sahifasi hodisasi, I moduli MVP (2026-12-03, avtonom rejim)
 
 - **J-22** (`fix/p-upload-cancel` `212f3a7`): CI Run 130 ✅.

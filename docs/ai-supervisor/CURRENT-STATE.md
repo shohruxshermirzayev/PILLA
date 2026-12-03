@@ -19,8 +19,8 @@
 
 - **Asosiy papka** (`/Users/macbook/Dev/PILLA`) — dev server shu yerdan: doim P branchida (`fix/p-upload-cancel`). Boshqa modul ishi — koordinator papkasida (`/Users/macbook/Dev/PILLA-KOORDINATOR`); hozir u `develop` da, toza.
 - Dev server (3000) — asosiy lokal stek `pilla` (`.env.local` zaxiradan tiklangan, A variant). P sahifasi «ishga tushirilmagan» deydi: P migratsiyalari asosiy bazada yo'q (Q-1).
-- Sinov steki `pilla_iso`: o'z JWT imzo kaliti (asosiy stekniki o'zgarmagan); sun'iy `sinov_admin` hisobi. Sozlamalari vaqtinchalik papkada (qayta yuklashda yo'qolishi mumkin).
-- Asosiy baza: faqat o'qilgan. 26 ta test qoldig'i — zaxira `~/Dev/PILLA-backups/2026-12-03-test-residue/` (o'chirish skripti tayyor, bajarilmagan).
+- Sinov steki `pilla_iso`: o'z JWT imzo kaliti (asosiy stekniki o'zgarmagan); sun'iy `sinov_admin` hisobi. Sozlamalar doimiy papkada: `/Users/macbook/Dev/PILLA-sinov-steki/` ([OWNER-ACTIONS.md](OWNER-ACTIONS.md) 4).
+- Asosiy baza: o'zgarmagan. To'liq zaxira olingan va tiklanishi tekshirilgan: `~/Dev/PILLA-backups/2026-12-03-before-q1/`. 26 ta test qoldig'ini o'chirish va Q-1 — egasi ruxsat bergan, lekin Claude Code'ning avtomatik xavfsizlik tekshiruvi rad etdi; tayyor buyruqlar — [OWNER-ACTIONS.md](OWNER-ACTIONS.md).
 
 ## P moduli
 

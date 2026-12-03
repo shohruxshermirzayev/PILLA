@@ -54,6 +54,8 @@ DECISIONS.md, 2026-12-03 qatorlari: A variant; `stale_session`; muhitlarni ajrat
 
 ## 8. Foydalanuvchi ruxsatini talab qiladiganlar
 
+Egasi 2026-12-03 da hammasiga ruxsat berdi; asosiy bazani o'zgartiruvchi 1–2-bandlar Claude Code xavfsizlik tekshiruvi tomonidan bloklandi — tayyor buyruqlar [OWNER-ACTIONS.md](OWNER-ACTIONS.md). Zaxira olingan va tekshirilgan.
+
 1. Q-1 (asosiy lokal bazaga P migratsiyalari).
 2. 26 ta test qoldig'ini o'chirish (`-v confirm=DELETE`).
 3. PR va merge: PL → P (+ J-22) → auth → I.

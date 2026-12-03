@@ -6,7 +6,7 @@
 
 Bajarilgan va CI'dan o'tgan: auth (`fix/auth-session-isolation`), J-22 (`fix/p-upload-cancel`), I moduli MVP (`feat/i-integration`), P tayyorlik hujjati va nazoratchi fayllari (`feat/p-pedagogical-observation`).
 
-## Egasi (tasdiq kerak)
+## Egasi (tayyor buyruqlar — [OWNER-ACTIONS.md](OWNER-ACTIONS.md); zaxira olingan)
 
 1. **Q-1:** P migratsiyalarini asosiy lokal bazaga qo'llash (zaxira bilan). Migratsiyalar muzlatilgan — ekspertdan oldin ham mumkin ([launch-readiness.md](../modules/pedagogical-observation/docs/launch-readiness.md)).
 2. **26 ta test qoldig'ini o'chirish:** `~/Dev/PILLA-backups/2026-12-03-test-residue/delete-test-residue.sql`, `-v confirm=DELETE`.
