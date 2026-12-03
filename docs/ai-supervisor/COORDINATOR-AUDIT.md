@@ -476,3 +476,39 @@ Nomuvofiqlik: 10-bo'limda hujjat papkasi baza kodidan (`docs/modules/innovative-
 #### 12.3.6. Ochiq bandlar (egasi qarori kutilmoqda)
 
 Q-3 (amalga oshirish), Q-4 (ko'rinish), Q-5, Q-6 (marshrut, prefiks va bucket qismi; papka qoidasi — T-8), Q-7, Q-8, Q-9, Q-10 (N-9, N-10 ning AI ulash qismi), Q-11, Q-12, Q-13; N-3, N-6, N-8; CI hajmini kamaytirish (12.3.3); pullik tarif. Ular bo'yicha hech qanday amal bajarilmaydi.
+
+### 12.4. Holat yangilanishi — avtonom rejim (2026-12-03)
+
+Egasining 15 soatlik avtonom topshirig'i bo'yicha. Hech qaysi branch `develop`/`main` ga birlashtirilmagan; asosiy bazaga migratsiya qo'llanmagan va undan hech narsa o'chirilmagan.
+
+#### 12.4.1. Branchlar va CI
+
+| Branch | Asos | Mazmun | Oxirgi commit | CI |
+|---|---|---|---|---|
+| `feat/portfolio-launch` | `develop` | PR №1 nomzodi (3-bo'lim) | `30a84ba` | Run 91 ✅ |
+| `feat/p-pedagogical-observation` | PL | P moduli; J-21; nazoratchi fayllari; `launch-readiness.md`; `OWNER-ACTIONS.md` | `9505a39` | Run 135 ✅ |
+| `fix/p-upload-cancel` | P (`73a4490`) | J-22: bekor qilingan video yuklash biriktirilmaydi | `212f3a7` | Run 130 ✅ |
+| `fix/auth-session-isolation` | P (`73a4490`) | «Seans eskirgan» (`resolveMissingProfile`); `SESSION_COOKIE_SCOPE`; test bazasi himoyasi (fail-closed) | `291edf1` | Run 129 ✅ |
+| `feat/i-integration` | PL | I moduli MVP (Fanlararo integratsiya, AI'siz) | `e711202` | Run 132 ✅ |
+| `fix/form-message-contrast` | PL | Umumiy `FormMessage` muvaffaqiyat kontrasti (axe bilan isbot) | `436e1c7` | ⏳ (CHECKPOINTS) |
+| `docs/coordinator-audit` | `develop` | Shu hujjat | shu commit | — |
+
+#### 12.4.2. Tavsiya etilgan PR tartibi va konfliktlar
+
+1. `feat/portfolio-launch` → `develop`.
+2. `fix/form-message-contrast` (PL ustida, kichik; umumiy komponent) — PL'dan keyin.
+3. `feat/p-pedagogical-observation` + `fix/p-upload-cancel` (J-22) — P.
+4. `fix/auth-session-isolation` (P ustida).
+5. `feat/i-integration` (PL ustida) — P'dan keyin rebase/merge: konflikt kutiladigan umumiy fayllar — `apps/web/messages/*.json` (har biri o'z nomlar fazosi: `Observation`, `Integration`), `components/account/account-sections.tsx` (P: `pedagogy` havolasi; I: `integration` havolasi — S-6 `MODULE_ROUTES` bilan birlashtirish tavsiya), `supabase/tests/rls-defaults.test.ts` (ikkala ro'yxat ham saqlanadi), `supabase/tests/support/api.ts` (tozalash qadamlari), `supabase/tests/support/database.ts` (`hint` — ikkala branchda bir xil o'zgarish), `docs/CHANGELOG.md`, `.github/workflows/ci.yml` (test chegaralari — S-7).
+
+Har PR'dan keyin `develop` da CI; P va I migratsiyalari merge bilan hech qaysi bazaga qo'llanmaydi (Q-1 alohida).
+
+#### 12.4.3. Egasi bajaradigan amallar
+
+Asosiy lokal bazani o'zgartiruvchi ikki amal (26 ta test qoldig'ini o'chirish; Q-1) egasi ruxsat bergan bo'lsa ham Claude Code'ning avtomatik xavfsizlik tekshiruvi tomonidan bloklandi. To'liq zaxira olingan va tiklanishi tekshirilgan. Tayyor buyruqlar: `feat/p-pedagogical-observation` → `docs/ai-supervisor/OWNER-ACTIONS.md`.
+
+#### 12.4.4. Yangi topilmalar
+
+- **Asosiy papka = jonli dev server.** `/Users/macbook/Dev/PILLA` dagi branch almashtirilsa, egasi brauzerda ko'radigan sayt o'zgaradi (P sahifasi 404 bo'ldi). Qoida: asosiy papka P branchida; boshqa modul ishi — koordinator papkasida.
+- **React 19 `<form action>`** xato qaytgan bo'lsa ham formani tozalaydi: boshqariladigan maydonlar yoki `onSubmit` + `startTransition` kerak (I da tuzatildi; P formalari allaqachon himoyalangan).
+- **Lokal steklar JWT kalitini bo'lishadi** (Supabase CLI standart kaliti): sinov stekiga o'z kaliti berildi (supabase/README.md «Bir nechta lokal stek»).
