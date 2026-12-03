@@ -322,7 +322,12 @@
       "submit": "Change password",
       "pending": "Changing…",
       "changed": "Your password has been changed. Use the new password next time you sign in."
-    }
+    },
+    "staleSession": {
+      "title": "Session is no longer valid",
+      "body": "This session doesn't belong to an account on this system, or the account no longer exists. Sign out and sign in again with your account."
+    },
+    "signInAgain": "Sign out and sign in again"
   },
   "Mfa": {
     "setup": {

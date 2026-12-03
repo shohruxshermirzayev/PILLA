@@ -322,7 +322,12 @@
       "submit": "Parolni almashtirish",
       "pending": "Almashtirilmoqda…",
       "changed": "Parol almashtirildi. Keyingi kirishda yangi paroldan foydalaning."
-    }
+    },
+    "staleSession": {
+      "title": "Seans eskirgan",
+      "body": "Bu seans hozirgi tizimdagi hisobga tegishli emas yoki hisob endi mavjud emas. Tizimdan chiqing va hisobingiz bilan qayta kiring."
+    },
+    "signInAgain": "Chiqish va qayta kirish"
   },
   "Mfa": {
     "setup": {
