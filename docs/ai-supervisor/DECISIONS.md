@@ -25,6 +25,11 @@ Toʻliq qarorlar jurnali: [`docs/DECISIONS.md`](../DECISIONS.md) (D-68, D-69, D-
 | Test bazasi himoyasi — fail-closed, istisno faqat GitHub Actions, o'chirish o'zgaruvchisi yo'q (`6054d0c`, `291edf1`) | 2026-11-30 da testlar asosiy bazada 26 ta hisob qoldirgan | Ogohlantirish bilan davom etish |
 | Bekor qilingan yuklash biriktirilmaydi: `request.signal` (J-22, `212f3a7`) | Eski yuklash yangisining o'rnini egallashi mumkin edi | Bazada vaqt bo'yicha solishtirish (yangi migratsiya kerak) |
 | Q-1 ni ekspertdan oldin qo'llash mumkin (taklif, egasi qaror qiladi) | Migratsiyalar muzlatilgan; tuzatishlar yangi migratsiya bilan; D-69 bazada majburiy | D-70 bo'yicha ekspertni kutish |
+| I moduli `feat/portfolio-launch` ustida (alohida branch `feat/i-integration`) | P bilan aralashmasin; PL auth o'zgarishlari (ixtiyoriy TOTP) bilan mos; `develop` da ular yo'q | `develop` (sinov stekiga mos emas); P branchi (aralashadi) |
+| I: bitta jadval `il_lessons`, bosqichlar/materiallar `jsonb` bazada tekshiriladi; fayl yo'q (havola); rubrikasiz qaror — tasdiqlash/qaytarish | MVP; rubrika D-63 bo'yicha tasdiqlanmagan; Storage — alohida qaror | Rubrikani o'ylab topish; fayl yuklash |
+| I: marshrut `/integration`, prefiks `il_`, hujjat `docs/modules/innovative-lessons/` | COORDINATOR-AUDIT 10-bo'lim taklifi va Q-6 papka qoidasi | — (marshrut va prefiks hali tasdiqlanmagan) |
+| Formalar `onSubmit` + `startTransition` (I) | React 19 `action` xato bo'lsa formani tozalardi | `<form action>` |
+| Asosiy papka doim P branchida (dev server); boshqa modul ishi koordinator papkasida | P sahifasi 404 hodisasi (CP-10) | Asosiy papkada branch almashtirish |
 
 ## Egasining ruxsatini talab qiladigan qarorlar
 

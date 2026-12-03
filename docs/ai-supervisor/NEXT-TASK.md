@@ -1,19 +1,24 @@
 # NEXT-TASK
 
-**Yangilangan:** 2026-12-03 (+0500), avtonom rejim.
+**Yangilangan:** 2026-12-03 (+0500), avtonom rejim yakunida.
 
-## Claude (davom etmoqda)
+## Claude uchun faol vazifa yo'q — egasining qarorlari kutilmoqda
 
-1. ✅ I moduli MVP — `feat/i-integration` (`e711202`); CI natijasi va keyingi kichik ishlar (kartochka nomi, fayl biriktirish — egasi qarori bilan). Doira: integratsiyalashgan dars rejasini yaratish/tahrirlash, fanlar, maqsad, kompetensiyalar, bosqichlar va metodlar, materiallar (matn/havola), topshirish; Admin/ekspert ko'rib chiqishi (qaytarish/tasdiqlash); uz/ru/en (+ uz-Cyrl generator); telefon/kompyuter; testlar va hujjat.
-2. CI natijalarini commit SHA bilan qayd etish.
+Bajarilgan va CI'dan o'tgan: auth (`fix/auth-session-isolation`), J-22 (`fix/p-upload-cancel`), I moduli MVP (`feat/i-integration`), P tayyorlik hujjati va nazoratchi fayllari (`feat/p-pedagogical-observation`).
 
 ## Egasi (tasdiq kerak)
 
-1. Q-1: P migratsiyalarini asosiy lokal bazaga qo'llash — ekspertdan oldin yoki keyin ([launch-readiness.md](../modules/pedagogical-observation/docs/launch-readiness.md) 3-bo'lim).
-2. 26 ta test qoldig'ini o'chirish (`delete-test-residue.sql`, `-v confirm=DELETE`).
-3. Ekspert paketi; B-05; O-1…O-9.
-4. PR'lar va merge tartibi: PL → P (+ J-22) → auth → I.
-5. Q-3…Q-13 (COORDINATOR-AUDIT 12.2–12.3).
+1. **Q-1:** P migratsiyalarini asosiy lokal bazaga qo'llash (zaxira bilan). Migratsiyalar muzlatilgan — ekspertdan oldin ham mumkin ([launch-readiness.md](../modules/pedagogical-observation/docs/launch-readiness.md)).
+2. **26 ta test qoldig'ini o'chirish:** `~/Dev/PILLA-backups/2026-12-03-test-residue/delete-test-residue.sql`, `-v confirm=DELETE`.
+3. **PR va merge tartibi:** PL → P (+ J-22) → auth → I.
+4. **I:** marshrut `/integration` va prefiks `il_` (Q-6), rus/ingliz nomi.
+5. Ekspert paketi; B-05; O-1…O-9; Q-3…Q-13.
+
+## Claude (tasdiqdan keyin)
+
+- Q-1: zaxira → `supabase migration up` → qabul sinovi (launch-readiness 6-bo'lim).
+- Sinov steki sozlamalarini (konfiguratsiya, JWT kaliti) vaqtinchalik papkadan doimiy joyga ko'chirish.
+- I: rubrika tasdiqlangach baholash; fayl biriktirish (qaror bilan); umumiy `Home.modules.integration` nomi (koordinator).
 
 ## Testlar
 
