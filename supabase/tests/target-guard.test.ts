@@ -27,7 +27,7 @@ describe('test bazasi himoyasi', () => {
     ['SUPABASE_DB_URL', 'postgresql://postgres:postgres@127.0.0.1:54322/postgres'],
     ['SUPABASE_API_URL', 'http://127.0.0.1:54321'],
     ['SUPABASE_API_URL', 'http://localhost:54321/'],
-    ['SUPABASE_DB_URL', 'postgres://postgres:postgres@[::1]:54320/postgres'],
+    ['SUPABASE_DB_URL', 'postgres://postgres:FAQAT-SINOV@[::1]:54320/postgres'],
   ])('asosiy lokal stek (%s = %s) — lokalda testlar boshlanmaydi', (variable, value) => {
     expect(() => assertSafeTestTarget({ ...sandbox, [variable]: value }, MAIN)).toThrowError(UnsafeTestTargetError);
   });
@@ -40,8 +40,8 @@ describe('test bazasi himoyasi', () => {
   });
 
   it.each([
-    'postgresql://postgres:maxfiy-parol@db.abcdefghijklmnop.supabase.co:5432/postgres',
-    'postgresql://postgres:maxfiy-parol@10.0.0.5:55622/postgres',
+    'postgresql://postgres:FAQAT-SINOV@db.abcdefghijklmnop.supabase.co:5432/postgres',
+    'postgresql://postgres:FAQAT-SINOV@10.0.0.5:55622/postgres',
     'https://abcdefghijklmnop.supabase.co',
   ])('tashqi yoki lokal bo‘lmagan server (%s) — hech qachon, CI\'da ham', (value) => {
     const variable = value.startsWith('postgres') ? 'SUPABASE_DB_URL' : 'SUPABASE_API_URL';
@@ -56,13 +56,13 @@ describe('test bazasi himoyasi', () => {
 
   it("xato xabarida manzil va parol yo'q — faqat o'zgaruvchi nomi va port", () => {
     try {
-      assertSafeTestTarget({ SUPABASE_DB_URL: 'postgresql://postgres:maxfiy-parol@127.0.0.1:54322/postgres' }, MAIN);
+      assertSafeTestTarget({ SUPABASE_DB_URL: 'postgresql://postgres:FAQAT-SINOV@127.0.0.1:54322/postgres' }, MAIN);
       expect.unreachable();
     } catch (error) {
       const message = (error as Error).message;
       expect(message).toContain('SUPABASE_DB_URL');
       expect(message).toContain('54322');
-      expect(message).not.toContain('maxfiy-parol');
+      expect(message).not.toContain('FAQAT-SINOV');
       expect(message).not.toContain('postgresql://');
     }
   });
