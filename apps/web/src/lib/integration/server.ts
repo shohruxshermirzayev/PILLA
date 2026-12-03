@@ -10,6 +10,8 @@ import { EnvironmentError } from "@/lib/env";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { type LessonFields, type LessonStatus, LESSON_STATUSES, type Material, type Method, type Stage, type Subject } from "./shared";
 
+export { type IntegrationError, mapDatabaseError } from "./shared";
+
 /**
  * I moduli — server qatlami: kirish tekshiruvi va o'qish. Ruxsat bazada (RLS: muallif o'z rejalarini, Admin yoki
  * biriktirilgan Expert topshirilganlarini ko'radi); bu yerdagi tekshiruv foydalanuvchini to'g'ri sahifaga olib boradi.
@@ -176,14 +178,4 @@ export async function loadReviewQueue(session: SupabaseClient, userId: string): 
 export async function loadAuthorName(session: SupabaseClient, authorId: string): Promise<string> {
   const { data } = await session.from("profiles").select("first_name, last_name").eq("id", authorId).maybeSingle();
   return data ? `${data.last_name ?? ""} ${data.first_name ?? ""}`.trim() : "";
-}
-
-export type IntegrationError = "notFound" | "invalidState" | "stale" | "invalid" | "failed";
-
-/** Baza xato kodi → interfeys xatosi (sabab matni foydalanuvchiga chiqmaydi). */
-export function mapDatabaseError(code: string | undefined, hint?: string | null): IntegrationError {
-  if (code === "PL001" || code === "42501") return "notFound";
-  if (code === "PL002") return hint === "stale" ? "stale" : "invalidState";
-  if (code === "22023" || code === "23514") return "invalid";
-  return "failed";
 }

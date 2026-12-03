@@ -189,3 +189,16 @@ export const totalMinutes = (stages: Pick<Stage, "minutes">[]) => stages.reduce(
 
 /** Reja muallif tomonidan tahrirlanadimi (bazadagi qoida bilan bir xil). */
 export const isEditable = (status: LessonStatus) => status === "draft" || status === "returned";
+
+/** `[id]` sahifalarini yig'ishda tayyorlash uchun namunaviy parametr (mavjud yozuv emas). */
+export const PLACEHOLDER_ID = "00000000-0000-0000-0000-000000000000";
+
+export type IntegrationError = "notFound" | "invalidState" | "stale" | "invalid" | "failed";
+
+/** Baza xato kodi → interfeys xatosi (sabab matni foydalanuvchiga chiqmaydi). */
+export function mapDatabaseError(code: string | undefined, hint?: string | null): IntegrationError {
+  if (code === "PL001" || code === "42501") return "notFound";
+  if (code === "PL002") return hint === "stale" ? "stale" : "invalidState";
+  if (code === "22023" || code === "23514") return "invalid";
+  return "failed";
+}

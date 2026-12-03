@@ -587,7 +587,8 @@
       "updated": "Updated {date}",
       "grade": "Grade {grade}",
       "stages": "{count, plural, one {# stage} other {# stages}}, {minutes} min",
-      "reviewLink": "Awaiting review"
+      "reviewLink": "Awaiting review",
+      "open": "Open section"
     },
     "status": {
       "draft": "Draft",
@@ -670,7 +671,8 @@
       "delete": "Delete draft",
       "deleteConfirm": "The draft will be deleted permanently. Continue?",
       "deleting": "Deleting…",
-      "back": "My plans"
+      "back": "My plans",
+      "deleted": "Draft deleted."
     },
     "view": {
       "subjects": "Subjects",

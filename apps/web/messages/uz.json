@@ -587,7 +587,8 @@
       "updated": "Yangilangan: {date}",
       "grade": "{grade}-sinf",
       "stages": "{count, plural, one {# bosqich} other {# bosqich}}, {minutes} daqiqa",
-      "reviewLink": "Koʻrib chiqishni kutayotganlar"
+      "reviewLink": "Koʻrib chiqishni kutayotganlar",
+      "open": "Boʻlimni ochish"
     },
     "status": {
       "draft": "Qoralama",
@@ -670,7 +671,8 @@
       "delete": "Qoralamani oʻchirish",
       "deleteConfirm": "Qoralama butunlay oʻchiriladi. Davom etasizmi?",
       "deleting": "Oʻchirilmoqda…",
-      "back": "Mening rejalarim"
+      "back": "Mening rejalarim",
+      "deleted": "Qoralama oʻchirildi."
     },
     "view": {
       "subjects": "Fanlar",

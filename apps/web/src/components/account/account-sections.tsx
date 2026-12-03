@@ -76,6 +76,7 @@ export function ApplicationSummary({ profile, institutionLabel }: { profile: Acc
 export function StudentHome({ firstName, roles, staff = false }: { firstName: string; roles: string[]; staff?: boolean }) {
   const t = useTranslations("Account.home");
   const tm = useTranslations("Home.modules");
+  const ti = useTranslations("Integration.home");
   const knownRoles = roles.filter((role): role is "student" | "expert" | "tech_admin" | "admin" =>
     ["student", "expert", "tech_admin", "admin"].includes(role),
   );
@@ -118,7 +119,14 @@ export function StudentHome({ firstName, roles, staff = false }: { firstName: st
               </span>
               <div>
                 <h3 className="font-semibold">{tm(`${module.code}.name`)}</h3>
-                <p className="mt-1.5 inline-flex rounded-full bg-surface-2 px-2.5 py-0.5 text-sm text-muted">{t("soon")}</p>
+                {module.code === "integration" ? (
+                  // I moduli ishlaydi (birinchi versiya, AI'siz): bo'limga o'tish.
+                  <Link href="/integration" className="mt-2 inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4">
+                    {ti("open")}
+                  </Link>
+                ) : (
+                  <p className="mt-1.5 inline-flex rounded-full bg-surface-2 px-2.5 py-0.5 text-sm text-muted">{t("soon")}</p>
+                )}
               </div>
             </li>
           ))}
