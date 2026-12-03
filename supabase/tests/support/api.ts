@@ -170,6 +170,8 @@ export const CLEANUP_STEPS: readonly CleanupStep[] = [
     guarded: false,
     sql: 'delete from public.expert_assignments where expert_id = any($1::uuid[]) or assigned_by = any($1::uuid[]) or revoked_by = any($1::uuid[])',
   },
+  // I moduli: talaba rejalari va ko'rib chiquvchi belgisi (profilga bog'langan).
+  { table: 'public.il_lessons', optional: true, guarded: false, sql: 'delete from public.il_lessons where author_id = any($1::uuid[]) or reviewed_by = any($1::uuid[])' },
   {
     table: 'public.school_evaluations',
     optional: true,
