@@ -230,7 +230,7 @@ export function MediaUpload({ lessonId, kind, hasFile }: { lessonId: string; kin
       }
       const known = ["tooLarge", "type", "invalid", "invalidState", "notFound", "uploadFailed", "lengthRequired"] as const;
       const match = known.find((item) => item === code);
-      setMessage({ tone: "error", text: match ? te(`upload.${match}`) : code === "signedOut" ? te("signedOut") : te("failed") });
+      setMessage({ tone: "error", text: match ? te(`upload.${match}`) : code === "signedOut" || code === "rateLimited" ? te(code) : te("failed") });
     };
     xhr.onerror = () => {
       setProgress(null);

@@ -1037,7 +1037,8 @@
       "expertReview": "Describe the expert review in 10–2000 characters: who, when, conclusion.",
       "stale": "This work was changed in another tab or on another device. Reload the page.",
       "unavailableTitle": "This page couldn't be opened",
-      "signedOut": "Your session has expired. Sign in again to continue."
+      "signedOut": "Your session has expired. Sign in again to continue.",
+      "rateLimited": "Too many requests. Please try again in a minute."
     }
   }
 }

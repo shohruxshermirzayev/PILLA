@@ -31,5 +31,7 @@ export async function POST(request: NextRequest, { params }: Context): Promise<R
   }
   const input = parseSaveRequest(raw);
   if (!input) return json({ ok: false, error: "invalid" }, 400);
-  return json(await saveAnswers(id, input.answers, input.at, input.revision, input.unacknowledged));
+  const result = await saveAnswers(id, input.answers, input.at, input.revision, input.unacknowledged);
+  if (!result.ok && result.error === "rateLimited") return Response.json(result, { status: 429, headers: { ...NO_STORE, "Retry-After": "60" } });
+  return json(result);
 }

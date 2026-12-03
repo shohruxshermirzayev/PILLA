@@ -228,7 +228,7 @@ export const clampPosition = (value: unknown): number | null =>
 /** Javoblarni saqlash natijasi (`POST /api/observation/answers/{id}`). */
 export type SaveResult =
   | { ok: true; savedAt: string; revision: number }
-  | { ok: false; error: "notFound" | "invalidState" | "invalid" | "failed" | "stale" | "signedOut" };
+  | { ok: false; error: "notFound" | "invalidState" | "invalid" | "failed" | "stale" | "signedOut" | "rateLimited" };
 
 /** Saqlash so'rovi tanasining eng katta hajmi (baytda): javoblar bazada 200 KB bilan cheklangan, ikki nusxa + zaxira. */
 export const SAVE_BODY_MAX_BYTES = 450_000;

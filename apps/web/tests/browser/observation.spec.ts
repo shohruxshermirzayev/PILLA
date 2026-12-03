@@ -667,3 +667,24 @@ test("D-68 va B-05: «voyaga yetmaganlar ko'rinadi» deb belgilansa dars yopilad
   await learnerPage.goto(`/uz/observation/results/${observationId}`);
   await expect(shown(learnerPage, "90%")).toBeVisible();
 });
+
+test("TD-9: so'rovlar chegarasi — tsiklda yuborilgan saqlashlar 429 oladi, boshqa foydalanuvchiga ta'sir qilmaydi", async ({ browser }) => {
+  const flooder = await signedIn(browser, await accounts.activeUser("po_rate"));
+  const results = await flooder.evaluate(async () => {
+    const body = JSON.stringify({ answers: {}, at: null, revision: 0, unacknowledged: [] });
+    const statuses: { status: number; error?: string; retryAfter: string | null }[] = [];
+    for (let index = 0; index < 125; index += 1) {
+      const response = await fetch(`/api/observation/answers/${crypto.randomUUID()}`, { method: "POST", headers: { "Content-Type": "application/json" }, body });
+      const json = (await response.json()) as { error?: string };
+      statuses.push({ status: response.status, error: json.error, retryAfter: response.headers.get("retry-after") });
+    }
+    return statuses;
+  });
+  // Chegara — daqiqasiga 120: birinchi 120 tasi bazagacha boradi (kuzatuv yo'q — «topilmadi»), qolganlari rad etiladi.
+  expect(results.slice(0, 120).every((item) => item.status === 200 && item.error === "notFound")).toBe(true);
+  expect(results.slice(120).every((item) => item.status === 429 && item.error === "rateLimited" && item.retryAfter === "60")).toBe(true);
+  await flooder.context().close();
+  // Boshqa foydalanuvchi (Admin) cheklanmagan.
+  const other = await adminPage.evaluate(async () => (await fetch(`/api/observation/answers/${crypto.randomUUID()}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answers: {}, revision: 0 }) })).status);
+  expect(other).toBe(200);
+});

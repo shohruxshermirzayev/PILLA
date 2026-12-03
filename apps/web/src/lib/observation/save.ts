@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { EnvironmentError } from "@/lib/env";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
+import { allowObservationRequest, OBSERVATION_LIMITS, sessionSubject } from "./rate-limit";
 import { isSignedOut, loadMap, mapDatabaseError } from "./server";
 import { type Answers, canonicalJson, clampPosition as position, isUuid, type SaveResult, sanitizeAnswers } from "./shared";
 
@@ -25,6 +26,7 @@ export async function saveAnswers(observationId: string, answers: Answers, at: n
     if (!(error instanceof EnvironmentError)) throw error;
     return { ok: false, error: "failed" };
   }
+  if (!allowObservationRequest(OBSERVATION_LIMITS.save, await sessionSubject(session)).ok) return { ok: false, error: "rateLimited" };
   // Xarita darsdan olinadi (RLS: talaba faqat o'z kuzatuvini va e'lon qilingan darsni ko'radi).
   const { data: row, error } = await session.from("po_observations").select("lesson_id, po_lessons(map_id)").eq("id", observationId).maybeSingle();
   if (error) return { ok: false, error: (await isSignedOut(session)) ? "signedOut" : "failed" };

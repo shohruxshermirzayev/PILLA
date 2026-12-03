@@ -4,6 +4,14 @@ Har bir muhim qaror yoki oʻzgarish: nima, nima uchun, foyda va xavf, qanday tek
 
 ## 2026-12-03 — yakuniy mustahkamlash (production-readiness auditi)
 
+### J-16. TD-9: ilova darajasidagi soʻrovlar chegarasi; gateway taklifi
+
+- **Nima:** `lib/observation/rate-limit.ts` — kirgan foydalanuvchi boʻyicha, server xotirasida, sirpanuvchi oyna (joriy va oldingi oyna, vaznli). Barcha P server amallari (`rpc()`), avtosaqlash manzili, video va muqova yoʻli, yuklash yoʻli. Chegaradan oshganda `rateLimited` (429 + `Retry-After`), 4 tilda xabar.
+- **Nima uchun xotirada:** bazaga har soʻrovda yozuv avtosaqlash yukini ikki baravar oshiradi; auth cheklagichi maxfiy kalit talab qiladi va boshqa modulga tegishli. Rejalashtirilgan deploy — bitta `web` konteyneri (DEPLOYMENT_GUIDE).
+- **Xavf va cheklov:** bir nechta nusxada hisob nusxalar soniga koʻpayadi; kirmagan soʻrovlar oqimi yopilmaydi — gateway kerak ([gateway-proposal.md](gateway-proposal.md), qoʻllanmagan). Kalit — tokendagi `sub` (tekshirilmagan): soxta token bazada rad etiladi.
+- **TD-10 boʻyicha topilma:** brauzer Supabase'ga murojaat qilmaydi (CSP `connect-src 'self'`) — Supabase API'ni tashqariga ochmaslik imzolash yoʻlini butunlay yopadi. Taklif; egasining qarori (G-1).
+- **Tekshiruv:** birlik (+5: chegara, oyna sirpanishi, kalitlar soni, oddiy avtosaqlash chegaraga urilmasligi, funksiya → qoida); brauzer (+1: 125 soʻrovdan 120 tasi oʻtadi, 5 tasi 429; boshqa foydalanuvchi cheklanmaydi).
+
 ### J-15. Q-1: tiklash brauzerda isbotlandi; sahifadan chiqishda saqlanmay qolish xatosi topildi va tuzatildi
 
 - **Tekshiruv natijasi (oldingi xulosa notoʻgʻri edi):** Next 16 Activity dars sahifasini «Orqaga»da **saqlaydi** (DOM belgisi saqlanishi bilan tekshirildi). J-5/Q-1 dagi «bu sozlamada «Orqaga» sahifani qayta oʻrnatadi» degan izoh notoʻgʻri; Q-1 mutatsiyasi oldin yiqilmagani — stsenariy guard muhim boʻlgan holatni qamramagani uchun.

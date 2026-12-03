@@ -7,6 +7,7 @@ import { hasLocale } from "next-intl";
 import { routing } from "@/i18n/routing";
 import { formText } from "@/lib/auth/form-state";
 import { EnvironmentError } from "@/lib/env";
+import { allowObservationRequest, ruleForFunction, sessionSubject } from "@/lib/observation/rate-limit";
 import { type ActionError, isSignedOut, mapDatabaseError } from "@/lib/observation/server";
 import {
   clampPosition,
@@ -38,6 +39,7 @@ async function rpc(name: string, args: Record<string, unknown>): Promise<Rpc> {
     console.error(`[pilla-web] ${error.message}`);
     return { ok: false, error: "failed" };
   }
+  if (!allowObservationRequest(ruleForFunction(name), await sessionSubject(session)).ok) return { ok: false, error: "rateLimited" };
   const { data, error } = await session.rpc(name, args);
   if (error) {
     if (await isSignedOut(session)) return { ok: false, error: "signedOut" };

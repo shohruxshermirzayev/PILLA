@@ -311,3 +311,59 @@ describe("P moduli: javoblarni saqlash so'rovi (doimiy manzil, keepalive)", () =
     expect(clampPosition("5")).toBeNull();
   });
 });
+
+describe("P moduli: so'rovlar chegarasi (TD-9)", async () => {
+  const { OBSERVATION_LIMITS, ruleForFunction, SlidingWindowLimiter } = await import("@/lib/observation/rate-limit");
+  const rule = { name: "t", limit: 3, windowMs: 60_000 };
+
+  it("chegaragacha ruxsat, keyin rad (hisob oshmaydi) va kutish vaqti", () => {
+    let now = 1_000_000;
+    const limiter = new SlidingWindowLimiter(100, () => now);
+    expect([1, 2, 3].map(() => limiter.take(rule, "u1").ok)).toEqual([true, true, true]);
+    const denied = limiter.take(rule, "u1");
+    expect(denied.ok).toBe(false);
+    if (!denied.ok) expect(denied.retryAfterMs).toBeGreaterThanOrEqual(1000);
+    // Boshqa foydalanuvchi va boshqa qoida mustaqil.
+    expect(limiter.take(rule, "u2").ok).toBe(true);
+    expect(limiter.take({ ...rule, name: "other" }, "u1").ok).toBe(true);
+    now += 30_000;
+    expect(limiter.take(rule, "u1").ok).toBe(false);
+  });
+
+  it("oyna sirpanadi: oldingi oyna vazni kamaygach yana ruxsat; ikki oynadan keyin to'liq tiklanadi", () => {
+    let now = 0;
+    const limiter = new SlidingWindowLimiter(100, () => now);
+    for (let index = 0; index < 3; index += 1) limiter.take(rule, "u");
+    now = 60_000 + 40_000; // keyingi oynaning 2/3 qismi: oldingi 3 × 1/3 = 1 → 2 ta joy
+    expect(limiter.take(rule, "u").ok).toBe(true);
+    expect(limiter.take(rule, "u").ok).toBe(true);
+    expect(limiter.take(rule, "u").ok).toBe(false);
+    now = 10 * 60_000;
+    expect([1, 2, 3].map(() => limiter.take(rule, "u").ok)).toEqual([true, true, true]);
+  });
+
+  it("kalitlar soni cheklangan (eng uzoq ishlatilmagani o'chadi)", () => {
+    const limiter = new SlidingWindowLimiter(5, () => 0);
+    for (let index = 0; index < 20; index += 1) limiter.take(rule, `u${index}`);
+    expect(limiter.size).toBe(5);
+  });
+
+  it("oddiy ish chegaraga urilmaydi: avtosaqlash 1,5 s kechikish bilan daqiqasiga 40 marta", () => {
+    let now = 0;
+    const limiter = new SlidingWindowLimiter(100, () => now);
+    for (let index = 0; index < 400; index += 1) {
+      expect(limiter.take(OBSERVATION_LIMITS.save, "talaba").ok).toBe(true);
+      now += 1_500;
+    }
+  });
+
+  it("baza funksiyasi → chegara", () => {
+    expect(ruleForFunction("po_save_position").name).toBe("position");
+    expect(ruleForFunction("po_add_note").name).toBe("note");
+    expect(ruleForFunction("po_delete_note").name).toBe("note");
+    expect(ruleForFunction("po_submit_observation").name).toBe("workflow");
+    expect(ruleForFunction("po_review_submission").name).toBe("review");
+    expect(ruleForFunction("po_save_lesson").name).toBe("manage");
+    expect(ruleForFunction("po_set_map_status").name).toBe("manage");
+  });
+});

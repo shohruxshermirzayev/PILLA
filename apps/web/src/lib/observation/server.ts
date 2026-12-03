@@ -407,8 +407,9 @@ export async function loadCapabilities(session: SupabaseClient, userId: string):
  * `stale` — javoblar boshqa oyna yoki qurilmada o'zgartirilgan (bazada PL002, hint `stale`).
  * `signedOut` — amal bajarilmadi, chunki seans tugagan yoki yaroqsiz (cookie o'chgan, chiqilgan): foydalanuvchiga
  * qayta kirish taklif qilinadi; ish joyidagi javoblar brauzer zaxirasida qoladi.
+ * `rateLimited` — so'rovlar chegarasidan oshdi (TD-9, `rate-limit.ts`): bir ozdan keyin qayta urinish mumkin.
  */
-export type ActionError = "notFound" | "invalidState" | "invalid" | "failed" | "stale" | "signedOut";
+export type ActionError = "notFound" | "invalidState" | "invalid" | "failed" | "stale" | "signedOut" | "rateLimited";
 
 /**
  * Amal bajarilmaganda sababni aniqlash: seans tugaganmi (cookie yo'q yoki token yaroqsiz). Faqat xato yo'lida

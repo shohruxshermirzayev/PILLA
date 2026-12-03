@@ -1037,7 +1037,8 @@
       "expertReview": "Ekspert koʻrigi haqida 10–2000 belgi yozing: kim, qachon, xulosa.",
       "stale": "Bu ish boshqa oyna yoki qurilmada oʻzgartirilgan. Sahifani yangilang.",
       "unavailableTitle": "Sahifani ochib boʻlmadi",
-      "signedOut": "Seans tugagan. Davom etish uchun qayta kiring."
+      "signedOut": "Seans tugagan. Davom etish uchun qayta kiring.",
+      "rateLimited": "Juda koʻp soʻrov yuborildi. Bir daqiqadan keyin qayta urinib koʻring."
     }
   }
 }

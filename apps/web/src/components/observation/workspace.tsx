@@ -197,6 +197,9 @@ export function Workspace({
           stale.current = true;
           setSave({ kind: "stale" });
           setAnnouncement(t("staleTitle"));
+        } else if (result.error === "rateLimited") {
+          setSave({ kind: "error" });
+          setAnnouncement(te("rateLimited"));
         } else if (result.error === "signedOut") {
           setSave({ kind: "error", signedOut: true });
           setAnnouncement(t("signedOutTitle"));
@@ -231,7 +234,7 @@ export function Workspace({
       if (saving.current === next) saving.current = null;
     });
     return next;
-  }, [observationId, t]);
+  }, [observationId, t, te]);
   const flushRef = useRef(flush);
   useEffect(() => {
     flushRef.current = flush;
