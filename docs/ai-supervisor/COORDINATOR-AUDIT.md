@@ -512,3 +512,16 @@ Asosiy lokal bazani o'zgartiruvchi ikki amal (26 ta test qoldig'ini o'chirish; Q
 - **Asosiy papka = jonli dev server.** `/Users/macbook/Dev/PILLA` dagi branch almashtirilsa, egasi brauzerda ko'radigan sayt o'zgaradi (P sahifasi 404 bo'ldi). Qoida: asosiy papka P branchida; boshqa modul ishi — koordinator papkasida.
 - **React 19 `<form action>`** xato qaytgan bo'lsa ham formani tozalaydi: boshqariladigan maydonlar yoki `onSubmit` + `startTransition` kerak (I da tuzatildi; P formalari allaqachon himoyalangan).
 - **Lokal steklar JWT kalitini bo'lishadi** (Supabase CLI standart kaliti): sinov stekiga o'z kaliti berildi (supabase/README.md «Bir nechta lokal stek»).
+
+#### 12.4.5. Birlashtirish mashqi (`git merge-tree`, faqat xotirada; ref va push yo'q)
+
+Tartib: `develop` ← PL ← `fix/form-message-contrast` ← P ← `fix/p-upload-cancel` ← `fix/auth-session-isolation` ← `feat/i-integration` (2026-12-03 holati).
+
+| Qadam | Natija | Yechim |
+|---|---|---|
+| PL, kontrast, P, J-22 | Toza | — |
+| auth | Konflikt: `docs/CHANGELOG.md` | «Tuzatildi» bo'limida ikkala qatorni saqlash |
+| I | Konflikt: `apps/web/messages/{uz,uz-Cyrl,ru,en}.json` | Fayl oxirida ikkita yangi nomlar fazosi (`Observation`, `Integration`) — ikkalasini saqlash; keyin `pnpm i18n:cyrl` va `pnpm i18n:check` |
+| I | Konflikt: `apps/web/src/components/account/account-sections.tsx` | P (`pedagogy` → `/observation`, `Account.openModule`) va I (`integration` → `/integration`, `Integration.home.open`) bitta xaritaga: `const MODULE_ROUTES = { pedagogy: "/observation", integration: "/integration" } as const;` — havola matni `Account.openModule` (P kaliti), `Integration.home.open` kerak bo'lmay qoladi (i18n tekshiruvi ishlatilmagan kalitni ushlamaydi — qoldirish yoki olib tashlash). Havola rangi `text-primary` (kontrast) |
+
+Avtomatik birlashadi: `supabase/tests/rls-defaults.test.ts`, `supabase/tests/support/api.ts`, `supabase/tests/support/database.ts` (`hint` o'zgarishi P va I da bir xil). CI test chegaralari: birlashgan `develop` da yangi sonlar bilan (S-7).
