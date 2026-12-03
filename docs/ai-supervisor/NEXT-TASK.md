@@ -4,7 +4,7 @@
 
 ## Claude (davom etmoqda)
 
-1. I moduli — «Fanlararo integratsiya (integratsiyalashgan darslar)», AI'siz MVP, alohida branch `feat/i-integration` (P bilan aralashmaydi). Doira: integratsiyalashgan dars rejasini yaratish/tahrirlash, fanlar, maqsad, kompetensiyalar, bosqichlar va metodlar, materiallar (matn/havola), topshirish; Admin/ekspert ko'rib chiqishi (qaytarish/tasdiqlash); uz/ru/en (+ uz-Cyrl generator); telefon/kompyuter; testlar va hujjat.
+1. ✅ I moduli MVP — `feat/i-integration` (`e711202`); CI natijasi va keyingi kichik ishlar (kartochka nomi, fayl biriktirish — egasi qarori bilan). Doira: integratsiyalashgan dars rejasini yaratish/tahrirlash, fanlar, maqsad, kompetensiyalar, bosqichlar va metodlar, materiallar (matn/havola), topshirish; Admin/ekspert ko'rib chiqishi (qaytarish/tasdiqlash); uz/ru/en (+ uz-Cyrl generator); telefon/kompyuter; testlar va hujjat.
 2. CI natijalarini commit SHA bilan qayd etish.
 
 ## Egasi (tasdiq kerak)

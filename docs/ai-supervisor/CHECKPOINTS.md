@@ -2,6 +2,13 @@
 
 Yangilari yuqorida.
 
+## CP-10 — J-22 CI, P sahifasi hodisasi, I moduli MVP (2026-12-03, avtonom rejim)
+
+- **J-22** (`fix/p-upload-cancel` `212f3a7`): CI Run 130 ✅.
+- **P docs** (`04c3c1a`): CI Run 131 ❌ — faqat «Supabase PostgreSQL tekshiruvi» (eski v1 `apps/api` 42 ta testi Supabase Postgres 17.12 tasvirida; 2–3-qadamlar o'tgan). Commit faqat hujjat; Run 124 da shu job o'tgan → infratuzilma/tasvir bilan bog'liq deb baholandi, loglar avtorizatsiyasiz ko'rinmaydi. Keyingi push bilan qayta tekshiriladi.
+- **P sahifasi «hech narsa ko'rinmaydi» (ustuvor):** sabab — men asosiy papkani (dev server shu yerdan) P kodi yo'q `feat/i-integration` ga o'tkazganman; dev log: `GET /uz/observation 404`. Tuzatildi: papka P branchiga qaytarildi (marshrutlar 200). Asosiy bazada P jadvallari 0 (Q-1) — kirgan foydalanuvchi «ishga tushirilmagan» panelini ko'radi; to'liq mazmun Q-1 dan keyin. Qoida: asosiy papka P'dan boshqa branchga o'tkazilmaydi; boshqa modul ishi koordinator papkasida.
+- **I moduli MVP** (`feat/i-integration`, `feat/portfolio-launch` ustida, P bilan aralashmagan): `724a970` (baza, server, tarjimalar), `e711202` (UI, testlar, hujjat). Lokal: PGlite 574 (+31; I — 19), veb birlik 271 (I — 19), e2e 49, brauzer 56 (I — 4), build, tsc, ESLint, i18n 523×4. Topilgan va tuzatilgan: React 19 `action` xato bo'lsa formani tozalardi; havola kontrasti. I migratsiyasi faqat sinov stekiga qo'llandi. CI — CURRENT-STATE.
+
 ## CP-9 — auth barqarorligi, muhitlarni ajratish, test qoldig'i, J-22, P tayyorligi (2026-12-03)
 
 - **Muhit:** `.env.local` asosiy stekka qaytarildi (A variant). Login muammosining sababi — sayt sinov stekiga ulangan edi, hisoblar asosiy bazada (dalil: sinov stekidagi urinishlar hisoblagichi).

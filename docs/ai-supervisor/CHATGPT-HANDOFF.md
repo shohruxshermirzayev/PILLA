@@ -16,9 +16,10 @@
 | Branch | Commit | CI |
 |---|---|---|
 | `feat/p-pedagogical-observation` | `7dee940` (J-21), `73a4490` (I nomi), keyin hujjat commiti | Run 123 ✅, 124 ✅ |
-| `fix/p-upload-cancel` | `212f3a7` (J-22) | Run 130 ⏳ (CHECKPOINTS) |
+| `fix/p-upload-cancel` | `212f3a7` (J-22) | Run 130 ✅ |
 | `fix/auth-session-isolation` | `cee8898`, `5b07164`, `6054d0c`, `291edf1` | 126 ✅, 127 ✅, 128 ❌ (skaner), 129 ✅ |
 | `docs/coordinator-audit` | `5640870` | 125 ✅ |
+| `feat/i-integration` | `724a970`, `e711202` (I moduli MVP) | CP-10 |
 
 `main`/`develop` ga push va merge yo'q. PR ochilmagan.
 
@@ -34,7 +35,7 @@
 
 ## 4. Hozirgi vazifa
 
-I moduli MVP (`feat/i-integration`).
+I moduli MVP tayyor (`feat/i-integration`, lokal testlar o'tdi; CI — CP-10). P sahifasidagi «hech narsa ko'rinmaydi» hodisasi tushuntirildi va tuzatildi (asosiy papka P branchiga qaytarildi).
 
 ## 5. Tugallanmagan ishlar
 

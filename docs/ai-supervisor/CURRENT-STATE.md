@@ -9,13 +9,15 @@
 
 | Branch | Uchi | Mazmun | CI |
 |---|---|---|---|
-| `feat/p-pedagogical-observation` | `73a4490` + shu hujjatlar commiti | P moduli; J-21 (`7dee940`); I nomi tuzatildi (`73a4490`) | Run 123, 124 ✅ |
-| `fix/p-upload-cancel` (P ustida) | `212f3a7` | J-22: bekor qilingan video yuklash darsga biriktirilmaydi | Run 130 — CHECKPOINTS CP-9 |
+| `feat/p-pedagogical-observation` | `04c3c1a` + shu commit | P moduli; J-21 (`7dee940`); I nomi (`73a4490`); tayyorlik hujjati | Run 123, 124 ✅; 131 ❌ (probe, infratuzilma — CP-10) |
+| `fix/p-upload-cancel` (P ustida) | `212f3a7` | J-22: bekor qilingan video yuklash darsga biriktirilmaydi | Run 130 ✅ |
 | `fix/auth-session-isolation` (P ustida) | `291edf1` | Auth: «seans eskirgan» holati; `SESSION_COOKIE_SCOPE`; test bazasi himoyasi (fail-closed) | Run 126 ✅, 127 ✅, 128 ❌ (skaner), 129 ✅ |
 | `docs/coordinator-audit` (`develop` ustida) | `5640870` | COORDINATOR-AUDIT (12.3 loyiha, Q-6 regex'lari) | Run 125 ✅ |
+| `feat/i-integration` (`feat/portfolio-launch` ustida) | `e711202` | I moduli MVP — Fanlararo integratsiya (AI'siz) | CHECKPOINTS CP-10 |
 
 ## Muhit
 
+- **Asosiy papka** (`/Users/macbook/Dev/PILLA`) — dev server shu yerdan: doim P branchida (`fix/p-upload-cancel`). Boshqa modul ishi — koordinator papkasida (`/Users/macbook/Dev/PILLA-KOORDINATOR`, hozir `feat/i-integration`; ish tugagach `develop` ga qaytariladi).
 - Dev server (3000) — asosiy lokal stek `pilla` (`.env.local` zaxiradan tiklangan, A variant). P sahifasi «ishga tushirilmagan» deydi: P migratsiyalari asosiy bazada yo'q (Q-1).
 - Sinov steki `pilla_iso`: o'z JWT imzo kaliti (asosiy stekniki o'zgarmagan); sun'iy `sinov_admin` hisobi. Sozlamalari vaqtinchalik papkada (qayta yuklashda yo'qolishi mumkin).
 - Asosiy baza: faqat o'qilgan. 26 ta test qoldig'i — zaxira `~/Dev/PILLA-backups/2026-12-03-test-residue/` (o'chirish skripti tayyor, bajarilmagan).
