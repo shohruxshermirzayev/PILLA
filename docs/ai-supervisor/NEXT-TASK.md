@@ -1,23 +1,23 @@
 # NEXT-TASK
 
-**Yangilangan:** 2026-12-02 ~21:45
+**Yangilangan:** 2026-12-03 ~08:20 (+0500)
 
 ## Vazifa
 
-1. CI natijasi (`fd6a138`, `dc74ab2`). Xato boʻlsa — birinchi navbatda.
-2. UX tekshiruvining qolgan bandlarini koʻrib chiqish (bajarilmaganlari: natijalar sahifasidagi baho blokiga sarlavha (B10 qismi), mobil telefonda boʻlim ichida qayd — TD-4).
-3. Hujjatlar izchilligi: barcha hujjatlarda test sonlari, funksiyalar soni, xeshlar bir xil; havolalar ishlaydi (markdown havola tekshiruvi).
-4. Integratsiya testlarini yangi kod bilan qayta ishga tushirish.
-5. Holat fayllari va CHATGPT-HANDOFF.
+Claude uchun faol vazifa yoʻq: yakuniy hisobot topshirildi ([FINAL-OVERNIGHT-REPORT.md](FINAL-OVERNIGHT-REPORT.md)). Egasining qarorlari kutilmoqda.
+
+1. **Egasi:** ekspert paketini yuborish (`docs/modules/pedagogical-observation/expert-review/`).
+2. **Egasi:** B-05 huquqiy qaror; O-1…O-9.
+3. 🔮 Claude (faqat egasi boshlashga ruxsat bersa): Q-1 stsenariysi uchun ishonchli brauzer testi. Hozir «Orqaga» va Activity holati brauzerda takrorlanmaydi.
 
 ## Nima uchun muhim
 
-Yakuniy holat izchil va tekshirilgan boʻlishi kerak; egasi qaytganda hujjatlar va kod mos boʻlsin.
+Ekspert xulosasi mazmun tuzatishlarini, yangi Q-1 xeshlarini va Q-1 ruxsatini ochadi.
 
 ## Testlar
 
-Toʻliq toʻplam (sinov steki) va CI.
+Har qanday kod oʻzgarishidan keyin toʻliq toʻplam sinov stekida (`pilla_iso`) va CI'da yurgiziladi.
 
 ## Kutilayotgan natija
 
-CI yashil, hujjatlar izchil, holat fayllari yangilangan.
+Ekspert xulosasi olinadi, keyin tuzatishlar kiritiladi va Q-1 ruxsati soʻraladi.

@@ -2,6 +2,16 @@
 
 Yangilari yuqorida.
 
+## CP-5 — yakuniy tungi audit va hisobot (2026-12-03 ~08:20)
+
+- Faqat tekshiruv va hujjat: kod oʻzgartirilmadi.
+- Lokal: tsc 0, ESLint 0 xato (1 ogohlantirish P dan tashqarida), i18n 791×4, birlik 269/269, PGlite 584 (+31 oʻtkazildi), haqiqiy Supabase (`pilla_iso`) 615/615.
+- CI: Run 112 (`2216f81`) ✅ — eng oxirgi. Run 110 va 111 concurrency sababli bekor qilingan (xato emas).
+- Asosiy lokal baza faqat oʻqib tekshirildi: P migratsiyalari 0 ta. Q-1 xeshlari `migration-audit.md` bilan mos.
+- Tuzatildi: `implementation-report.md` §8 dagi eskirgan TD-2 qatori.
+- Yozildi: `FINAL-OVERNIGHT-REPORT.md`; HANDOFF qayta yozildi; CURRENT-STATE va NEXT-TASK yangilandi.
+- Eslatma: CP-2…CP-4 dagi vaqt belgilari taxminiy edi; Git vaqti asosiy (oxirgi commit 2026-12-02 21:08 +0500).
+
 ## CP-4 — uchinchi koʻrib chiqish, CI tahlili (2026-12-02 ~22:40)
 
 - **Holat:** HEAD `e745342` (lokal = remote). CI Run 108 (`bfad441`) ✅; Run 109 (`e745342`) ✅.

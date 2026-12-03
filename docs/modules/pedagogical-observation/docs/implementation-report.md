@@ -107,6 +107,6 @@ Boshqa modullar va Portfolio'ga tegilmagan. Umumiy test yordamchisiga (`supabase
 ## 8. Qolgan ishlar (keyingi bosqich)
 
 - Production uchun davom ettiriladigan video yuklash (TD-1) va katta fayllarni haqiqiy tarmoqda sinash (TD-6).
-- Baholovchi navbatida sahifalash (TD-2).
+- ~~Baholovchi navbatida sahifalash (TD-2)~~ — bajarildi (`dc74ab2`, kursor bilan; §6).
 - Telefonda boʻlim ichida qayd yozish maydoni (TD-4).
 - Ekspert xulosasidan keyin mazmun tuzatishlari va namuna tahlillar (E-10).
