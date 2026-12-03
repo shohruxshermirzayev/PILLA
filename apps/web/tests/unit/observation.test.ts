@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { redirect } from "next/navigation";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   bandIndex,
   canonicalJson,
@@ -22,7 +22,7 @@ import {
   SKIP_REASON_MIN,
 } from "@/lib/observation/shared";
 import { resilient } from "@/components/observation/resilient";
-import { formatQueueCursor, parseQueueCursor } from "@/lib/observation/server";
+import { formatQueueCursor, loadLessons, loadReviewCounts, parseQueueCursor, unavailableReason } from "@/lib/observation/server";
 import { forwardableRange, signatureGuard } from "@/lib/observation/storage";
 
 /** P moduli: umumiy qoidalar (src/lib/observation/shared.ts) — bazadagi qoidalar bilan bir xil bo'lishi shart. */
@@ -419,5 +419,47 @@ describe("P moduli: yuklash davomiyligi bahosi (TD-1)", async () => {
     expect(slow.exceedsLimit).toBe(true);
     expect(UPLOAD_SERVER_LIMIT_MS).toBe(300_000);
     expect(uploadForecast(100, 1000, 26_000)!.exceedsLimit).toBe(false); // 260 s < 270 s
+  });
+});
+
+describe("P moduli: maʼlumot yuklanmasa — sabab va jurnal (modul bazada yoʻq)", () => {
+  /** PostgREST so'rov quruvchisining soddalashtirilgan o'rinbosari: zanjirning oxirida berilgan natijani qaytaradi. */
+  function session(result: { data: unknown; error: unknown }) {
+    const builder: Record<string, unknown> = {};
+    for (const method of ["select", "order", "limit", "eq"]) builder[method] = () => builder;
+    builder.then = (resolve: (value: unknown) => unknown) => resolve(result);
+    return { from: () => builder, rpc: async () => result } as never;
+  }
+
+  it("jadval yoʻq (PGRST205) — `notInstalled`; jurnalda faqat kod, xato matni emas", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const result = await loadLessons(session({ data: null, error: { code: "PGRST205", message: "Could not find the table 'public.po_lessons' in the schema cache" } }), { status: "published" });
+    expect(result).toEqual({ ok: false, reason: "notInstalled" });
+    expect(log).toHaveBeenCalledWith("[pilla-web] observation.load.loadLessons code=PGRST205");
+    expect(String(log.mock.calls)).not.toContain("po_lessons' in the schema");
+    log.mockRestore();
+  });
+
+  it("funksiya yoʻq (PGRST202) — `notInstalled`; boshqa xato yoki boʻsh javob — `failed`", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await loadReviewCounts(session({ data: null, error: { code: "PGRST202" } }))).toEqual({ ok: false, reason: "notInstalled" });
+    expect(await loadReviewCounts(session({ data: null, error: { code: "42501" } }))).toEqual({ ok: false, reason: "failed" });
+    expect(await loadReviewCounts(session({ data: [], error: null }))).toEqual({ ok: false, reason: "failed" });
+    expect(log).toHaveBeenLastCalledWith("[pilla-web] observation.load.loadReviewCounts code=empty");
+    log.mockRestore();
+  });
+
+  it("bir nechta natija: birortasi `notInstalled` boʻlsa — shu; hammasi muvaffaqiyatli yoki yoʻq — undefined", () => {
+    expect(unavailableReason({ ok: true }, { ok: false, reason: "failed" }, { ok: false, reason: "notInstalled" })).toBe("notInstalled");
+    expect(unavailableReason({ ok: false, reason: "failed" }, null)).toBe("failed");
+    expect(unavailableReason({ ok: true }, undefined)).toBeUndefined();
+  });
+
+  it("xabar 4 tilda bor va «birozdan keyin yangilang» dan farq qiladi", () => {
+    for (const locale of ["uz", "uz-Cyrl", "ru", "en"]) {
+      const errors = (JSON.parse(readFileSync(`messages/${locale}.json`, "utf8")) as { Observation: { errors: Record<string, string> } }).Observation.errors;
+      expect(errors.notInstalled?.length).toBeGreaterThan(20);
+      expect(errors.notInstalled).not.toBe(errors.unavailable);
+    }
   });
 });

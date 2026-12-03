@@ -1057,7 +1057,8 @@
       "unavailableTitle": "This page couldn't be opened",
       "signedOut": "Your session has expired. Sign in again to continue.",
       "rateLimited": "Too many requests. Please try again in a minute.",
-      "expectedMinutes": "Enter the lesson length as a whole number from 5 to 240, or leave it empty."
+      "expectedMinutes": "Enter the lesson length as a whole number from 5 to 240, or leave it empty.",
+      "notInstalled": "Pedagogical observation isn't set up on this server yet: the database isn't ready. Refreshing won't help; contact the administrator."
     }
   }
 }

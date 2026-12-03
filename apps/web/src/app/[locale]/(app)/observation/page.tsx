@@ -7,7 +7,7 @@ import { ObservationUnavailable } from "@/components/observation/unavailable";
 import { Badge, OBSERVATION_TONE, ObservationNav, pageClass, titleClass } from "@/components/observation/ui";
 import { Link } from "@/i18n/navigation";
 import { requireObservationUser } from "@/lib/observation/guard";
-import { loadLessons, loadMyObservations } from "@/lib/observation/server";
+import { loadLessons, loadMyObservations, unavailableReason } from "@/lib/observation/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -33,7 +33,7 @@ async function Home({ params }: { params: PageProps<"/[locale]/observation">["pa
   const t = await getTranslations("Observation");
   const format = await getFormatter();
   const [lessons, observations] = await Promise.all([loadLessons(access.session, { status: "published" }), loadMyObservations(access.session, access.caps.userId)]);
-  if (!lessons.ok || !observations.ok) return <ObservationUnavailable />;
+  if (!lessons.ok || !observations.ok) return <ObservationUnavailable reason={unavailableReason(lessons, observations)} />;
 
   const byLesson = new Map(observations.value.map((observation) => [observation.lessonId, observation]));
   const titleOf = new Map(lessons.value.map((lesson) => [lesson.id, lesson.title]));

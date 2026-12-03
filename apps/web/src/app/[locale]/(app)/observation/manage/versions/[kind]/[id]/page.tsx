@@ -7,7 +7,7 @@ import { CloneVersionButton, VersionApproveForm, VersionJsonForm, VersionStatusB
 import { BackLink, Badge, DraftNotice, pageClass, SuccessNotice, titleClass, VERSION_TONE } from "@/components/observation/ui";
 import { ObservationUnavailable } from "@/components/observation/unavailable";
 import { requireObservationUser } from "@/lib/observation/guard";
-import { loadMap, loadRubric } from "@/lib/observation/server";
+import { loadMap, loadRubric, unavailableReason } from "@/lib/observation/server";
 import { isUuid, type MapStructure, pickText, type RubricStructure, PLACEHOLDER_ID } from "@/lib/observation/shared";
 
 export function generateStaticParams() {
@@ -45,7 +45,7 @@ async function VersionDetail({
   const t = await getTranslations("Observation");
   const search = await searchParams;
   const loaded = kind === "map" ? await loadMap(access.session, id) : await loadRubric(access.session, id);
-  if (!loaded.ok) return <ObservationUnavailable />;
+  if (!loaded.ok) return <ObservationUnavailable reason={unavailableReason(loaded)} />;
   if (!loaded.value) notFound();
   const version = loaded.value;
   const locale = access.locale;

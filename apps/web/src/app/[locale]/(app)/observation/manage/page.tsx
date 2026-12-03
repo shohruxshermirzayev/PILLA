@@ -7,7 +7,7 @@ import { ObservationUnavailable } from "@/components/observation/unavailable";
 import { Link } from "@/i18n/navigation";
 import { requireObservationUser } from "@/lib/observation/guard";
 import { OrphanCleanupPanel } from "@/components/observation/manage-forms";
-import { loadLessons, loadMediaOrphans, loadStatistics } from "@/lib/observation/server";
+import { loadLessons, loadMediaOrphans, loadStatistics, unavailableReason } from "@/lib/observation/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -37,7 +37,7 @@ async function Manage({ params }: { params: PageProps<"/[locale]/observation/man
     loadStatistics(access.session),
     access.caps.canManage ? loadMediaOrphans(access.session) : Promise.resolve({ ok: false as const }),
   ]);
-  if (!lessons.ok) return <ObservationUnavailable />;
+  if (!lessons.ok) return <ObservationUnavailable reason={unavailableReason(lessons)} />;
 
   const statItems = stats.ok
     ? ([

@@ -6,7 +6,7 @@ import { Badge, EmptyState, OBSERVATION_TONE, ObservationNav, pageClass, Success
 import { ObservationUnavailable } from "@/components/observation/unavailable";
 import { Link } from "@/i18n/navigation";
 import { requireObservationUser } from "@/lib/observation/guard";
-import { formatQueueCursor, loadReviewCounts, loadReviewQueue, parseQueueCursor } from "@/lib/observation/server";
+import { formatQueueCursor, loadReviewCounts, loadReviewQueue, parseQueueCursor, unavailableReason } from "@/lib/observation/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -42,7 +42,7 @@ async function Queue({ params, searchParams }: { params: PageProps<"/[locale]/ob
     loadReviewQueue(access.session, "done", doneCursor),
     loadReviewCounts(access.session),
   ]);
-  if (!waitingPage.ok || !donePage.ok || !counts.ok) return <ObservationUnavailable />;
+  if (!waitingPage.ok || !donePage.ok || !counts.ok) return <ObservationUnavailable reason={unavailableReason(waitingPage, donePage, counts)} />;
   const waiting = waitingPage.value.items;
   const done = donePage.value.items;
   const pager = (more: { href: string; label: string } | null, restart: boolean) =>

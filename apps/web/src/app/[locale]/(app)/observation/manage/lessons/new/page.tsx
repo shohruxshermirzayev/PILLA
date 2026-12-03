@@ -6,7 +6,7 @@ import { LessonForm } from "@/components/observation/manage-forms";
 import { BackLink, pageClass, titleClass } from "@/components/observation/ui";
 import { ObservationUnavailable } from "@/components/observation/unavailable";
 import { requireObservationUser } from "@/lib/observation/guard";
-import { loadMaps, loadRubrics } from "@/lib/observation/server";
+import { loadMaps, loadRubrics, unavailableReason } from "@/lib/observation/server";
 import { versionOptions } from "../../version-options";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -32,7 +32,7 @@ async function NewLesson({ params }: { params: PageProps<"/[locale]/observation/
   if ("unavailable" in access) return <ObservationUnavailable />;
   const t = await getTranslations("Observation");
   const [maps, rubrics] = await Promise.all([loadMaps(access.session), loadRubrics(access.session)]);
-  if (!maps.ok || !rubrics.ok) return <ObservationUnavailable />;
+  if (!maps.ok || !rubrics.ok) return <ObservationUnavailable reason={unavailableReason(maps, rubrics)} />;
   const mapOptions = await versionOptions(maps.value, access.locale);
   const rubricOptions = await versionOptions(rubrics.value, access.locale);
   return (

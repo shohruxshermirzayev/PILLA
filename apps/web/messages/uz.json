@@ -1057,7 +1057,8 @@
       "unavailableTitle": "Sahifani ochib boʻlmadi",
       "signedOut": "Seans tugagan. Davom etish uchun qayta kiring.",
       "rateLimited": "Juda koʻp soʻrov yuborildi. Bir daqiqadan keyin qayta urinib koʻring.",
-      "expectedMinutes": "Dars davomiyligini 5 dan 240 gacha butun son bilan kiriting yoki boʻsh qoldiring."
+      "expectedMinutes": "Dars davomiyligini 5 dan 240 gacha butun son bilan kiriting yoki boʻsh qoldiring.",
+      "notInstalled": "Pedagogik kuzatuv bu serverda hali ishga tushirilmagan: maʼlumotlar bazasi tayyor emas. Sahifani yangilash yordam bermaydi, administratorga murojaat qiling."
     }
   }
 }

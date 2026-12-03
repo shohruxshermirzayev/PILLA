@@ -8,7 +8,7 @@ import { BackLink, Badge, OBSERVATION_TONE, pageClass, primaryButton, SuccessNot
 import { ObservationUnavailable } from "@/components/observation/unavailable";
 import { Link } from "@/i18n/navigation";
 import { requireObservationUser } from "@/lib/observation/guard";
-import { loadLesson, loadMap, loadObservation, loadRubric, loadSubmissions } from "@/lib/observation/server";
+import { loadLesson, loadMap, loadObservation, loadRubric, loadSubmissions, unavailableReason } from "@/lib/observation/server";
 import { isUuid, type MapStructure, type RubricStructure, PLACEHOLDER_ID } from "@/lib/observation/shared";
 
 export function generateStaticParams() {
@@ -47,12 +47,12 @@ async function Results({
   const format = await getFormatter();
   const search = await searchParams;
   const observation = await loadObservation(access.session, id);
-  if (!observation.ok) return <ObservationUnavailable />;
+  if (!observation.ok) return <ObservationUnavailable reason={unavailableReason(observation)} />;
   // Bu sahifa — talabaning o'zi uchun; baholovchi ishni baholash sahifasida ko'radi.
   if (!observation.value || observation.value.studentId !== access.caps.userId) notFound();
   const mine = observation.value;
   const [lesson, submissions] = await Promise.all([loadLesson(access.session, mine.lessonId), loadSubmissions(access.session, mine.id)]);
-  if (!lesson.ok || !submissions.ok) return <ObservationUnavailable />;
+  if (!lesson.ok || !submissions.ok) return <ObservationUnavailable reason={unavailableReason(lesson, submissions)} />;
 
   const maps = new Map<string, MapStructure | null>();
   const rubrics = new Map<string, RubricStructure | null>();

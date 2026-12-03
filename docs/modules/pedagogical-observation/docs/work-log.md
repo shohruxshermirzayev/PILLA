@@ -2,6 +2,19 @@
 
 Har bir muhim qaror yoki oʻzgarish: nima, nima uchun, foyda va xavf, qanday tekshirildi, natija. Yangilari yuqorida. Qisqa nazoratchi koʻrinishi: [docs/ai-supervisor/](../../../ai-supervisor/CHECKPOINTS.md).
 
+## 2026-12-03 — P sahifasi maʼlumot yuklamasdi (lokal muhit)
+
+### J-21. P jadvallari bazada yoʻq: alohida xabar va server jurnali
+
+- **Belgi:** 3000-portdagi dev serverda P sahifalari «Maʼlumotlarni hozir yuklab boʻlmadi. Birozdan keyin sahifani yangilang» deb koʻrsatardi; server jurnalida faqat `GET /uz/observation 200`.
+- **Ildiz sabab (isbotlangan):** dev server asosiy lokal stekka ulangan, u yerda P migratsiyalari qoʻllanmagan (Q-1): `po_*` jadvallari 0 ta. PostgREST `po_lessons` uchun `404 PGRST205` («Could not find the table … in the schema cache») qaytaradi. Kod xatosi emas.
+- **Kamchilik (kodda):** P yuklovchilari bazadagi xatoni jim yutardi (`{ ok: false }`, jurnalsiz) va doimiy holat uchun ham «birozdan keyin yangilang» xabari chiqardi.
+- **Yechim (faqat P):** `server.ts` — `loadFailed(scope, error)`: jurnalga faqat texnik kod (`[pilla-web] observation.load.<yuklovchi> code=<kod>`, xato matni, manzil va maʼlumot yozilmaydi); jadval yoki funksiya topilmasa (`PGRST205`, `PGRST202`, `42P01`, `42883`) — `notInstalled`, boshqasi — `failed`. `unavailableReason(...)` sahifaga sababni beradi; `ObservationUnavailable` `notInstalled` uchun alohida xabar koʻrsatadi (`Observation.errors.notInstalled`, 4 tilda): qayta yuklash yordam bermasligi va administratorga murojaat.
+- **Qaytarib boʻlmaydigan amal yoʻq:** migratsiya, Auth va boshqa modullarga tegilmadi. Asosiy lokal baza faqat oʻqib tekshirildi.
+- **Tekshiruv:** sinov stekida (`pilla_iso`) P migratsiyasi `psql -1` bilan rollback qilinib, xato aynan takrorlandi (`PGRST205`); brauzerda yangi xabar va jurnaldagi kod koʻrildi; keyin ikkala migratsiya `-1` bilan qayta qoʻllandi va maʼlumotli holat tekshirildi. Birlik testlari +4 (286), e2e 54, P va a11y brauzer testlari 19/19.
+- **Xavf (past):** `PGRST202` funksiya parametrlari mos kelmaganda ham chiqadi — u holda ham «ishga tushirilmagan» xabari koʻrinadi; jurnaldagi kod tashxisga yetarli. Jadval yoʻq boʻlsa har sahifa ochilishida 1–3 jurnal qatori yoziladi.
+- **Lokal muhit (egasi qarori, B variant):** dev server sinov stekiga ulangan (`.env.local`, zaxira bilan; repoga tushmaydi). Q-1 ochiq qoladi.
+
 ## 2026-12-03 — yakuniy mustahkamlash (production-readiness auditi)
 
 ### J-20. Qoʻshimcha audit: muvaffaqiyat xabarlari kontrasti (WCAG 1.4.3), Admin sahifalari 360 px va axe

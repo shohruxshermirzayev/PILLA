@@ -10,7 +10,7 @@ import { ObservationUnavailable } from "@/components/observation/unavailable";
 import { LessonBrief } from "@/components/observation/lesson-brief";
 import { ReviewPlayer } from "@/components/observation/review-player";
 import { requireObservationUser } from "@/lib/observation/guard";
-import { loadLesson, loadMap, loadObservation, loadRubric, loadSubmissions } from "@/lib/observation/server";
+import { loadLesson, loadMap, loadObservation, loadRubric, loadSubmissions, unavailableReason } from "@/lib/observation/server";
 import { formatTimestamp, isUuid, pickText, videoUrl, PLACEHOLDER_ID } from "@/lib/observation/shared";
 
 export function generateStaticParams() {
@@ -51,14 +51,14 @@ async function ReviewDetail({ params }: { params: PageProps<"/[locale]/observati
     loadSubmissions(access.session, observationId),
     access.session.rpc("po_submission_student", { p_submission: submissionId }),
   ]);
-  if (!observation.ok || !submissions.ok || student.error) return <ObservationUnavailable />;
+  if (!observation.ok || !submissions.ok || student.error) return <ObservationUnavailable reason={unavailableReason(observation, submissions)} />;
   const submission = submissions.value.find((item) => item.id === submissionId);
   // O'z ishini baholab bo'lmaydi va faqat biriktirilgan talaba (bazada tekshiriladi): ma'lumot yo'q bo'lsa — topilmadi.
   const owner = ((student.data ?? []) as { first_name: string | null; last_name: string | null; group_name: string | null }[])[0];
   if (!observation.value || !submission || !owner) notFound();
   const person = { studentName: `${owner.last_name ?? ""} ${owner.first_name ?? ""}`.trim() || t("review.unnamed"), studentGroup: owner.group_name };
   const [lesson, map, rubric] = await Promise.all([loadLesson(access.session, observation.value.lessonId), loadMap(access.session, submission.mapId), loadRubric(access.session, submission.rubricId)]);
-  if (!lesson.ok || !map.ok || !rubric.ok) return <ObservationUnavailable />;
+  if (!lesson.ok || !map.ok || !rubric.ok) return <ObservationUnavailable reason={unavailableReason(lesson, map, rubric)} />;
   const latestAttempt = submissions.value[0]?.attempt;
   const previousImprovements = submissions.value.find((item) => item.attempt < submission.attempt && item.reviews[0]?.improvements)?.reviews[0]?.improvements;
   const awaiting = observation.value.status === "submitted" && submission.attempt === latestAttempt && submission.reviews.length === 0;

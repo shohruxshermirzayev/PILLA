@@ -81,20 +81,42 @@ function toLesson(row: Record<string, unknown>): Lesson {
   };
 }
 
-type Loaded<T> = { ok: true; value: T } | { ok: false };
+/**
+ * Yuklash muvaffaqiyatsiz. `notInstalled` — P jadvali yoki funksiyasi bazada yo'q (migratsiyalar shu bazaga
+ * qo'llanmagan, Q-1): qayta urinish yordam bermaydi. `failed` — boshqa xato (tarmoq, ruxsat, vaqtinchalik).
+ */
+export type LoadFailure = { ok: false; reason: "notInstalled" | "failed" };
+type Loaded<T> = { ok: true; value: T } | LoadFailure;
+
+/** PostgREST va Postgres: jadval (PGRST205, 42P01) yoki funksiya (PGRST202, 42883) topilmadi. */
+const SCHEMA_MISSING = new Set(["PGRST205", "PGRST202", "42P01", "42883"]);
+
+/** Xato jurnalga faqat texnik kod bilan yoziladi (matn, manzil va maʼlumot emas); foydalanuvchiga sabab chiqmaydi. */
+function loadFailed(scope: string, error: { code?: string | null } | null): LoadFailure {
+  const code = error?.code ? String(error.code).slice(0, 40) : "empty";
+  console.error(`[pilla-web] observation.load.${scope} code=${code}`);
+  return { ok: false, reason: SCHEMA_MISSING.has(code) ? "notInstalled" : "failed" };
+}
+
+/** Bir nechta yuklashdan birortasi «modul bazada yoʻq» sababi bilan tugaganmi (sahifadagi xabar uchun). */
+export function unavailableReason(...results: ({ ok: true } | LoadFailure | null | undefined)[]): LoadFailure["reason"] | undefined {
+  const failures = results.filter((result): result is LoadFailure => result != null && !result.ok);
+  if (failures.length === 0) return undefined;
+  return failures.some((failure) => failure.reason === "notInstalled") ? "notInstalled" : "failed";
+}
 
 /** Darslar: talabaga — e'lon qilinganlar; kontent tayyorlovchiga — hammasi (RLS). */
 export async function loadLessons(session: SupabaseClient, options: { status?: LessonStatus } = {}): Promise<Loaded<Lesson[]>> {
   let query = session.from("po_lessons").select(LESSON_COLUMNS).order("grade").order("published_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false }).limit(500);
   if (options.status) query = query.eq("status", options.status);
   const { data, error } = await query;
-  if (error) return { ok: false };
+  if (error) return loadFailed("loadLessons", error);
   return { ok: true, value: ((data ?? []) as unknown as Record<string, unknown>[]).map(toLesson) };
 }
 
 export async function loadLesson(session: SupabaseClient, id: string): Promise<Loaded<Lesson | null>> {
   const { data, error } = await session.from("po_lessons").select(LESSON_COLUMNS).eq("id", id).maybeSingle();
-  if (error) return { ok: false };
+  if (error) return loadFailed("loadLesson", error);
   return { ok: true, value: data ? toLesson(data as unknown as Record<string, unknown>) : null };
 }
 
@@ -146,25 +168,25 @@ const VERSION_COLUMNS = "id, code, version, title, structure, status, approved_a
 
 export async function loadMaps(session: SupabaseClient): Promise<Loaded<Version<MapStructure>[]>> {
   const { data, error } = await session.from("po_maps").select(VERSION_COLUMNS).order("code").order("version", { ascending: false });
-  if (error) return { ok: false };
+  if (error) return loadFailed("loadMaps", error);
   return { ok: true, value: ((data ?? []) as unknown as Record<string, unknown>[]).map((row) => toVersion(row, parseMap)).filter((v): v is Version<MapStructure> => v !== null) };
 }
 
 export async function loadRubrics(session: SupabaseClient): Promise<Loaded<Version<RubricStructure>[]>> {
   const { data, error } = await session.from("po_rubrics").select(VERSION_COLUMNS).order("code").order("version", { ascending: false });
-  if (error) return { ok: false };
+  if (error) return loadFailed("loadRubrics", error);
   return { ok: true, value: ((data ?? []) as unknown as Record<string, unknown>[]).map((row) => toVersion(row, parseRubric)).filter((v): v is Version<RubricStructure> => v !== null) };
 }
 
 export async function loadMap(session: SupabaseClient, id: string): Promise<Loaded<Version<MapStructure> | null>> {
   const { data, error } = await session.from("po_maps").select(VERSION_COLUMNS).eq("id", id).maybeSingle();
-  if (error) return { ok: false };
+  if (error) return loadFailed("loadMap", error);
   return { ok: true, value: data ? toVersion(data as unknown as Record<string, unknown>, parseMap) : null };
 }
 
 export async function loadRubric(session: SupabaseClient, id: string): Promise<Loaded<Version<RubricStructure> | null>> {
   const { data, error } = await session.from("po_rubrics").select(VERSION_COLUMNS).eq("id", id).maybeSingle();
-  if (error) return { ok: false };
+  if (error) return loadFailed("loadRubric", error);
   return { ok: true, value: data ? toVersion(data as unknown as Record<string, unknown>, parseRubric) : null };
 }
 
@@ -209,25 +231,25 @@ const OBSERVATION_COLUMNS = "id, lesson_id, student_id, status, answers, answers
 /** Kirgan foydalanuvchining kuzatuvlari (bosh sahifa va kutubxona holati uchun). */
 export async function loadMyObservations(session: SupabaseClient, userId: string): Promise<Loaded<Observation[]>> {
   const { data, error } = await session.from("po_observations").select(OBSERVATION_COLUMNS).eq("student_id", userId).order("updated_at", { ascending: false }).limit(500);
-  if (error) return { ok: false };
+  if (error) return loadFailed("loadMyObservations", error);
   return { ok: true, value: ((data ?? []) as unknown as Record<string, unknown>[]).map(toObservation) };
 }
 
 export async function loadObservation(session: SupabaseClient, id: string): Promise<Loaded<Observation | null>> {
   const { data, error } = await session.from("po_observations").select(OBSERVATION_COLUMNS).eq("id", id).maybeSingle();
-  if (error) return { ok: false };
+  if (error) return loadFailed("loadObservation", error);
   return { ok: true, value: data ? toObservation(data as unknown as Record<string, unknown>) : null };
 }
 
 export async function loadMyObservationForLesson(session: SupabaseClient, userId: string, lessonId: string): Promise<Loaded<Observation | null>> {
   const { data, error } = await session.from("po_observations").select(OBSERVATION_COLUMNS).eq("student_id", userId).eq("lesson_id", lessonId).maybeSingle();
-  if (error) return { ok: false };
+  if (error) return loadFailed("loadMyObservationForLesson", error);
   return { ok: true, value: data ? toObservation(data as unknown as Record<string, unknown>) : null };
 }
 
 export async function loadNotes(session: SupabaseClient, observationId: string): Promise<Loaded<Note[]>> {
   const { data, error } = await session.from("po_notes").select("id, at_seconds, section_code, body").eq("observation_id", observationId).order("at_seconds").order("created_at");
-  if (error) return { ok: false };
+  if (error) return loadFailed("loadNotes", error);
   return {
     ok: true,
     value: ((data ?? []) as Record<string, unknown>[]).map((row) => ({ id: String(row.id), atSeconds: Number(row.at_seconds), sectionCode: str(row.section_code), body: String(row.body) })),
@@ -266,7 +288,7 @@ export async function loadSubmissions(session: SupabaseClient, observationId: st
     .select("id, observation_id, attempt, map_id, rubric_id, answers, notes, submitted_at, po_reviews(id, reviewer_id, decision, scores, percent, band_index, strengths, improvements, recommendations, created_at)")
     .eq("observation_id", observationId)
     .order("attempt", { ascending: false });
-  if (error) return { ok: false };
+  if (error) return loadFailed("loadSubmissions", error);
   return {
     ok: true,
     value: ((data ?? []) as Record<string, unknown>[]).map((row) => ({
@@ -336,7 +358,7 @@ export async function loadReviewQueue(
   limit: number = QUEUE_PAGE_SIZE,
 ): Promise<Loaded<{ items: QueueItem[]; hasMore: boolean }>> {
   const { data, error } = await session.rpc("po_review_queue", { p_kind: kind, p_cursor_at: cursor?.at ?? null, p_cursor_id: cursor?.id ?? null, p_limit: limit + 1 });
-  if (error) return { ok: false };
+  if (error) return loadFailed("loadReviewQueue", error);
   const rows = ((data ?? []) as Record<string, unknown>[]).map((row) => ({
     submissionId: String(row.submission_id),
     observationId: String(row.observation_id),
@@ -354,7 +376,7 @@ export async function loadReviewQueue(
 export async function loadReviewCounts(session: SupabaseClient): Promise<Loaded<{ waiting: number; done: number }>> {
   const { data, error } = await session.rpc("po_review_counts");
   const row = Array.isArray(data) ? (data[0] as Record<string, unknown> | undefined) : undefined;
-  if (error || !row) return { ok: false };
+  if (error || !row) return loadFailed("loadReviewCounts", error);
   return { ok: true, value: { waiting: Number(row.waiting ?? 0), done: Number(row.done ?? 0) } };
 }
 
@@ -371,14 +393,14 @@ export interface Statistics {
 /** Bog'lanmagan (yetim) fayllar: soni va jami hajmi (TD-7; faqat Admin — boshqalarga baza rad etadi). */
 export async function loadMediaOrphans(session: SupabaseClient): Promise<Loaded<{ count: number; bytes: number }>> {
   const { data, error } = await session.rpc("po_media_orphans");
-  if (error || !Array.isArray(data)) return { ok: false };
+  if (error || !Array.isArray(data)) return loadFailed("loadMediaOrphans", error);
   const rows = data as { size_bytes?: unknown }[];
   return { ok: true, value: { count: rows.length, bytes: rows.reduce((sum, row) => sum + Number(row.size_bytes ?? 0), 0) } };
 }
 
 export async function loadStatistics(session: SupabaseClient): Promise<Loaded<Statistics>> {
   const { data, error } = await session.rpc("po_statistics");
-  if (error || !data) return { ok: false };
+  if (error || !data) return loadFailed("loadStatistics", error);
   const value = data as Record<string, unknown>;
   return {
     ok: true,

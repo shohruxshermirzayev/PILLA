@@ -6,7 +6,7 @@ import { Badge, DraftNotice, ObservationNav, pageClass, titleClass, VERSION_TONE
 import { ObservationUnavailable } from "@/components/observation/unavailable";
 import { Link } from "@/i18n/navigation";
 import { requireObservationUser } from "@/lib/observation/guard";
-import { loadMaps, loadRubrics, type Version } from "@/lib/observation/server";
+import { loadMaps, loadRubrics, type Version, unavailableReason } from "@/lib/observation/server";
 import { pickText } from "@/lib/observation/shared";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -33,7 +33,7 @@ async function Versions({ params }: { params: PageProps<"/[locale]/observation/m
   const t = await getTranslations("Observation");
   const format = await getFormatter();
   const [maps, rubrics] = await Promise.all([loadMaps(access.session), loadRubrics(access.session)]);
-  if (!maps.ok || !rubrics.ok) return <ObservationUnavailable />;
+  if (!maps.ok || !rubrics.ok) return <ObservationUnavailable reason={unavailableReason(maps, rubrics)} />;
 
   const list = <T,>(kind: "map" | "rubric", items: Version<T>[], size: (item: Version<T>) => string) => (
     <ul className="mt-3 divide-y divide-line rounded-2xl border border-line bg-surface">

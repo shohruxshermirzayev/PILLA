@@ -10,7 +10,7 @@ import { ObservationUnavailable } from "@/components/observation/unavailable";
 import { Workspace } from "@/components/observation/workspace";
 import { Link } from "@/i18n/navigation";
 import { requireObservationUser } from "@/lib/observation/guard";
-import { loadLesson, loadMap, loadMyObservationForLesson, loadNotes, loadSubmissions } from "@/lib/observation/server";
+import { loadLesson, loadMap, loadMyObservationForLesson, loadNotes, loadSubmissions, unavailableReason } from "@/lib/observation/server";
 import { formatTimestamp, isUuid, pickText, posterUrl, videoUrl, PLACEHOLDER_ID } from "@/lib/observation/shared";
 
 export function generateStaticParams() {
@@ -41,7 +41,7 @@ async function LessonView({ params }: { params: PageProps<"/[locale]/observation
   if ("unavailable" in access) return <ObservationUnavailable />;
   const t = await getTranslations("Observation");
   const [lesson, observation] = await Promise.all([loadLesson(access.session, id), loadMyObservationForLesson(access.session, access.caps.userId, id)]);
-  if (!lesson.ok || !observation.ok) return <ObservationUnavailable />;
+  if (!lesson.ok || !observation.ok) return <ObservationUnavailable reason={unavailableReason(lesson, observation)} />;
   // Talabaga faqat e'lon qilingan dars; arxivdagi — faqat unda ishi bo'lsa (natijalar sahifasiga).
   if (!lesson.value || (lesson.value.status !== "published" && !observation.value)) notFound();
   const current = lesson.value;
@@ -60,7 +60,7 @@ async function LessonView({ params }: { params: PageProps<"/[locale]/observation
   }
   if (!current.mapId) return <ObservationUnavailable />;
   const map = await loadMap(access.session, current.mapId);
-  if (!map.ok || !map.value) return <ObservationUnavailable />;
+  if (!map.ok || !map.value) return <ObservationUnavailable reason={unavailableReason(map)} />;
 
   const header = (
     <>
@@ -100,7 +100,7 @@ async function LessonView({ params }: { params: PageProps<"/[locale]/observation
   }
 
   const [notes, submissions] = await Promise.all([loadNotes(access.session, mine.id), mine.status === "returned" ? loadSubmissions(access.session, mine.id) : Promise.resolve(null)]);
-  if (!notes.ok || (submissions && !submissions.ok)) return <ObservationUnavailable />;
+  if (!notes.ok || (submissions && !submissions.ok)) return <ObservationUnavailable reason={unavailableReason(notes, submissions)} />;
   const feedback = submissions && submissions.ok ? submissions.value[0]?.reviews[0] : undefined;
 
   return (

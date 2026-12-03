@@ -9,7 +9,7 @@ import { BackLink, Badge, DraftNotice, LESSON_TONE, pageClass, SuccessNotice, ti
 import { ObservationUnavailable } from "@/components/observation/unavailable";
 import { VideoPlayer } from "@/components/observation/video-player";
 import { requireObservationUser } from "@/lib/observation/guard";
-import { loadLesson, loadMaps, loadRubrics } from "@/lib/observation/server";
+import { loadLesson, loadMaps, loadRubrics, unavailableReason } from "@/lib/observation/server";
 import { durationMismatch, formatTimestamp, isUuid, posterUrl, videoUrl, PLACEHOLDER_ID } from "@/lib/observation/shared";
 import { versionOptions } from "../../version-options";
 
@@ -52,7 +52,7 @@ async function EditLesson({
   const format = await getFormatter();
   const search = await searchParams;
   const [lesson, maps, rubrics] = await Promise.all([loadLesson(access.session, id), loadMaps(access.session), loadRubrics(access.session)]);
-  if (!lesson.ok || !maps.ok || !rubrics.ok) return <ObservationUnavailable />;
+  if (!lesson.ok || !maps.ok || !rubrics.ok) return <ObservationUnavailable reason={unavailableReason(lesson, maps, rubrics)} />;
   if (!lesson.value) notFound();
   const current = lesson.value;
   const map = maps.value.find((item) => item.id === current.mapId);
