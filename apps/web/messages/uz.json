@@ -397,6 +397,16 @@
         "create": "Tiklash kodi",
         "codeLabel": "Bir martalik kod (24 soat amal qiladi)",
         "codeNote": "Kod faqat hozir koʻrinadi. Uni foydalanuvchiga xavfsiz yoʻl bilan bering; yangi kod avvalgisini bekor qiladi."
+      },
+      "assignments": {
+        "title": "Modullarga biriktirish",
+        "none": "Biriktirish yoʻq: ekspert hech bir talabaning ishini koʻrmaydi.",
+        "module": "Modul",
+        "institution": "Muassasa",
+        "group": "Guruh (ixtiyoriy)",
+        "assign": "Biriktirish",
+        "revokeShort": "Bekor qilish",
+        "revoke": "Biriktirishni bekor qilish: {assignment}"
       }
     },
     "statuses": {
@@ -413,7 +423,8 @@
       "invalidState": "Holat oʻzgargan: sahifani yangilab, qayta urinib koʻring.",
       "ownAccount": "Oʻz hisobingiz ustida bu amalni bajarib boʻlmaydi.",
       "lastAdmin": "Tizimda kamida bitta faol Admin qolishi kerak.",
-      "failed": "Amal bajarilmadi. Qayta urinib koʻring."
+      "failed": "Amal bajarilmadi. Qayta urinib koʻring.",
+      "assignmentFailed": "Biriktirib boʻlmadi: foydalanuvchi faol ekspert emas yoki bu biriktirish allaqachon bor."
     }
   },
   "Portfolio": {

@@ -2,7 +2,16 @@
 
 import { useTranslations } from "next-intl";
 import { useActionState, useId } from "react";
-import { type AdminActionState, type RecoveryCodeState, recoveryCodeAction, reviewAction, roleAction, setBlockedAction } from "@/app/[locale]/(app)/admin/actions";
+import {
+  type AdminActionState,
+  assignExpertAction,
+  type RecoveryCodeState,
+  recoveryCodeAction,
+  reviewAction,
+  revokeExpertAssignmentAction,
+  roleAction,
+  setBlockedAction,
+} from "@/app/[locale]/(app)/admin/actions";
 import { FormMessage, inputClass } from "@/components/forms/fields";
 import { useHydrated } from "@/lib/use-hydrated";
 
@@ -189,5 +198,109 @@ export function RecoveryCodeForm({ userId, label }: { userId: string; label: str
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * Expert'ning modullarga biriktirilishi (D-64): joriy biriktirishlar (bekor qilish tugmasi bilan) va yangi biriktirish
+ * (modul, muassasa, ixtiyoriy guruh). Expert faqat biriktirilgan muassasa (guruh) talabalarining ishlarini ko'radi.
+ */
+export function ExpertAssignments({
+  expertId,
+  label,
+  assignments,
+  modules,
+  institutions,
+}: {
+  expertId: string;
+  label: string;
+  assignments: { id: string; moduleLabel: string; institutionLabel: string; groupName: string | null }[];
+  modules: { code: string; label: string }[];
+  institutions: { id: string; label: string }[];
+}) {
+  const t = useTranslations("Admin.users.assignments");
+  const [assignState, assign, assigning] = useActionState(assignExpertAction, { attempt: 0 } as AdminActionState);
+  const [revokeState, revoke, revoking] = useActionState(revokeExpertAssignmentAction, { attempt: 0 } as AdminActionState);
+  const hydrated = useHydrated();
+  const busy = assigning || revoking || !hydrated;
+  // Har forma o'z xatosini ko'rsatadi: biri muvaffaqiyatli bo'lsa, ikkinchisining eski xatosi chalg'itmaydi.
+  const assignError = useAdminError(assignState);
+  const revokeError = useAdminError(revokeState);
+  const id = useId();
+
+  return (
+    <section aria-labelledby={`${id}-title`} className="grid gap-3 rounded-xl border border-line px-4 py-3">
+      <h3 id={`${id}-title`} className="text-[0.95rem] font-medium">
+        {t("title")}
+      </h3>
+      {assignments.length === 0 ? (
+        <p className="text-sm text-muted">{t("none")}</p>
+      ) : (
+        <ul className="grid gap-2" aria-label={`${t("title")}: ${label}`}>
+          {assignments.map((item) => {
+            const text = `${item.moduleLabel} — ${item.institutionLabel}${item.groupName ? `, ${item.groupName}` : ""}`;
+            return (
+              <li key={item.id}>
+                <form action={revoke} className="flex flex-wrap items-center gap-3">
+                  <input type="hidden" name="assignmentId" value={item.id} />
+                  <span className="text-sm">{text}</span>
+                  <button type="submit" disabled={busy} className={`${quietButton} min-h-11 px-4 text-sm`} aria-label={t("revoke", { assignment: text })}>
+                    {t("revokeShort")}
+                  </button>
+                </form>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {revokeError && (
+        <p role="alert" className="text-sm text-danger">
+          {revokeError}
+        </p>
+      )}
+      {institutions.length > 0 && (
+        <form action={assign} className="grid gap-2 sm:grid-cols-[1fr_1fr_10rem_auto] sm:items-end">
+          <input type="hidden" name="expertId" value={expertId} />
+          <div>
+            <label htmlFor={`${id}-module`} className="text-sm font-medium">
+              {t("module")}
+            </label>
+            <select id={`${id}-module`} name="moduleCode" className={`${inputClass} mt-1 h-11`} defaultValue={modules[0]?.code}>
+              {modules.map((module) => (
+                <option key={module.code} value={module.code}>
+                  {module.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor={`${id}-institution`} className="text-sm font-medium">
+              {t("institution")}
+            </label>
+            <select id={`${id}-institution`} name="institutionId" className={`${inputClass} mt-1 h-11`} defaultValue={institutions[0]?.id}>
+              {institutions.map((institution) => (
+                <option key={institution.id} value={institution.id}>
+                  {institution.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor={`${id}-group`} className="text-sm font-medium">
+              {t("group")}
+            </label>
+            <input id={`${id}-group`} name="groupName" maxLength={40} className={`${inputClass} mt-1 h-11`} />
+          </div>
+          <button type="submit" disabled={busy} className={quietButton}>
+            {t("assign")}
+          </button>
+        </form>
+      )}
+      {assignError && (
+        <p role="alert" className="text-sm text-danger">
+          {assignError}
+        </p>
+      )}
+    </section>
   );
 }
