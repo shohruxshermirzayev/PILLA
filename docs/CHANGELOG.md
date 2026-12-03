@@ -33,6 +33,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/). Sanalar Toshkent vaqti 
 
 ### Tuzatildi
 
+- Umumiy `FormMessage` muvaffaqiyat xabari: yashil matn yashil fon ustida sahifa fonida kontrast 4,5:1 ga yetmasdi (axe, yorug' mavzu, Admin portfoliosi). Endi matn asosiy rangda, holat — chegara va fonda (WCAG 1.4.3). Qulaylik testlariga muvaffaqiyat xabarlari qo'shildi (kirish sahifasi, Admin portfoliosi; ikki mavzu).
 - Hisob sahifasi Admin seansida (TOTP'dan keyin) ochilmas edi: o'z profili va rollari filtrsiz so'ralgan, Admin esa barcha foydalanuvchilarni ko'radi. Endi so'rovlar foydalanuvchi kaliti bilan cheklangan (brauzer testi topdi).
 - Qulaylik (axe topdi): sarlavhadagi logotip havolasi va til almashtirgich havolalarining nomi ko'rinadigan matnni o'z ichiga olmas edi (WCAG 2.5.3). Endi ko'rinadigan matn nomning boshida, to'liq nom ekran o'quvchi uchun qo'shimcha.
 - Bir tranzaksiyada yozilgan audit yozuvlarining tartibi aniqlanmas edi (vaqti bir xil, identifikator millisekund aniqligida) — bitta test shu sababli ba'zan yiqilardi. Endi tartibni `audit_logs.seq` beradi (D-50).
