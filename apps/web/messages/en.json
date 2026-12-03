@@ -926,7 +926,9 @@
         "create": "Create lesson",
         "save": "Save changes",
         "saving": "Saving…",
-        "saved": "Changes saved."
+        "saved": "Changes saved.",
+        "expectedMinutes": "Lesson length, minutes",
+        "expectedMinutesHint": "For example, 45. It is compared with the video length: a large difference shows a warning."
       },
       "media": {
         "chooseVideo": "Video file (MP4)",
@@ -990,7 +992,9 @@
       "markNoMinors": "No minors appear",
       "markNoMinorsConfirm": "Have you watched the whole video, and do you confirm that no minor (pupil) appears in it?",
       "markMinors": "Minors appear",
-      "markMinorsConfirm": "The lesson will not be published (if it is published, it will close immediately). The file and students' work are not deleted. Continue?"
+      "markMinorsConfirm": "The lesson will not be published (if it is published, it will close immediately). The file and students' work are not deleted. Continue?",
+      "durationShort": "The video runs {video}, but the lesson is set to {expected} minutes. Check that the video is not cut short. This warning does not block publishing.",
+      "durationLong": "The video runs {video} — much longer than the {expected} minutes set for the lesson. Check that the right file was uploaded. This warning does not block publishing."
     },
     "errors": {
       "unavailable": "The data could not be loaded right now. Refresh the page in a moment.",
@@ -1038,7 +1042,8 @@
       "stale": "This work was changed in another tab or on another device. Reload the page.",
       "unavailableTitle": "This page couldn't be opened",
       "signedOut": "Your session has expired. Sign in again to continue.",
-      "rateLimited": "Too many requests. Please try again in a minute."
+      "rateLimited": "Too many requests. Please try again in a minute.",
+      "expectedMinutes": "Enter the lesson length as a whole number from 5 to 240, or leave it empty."
     }
   }
 }

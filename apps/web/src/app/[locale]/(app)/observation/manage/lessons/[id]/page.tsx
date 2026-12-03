@@ -11,7 +11,7 @@ import { ObservationUnavailable } from "@/components/observation/unavailable";
 import { VideoPlayer } from "@/components/observation/video-player";
 import { requireObservationUser } from "@/lib/observation/guard";
 import { loadLesson, loadMaps, loadRubrics } from "@/lib/observation/server";
-import { formatTimestamp, isUuid, posterUrl, videoUrl, PLACEHOLDER_ID } from "@/lib/observation/shared";
+import { durationMismatch, formatTimestamp, isUuid, posterUrl, videoUrl, PLACEHOLDER_ID } from "@/lib/observation/shared";
 import { versionOptions } from "../../version-options";
 
 export function generateStaticParams() {
@@ -63,6 +63,8 @@ async function EditLesson({
   const { count: observationCount } = await access.session.from("po_observations").select("id", { count: "exact", head: true }).eq("lesson_id", current.id);
   const fixed = locked || (observationCount ?? 0) > 0;
 
+  const mismatch = current.hasVideo ? durationMismatch(current.durationSeconds, current.expectedMinutes) : null;
+
   const checklist = [
     { key: "map", ok: map?.status === "approved" },
     { key: "rubric", ok: rubric?.status === "approved" },
@@ -108,6 +110,7 @@ async function EditLesson({
                   instructions: current.instructions ?? "",
                   mapId: current.mapId ?? "",
                   rubricId: current.rubricId ?? "",
+                  expectedMinutes: current.expectedMinutes === null ? "" : String(current.expectedMinutes),
                 }}
                 maps={await versionOptions(maps.value, access.locale)}
                 rubrics={await versionOptions(rubrics.value, access.locale)}
@@ -131,6 +134,15 @@ async function EditLesson({
                   {current.durationSeconds !== null && formatTimestamp(current.durationSeconds)}
                   {current.videoSizeBytes !== null && ` · ${format.number(current.videoSizeBytes / 1024 / 1024, { maximumFractionDigits: 1 })} MB`}
                 </p>
+                {mismatch && (
+                  // TD-5: faqat ogohlantirish — e'lonni to'xtatmaydi (Admin tekshiradi).
+                  <DraftNotice>
+                    {t(mismatch.kind === "short" ? "manage.durationShort" : "manage.durationLong", {
+                      video: formatTimestamp(mismatch.videoSeconds),
+                      expected: mismatch.expectedMinutes,
+                    })}
+                  </DraftNotice>
+                )}
               </div>
             ) : (
               <p className="text-[0.95rem] text-muted">{t("manage.noVideoYet")}</p>

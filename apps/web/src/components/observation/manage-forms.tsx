@@ -33,6 +33,8 @@ export interface LessonFormValues {
   instructions: string;
   mapId: string;
   rubricId: string;
+  /** Kutilgan dars davomiyligi, daqiqa (bo'sh — kiritilmagan). */
+  expectedMinutes: string;
 }
 
 export interface VersionOption {
@@ -54,7 +56,10 @@ export function LessonForm({ values, maps, rubrics, locked }: { values: LessonFo
   const fieldError = (name: string) => (state.error === name ? errorText(state.error) : undefined);
   // Xato bo'lsa forma kiritilgan qiymatlar bilan qayta chiziladi (React forma amalidan keyin maydonlarni tiklaydi).
   const v = { ...values, ...(state.values ?? {}) } as Record<keyof LessonFormValues, string | number | undefined>;
-  const generalError = state.error && !["title", "subject", "grade", "topic", "lessonType", "objective", "description", "instructions", "mapId", "rubricId"].includes(state.error) ? errorText(state.error) : undefined;
+  const generalError =
+    state.error && !["title", "subject", "grade", "topic", "lessonType", "objective", "description", "instructions", "mapId", "rubricId", "expectedMinutes"].includes(state.error)
+      ? errorText(state.error)
+      : undefined;
   // Xato bo'lsa fokus xatoli maydonga (yoki umumiy xabarga) o'tadi: forma qayta chizilganda fokus yo'qolmasin.
   const formRef = useRef<HTMLFormElement>(null);
   useEffect(() => {
@@ -86,7 +91,21 @@ export function LessonForm({ values, maps, rubrics, locked }: { values: LessonFo
           ))}
         </SelectField>
       </div>
-      <TextField id="lesson-topic" name="topic" label={t("topic")} defaultValue={String(v.topic ?? "")} error={fieldError("topic")} maxLength={200} />
+      <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_14rem]">
+        <TextField id="lesson-topic" name="topic" label={t("topic")} defaultValue={String(v.topic ?? "")} error={fieldError("topic")} maxLength={200} />
+        <TextField
+          id="lesson-expected-minutes"
+          name="expectedMinutes"
+          label={t("expectedMinutes")}
+          hint={t("expectedMinutesHint")}
+          optionalLabel={t("optional")}
+          defaultValue={String(v.expectedMinutes ?? "")}
+          error={fieldError("expectedMinutes")}
+          inputMode="numeric"
+          pattern="[0-9]*"
+          maxLength={3}
+        />
+      </div>
       {(["objective", "description", "instructions"] as const).map((name) => (
         <div key={name}>
           <label htmlFor={`lesson-${name}`} className="flex items-baseline justify-between gap-3 text-[0.95rem] font-medium">

@@ -43,7 +43,7 @@ drop function public.po_set_lesson_status(uuid, text);
 drop function public.po_set_lesson_minors(uuid, boolean);
 drop function public.po_set_lesson_consent(uuid, boolean);
 drop function public.po_attach_lesson_media(uuid, text, text, bigint, integer);
-drop function public.po_save_lesson(uuid, text, text, integer, text, text, text, text, text, uuid, uuid);
+drop function public.po_save_lesson(uuid, text, text, integer, text, text, text, text, text, uuid, uuid, integer);
 drop function public.po_set_rubric_status(uuid, text, text);
 drop function public.po_set_map_status(uuid, text, text);
 drop function public.po_update_rubric_draft(uuid, jsonb, jsonb);

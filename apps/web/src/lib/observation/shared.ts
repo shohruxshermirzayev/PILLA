@@ -278,8 +278,24 @@ export interface LessonFields {
   instructions: string | null;
   mapId: string | null;
   rubricId: string | null;
+  /** Darsning kutilgan davomiyligi (daqiqa), ixtiyoriy: video davomiyligi bilan solishtiriladi (TD-5). */
+  expectedMinutes: number | null;
 }
-export type LessonFieldError = "title" | "subject" | "grade" | "topic" | "lessonType" | "objective" | "description" | "instructions" | "mapId" | "rubricId";
+export type LessonFieldError =
+  | "title"
+  | "subject"
+  | "grade"
+  | "topic"
+  | "lessonType"
+  | "objective"
+  | "description"
+  | "instructions"
+  | "mapId"
+  | "rubricId"
+  | "expectedMinutes";
+
+export const EXPECTED_MINUTES_MIN = 5;
+export const EXPECTED_MINUTES_MAX = 240;
 
 export function parseLessonFields(formData: FormData): { ok: true; value: LessonFields } | { ok: false; error: LessonFieldError } {
   const get = (name: string) => {
@@ -306,6 +322,11 @@ export function parseLessonFields(formData: FormData): { ok: true; value: Lesson
   if (mapId && !isUuid(mapId)) return { ok: false, error: "mapId" };
   const rubricId = get("rubricId");
   if (rubricId && !isUuid(rubricId)) return { ok: false, error: "rubricId" };
+  const expected = get("expectedMinutes");
+  const expectedMinutes = expected === "" ? null : Number(expected);
+  if (expectedMinutes !== null && (!/^\d{1,3}$/.test(expected) || expectedMinutes < EXPECTED_MINUTES_MIN || expectedMinutes > EXPECTED_MINUTES_MAX)) {
+    return { ok: false, error: "expectedMinutes" };
+  }
   return {
     ok: true,
     value: {
@@ -319,8 +340,24 @@ export function parseLessonFields(formData: FormData): { ok: true; value: Lesson
       instructions: instructions || null,
       mapId: mapId || null,
       rubricId: rubricId || null,
+      expectedMinutes,
     },
   };
+}
+
+/**
+ * Video davomiyligi darsning kutilgan davomiyligidan sezilarli farq qiladimi (TD-5: kesilgan yoki boshqa video). Farq
+ * chegarasi — kutilgan vaqtning 10 foizi, lekin kamida 3 daqiqa (dars boshi va oxiridagi tayyorgarlik kadrlari uchun).
+ * Bu faqat Admin uchun ogohlantirish: e'lonni to'xtatmaydi. Qiymatlardan biri yo'q bo'lsa (metadata o'qilmagan yoki
+ * kutilgan vaqt kiritilmagan) — null.
+ */
+export function durationMismatch(videoSeconds: number | null, expectedMinutes: number | null): { kind: "short" | "long"; videoSeconds: number; expectedMinutes: number } | null {
+  if (videoSeconds === null || expectedMinutes === null || !Number.isFinite(videoSeconds) || videoSeconds <= 0 || expectedMinutes <= 0) return null;
+  const expectedSeconds = expectedMinutes * 60;
+  const tolerance = Math.max(180, expectedSeconds * 0.1);
+  if (videoSeconds < expectedSeconds - tolerance) return { kind: "short", videoSeconds, expectedMinutes };
+  if (videoSeconds > expectedSeconds + tolerance) return { kind: "long", videoSeconds, expectedMinutes };
+  return null;
 }
 
 /** Media manzillari (server orqali; brauzer Supabase'ga to'g'ridan-to'g'ri murojaat qilmaydi — CSP). */

@@ -192,7 +192,7 @@ export interface ManageState {
   values?: Record<string, string>;
 }
 
-const LESSON_FIELDS = ["title", "subject", "grade", "topic", "lessonType", "objective", "description", "instructions", "mapId", "rubricId"] as const;
+const LESSON_FIELDS = ["title", "subject", "grade", "topic", "lessonType", "objective", "description", "instructions", "mapId", "rubricId", "expectedMinutes"] as const;
 const lessonValues = (formData: FormData) => Object.fromEntries(LESSON_FIELDS.map((name) => [name, formText(formData, name)]));
 
 export async function saveLessonAction(previous: ManageState, formData: FormData): Promise<ManageState> {
@@ -215,6 +215,7 @@ export async function saveLessonAction(previous: ManageState, formData: FormData
     p_instructions: value.instructions,
     p_map_id: value.mapId,
     p_rubric_id: value.rubricId,
+    p_expected_minutes: value.expectedMinutes,
   });
   if (!result.ok) return { attempt: next, error: result.error, values: lessonValues(formData) };
   if (!id) redirect(`/${locale}/observation/manage/lessons/${String(result.data)}?created=1`);

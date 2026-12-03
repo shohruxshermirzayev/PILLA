@@ -926,7 +926,9 @@
         "create": "Darsni yaratish",
         "save": "Oʻzgarishlarni saqlash",
         "saving": "Saqlanmoqda…",
-        "saved": "Oʻzgarishlar saqlandi."
+        "saved": "Oʻzgarishlar saqlandi.",
+        "expectedMinutes": "Dars davomiyligi, daqiqa",
+        "expectedMinutesHint": "Masalan, 45. Video davomiyligi bilan solishtiriladi: farq katta boʻlsa, ogohlantirish chiqadi."
       },
       "media": {
         "chooseVideo": "Video fayl (MP4)",
@@ -990,7 +992,9 @@
       "markNoMinors": "Voyaga yetmaganlar koʻrinmaydi",
       "markNoMinorsConfirm": "Videoni toʻliq koʻrib chiqdingizmi va unda birorta voyaga yetmagan shaxs (oʻquvchi) koʻrinmasligini tasdiqlaysizmi?",
       "markMinors": "Voyaga yetmaganlar koʻrinadi",
-      "markMinorsConfirm": "Dars eʼlon qilinmaydi (eʼlon qilingan boʻlsa — darhol yopiladi). Fayl va talabalar ishi oʻchirilmaydi. Davom etilsinmi?"
+      "markMinorsConfirm": "Dars eʼlon qilinmaydi (eʼlon qilingan boʻlsa — darhol yopiladi). Fayl va talabalar ishi oʻchirilmaydi. Davom etilsinmi?",
+      "durationShort": "Video {video} davom etadi, dars esa {expected} daqiqa deb koʻrsatilgan. Video kesilmaganini tekshiring. Bu ogohlantirish eʼlonni toʻxtatmaydi.",
+      "durationLong": "Video {video} davom etadi — koʻrsatilgan {expected} daqiqadan ancha uzun. Toʻgʻri fayl yuklanganini tekshiring. Bu ogohlantirish eʼlonni toʻxtatmaydi."
     },
     "errors": {
       "unavailable": "Maʼlumotlarni hozir yuklab boʻlmadi. Birozdan keyin sahifani yangilang.",
@@ -1038,7 +1042,8 @@
       "stale": "Bu ish boshqa oyna yoki qurilmada oʻzgartirilgan. Sahifani yangilang.",
       "unavailableTitle": "Sahifani ochib boʻlmadi",
       "signedOut": "Seans tugagan. Davom etish uchun qayta kiring.",
-      "rateLimited": "Juda koʻp soʻrov yuborildi. Bir daqiqadan keyin qayta urinib koʻring."
+      "rateLimited": "Juda koʻp soʻrov yuborildi. Bir daqiqadan keyin qayta urinib koʻring.",
+      "expectedMinutes": "Dars davomiyligini 5 dan 240 gacha butun son bilan kiriting yoki boʻsh qoldiring."
     }
   }
 }

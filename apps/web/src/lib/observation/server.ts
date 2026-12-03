@@ -33,6 +33,8 @@ export interface Lesson {
   description: string | null;
   instructions: string | null;
   durationSeconds: number | null;
+  /** Kutilgan dars davomiyligi (daqiqa; Admin kiritadi, TD-5). */
+  expectedMinutes: number | null;
   hasVideo: boolean;
   hasPoster: boolean;
   videoSizeBytes: number | null;
@@ -48,7 +50,7 @@ export interface Lesson {
 }
 
 const LESSON_COLUMNS =
-  "id, title, subject, grade, topic, lesson_type, objective, description, instructions, duration_seconds, video_path, poster_path, video_size_bytes, map_id, rubric_id, status, consent_confirmed_at, published_at, first_published_at, minors_visible, updated_at";
+  "id, title, subject, grade, topic, lesson_type, objective, description, instructions, duration_seconds, expected_duration_minutes, video_path, poster_path, video_size_bytes, map_id, rubric_id, status, consent_confirmed_at, published_at, first_published_at, minors_visible, updated_at";
 
 const str = (value: unknown) => (typeof value === "string" ? value : null);
 
@@ -64,6 +66,7 @@ function toLesson(row: Record<string, unknown>): Lesson {
     description: str(row.description),
     instructions: str(row.instructions),
     durationSeconds: row.duration_seconds == null ? null : Number(row.duration_seconds),
+    expectedMinutes: row.expected_duration_minutes == null ? null : Number(row.expected_duration_minutes),
     hasVideo: typeof row.video_path === "string",
     hasPoster: typeof row.poster_path === "string",
     videoSizeBytes: row.video_size_bytes == null ? null : Number(row.video_size_bytes),

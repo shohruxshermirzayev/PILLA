@@ -283,6 +283,9 @@ create table public.po_lessons (
   description text,
   instructions text,
   duration_seconds integer,
+  -- Darsning kutilgan davomiyligi (daqiqa, ixtiyoriy; Admin kiritadi): video davomiyligi bilan solishtiriladi — farq katta
+  -- bo'lsa Admin'ga ogohlantirish (kesilgan video, TD-5). E'lonni to'xtatmaydi.
+  expected_duration_minutes smallint,
   video_path text,
   video_size_bytes bigint,
   poster_path text,
@@ -309,6 +312,7 @@ create table public.po_lessons (
   constraint po_lessons_description_length check (description is null or char_length(description) <= 3000),
   constraint po_lessons_instructions_length check (instructions is null or char_length(instructions) <= 3000),
   constraint po_lessons_duration check (duration_seconds is null or duration_seconds between 1 and 21600),
+  constraint po_lessons_expected_duration check (expected_duration_minutes is null or expected_duration_minutes between 5 and 240),
   constraint po_lessons_video_path check (
     video_path is null or video_path = 'lessons/' || id::text || '/' || split_part(video_path, '/', 3)
     and split_part(video_path, '/', 3) ~ '^video-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.mp4$'
@@ -811,7 +815,8 @@ create function public.po_save_lesson(
   p_description text,
   p_instructions text,
   p_map_id uuid,
-  p_rubric_id uuid
+  p_rubric_id uuid,
+  p_expected_minutes integer default null
 ) returns uuid
 language plpgsql
 security definer
@@ -836,10 +841,11 @@ begin
 
   if v_id is null then
     begin
-      insert into public.po_lessons (title, subject, grade, topic, lesson_type, objective, description, instructions, map_id, rubric_id, created_by)
+      insert into public.po_lessons (title, subject, grade, topic, lesson_type, objective, description, instructions, map_id, rubric_id,
+        expected_duration_minutes, created_by)
       values (btrim(coalesce(p_title, '')), btrim(coalesce(nullif(p_subject, ''), 'Ona tili')), p_grade, btrim(coalesce(p_topic, '')), p_lesson_type,
         btrim(coalesce(p_objective, '')), nullif(btrim(coalesce(p_description, '')), ''), nullif(btrim(coalesce(p_instructions, '')), ''),
-        p_map_id, p_rubric_id, (select auth.uid()))
+        p_map_id, p_rubric_id, p_expected_minutes, (select auth.uid()))
       returning id into v_id;
     exception when check_violation or not_null_violation then
       raise exception 'invalid lesson' using errcode = 'invalid_parameter_value';
@@ -872,7 +878,8 @@ begin
       description = nullif(btrim(coalesce(p_description, '')), ''),
       instructions = nullif(btrim(coalesce(p_instructions, '')), ''),
       map_id = p_map_id,
-      rubric_id = p_rubric_id
+      rubric_id = p_rubric_id,
+      expected_duration_minutes = p_expected_minutes
     where id = v_id;
   exception when check_violation or not_null_violation then
     raise exception 'invalid lesson' using errcode = 'invalid_parameter_value';
@@ -890,7 +897,8 @@ begin
       case when l.description is distinct from v_row.description then 'description' end,
       case when l.instructions is distinct from v_row.instructions then 'instructions' end,
       case when l.map_id is distinct from v_row.map_id then 'map' end,
-      case when l.rubric_id is distinct from v_row.rubric_id then 'rubric' end
+      case when l.rubric_id is distinct from v_row.rubric_id then 'rubric' end,
+      case when l.expected_duration_minutes is distinct from v_row.expected_duration_minutes then 'expected_duration' end
     ], null))))
   from public.po_lessons l where l.id = v_id;
   return v_id;
@@ -1632,7 +1640,7 @@ revoke all on function public.po_create_rubric_version(text, jsonb, jsonb) from 
 revoke all on function public.po_update_rubric_draft(uuid, jsonb, jsonb) from public;
 revoke all on function public.po_set_map_status(uuid, text, text) from public;
 revoke all on function public.po_set_rubric_status(uuid, text, text) from public;
-revoke all on function public.po_save_lesson(uuid, text, text, integer, text, text, text, text, text, uuid, uuid) from public;
+revoke all on function public.po_save_lesson(uuid, text, text, integer, text, text, text, text, text, uuid, uuid, integer) from public;
 revoke all on function public.po_attach_lesson_media(uuid, text, text, bigint, integer) from public;
 revoke all on function public.po_set_lesson_consent(uuid, boolean) from public;
 revoke all on function public.po_set_lesson_status(uuid, text) from public;
@@ -1657,7 +1665,7 @@ grant execute on function public.po_create_rubric_version(text, jsonb, jsonb) to
 grant execute on function public.po_update_rubric_draft(uuid, jsonb, jsonb) to authenticated;
 grant execute on function public.po_set_map_status(uuid, text, text) to authenticated;
 grant execute on function public.po_set_rubric_status(uuid, text, text) to authenticated;
-grant execute on function public.po_save_lesson(uuid, text, text, integer, text, text, text, text, text, uuid, uuid) to authenticated;
+grant execute on function public.po_save_lesson(uuid, text, text, integer, text, text, text, text, text, uuid, uuid, integer) to authenticated;
 grant execute on function public.po_attach_lesson_media(uuid, text, text, bigint, integer) to authenticated;
 grant execute on function public.po_set_lesson_consent(uuid, boolean) to authenticated;
 grant execute on function public.po_set_lesson_status(uuid, text) to authenticated;

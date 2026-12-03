@@ -414,6 +414,25 @@ describe('P moduli: pedagogik kuzatuv', () => {
       expect(row!.metadata).toEqual({ status: 'published', changed: ['objective', 'instructions'] });
     });
 
+    it("TD-5: kutilgan dars davomiyligi (daqiqa) ixtiyoriy, 5–240 oralig'ida; o'zgarsa auditda", async () => {
+      const admin = await member('admin');
+      await as(admin, async () => {
+        const lesson = await one<string>("select public.po_save_lesson(null, 'Dars nomi', null, 3, 'Mavzu', 'combined', 'Maqsad matni yetarli uzun', null, null, null, null, 45) as v");
+        expect(await one<number>('select expected_duration_minutes as v from public.po_lessons where id = $1', [lesson])).toBe(45);
+        for (const bad of [4, 241, 0, -45]) {
+          expect(
+            (await expectFailure(db, () => db.query("select public.po_save_lesson($1, 'Dars nomi', null, 3, 'Mavzu', 'combined', 'Maqsad matni yetarli uzun', null, null, null, null, $2)", [lesson, bad]))).code,
+          ).toBe(INVALID);
+        }
+        await db.query("select public.po_save_lesson($1, 'Dars nomi', null, 3, 'Mavzu', 'combined', 'Maqsad matni yetarli uzun', null, null, null, null, 40)", [lesson]);
+        const [row] = await db.query<{ metadata: { changed: string[] } }>("select metadata from public.audit_logs where action = 'po.lesson_updated' order by seq desc limit 1");
+        expect(row!.metadata.changed).toEqual(['expected_duration']);
+        // Parametrsiz chaqiruv (eski imzo) — maydon bo'shaydi; ilova har doim yuboradi.
+        await db.query("select public.po_save_lesson($1, 'Dars nomi', null, 3, 'Mavzu', 'combined', 'Maqsad matni yetarli uzun', null, null, null, null)", [lesson]);
+        expect(await one<number | null>('select expected_duration_minutes as v from public.po_lessons where id = $1', [lesson])).toBeNull();
+      });
+    });
+
     it("qoralama videosi almashtirilsa rozilik bekor bo'ladi (rozilik aniq video uchun)", async () => {
       const admin = await member('admin');
       await as(admin, async () => {

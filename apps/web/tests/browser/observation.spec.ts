@@ -190,6 +190,8 @@ test("Admin: xarita va rubrikani tasdiqlaydi, dars yaratadi, video va muqova yuk
   await page.getByRole("textbox", { name: m.form.topic, exact: true }).fill("Unli tovushlar");
   await page.getByLabel(m.form.objective).fill("O'quvchilar unli tovushlarni eshitib ajrata oladi va misol keltiradi.");
   await page.getByLabel(m.form.instructions).fill("O'qituvchi savollaridan keyin kutish vaqtiga e'tibor bering.");
+  // TD-5: kutilgan dars davomiyligi (video 6 soniya — keyin ogohlantirish chiqadi, e'lon to'xtamaydi).
+  await page.getByRole("textbox", { name: m.form.expectedMinutes }).fill("45");
   await page.getByLabel(m.form.map, { exact: true }).selectOption({ label: `${names.map} — v1 (${o.versionStatus.approved})` });
   await page.getByLabel(m.form.rubric, { exact: true }).selectOption({ label: `${names.rubric} — v1 (${o.versionStatus.approved})` });
   await page.getByRole("button", { name: m.form.create }).click();
@@ -206,6 +208,8 @@ test("Admin: xarita va rubrikani tasdiqlaydi, dars yaratadi, video va muqova yuk
   await expect(page.getByLabel(m.media.replacePoster)).toBeVisible({ timeout: 30_000 });
   // Brauzer o'qigan davomiylik saqlangan (0:06).
   await expect(shown(page, /^0:06/)).toBeVisible();
+  // TD-5: video kutilgan 45 daqiqadan ancha qisqa — Admin'ga ogohlantirish (e'lonni to'xtatmaydi: pastda e'lon qilinadi).
+  await expect(shown(page, fill(m.durationShort, { video: "0:06", expected: 45 }))).toBeVisible();
 
   await page.getByRole("button", { name: m.confirmConsent }).click();
   await expect(shown(page, fill(m.consentGiven, { date: "" }).replace(/\.$/, "").trim())).toBeVisible();

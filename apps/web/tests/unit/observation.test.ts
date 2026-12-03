@@ -5,6 +5,7 @@ import {
   bandIndex,
   canonicalJson,
   clampPosition,
+  durationMismatch,
   formatTimestamp,
   isUuid,
   mapStructureSchema,
@@ -176,7 +177,7 @@ describe("P moduli: vaqt, matn va maydonlar", () => {
     const ok = parseLessonFields(form({}));
     expect(ok).toEqual({
       ok: true,
-      value: { title: "Unli tovushlar", subject: "Ona tili", grade: 1, topic: "Unlilar", lessonType: "new_knowledge", objective: "Unli tovushlarni ajrata oladi", description: null, instructions: null, mapId: null, rubricId: null },
+      value: { title: "Unli tovushlar", subject: "Ona tili", grade: 1, topic: "Unlilar", lessonType: "new_knowledge", objective: "Unli tovushlarni ajrata oladi", description: null, instructions: null, mapId: null, rubricId: null, expectedMinutes: null },
     });
     expect(parseLessonFields(form({ title: "ab" }))).toEqual({ ok: false, error: "title" });
     expect(parseLessonFields(form({ grade: "5" }))).toEqual({ ok: false, error: "grade" });
@@ -365,5 +366,39 @@ describe("P moduli: so'rovlar chegarasi (TD-9)", async () => {
     expect(ruleForFunction("po_review_submission").name).toBe("review");
     expect(ruleForFunction("po_save_lesson").name).toBe("manage");
     expect(ruleForFunction("po_set_map_status").name).toBe("manage");
+  });
+});
+
+describe("P moduli: video davomiyligi va kutilgan dars vaqti (TD-5)", () => {
+  it("farq kutilgan vaqtning 10 foizidan (kamida 3 daqiqa) katta bo'lsa — ogohlantirish", () => {
+    expect(durationMismatch(6, 45)).toEqual({ kind: "short", videoSeconds: 6, expectedMinutes: 45 });
+    // 45 daqiqa uchun chegara max(3, 4,5) = 4,5 daqiqa: 4 daqiqa farq — yo'q, 5 daqiqa — bor.
+    expect(durationMismatch(41 * 60, 45)).toBeNull();
+    expect(durationMismatch(40 * 60, 45)?.kind).toBe("short");
+    expect(durationMismatch(50 * 60, 45)?.kind).toBe("long");
+    expect(durationMismatch(47 * 60, 45)).toBeNull();
+    // Qisqa dars: chegara kamida 3 daqiqa.
+    expect(durationMismatch(8 * 60, 10)).toBeNull();
+    expect(durationMismatch(6 * 60, 10)?.kind).toBe("short");
+  });
+  it("metadata yo'q yoki kutilgan vaqt kiritilmagan — ogohlantirish yo'q, xato ham yo'q", () => {
+    expect(durationMismatch(null, 45)).toBeNull();
+    expect(durationMismatch(600, null)).toBeNull();
+    expect(durationMismatch(Number.NaN, 45)).toBeNull();
+    expect(durationMismatch(0, 45)).toBeNull();
+  });
+  it("forma: kutilgan davomiylik ixtiyoriy, 5–240 butun son", () => {
+    const form = (expected: string) => {
+      const data = new FormData();
+      for (const [name, value] of Object.entries({ title: "Dars nomi", grade: "1", topic: "Mavzu", lessonType: "new_knowledge", objective: "Maqsad matni yetarli uzun", expectedMinutes: expected })) {
+        data.set(name, value);
+      }
+      return parseLessonFields(data);
+    };
+    const ok = form("45");
+    expect(ok.ok && ok.value.expectedMinutes).toBe(45);
+    const empty = form("");
+    expect(empty.ok && empty.value.expectedMinutes).toBeNull();
+    for (const bad of ["4", "241", "45.5", "-5", "abc", "1e2"]) expect(form(bad)).toEqual({ ok: false, error: "expectedMinutes" });
   });
 });

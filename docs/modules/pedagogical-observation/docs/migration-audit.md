@@ -1,14 +1,14 @@
 # P moduli — migratsiyalar auditi (Q-1)
 
-Sana: 2026-12-02. Holat: **asosiy lokal bazaga va production'ga qoʻllanmagan** (egasining qarorlari, 2026-12-02: D-69, D-70). Ekspert koʻrigidan keyin, yakuniy kod va migratsiyalar tekshirilgach, alohida ruxsat soʻrash uchun tayyor holatda saqlanadi (7-boʻlim). Audit faqat alohida sinov stekida (`pilla_iso`) va fayllar ustida bajarildi; asosiy bazaga ulanilmagan.
+Sana: 2026-12-02 (xeshlar 2026-12-03 da yangilandi). Holat: **asosiy lokal bazaga va production'ga qoʻllanmagan** (egasining qarorlari, 2026-12-02: D-69, D-70). Ekspert koʻrigidan keyin, yakuniy kod va migratsiyalar tekshirilgach, alohida ruxsat soʻrash uchun tayyor holatda saqlanadi (7-boʻlim). Audit faqat alohida sinov stekida (`pilla_iso`) va fayllar ustida bajarildi; asosiy bazaga ulanilmagan.
 
 | Fayl | Qatorlar | SHA-256 |
 |---|---|---|
-| `supabase/migrations/20261202100000_pedagogical_observation.sql` | 1677 | `9b9332bc902840d69d8531b66b113b6509b0e8e50ac519b21ce8089f9e91ce6e` |
+| `supabase/migrations/20261202100000_pedagogical_observation.sql` | 1685 | `576e7fc6a7aa432a4ad9c6c7f28fe166f84a27bfc822e729f24b403d549e346e` |
 | `supabase/migrations/20261202100100_po_seed_content.sql` | 13 | `39e22ee5d030571b1f436e261b05ed051e58925ad845c85589e784c3f6465033` |
-| `supabase/rollback/20261202100000_pedagogical_observation.down.sql` | — | `d6a5e07bd451ee5384ca9d0687f05de4b025dd256903524dd836a6f466b9f938` |
+| `supabase/rollback/20261202100000_pedagogical_observation.down.sql` | — | `33d21e172a568246963633aac6c2f1ac04a48555e96e0f52b9b74eacc8e1bd44` |
 
-Xeshlar 2026-12-02 dagi oxirgi holatga tegishli: sxema — navbat sahifalash (TD-2) va validatsiya tenglashtirilgandan keyin; mazmun — rubrika tavsiflari tuzatilgandan keyin. Bu **yakuniy emas**: ekspert tuzatishlaridan keyin qayta hisoblanadi (7.1, 5-band). Qoʻllashdan oldin fayl oʻzgarmaganini `shasum -a 256` bilan tekshiring.
+Xeshlar 2026-12-03 dagi oxirgi holatga tegishli: sxema — kutilgan dars davomiyligi (TD-5) qoʻshilgandan keyin; mazmun — rubrika tavsiflari tuzatilgandan keyin (oʻzgarmagan). Bu **yakuniy emas**: ekspert tuzatishlaridan keyin qayta hisoblanadi (7.1, 5-band). Qoʻllashdan oldin fayl oʻzgarmaganini `shasum -a 256` bilan tekshiring.
 
 **Oʻzgarishlar tarixi (migratsiya hech bir asosiy bazaga qoʻllanmagani uchun faylning oʻzi tahrirlanadi):**
 
@@ -20,6 +20,7 @@ Xeshlar 2026-12-02 dagi oxirgi holatga tegishli: sxema — navbat sahifalash (TD
 | 2026-12-02, validatsiya | `po_map_valid` va `po_rubric_valid` ilovadagi Zod sxemasi bilan tenglashtirildi (yangi `private.po_text_ok`: koʻp tilli matn; `group`, sonlar chegarasi) | Bazadan oʻtib, ilovada tushib qoladigan tuzilma dars sahifalarini buzardi (mustaqil xavfsizlik tekshiruvi) |
 | 2026-12-02, TD-2 | `po_review_queue(p_kind, p_cursor_at, p_cursor_id, p_limit)` — kursor bilan sahifalash (avval 500 qator bilan cheklangan edi); yangi `po_review_counts()` | 500 dan ortiq ishda eskilari navbatda koʻrinmay qolardi |
 | 2026-12-02, mazmun | `20261202100100` qayta yaratildi: rubrikaning 3 ta natija tavsifida bosh harf, «Boshlangʻich» va «Rivojlanayotgan» tavsiflari yakuniy baho bilan ziddiyatsiz qilindi | UX tekshiruvi; mazmun qoralama, ekspert koʻrigiga kiritilgan |
+| 2026-12-03, TD-5 | `po_lessons.expected_duration_minutes smallint` (ixtiyoriy, 5–240, check); `po_save_lesson` ga oxirgi parametr `p_expected_minutes integer default null` (imzo 12 parametrli; grant, revoke va rollback yangilandi); auditda `expected_duration`. Sinov steki: rollback (`-1`) → qayta qoʻllash; PGlite 585, haqiqiy Supabase 616 | Video kesilmaganini tekshirish uchun Admin ogohlantirishi (T-1 tavsiyasi) |
 
 ## 1. Nima qoʻshiladi
 
@@ -79,7 +80,7 @@ Funksiyalar quyidagilarga tayanadi: `private.is_active()`, `private.has_permissi
    - batafsil buyruqlar — 7.3-boʻlim;
    - maʼlumotlar uchun `--data-only` bilan alohida dump.
    - Avvalgi bosqichlarda ham shunday qilingan (`~/PILLA-backups/`).
-2. **Rollback skripti:** `supabase/rollback/20261202100000_pedagogical_observation.down.sql`. U barcha P obyektlarini olib tashlaydi:
+2. **Rollback skripti:** `supabase/rollback/20261202100000_pedagogical_observation.down.sql`. **Faqat `psql -v ON_ERROR_STOP=1 -1` bilan** (bitta tranzaksiya; buyruq skript sarlavhasida). `-1` siz `set local` ishlamaydi va skript yarim yoʻlda toʻxtab, oldingi `drop policy` buyruqlari bajarilib qoladi (sinov stekida 2026-12-03 da kuzatilgan, tiklangan; J-17). U barcha P obyektlarini olib tashlaydi:
    - Storage siyosatlari va bucket;
    - funksiyalar va jadvallar.
 3. **Fayllar bilan himoya:** bucket'da fayl boʻlsa skript **toʻxtaydi**, hech narsa oʻchmaydi. Fayllarni avval Storage API orqali olib tashlash kerak. Fayllar oʻchirilmaydi, bu egasining qarori.

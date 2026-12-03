@@ -51,6 +51,7 @@ async function NewLesson({ params }: { params: PageProps<"/[locale]/observation/
             objective: "",
             description: "",
             instructions: "",
+            expectedMinutes: "",
             mapId: maps.value.find((item) => item.status === "approved")?.id ?? maps.value[0]?.id ?? "",
             rubricId: rubrics.value.find((item) => item.status === "approved")?.id ?? rubrics.value[0]?.id ?? "",
           }}

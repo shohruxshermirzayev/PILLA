@@ -4,6 +4,14 @@ Har bir muhim qaror yoki oʻzgarish: nima, nima uchun, foyda va xavf, qanday tek
 
 ## 2026-12-03 — yakuniy mustahkamlash (production-readiness auditi)
 
+### J-17. TD-5: kutilgan dars davomiyligi va Admin ogohlantirishi
+
+- **Nima:** `po_lessons.expected_duration_minutes` (ixtiyoriy, 5–240), `po_save_lesson` ning oxirgi parametri (standart qiymat — mavjud chaqiruvlar buzilmaydi), formada «Dars davomiyligi, daqiqa». `durationMismatch()`: farq kutilgan vaqtning 10 foizidan, kamida 3 daqiqadan katta boʻlsa, Admin sahifasida ogohlantirish chiqadi (4 tilda).
+- **Ataylab qilinmagan:** eʼlonni bloklash. Metadata oʻqilmasa yuklash avvalgidek «oʻqib boʻlmadi» deb rad etiladi: brauzer oʻqiy olmagan videoni talaba ham koʻra olmaydi. Endi bu cheksiz kutmaydi (20 s, J-15).
+- **Chegara (10 %, kamida 3 daqiqa)** — dizayn qarori. Manba yoʻq, T-1 boʻyicha ekspert yoki egasi oʻzgartirishi mumkin.
+- **Sinov steki:** migratsiya oʻzgargani uchun rollback va qayta qoʻllash bajarildi. Birinchi urinishda rollback `-1` (bitta tranzaksiya) bayrogʻisiz yurgizildi: `set local` ishlamadi, skript bucket oʻchirishda toʻxtadi va oldingi 3 ta `drop policy` sinov stekida bajarilib qoldi. Toʻgʻri buyruq bilan (`-1`, skript sarlavhasidagidek) qayta bajarildi, siyosatlar tiklandi. Asosiy bazaga tegilmagan. Saboq: Q-1 runbook'idagi `-1` majburiy (migration-audit §7).
+- **Tekshiruv:** PGlite 585, haqiqiy Supabase 616 (+1 baza testi), birlik +3, brauzer (Admin testi: 45 daqiqa va 6 soniyalik video — ogohlantirish koʻrinadi, keyin eʼlon qilinadi). Q-1 xeshlari yangilandi.
+
 ### J-16. TD-9: ilova darajasidagi soʻrovlar chegarasi; gateway taklifi
 
 - **Nima:** `lib/observation/rate-limit.ts` — kirgan foydalanuvchi boʻyicha, server xotirasida, sirpanuvchi oyna (joriy va oldingi oyna, vaznli). Barcha P server amallari (`rpc()`), avtosaqlash manzili, video va muqova yoʻli, yuklash yoʻli. Chegaradan oshganda `rateLimited` (429 + `Retry-After`), 4 tilda xabar.
