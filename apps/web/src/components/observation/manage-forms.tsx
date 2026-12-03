@@ -28,7 +28,7 @@ import {
   UPLOAD_SERVER_LIMIT_MS,
   uploadForecast,
 } from "@/lib/observation/shared";
-import { dangerButton, primaryButton, quietButton, textareaClass } from "./ui";
+import { dangerButton, primaryButton, quietButton, SuccessNotice, textareaClass } from "./ui";
 
 /** Kontent boshqaruvi formalari (Admin; qoralamani modul Experti ham tayyorlaydi). Ruxsat va holat qoidalari bazada. */
 
@@ -83,7 +83,7 @@ export function LessonForm({ values, maps, rubrics, locked }: { values: LessonFo
       {values.id && <input type="hidden" name="id" value={values.id} />}
       <input type="hidden" name="locale" value={locale} />
       {generalError && <FormMessage tone="error">{generalError}</FormMessage>}
-      {state.saved && <FormMessage tone="success">{t("saved")}</FormMessage>}
+      {state.saved && <SuccessNotice>{t("saved")}</SuccessNotice>}
       <TextField id="lesson-title" name="title" label={t("title")} defaultValue={String(v.title ?? "")} error={fieldError("title")} maxLength={200} />
       <div className="grid gap-5 sm:grid-cols-3">
         <TextField id="lesson-subject" name="subject" label={t("subject")} defaultValue={String(v.subject ?? "")} error={fieldError("subject")} maxLength={80} />
@@ -480,7 +480,7 @@ export function VersionJsonForm({ kind, id, title, structure, mode }: { kind: "m
       <input type="hidden" name="locale" value={locale} />
       {id && <input type="hidden" name="id" value={id} />}
       {state.error && <FormMessage tone="error">{errorText(state.error)}</FormMessage>}
-      {state.saved && <FormMessage tone="success">{t("saved")}</FormMessage>}
+      {state.saved && <SuccessNotice>{t("saved")}</SuccessNotice>}
       {mode === "create" && <TextField id="version-code" name="code" label={t("code")} hint={t("codeHint")} pattern="[a-z][a-z0-9_]{2,40}" maxLength={41} />}
       <div>
         <label htmlFor="version-title" className="text-[0.95rem] font-medium">
@@ -624,7 +624,7 @@ export function OrphanCleanupPanel({ count, sizeMb }: { count: number; sizeMb: s
           </button>
         </form>
       )}
-      {state.saved && <FormMessage tone="success">{state.count ? t("removed", { count: state.count }) : t("removedNone")}</FormMessage>}
+      {state.saved && <SuccessNotice>{state.count ? t("removed", { count: state.count }) : t("removedNone")}</SuccessNotice>}
       {state.error && (
         <p role="alert" className="text-sm text-danger">
           {errorText(state.error)}

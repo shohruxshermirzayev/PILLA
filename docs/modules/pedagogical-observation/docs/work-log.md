@@ -4,6 +4,13 @@ Har bir muhim qaror yoki oʻzgarish: nima, nima uchun, foyda va xavf, qanday tek
 
 ## 2026-12-03 — yakuniy mustahkamlash (production-readiness auditi)
 
+### J-20. Qoʻshimcha audit: muvaffaqiyat xabarlari kontrasti (WCAG 1.4.3), Admin sahifalari 360 px va axe
+
+- **Topilma (axe, oldindan mavjud):** P sahifalarida muvaffaqiyat xabari sahifa fonida turadi (dars va versiya yaratildi, topshirildi, baholandi). Yashil matn yashil fon ustida **4,25:1** (talab 4,5:1). Avval axe bu holatlarda yurgizilmagan edi.
+- **Yechim:** P uchun `SuccessNotice` (`components/observation/ui.tsx`): matn asosiy rangda, yashil chegara va fon. Umumiy `FormMessage` (`components/forms`, auth moduli bilan umumiy) oʻzgartirilmadi; u yerda ham shu muammo boʻlishi mumkin — **boshqa modul, tegilmadi** (hisobotda qayd etildi).
+- **Qoʻshilgan tekshiruvlar:** axe — Admin dars sahifasida (yangi maydon, ogohlantirish, yuklash bloki), topshirilgandan keyingi natijalar sahifasida, baholangandan keyingi navbatda, yetim fayllar blokida; 360 px — Admin boshqaruvi va dars sahifasi 4 tilda.
+- **Markdown havolalari:** P va nazoratchi hujjatlarida ichki havolalar tekshirildi — 0 ta buzilgan.
+
 ### J-19. TD-7: yetim fayllarni aniqlash va Admin tugmasi bilan tozalash
 
 - **Qachon qoladi:** biriktirish xato berib, oʻchirish ham muvaffaqiyatsiz boʻlganda; eski faylni oʻchirish muvaffaqiyatsiz boʻlganda; server yuklash va biriktirish oraligʻida toʻxtaganda; Expert «voyaga yetmaganlar koʻrinadi» darsiga yuklaganda (oʻchira olmaydi).

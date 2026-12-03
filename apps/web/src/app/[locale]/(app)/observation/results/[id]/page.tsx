@@ -3,9 +3,8 @@ import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/auth/auth-page";
-import { FormMessage } from "@/components/forms/fields";
 import { AnswersView, ReviewView } from "@/components/observation/submission-view";
-import { BackLink, Badge, OBSERVATION_TONE, pageClass, primaryButton, titleClass } from "@/components/observation/ui";
+import { BackLink, Badge, OBSERVATION_TONE, pageClass, primaryButton, SuccessNotice, titleClass } from "@/components/observation/ui";
 import { ObservationUnavailable } from "@/components/observation/unavailable";
 import { Link } from "@/i18n/navigation";
 import { requireObservationUser } from "@/lib/observation/guard";
@@ -87,7 +86,7 @@ async function Results({
 
       {search.submitted === "1" && (
         <div className="mt-5">
-          <FormMessage tone="success">{t("results.submittedMessage")}</FormMessage>
+          <SuccessNotice>{t("results.submittedMessage")}</SuccessNotice>
         </div>
       )}
 

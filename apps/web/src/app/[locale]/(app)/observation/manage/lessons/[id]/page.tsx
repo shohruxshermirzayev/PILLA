@@ -4,9 +4,8 @@ import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/auth/auth-page";
-import { FormMessage } from "@/components/forms/fields";
 import { ConsentButton, LessonForm, LessonStatusButton, MediaUpload, MinorsButton } from "@/components/observation/manage-forms";
-import { BackLink, Badge, DraftNotice, LESSON_TONE, pageClass, titleClass } from "@/components/observation/ui";
+import { BackLink, Badge, DraftNotice, LESSON_TONE, pageClass, SuccessNotice, titleClass } from "@/components/observation/ui";
 import { ObservationUnavailable } from "@/components/observation/unavailable";
 import { VideoPlayer } from "@/components/observation/video-player";
 import { requireObservationUser } from "@/lib/observation/guard";
@@ -86,7 +85,7 @@ async function EditLesson({
       </div>
       {search.created === "1" && (
         <div className="mt-4">
-          <FormMessage tone="success">{t("manage.created")}</FormMessage>
+          <SuccessNotice>{t("manage.created")}</SuccessNotice>
         </div>
       )}
 

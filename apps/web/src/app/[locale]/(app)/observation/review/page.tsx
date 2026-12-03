@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/auth/auth-page";
-import { FormMessage } from "@/components/forms/fields";
-import { Badge, EmptyState, OBSERVATION_TONE, ObservationNav, pageClass, titleClass } from "@/components/observation/ui";
+import { Badge, EmptyState, OBSERVATION_TONE, ObservationNav, pageClass, SuccessNotice, titleClass } from "@/components/observation/ui";
 import { ObservationUnavailable } from "@/components/observation/unavailable";
 import { Link } from "@/i18n/navigation";
 import { requireObservationUser } from "@/lib/observation/guard";
@@ -88,7 +87,7 @@ async function Queue({ params, searchParams }: { params: PageProps<"/[locale]/ob
       <p className="mt-2 max-w-[68ch] text-muted">{t("review.intro")}</p>
       {(search.reviewed === "graded" || search.reviewed === "returned") && (
         <div className="mt-4">
-          <FormMessage tone="success">{t(search.reviewed === "graded" ? "review.gradedMessage" : "review.returnedMessage")}</FormMessage>
+          <SuccessNotice>{t(search.reviewed === "graded" ? "review.gradedMessage" : "review.returnedMessage")}</SuccessNotice>
         </div>
       )}
       <section aria-labelledby="po-waiting" className="mt-8">

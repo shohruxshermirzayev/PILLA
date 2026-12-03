@@ -111,3 +111,15 @@ export function Chevron() {
     </svg>
   );
 }
+
+/**
+ * Muvaffaqiyat xabari (P sahifalari). Matn asosiy rangda: yashil fon ustidagi yashil matn sahifa fonida WCAG 1.4.3
+ * (4,5:1) dan past chiqadi — 4,25:1 (axe, 2026-12-03). Rang ma'nosi chegara va fon bilan saqlanadi.
+ */
+export function SuccessNotice({ children }: { children: ReactNode }) {
+  return (
+    <div role="status" tabIndex={-1} className="rounded-xl border border-[color-mix(in_srgb,var(--success)_45%,transparent)] bg-[color-mix(in_srgb,var(--success)_8%,transparent)] px-4 py-3 text-[0.95rem] leading-snug text-ink">
+      {children}
+    </div>
+  );
+}

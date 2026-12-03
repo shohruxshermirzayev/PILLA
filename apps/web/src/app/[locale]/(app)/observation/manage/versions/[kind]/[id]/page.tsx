@@ -3,9 +3,8 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/auth/auth-page";
-import { FormMessage } from "@/components/forms/fields";
 import { CloneVersionButton, VersionApproveForm, VersionJsonForm, VersionStatusButton } from "@/components/observation/manage-forms";
-import { BackLink, Badge, DraftNotice, pageClass, titleClass, VERSION_TONE } from "@/components/observation/ui";
+import { BackLink, Badge, DraftNotice, pageClass, SuccessNotice, titleClass, VERSION_TONE } from "@/components/observation/ui";
 import { ObservationUnavailable } from "@/components/observation/unavailable";
 import { requireObservationUser } from "@/lib/observation/guard";
 import { loadMap, loadRubric } from "@/lib/observation/server";
@@ -65,7 +64,7 @@ async function VersionDetail({
       </div>
       {search.created === "1" && (
         <div className="mt-4">
-          <FormMessage tone="success">{t("manage.versions.created")}</FormMessage>
+          <SuccessNotice>{t("manage.versions.created")}</SuccessNotice>
         </div>
       )}
       {version.status === "draft" && (

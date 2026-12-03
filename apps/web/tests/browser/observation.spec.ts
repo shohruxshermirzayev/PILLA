@@ -241,6 +241,8 @@ test("Admin: xarita va rubrikani tasdiqlaydi, dars yaratadi, video va muqova yuk
   await expect(shown(page, /^0:06/)).toBeVisible();
   // TD-5: video kutilgan 45 daqiqadan ancha qisqa — Admin'ga ogohlantirish (e'lonni to'xtatmaydi: pastda e'lon qilinadi).
   await expect(shown(page, fill(m.durationShort, { video: "0:06", expected: 45 }))).toBeVisible();
+  // Yangi maydon, ogohlantirish va yuklash bloki — qulaylik tekshiruvi (WCAG 2.2 AA).
+  await expectNoAxeViolations(page);
 
   await page.getByRole("button", { name: m.confirmConsent }).click();
   await expect(shown(page, fill(m.consentGiven, { date: "" }).replace(/\.$/, "").trim())).toBeVisible();
@@ -493,6 +495,8 @@ test("talaba: ma'lumot yo'qolmaydi — «Orqaga» (Activity), javobi yo'qolgan v
   observationId = /results\/([0-9a-f-]{36})/.exec(page.url())![1]!;
   await expect(shown(page, o.results.submittedMessage)).toBeVisible();
   await expect(shown(page, fill(o.results.awaiting, { attempt: 1 }))).toBeVisible();
+  // Muvaffaqiyat xabari sahifa fonida — kontrast (WCAG 1.4.3) va boshqa qoidalar.
+  await expectNoAxeViolations(page);
 });
 
 async function review(decision: "returned" | "graded", levels: [number, number], comment: string) {
@@ -507,6 +511,7 @@ async function review(decision: "returned" | "graded", levels: [number, number],
   await page.getByLabel(decision === "returned" ? o.review.improvements : o.review.strengths, { exact: true }).fill(comment);
   await page.getByRole("button", { name: decision === "returned" ? o.review.return : o.review.grade, exact: true }).click();
   await expect(shown(page, decision === "returned" ? o.review.returnedMessage : o.review.gradedMessage)).toBeVisible();
+  if (decision === "graded") await expectNoAxeViolations(page);
 }
 
 test("Admin qaytaradi, talaba tuzatib qayta topshiradi, Admin baholaydi; natija va tarix ko'rinadi", async () => {
@@ -664,7 +669,7 @@ test("D-68: seans — yaroqsiz cookie, muddati o'tgan (yangilanadi), bekor qilin
   expect((await a.request.get(url, range)).status()).toBe(404);
 });
 
-test("telefon (360 px): bosh sahifa, dars va natijalar gorizontal aylanmaydi (natijalar — 4 tilda)", async () => {
+test("telefon (360 px): bosh sahifa, dars va natijalar; Admin boshqaruvi va dars sahifasi — gorizontal aylanmaydi (4 tilda)", async () => {
   const page = learnerPage;
   await page.setViewportSize({ width: 360, height: 780 });
   try {
@@ -677,6 +682,19 @@ test("telefon (360 px): bosh sahifa, dars va natijalar gorizontal aylanmaydi (na
     }
   } finally {
     await page.setViewportSize({ width: 1280, height: 720 });
+  }
+  // Admin boshqaruvi (yangi maydon va bloklar: dars davomiyligi, ogohlantirish, bog'lanmagan fayllar) — 4 tilda.
+  await adminPage.setViewportSize({ width: 360, height: 780 });
+  try {
+    for (const locale of ["uz", "uz-Cyrl", "ru", "en"]) {
+      for (const path of [`/${locale}/observation/manage`, `/${locale}/observation/manage/lessons/${lessonId}`]) {
+        await adminPage.goto(path);
+        await expect(adminPage.getByRole("heading", { level: 1 }).filter({ visible: true }).first()).toBeVisible();
+        await expectNoHorizontalScroll(adminPage);
+      }
+    }
+  } finally {
+    await adminPage.setViewportSize({ width: 1280, height: 720 });
   }
 });
 
