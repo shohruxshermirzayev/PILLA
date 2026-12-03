@@ -1,29 +1,32 @@
 # P moduli — testlar hisoboti
 
-Sana: 2026-12-02. Tarmoq: `feat/p-pedagogical-observation`. Lokal tekshiruvlar alohida sinov Supabase stekida (`pilla_iso`, portlar 55620–55624) bajarildi; asosiy lokal baza va production'ga tegilmagan.
+Sana: 2026-12-02, yangilangan 2026-12-03. Tarmoq: `feat/p-pedagogical-observation`. Lokal tekshiruvlar alohida sinov Supabase stekida (`pilla_iso`, portlar 55620–55624) bajarildi; asosiy lokal baza va production'ga tegilmagan.
 
-## Natijalar (oxirgi lokal ishga tushirish: 2026-12-02, TD-2 dan keyin)
+## Natijalar (oxirgi lokal ishga tushirish: 2026-12-03, yakuniy mustahkamlashdan keyin)
 
-| Toʻplam | Buyruq | Natija | P moduli ulushi |
+| Toʻplam | Buyruq | Natija | Oldingi (2026-12-02) |
 |---|---|---|---|
-| TypeScript | `tsc --noEmit` (apps/web) | 0 xato | — |
-| ESLint | `eslint` (P fayllari va testlar) | 0 xato, 0 ogohlantirish | — |
-| Tarjimalar | `pnpm i18n:check` | 4 til × 791 kalit, mos | `Observation` nomlar fazosi |
-| Yigʻish | `pnpm build` | Muvaffaqiyatli | 9 sahifa, 2 API yoʻli |
-| Veb birlik testlari | `vitest run` (apps/web) | 269 / 269 | 18 (`tests/unit/observation.test.ts`) + muhit |
-| Supabase sxemasi (PGlite) | `vitest run` (supabase) | 584 oʻtdi, 31 oʻtkazildi (haqiqiy Supabase talab qiladi) | 28 (`pedagogical-observation.test.ts`) + tozalash + RLS roʻyxati |
-| Supabase sxemasi va rollar (haqiqiy Supabase) | `vitest run` + muhit | 615 / 615 | yuqoridagilar + Storage siyosatlari |
-| Veb integratsiya (haqiqiy Supabase) | `pnpm test:integration` | 31 / 31 | regressiya |
-| Yigʻilgan server (e2e) | `pnpm test:e2e` | 49 / 49 | CSP `media-src` tekshiruvi |
-| Brauzer (Playwright, haqiqiy Supabase) | `pnpm test:browser` | 61 oʻtdi, 1 oʻtkazildi (yuklama oʻlchovi, faqat lokal) | 9 (`observation.spec.ts`) + 1 (`observation-load.spec.ts`) |
+| TypeScript | `tsc --noEmit` (apps/web) | 0 xato | 0 |
+| ESLint | `eslint` | 0 xato; 1 ogohlantirish P dan tashqarida (`tests/browser/recover.spec.ts`, tegilmagan) | 0 |
+| Tarjimalar | `pnpm i18n:check` | 4 til × 813 kalit, mos | 791 |
+| Yigʻish | `pnpm build` | Muvaffaqiyatli; yangi yoʻl `POST /api/observation/answers/[id]` | ✅ |
+| Veb birlik testlari | `vitest run` (apps/web) | 282 / 282 | 269 |
+| Supabase sxemasi (PGlite) | `vitest run` (supabase) | 586 oʻtdi, 31 oʻtkazildi (haqiqiy Supabase talab qiladi) | 584 |
+| Supabase sxemasi va rollar (haqiqiy Supabase) | `vitest run` + muhit | 617 / 617 | 615 |
+| Veb integratsiya (haqiqiy Supabase) | `pnpm test:integration` | 31 / 31 | 31 |
+| Yigʻilgan server (e2e) | `pnpm test:e2e` | 54 / 54 (+5: avtosaqlash yoʻli — Origin, tur, hajm, shakl, seanssiz) | 49 |
+| Brauzer (Playwright, haqiqiy Supabase) | `pnpm test:browser` | 64 oʻtdi, 1 oʻtkazildi (yuklama oʻlchovi, faqat lokal) | 61 |
 
-CI chegaralari (`.github/workflows/ci.yml`) shu sonlarga koʻtarildi:
-- PGlite 584 (579 dan);
-- haqiqiy Supabase 615 (610 dan);
-- veb birlik 269 (264 dan);
-- brauzer 61.
+**Barqarorlik:** P brauzer fayli 10 marta ketma-ket oʻtdi (yangilash poygasi tuzatilishidan oldin taxminan har 3–4 yurgizishdan biri yiqilardi).
 
-Migratsiya oʻzgargani uchun sinov stekida rollback → ikkala migratsiyani qayta qoʻllash bajarildi. Yangi rollback skripti tranzaksiya ichida sinaldi.
+**Mutatsion tekshiruvlar (2026-12-03):**
+- Q-1 guard (`restoreChecked`) olib tashlansa, «muvaffaqiyatsiz saqlash + Orqaga» stsenariysi yiqiladi (zaxira oʻchadi).
+- Yuklash tugmasining `useRef` himoyasi olib tashlansa, bir tsikldagi ikki bosish 2 ta soʻrov beradi va test yiqiladi.
+- Avtosaqlash server amali bilan qolganda «chiqishda bazaga yetish» tekshiruvi yiqilgan (tuzatishdan oldingi haqiqiy holat).
+
+CI chegaralari (`.github/workflows/ci.yml`): PGlite 586, haqiqiy Supabase 617, veb birlik 282, e2e 54, brauzer 64.
+
+Migratsiya ikki marta oʻzgardi (TD-5, TD-7): sinov stekida rollback (`psql -1`) va ikkala migratsiyani qayta qoʻllash bajarildi. Birinchi urinishda `-1` qoʻyilmagani sababli rollback yarim yoʻlda toʻxtadi (J-17); toʻgʻri buyruq bilan tiklandi.
 
 ## CI natijalari (GitHub Actions)
 
@@ -38,6 +41,15 @@ Migratsiya oʻzgargani uchun sinov stekida rollback → ikkala migratsiyani qayt
 | Run 106, 107 | `dc74ab2`, `880a5ba` | Bekor qilingan (yangi push, CI navbati) |
 | Run 108 | `bfad441` — TD-2, validatsiya, xato sahifasi (barcha oldingi oʻzgarishlar bilan) | ✅ Muvaffaqiyatli |
 | Run 109 | `e745342` — uchinchi koʻrib chiqish (U-1…U-5), yangi CI chegaralari (PGlite 584, haqiqiy Supabase 615, birlik 269, brauzer 61) | ✅ Muvaffaqiyatli |
+| Run 110, 111 | `0054908`, `97d25e7` (hujjatlar) | ⚪ Bekor qilingan (yangi push, CI navbati) — xato emas |
+| Run 112 | `2216f81` (hujjatlar) | ✅ Muvaffaqiyatli |
+| Run 113 | `beb3ca5` — yakuniy tungi hisobot (hujjat) | ✅ Muvaffaqiyatli |
+| Run 114 | `854868e` — chiqishda saqlash xatosi, Q-1 isboti, seans tugashi (birlik 272, e2e 54, brauzer 62) | ✅ Muvaffaqiyatli |
+| Run 115 | `60ff389` — TD-9 chegarasi (birlik 277, brauzer 63) | ✅ Muvaffaqiyatli |
+| Run 116 | `7c6b08d` — TD-5 (PGlite 585, haqiqiy Supabase 616, birlik 280) | ✅ Muvaffaqiyatli |
+| Run 117 | `8665494` — TD-1 (birlik 282) | ✅ Muvaffaqiyatli |
+| Run 118 | `215e319` — TD-7 (PGlite 586, haqiqiy Supabase 617, brauzer 64) | ✅ Muvaffaqiyatli |
+| Run 119 | `9c199b3` — kontrast, 360 px, axe | ✅ |
 
 **`username-available` testi CI'da muvaffaqiyatli** (Run 98 va 99). CI'da `apps/web/.env.local` yoʻq, shuning uchun bu test u yerda hech qachon muhitga bogʻliq boʻlmagan. Lokal kompyuterda ham tuzatishdan keyin oʻtadi (pastda, «Maʼlum cheklovlar»).
 

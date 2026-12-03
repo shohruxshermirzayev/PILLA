@@ -58,7 +58,9 @@ apps/web/src/
     storage.ts    — Storage oqimi (oʻqish/yuklash), fayl imzosi tekshiruvi
     guard.ts      — sahifa kirish tekshiruvi (kirmagan, faol emas, TOTP, vakolat)
     http.ts       — kichik HTTP yordamchilari (no-store, Origin tekshiruvi)
-  app/api/observation/…            — media yoʻllari (oqim)
+  app/api/observation/…            — media yoʻllari (oqim), avtosaqlash (`answers/[id]`)
+  lib/observation/save.ts          — javoblarni saqlash (versiya, nomaʼlum yozuvlarni solishtirish)
+  lib/observation/rate-limit.ts    — soʻrovlar chegarasi (TD-9; xotirada, foydalanuvchi boʻyicha)
   app/[locale]/(app)/observation/
     actions.ts                      — server amallari (har biri baza funksiyasini chaqiradi)
     page.tsx                        — bosh sahifa va kutubxona
@@ -77,14 +79,15 @@ apps/web/src/
     submission-view.tsx, lesson-library.tsx, ui.tsx, …
 ```
 
-**Avtosaqlash:** javob oʻzgargach 1,5 soniyadan keyin `saveAnswersAction` (bir vaqtda bitta soʻrov; kutayotgan saqlash tugagach navbatdagisi). Sahifa yashirilganda saqlanadi; saqlanmagan oʻzgarish yoki yozilayotgan qayd bilan chiqishda brauzer ogohlantiradi.
+**Avtosaqlash:** javob oʻzgargach 1,5 soniyadan keyin `POST /api/observation/answers/{id}` (route handler; bir vaqtda bitta soʻrov, kutayotgan saqlash tugagach navbatdagisi). Server amali emas: u joriy sahifa manziliga yuboriladi va ilova ichida chiqish paytida bajarilmay qolardi (J-15, brauzer testida isbotlangan). Sahifadan chiqishda (Next Activity sahifani yashirganda) va oyna yashirilganda `fetch` `keepalive` bilan (≤ 60 KB) — soʻrov sahifa almashgandan yoki yopilgandan keyin ham yetib boradi. Saqlanmagan oʻzgarish yoki yozilayotgan qayd bilan chiqishda brauzer ogohlantiradi. Seans tugagan boʻlsa — `signedOut`: tushuntirish va «Qayta kirish».
 
 Maʼlumot yoʻqolmasligi:
 - **Reviziya:** har saqlash `answers_revision` bilan. Boshqa oyna yoki qurilmada yangiroq javob saqlangan boʻlsa, baza `PL002` (`hint: stale`) qaytaradi. Bu oyna yozmaydi, avtosaqlashni toʻxtatadi va foydalanuvchiga tushuntiradi.
   - Server avval bazadagi javoblarni yuborilgani bilan solishtiradi (`canonicalJson`). Ular bir xil boʻlsa, bu ziddiyat emas: oldingi saqlash yozilgan, faqat javobi yoʻqolgan. Versiya qabul qilinadi.
-  - Talaba javobi yoʻqolgan saqlashdan keyin yozishda davom etgan boʻlsa: brauzer «tasdiqlanmagan» javoblarni eslab qoladi (`unacknowledged`). Bazada aynan shular boʻlsa, server yangi javoblarni bazadagi versiya bilan bir marta qayta yozadi. Brauzer testi soʻrovni serverga yetkazib, javobini uzadi; mutatsion tekshiruvda tuzatishsiz test yiqiladi.
+  - Natijasi nomaʼlum yozuvlar (soʻrov yoʻlda, javob yoʻqolgan yoki sahifa yopilgan): brauzer oxirgi 3 tasini eslab qoladi va keyingi soʻrovda yuboradi (`unacknowledged[]`). Bazada shulardan biri tursa, server yangi javoblarni bazadagi versiya bilan bir marta qayta yozadi. Boshqa oyna yoki qurilmaning javobi boʻlsa — `stale`.
 - **Navbat:** saqlashlar qatʼiy navbat bilan ketadi (zanjirlangan promise). Har biri javoblar va versiyani oʻz navbatida oladi. Sahifadan chiqishdagi saqlash ham shu navbat orqali. Oʻzgarish boʻlmasa soʻrov yuborilmaydi.
-- **Zaxira:** saqlanmagan javoblar shu brauzer oynasida (`sessionStorage`, `po.answers.<id>`) saqlanadi va sahifa qayta ochilganda bir marta tiklanadi, faqat reviziya mos kelsa. Muvaffaqiyatli saqlash va topshirishdan keyin oʻchiriladi.
+- **Zaxira:** saqlanmagan javoblar shu brauzer oynasida (`sessionStorage`, `po.answers.<id>`) saqlanadi: versiya va natijasi nomaʼlum yozuvlar bilan. Sahifa qayta ochilganda bir marta tiklanadi (Activity qayta koʻrsatganda — yoʻq; guard mutatsiya bilan isbotlangan). Tiklash sharti: zaxira shu sahifa koʻrgan versiya ustida yoki bazadagi yangiroq versiya aynan shu oynaning nomaʼlum yozuvi (seans tugab qayta kirish).
+  - Muvaffaqiyatli saqlashdan keyin matn oʻchiriladi, faqat matnsiz belgi «saqlangan versiya N» qoladi. Sahifa yangilanganda yangi sahifa oldingi saqlash bazaga yozilishidan oldin chizilgan boʻlsa (poyga), u bir marta qayta yuklanadi. Topshirishda zaxira oʻchiriladi.
   - `sessionStorage` brauzer yopilganda oʻchadi: umumiy kompyuterda keyingi foydalanuvchiga matn qolmaydi.
   - `localStorage` va chiqishda tozalash (auth moduli) oʻrniga shu tanlandi.
 - **Kutilmagan xato:** `observation/error.tsx` — sabab koʻrsatilmaydi; «Qayta urinish» (`retry`) va bosh sahifa; jurnalga faqat `digest`.

@@ -1,13 +1,111 @@
 # FINAL-OVERNIGHT-REPORT — P moduli (Pedagogik kuzatuv)
 
-**Tayyorlangan:** 2026-12-03 ~08:20 (+0500), Claude Code.
+**Yangilangan:** 2026-12-03 (+0500), Claude Code. Ikki qism: **2-qism** — yakuniy mustahkamlash va production-readiness auditi (2026-12-03, yangi); **1-qism** — tungi ish hisoboti (2026-12-03 ~08:20, tarix sifatida saqlangan).
 **Kim uchun:** ChatGPT nazoratchisi va loyiha egasi.
-**Asos:** Git (`git log`, `git status`, `git fetch`), fayllarning oʻzi, 2026-12-03 da qayta yurgizilgan lokal testlar, GitHub Actions sahifasi (Run 101–112) va asosiy lokal bazani faqat oʻqib tekshirish.
+**Asos:** Git, fayllar, sinov stekida (`pilla_iso`) yurgizilgan testlar, GitHub Actions sahifasi, asosiy lokal bazani faqat oʻqib tekshirish.
 **Belgilar:** ✅ tekshirilgan haqiqiy natija · ⏳ kutilmoqda · ❌ bajarilmagan yoki yiqilgan · ⚪ bekor qilingan (xato emas).
 
 Maxfiy qiymatlar (parol, token, kalit, `.env`) bu hujjatda yoʻq.
 
 ---
+
+# 2-qism. Yakuniy mustahkamlash (2026-12-03)
+
+Boshlangʻich holat: HEAD `beb3ca5` (lokal = remote), Run 113 ✅. Oxirgi kod commiti oldin `e745342` edi.
+
+## 2.1 Nima bajarildi (commitlar)
+
+| № | Commit | Turi | Nima | CI |
+|---|---|---|---|---|
+| 1 | `854868e` | kod | **Q-1 va topilgan xato.** Avtosaqlash `POST /api/observation/answers/{id}` ga koʻchdi (server amali sahifadan chiqishda bajarilmasdi), chiqishda `keepalive`; yangilash poygasi (matnsiz «saqlangan versiya» belgisi, 3 tagacha nomaʼlum yozuv); seans tugashi (`signedOut`, «Qayta kirish», tiklash); video metadata 20 s | Run 114 ✅ |
+| 2 | `60ff389` | kod + hujjat | **TD-9.** Foydalanuvchi boʻyicha soʻrovlar chegarasi (xotirada, 429 + `Retry-After`); `gateway-proposal.md` (TD-9, TD-10; qoʻllanmagan) | Run 115 ✅ |
+| 3 | `7c6b08d` | kod + migratsiya | **TD-5.** `expected_duration_minutes`, `po_save_lesson` oxirgi parametri, Admin ogohlantirishi (eʼlonni toʻxtatmaydi); Q-1 xeshlari | Run 116 ✅ |
+| 4 | `8665494` | kod | **TD-1.** Ikki bosish — ikki yuklash xatosi; qolgan vaqt; 5 daqiqalik server chegarasi ogohlantirishi; vaqt chegarasi xabari | Run 117 ✅ |
+| 5 | `215e319` | kod + migratsiya | **TD-7.** `po_media_orphans`, `po_record_media_cleanup`; Admin bloki va tugma (avtomatik emas); Q-1 xeshlari | Run 118 ✅ |
+| 6 | `9c199b3` | kod | **Qulaylik.** Muvaffaqiyat xabarlari kontrasti (4,25:1 → `SuccessNotice`); Admin sahifalari 360 px va axe | ✅ |
+| 7 | *(bu hujjat commiti)* | hujjat | Yakuniy hujjatlar: testlar hisoboti, arxitektura, qoʻllanma, nazoratchi fayllari | chatda aytiladi |
+
+Har bir commitdan keyin push qilindi va CI natijasi tekshirildi. **Push muammosi (yashirilmaydi):** `60ff389` ning birinchi push urinishi `github.com:443` ga ulanish vaqti tugashi (75 s) bilan muvaffaqiyatsiz boʻldi. Ikkinchi urinishda oʻtdi, lokal va remote mos.
+
+## 2.2 Qaysi muammo qanday hal qilindi
+
+| Muammo | Sabab (isbot) | Yechim | Test |
+|---|---|---|---|
+| **Sahifadan chiqishda oxirgi javob saqlanmasdi** (yangi topilma) | Server amali yangi sahifa manziliga yuborilardi, u sahifa toʻplamida amal yoʻq — server HTML qaytarardi («An unexpected response was received from the server»); bazada eski matn | Doimiy route handler + `keepalive` | Brauzer: chiqishdan keyin bazada matn (poll) |
+| **Q-1 isbotlanmagan edi** | Oldingi xulosa («Orqaga» sahifani qayta oʻrnatadi) notoʻgʻri: Activity saqlaydi (DOM belgisi) | Guard saqlandi; isbotlovchi stsenariy | Mutatsiya: guard olib tashlansa test yiqiladi |
+| **Yangilash poygasi → soxta «stale»** (testda takrorlangan, ~25 % yurgizishda) | Yangi sahifa oldingi saqlash bazaga yozilishidan oldin chizilardi; zaxira tozalanib qolardi; faqat oxirgi nomaʼlum yozuv eslab qolinardi | Matnsiz belgi + bir martalik qayta yuklash; 3 tagacha nomaʼlum yozuv; zaxira bazadagi yangiroq oʻz yozuvi ustidan ham tiklanadi | Toʻliq P brauzer fayli 10/10 ketma-ket |
+| **Seans tugaganda «topilmadi»** | RLS qatorni yashiradi | `signedOut`, tushuntirish, qayta kirgach tiklash | Brauzer: cookie oʻchiriladi → qayta kirish → tiklandi, saqlandi |
+| **Ikki bosish — ikki yuklash** (yangi topilma) | Tugma metadata oʻqilayotganda faol | `useRef` himoyasi | Mutatsiya: himoyasiz 2 ta soʻrov |
+| **Metadata cheksiz kutishi** | `loadedmetadata` kelmasligi mumkin | 20 s chegarasi | — (kod koʻrib chiqish) |
+| **Kontrast 4,25:1** (oldindan mavjud, axe topdi) | Yashil matn yashil fon ustida, sahifa fonida | `SuccessNotice` (matn asosiy rangda) | axe: 4 holatda |
+| **TD-9** | Cheklash yoʻq edi | Ilovada chegara; gateway taklifi | Brauzer: 125 soʻrovdan 5 tasi 429; birlik +5 |
+| **TD-5** | Kesilgan videoni aniqlash yoʻq edi | Kutilgan davomiylik va ogohlantirish | Baza, birlik, brauzer |
+| **TD-7** | Yetim fayllarni koʻrish va tozalash yoʻq edi | Aniqlash + Admin tugmasi, qayta tekshirish va audit | Baza (joriy, yosh, boshqa bucket tegilmaydi), brauzer |
+
+## 2.3 Testlar va natijalar (lokal — sinov steki `pilla_iso`)
+
+| Toʻplam | Oʻtdi | Yiqildi | Oʻtkazildi | Oldin → hozir |
+|---|---|---|---|---|
+| TypeScript | 0 xato | — | — | — |
+| ESLint | 0 xato | — | — | 1 ogohlantirish P dan tashqarida (`recover.spec.ts`), tegilmagan |
+| i18n | 813 kalit × 4 til | 0 | — | 791 → 813 |
+| Veb birlik | 282 | 0 | 0 | 269 → 282 |
+| e2e (yigʻilgan server) | 54 | 0 | 0 | 49 → 54 |
+| Veb integratsiya | 31 | 0 | 0 | 31 |
+| PGlite | 586 | 0 | 31 | 584 → 586 |
+| Haqiqiy Supabase | 617 | 0 | 0 | 615 → 617 |
+| Brauzer (Playwright) | 64 | 0 | 1 (oldindan mavjud yuklama oʻlchovi) | 61 → 64 |
+| Barqarorlik | P brauzer fayli 10/10 ketma-ket | — | — | tuzatishdan oldin ~1/4 yiqilardi |
+| Mutatsion tekshiruvlar | Q-1 guard, ikki bosish himoyasi | — | — | ikkalasi ham olib tashlanganda test yiqiladi |
+| Qulaylik | axe (WCAG 2.2 AA) yangi holatlarda, 360 px × 4 til (Admin) | 0 | — | — |
+| Xavfsizlik | yangi yoʻl: Origin, tur, hajm, shakl (e2e); chegara (brauzer); yetim fayllar faqat Admin (baza) | 0 | — | — |
+
+**Bajarilmagan tekshiruvlar:** katta (yuzlab MB) fayl bilan haqiqiy sekin tarmoqda yuklash (TD-6); production muhiti; Run 105 ni qayta ishga tushirish (avtorizatsiya yoʻq); mustaqil (boshqa agent) koʻrib chiqish bu bosqichda qilinmadi.
+
+## 2.4 CI (GitHub Actions)
+
+Run 114 (`854868e`) ✅ · Run 115 (`60ff389`) ✅ · Run 116 (`7c6b08d`) ✅ · Run 117 (`8665494`) ✅ · Run 118 (`215e319`) ✅ · Run 119 (`9c199b3`) ✅. Bekor qilingan run yoʻq: har pushdan oldin oldingi run tugashi kutildi. Run sahifasidagi «1 error» — maʼlum MinIO tasviri (`continue-on-error`, P bilan bogʻliq emas).
+
+## 2.5 Nima hali ochiq
+
+- **Q-1:** migratsiyalar asosiy lokal va production bazaga qoʻllanmagan. Faqat sinov stekida. 2026-12-03 da asosiy baza faqat oʻqib tekshirildi: P migratsiyalari 0 ta. Yangi xeshlar `migration-audit.md` da.
+- **B-05:** huquqiy qaror yoʻq; blok saqlangan, ruxsatlar kengaytirilmagan.
+- **D-68:** shartli tasdiq; TD-1 production qarori kerak.
+- **TD-1:** resumable upload va server chegarasini oshirish — infratuzilma. **TD-6:** katta fayl staging'da sinalmagan.
+- **TD-9:** gateway qismi (IP chegarasi, bir nechta nusxa). **TD-10:** Admin va Expert imzolash yoʻli (Supabase API'ni tashqariga ochmaslik tavsiya etiladi).
+- **TD-7:** tozalash tugmasi bor, lekin production'da bosish — egasining qarori. Davriy avtomatik tozalash yoʻq.
+- **TD-3, TD-4, TD-8;** ekspert koʻrigi, O-1…O-9, E-13.
+- **Boshqa modul:** umumiy `FormMessage` (auth bilan umumiy) xuddi shu kontrast muammosiga ega boʻlishi mumkin. Tegilmadi, egasiga xabar.
+
+## 2.6 Egasining qarori kerak
+
+1. Ekspert paketini yuborish.
+2. Q-1 ruxsati (ekspert xulosasidan keyin).
+3. B-05 huquqiy qaror.
+4. O-1…O-9.
+5. G-1 — Supabase API'ni tashqariga ochmaslik (TD-10 ni yopadi).
+6. G-2 — gateway'da IP chegarasi.
+7. G-3 — `web` nusxalari soni.
+8. TD-1 — production yuklash usuli va tarif (D-68 shartsiz tasdiqi shunga bogʻliq).
+9. TD-7 — production'da tozalashni bajarish va davriy tozalash.
+10. TD-5 chegarasi (10 %, kamida 3 daqiqa) — dizayn qarori, oʻzgartirish mumkin.
+11. Umumiy `FormMessage` kontrasti (boshqa modul).
+
+## 2.7 Production'ga chiqishga nima toʻsqinlik qiladi
+
+1. **Pedagogik mazmun ekspert koʻrigidan oʻtmagan** (AI qoralamasi).
+2. **Migratsiyalar qoʻllanmagan** (Q-1, ruxsat).
+3. **B-05:** voyaga yetmaganlar koʻringan videolar boʻyicha huquqiy asos yoʻq.
+4. **Infratuzilma:** server tanlanmagan (Q-01); gateway (G-1…G-3), TD-1 yuklash usuli, staging'da katta fayl sinovi (TD-6).
+5. **Production deploy taqiqlangan** (alohida ruxsat).
+
+## 2.8 Keyingi eng maqbul qadam
+
+**Egasi ekspert paketini yuborsin.** Bu Q-1 va mazmun ishlarining asosiy toʻsigʻi. Parallel ravishda infratuzilma qarori kerak: G-1 (Supabase API'ni yopish) va TD-1. Claude uchun keyingi texnik qadam: ekspert xulosasi kelgach mazmun tuzatishlari va yangi Q-1 xeshlari.
+
+---
+
+# 1-qism. Tungi ish hisoboti (2026-12-03 ~08:20, oʻzgarishsiz saqlangan)
 
 ## 0. Qisqa xulosa
 
@@ -252,7 +350,7 @@ Hammasi **faqat hujjat**: kod, migratsiya va test fayllari oʻzgarmagan.
 | 111 | `97d25e7` | ⚪ bekor | navbatdagi push sababli — xato emas |
 | 112 | `2216f81` | ✅ | HEAD; uchala hujjat commitini qamraydi |
 
-Bu hisobot commiti push qilingach, yangi run boshlanadi. Uning natijasi bu fayl yozilgan paytda nomaʼlum (⏳) va chatda alohida aytiladi.
+Bu hisobot commiti (`beb3ca5`) uchun **Run 113 ✅** (2026-12-03 tekshirildi; yozilgan paytda nomaʼlum edi).
 
 ---
 

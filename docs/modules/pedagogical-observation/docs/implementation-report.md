@@ -102,11 +102,29 @@ Boshqa modullar va Portfolio'ga tegilmagan. Umumiy test yordamchisiga (`supabase
 3. **B-05:** huquqiy talab.
 4. **D-68:** shartsiz tasdiq uchun TD-1 boʻyicha production qarori (tarif, yuklash usuli).
 5. **Ochiq savollar O-1 … O-9** ([open-questions.md](../expert-review/open-questions.md), B guruhi).
-6. **Infratuzilma:** rate limiting (TD-9), Storage imzolash yoʻlini yopish (TD-10).
+6. **Infratuzilma:** IP boʻyicha rate limiting va bir nechta nusxa (TD-9 qolgan qismi), Storage imzolash yoʻlini yopish (TD-10) — [gateway-proposal.md](gateway-proposal.md), G-1…G-3.
+7. **TD-7:** production'da yetim fayllarni tozalash tugmasini bosish; davriy avtomatik tozalash kerakmi.
 
 ## 8. Qolgan ishlar (keyingi bosqich)
 
 - Production uchun davom ettiriladigan video yuklash (TD-1) va katta fayllarni haqiqiy tarmoqda sinash (TD-6).
 - ~~Baholovchi navbatida sahifalash (TD-2)~~ — bajarildi (`dc74ab2`, kursor bilan; §6).
 - Telefonda boʻlim ichida qayd yozish maydoni (TD-4).
+- ~~Video kesilmaganini tekshirish (TD-5)~~ — bajarildi (2026-12-03, §9).
 - Ekspert xulosasidan keyin mazmun tuzatishlari va namuna tahlillar (E-10).
+
+## 9. Yakuniy mustahkamlash (2026-12-03)
+
+Batafsil: [ish jurnali](work-log.md) J-15…J-20, [testlar hisoboti](testing-report.md).
+
+| Yoʻnalish | Natija | Commit |
+|---|---|---|
+| Q-1 (tiklash) | Brauzer testi va mutatsiya bilan isbotlandi: Activity sahifani saqlaydi; muvaffaqiyatsiz saqlash + «Orqaga» — zaxira oʻchmaydi | `854868e` |
+| Topilgan xato: chiqishda saqlanmaslik | Avtosaqlash server amalidan `POST /api/observation/answers/{id}` ga, chiqishda `keepalive`. Yangilash poygasi va seans tugashi bilan tiklash tuzatildi | `854868e` |
+| TD-9 | Ilovada foydalanuvchi boʻyicha chegara (429 + `Retry-After`); gateway taklifi (qoʻllanmagan) | `60ff389` |
+| TD-5 | Kutilgan dars davomiyligi va Admin ogohlantirishi (eʼlonni toʻxtatmaydi) | `7c6b08d` |
+| TD-1 | Ikki bosish — ikki yuklash xatosi tuzatildi; qolgan vaqt, 5 daqiqalik chegara ogohlantirishi, vaqt chegarasi xabari. Resumable upload yoʻq (D-70) | `8665494` |
+| TD-7 | Yetim fayllarni aniqlash; Admin tugmasi bilan xavfsiz tozalash (avtomatik emas) | `215e319` |
+| Qulaylik | Muvaffaqiyat xabarlari kontrasti 4,25:1 → `SuccessNotice`; Admin sahifalari 360 px va axe | `9c199b3` |
+
+**Ochiq qolganlar:** Q-1 qoʻllash (ruxsat), ekspert koʻrigi, B-05, O-1…O-9, D-68 shartsiz tasdiq (TD-1 production qarori), TD-9 gateway qismi, TD-10, TD-6 (katta fayl staging'da), TD-4, TD-3, TD-8.

@@ -2,6 +2,28 @@
 
 Yangilari yuqorida.
 
+## CP-6 — yakuniy mustahkamlash va production-readiness auditi (2026-12-03)
+
+- **Commitlar va CI:**
+  - `854868e` (Run 114 ✅), `60ff389` (115 ✅), `7c6b08d` (116 ✅);
+  - `8665494` (117 ✅), `215e319` (118 ✅), `9c199b3` (119 ✅).
+  - Har pushdan keyin CI tekshirildi.
+  - Bitta push urinishi GitHub ulanish timeout'i bilan tugadi, ikkinchisi oʻtdi.
+- **Topilgan va tuzatilgan:**
+  - chiqishda saqlanmaslik (server amali → route handler + `keepalive`);
+  - yangilash poygasi (soxta «stale»);
+  - seans tugashi;
+  - ikki bosish — ikki yuklash;
+  - metadata kutishi;
+  - kontrast 4,25:1.
+- **Yangi:** TD-9 (ilovada chegara), TD-5, TD-1 yumshatish, TD-7 (aniqlash + Admin tugmasi).
+- **Isbotlar:**
+  - Q-1 va ikki bosish himoyasi mutatsiya bilan tekshirildi;
+  - P brauzer fayli 10/10 ketma-ket.
+- **Lokal testlar:** birlik 282, e2e 54, integratsiya 31, PGlite 586 (+31), haqiqiy Supabase 617, brauzer 64 (+1), i18n 813×4.
+- **Sinov steki:** migratsiya ikki marta qayta qoʻllandi. Bir marta rollback `-1` siz yurgizildi va yarim yoʻlda toʻxtadi; tiklandi (J-17).
+- **Asosiy baza:** faqat oʻqib tekshirildi, oʻzgarishsiz.
+
 ## CP-5 — yakuniy tungi audit va hisobot (2026-12-03 ~08:20)
 
 - Faqat tekshiruv va hujjat: kod oʻzgartirilmadi.
