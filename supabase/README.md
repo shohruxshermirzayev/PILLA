@@ -64,6 +64,14 @@ Bir vaqtda bajariladigan amallar (ikki Admin bir-birining rolini olib tashlashi)
 
 Yangi migratsiya: `migrations/<YYYYMMDDHHMMSS>_<nom>.sql` faylini yarating, test yozing, ikkala yo'lda tekshiring.
 
+## Bir nechta lokal stek (asosiy va sinov)
+
+Bitta kompyuterda ikkita lokal Supabase ishlashi mumkin: asosiy (`project_id: pilla`, 54321–54324) va testlar uchun alohida sinov steki (boshqa `project_id` va portlar). Ular bir-biridan ajratilgan bo'lishi shart:
+
+- **JWT imzo kaliti.** Supabase CLI barcha lokal steklarga bir xil standart kalitni beradi: bir stekning tokeni ikkinchisida ham imzo bo'yicha o'tadi (`getClaims` foydalanuvchi bazada borligini so'ramaydi). Sinov stekiga o'z kaliti beriladi: `supabase gen signing-key --algorithm ES256 --workdir <sinov papkasi>` (natija — kalit massivi, `[ ... ]`), fayl sinov stekining `supabase/signing_keys.json` ga (huquqi 600, repozitoriyga emas) va sinov konfiguratsiyasiga `"auth": { "signing_keys_path": "./signing_keys.json" }`; keyin faqat shu stek `supabase stop --workdir <sinov papkasi>` (ma'lumot saqlanadi; `--no-backup` va `--all` ishlatilmaydi) va `supabase start --workdir <sinov papkasi>`. Tekshirish: ikkala stekning `/auth/v1/.well-known/jwks.json` dagi `kid` farq qiladi. Asosiy stekning kaliti o'zgartirilmaydi.
+- **Seans cookie'si.** Bir brauzerda ikkala stek bilan `localhost:3000` orqali ishlaganda sinov muhitining `apps/web/.env.local` iga `SESSION_COOKIE_SCOPE=iso` qo'shiladi: seans `pilla-iso-session` da saqlanadi, asosiy muhitning `pilla-session` cookie'si o'qilmaydi va o'zgartirilmaydi. Asosiy muhitda bu qiymat berilmaydi (cookie nomi va mavjud seanslar o'zgarmaydi).
+- **Boshqa muhitdan qolgan seans** (masalan, kalit ajratilishidan oldin berilgan token) hisob sahifasida «Seans eskirgan» deb ko'rsatiladi va «Chiqish va qayta kirish» tugmasi beriladi (`apps/web/src/lib/account.ts`, `resolveMissingProfile`).
+
 ## Qoidalar
 
 1. **Ochiq ro'yxatdan o'tish o'chiq.** Hisobni faqat server yaratadi; Admin tasdiqlamaguncha hisob hech qanday ma'lumot ko'rmaydi (D-31).

@@ -32,6 +32,12 @@ const serverEnvSchema = z.object({
    * undan chapdagi yozuvlarni mijozning o'zi yozgan bo'lishi mumkin. Berilmasa — 1.
    */
   TRUSTED_PROXY_COUNT: optional(z.coerce.number().int().min(0).max(5)),
+  /**
+   * Seans cookie'sining doirasi (faqat lokal va sinov muhitlari). Berilsa cookie nomi `pilla-<doira>-session`,
+   * berilmasa `pilla-session`. Bir brauzerda bir nechta lokal Supabase (asosiy va sinov steki) bilan ishlaganda
+   * bir muhitning seansi ikkinchisiga o'tmaydi. Ishchi serverda berilmaydi.
+   */
+  SESSION_COOKIE_SCOPE: optional(z.string().regex(/^[a-z0-9]{1,16}$/)),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
@@ -71,4 +77,14 @@ export function requireSecretKey(): string {
   const key = serverEnv().SUPABASE_SECRET_KEY;
   if (!key) throw new EnvironmentError(["SUPABASE_SECRET_KEY"]);
   return key;
+}
+
+/**
+ * Seans cookie'si doirasi. Faqat shu o'zgaruvchi o'qiladi: boshqa qiymatlar yo'qligi cookie nomini aniqlashga
+ * xalal bermaydi (proxy sozlanmagan muhitda ham ishlaydi). Noto'g'ri qiymat jim e'tiborsiz qoldirilmaydi — xato.
+ */
+export function sessionCookieScope(): string | null {
+  const parsed = serverEnvSchema.shape.SESSION_COOKIE_SCOPE.safeParse(process.env.SESSION_COOKIE_SCOPE);
+  if (!parsed.success) throw new EnvironmentError(["SESSION_COOKIE_SCOPE"]);
+  return parsed.data ?? null;
 }

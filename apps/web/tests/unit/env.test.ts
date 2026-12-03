@@ -36,6 +36,14 @@ describe("Server muhit o'zgaruvchilari", () => {
     },
   );
 
+  it("seans cookie'si doirasi ixtiyoriy: kichik harf va raqam, 16 belgigacha", () => {
+    expect(parseServerEnv({ ...valid, SESSION_COOKIE_SCOPE: "iso" })).toMatchObject({ SESSION_COOKIE_SCOPE: "iso" });
+    expect(parseServerEnv({ ...valid, SESSION_COOKIE_SCOPE: "" })).toEqual(valid);
+    for (const scope of ["ISO", "iso-1", "x".repeat(17)]) {
+      expect(() => parseServerEnv({ ...valid, SESSION_COOKIE_SCOPE: scope })).toThrowError(EnvironmentError);
+    }
+  });
+
   it("juda qisqa kalit rad etiladi", () => {
     expect(() => parseServerEnv({ ...valid, SUPABASE_PUBLISHABLE_KEY: "qisqa" })).toThrowError(EnvironmentError);
     expect(() => parseServerEnv({ ...valid, SUPABASE_SECRET_KEY: "qisqa" })).toThrowError(EnvironmentError);
