@@ -199,9 +199,40 @@ test("Admin: xarita va rubrikani tasdiqlaydi, dars yaratadi, video va muqova yuk
   lessonId = /lessons\/([0-9a-f-]{36})/.exec(page.url())![1]!;
   await expect(shown(page, m.created)).toBeVisible();
 
-  await page.getByLabel(m.media.chooseVideo).setInputFiles(VIDEO);
+  // TD-1: sekin tarmoq (CDP bilan yuklash tezligi ~1 KB/s, 1 MB lik video) — qolgan vaqt va server chegarasi (5 daqiqa) haqida
+  // oldindan ogohlantirish; «Bekor qilish» yuklashni to'xtatadi (fayl qolmaydi — baza testlari va J-3).
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Network.enable");
+  await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: 1000 });
+  // 1 MB lik video: sinov videosi + MP4 «free» qutisi (to'g'ri tuzilma — brauzer davomiylikni o'qiydi, server imzoni qabul qiladi).
+  const padding = 1024 * 1024;
+  const freeBox = Buffer.alloc(padding);
+  freeBox.writeUInt32BE(padding, 0);
+  freeBox.write("free", 4, "ascii");
+  await page.getByLabel(m.media.chooseVideo).setInputFiles({ name: "katta-dars.mp4", mimeType: "video/mp4", buffer: Buffer.concat([readFileSync(VIDEO), freeBox]) });
   await page.getByRole("button", { name: m.media.upload, exact: true }).first().click();
+  await expect(shown(page, m.media.slowWarning.split("{minutes}")[0]!)).toBeVisible({ timeout: 20_000 });
+  await expect(shown(page, new RegExp(m.media.remaining.replace("{time}", "\\d+:\\d{2}")))).toBeVisible();
+  await page.getByRole("button", { name: m.media.cancel }).click();
+  await expect(shown(page, m.media.cancelled)).toBeVisible();
+  await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+  await cdp.detach();
+  await page.getByLabel(m.media.chooseVideo).setInputFiles(VIDEO);
+
+  // Ikki marta bosish faqat bitta yuklash so'rovini beradi (fayl tekshirilayotganda ham).
+  let videoUploads = 0;
+  const countUploads = (request: { method(): string; url(): string }) => {
+    if (request.method() === "POST" && request.url().includes("/media?kind=video")) videoUploads += 1;
+  };
+  page.on("request", countUploads);
+  // Ikki bosish bitta sinxron tsiklda (React qayta chizishga ulgurmaydi — eng og'ir holat).
+  await page.getByRole("button", { name: m.media.upload, exact: true }).first().evaluate((button: HTMLButtonElement) => {
+    button.click();
+    button.click();
+  });
   await expect(shown(page, m.media.uploaded)).toBeVisible({ timeout: 30_000 });
+  page.off("request", countUploads);
+  expect(videoUploads).toBe(1);
   await expect(page.getByLabel(m.media.replaceVideo)).toBeVisible();
   await page.getByLabel(m.media.choosePoster).setInputFiles(POSTER);
   await page.getByRole("button", { name: m.media.upload, exact: true }).nth(1).click();

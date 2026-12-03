@@ -402,3 +402,22 @@ describe("P moduli: video davomiyligi va kutilgan dars vaqti (TD-5)", () => {
     for (const bad of ["4", "241", "45.5", "-5", "abc", "1e2"]) expect(form(bad)).toEqual({ ok: false, error: "expectedMinutes" });
   });
 });
+
+describe("P moduli: yuklash davomiyligi bahosi (TD-1)", async () => {
+  const { uploadForecast, UPLOAD_SERVER_LIMIT_MS } = await import("@/lib/observation/shared");
+  it("boshida (3 soniyagacha yoki ma'lumotsiz) baholanmaydi", () => {
+    expect(uploadForecast(1000, 10_000, 2000)).toBeNull();
+    expect(uploadForecast(0, 10_000, 10_000)).toBeNull();
+    expect(uploadForecast(20_000, 10_000, 10_000)).toBeNull();
+  });
+  it("qolgan vaqt joriy tezlik bo'yicha; server chegarasining 90 foizidan oshsa — ogohlantirish", () => {
+    const fast = uploadForecast(50, 100, 10_000)!;
+    expect(fast.remainingMs).toBe(10_000);
+    expect(fast.exceedsLimit).toBe(false);
+    const slow = uploadForecast(10, 100, 30_000)!; // jami 300 s
+    expect(slow.totalMs).toBe(300_000);
+    expect(slow.exceedsLimit).toBe(true);
+    expect(UPLOAD_SERVER_LIMIT_MS).toBe(300_000);
+    expect(uploadForecast(100, 1000, 26_000)!.exceedsLimit).toBe(false); // 260 s < 270 s
+  });
+});

@@ -4,6 +4,17 @@ Har bir muhim qaror yoki oʻzgarish: nima, nima uchun, foyda va xavf, qanday tek
 
 ## 2026-12-03 — yakuniy mustahkamlash (production-readiness auditi)
 
+### J-18. TD-1: mavjud arxitektura doirasidagi yuklash yaxshilanishlari
+
+- **Aniqlangan cheklov:** Node `requestTimeout` = 300 000 ms (Node 24), `next start` uni oʻzgartirmaydi (`next/dist/server/lib/start-server.js` faqat `keepAliveTimeout` ni sozlaydi). Tezlik va hajm: 2 Mbit/s → ~75 MB, 10 Mbit/s → ~375 MB 5 daqiqada.
+- **Topilgan xato:** yuklash tugmasi video metadata oʻqilayotganda (20 s gacha) faol qolardi — ikki bosish ikki parallel yuklash boshlardi. Yechim: `useRef` himoyasi (bir tsikldagi ikki bosish ham), tugma tayyorgarlikda ham bloklanadi. **Mutatsiya:** himoya olib tashlansa brauzer testi 2 ta soʻrovni koʻradi va yiqiladi.
+- **Qoʻshildi:**
+  - qolgan vaqt bahosi («taxminan 8:53 qoldi»);
+  - joriy tezlik boʻyicha umumiy vaqt server chegarasining 90 foizidan oshishi kutilsa — oldindan ogohlantirish va maslahat (720p eksport, tezroq tarmoq);
+  - 408 yoki chegaraga yaqin uzilish — «vaqt chegarasi» xabari (oddiy tarmoq xatosidan farqli).
+- **Ataylab qilinmagan:** resumable (TUS) yuklash va server chegarasini oshirish — infratuzilma va egasining qarori (D-70). Katta fayl (yuzlab MB) bilan haqiqiy sekin tarmoqda sinov yoʻq (TD-6).
+- **Tekshiruv:** birlik (+2, `uploadForecast`); brauzer — CDP bilan yuklash tezligi ~1 KB/s va 1 MB lik video (MP4 `free` qutisi bilan): qolgan vaqt va ogohlantirish koʻrinadi, «Toʻxtatish» ishlaydi; bir tsiklda ikki bosish — bitta soʻrov.
+
 ### J-17. TD-5: kutilgan dars davomiyligi va Admin ogohlantirishi
 
 - **Nima:** `po_lessons.expected_duration_minutes` (ixtiyoriy, 5–240), `po_save_lesson` ning oxirgi parametri (standart qiymat — mavjud chaqiruvlar buzilmaydi), formada «Dars davomiyligi, daqiqa». `durationMismatch()`: farq kutilgan vaqtning 10 foizidan, kamida 3 daqiqadan katta boʻlsa, Admin sahifasida ogohlantirish chiqadi (4 tilda).

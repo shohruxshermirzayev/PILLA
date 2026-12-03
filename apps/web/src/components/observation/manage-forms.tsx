@@ -16,7 +16,17 @@ import {
 } from "@/app/[locale]/(app)/observation/actions";
 import { FormMessage, SelectField, TextField } from "@/components/forms/fields";
 import { useRouter } from "@/i18n/navigation";
-import { LESSON_TYPES, localizedTextSchema, mapStructureSchema, MAX_POSTER_BYTES, MAX_VIDEO_BYTES, rubricStructureSchema } from "@/lib/observation/shared";
+import {
+  formatTimestamp,
+  LESSON_TYPES,
+  localizedTextSchema,
+  mapStructureSchema,
+  MAX_POSTER_BYTES,
+  MAX_VIDEO_BYTES,
+  rubricStructureSchema,
+  UPLOAD_SERVER_LIMIT_MS,
+  uploadForecast,
+} from "@/lib/observation/shared";
 import { dangerButton, primaryButton, quietButton, textareaClass } from "./ui";
 
 /** Kontent boshqaruvi formalari (Admin; qoralamani modul Experti ham tayyorlaydi). Ruxsat va holat qoidalari bazada. */
@@ -178,6 +188,13 @@ export function MediaUpload({ lessonId, kind, hasFile }: { lessonId: string; kin
   const input = useRef<HTMLInputElement>(null);
   const request = useRef<XMLHttpRequest | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
+  // Fayl tekshirilmoqda (davomiylik o'qilmoqda) — tugma shu paytdan bloklanadi (ikki marta bosish ikki yuklash bermasin).
+  const [preparing, setPreparing] = useState(false);
+  const [forecast, setForecast] = useState<{ remainingMs: number; totalMs: number; exceedsLimit: boolean } | null>(null);
+  const startedAt = useRef(0);
+  // Yuklash boshlangan (fayl tekshirilmoqda yoki yuborilmoqda): bir tsiklda ikki bosish ham ikkinchi yuklashni boshlamaydi
+  // (holat — keyingi chizilishda, ref — darhol).
+  const busy = useRef(false);
   const [message, setMessage] = useState<{ tone: "error" | "success"; text: string } | null>(null);
 
   useEffect(() => () => request.current?.abort(), []);
@@ -204,41 +221,48 @@ export function MediaUpload({ lessonId, kind, hasFile }: { lessonId: string; kin
     });
 
   const upload = async () => {
+    if (busy.current) return;
+    busy.current = true;
     const file = input.current?.files?.[0];
     setMessage(null);
-    if (!file) {
-      setMessage({ tone: "error", text: te("fileMissing") });
-      return;
-    }
+    setForecast(null);
+    const stop = (text: string) => {
+      busy.current = false;
+      setMessage({ tone: "error", text });
+    };
+    if (!file) return stop(te("fileMissing"));
     const allowed = kind === "video" ? ["video/mp4"] : ["image/jpeg", "image/png", "image/webp"];
-    if (!allowed.includes(file.type)) {
-      setMessage({ tone: "error", text: te(kind === "video" ? "videoType" : "posterType") });
-      return;
-    }
-    if (file.size > (kind === "video" ? MAX_VIDEO_BYTES : MAX_POSTER_BYTES)) {
-      setMessage({ tone: "error", text: te(kind === "video" ? "videoTooLarge" : "posterTooLarge") });
-      return;
-    }
+    if (!allowed.includes(file.type)) return stop(te(kind === "video" ? "videoType" : "posterType"));
+    if (file.size > (kind === "video" ? MAX_VIDEO_BYTES : MAX_POSTER_BYTES)) return stop(te(kind === "video" ? "videoTooLarge" : "posterTooLarge"));
+    setPreparing(true);
     const duration = kind === "video" ? await readDuration(file) : null;
-    if (kind === "video" && duration === null) {
-      setMessage({ tone: "error", text: te("videoUnreadable") });
-      return;
-    }
+    setPreparing(false);
+    if (kind === "video" && duration === null) return stop(te("videoUnreadable"));
     const xhr = new XMLHttpRequest();
     request.current = xhr;
     xhr.open("POST", `/api/observation/manage/lessons/${lessonId}/media?kind=${kind}`);
     xhr.setRequestHeader("Content-Type", file.type);
     if (duration !== null) xhr.setRequestHeader("x-duration-seconds", String(duration));
     xhr.upload.onprogress = (event) => {
-      if (event.lengthComputable) setProgress(Math.round((event.loaded / event.total) * 100));
+      if (!event.lengthComputable) return;
+      setProgress(Math.round((event.loaded / event.total) * 100));
+      setForecast(uploadForecast(event.loaded, event.total, Date.now() - startedAt.current));
     };
+    // Server so'rovni 300 s dan keyin uzadi (TD-1): shu vaqtga yaqin uzilish — vaqt chegarasi, oddiy tarmoq xatosi emas.
+    const timedOut = () => Date.now() - startedAt.current >= UPLOAD_SERVER_LIMIT_MS * 0.95;
     xhr.onload = () => {
+      busy.current = false;
       setProgress(null);
+      setForecast(null);
       request.current = null;
       if (xhr.status >= 200 && xhr.status < 300) {
         setMessage({ tone: "success", text: t("uploaded") });
         if (input.current) input.current.value = "";
         router.refresh();
+        return;
+      }
+      if (xhr.status === 408 || (xhr.status >= 500 && timedOut())) {
+        setMessage({ tone: "error", text: te("upload.timeout") });
         return;
       }
       let code = "failed";
@@ -252,11 +276,14 @@ export function MediaUpload({ lessonId, kind, hasFile }: { lessonId: string; kin
       setMessage({ tone: "error", text: match ? te(`upload.${match}`) : code === "signedOut" || code === "rateLimited" ? te(code) : te("failed") });
     };
     xhr.onerror = () => {
+      busy.current = false;
       setProgress(null);
+      setForecast(null);
       request.current = null;
-      setMessage({ tone: "error", text: te("upload.network") });
+      setMessage({ tone: "error", text: te(timedOut() ? "upload.timeout" : "upload.network") });
     };
     setProgress(0);
+    startedAt.current = Date.now();
     xhr.send(file);
   };
 
@@ -294,13 +321,21 @@ export function MediaUpload({ lessonId, kind, hasFile }: { lessonId: string; kin
           <div className="h-2 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-label={t("progress")}>
             <div className="h-full bg-primary transition-[width] duration-200" style={{ width: `${progress}%` }} />
           </div>
-          <p className="mt-1 text-sm text-muted tabular-nums">{t("progressValue", { value: progress })}</p>
+          <p className="mt-1 text-sm text-muted tabular-nums">
+            {t("progressValue", { value: progress })}
+            {forecast && ` · ${t("remaining", { time: formatTimestamp(Math.ceil(forecast.remainingMs / 1000)) })}`}
+          </p>
+          {forecast?.exceedsLimit && (
+            <p role="status" className="mt-2 rounded-xl border border-[color-mix(in_srgb,var(--warning)_45%,transparent)] bg-[color-mix(in_srgb,var(--warning)_8%,transparent)] px-3 py-2 text-sm">
+              {t("slowWarning", { minutes: Math.ceil(forecast.totalMs / 60_000) })}
+            </p>
+          )}
         </div>
       )}
       {message && <FormMessage tone={message.tone}>{message.text}</FormMessage>}
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={quietButton} onClick={() => void upload()} disabled={progress !== null}>
-          {progress !== null ? t("uploading") : t("upload")}
+        <button type="button" className={quietButton} onClick={() => void upload()} disabled={progress !== null || preparing}>
+          {progress !== null || preparing ? t("uploading") : t("upload")}
         </button>
         {progress !== null && (
           <button
@@ -309,7 +344,9 @@ export function MediaUpload({ lessonId, kind, hasFile }: { lessonId: string; kin
             onClick={() => {
               request.current?.abort();
               request.current = null;
+              busy.current = false;
               setProgress(null);
+              setForecast(null);
               setMessage({ tone: "error", text: t("cancelled") });
             }}
           >

@@ -366,4 +366,22 @@ export const posterUrl = (lessonId: string, version?: string) => `/api/observati
 
 /** Video yuklash: MP4 (H.264), hajm chegarasi — Storage sozlamasiga qarab; ilova tomonida 2 GiB. */
 export const MAX_VIDEO_BYTES = 2 * 1024 * 1024 * 1024;
+
+/**
+ * Serverning bitta so'rovni qabul qilish chegarasi: Node `requestTimeout` standart qiymati (300 s; `next start` uni
+ * o'zgartirmaydi — TD-1). Yuklash shundan uzoq davom etsa, server ulanishni uzadi.
+ */
+export const UPLOAD_SERVER_LIMIT_MS = 300_000;
+
+/**
+ * Yuklash davomiyligi bahosi (joriy o'rtacha tezlik bo'yicha). Kamida 3 soniya va biroz ma'lumot o'tgach hisoblanadi
+ * (boshidagi tebranish). `exceedsLimit` — umumiy vaqt server chegarasining 90 foizidan oshishi kutilmoqda.
+ */
+export function uploadForecast(loaded: number, total: number, elapsedMs: number): { remainingMs: number; totalMs: number; exceedsLimit: boolean } | null {
+  if (!(loaded > 0) || !(total >= loaded) || elapsedMs < 3000) return null;
+  const rate = loaded / elapsedMs;
+  const remainingMs = (total - loaded) / rate;
+  const totalMs = elapsedMs + remainingMs;
+  return { remainingMs, totalMs, exceedsLimit: totalMs > UPLOAD_SERVER_LIMIT_MS * 0.9 };
+}
 export const MAX_POSTER_BYTES = 5 * 1024 * 1024;

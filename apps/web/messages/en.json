@@ -943,7 +943,9 @@
         "progress": "Upload progress",
         "progressValue": "{value}%",
         "cancel": "Stop",
-        "cancelled": "Upload stopped."
+        "cancelled": "Upload stopped.",
+        "remaining": "about {time} left",
+        "slowWarning": "At this speed the upload will take about {minutes} minutes and may be cut off: the server limit is 5 minutes. Export a smaller video (for example, 720p) or use a faster network."
       },
       "versions": {
         "title": "Map and rubric",
@@ -1036,7 +1038,8 @@
         "notFound": "Lesson not found, or you do not have permission.",
         "uploadFailed": "The file could not be saved. Check the file type and size.",
         "lengthRequired": "The file size could not be determined.",
-        "network": "The connection was lost. Try again."
+        "network": "The connection was lost. Try again.",
+        "timeout": "The upload went over the server time limit (5 minutes) and was cut off. Export a smaller video or try again on a faster network."
       },
       "expertReview": "Describe the expert review in 10–2000 characters: who, when, conclusion.",
       "stale": "This work was changed in another tab or on another device. Reload the page.",

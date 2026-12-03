@@ -943,7 +943,9 @@
         "progress": "Yuklash jarayoni",
         "progressValue": "{value}%",
         "cancel": "Toʻxtatish",
-        "cancelled": "Yuklash toʻxtatildi."
+        "cancelled": "Yuklash toʻxtatildi.",
+        "remaining": "taxminan {time} qoldi",
+        "slowWarning": "Bu tezlikda yuklash taxminan {minutes} daqiqa davom etadi va server chegarasidan (5 daqiqa) oshib, uzilishi mumkin. Videoni kichikroq hajmda (masalan, 720p) eksport qiling yoki tezroq tarmoqdan yuklang."
       },
       "versions": {
         "title": "Xarita va rubrika",
@@ -1036,7 +1038,8 @@
         "notFound": "Dars topilmadi yoki ruxsat yoʻq.",
         "uploadFailed": "Faylni saqlab boʻlmadi. Fayl turi va hajmini tekshiring.",
         "lengthRequired": "Fayl hajmi aniqlanmadi.",
-        "network": "Tarmoq uzildi. Qayta urinib koʻring."
+        "network": "Tarmoq uzildi. Qayta urinib koʻring.",
+        "timeout": "Yuklash server vaqt chegarasidan (5 daqiqa) oshdi va uzildi. Videoni kichikroq hajmda eksport qiling yoki tezroq tarmoqdan qayta urinib koʻring."
       },
       "expertReview": "Ekspert koʻrigi haqida 10–2000 belgi yozing: kim, qachon, xulosa.",
       "stale": "Bu ish boshqa oyna yoki qurilmada oʻzgartirilgan. Sahifani yangilang.",
