@@ -486,17 +486,19 @@ Egasining 15 soatlik avtonom topshirig'i bo'yicha. Hech qaysi branch `develop`/`
 | Branch | Asos | Mazmun | Oxirgi commit | CI |
 |---|---|---|---|---|
 | `feat/portfolio-launch` | `develop` | PR №1 nomzodi (3-bo'lim) | `30a84ba` | Run 91 ✅ |
-| `feat/p-pedagogical-observation` | PL | P moduli; J-21; nazoratchi fayllari; `launch-readiness.md`; `OWNER-ACTIONS.md` | `9505a39` | Run 135 ✅ |
+| `feat/p-pedagogical-observation` | PL | P moduli; J-21; nazoratchi fayllari; `launch-readiness.md` (ekspert biriktirish da'vosi tuzatildi); `OWNER-ACTIONS.md` | `8d1f06d` | ⏳ (CHECKPOINTS) |
 | `fix/p-upload-cancel` | P (`73a4490`) | J-22: bekor qilingan video yuklash biriktirilmaydi | `212f3a7` | Run 130 ✅ |
 | `fix/auth-session-isolation` | P (`73a4490`) | «Seans eskirgan» (`resolveMissingProfile`); `SESSION_COOKIE_SCOPE`; test bazasi himoyasi (fail-closed) | `291edf1` | Run 129 ✅ |
-| `feat/i-integration` | PL | I moduli MVP (Fanlararo integratsiya, AI'siz) | `e711202` | Run 132 ✅ |
-| `fix/form-message-contrast` | PL | Umumiy `FormMessage` muvaffaqiyat kontrasti (axe bilan isbot) | `436e1c7` | ⏳ (CHECKPOINTS) |
+| `feat/i-integration` | PL | I moduli MVP (Fanlararo integratsiya, AI'siz); biriktirilgan Expert brauzer testi; foydalanuvchi qo'llanmasi | `bfbf83a` | Run 140 ✅ |
+| `fix/form-message-contrast` | PL | Umumiy `FormMessage` muvaffaqiyat kontrasti (axe bilan isbot) | `436e1c7` | Run 136 ✅ |
+| `feat/admin-expert-assignments` | PL | Admin → Foydalanuvchilar: ekspertni modul/muassasa/guruhga biriktirish va bekor qilish (D-64; migratsiyasiz, mavjud `assign_expert`) — P va I ekspert oqimining yetishmagan interfeysi | `b27a121` | ⏳ (CHECKPOINTS) |
 | `docs/coordinator-audit` | `develop` | Shu hujjat | shu commit | — |
 
 #### 12.4.2. Tavsiya etilgan PR tartibi va konfliktlar
 
 1. `feat/portfolio-launch` → `develop`.
 2. `fix/form-message-contrast` (PL ustida, kichik; umumiy komponent) — PL'dan keyin.
+2a. `feat/admin-expert-assignments` (PL ustida) — P va I'dan oldin: ikkala modulda ekspert ko'rigi shu interfeysga tayanadi.
 3. `feat/p-pedagogical-observation` + `fix/p-upload-cancel` (J-22) — P.
 4. `fix/auth-session-isolation` (P ustida).
 5. `feat/i-integration` (PL ustida) — P'dan keyin rebase/merge: konflikt kutiladigan umumiy fayllar — `apps/web/messages/*.json` (har biri o'z nomlar fazosi: `Observation`, `Integration`), `components/account/account-sections.tsx` (P: `pedagogy` havolasi; I: `integration` havolasi — S-6 `MODULE_ROUTES` bilan birlashtirish tavsiya), `supabase/tests/rls-defaults.test.ts` (ikkala ro'yxat ham saqlanadi), `supabase/tests/support/api.ts` (tozalash qadamlari), `supabase/tests/support/database.ts` (`hint` — ikkala branchda bir xil o'zgarish), `docs/CHANGELOG.md`, `.github/workflows/ci.yml` (test chegaralari — S-7).
@@ -515,13 +517,14 @@ Asosiy lokal bazani o'zgartiruvchi ikki amal (26 ta test qoldig'ini o'chirish; Q
 
 #### 12.4.5. Birlashtirish mashqi (`git merge-tree`, faqat xotirada; ref va push yo'q)
 
-Tartib: `develop` ← PL ← `fix/form-message-contrast` ← P ← `fix/p-upload-cancel` ← `fix/auth-session-isolation` ← `feat/i-integration` (2026-12-03 holati).
+Tartib: `develop` ← PL ← `fix/form-message-contrast` ← `feat/admin-expert-assignments` ← P ← `fix/p-upload-cancel` ← `fix/auth-session-isolation` ← `feat/i-integration` (2026-12-03 holati, `origin` bo'yicha qayta tekshirildi: admin branch toza birlashadi).
 
 | Qadam | Natija | Yechim |
 |---|---|---|
-| PL, kontrast, P, J-22 | Toza | — |
+| PL, kontrast, admin, P, J-22 | Toza | — |
 | auth | Konflikt: `docs/CHANGELOG.md` | «Tuzatildi» bo'limida ikkala qatorni saqlash |
 | I | Konflikt: `apps/web/messages/{uz,uz-Cyrl,ru,en}.json` | Fayl oxirida ikkita yangi nomlar fazosi (`Observation`, `Integration`) — ikkalasini saqlash; keyin `pnpm i18n:cyrl` va `pnpm i18n:check` |
+| I | Konflikt: `docs/CHANGELOG.md` (admin branch qatori bilan, «Qo'shildi» boshida) | Ikkala qatorni saqlash |
 | I | Konflikt: `apps/web/src/components/account/account-sections.tsx` | P (`pedagogy` → `/observation`, `Account.openModule`) va I (`integration` → `/integration`, `Integration.home.open`) bitta xaritaga: `const MODULE_ROUTES = { pedagogy: "/observation", integration: "/integration" } as const;` — havola matni `Account.openModule` (P kaliti), `Integration.home.open` kerak bo'lmay qoladi (i18n tekshiruvi ishlatilmagan kalitni ushlamaydi — qoldirish yoki olib tashlash). Havola rangi `text-primary` (kontrast) |
 
 Avtomatik birlashadi: `supabase/tests/rls-defaults.test.ts`, `supabase/tests/support/api.ts`, `supabase/tests/support/database.ts` (`hint` o'zgarishi P va I da bir xil). CI test chegaralari: birlashgan `develop` da yangi sonlar bilan (S-7).
