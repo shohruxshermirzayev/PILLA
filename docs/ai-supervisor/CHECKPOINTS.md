@@ -2,6 +2,11 @@
 
 Yangilari yuqorida.
 
+## CP-7 — besh modul agenti uchun jamoa arxitekturasi (2026-12-03)
+
+- [TEAM-ARCHITECTURE.md](TEAM-ARCHITECTURE.md) yaratildi (loyiha, egasi tasdiqlamagan): arxitektura, bogʻlanishlar, rollar, modul kodlari va mavjud kod, umumiy komponentlar, i18n, migratsiya qoidalari, fayl egaligi va taqiqlar, git/PR, birlashtirish tartibi, 13 ta noaniqlik.
+- Worktree va branch yaratilmadi; boshqa modullar kodiga tegilmadi. Faqat hujjat.
+
 ## CP-6 — yakuniy mustahkamlash va production-readiness auditi (2026-12-03)
 
 - **Commitlar va CI:**

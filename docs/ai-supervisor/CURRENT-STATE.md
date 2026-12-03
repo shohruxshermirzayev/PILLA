@@ -43,6 +43,10 @@
 | Barqarorlik | P brauzer fayli 10/10 ketma-ket |
 | CI | Run 114–118 ✅; Run 119 ✅ |
 
+## Jamoa arxitekturasi
+
+- [TEAM-ARCHITECTURE.md](TEAM-ARCHITECTURE.md) — besh modul agenti (P, I, L1, L2, A) uchun loyiha; egasining tasdigʻini va 13-boʻlimdagi noaniqliklar hal boʻlishini kutadi.
+
 ## Ochiq muammolar
 
 - **Q-1:** migratsiyalarni qoʻllash — ruxsat kerak (ekspert koʻrigidan keyin).
