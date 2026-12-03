@@ -2,11 +2,17 @@
 
 Yangilari yuqorida.
 
+## CP-8 — P sahifasi maʼlumot yuklamasdi; I nomi tuzatildi (2026-12-03)
+
+- **Ildiz sabab:** dev server asosiy lokal stekka ulangan, u yerda P migratsiyalari qoʻllanmagan (Q-1, `PGRST205`). Kod tuzatishi `7dee940` (J-21): xato kodi jurnalga yoziladi, «modul bazada yoʻq» holati uchun alohida xabar. Testlar: birlik 286, e2e 54, P va a11y brauzer 19/19.
+- **Lokal muhit (egasi qarori, B variant):** dev server sinov stekiga (`pilla_iso`) ulandi; `.env.local` zaxirasi bor, repoga tushmaydi. Sinov stekida sunʼiy test Admin hisobi yaratildi (parol repoda va hisobotlarda yoʻq).
+- **I modulining nomi — tuzatish:** rasmiy nom «Fanlararo integratsiya (integratsiyalashgan darslar)» (texnik rahbar). CP-7 dagi va `483164d` dagi «Innovatsion va integratsion yondashuv» qaydi bekor qilindi (oʻchirilmadi, tuzatish qaydi qoʻshildi): TEAM-ARCHITECTURE (4.1, N-1), DECISIONS. Kodlar, UI tarjimalari, spetsifikatsiyalar va AI promptlari oʻzgartirilmadi.
+
 ## CP-7 — besh modul agenti uchun jamoa arxitekturasi (2026-12-03)
 
 - [TEAM-ARCHITECTURE.md](TEAM-ARCHITECTURE.md) yaratildi (loyiha, egasi tasdiqlamagan): arxitektura, bogʻlanishlar, rollar, modul kodlari va mavjud kod, umumiy komponentlar, i18n, migratsiya qoidalari, fayl egaligi va taqiqlar, git/PR, birlashtirish tartibi, 13 ta noaniqlik.
 - Worktree va branch yaratilmadi; boshqa modullar kodiga tegilmadi. Faqat hujjat.
-- Egasi I modulining nomini tasdiqladi: «Innovatsion va integratsion yondashuv» → N-1 yopildi (DECISIONS). Kod va UI matni oʻzgartirilmadi.
+- Egasi I modulining nomini tasdiqladi: «Innovatsion va integratsion yondashuv» → N-1 yopildi (DECISIONS). Kod va UI matni oʻzgartirilmadi. *(Keyin tuzatildi — CP-8: rasmiy nom «Fanlararo integratsiya (integratsiyalashgan darslar)».)*
 
 ## CP-6 — yakuniy mustahkamlash va production-readiness auditi (2026-12-03)
 

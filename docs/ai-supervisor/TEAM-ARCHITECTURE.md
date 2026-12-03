@@ -108,12 +108,14 @@ Ikki joyda belgilangan; ular **oʻzgartirilmaydi**.
 | Agent | Modul (rasmiy nom, MODULE_SPECIFICATIONS) | Baza kodi (`v2/access.ts` `MODULES`, `expert_assignments`) | UI kodi (`platform.ts` `MODULES`) |
 |---|---|---|---|
 | P | Pedagogik kuzatuv | `pedagogical_observation` | `pedagogy` |
-| I | Innovatsion va integratsion yondashuv asosida amaliy darslar | `innovative_lessons` | `integration` |
+| I | **Fanlararo integratsiya (integratsiyalashgan darslar)** — rasmiy nom (texnik rahbar, 2026-12-03). Spetsifikatsiyada: «Innovatsion va integratsion yondashuv asosida amaliy darslar» | `innovative_lessons` | `integration` |
 | L1 | Lingvistik bilimlarni mustahkamlash | `linguistic_knowledge` | `linguistics` |
 | L2 | Loyiha asosida mustaqil taʼlim | `project_learning` | `projects` |
 | A | Amaliyotga joriy qilish | `practice_portfolio` | `practice` |
 
-> **I modulining nomi (egasi tasdiqladi, 2026-12-03):** «Innovatsion va integratsion yondashuv». Spetsifikatsiya va UI matnidagi toʻliq nom — «Innovatsion va integratsion yondashuv asosida amaliy darslar». Avvalgi topshiriqdagi «Fanlararo integratsiya» nomi notoʻgʻri, ishlatilmaydi. Kodlar (`innovative_lessons`, `integration`) oʻzgarmaydi (N-1 yopildi).
+> *(Eskirgan qayd — quyidagi tuzatishga qarang.)* **I modulining nomi (egasi tasdiqladi, 2026-12-03):** «Innovatsion va integratsion yondashuv». Spetsifikatsiya va UI matnidagi toʻliq nom — «Innovatsion va integratsion yondashuv asosida amaliy darslar». Avvalgi topshiriqdagi «Fanlararo integratsiya» nomi notoʻgʻri, ishlatilmaydi. Kodlar (`innovative_lessons`, `integration`) oʻzgarmaydi (N-1 yopildi).
+
+> **Tuzatish (texnik rahbar, 2026-12-03):** I modulining rasmiy nomi — «Fanlararo integratsiya (integratsiyalashgan darslar)». «Innovatsion va integratsion yondashuv» rasmiy modul nomi emas; u konseptual tavsif sifatida ishlatilishi mumkin. Yuqoridagi qayd (`483164d`) shu bilan bekor qilinadi. Kodlar (`innovative_lessons`, `integration`) oʻzgarmaydi. Spetsifikatsiyalar, umumiy UI tarjimalari (`Home.modules.integration`) va AI promptlari hali yangilanmagan — koordinator va AI egasi bilan alohida.
 
 ### 4.2. Mavjud kod
 
@@ -400,7 +402,7 @@ Egasining alohida ruxsatisiz quyidagilar **bajarilmaydi**:
 
 | № | Masala | Nima maʼlum | Kim hal qiladi |
 |---|---|---|---|
-| N-1 | I modulining nomi | ✅ **Yopildi (2026-12-03):** egasi tasdiqladi — «Innovatsion va integratsion yondashuv» (toʻliq: «… asosida amaliy darslar», `innovative_lessons`). «Fanlararo integratsiya» ishlatilmaydi | Egasi (hal qilindi) |
+| N-1 | I modulining nomi | ✅ **Yopildi (2026-12-03):** egasi tasdiqladi — «Innovatsion va integratsion yondashuv» (toʻliq: «… asosida amaliy darslar», `innovative_lessons`). «Fanlararo integratsiya» ishlatilmaydi. **Tuzatish (texnik rahbar, 2026-12-03):** rasmiy nom — «Fanlararo integratsiya (integratsiyalashgan darslar)»; «Innovatsion va integratsion yondashuv» — konseptual tavsif; oldingi qayd bekor | Egasi (hal qilindi), texnik rahbar (tuzatildi) |
 | N-2 | L1 va L2 belgilari | Spetsifikatsiyada ikkalasi ham «L»; L1 = Lingvistika, L2 = Loyihalar deb topshiriqdan olindi | Egasi (tasdiqlash) |
 | N-3 | I, L1, L2, A marshrutlari, jadval prefikslari, bucket nomlari | Hech biri tanlanmagan (4.3 — taklif) | Koordinator + egasi |
 | N-4 | Tarjimalarni modul boʻyicha alohida fayllarga ajratish | Hozir bitta fayl; ajratish umumiy `request.ts` ni oʻzgartiradi | Koordinator |
