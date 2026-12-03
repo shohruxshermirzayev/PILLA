@@ -39,7 +39,7 @@ Fanlar (14) va metodlar (14) ro'yxati — interfeys uchun ma'lumotnoma, rasmiy s
 | Baza (PGlite) | `supabase/tests/innovative-lessons.test.ts` | 19 / 19 — rollar, RLS, holatlar, tekshiruvlar, reviziya, audit, o'z ishini ko'rib chiqish taqiqi |
 | API huquqlari | `supabase/tests/rls-defaults.test.ts` | yangi funksiyalar va jadval ro'yxatda |
 | Veb birlik | `apps/web/tests/unit/integration.test.ts` | 19 / 19 — forma tahlili; fanlar va metodlar migratsiyadagi bilan aynan teng |
-| Brauzer | `apps/web/tests/browser/integration.spec.ts` | 4 / 4 — to'liq oqim (talaba → Admin qaytaradi → tuzatish → tasdiqlash), qoralama va o'chirish, boshqa talaba ko'rmaydi, biriktirilmagan Expert ko'rmaydi, axe, 360 px × 4 til |
+| Brauzer | `apps/web/tests/browser/integration.spec.ts` | 5 / 5 — to'liq oqim (talaba → Admin qaytaradi → tuzatish → tasdiqlash), qoralama va o'chirish, boshqa talaba ko'rmaydi, biriktirilgan Expert o'z muassasasi talabasining rejasini qaytaradi, biriktirilmagan Expert ko'rmaydi, axe, 360 px × 4 til |
 
 ## Ochiq masalalar (egasi yoki koordinator)
 

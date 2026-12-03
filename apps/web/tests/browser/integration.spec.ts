@@ -154,6 +154,47 @@ test("qoralama: saqlash, tahrirlash va o'chirish; boshqa talaba ko'rmaydi", asyn
   await expect(student.getByText(I.home.empty)).toBeVisible();
 });
 
+test("I moduliga biriktirilgan Expert o'z muassasasi talabasining rejasini ko'radi va qaytaradi", async ({ browser }) => {
+  const [institution] = await accounts.query<{ id: string }>("select id::text from public.institutions where name->>'uz' = 'Namangan davlat universiteti'");
+  const adminId = await accounts.userId(await accounts.admin());
+  const studentName = await accounts.activeUser("il_as_st");
+  await accounts.query("update public.profiles set institution_id = $2 where id = $1", [await accounts.userId(studentName), institution!.id]);
+  const expertName = await accounts.activeUser("il_as_ex");
+  const expertId = await accounts.userId(expertName);
+  await accounts.query("insert into public.user_roles (user_id, role_code) values ($1, 'expert')", [expertId]);
+  await accounts.query("insert into public.expert_assignments (expert_id, institution_id, module_code, assigned_by) values ($1, $2, 'innovative_lessons', $3)", [
+    expertId,
+    institution!.id,
+    adminId,
+  ]);
+
+  const student = await signedIn(browser, studentName);
+  const title = `Musiqa va matematika ${accounts.suffix}`;
+  await student.goto("/uz/integration/new");
+  await student.getByLabel(f.title, { exact: true }).fill(title);
+  await student.getByLabel(I.subjects.music, { exact: true }).check();
+  await student.getByLabel(I.subjects.mathematics, { exact: true }).check();
+  await student.getByLabel(f.objective, { exact: true }).fill("Ritm va sanoq orqali o'quvchilar takrorlanuvchi naqshlarni topadi.");
+  await student.getByRole("button", { name: f.addStage }).click();
+  await student.getByLabel(f.stageTitle, { exact: true }).fill("Ritmik sanoq");
+  await student.getByRole("button", { name: f.saveAndSubmit }).click();
+  await expect(student.getByText(f.submitted)).toBeVisible();
+
+  const expert = await signedIn(browser, expertName);
+  await expert.goto("/uz/integration");
+  await expert.getByRole("link", { name: I.nav.review }).click();
+  await expect(expert.getByRole("heading", { level: 1, name: I.review.title })).toBeVisible();
+  await expert.getByRole("link", { name: title }).click();
+  await expert.getByLabel(I.review.return, { exact: true }).check();
+  await expert.getByLabel(I.review.comment, { exact: true }).fill("Ikkinchi bosqichda matematika qismini kengaytiring.");
+  await expert.getByRole("button", { name: I.review.submit }).click();
+  await expect(expert.getByText(I.review.decided)).toBeVisible();
+
+  await student.reload();
+  await expect(status(student, "returned")).toBeVisible();
+  await expect(student.getByText("Ikkinchi bosqichda matematika qismini kengaytiring.")).toBeVisible();
+});
+
 test("biriktirilmagan Expert ko'rib chiqish bo'limini ko'rmaydi", async ({ browser }) => {
   const username = await accounts.activeUser("il_expert");
   const id = await accounts.userId(username);
