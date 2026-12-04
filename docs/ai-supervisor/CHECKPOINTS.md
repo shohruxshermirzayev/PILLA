@@ -2,6 +2,14 @@
 
 Yangilari yuqorida.
 
+## CP-19 — I 3001-portda amaliy sinov; izohsiz tasdiqlash; scroll-behavior (2026-12-04)
+
+- **3001-portda amaliy sinov** (egasi ruxsati bilan, asosiy lokal stek): 2 ta vaqtinchalik FAQAT-SINOV hisobi (Admin, talaba; `is_test_account`), haqiqiy Chrome — reja tuzish, topshirish, qaytarish, tuzatish, tasdiqlash, versiyalar tarixi, filtr, ruxsatlar, saqlanmagan o'zgarishlar himoyasi. 2-urinish 16/17 ✓ (yagona ✗ — skript kutgan son; ekranda to'g'ri «Tasdiqlangan (2)»).
+- **Topilma va tuzatish:** izohsiz tasdiqlangan rejada bo'sh «Mutaxassis izohi» oynasi → «Izohsiz tasdiqlangan.» (`4821e9e`, Run 164 ✅).
+- **Tozalash bloklandi:** Claude Code avtomatik xavfsizlik tekshiruvi asosiy bazadagi o'chirishni rad etdi. Qoldiq: 4 sinov hisobi, 2 reja, 4 versiya, 10 audit yozuvi. Tayyor skript (nusxada sinalgan — holat namoyishdan oldingiga qaytdi): `~/Dev/PILLA-backups/2026-12-04-test-residue-i/delete-faqat-sinov.sql` — **egasi ishga tushiradi**.
+- **`fix/scroll-behavior`** (PL ustida, `b885acc`, Run 165 ✅): `<html data-scroll-behavior="smooth">` — Next.js 16 sahifalar orasida o'tishda silliq aylantirishni o'chiradi (Context7 orqali Next.js 16 hujjati bilan tekshirildi). Birlashtirish mashqida toza.
+- **Muhit:** sessiya qayta boshlanganda 3000 (P) va 3001 (I) dev serverlari to'xtagan edi — qayta ishga tushirildi.
+
 ## CP-18 — I migratsiyasi asosiy lokal bazaga qo'llandi (2026-12-04, egasi tasdiqladi)
 
 - **Bajarildi:** yangi zaxira `~/Dev/PILLA-backups/2026-12-04-1021-before-i/` (SHA256; sinov stekida tiklanib tekshirildi — 65 jadval, qator sonlari bir xil) → xeshlar mos (`60c90831…`, `b885129b…`) → `20261204100000` va `20261204110000` har biri bitta tranzaksiyada + `schema_migrations` yozuvi.

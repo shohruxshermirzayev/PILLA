@@ -1,6 +1,6 @@
 # CHATGPT-HANDOFF — PILLA (P, I, auth, Admin, koordinator)
 
-**Yangilangan:** 2026-12-04 (+0500), CP-16. Batafsil: [CHECKPOINTS.md](CHECKPOINTS.md) CP-14…CP-16. Yakuniy hisobot: [FINAL-OVERNIGHT-REPORT.md](FINAL-OVERNIGHT-REPORT.md) 3-qism.
+**Yangilangan:** 2026-12-04 (+0500), CP-19. Batafsil: [CHECKPOINTS.md](CHECKPOINTS.md) CP-14…CP-16. Yakuniy hisobot: [FINAL-OVERNIGHT-REPORT.md](FINAL-OVERNIGHT-REPORT.md) 3-qism.
 **Belgilar:** ✅ haqiqiy, tekshirilgan · ⏳ kutilmoqda · ❌ bajarilmagan · 🔮 reja.
 
 ## 1. Loyihaning joriy holati
@@ -19,9 +19,10 @@
 | `feat/p-pedagogical-observation` | PL | `b3d2e0b` + CP-13 commiti | 141 ✅, 144 ✅ |
 | `fix/p-upload-cancel` | P | `212f3a7` (J-22) | 130 ✅ |
 | `fix/auth-session-isolation` | P | `291edf1` | 129 ✅ |
-| `feat/i-integration` | PL | `bfbf83a` | 139 ✅, 140 ✅ |
+| `feat/i-integration` | PL | `4821e9e` | 160 ✅, 164 ✅ |
 | `fix/form-message-contrast` | PL | `436e1c7` | 136 ✅ |
 | `feat/admin-expert-assignments` | PL | `b27a121` | 142 ✅ |
+| `fix/scroll-behavior` | PL | `b885acc` | 165 ✅ |
 | `docs/coordinator-audit` | `develop` | `410a857` | 143 ✅ |
 
 `develop` `885d22f`, `main` `ab905be` — o'zgarmagan (2026-12-04 `git fetch`).

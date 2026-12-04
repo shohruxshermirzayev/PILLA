@@ -1,6 +1,6 @@
 # NEXT-TASK
 
-**Yangilangan:** 2026-12-04 (+0500), CP-18.
+**Yangilangan:** 2026-12-04 (+0500), CP-19.
 
 ## Claude uchun faol vazifa yo'q — egasining qarorlari kutilmoqda
 
@@ -10,8 +10,9 @@ Bajarilgan va CI'dan o'tgan: auth (`fix/auth-session-isolation`), J-22 (`fix/p-u
 
 1. **Q-1 ✅ qo'llandi (CP-15).** Egasi: `localhost:3000/uz/observation` ni Admin va talaba bilan ochib tasdiqlash; keyin ekspert biriktirish va xarita/rubrika ekspert ko'rigi.
 2. **I migratsiyasi ✅ qo'llandi (CP-18).** Egasi: `localhost:3001/uz/integration` da Admin va talaba bilan tekshirish; I ni 3000-portda ko'rish — PR va birlashtirish (egasining qarori). Qolgan I vazifalari — AI (N-10), rubrika (D-63), fayl biriktirish, Q-6.
-2a. **26 ta test qoldig'ini o'chirish:** `~/Dev/PILLA-backups/2026-12-03-test-residue/delete-test-residue.sql`, `-v confirm=DELETE`.
-3. **PR va merge tartibi:** PL → kontrast → admin ekspert biriktirish → P (+ J-22 + audit) → auth → I (konfliktlar va yechimlar — COORDINATOR-AUDIT 12.4.5).
+2a. **3001-port sinovi qoldig'i (4 FAQAT-SINOV hisobi, 2 reja):** `docker exec -i supabase_db_pilla psql -U postgres < ~/Dev/PILLA-backups/2026-12-04-test-residue-i/delete-faqat-sinov.sql` (nusxada sinalgan).
+2b. **26 ta test qoldig'ini o'chirish:** `~/Dev/PILLA-backups/2026-12-03-test-residue/delete-test-residue.sql`, `-v confirm=DELETE`.
+3. **PR va merge tartibi:** PL → scroll-behavior → kontrast → admin ekspert biriktirish → P (+ J-22 + audit) → auth → I (konfliktlar va yechimlar — COORDINATOR-AUDIT 12.4.5).
 4. **I:** marshrut `/integration` va prefiks `il_` (Q-6), rus/ingliz nomi.
 5. Ekspert paketi; B-05; O-1…O-9; Q-3…Q-13.
 
