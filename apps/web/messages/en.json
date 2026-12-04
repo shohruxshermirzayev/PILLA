@@ -49,8 +49,8 @@
         "description": "Analyse model lessons with an observation map and compare them with your own."
       },
       "integration": {
-        "name": "Practical lessons based on an innovative and integrative approach",
-        "description": "An AI-assisted methods lab: lesson plans, scenarios, educational games, and tasks."
+        "name": "Interdisciplinary integration (integrated lessons)",
+        "description": "Plan a lesson that links two or more subjects, submit it and get a specialist's feedback. The AI assistant comes in a later phase."
       },
       "linguistics": {
         "name": "Strengthening linguistic knowledge",

@@ -49,8 +49,8 @@
         "description": "Namunali darslarni kuzatuv xaritasi bilan tahlil qilish va oʻz darsini ular bilan solishtirish."
       },
       "integration": {
-        "name": "Innovatsion va integratsion yondashuv asosida amaliy darslar",
-        "description": "AI yordamidagi metodik laboratoriya: dars rejasi, ssenariy, didaktik oʻyin va topshiriqlar."
+        "name": "Fanlararo integratsiya (integratsiyalashgan darslar)",
+        "description": "Ikki va undan ortiq fanni bogʻlaydigan dars rejasini tuzing, topshiring va mutaxassis izohini oling. AI yordamchisi keyingi bosqichda."
       },
       "linguistics": {
         "name": "Lingvistik bilimlarni mustahkamlash",
