@@ -3,7 +3,7 @@
 > Bu fayl ChatGPT nazoratchisi va keyingi Claude Code sessiyasi uchun. Maxfiy qiymatlar yozilmaydi.
 > Ziddiyat bo'lsa Git, kod va testlarning haqiqiy holati asosiy hisoblanadi.
 
-**Yangilangan:** 2026-12-04 (+0500), CP-17 — I: versiyalar va Expert ko'rinishi; I migratsiyasi (2 fayl) tasdiq kutmoqda.
+**Yangilangan:** 2026-12-04 (+0500), CP-18 — I migratsiyasi asosiy lokal bazaga qo'llandi; I 3001-portda.
 
 ## Branchlar va commitlar (hech biri `develop`/`main` ga merge qilinmagan)
 
@@ -21,7 +21,7 @@
 ## Muhit
 
 - **Asosiy papka** (`/Users/macbook/Dev/PILLA`) — dev server shu yerdan: doim P branchida (`fix/p-functional-audit`). Boshqa modul ishi — koordinator papkasida (`/Users/macbook/Dev/PILLA-KOORDINATOR`); koordinator papkasi turli branchlar orasida almashadi (I ishi — `feat/i-integration`).
-- Dev server (3000) — asosiy lokal stek `pilla` (`.env.local` zaxiradan tiklangan, A variant). P migratsiyalari asosiy bazaga qo'llangan (Q-1, 2026-12-04; zaxiralar `2026-12-04-0832-before-q1`, `2026-12-04-0839-after-q1` — ikkalasi tiklanib tekshirilgan). I migratsiyasi asosiy bazada yo'q (tasdiq kutmoqda).
+- Dev server (3000) — asosiy lokal stek `pilla` (`.env.local` zaxiradan tiklangan, A variant). P migratsiyalari asosiy bazaga qo'llangan (Q-1, 2026-12-04; zaxiralar `2026-12-04-0832-before-q1`, `2026-12-04-0839-after-q1` — ikkalasi tiklanib tekshirilgan). I migratsiyalari ham qo'llangan (2026-12-04; zaxira `2026-12-04-1021-before-i`). I interfeysi: `http://localhost:3001` (koordinator papkasi, `feat/i-integration`).
 - Sinov steki `pilla_iso`: o'z JWT imzo kaliti (asosiy stekniki o'zgarmagan); sun'iy `sinov_admin` hisobi. Sozlamalar doimiy papkada: `/Users/macbook/Dev/PILLA-sinov-steki/` ([OWNER-ACTIONS.md](OWNER-ACTIONS.md) 4).
 - Asosiy baza: o'zgarmagan. To'liq zaxira olingan va tiklanishi tekshirilgan: `~/Dev/PILLA-backups/2026-12-03-before-q1/`. 26 ta test qoldig'ini o'chirish va Q-1 — egasi ruxsat bergan, lekin Claude Code'ning avtomatik xavfsizlik tekshiruvi rad etdi; tayyor buyruqlar — [OWNER-ACTIONS.md](OWNER-ACTIONS.md).
 

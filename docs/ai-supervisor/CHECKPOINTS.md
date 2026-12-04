@@ -2,6 +2,13 @@
 
 Yangilari yuqorida.
 
+## CP-18 — I migratsiyasi asosiy lokal bazaga qo'llandi (2026-12-04, egasi tasdiqladi)
+
+- **Bajarildi:** yangi zaxira `~/Dev/PILLA-backups/2026-12-04-1021-before-i/` (SHA256; sinov stekida tiklanib tekshirildi — 65 jadval, qator sonlari bir xil) → xeshlar mos (`60c90831…`, `b885129b…`) → `20261204100000` va `20261204110000` har biri bitta tranzaksiyada + `schema_migrations` yozuvi.
+- **Tekshiruv:** 2 jadval (RLS), 3 siyosat, 1 trigger, 4 public funksiya, `search_path` qat'iy, anon va API yozish huquqi yo'q; mavjud ma'lumot o'zgarmagan; PostgREST yangi jadvallarni ko'radi.
+- **Ko'rish (birlashtirishsiz):** `http://localhost:3001/uz/integration` — koordinator papkasidan (`feat/i-integration`) dev server, asosiy stek bilan; `.env.local` o'zgartirilmagan va nusxalanmagan. 3000-port (P) o'zgarmagan. Koordinator papkasi server ishlaguncha I branchida qoladi.
+- **Orqaga qaytarish:** `docs/modules/innovative-lessons/migration-plan.md` 6-bo'lim (avval versiyalar, keyin I; yoki zaxiradan).
+
 ## CP-17 — I: versiyalar, Expert ko'rinishi tuzatildi, saqlanmagan o'zgarishlar himoyasi (2026-12-04)
 
 - **Spetsifikatsiyadagi bajarilmagan vazifa (3-faza):** «har bir versiya saqlanadi» → `il_lesson_versions` (yangi migratsiya `20261204110000`, trigger, RLS), «Versiyalar tarixi» muallif va ko'rib chiquvchida (`350889b`). Asosiy baza nusxasida ikkala I migratsiyasi bilan repetitsiya — sxema farqi 0.

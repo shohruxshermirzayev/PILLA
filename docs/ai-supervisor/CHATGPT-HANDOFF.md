@@ -6,7 +6,7 @@
 ## 1. Loyihaning joriy holati
 
 - ✅ **P moduli ishlaydi** (egasi brauzerda tasdiqladi, 2026-12-04). Q-1 egasining tasdig'i bilan asosiy lokal bazaga qo'llandi (zaxiralar tiklanib tekshirilgan). Funksional audit: 4 rol × 11 sahifa, Expert baholash va Admin boshqaruvi brauzerda (`fix/p-functional-audit`). Tayyorlik 8/14 ([launch-readiness.md](../modules/pedagogical-observation/docs/launch-readiness.md)).
-- ✅ **I moduli (Fanlararo integratsiya)** — ishlaydigan MVP (AI'siz), funksional audit (5 rol × 7 sahifa), Admin boshqaruvi: qarorlar filtri va sahifalash; CI ✅. ⏳ Asosiy bazaga migratsiya — repetitsiya ✅, **egasining tasdig'i kutilmoqda** (`docs/modules/innovative-lessons/migration-plan.md`).
+- ✅ **I moduli (Fanlararo integratsiya)** — ishlaydigan MVP (AI'siz), funksional audit (5 rol × 7 sahifa), Admin boshqaruvi: qarorlar filtri va sahifalash; CI ✅. ✅ Asosiy lokal bazaga migratsiya qo'llandi (2026-12-04, CP-18); versiyalar tarixi; Expert talaba ismini ko'radi. Ko'rish: `localhost:3001` (koordinator papkasi).
 - ✅ **Ekspert biriktirish interfeysi** (Admin → Foydalanuvchilar) — `feat/admin-expert-assignments`, migratsiyasiz, CI ✅. Oldin bu interfeys yo'q edi, hujjatlarda esa «bor» deyilgan edi (tuzatildi, CP-12). P va I ekspert oqimi shunga tayanadi.
 - ✅ **Auth** — login muammosi tushuntirildi (sayt sinov bazasiga ulangan edi); «seans eskirgan» holati; muhitlar ajratildi; testlar asosiy bazaga ulanmaydi.
 - ✅ **Umumiy `FormMessage` kontrasti** tuzatildi (alohida branch).
