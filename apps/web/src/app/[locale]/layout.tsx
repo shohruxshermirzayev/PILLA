@@ -53,7 +53,9 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
   return (
     // Mavzu atributini skript sahifa chizilishidan oldin qo'yadi, shuning uchun
     // server va brauzer <html> atributlari farq qilishi mumkin.
-    <html lang={locale} className={`${sans.variable} ${serif.variable}`} suppressHydrationWarning>
+    // data-scroll-behavior: globals.css da `scroll-behavior: smooth` (sahifa ichidagi havolalar uchun); Next.js 16
+    // sahifalar orasidagi o'tishda uni o'zi `auto` ga almashtirishi uchun shu atribut kerak — o'tish tez bo'ladi.
+    <html lang={locale} className={`${sans.variable} ${serif.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
