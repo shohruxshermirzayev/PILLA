@@ -752,6 +752,9 @@ test("kirish nazorati: talaba boshqaruvga kira olmaydi; video faqat kirgan foyda
   for (const path of ["/uz/observation/manage", "/uz/observation/review", "/uz/observation/manage/versions", `/uz/observation/manage/lessons/${lessonId}`]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { name: uz.NotFound.title })).toBeVisible();
+    // Oqim boshlangach HTTP holati 200 bo'lib qoladi (Next.js 16): sahifa baribir indekslanmasligi kerak. Manba —
+    // (app)/layout.tsx dagi `robots: { index: false }` (barcha shaxsiy sahifalar), Next.js ham oqim ichidagi 404 ga qo'shadi.
+    await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
   }
   await expect(page.getByRole("link", { name: o.nav.manage })).toHaveCount(0);
   const partial = await page.request.get(`/api/observation/lessons/${lessonId}/video`, { headers: { Range: "bytes=0-99" } });
