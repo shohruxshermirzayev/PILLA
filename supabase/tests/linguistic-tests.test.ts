@@ -49,7 +49,7 @@ describe('L moduli: sinovlar va moslashtirish (L-2)', () => {
   type Ex = { section?: string; kind?: string; prompt?: string; options?: unknown; answer?: unknown; explanation?: string; audience?: string };
   const saveExercise = (e: Ex = {}) =>
     db
-      .query<{ id: string; revision: number }>('select * from public.lg_save_exercise($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)', [
+      .query<{ id: string; revision: number }>('select * from public.lg_save_exercise($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)', [
         null,
         null,
         e.section ?? 'phonetics',
@@ -62,6 +62,8 @@ describe('L moduli: sinovlar va moslashtirish (L-2)', () => {
         'expert',
         '',
         e.audience ?? 'practice',
+        null,
+        null,
       ])
       .then((r) => r[0]!);
   const published = async (admin: string, e: Ex = {}) => {
@@ -71,7 +73,7 @@ describe('L moduli: sinovlar va moslashtirish (L-2)', () => {
   };
   const saveTest = (id: string | null, revision: number | null, items: string[], purpose = 'practice', timeLimit: number | null = null, title = 'Fonetika: diagnostika') =>
     db
-      .query<{ id: string; revision: number }>('select * from public.lg_save_test($1, $2, $3, $4, $5, $6, $7)', [id, revision, title, 'Tavsif', purpose, timeLimit, items])
+      .query<{ id: string; revision: number }>('select * from public.lg_save_test($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)', [id, revision, title, 'Tavsif', purpose, timeLimit, items, null, null, null])
       .then((r) => r[0]!);
   const setTest = (id: string, status: string) => db.query('select public.lg_set_test_status($1, $2)', [id, status]);
   const start = (test: string) => db.query<{ id: string }>('select public.lg_start_test($1) as id', [test]).then((r) => r[0]!.id);
@@ -245,8 +247,10 @@ describe('L moduli: sinovlar va moslashtirish (L-2)', () => {
   it("pre/post sinov bir marta topshiriladi; mashq sinovini qayta topshirish mumkin; soatiga 10 tadan ortiq urinish rad etiladi", async () => {
     const w = await world();
     const a = await published(w.admin);
+    // L-3: kirish/chiqish sinovi savoli qayta topshiriladigan sinovda bo'lmaydi — mashq sinoviga boshqa savol.
+    const b = await published(w.admin);
     const pre = await as(w.admin, () => saveTest(null, null, [a], 'pre'));
-    const practice = await as(w.admin, () => saveTest(null, null, [a], 'practice', null, 'Mashq sinovi'));
+    const practice = await as(w.admin, () => saveTest(null, null, [b], 'practice', null, 'Mashq sinovi'));
     await as(w.admin, () => setTest(pre.id, 'published'));
     await as(w.admin, () => setTest(practice.id, 'published'));
     await as(w.student, async () => submit(await start(pre.id), { [a]: 1 }));

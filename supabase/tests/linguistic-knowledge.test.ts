@@ -40,11 +40,11 @@ describe('L moduli: lingvistik bilimlar', () => {
     return { admin, expert, outsider, student, peer };
   };
   const saveLecture = (id: string | null, revision: number | null, section = 'phonetics', title = "Unli tovushlar", body = "Unli tovushlar og'iz bo'shlig'ida to'siqsiz hosil bo'ladi.") =>
-    db.query<{ id: string; revision: number }>('select * from public.lg_save_lecture($1, $2, $3, $4, $5, $6)', [id, revision, section, title, body, 0]).then((r) => r[0]!);
+    db.query<{ id: string; revision: number }>('select * from public.lg_save_lecture($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)', [id, revision, section, title, body, 0, '', 'expert', '', null]).then((r) => r[0]!);
   type Ex = { section?: string; kind?: string; prompt?: string; options?: unknown; answer?: unknown; explanation?: string; difficulty?: number; source_type?: string; source_ref?: string; audience?: string };
   const saveExercise = (id: string | null, revision: number | null, e: Ex = {}) =>
     db
-      .query<{ id: string; revision: number }>('select * from public.lg_save_exercise($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)', [
+      .query<{ id: string; revision: number }>('select * from public.lg_save_exercise($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)', [
         id,
         revision,
         e.section ?? 'phonetics',
@@ -57,6 +57,8 @@ describe('L moduli: lingvistik bilimlar', () => {
         e.source_type ?? 'expert',
         e.source_ref ?? '',
         e.audience ?? 'practice',
+        null,
+        null,
       ])
       .then((r) => r[0]!);
   const publish = (kind: 'lecture' | 'exercise', id: string) => db.query(`select public.lg_set_${kind}_status($1, 'published')`, [id]);
@@ -142,7 +144,7 @@ describe('L moduli: lingvistik bilimlar', () => {
     expect((await as(w.student, () => answer(single.id, 1))).correct).toBe(true);
     expect(await as(w.student, () => db.query('select * from public.lg_mistakes()'))).toEqual([]);
     expect((await as(w.student, () => db.query<{ mastered: number }>("select mastered from public.lg_progress() where section = 'phonetics'")))[0]!.mastered).toBe(2);
-    expect(await as(w.student, () => db.query<{ section: string }>('select section from public.lg_progress()').then((r) => r.length))).toBe(8);
+    expect(await as(w.student, () => db.query<{ section: string }>('select section from public.lg_progress()').then((r) => r.length))).toBe(11);
 
     // Boshqa talaba bu javoblarni ko'rmaydi; qoralama mashqqa javob berib bo'lmaydi; javob shakli turga mos bo'lishi kerak.
     expect(await as(w.peer, () => visible('lg_attempts'))).toEqual([]);
