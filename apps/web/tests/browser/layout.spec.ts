@@ -35,3 +35,13 @@ for (const locale of LOCALES) {
     });
   }
 }
+
+// Next.js 16: CSS `scroll-behavior: smooth` bilan <html> da `data-scroll-behavior="smooth"` bo'lmasa, sahifalar
+// orasidagi o'tishda ham silliq aylantiriladi (sekin) va ishlab chiqish rejimida ogohlantirish chiqadi.
+test("sahifalar orasida o'tish tez: <html> da data-scroll-behavior, sahifa ichida silliq aylantirish saqlanadi", async ({ page }) => {
+  for (const locale of LOCALES) {
+    await page.goto(`/${locale}`);
+    await expect(page.locator("html")).toHaveAttribute("data-scroll-behavior", "smooth");
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe("smooth");
+  }
+});
