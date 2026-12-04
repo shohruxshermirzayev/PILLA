@@ -42,4 +42,4 @@
 - Q-1, ekspert paketi, B-05, O-1…O-9 — egasi.
 - Q-3/Q-4: GitHub Free'da private repo — branch himoyasi yo'q; Actions limiti joriy CI hajmidan 6–8 marta kam (COORDINATOR-AUDIT 12.3.3).
 - TD-1 (production yuklash usuli), TD-6, TD-9 gateway, TD-10, TD-7 production.
-- Umumiy `FormMessage` kontrasti — `fix/form-message-contrast` da tuzatilgan (merge kutilmoqda); HTTP 404 o'rniga 200 («sahifa topilmadi» oqim bilan).
+- Umumiy `FormMessage` kontrasti — `fix/form-message-contrast` da tuzatilgan (merge kutilmoqda); HTTP 404 o'rniga 200 («sahifa topilmadi» oqim bilan) — **qabul qilingan, Next.js 16 hujjatlangan xulqi** (2026-12-04, Context7: `streaming.mdx` «Status codes»): oqim boshlangach holat o'zgarmaydi; oqim ichidagi `notFound()` ga Next.js `noindex` qo'shadi, `redirect()` brauzerda bajariladi. Tekshirildi: mavjud bo'lmagan marshrut — haqiqiy 404 + `noindex`; anonim foydalanuvchi himoyalangan sahifadan `/uz/login` ga yo'naltiriladi. `notFound()` ni Suspense'dan oldinga ko'chirish `cacheComponents` bilan ziddiyatli (seans Suspense ichida o'qiladi); himoyalangan sahifalar indekslanmaydi, ma'lumot oshkor bo'lmaydi.
