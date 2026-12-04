@@ -1,6 +1,11 @@
 # I moduli — asosiy lokal bazaga migratsiya rejasi (egasining tasdig'i kerak)
 
-**Holat (2026-12-04):** reja tayyor, repetitsiya ✅. **Asosiy bazaga hali hech narsa qo'llanmagan** — egasining alohida tasdig'i kutilmoqda.
+**Holat:** ✅ **asosiy lokal bazaga qo'llandi** — 2026-12-04 ~10:22, egasining tasdig'i bilan.
+- Zaxira: `~/Dev/PILLA-backups/2026-12-04-1021-before-i/` (SHA256 to'g'ri; sinov stekida tiklanib tekshirildi — 65 jadval, qator sonlari bir xil).
+- Xeshlar mos (`60c908319b19bb67`, `b885129babf203ee`); ikkala fayl bitta tranzaksiyada qo'llandi, `schema_migrations` ga yozildi.
+- Tekshiruv: 2 jadval (RLS), 3 siyosat, 1 trigger, 4 public funksiya, `search_path` qat'iy, anon va API yozish huquqi yo'q; mavjud ma'lumot o'zgarmagan (faqat 2 bo'sh jadval qo'shildi); PostgREST yangi jadvallarni ko'radi (anonimga `42501`).
+- Ko'rish: `http://localhost:3001/uz/integration` (5-bo'limdagi usul, koordinator papkasi `feat/i-integration` da).
+Quyidagi reja tarix sifatida saqlanadi.
 
 ## 1. Nima qo'llanadi
 
