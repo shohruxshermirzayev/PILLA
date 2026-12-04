@@ -41,10 +41,20 @@ Fanlar (14) va metodlar (14) ro'yxati — interfeys uchun ma'lumotnoma, rasmiy s
 | Veb birlik | `apps/web/tests/unit/integration.test.ts` | 19 / 19 — forma tahlili; fanlar va metodlar migratsiyadagi bilan aynan teng |
 | Brauzer | `apps/web/tests/browser/integration.spec.ts` | 7 / 7 — to'liq oqim (talaba → Admin qaytaradi → tuzatish → tasdiqlash) va versiyalar tarixi, qoralama va o'chirish, boshqa talaba ko'rmaydi, biriktirilgan Expert qaytaradi, biriktirilmagan Expert ko'rmaydi, funksional audit (5 rol × 7 sahifa, havolalar), Admin: qarorlar filtri va sahifalash, axe, 360 px × 4 til |
 
+## Spetsifikatsiya bo'yicha holat (docs/MODULE_SPECIFICATIONS.md, I)
+
+| Funksiya | Faza | Holat |
+|---|---|---|
+| Tahrir va versiyalar (tahrirlash, saqlash, qayta ishlash, topshirish; har bir versiya saqlanadi) | 3–4 | ✅ AI'siz qismi: muharrir, reviziya, versiyalar tarixi, saqlanmagan o'zgarishlar himoyasi |
+| Ko'rib chiqish (Admin va biriktirilgan Expert) | — | ✅ tasdiqlash yoki izoh bilan qaytarish; qarorlar filtri va sahifalash |
+| Kirish parametrlari (yondashuv, o'quvchilar xususiyatlari va h.k.) | 4 | ⏸ AI bilan birga (N-10) |
+| AI yaratadigan materiallar, AI tekshiruvi, AI qismini belgilash | 4 | ⏸ egasining AI qarori (N-10) |
+
 ## Ochiq masalalar (egasi yoki koordinator)
 
 - **Q-6:** marshrut `/integration` va prefiks `il_` — COORDINATOR-AUDIT 10-bo'lim taklifi, hali tasdiqlanmagan. O'zgarsa — migratsiya hali hech qayerda (sinov stekidan tashqari) qo'llanmagan, nomlarni almashtirish arzon.
-- **Rus va ingliz nomi:** «Межпредметная интеграция (интегрированные уроки)», «Interdisciplinary integration (integrated lessons)» — tabiiy tarjima, egasi tasdiqlashi kerak. Umumiy `Home.modules.integration` matni (eski nom) — koordinator vazifasi, bu branchda o'zgartirilmagan.
+- **Rus va ingliz nomi:** «Межпредметная интеграция (интегрированные уроки)», «Interdisciplinary integration (integrated lessons)» — tabiiy tarjima, egasi tasdiqlashi kerak. Umumiy `Home.modules.integration` (bosh sahifa va hisob kartasi) endi rasmiy nom bilan; AI va'da qilgan eski tavsif hozirgi imkoniyatga moslandi (2026-12-04).
+- **Asosiy bazaga migratsiya** — ikki fayl (`20261204100000`, `20261204110000`), repetitsiya ✅, egasining tasdig'i kerak: [migration-plan.md](migration-plan.md).
 - **Baholash rubrikasi** — mijoz yoki mutaxassis tasdig'i (D-63); keyin yangi migratsiya.
 - **Fayl biriktirish** (materiallar) — hozir faqat havola; Storage kerak bo'lsa alohida qaror (bucket, B-05).
 - **AI yordamchisi** — Phase 4, AI egasi bilan (N-10).
