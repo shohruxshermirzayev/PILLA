@@ -2,6 +2,13 @@
 
 Yangilari yuqorida.
 
+## CP-20 — I lokal saytda (3000): preview branch, P va I bitta saytda (2026-12-04)
+
+- **Sabab (diagnostika):** 3000-port P branchidan ishlardi; I kodi alohida branchda edi (birlashtirilmagan) — `/uz/integration` 404. Lokal `feat/i-integration` = GitHub (`4821e9e`).
+- **Yechim:** `preview/p-i-local` — PL ← scroll ← kontrast ← admin ← P ← P auditi ← auth ← I (konfliktlar 12.4.5 bo'yicha; `main`/`develop` ga tegilmagan). Topilma: ikkita bir xil «Ochish» havolasi → `aria-label` «Ochish: <modul>» (`c38f517`). Asosiy papka (3000) shu branchda; 3001 to'xtatildi.
+- **Testlar:** sinov steki — birlik 325, e2e 56, brauzer 82 (+1), PGlite 620 (+31); CI Run 172 ✅. 3000-portda haqiqiy brauzer — talaba va ekspert, kompyuter (1280) va telefon (360): 15/15 ✓ (P va I bitta saytda, ekspert navbatda talaba ismi va guruhi, izoh bilan qaytarish, 360 px da gorizontal aylanish yo'q).
+- **Sinov hisoblari:** yangi hisob yaratilmadi — mavjud FAQAT-SINOV hisoblaridan biriga ekspert roli va I biriktirishi, biriga muassasa berildi; +1 reja. Tozalash skripti yangilandi (`expert_assignments` qo'shildi) — egasida.
+
 ## CP-19 — I 3001-portda amaliy sinov; izohsiz tasdiqlash; scroll-behavior (2026-12-04)
 
 - **3001-portda amaliy sinov** (egasi ruxsati bilan, asosiy lokal stek): 2 ta vaqtinchalik FAQAT-SINOV hisobi (Admin, talaba; `is_test_account`), haqiqiy Chrome — reja tuzish, topshirish, qaytarish, tuzatish, tasdiqlash, versiyalar tarixi, filtr, ruxsatlar, saqlanmagan o'zgarishlar himoyasi. 2-urinish 16/17 ✓ (yagona ✗ — skript kutgan son; ekranda to'g'ri «Tasdiqlangan (2)»).
