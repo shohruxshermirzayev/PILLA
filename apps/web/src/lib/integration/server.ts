@@ -51,7 +51,8 @@ export async function requireIntegrationUser(requested: string, need: "member" |
     session.from("user_roles").select("role_code").eq("user_id", userId).is("revoked_at", null).is("scope_type", null),
     session.from("expert_assignments").select("id").eq("expert_id", userId).eq("module_code", "innovative_lessons").is("revoked_at", null).limit(1),
   ]);
-  if (roles.error) return { unavailable: true, locale };
+  // Biriktirishlarni o'qish xatosi "biriktirilmagan" deb yashirilmaydi.
+  if (roles.error || assignments.error) return { unavailable: true, locale };
   const codes = (roles.data ?? []).map((row) => String(row.role_code));
   // TOTP yoqilgan, lekin seans kod bilan tasdiqlanmagan — hisob sahifasiga (D-67).
   const mfa = await loadMfaState(session, codes, typeof data?.claims?.aal === "string" ? data.claims.aal : null);
@@ -147,14 +148,54 @@ export interface QueueItem {
  * Ko'rib chiqish navbati: kutayotganlar (eng eskisi birinchi) va oxirgi ko'rib chiqilganlar. O'z rejalari kirmaydi
  * (o'z ishini ko'rib chiqish taqiqlangan). Muallif ismi — profil (Admin va biriktirilgan Expert ko'radi).
  */
-export async function loadReviewQueue(session: SupabaseClient, userId: string): Promise<Loaded<{ waiting: QueueItem[]; done: QueueItem[] }>> {
+/** Ko'rib chiqilganlar filtri va sahifa hajmi (Admin boshqaruvi: barcha qarorlar sahifalab ko'riladi). */
+export const DECIDED_FILTERS = ["all", "approved", "returned"] as const;
+export type DecidedFilter = (typeof DECIDED_FILTERS)[number];
+export const DECIDED_PAGE_SIZE = 20;
+
+export interface ReviewQueue {
+  waiting: QueueItem[];
+  done: QueueItem[];
+  counts: { submitted: number; approved: number; returned: number };
+  /** Tanlangan filtrdagi qarorlar soni (sahifalash uchun). */
+  doneTotal: number;
+}
+
+export async function loadReviewQueue(
+  session: SupabaseClient,
+  userId: string,
+  options: { decided?: DecidedFilter; page?: number } = {},
+): Promise<Loaded<ReviewQueue>> {
+  const decided = options.decided ?? "all";
+  const page = Math.max(1, Math.floor(options.page ?? 1));
   const select = "id, title, grade, subjects, status, submitted_at, reviewed_at, author_id, author:profiles!il_lessons_author_id_fkey(first_name, last_name)";
-  const [waiting, done] = await Promise.all([
+  const from = (page - 1) * DECIDED_PAGE_SIZE;
+  const count = (status: string) =>
+    session.from("il_lessons").select("id", { count: "exact", head: true }).eq("status", status).neq("author_id", userId);
+  const [waiting, submitted, approved, returned] = await Promise.all([
     session.from("il_lessons").select(select).eq("status", "submitted").neq("author_id", userId).order("submitted_at", { ascending: true }).limit(100),
-    session.from("il_lessons").select(select).in("status", ["approved", "returned"]).neq("author_id", userId).order("reviewed_at", { ascending: false }).limit(30),
+    count("submitted"),
+    count("approved"),
+    count("returned"),
   ]);
-  if (waiting.error) return failed("loadReviewQueue", waiting.error);
-  if (done.error) return failed("loadReviewQueue", done.error);
+  for (const result of [waiting, submitted, approved, returned]) {
+    if (result.error) return failed("loadReviewQueue", result.error);
+  }
+  const doneTotal = decided === "approved" ? (approved.count ?? 0) : decided === "returned" ? (returned.count ?? 0) : (approved.count ?? 0) + (returned.count ?? 0);
+  // Oxirgi sahifadan keyingi sahifa so'ralmaydi: PostgREST bunga xato (PGRST103) qaytaradi — bo'sh ro'yxat to'g'ri javob.
+  let doneRows: Record<string, unknown>[] = [];
+  if (from < doneTotal) {
+    const done = await session
+      .from("il_lessons")
+      .select(select)
+      .in("status", decided === "all" ? ["approved", "returned"] : [decided])
+      .neq("author_id", userId)
+      .order("reviewed_at", { ascending: false })
+      .order("id", { ascending: true })
+      .range(from, from + DECIDED_PAGE_SIZE - 1);
+    if (done.error) return failed("loadReviewQueue", done.error);
+    doneRows = (done.data ?? []) as Record<string, unknown>[];
+  }
   const toItem = (row: Record<string, unknown>): QueueItem => {
     const author = (Array.isArray(row.author) ? row.author[0] : row.author) as { first_name?: string; last_name?: string } | null;
     return {
@@ -170,7 +211,12 @@ export async function loadReviewQueue(session: SupabaseClient, userId: string): 
   };
   return {
     ok: true,
-    value: { waiting: ((waiting.data ?? []) as Record<string, unknown>[]).map(toItem), done: ((done.data ?? []) as Record<string, unknown>[]).map(toItem) },
+    value: {
+      waiting: ((waiting.data ?? []) as Record<string, unknown>[]).map(toItem),
+      done: doneRows.map(toItem),
+      counts: { submitted: submitted.count ?? 0, approved: approved.count ?? 0, returned: returned.count ?? 0 },
+      doneTotal,
+    },
   };
 }
 

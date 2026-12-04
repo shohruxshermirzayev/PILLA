@@ -695,7 +695,7 @@
       "title": "Review",
       "intro": "The administrator and the expert assigned to the module see submitted plans and approve them or return them with a comment. Until an assessment rubric is approved, the decision is approve or return.",
       "waiting": "Waiting",
-      "done": "Recent decisions",
+      "done": "Decisions",
       "empty": "No plans are waiting for review.",
       "emptyDone": "No decisions yet.",
       "open": "Open",
@@ -707,7 +707,18 @@
       "submit": "Save decision",
       "submitting": "Saving…",
       "decided": "Decision saved.",
-      "back": "Review queue"
+      "back": "Review queue",
+      "filterLabel": "Filter decisions",
+      "filter": {
+        "all": "All ({count})",
+        "approved": "Approved ({count})",
+        "returned": "Returned ({count})"
+      },
+      "pagerLabel": "Decision pages",
+      "prev": "Previous page",
+      "next": "Next page",
+      "pageInfo": "Page {page} of {pages}",
+      "pageEmpty": "No decisions on this page — go back to the previous one."
     },
     "errors": {
       "notFound": "Plan not found, or you don't have access to this action.",

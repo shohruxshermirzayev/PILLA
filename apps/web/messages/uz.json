@@ -695,7 +695,7 @@
       "title": "Koʻrib chiqish",
       "intro": "Admin va modulga biriktirilgan ekspert topshirilgan rejalarni koʻradi, tasdiqlaydi yoki izoh bilan qaytaradi. Baholash rubrikasi tasdiqlanmaguncha qaror — tasdiqlash yoki qaytarish.",
       "waiting": "Kutayotganlar",
-      "done": "Oxirgi qarorlar",
+      "done": "Qarorlar",
       "empty": "Koʻrib chiqishni kutayotgan reja yoʻq.",
       "emptyDone": "Hali qaror yoʻq.",
       "open": "Ochish",
@@ -707,7 +707,18 @@
       "submit": "Qarorni saqlash",
       "submitting": "Saqlanmoqda…",
       "decided": "Qaror saqlandi.",
-      "back": "Koʻrib chiqish navbati"
+      "back": "Koʻrib chiqish navbati",
+      "filterLabel": "Qarorlarni saralash",
+      "filter": {
+        "all": "Hammasi ({count})",
+        "approved": "Tasdiqlangan ({count})",
+        "returned": "Qaytarilgan ({count})"
+      },
+      "pagerLabel": "Qarorlar sahifalari",
+      "prev": "Oldingi sahifa",
+      "next": "Keyingi sahifa",
+      "pageInfo": "{page}-sahifa, jami {pages}",
+      "pageEmpty": "Bu sahifada qaror yoʻq — oldingi sahifaga qayting."
     },
     "errors": {
       "notFound": "Reja topilmadi yoki bu amal uchun ruxsat yoʻq.",
