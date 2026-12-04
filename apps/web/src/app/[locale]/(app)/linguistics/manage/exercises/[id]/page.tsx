@@ -7,8 +7,8 @@ import { ContentActions, ExerciseEditor } from "@/components/linguistics/editors
 import { LinguisticsNav, Notice, pageClass, StatusBadge, titleClass } from "@/components/linguistics/ui";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { Link } from "@/i18n/navigation";
-import { loadExercise, loadExerciseKey, requireLinguisticsUser } from "@/lib/linguistics/server";
-import { isUuid, PLACEHOLDER_ID } from "@/lib/linguistics/shared";
+import { loadExercise, loadExerciseKey, loadLectureOptions, requireLinguisticsUser } from "@/lib/linguistics/server";
+import { isSection, isUuid, PLACEHOLDER_ID } from "@/lib/linguistics/shared";
 
 export function generateStaticParams() {
   return [{ id: "new" }, { id: PLACEHOLDER_ID }];
@@ -39,8 +39,15 @@ async function Editor({ params, searchParams }: { params: PageProps<"/[locale]/l
   const search = await searchParams;
   const isNew = id === "new";
   if (!isNew && !isUuid(id)) notFound();
-  const [loaded, key] = isNew ? [null, null] : await Promise.all([loadExercise(access.session, id), loadExerciseKey(access.session, id)]);
-  if ((loaded && !loaded.ok) || (key && !key.ok)) return <LinguisticsUnavailable />;
+  const [loaded, key, lectures] = await Promise.all([
+    isNew ? null : loadExercise(access.session, id),
+    isNew ? null : loadExerciseKey(access.session, id),
+    loadLectureOptions(access.session),
+  ]);
+  if ((loaded && !loaded.ok) || (key && !key.ok) || !lectures.ok) return <LinguisticsUnavailable />;
+  // Yangi mashq mavzu sahifasidan ochilsa — bo'lim va mavzu oldindan tanlanadi.
+  const presetLecture = isNew && isUuid(search.lecture) ? (lectures.value.find((lecture) => lecture.id === search.lecture) ?? null) : null;
+  const presetSection = presetLecture?.section ?? (isSection(search.section) ? search.section : "alphabet");
   const exercise = loaded && loaded.ok ? loaded.value : null;
   if (!isNew && !exercise) notFound();
   const readOnly = exercise !== null && exercise.status !== "draft";
@@ -64,6 +71,7 @@ async function Editor({ params, searchParams }: { params: PageProps<"/[locale]/l
           key={exercise ? `${exercise.id}-${exercise.status}` : "new"}
           locale={access.locale}
           readOnly={readOnly}
+          lectures={lectures.value}
           values={
             exercise
               ? {
@@ -79,8 +87,23 @@ async function Editor({ params, searchParams }: { params: PageProps<"/[locale]/l
                   sourceType: exercise.sourceType,
                   sourceRef: exercise.sourceRef,
                   audience: exercise.audience,
+                  lectureId: exercise.lectureId,
+                  code: exercise.code,
                 }
-              : { section: "phonetics", kind: "single", prompt: "", options: [], answer: null, explanation: "", difficulty: 1, sourceType: "expert", sourceRef: "", audience: "practice" }
+              : {
+                  section: presetSection,
+                  kind: "single",
+                  prompt: "",
+                  options: [],
+                  answer: null,
+                  explanation: "",
+                  difficulty: 1,
+                  sourceType: "expert",
+                  sourceRef: "",
+                  audience: "practice",
+                  lectureId: presetLecture?.id ?? null,
+                  code: null,
+                }
           }
         />
       </div>

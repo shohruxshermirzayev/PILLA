@@ -9,7 +9,7 @@ import { LinguisticsNav, Notice, pageClass, sectionTitleClass, StatusBadge, titl
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { Link } from "@/i18n/navigation";
 import { loadTestEditor, loadTestStats, requireLinguisticsUser, type TestStats } from "@/lib/linguistics/server";
-import { isUuid, PLACEHOLDER_ID } from "@/lib/linguistics/shared";
+import { isSection, isUuid, PLACEHOLDER_ID } from "@/lib/linguistics/shared";
 
 export function generateStaticParams() {
   return [{ id: "new" }, { id: PLACEHOLDER_ID }];
@@ -42,7 +42,9 @@ async function Editor({ params, searchParams }: { params: PageProps<"/[locale]/l
   if (!isNew && !isUuid(id)) notFound();
   const loaded = await loadTestEditor(access.session, isNew ? null : id);
   if (!loaded.ok) return <LinguisticsUnavailable />;
-  const { test, items, exercises } = loaded.value;
+  const { test, items, exercises, lectures } = loaded.value;
+  const presetLecture = isNew && isUuid(search.lecture) ? (lectures.find((lecture) => lecture.id === search.lecture) ?? null) : null;
+  const presetSection = presetLecture?.section ?? (isSection(search.section) ? search.section : null);
   if (!isNew && !test) notFound();
   const readOnly = test !== null && test.status !== "draft";
   // Qoralama sinovdagi, lekin endi nashr qilinmagan mashqlar ro'yxatda yo'q — saqlanganda chiqib ketadi (ogohlantirish).
@@ -72,10 +74,22 @@ async function Editor({ params, searchParams }: { params: PageProps<"/[locale]/l
           locale={access.locale}
           readOnly={readOnly}
           exercises={readOnly ? exercises.filter((exercise) => items.includes(exercise.id)) : exercises}
+          lectures={lectures}
           values={
             test
-              ? { id: test.id, revision: test.revision, title: test.title, description: test.description, purpose: test.purpose, timeLimit: test.timeLimit, items }
-              : { title: "", description: "", purpose: "practice", timeLimit: null, items: [] }
+              ? {
+                  id: test.id,
+                  revision: test.revision,
+                  title: test.title,
+                  description: test.description,
+                  purpose: test.purpose,
+                  timeLimit: test.timeLimit,
+                  items,
+                  section: test.section,
+                  lectureId: test.lectureId,
+                  code: test.code,
+                }
+              : { title: "", description: "", purpose: "practice", timeLimit: null, items: [], section: presetSection, lectureId: presetLecture?.id ?? null, code: null }
           }
         />
       </div>

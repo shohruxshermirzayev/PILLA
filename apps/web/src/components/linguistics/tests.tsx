@@ -13,9 +13,22 @@ import {
 } from "@/app/[locale]/(app)/linguistics/actions";
 import { FormMessage, inputClass } from "@/components/forms/fields";
 import { Link, useRouter } from "@/i18n/navigation";
-import type { AttemptItem } from "@/lib/linguistics/server";
-import { type Audience, type ExerciseKind, LIMITS, type LinguisticsError, normalizeAnswer, SECTIONS, type Section, TEST_PURPOSES, type TestPurpose } from "@/lib/linguistics/shared";
+import type { AttemptItem, LectureOption } from "@/lib/linguistics/server";
+import {
+  type Audience,
+  displayPrompt,
+  type ExerciseKind,
+  LIMITS,
+  type LinguisticsError,
+  normalizeAnswer,
+  optionCount,
+  SECTIONS,
+  type Section,
+  TEST_PURPOSES,
+  type TestPurpose,
+} from "@/lib/linguistics/shared";
 import { AnswerInputs, type RawAnswer } from "./answer-inputs";
+import { LectureSelect } from "./editors";
 import { Notice, primaryButton, quietButton, SourceNote } from "./ui";
 
 const textareaClass =
@@ -29,6 +42,9 @@ export interface TestEditorValues {
   purpose: TestPurpose;
   timeLimit: number | null;
   items: string[];
+  section: Section | null;
+  lectureId: string | null;
+  code: string | null;
 }
 
 export interface PickerExercise {
@@ -41,9 +57,22 @@ export interface PickerExercise {
 }
 
 /** Sinov muharriri: nom, tavsif, maqsad, vaqt chegarasi va savollar (nashr qilingan mashqlardan, bo'limlar bo'yicha). */
-export function TestEditor({ locale, values, exercises, readOnly }: { locale: string; values: TestEditorValues; exercises: PickerExercise[]; readOnly: boolean }) {
+export function TestEditor({
+  locale,
+  values,
+  exercises,
+  lectures,
+  readOnly,
+}: {
+  locale: string;
+  values: TestEditorValues;
+  exercises: PickerExercise[];
+  lectures: LectureOption[];
+  readOnly: boolean;
+}) {
   const t = useTranslations("Linguistics");
   const id = useId();
+  const [scope, setScope] = useState<Section | "">(values.section ?? "");
   const [state, action, pending] = useActionState<LinguisticsActionState, FormData>(saveTestAction, { attempt: 0 });
   const [selected, setSelected] = useState(() => new Set(values.items));
   const errorRef = useRef<HTMLDivElement>(null);
@@ -118,6 +147,34 @@ export function TestEditor({ locale, values, exercises, readOnly }: { locale: st
               {t("testForm.timeLimitHint")}
             </p>
           </div>
+        </div>
+        <div className="grid gap-6 sm:grid-cols-2">
+          <div>
+            <label htmlFor={`${id}-scope`} className="text-[0.95rem] font-medium">
+              {t("testForm.scope")}
+            </label>
+            <select id={`${id}-scope`} name="section" value={scope} onChange={(event) => setScope(event.target.value as Section | "")} aria-describedby={`${id}-scope-hint`} aria-invalid={invalid("section")} className={`${inputClass} mt-2 h-12`}>
+              <option value="">{t("testForm.scopeGeneral")}</option>
+              {SECTIONS.map((section) => (
+                <option key={section} value={section}>
+                  {t(`sections.${section}`)}
+                </option>
+              ))}
+            </select>
+            <p id={`${id}-scope-hint`} className="mt-1 text-sm text-muted">
+              {t("testForm.scopeHint")}
+            </p>
+          </div>
+          {scope !== "" && <LectureSelect id={id} section={scope} lectures={lectures} value={values.lectureId} invalid={invalid("lecture")} hint={t("testForm.lectureHint")} />}
+        </div>
+        <div>
+          <label htmlFor={`${id}-code`} className="text-[0.95rem] font-medium">
+            {t("form.code")}
+          </label>
+          <input id={`${id}-code`} name="code" maxLength={40} defaultValue={values.code ?? ""} spellCheck={false} aria-describedby={`${id}-code-hint`} aria-invalid={invalid("code")} className={`${inputClass} mt-2 h-12 font-mono sm:max-w-xs`} />
+          <p id={`${id}-code-hint`} className="mt-1 text-sm text-muted">
+            {t("form.codeHint")}
+          </p>
         </div>
 
         <fieldset aria-invalid={invalid("items")} aria-describedby={`${id}-items-hint`} className="grid gap-4">
@@ -221,7 +278,7 @@ const formatClock = (seconds: number) => {
 const inputOf = (item: AttemptItem, raw: RawAnswer): TestAnswerInput => ({
   exercise: item.exerciseId,
   kind: item.kind,
-  options: item.kind === "matching" ? (item.match?.right.length ?? 0) : item.options.length,
+  options: optionCount(item),
   left: item.match?.left.length ?? 0,
   raw,
 });
@@ -336,7 +393,7 @@ export function TestRunner({ attemptId, deadline, serverNow, items }: { attemptI
             if (result.error === "expired" || result.error === "submitted") router.refresh();
           });
         },
-        item.kind === "text" ? 700 : 150,
+        item.kind === "text" || item.kind === "fill" ? 700 : 150,
       ),
     );
   };
@@ -372,7 +429,7 @@ export function TestRunner({ attemptId, deadline, serverNow, items }: { attemptI
                 {t("tests.question", { number: index + 1, total: items.length })} · {t(`sections.${item.section}`)} · {t(`exercise.difficulty.${item.difficulty}`)}
               </p>
               <h2 id={`${id}-q-${index}`} className="mt-2 text-[1.05rem] leading-relaxed font-medium whitespace-pre-line">
-                {item.prompt}
+                {displayPrompt(item.kind, item.prompt)}
               </h2>
               <div className="mt-4">
                 <AnswerInputs
@@ -381,6 +438,7 @@ export function TestRunner({ attemptId, deadline, serverNow, items }: { attemptI
                   kind={item.kind}
                   options={item.options}
                   match={item.match}
+                  blanks={item.blanks}
                   disabled={submitting}
                   value={answers[item.exerciseId] ?? null}
                   onChange={(raw) => change(item, raw)}

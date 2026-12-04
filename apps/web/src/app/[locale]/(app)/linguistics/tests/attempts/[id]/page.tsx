@@ -8,7 +8,7 @@ import { LinguisticsNav, linkClass, pageClass, quietButton, sectionTitleClass, S
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { Link } from "@/i18n/navigation";
 import { type AttemptView, loadAttempt, requireLinguisticsUser } from "@/lib/linguistics/server";
-import { answerText, isUuid, PLACEHOLDER_ID, SECTIONS } from "@/lib/linguistics/shared";
+import { answerText, displayPrompt, isUuid, PLACEHOLDER_ID, SECTIONS } from "@/lib/linguistics/shared";
 
 export function generateStaticParams() {
   return [{ id: PLACEHOLDER_ID }];
@@ -150,11 +150,15 @@ async function Result({ attempt }: { attempt: AttemptView }) {
                     {t("tests.question", { number: index + 1, total: attempt.items.length })} · {t(`sections.${item.section}`)}
                   </p>
                   <h3 id={`lg-review-${index}`} className="mt-2 text-[1.05rem] leading-relaxed font-medium whitespace-pre-line">
-                    {item.prompt}
+                    {displayPrompt(item.kind, item.prompt)}
                   </h3>
                   <p className="mt-3 font-medium text-ink">{item.correct ? t("exercise.correct") : given ? t("exercise.wrong") : t("tests.unanswered")}</p>
                   {given && <p className="mt-1 text-ink">{t("tests.yourAnswer", { answer: given })}</p>}
-                  {!item.correct && <p className="mt-1 text-ink">{t("exercise.correctAnswer", { answer: answerText(item, item.correctAnswer) })}</p>}
+                  {item.hidden ? (
+                    <p className="mt-1 text-sm text-muted">{t("tests.keyHidden")}</p>
+                  ) : (
+                    !item.correct && <p className="mt-1 text-ink">{t("exercise.correctAnswer", { answer: answerText(item, item.correctAnswer) })}</p>
+                  )}
                   {item.explanation && (
                     <div className="mt-3">
                       <p className="text-sm font-medium text-muted">{t("exercise.explanation")}</p>

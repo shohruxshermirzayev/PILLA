@@ -6,6 +6,7 @@ import { LinguisticsNav, linkClass, pageClass, titleClass } from "@/components/l
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { Link } from "@/i18n/navigation";
 import { loadMistakes, requireLinguisticsUser } from "@/lib/linguistics/server";
+import { displayPrompt } from "@/lib/linguistics/shared";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -49,8 +50,8 @@ async function Mistakes({ params }: { params: PageProps<"/[locale]/linguistics/m
                 {t(`sections.${item.section}`)} · {t("mistakes.wrongCount", { count: item.wrongCount })} ·{" "}
                 {format.dateTime(new Date(item.answeredAt), { dateStyle: "medium", timeStyle: "short" })}
               </p>
-              <p className="mt-2 leading-relaxed whitespace-pre-line">{item.prompt}</p>
-              <Link href={`/linguistics/${item.section}#exercise-${item.exerciseId}`} className={`mt-3 inline-flex min-h-11 items-center ${linkClass}`}>
+              <p className="mt-2 leading-relaxed whitespace-pre-line">{item.kind ? displayPrompt(item.kind, item.prompt) : item.prompt}</p>
+              <Link href={`${item.lectureId ? `/linguistics/lectures/${item.lectureId}` : `/linguistics/${item.section}`}#exercise-${item.exerciseId}`} className={`mt-3 inline-flex min-h-11 items-center ${linkClass}`}>
                 {t("mistakes.retry")}
               </Link>
             </li>

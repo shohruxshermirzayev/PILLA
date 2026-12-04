@@ -575,7 +575,7 @@
     "meta": {
       "title": "Lingvistik bilimlar"
     },
-    "intro": "Ona tili boʻlimlari boʻyicha maʼruzalarni oʻqing, mashqlarni bajaring va javob izohidan oʻrganing. Xato qilgan mashqlaringiz xatolar daftarida saqlanadi.",
+    "intro": "Ona tili boʻlimlari boʻyicha mavzularni ketma-ket oʻrganing: har mavzuda maqsad, nazariya, mashqlar va mavzu testi bor. Xato qilgan mashqlaringiz xatolar daftarida saqlanadi.",
     "nav": {
       "label": "Lingvistik bilimlar boʻlimi",
       "home": "Boʻlimlar",
@@ -584,28 +584,40 @@
       "tests": "Sinovlar"
     },
     "sections": {
+      "alphabet": "Alifbo va yozuv",
       "phonetics": "Fonetika",
-      "lexicology": "Leksikologiya",
+      "orthography": "Orfoepiya va imlo",
+      "lexicology": "Leksikologiya va frazeologiya",
       "morphemics": "Morfemika",
       "word_formation": "Soʻz yasalishi",
       "morphology": "Morfologiya",
       "syntax": "Sintaksis",
-      "orthography": "Imlo",
-      "punctuation": "Punktuatsiya"
+      "punctuation": "Punktuatsiya",
+      "text": "Matn va nutq madaniyati",
+      "methodology": "Boshlangʻich taʼlim metodikasi"
     },
     "home": {
       "progress": "{mastered} / {published} mashq oʻzlashtirilgan",
       "lectures": "{count, plural, other {# ta maʼruza}}",
       "empty": "Bu boʻlimda hali kontent yoʻq. Maʼruza va mashqlar mutaxassislar tomonidan qoʻshiladi.",
       "open": "Boʻlimni ochish: {section}",
-      "lecturesNone": "Maʼruza yoʻq"
+      "lecturesNone": "Maʼruza yoʻq",
+      "topicsDone": "Oʻrganilgan mavzular: {done} / {total}",
+      "continue": "Davom ettirish",
+      "start": "Boshlash",
+      "continueTopic": "Davom ettirish: {title}",
+      "startTopic": "Boshlash: {title}",
+      "allDone": "Barcha nashr qilingan mavzularni oʻrgandingiz. Testlar bilan bilimingizni tekshiring yoki xatolar daftarini koʻrib chiqing.",
+      "topics": "Mavzular: {done} / {total} oʻrganilgan"
     },
     "section": {
       "lecturesTitle": "Maʼruzalar",
       "lecturesEmpty": "Bu boʻlimda hali maʼruza yoʻq.",
-      "exercisesTitle": "Mashqlar",
+      "exercisesTitle": "Boʻlim mashqlari",
       "exercisesEmpty": "Bu boʻlimda hali mashq yoʻq.",
-      "back": "Boʻlimlar"
+      "back": "Boʻlimlar",
+      "topicsTitle": "Mavzular",
+      "testsTitle": "Boʻlim yakuniy testlari"
     },
     "exercise": {
       "difficulty": {
@@ -631,7 +643,15 @@
         "ai": "sunʼiy intellekt yaratgan"
       },
       "matchHint": "Har bir bandga mos javobni tanlang",
-      "matchChoose": "Tanlang"
+      "matchChoose": "Tanlang",
+      "fillHint": "Har bir boʻsh joyga mos soʻz yoki qoʻshimchani yozing.",
+      "blank": "{number}-boʻsh joy",
+      "orderHint": "Boʻlaklarni toʻgʻri tartibga keltiring: yuqoriga yoki pastga suring.",
+      "orderMoved": "«{item}» {position}-oʻringa oʻtdi.",
+      "moveUp": "Yuqoriga: {item}",
+      "moveDown": "Pastga: {item}",
+      "wordsHint": "Topshiriqqa mos soʻzlarni bosib belgilang.",
+      "wordsPicked": "Belgilandi: {count}"
     },
     "mistakes": {
       "title": "Xatolar daftari",
@@ -657,7 +677,9 @@
       "edit": "Tahrirlash",
       "newTest": "Yangi sinov",
       "tests": "Sinovlar",
-      "testsEmpty": "Hali sinov yoʻq."
+      "testsEmpty": "Hali sinov yoʻq.",
+      "exerciseCount": "{count, plural, other {# ta mashq}}",
+      "unlinked": "Mavzuga bogʻlanmagan mashqlar"
     },
     "form": {
       "back": "Kontent boshqaruvi",
@@ -675,7 +697,10 @@
         "single": "Bitta toʻgʻri javob",
         "multiple": "Bir nechta toʻgʻri javob",
         "text": "Matnli javob",
-        "matching": "Moslashtirish"
+        "matching": "Moslashtirish",
+        "ordering": "Tartiblash",
+        "fill": "Boʻsh joyni toʻldirish",
+        "words": "Matndan soʻz belgilash"
       },
       "prompt": "Savol",
       "options": "Javob variantlari",
@@ -718,7 +743,24 @@
       },
       "audienceHint": "«Faqat sinovlarda» — savol boʻlim sahifasida koʻrinmaydi, talaba uni faqat sinov ichida koʻradi (masalan, dastlabki va yakuniy sinov uchun).",
       "preview": "Talaba koʻrinishida ochish",
-      "republish": "Qayta nashr qilish"
+      "republish": "Qayta nashr qilish",
+      "objective": "Mavzu maqsadi",
+      "objectiveHint": "Mavzu oxirida talaba nimani biladi va nimani bajara oladi — 1–3 gap.",
+      "code": "Kod (ixtiyoriy)",
+      "codeHint": "Masalan, L-01-03 yoki L-01-03-Q05: lotin bosh harflari, raqam, «-» va «_». Takrorlanmasligi kerak.",
+      "lecture": "Mavzu",
+      "noLecture": "Mavzuga bogʻlanmagan",
+      "lectureDraft": "{title} (qoralama)",
+      "exerciseLectureHint": "Mavzuga bogʻlangan mashq mavzu sahifasida koʻrsatiladi; bogʻlanmagani — boʻlim sahifasida.",
+      "fillPromptHint": "Boʻsh joyni kamida uchta tagchiziq bilan belgilang: ___ (1–10 ta).",
+      "orderingItems": "Boʻlaklar (toʻgʻri tartibda)",
+      "orderingHint": "Har bir boʻlakni yangi qatorda, toʻgʻri tartibda yozing (2–12 ta). Talabaga aralash tartibda koʻrsatiladi.",
+      "wordsText": "Matn",
+      "wordsHint": "Belgilanishi kerak boʻlgan soʻzlarni yulduzcha bilan oʻrang: *soʻz*. Soʻzlar boʻshliq bilan ajratiladi (2–80 ta).",
+      "fillKey": "Boʻsh joylar javoblari",
+      "fillKeyHint": "Har bir boʻsh joy uchun bitta qator, tartib bilan. Bir nechta toʻgʻri javobni «/» bilan ajrating.",
+      "addTopicExercise": "Mavzuga mashq qoʻshish",
+      "addTopicTest": "Mavzuga test qoʻshish"
     },
     "errors": {
       "unavailable": "Boʻlim hozir ochilmadi. Birozdan keyin qayta urinib koʻring.",
@@ -735,7 +777,7 @@
       "position": "Tartib raqami 0–999 oraligʻida boʻlsin.",
       "kind": "Mashq turini tanlang.",
       "prompt": "Savol 3–2000 belgi boʻlsin.",
-      "options": "Variantlarni tekshiring: 2–8 ta variant (moslashtirishda 2–8 ta juftlik va oʻng ustunda 2–10 ta javob), har biri 300 belgigacha.",
+      "options": "Variantlarni tekshiring: 2–8 ta variant (moslashtirishda 2–8 ta juftlik va oʻng ustunda 2–10 ta javob; tartiblashda 2–12 ta boʻlak; soʻz belgilashda 2–80 ta soʻz).",
       "answer": "Toʻgʻri javobni belgilang.",
       "explanation": "Izoh 2000 belgidan oshmasin.",
       "difficulty": "Qiyinlikni tanlang.",
@@ -751,7 +793,11 @@
       "description": "Tavsif 2000 belgidan oshmasin.",
       "purpose": "Sinov maqsadini tanlang.",
       "time_limit": "Vaqt chegarasi 1–300 daqiqa boʻlsin yoki boʻsh qoldiring.",
-      "items": "Savollar roʻyxati notoʻgʻri: 100 tagacha, faqat nashr qilingan mashqlar."
+      "items": "Savollar roʻyxati notoʻgʻri: 100 tagacha, faqat nashr qilingan mashqlar.",
+      "objective": "Mavzu maqsadi 1000 belgidan oshmasin.",
+      "code": "Kod notoʻgʻri yoki band: lotin bosh harflari, raqam, «-», «_» (2–40 belgi).",
+      "lecture": "Mavzu topilmadi yoki boshqa boʻlimga tegishli.",
+      "shared": "Dastlabki va yakuniy sinov savollari boshqa sinovlarda ishlatilmaydi — boshqa mashq tanlang."
     },
     "lecture": {
       "table": "Jadval",
@@ -808,7 +854,19 @@
       "submitHint": "Yakunlangach javoblarni oʻzgartirib boʻlmaydi.",
       "submitConfirm": "Sinov yakunlansinmi? Javoblarni keyin oʻzgartirib boʻlmaydi.",
       "submitConfirmUnanswered": "{count, plural, other {# ta savolga javob berilmagan.}} Baribir yakunlansinmi?",
-      "later": "Keyinroq davom ettirish"
+      "later": "Keyinroq davom ettirish",
+      "scopes": {
+        "general": "Umumiy nazorat",
+        "topic": "Mavzu testi"
+      },
+      "scopeTopic": "Mavzu: {title}",
+      "scopeSection": "Boʻlim: {section}",
+      "groups": {
+        "general": "Umumiy nazorat",
+        "section": "Boʻlim yakuniy testlari",
+        "topic": "Mavzu testlari"
+      },
+      "keyHidden": "Toʻgʻri javob bu sinov uchun yashirin: savol boshqa sinovda ham ishlatiladi."
     },
     "testForm": {
       "newTest": "Yangi sinov",
@@ -824,7 +882,11 @@
       "selected": "Tanlandi: {count}",
       "noExercises": "Hali nashr qilingan mashq yoʻq. Avval mashq yarating va nashr qiling.",
       "readonly": "Nashr qilingan yoki arxivdagi sinov tahrirlanmaydi. Hali hech kim topshirmagan boʻlsa, Admin uni qoralamaga qaytaradi.",
-      "missing": "{count, plural, other {# ta savol endi nashr qilinmagan}} — saqlanganda sinovdan chiqariladi."
+      "missing": "{count, plural, other {# ta savol endi nashr qilinmagan}} — saqlanganda sinovdan chiqariladi.",
+      "scope": "Doirasi",
+      "scopeGeneral": "Umumiy nazorat (bir nechta boʻlim)",
+      "scopeHint": "Boʻlim tanlansa — boʻlim yakuniy testi; mavzu ham tanlansa — mavzu testi.",
+      "lectureHint": "Mavzu testi mavzu sahifasida koʻrsatiladi."
     },
     "testStats": {
       "title": "Statistika",
@@ -835,6 +897,50 @@
       "question": "Savol",
       "correct": "Toʻgʻri javob berganlar",
       "correctOf": "{correct} / {total}"
+    },
+    "topic": {
+      "objective": "Mavzu maqsadi",
+      "statusDone": "Oʻrganildi",
+      "statusTodo": "Hali oʻrganilmagan",
+      "exercisesProgress": "mashqlar: {mastered} / {total} oʻzlashtirilgan",
+      "testsCount": "{count, plural, other {# ta test}}",
+      "exercisesTitle": "Mavzu mashqlari",
+      "testsTitle": "Mavzu testi",
+      "markTitle": "Mavzu holati",
+      "mark": "Mavzuni oʻrgandim",
+      "unmark": "Belgini olib tashlash",
+      "doneNote": "Mavzu oʻrganilgan deb belgilandi. Mashq va testlarni istalgan vaqtda qayta ishlashingiz mumkin.",
+      "sequence": "Mavzular ketma-ketligi",
+      "previous": "Oldingi mavzu",
+      "next": "Keyingi mavzu"
+    },
+    "monitor": {
+      "link": "Monitoring",
+      "title": "Oʻzlashtirish monitoringi",
+      "intro": "Boʻlimlar kesimida kontent va natijalar, talabalar faolligi. Faqat Admin koʻradi. Koʻrsatkichlar platformadagi mashq natijalari — rasmiy baho emas.",
+      "learners": "Faol talabalar",
+      "active7d": "Oxirgi 7 kunda faol",
+      "testsSubmitted": "Topshirilgan testlar",
+      "averageTest": "Oʻrtacha test natijasi",
+      "sectionsTitle": "Boʻlimlar boʻyicha",
+      "section": "Boʻlim",
+      "topics": "Mavzular",
+      "exercises": "Mashqlar",
+      "tests": "Testlar",
+      "answers": "Javoblar",
+      "accuracy": "Toʻgʻri javoblar",
+      "learnersShort": "Talabalar",
+      "publishedDraft": "{published} (+{draft} qoralama)",
+      "studentsTitle": "Talabalar",
+      "studentsEmpty": "Hali faollik yoʻq.",
+      "student": "Talaba",
+      "topicsDone": "Oʻrganilgan mavzular",
+      "answered": "Ishlangan mashqlar",
+      "mastered": "Oʻzlashtirilgan",
+      "testsSubmittedShort": "Testlar",
+      "testAverage": "Oʻrtacha test",
+      "lastActive": "Oxirgi faollik",
+      "testAccount": "sinov hisobi"
     }
   }
 }

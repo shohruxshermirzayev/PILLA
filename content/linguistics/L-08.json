@@ -1,0 +1,83 @@
+{
+  "section": "syntax",
+  "number": "08",
+  "note": "AI qoralama (source_type: ai). Ekspert tekshiruvi va Admin tasdigʻisiz nashr qilinmaydi; importer faqat qoralama yaratadi.",
+  "topics": [
+    {
+      "code": "L-08-01",
+      "position": 1,
+      "title": "Gap boʻlaklari",
+      "objective": "Talaba gapdagi bosh boʻlaklar (ega, kesim) va ikkinchi darajali boʻlaklarni (toʻldiruvchi, aniqlovchi, hol) aniqlay oladi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nGap boʻlaklarini bilish oʻquvchining fikrni toʻliq va tartibli ifodalashiga yordam beradi.\n\n## Nazariya\n\nBosh boʻlaklar: ega va kesim. Ega — gapda kim yoki nima haqida gap borayotganini bildiradi. Kesim — ega haqida nima deyilayotganini bildiradi.\n\nIkkinchi darajali boʻlaklar: toʻldiruvchi, aniqlovchi, hol.\n\nOʻzbek tilida odatiy soʻz tartibida ega gap boshida, kesim gap oxirida keladi.\n\n## Qoidalar va misollar\n\n| Gap boʻlagi | «Bolalar bogʻda oʻynashdi» |\n|---|---|\n| Ega | Bolalar |\n| Hol | bogʻda |\n| Kesim | oʻynashdi |\n\n1. Avval kesimni toping: nima qildi?\n2. Keyin egani toping: kim?\n3. Qolgan soʻzlarga soʻroq bering.\n\n> «Men kitob oʻqidim»: men — ega, kitob — toʻldiruvchi, oʻqidim — kesim.\n\n## Tekshiruv savollari\n\n- Bosh boʻlaklar qaysilar?\n- Gap tahlilini nimadan boshlash qulay?\n\n## Amaliy topshiriq\n\n2-sinf matnidan uchta gapni tanlab, gap boʻlaklarini soʻroq berish usuli bilan tahlil qiling.\n\n## Koʻp uchraydigan xatolar\n\n- Gap boshidagi har qanday soʻzni ega deb hisoblash.\n- Kesimni topmasdan tahlilni boshlash.\n\n## Keyingi mavzu\n\nKeyingi boʻlimda tinish belgilari oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-08-01-Q01",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "«Bolalar bogʻda oʻynashdi» gapida ega qaysi?",
+          "options": [
+            "Bolalar",
+            "bogʻda",
+            "oʻynashdi"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 1,
+          "explanation": "Kim oʻynashdi? — Bolalar. Demak, ega — bolalar."
+        },
+        {
+          "code": "L-08-01-Q02",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "«Bolalar bogʻda oʻynashdi» gapidagi soʻzni gap boʻlagiga moslang.",
+          "pairs": [
+            [
+              "Bolalar",
+              "ega"
+            ],
+            [
+              "bogʻda",
+              "hol"
+            ],
+            [
+              "oʻynashdi",
+              "kesim"
+            ]
+          ],
+          "distractors": [
+            "aniqlovchi"
+          ],
+          "difficulty": 2,
+          "explanation": "Bolalar — ega, bogʻda — hol (qayerda?), oʻynashdi — kesim."
+        },
+        {
+          "code": "L-08-01-Q03",
+          "audience": "practice",
+          "kind": "ordering",
+          "prompt": "Soʻzlarni odatiy tartibda joylashtiring: ega — toʻldiruvchi — kesim.",
+          "items": [
+            "Men",
+            "kitob",
+            "oʻqidim"
+          ],
+          "difficulty": 1,
+          "explanation": "Odatiy tartib: Men (ega) kitob (toʻldiruvchi) oʻqidim (kesim)."
+        }
+      ],
+      "test": {
+        "code": "L-08-01-T01",
+        "title": "Mavzu testi: Gap boʻlaklari",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-08-01-Q01",
+          "L-08-01-Q02",
+          "L-08-01-Q03"
+        ]
+      }
+    }
+  ]
+}

@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { type FormEvent, startTransition, useActionState, useEffect, useId, useRef, useState } from "react";
 import { type AnswerState, answerAction } from "@/app/[locale]/(app)/linguistics/actions";
-import { answerText, type ExerciseKind, type MatchOptions, type SourceType } from "@/lib/linguistics/shared";
+import { answerText, displayPrompt, type ExerciseKind, type MatchOptions, optionCount, type SourceType } from "@/lib/linguistics/shared";
 import { AnswerInputs } from "./answer-inputs";
 import { primaryButton, quietButton, SourceNote } from "./ui";
 
@@ -13,6 +13,7 @@ export interface PracticeExercise {
   prompt: string;
   options: string[];
   match: MatchOptions | null;
+  blanks: number;
   difficulty: 1 | 2 | 3;
   sourceType: SourceType;
   sourceRef: string;
@@ -55,14 +56,14 @@ export function ExerciseCard({ exercise, number }: { exercise: PracticeExercise;
         </span>
       </div>
       <h3 id={`${id}-prompt`} className="mt-2 text-[1.05rem] leading-relaxed font-medium whitespace-pre-line">
-        {exercise.prompt}
+        {displayPrompt(exercise.kind, exercise.prompt)}
       </h3>
       <form key={round} onSubmit={submit} className="mt-4 grid gap-4">
         <input type="hidden" name="exercise" value={exercise.id} />
         <input type="hidden" name="kind" value={exercise.kind} />
-        <input type="hidden" name="optionCount" value={exercise.kind === "matching" ? (exercise.match?.right.length ?? 0) : exercise.options.length} />
+        <input type="hidden" name="optionCount" value={optionCount(exercise)} />
         <input type="hidden" name="leftCount" value={exercise.match?.left.length ?? 0} />
-        <AnswerInputs idPrefix={id} name="answer" kind={exercise.kind} options={exercise.options} match={exercise.match} disabled={result !== null} />
+        <AnswerInputs idPrefix={id} name="answer" kind={exercise.kind} options={exercise.options} match={exercise.match} blanks={exercise.blanks} disabled={result !== null} />
         {result === null && (
           <div>
             <button type="submit" disabled={pending} className={primaryButton}>

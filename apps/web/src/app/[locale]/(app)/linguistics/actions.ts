@@ -91,6 +91,10 @@ export async function saveLectureAction(previous: LinguisticsActionState, formDa
       p_title: parsed.value.title,
       p_body: parsed.value.body,
       p_position: parsed.value.position,
+      p_objective: parsed.value.objective,
+      p_source_type: parsed.value.sourceType,
+      p_source_ref: parsed.value.sourceRef,
+      p_code: parsed.value.code,
     });
     if (error) return failure(previous, "lecture.save", error);
     const row = rowOf(data);
@@ -128,6 +132,8 @@ export async function saveExerciseAction(previous: LinguisticsActionState, formD
       p_source_type: exercise.sourceType,
       p_source_ref: exercise.sourceRef,
       p_audience: exercise.audience,
+      p_lecture: exercise.lecture,
+      p_code: exercise.code,
     });
     if (error) return failure(previous, "exercise.save", error);
     const row = rowOf(data);
@@ -198,6 +204,29 @@ export async function answerAction(previous: AnswerState, formData: FormData): P
   });
 }
 
+export interface MarkLectureState {
+  attempt: number;
+  error?: LinguisticsError;
+  done?: boolean;
+}
+
+/** Mavzuni «o'rganildi» deb belgilash yoki belgini olib tashlash (faol talaba; nashr qilingan mavzu). */
+export async function markLectureAction(previous: MarkLectureState, formData: FormData): Promise<MarkLectureState> {
+  const lecture = formData.get("lecture");
+  const done = formData.get("done");
+  if (!isUuid(lecture) || (done !== "true" && done !== "false")) return { attempt: previous.attempt + 1, error: "invalid" };
+  return guarded(previous, async () => {
+    const { error } = await (await session()).rpc("lg_mark_lecture", { p_lecture: lecture, p_done: done === "true" });
+    if (error) {
+      const mapped = mapDatabaseError(error.code, error.hint);
+      if (mapped === "failed") console.error(`[pilla-web] linguistics.lecture.mark: ${error.code ?? "empty"}`);
+      return { attempt: previous.attempt + 1, error: mapped };
+    }
+    refresh();
+    return { attempt: previous.attempt + 1, done: done === "true" };
+  });
+}
+
 /** Sinovni saqlash (qoralama): Admin yoki biriktirilgan Expert. */
 export async function saveTestAction(previous: LinguisticsActionState, formData: FormData): Promise<LinguisticsActionState> {
   const locale = localeOf(formData);
@@ -218,6 +247,9 @@ export async function saveTestAction(previous: LinguisticsActionState, formData:
       p_purpose: test.purpose,
       p_time_limit: test.timeLimit,
       p_items: test.items,
+      p_section: test.section,
+      p_lecture: test.lecture,
+      p_code: test.code,
     });
     if (error) return failure(previous, "test.save", error);
     const row = rowOf(data);

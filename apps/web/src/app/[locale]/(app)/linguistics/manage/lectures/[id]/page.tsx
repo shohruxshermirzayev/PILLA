@@ -8,7 +8,7 @@ import { LinguisticsNav, linkClass, Notice, pageClass, StatusBadge, titleClass }
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { Link } from "@/i18n/navigation";
 import { loadLecture, requireLinguisticsUser } from "@/lib/linguistics/server";
-import { isUuid, PLACEHOLDER_ID } from "@/lib/linguistics/shared";
+import { isSection, isUuid, PLACEHOLDER_ID } from "@/lib/linguistics/shared";
 
 export function generateStaticParams() {
   return [{ id: "new" }, { id: PLACEHOLDER_ID }];
@@ -59,9 +59,15 @@ async function Editor({ params, searchParams }: { params: PageProps<"/[locale]/l
         {search.created === "1" && <Notice>{t("form.created")}</Notice>}
         {readOnly && <p className="text-muted">{t("form.readonly")}</p>}
         {lecture && (
-          <p>
+          <p className="flex flex-wrap gap-x-6 gap-y-2">
             <Link href={`/linguistics/lectures/${lecture.id}`} className={linkClass}>
               {t("form.preview")}
+            </Link>
+            <Link href={{ pathname: "/linguistics/manage/exercises/new", query: { lecture: lecture.id, section: lecture.section } }} className={linkClass}>
+              {t("form.addTopicExercise")}
+            </Link>
+            <Link href={{ pathname: "/linguistics/manage/tests/new", query: { lecture: lecture.id, section: lecture.section } }} className={linkClass}>
+              {t("form.addTopicTest")}
             </Link>
           </p>
         )}
@@ -71,7 +77,22 @@ async function Editor({ params, searchParams }: { params: PageProps<"/[locale]/l
           key={lecture ? `${lecture.id}-${lecture.status}` : "new"}
           locale={access.locale}
           readOnly={readOnly}
-          values={lecture ? { id: lecture.id, revision: lecture.revision, section: lecture.section, title: lecture.title, body: lecture.body, position: lecture.position } : { section: "phonetics", title: "", body: "", position: 0 }}
+          values={
+            lecture
+              ? {
+                  id: lecture.id,
+                  revision: lecture.revision,
+                  section: lecture.section,
+                  title: lecture.title,
+                  body: lecture.body,
+                  position: lecture.position,
+                  objective: lecture.objective,
+                  sourceType: lecture.sourceType,
+                  sourceRef: lecture.sourceRef,
+                  code: lecture.code,
+                }
+              : { section: isSection(search.section) ? search.section : "alphabet", title: "", body: "", position: 0, objective: "", sourceType: "expert", sourceRef: "", code: null }
+          }
         />
       </div>
       {lecture && (

@@ -5,6 +5,15 @@ import {
   answerText,
   AUDIENCES,
   buildMatching,
+  buildOrdering,
+  countBlanks,
+  displayPrompt,
+  fillKeyText,
+  optionCount,
+  parseFillKey,
+  parseWordsMarkup,
+  splitOrdering,
+  wordsMarkup,
   isSection,
   KINDS,
   mapDatabaseError,
@@ -43,17 +52,38 @@ const BASE: [string, string][] = [
 /** Standart mashq formasi: `drop` — standart qiymatlardan olib tashlanadigan kalitlar, `overrides` — keyin qo'shiladi. */
 const exercise = (overrides: [string, string][] = [], drop: string[] = []) => form([...BASE.filter(([key]) => !drop.includes(key)), ...overrides]);
 
+const LECTURE: [string, string][] = [
+  ["section", "alphabet"],
+  ["title", "Alifbo tarixi"],
+  ["body", "Matn."],
+  ["position", "1"],
+];
+
 describe("L moduli: ro'yxatlar migratsiya bilan bir xil", () => {
   const sql = readFileSync(path.join(__dirname, "../../../../supabase/migrations/20261205100000_linguistic_knowledge.sql"), "utf8");
   const list = (fn: string) => [...sql.match(new RegExp(`function private\\.${fn}\\(\\)[\\s\\S]*?array\\[([^\\]]+)\\]`))![1]!.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
-  it("bo'limlar", () => expect(list("lg_sections")).toEqual([...SECTIONS]));
   it("manba turlari", () => expect(list("lg_source_types")).toEqual([...SOURCE_TYPES]));
   const l2 = readFileSync(path.join(__dirname, "../../../../supabase/migrations/20261205110000_linguistic_tests.sql"), "utf8");
   const check = (name: string) => [...l2.match(new RegExp(`constraint ${name} check \\([a-z_]+ in \\(([^)]+)\\)`))![1]!.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
   it("mashq turlari, qo'llanish doirasi va sinov maqsadlari (L-2)", () => {
-    expect(check("lg_exercises_kind")).toEqual([...KINDS]);
     expect(check("lg_exercises_audience")).toEqual([...AUDIENCES]);
     expect(check("lg_tests_purpose")).toEqual([...TEST_PURPOSES]);
+  });
+  // L-3 bo'limlar ro'yxatini (11 ta) va mashq turlarini (7 ta) qayta belgilaydi — eng oxirgi ta'rif amal qiladi.
+  const l3 = readFileSync(path.join(__dirname, "../../../../supabase/migrations/20261205120000_linguistic_topics.sql"), "utf8");
+  it("bo'limlar va mashq turlari (L-3)", () => {
+    const sections = [...l3.match(/function private\.lg_sections\(\)[\s\S]*?array\[([^\]]+)\]/)![1]!.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
+    expect(sections).toEqual([...SECTIONS]);
+    expect(SECTIONS).toHaveLength(11);
+    const kinds = [...l3.match(/add constraint lg_exercises_kind check \(kind in \(([^)]+)\)/)![1]!.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
+    expect(kinds).toEqual([...KINDS]);
+  });
+  it("kod shakli baza bilan bir xil (L-3)", () => {
+    const pattern = l3.match(/function private\.lg_code_valid[\s\S]*?~ '([^']+)'/)![1]!;
+    const db = new RegExp(pattern);
+    for (const code of ["L-01-03", "L-01-03-Q05", "DIAG-Q12", "A1", "l-01", "L 01", "-L01", "L", `L${"0".repeat(40)}`]) {
+      expect(parseLectureForm(form([...LECTURE, ["code", code]])).ok, code).toBe(db.test(code) && code.length <= 40);
+    }
   });
 });
 
@@ -61,7 +91,8 @@ describe("L moduli: ma'ruza formasi", () => {
   it("to'g'ri qiymatlar", () => {
     expect(parseLectureForm(form([["section", "syntax"], ["title", " Gap "], ["body", "Matn"], ["position", "3"]]))).toEqual({
       ok: true,
-      value: { section: "syntax", title: "Gap", body: "Matn", position: 3 },
+      // L-3: mavzu maydonlari standart qiymatlar bilan (maqsad bo'sh, manba — ekspert, kod yo'q).
+      value: { section: "syntax", title: "Gap", body: "Matn", position: 3, objective: "", sourceType: "expert", sourceRef: "", code: null },
     });
   });
   it("noto'g'ri bo'lim, qisqa nom, bo'sh matn, tartib chegarasi", () => {
@@ -168,7 +199,8 @@ describe("L-2: sinov ijrochisi javoblari va sinov formasi", () => {
   it("sinov formasi: maqsad, ixtiyoriy vaqt chegarasi, takrorsiz savollar", () => {
     expect(parseTestForm(form([["title", " Diagnostika "], ["purpose", "diagnostic"], ["time_limit", ""], ["item", ID_A], ["item", ID_B]]))).toEqual({
       ok: true,
-      value: { title: "Diagnostika", description: "", purpose: "diagnostic", timeLimit: null, items: [ID_A, ID_B] },
+      // L-3: doira ko'rsatilmasa — umumiy nazorat.
+      value: { title: "Diagnostika", description: "", purpose: "diagnostic", timeLimit: null, items: [ID_A, ID_B], section: null, lecture: null, code: null },
     });
     expect(parseTestForm(form([["title", "Sinov"], ["purpose", "pre"], ["time_limit", "45"]]))).toMatchObject({ ok: true, value: { timeLimit: 45, items: [] } });
     expect(parseTestForm(form([["title", "ab"], ["purpose", "pre"]]))).toEqual({ ok: false, field: "title" });
@@ -212,5 +244,108 @@ describe("L-2: ma'ruza belgilari", () => {
     expect(parseLectureBody("Birinchi.\nDavomi.\n\n\nIkkinchi.")).toEqual(paragraphs("Birinchi.\nDavomi.\n\n\nIkkinchi.").map((text) => ({ type: "paragraph", text })));
     expect(parseLectureBody("<script>alert(1)</script>")).toEqual([{ type: "paragraph", text: "<script>alert(1)</script>" }]);
     expect(parseLectureBody("2024. yil — yangi tahrir")).toEqual([{ type: "paragraph", text: "2024. yil — yangi tahrir" }]);
+  });
+});
+
+describe("L-3: mavzu maydonlari", () => {
+  it("maqsad, manba va kod; kod bo'sh bo'lsa null; rasmiy manbada havola majburiy", () => {
+    const parsed = parseLectureForm(form([...LECTURE, ["objective", " Maqsad. "], ["source_type", "ai"], ["source_ref", ""], ["code", "L-01-01"]]));
+    expect(parsed).toEqual({
+      ok: true,
+      value: { section: "alphabet", title: "Alifbo tarixi", body: "Matn.", position: 1, objective: "Maqsad.", sourceType: "ai", sourceRef: "", code: "L-01-01" },
+    });
+    const plain = parseLectureForm(form(LECTURE));
+    expect(plain.ok && plain.value.sourceType).toBe("expert");
+    expect(plain.ok && plain.value.code).toBeNull();
+    expect(parseLectureForm(form([...LECTURE, ["source_type", "official_open"]]))).toEqual({ ok: false, field: "source_ref" });
+    expect(parseLectureForm(form([...LECTURE, ["objective", "x".repeat(1001)]]))).toEqual({ ok: false, field: "objective" });
+    expect(parseLectureForm(form([...LECTURE, ["code", "l-01"]]))).toEqual({ ok: false, field: "code" });
+  });
+  it("mashq mavzuga bog'lanadi; noto'g'ri id — `lecture` xatosi", () => {
+    const id = "11111111-1111-4111-8111-111111111111";
+    const parsed = parseExerciseForm(exercise([["lecture", id], ["code", "L-02-01-Q01"]]));
+    expect(parsed.ok && parsed.value.lecture).toBe(id);
+    expect(parsed.ok && parsed.value.code).toBe("L-02-01-Q01");
+    expect(parseExerciseForm(exercise([["lecture", "x"]]))).toEqual({ ok: false, field: "lecture" });
+  });
+  it("sinov doirasi: umumiy, bo'lim, mavzu", () => {
+    const base: [string, string][] = [["title", "Sinov"], ["purpose", "practice"]];
+    const general = parseTestForm(form(base));
+    expect(general.ok && [general.value.section, general.value.lecture, general.value.code]).toEqual([null, null, null]);
+    const scoped = parseTestForm(form([...base, ["section", "syntax"], ["lecture", "11111111-1111-4111-8111-111111111111"], ["code", "L-08-T01"]]));
+    expect(scoped.ok && [scoped.value.section, scoped.value.lecture, scoped.value.code]).toEqual(["syntax", "11111111-1111-4111-8111-111111111111", "L-08-T01"]);
+    expect(parseTestForm(form([...base, ["section", "x"]]))).toEqual({ ok: false, field: "section" });
+    expect(parseTestForm(form([...base, ["lecture", "x"]]))).toEqual({ ok: false, field: "lecture" });
+  });
+});
+
+describe("L-3: tartiblash mashqi", () => {
+  const items = ["Men", "kitob", "o'qidim", "kecha"];
+  it("aralash tartib barqaror, to'g'ri tartibga teng emas; kalit orqali to'g'ri tartib tiklanadi", () => {
+    const built = buildOrdering(items);
+    expect(buildOrdering(items)).toEqual(built);
+    expect(built.options).not.toEqual(items);
+    expect([...built.options].sort()).toEqual([...items].sort());
+    expect(built.answer.map((index) => built.options[index])).toEqual(items);
+    expect(splitOrdering(built.options, built.answer)).toEqual(items);
+  });
+  it("forma: qatorma-qator; 2–12 bo'lak", () => {
+    const parsed = parseExerciseForm(exercise([["kind", "ordering"], ["ordering", items.join("\n")]], ["kind", "option", "correct"]));
+    expect(parsed.ok && parsed.value.options).toEqual(buildOrdering(items).options);
+    expect(parseExerciseForm(exercise([["kind", "ordering"], ["ordering", "yolg'iz"]], ["kind", "option", "correct"]))).toEqual({ ok: false, field: "options" });
+  });
+  it("talaba javobi — to'liq va takrorsiz tartib; javob matni bo'laklar ketma-ketligi", () => {
+    expect(normalizeAnswer("ordering", ["2", "0", "1"], { options: 3 })).toEqual([2, 0, 1]);
+    expect(normalizeAnswer("ordering", [0, 0, 1], { options: 3 })).toBeNull();
+    expect(normalizeAnswer("ordering", [0, 1], { options: 3 })).toBeNull();
+    expect(answerText({ kind: "ordering", options: ["b", "a"], match: null }, [1, 0])).toBe("a b");
+  });
+});
+
+describe("L-3: so'z belgilash mashqi", () => {
+  it("yulduzcha belgisi: so'zlar va belgilanganlar indeksi; teskari amal", () => {
+    const parsed = parseWordsMarkup("Bolalar  *maktabga* bordi va *kitob* o'qidi.");
+    expect(parsed).toEqual({ tokens: ["Bolalar", "maktabga", "bordi", "va", "kitob", "o'qidi."], marked: [1, 4] });
+    expect(wordsMarkup(parsed.tokens, parsed.marked)).toBe("Bolalar *maktabga* bordi va *kitob* o'qidi.");
+  });
+  it("forma: belgilangan so'z bo'lmasa — `answer` xatosi", () => {
+    const ok = parseExerciseForm(exercise([["kind", "words"], ["words", "Men *kitob* o'qidim"]], ["kind", "option", "correct"]));
+    expect(ok.ok && [ok.value.options, ok.value.answer]).toEqual([["Men", "kitob", "o'qidim"], [1]]);
+    expect(parseExerciseForm(exercise([["kind", "words"], ["words", "Men kitob o'qidim"]], ["kind", "option", "correct"]))).toEqual({ ok: false, field: "answer" });
+  });
+  it("talaba javobi — takrorsiz, tartiblangan indekslar", () => {
+    expect(normalizeAnswer("words", ["4", "1", "4"], { options: 6 })).toEqual([1, 4]);
+    expect(normalizeAnswer("words", [], { options: 6 })).toBeNull();
+    expect(answerText({ kind: "words", options: ["a", "b", "c"], match: null }, [0, 2])).toBe("a; c");
+  });
+});
+
+describe("L-3: bo'sh joyni to'ldirish mashqi", () => {
+  it("bo'sh joylar soni va raqamlangan ko'rinish", () => {
+    expect(countBlanks("Kitob___ o'qidim, daftar___ yozdim. __ emas")).toBe(2);
+    expect(displayPrompt("fill", "a ___ b _____")).toBe("a ___ (1) b _____ (2)");
+    expect(displayPrompt("single", "a ___")).toBe("a ___");
+  });
+  it("kalit: qatorma-qator, muqobillar «/» bilan; teskari amal", () => {
+    expect(parseFillKey("ni / ni\n\n ga ")).toEqual([["ni", "ni"], ["ga"]]);
+    expect(fillKeyText([["ni", "ning"], ["ga"]])).toBe("ni / ning\nga");
+  });
+  it("forma: kalit qatorlari bo'sh joylar soniga teng bo'lishi shart", () => {
+    const fields: [string, string][] = [["kind", "fill"], ["prompt", "Kitob___ o'qidim, daftar___ yozdim."]];
+    const ok = parseExerciseForm(exercise([...fields, ["blanks", "ni\nga / ni"]], ["kind", "prompt", "option", "correct"]));
+    expect(ok.ok && [ok.value.options, ok.value.answer]).toEqual([{ blanks: 2 }, [["ni"], ["ga", "ni"]]]);
+    expect(parseExerciseForm(exercise([...fields, ["blanks", "ni"]], ["kind", "prompt", "option", "correct"]))).toEqual({ ok: false, field: "answer" });
+    expect(parseExerciseForm(exercise([["kind", "fill"], ["prompt", "Bo'sh joy yo'q"], ["blanks", "ni"]], ["kind", "prompt", "option", "correct"]))).toEqual({ ok: false, field: "prompt" });
+  });
+  it("talaba javobi: har bo'sh joy uchun satr, kamida bittasi to'ldirilgan", () => {
+    expect(normalizeAnswer("fill", [" ni ", ""], { options: 2 })).toEqual(["ni", ""]);
+    expect(normalizeAnswer("fill", ["", " "], { options: 2 })).toBeNull();
+    expect(normalizeAnswer("fill", ["ni"], { options: 2 })).toBeNull();
+    expect(optionCount({ kind: "fill", options: [], match: null, blanks: 3 })).toBe(3);
+    expect(optionCount({ kind: "matching", options: [], match: { left: ["a"], right: ["x", "y"] }, blanks: 0 })).toBe(2);
+    expect(answerText({ kind: "fill", options: [], match: null }, [["ni", "ning"], ["ga"]])).toBe("(1) ni / ning; (2) ga");
+  });
+  it("baza xatosi: umumiy savol (`shared`)", () => {
+    expect(mapDatabaseError("PL002", "shared")).toBe("shared");
   });
 });

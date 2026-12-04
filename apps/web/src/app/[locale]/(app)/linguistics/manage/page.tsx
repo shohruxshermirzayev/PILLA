@@ -5,7 +5,7 @@ import { FormSkeleton } from "@/components/auth/auth-page";
 import { LinguisticsNav, Notice, pageClass, primaryButton, quietButton, sectionTitleClass, StatusBadge, titleClass } from "@/components/linguistics/ui";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { Link } from "@/i18n/navigation";
-import { loadManageList, requireLinguisticsUser } from "@/lib/linguistics/server";
+import { type Exercise, loadManageList, requireLinguisticsUser } from "@/lib/linguistics/server";
 import { SECTIONS } from "@/lib/linguistics/shared";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -53,6 +53,11 @@ async function Manage({ params, searchParams }: { params: PageProps<"/[locale]/l
           <Link href="/linguistics/manage/tests/new" className={quietButton}>
             {t("manage.newTest")}
           </Link>
+          {access.canManage && (
+            <Link href="/linguistics/manage/progress" className={quietButton}>
+              {t("monitor.link")}
+            </Link>
+          )}
         </div>
       </header>
       {search.deleted === "1" && (
@@ -71,9 +76,12 @@ async function Manage({ params, searchParams }: { params: PageProps<"/[locale]/l
             {tests.map((item) => (
               <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3">
                 <Link href={`/linguistics/manage/tests/${item.id}`} className="min-w-0 font-medium break-words underline-offset-4 hover:underline">
+                  <Code value={item.code} />
                   {item.title}
                 </Link>
                 <span className="flex flex-wrap items-center gap-3 text-sm text-muted">
+                  {item.lectureId ? t("tests.scopes.topic") : item.section ? t(`sections.${item.section}`) : t("tests.scopes.general")}
+                  {" · "}
                   {t(`tests.purposes.${item.purpose}`)}
                   <StatusBadge status={item.status} />
                 </span>
@@ -89,34 +97,75 @@ async function Manage({ params, searchParams }: { params: PageProps<"/[locale]/l
           const sectionLectures = lectures.filter((item) => item.section === section);
           const sectionExercises = exercises.filter((item) => item.section === section);
           if (sectionLectures.length === 0 && sectionExercises.length === 0) return null;
+          const lectureIds = new Set(sectionLectures.map((item) => item.id));
+          const unlinked = sectionExercises.filter((item) => !item.lectureId || !lectureIds.has(item.lectureId));
           return (
             <section key={section} aria-labelledby={`lg-manage-${section}`} className="mt-10">
               <h2 id={`lg-manage-${section}`} className={sectionTitleClass}>
                 {t(`sections.${section}`)}
               </h2>
-              <ul className="mt-4 grid gap-2">
-                {sectionLectures.map((item) => (
-                  <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3">
-                    <Link href={`/linguistics/manage/lectures/${item.id}`} className="font-medium underline-offset-4 hover:underline">
-                      {t("manage.lectures")}: {item.title}
-                    </Link>
-                    <StatusBadge status={item.status} />
+              <ul className="mt-4 grid gap-3">
+                {sectionLectures.map((item) => {
+                  const linked = sectionExercises.filter((exercise) => exercise.lectureId === item.id);
+                  return (
+                    <li key={item.id} className="rounded-xl border border-line bg-surface">
+                      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                        <Link href={`/linguistics/manage/lectures/${item.id}`} className="min-w-0 font-medium break-words underline-offset-4 hover:underline">
+                          <Code value={item.code} />
+                          {t("manage.lectures")}: {item.title}
+                        </Link>
+                        <span className="flex flex-wrap items-center gap-3 text-sm text-muted">
+                          {t("manage.exerciseCount", { count: linked.length })}
+                          <StatusBadge status={item.status} />
+                        </span>
+                      </div>
+                      {linked.length > 0 && (
+                        <ul className="grid gap-1 border-t border-line px-4 py-2">
+                          {linked.map((exercise) => (
+                            <ExerciseRow key={exercise.id} item={exercise} nested />
+                          ))}
+                        </ul>
+                      )}
+                    </li>
+                  );
+                })}
+                {unlinked.length > 0 && (
+                  <li className="rounded-xl border border-dashed border-line px-4 py-3">
+                    <p className="text-sm font-medium text-muted">{t("manage.unlinked")}</p>
+                    <ul className="mt-2 grid gap-1">
+                      {unlinked.map((exercise) => (
+                        <ExerciseRow key={exercise.id} item={exercise} nested />
+                      ))}
+                    </ul>
                   </li>
-                ))}
-                {sectionExercises.map((item) => (
-                  <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3">
-                    <Link href={`/linguistics/manage/exercises/${item.id}`} className="min-w-0 font-medium break-words underline-offset-4 hover:underline">
-                      {t("manage.exercises")}: {item.prompt.length > 90 ? `${item.prompt.slice(0, 90)}…` : item.prompt}
-                      {item.audience === "test" && <span className="font-normal text-muted"> ({t("form.audiences.test")})</span>}
-                    </Link>
-                    <StatusBadge status={item.status} />
-                  </li>
-                ))}
+                )}
               </ul>
             </section>
           );
         })
       )}
     </>
+  );
+}
+
+function Code({ value }: { value: string | null }) {
+  return value ? <span className="mr-2 font-mono text-sm font-normal text-muted">{value}</span> : null;
+}
+
+async function ExerciseRow({ item, nested }: { item: Exercise; nested?: boolean }) {
+  const t = await getTranslations("Linguistics");
+  return (
+    <li className={`flex flex-wrap items-center justify-between gap-3 ${nested ? "py-2" : "rounded-xl border border-line bg-surface px-4 py-3"}`}>
+      <Link href={`/linguistics/manage/exercises/${item.id}`} className="min-w-0 break-words underline-offset-4 hover:underline">
+        <Code value={item.code} />
+        {item.prompt.length > 90 ? `${item.prompt.slice(0, 90)}…` : item.prompt}
+        <span className="text-sm text-muted">
+          {" "}
+          ({t(`form.kinds.${item.kind}`)}
+          {item.audience === "test" && `, ${t("form.audiences.test")}`})
+        </span>
+      </Link>
+      <StatusBadge status={item.status} />
+    </li>
   );
 }

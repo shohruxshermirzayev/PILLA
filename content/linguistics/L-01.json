@@ -1,0 +1,88 @@
+{
+  "section": "alphabet",
+  "number": "01",
+  "note": "AI qoralama (source_type: ai). Ekspert tekshiruvi va Admin tasdigʻisiz nashr qilinmaydi; importer faqat qoralama yaratadi.",
+  "topics": [
+    {
+      "code": "L-01-01",
+      "position": 1,
+      "title": "Oʻzbek lotin alifbosi: harflar tartibi va maxsus belgilar",
+      "objective": "Talaba oʻzbek lotin alifbosidagi harflarni tartib bilan ayta oladi, harf birikmalari (sh, ch, ng) va tutuq belgisi qayerda ishlatilishini tushuntira oladi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nBoshlangʻich sinf oʻqituvchisi alifboni nafaqat bilishi, balki oʻquvchiga harf va tovush farqini aniq tushuntira olishi kerak. Bu mavzuda lotin yozuviga asoslangan oʻzbek alifbosining tarkibi va tartibi koʻrib chiqiladi.\n\n## Nazariya\n\nHarf — tovushning yozuvdagi belgisi. Tovushni eshitamiz va aytamiz, harfni koʻramiz va yozamiz. Baʼzan bitta tovush ikki harf bilan yoziladi: sh, ch, ng.\n\nOʻzbek lotin alifbosida C va W harflari yoʻq. Oʻ va Gʻ harflari alohida harf hisoblanadi va alifbo oxirida, Z dan keyin keladi; ulardan soʻng Sh va Ch keladi.\n\n## Qoidalar va misollar\n\n| Guruh | Harflar |\n|---|---|\n| Asosiy lotin harflari | A B D E F G H I J K L M N O P Q R S T U V X Y Z |\n| Alifbo oxiridagi harflar | Oʻ Gʻ Sh Ch |\n| Tutuq belgisi | ʼ (maʼno, sanʼat) |\n\n- Oʻ va Gʻ dagi belgi teskari vergul shaklida yoziladi: oʻ, gʻ.\n- Tutuq belgisi tovushning choʻzilishi yoki uzilib talaffuz qilinishini bildiradi: maʼno, taʼlim, sanʼat.\n- Ng harf birikmasi bitta tovushni bildiradi: tong, ming.\n\n> «Shahar» soʻzida sh — ikki harf, lekin bitta tovush: sh-a-h-a-r.\n\n## Tekshiruv savollari\n\n- Harf va tovushning farqi nimada?\n- Qaysi harf birikmalari bitta tovushni bildiradi?\n- Oʻ va Gʻ harflari alifboda qayerda turadi?\n\n## Amaliy topshiriq\n\nSinfingiz oʻquvchilari ismlarini alifbo tartibida yozing. Ism Sh yoki Ch bilan boshlansa, u qayerga tushishini izohlang.\n\n## Koʻp uchraydigan xatolar\n\n- Oʻ va Gʻ dagi belgini oddiy apostrof yoki vergul bilan almashtirish.\n- Sh va Ch bilan boshlangan soʻzlarni S va C harflari orasiga joylashtirish.\n- Tutuq belgisini tushirib qoldirish: «malum» emas, «maʼlum».\n\n## Keyingi mavzu\n\nKeyingi boʻlimda unli va undosh tovushlar tasnifi oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-01-01-Q01",
+          "audience": "practice",
+          "kind": "ordering",
+          "prompt": "Harflarni alifbo tartibida joylashtiring.",
+          "items": [
+            "A",
+            "B",
+            "D",
+            "E",
+            "F"
+          ],
+          "difficulty": 1,
+          "explanation": "Oʻzbek lotin alifbosida B dan keyin C emas, D keladi: A, B, D, E, F."
+        },
+        {
+          "code": "L-01-01-Q02",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi harf oʻzbek lotin alifbosida yoʻq?",
+          "options": [
+            "Q",
+            "C",
+            "X",
+            "J"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 1,
+          "explanation": "Oʻzbek lotin alifbosida C va W harflari yoʻq. «Ch» — harf birikmasi."
+        },
+        {
+          "code": "L-01-01-Q03",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Sh yoki Ch harf birikmasi bor soʻzlarni belgilang.",
+          "markup": "*Shahar* katta, *choy* issiq, non tayyor.",
+          "difficulty": 1,
+          "explanation": "«Shahar» soʻzida sh, «choy» soʻzida ch bor. «Non» va «tayyor» soʻzlarida harf birikmasi yoʻq."
+        },
+        {
+          "code": "L-01-01-Q04",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi soʻz toʻgʻri yozilgan?",
+          "options": [
+            "malum",
+            "maʼlum",
+            "malʼum",
+            "maalum"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 2,
+          "explanation": "Tutuq belgisi a unlisidan keyin yoziladi: maʼlum."
+        }
+      ],
+      "test": {
+        "code": "L-01-01-T01",
+        "title": "Mavzu testi: Oʻzbek lotin alifbosi: harflar tartibi va maxsus belgilar",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-01-01-Q01",
+          "L-01-01-Q02",
+          "L-01-01-Q03",
+          "L-01-01-Q04"
+        ]
+      }
+    }
+  ]
+}

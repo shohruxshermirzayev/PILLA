@@ -575,7 +575,7 @@
     "meta": {
       "title": "Linguistic knowledge"
     },
-    "intro": "Read lectures on the sections of the native language, do the exercises and learn from the answer explanations. Exercises you get wrong are kept in your mistakes notebook.",
+    "intro": "Work through the topics of each native-language section in order: every topic has a goal, theory, exercises and a topic test. Exercises you get wrong are kept in your mistakes notebook.",
     "nav": {
       "label": "Linguistic knowledge section",
       "home": "Sections",
@@ -584,28 +584,40 @@
       "tests": "Tests"
     },
     "sections": {
+      "alphabet": "Alphabet and writing",
       "phonetics": "Phonetics",
-      "lexicology": "Lexicology",
+      "orthography": "Orthoepy and spelling",
+      "lexicology": "Lexicology and phraseology",
       "morphemics": "Morphemics",
       "word_formation": "Word formation",
       "morphology": "Morphology",
       "syntax": "Syntax",
-      "orthography": "Spelling",
-      "punctuation": "Punctuation"
+      "punctuation": "Punctuation",
+      "text": "Text and speech culture",
+      "methodology": "Primary teaching methodology"
     },
     "home": {
       "progress": "{mastered} of {published} exercises mastered",
       "lectures": "{count, plural, one {# lecture} other {# lectures}}",
       "empty": "This section has no content yet. Specialists add the lectures and exercises.",
       "open": "Open section: {section}",
-      "lecturesNone": "No lectures"
+      "lecturesNone": "No lectures",
+      "topicsDone": "Topics studied: {done} / {total}",
+      "continue": "Continue",
+      "start": "Start",
+      "continueTopic": "Continue: {title}",
+      "startTopic": "Start: {title}",
+      "allDone": "You have studied all published topics. Check your knowledge with tests or review your mistakes notebook.",
+      "topics": "Topics: {done} of {total} studied"
     },
     "section": {
       "lecturesTitle": "Lectures",
       "lecturesEmpty": "This section has no lectures yet.",
-      "exercisesTitle": "Exercises",
+      "exercisesTitle": "Section exercises",
       "exercisesEmpty": "This section has no exercises yet.",
-      "back": "Sections"
+      "back": "Sections",
+      "topicsTitle": "Topics",
+      "testsTitle": "Section tests"
     },
     "exercise": {
       "difficulty": {
@@ -631,7 +643,15 @@
         "ai": "created by AI"
       },
       "matchHint": "Choose the matching answer for each item",
-      "matchChoose": "Choose"
+      "matchChoose": "Choose",
+      "fillHint": "Type the right word or suffix into each blank.",
+      "blank": "Blank {number}",
+      "orderHint": "Put the parts in the right order: move them up or down.",
+      "orderMoved": "“{item}” moved to position {position}.",
+      "moveUp": "Move up: {item}",
+      "moveDown": "Move down: {item}",
+      "wordsHint": "Select the words that match the task.",
+      "wordsPicked": "Selected: {count}"
     },
     "mistakes": {
       "title": "Mistakes notebook",
@@ -657,7 +677,9 @@
       "edit": "Edit",
       "newTest": "New test",
       "tests": "Tests",
-      "testsEmpty": "No tests yet."
+      "testsEmpty": "No tests yet.",
+      "exerciseCount": "{count, plural, one {# exercise} other {# exercises}}",
+      "unlinked": "Exercises not linked to a topic"
     },
     "form": {
       "back": "Content management",
@@ -675,7 +697,10 @@
         "single": "One correct answer",
         "multiple": "Several correct answers",
         "text": "Text answer",
-        "matching": "Matching"
+        "matching": "Matching",
+        "ordering": "Ordering",
+        "fill": "Fill in the blanks",
+        "words": "Select words in a text"
       },
       "prompt": "Question",
       "options": "Answer options",
@@ -718,7 +743,24 @@
       },
       "audienceHint": "“In tests only”: the question is not shown on the section page; students see it only inside a test (for example, pre- and post-tests).",
       "preview": "Open as a student",
-      "republish": "Publish again"
+      "republish": "Publish again",
+      "objective": "Topic goal",
+      "objectiveHint": "What the student will know and be able to do by the end of the topic, in 1–3 sentences.",
+      "code": "Code (optional)",
+      "codeHint": "For example L-01-03 or L-01-03-Q05: capital Latin letters, digits, “-” and “_”. Must be unique.",
+      "lecture": "Topic",
+      "noLecture": "Not linked to a topic",
+      "lectureDraft": "{title} (draft)",
+      "exerciseLectureHint": "An exercise linked to a topic appears on the topic page; an unlinked one appears on the section page.",
+      "fillPromptHint": "Mark each blank with at least three underscores: ___ (1–10 blanks).",
+      "orderingItems": "Parts (in the right order)",
+      "orderingHint": "Write each part on its own line, in the right order (2–12). Students see them shuffled.",
+      "wordsText": "Text",
+      "wordsHint": "Wrap the words to be selected in asterisks: *word*. Words are separated by spaces (2–80).",
+      "fillKey": "Answers for the blanks",
+      "fillKeyHint": "One line per blank, in order. Separate several correct answers with “/”.",
+      "addTopicExercise": "Add an exercise to this topic",
+      "addTopicTest": "Add a test to this topic"
     },
     "errors": {
       "unavailable": "The section isn't available right now. Please try again shortly.",
@@ -735,7 +777,7 @@
       "position": "The order number must be 0–999.",
       "kind": "Choose an exercise type.",
       "prompt": "The question must be 3–2000 characters.",
-      "options": "Check the options: 2–8 options (for matching, 2–8 pairs and 2–10 answers on the right), each up to 300 characters.",
+      "options": "Check the options: 2–8 options (matching: 2–8 pairs and 2–10 answers in the right column; ordering: 2–12 parts; word selection: 2–80 words).",
       "answer": "Mark the correct answer.",
       "explanation": "The explanation must be at most 2000 characters.",
       "difficulty": "Choose a difficulty.",
@@ -751,7 +793,11 @@
       "description": "The description must be 2000 characters or fewer.",
       "purpose": "Choose the purpose of the test.",
       "time_limit": "Set a time limit of 1–300 minutes, or leave it empty.",
-      "items": "Invalid question list: up to 100, published exercises only."
+      "items": "Invalid question list: up to 100, published exercises only.",
+      "objective": "The topic goal must be at most 1000 characters.",
+      "code": "The code is invalid or already used: capital Latin letters, digits, “-”, “_” (2–40 characters).",
+      "lecture": "The topic was not found or belongs to another section.",
+      "shared": "Pre- and post-test questions are not used in other tests. Choose another exercise."
     },
     "lecture": {
       "table": "Table",
@@ -808,7 +854,19 @@
       "submitHint": "You cannot change your answers after finishing.",
       "submitConfirm": "Finish the test? You cannot change your answers afterwards.",
       "submitConfirmUnanswered": "{count, plural, one {# question is unanswered.} other {# questions are unanswered.}} Finish anyway?",
-      "later": "Continue later"
+      "later": "Continue later",
+      "scopes": {
+        "general": "General assessment",
+        "topic": "Topic test"
+      },
+      "scopeTopic": "Topic: {title}",
+      "scopeSection": "Section: {section}",
+      "groups": {
+        "general": "General assessment",
+        "section": "Section tests",
+        "topic": "Topic tests"
+      },
+      "keyHidden": "The correct answer is hidden for this test because the question is also used in another test."
     },
     "testForm": {
       "newTest": "New test",
@@ -824,7 +882,11 @@
       "selected": "Selected: {count}",
       "noExercises": "There are no published exercises yet. Create and publish exercises first.",
       "readonly": "A published or archived test cannot be edited. If no one has taken it yet, an Admin can return it to draft.",
-      "missing": "{count, plural, one {# question is no longer published} other {# questions are no longer published}} and will be removed from the test when you save."
+      "missing": "{count, plural, one {# question is no longer published} other {# questions are no longer published}} and will be removed from the test when you save.",
+      "scope": "Scope",
+      "scopeGeneral": "General assessment (several sections)",
+      "scopeHint": "Choose a section for a section test; choose a topic as well for a topic test.",
+      "lectureHint": "A topic test appears on the topic page."
     },
     "testStats": {
       "title": "Statistics",
@@ -835,6 +897,50 @@
       "question": "Question",
       "correct": "Answered correctly",
       "correctOf": "{correct} / {total}"
+    },
+    "topic": {
+      "objective": "Topic goal",
+      "statusDone": "Studied",
+      "statusTodo": "Not studied yet",
+      "exercisesProgress": "exercises: {mastered} of {total} mastered",
+      "testsCount": "{count, plural, one {# test} other {# tests}}",
+      "exercisesTitle": "Topic exercises",
+      "testsTitle": "Topic test",
+      "markTitle": "Topic status",
+      "mark": "I have studied this topic",
+      "unmark": "Remove mark",
+      "doneNote": "The topic is marked as studied. You can redo its exercises and tests at any time.",
+      "sequence": "Topic sequence",
+      "previous": "Previous topic",
+      "next": "Next topic"
+    },
+    "monitor": {
+      "link": "Monitoring",
+      "title": "Learning monitoring",
+      "intro": "Content and results by section, and student activity. Visible to admins only. The figures are exercise results on this platform, not official grades.",
+      "learners": "Active students",
+      "active7d": "Active in the last 7 days",
+      "testsSubmitted": "Tests submitted",
+      "averageTest": "Average test result",
+      "sectionsTitle": "By section",
+      "section": "Section",
+      "topics": "Topics",
+      "exercises": "Exercises",
+      "tests": "Tests",
+      "answers": "Answers",
+      "accuracy": "Correct answers",
+      "learnersShort": "Students",
+      "publishedDraft": "{published} (+{draft} drafts)",
+      "studentsTitle": "Students",
+      "studentsEmpty": "No activity yet.",
+      "student": "Student",
+      "topicsDone": "Topics studied",
+      "answered": "Exercises done",
+      "mastered": "Mastered",
+      "testsSubmittedShort": "Tests",
+      "testAverage": "Test average",
+      "lastActive": "Last active",
+      "testAccount": "test account"
     }
   }
 }

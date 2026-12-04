@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/auth/auth-page";
 import { ExerciseCard } from "@/components/linguistics/practice";
-import { LinguisticsNav, linkClass, pageClass, sectionTitleClass, titleClass } from "@/components/linguistics/ui";
+import { TestCardView } from "@/components/linguistics/test-card";
+import { TopicList } from "@/components/linguistics/topic-list";
+import { LinguisticsNav, pageClass, sectionTitleClass, titleClass } from "@/components/linguistics/ui";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { Link } from "@/i18n/navigation";
 import { loadSection, requireLinguisticsUser } from "@/lib/linguistics/server";
@@ -19,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: `${t("Linguistics.meta.title")} — ${t("Common.brand")}` };
 }
 
-/** Bo'lim: nashr qilingan ma'ruzalar va mashqlar (javobdan keyin izoh). */
+/** Bo'lim: mavzular (holati bilan), bo'lim yakuniy testlari va mavzuga bog'lanmagan mashqlar. */
 export default async function LinguisticsSectionPage({ params }: PageProps<"/[locale]/linguistics/[section]">) {
   const t = await getTranslations("Linguistics");
   return (
@@ -39,7 +41,8 @@ async function SectionView({ params }: { params: PageProps<"/[locale]/linguistic
   const loaded = await loadSection(access.session, section);
   if (!loaded.ok) return <LinguisticsUnavailable />;
   const t = await getTranslations("Linguistics");
-  const { lectures, exercises } = loaded.value;
+  const { topics, exercises, tests } = loaded.value;
+  const done = topics.filter((topic) => topic.done).length;
 
   return (
     <>
@@ -48,44 +51,40 @@ async function SectionView({ params }: { params: PageProps<"/[locale]/linguistic
         ← {t("section.back")}
       </Link>
       <h1 className={`mt-3 ${titleClass}`}>{t(`sections.${section}`)}</h1>
+      {topics.length > 0 && <p className="mt-3 text-muted">{t("home.topics", { done, total: topics.length })}</p>}
 
       <section aria-labelledby="lg-lectures" className="mt-10">
         <h2 id="lg-lectures" className={sectionTitleClass}>
-          {t("section.lecturesTitle")}
+          {t("section.topicsTitle")}
         </h2>
-        {lectures.length === 0 ? (
-          <p className="mt-4 text-muted">{t("section.lecturesEmpty")}</p>
-        ) : (
-          <ul className="mt-4 grid gap-2">
-            {lectures.map((lecture) => (
-              <li key={lecture.id}>
-                <Link href={`/linguistics/lectures/${lecture.id}`} className={`inline-flex min-h-11 items-center ${linkClass}`}>
-                  {lecture.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
+        {topics.length === 0 ? <p className="mt-4 text-muted">{t("section.lecturesEmpty")}</p> : <TopicList topics={topics} />}
       </section>
 
-      <section aria-labelledby="lg-exercises" className="mt-12">
-        <h2 id="lg-exercises" className={sectionTitleClass}>
-          {t("section.exercisesTitle")}
-        </h2>
-        {exercises.length === 0 ? (
-          <p className="mt-4 text-muted">{t("section.exercisesEmpty")}</p>
-        ) : (
+      {tests.length > 0 && (
+        <section aria-labelledby="lg-section-tests" className="mt-12">
+          <h2 id="lg-section-tests" className={sectionTitleClass}>
+            {t("section.testsTitle")}
+          </h2>
+          <ul className="mt-4 grid gap-4">
+            {tests.map((test) => (
+              <TestCardView key={test.id} test={test} locale={access.locale} headingLevel={3} />
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {exercises.length > 0 && (
+        <section aria-labelledby="lg-exercises" className="mt-12">
+          <h2 id="lg-exercises" className={sectionTitleClass}>
+            {t("section.exercisesTitle")}
+          </h2>
           <div className="mt-4 grid gap-5">
             {exercises.map((exercise, index) => (
-              <ExerciseCard
-                key={exercise.id}
-                number={index + 1}
-                exercise={{ id: exercise.id, kind: exercise.kind, prompt: exercise.prompt, options: exercise.options, match: exercise.match, difficulty: exercise.difficulty, sourceType: exercise.sourceType, sourceRef: exercise.sourceRef }}
-              />
+              <ExerciseCard key={exercise.id} number={index + 1} exercise={exercise} />
             ))}
           </div>
-        )}
-      </section>
+        </section>
+      )}
     </>
   );
 }

@@ -15,6 +15,7 @@ import {
   AUDIENCES,
   type ContentStatus,
   type ExerciseKind,
+  fillKeyText,
   isMatchOptions,
   KINDS,
   LIMITS,
@@ -23,7 +24,10 @@ import {
   SOURCE_TYPES,
   type SourceType,
   splitMatching,
+  splitOrdering,
+  wordsMarkup,
 } from "@/lib/linguistics/shared";
+import type { LectureOption } from "@/lib/linguistics/server";
 import { Notice, primaryButton, quietButton, smallButton } from "./ui";
 
 const textareaClass =
@@ -50,6 +54,100 @@ function submitWith(action: (data: FormData) => void) {
   };
 }
 
+/** Manba turi va havolasi: rasmiy/litsenziyalangan manbada havola majburiy (bazada ham tekshiriladi). */
+function SourceFields({ id, sourceType, sourceRef, invalid }: { id: string; sourceType: SourceType; sourceRef: string; invalid: (field: string) => true | undefined }) {
+  const t = useTranslations("Linguistics");
+  return (
+    <div className="grid gap-6 sm:grid-cols-2">
+      <div>
+        <label htmlFor={`${id}-source-type`} className="text-[0.95rem] font-medium">
+          {t("form.sourceType")}
+        </label>
+        <select id={`${id}-source-type`} name="source_type" defaultValue={sourceType} aria-invalid={invalid("source_type")} className={`${inputClass} mt-2 h-12`}>
+          {SOURCE_TYPES.map((type) => (
+            <option key={type} value={type}>
+              {t(`exercise.sources.${type}`)}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div>
+        <label htmlFor={`${id}-source-ref`} className="text-[0.95rem] font-medium">
+          {t("form.sourceRef")}
+        </label>
+        <input id={`${id}-source-ref`} name="source_ref" maxLength={LIMITS.sourceRef} defaultValue={sourceRef} aria-describedby={`${id}-source-ref-hint`} aria-invalid={invalid("source_ref")} className={`${inputClass} mt-2 h-12`} />
+        <p id={`${id}-source-ref-hint`} className="mt-1 text-sm text-muted">
+          {t("form.sourceRefHint")}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/** Kontent kodi (ixtiyoriy, takrorlanmas): `L-01-03`, `L-01-03-Q05`. */
+function CodeField({ id, code, invalid }: { id: string; code: string | null; invalid: (field: string) => true | undefined }) {
+  const t = useTranslations("Linguistics");
+  return (
+    <div>
+      <label htmlFor={`${id}-code`} className="text-[0.95rem] font-medium">
+        {t("form.code")}
+      </label>
+      <input
+        id={`${id}-code`}
+        name="code"
+        maxLength={40}
+        defaultValue={code ?? ""}
+        autoCapitalize="characters"
+        spellCheck={false}
+        aria-describedby={`${id}-code-hint`}
+        aria-invalid={invalid("code")}
+        className={`${inputClass} mt-2 h-12 font-mono sm:max-w-xs`}
+      />
+      <p id={`${id}-code-hint`} className="mt-1 text-sm text-muted">
+        {t("form.codeHint")}
+      </p>
+    </div>
+  );
+}
+
+/** Mavzu tanlash: faqat tanlangan bo'lim mavzulari (bazada ham bo'lim mosligi tekshiriladi). */
+export function LectureSelect({
+  id,
+  section,
+  lectures,
+  value,
+  invalid,
+  hint,
+}: {
+  id: string;
+  section: Section | null;
+  lectures: LectureOption[];
+  value: string | null;
+  invalid: true | undefined;
+  hint: string;
+}) {
+  const t = useTranslations("Linguistics");
+  const visible = lectures.filter((lecture) => section === null || lecture.section === section);
+  return (
+    <div>
+      <label htmlFor={`${id}-lecture`} className="text-[0.95rem] font-medium">
+        {t("form.lecture")}
+      </label>
+      <select key={section ?? "all"} id={`${id}-lecture`} name="lecture" defaultValue={visible.some((lecture) => lecture.id === value) ? (value ?? "") : ""} aria-describedby={`${id}-lecture-hint`} aria-invalid={invalid} className={`${inputClass} mt-2 h-12`}>
+        <option value="">{t("form.noLecture")}</option>
+        {visible.map((lecture) => (
+          <option key={lecture.id} value={lecture.id}>
+            {lecture.status === "published" ? lecture.title : t("form.lectureDraft", { title: lecture.title })}
+          </option>
+        ))}
+      </select>
+      <p id={`${id}-lecture-hint`} className="mt-1 text-sm text-muted">
+        {hint}
+      </p>
+    </div>
+  );
+}
+
 export interface LectureValues {
   id?: string;
   revision?: number;
@@ -57,6 +155,10 @@ export interface LectureValues {
   title: string;
   body: string;
   position: number;
+  objective: string;
+  sourceType: SourceType;
+  sourceRef: string;
+  code: string | null;
 }
 
 export function LectureEditor({ locale, values, readOnly }: { locale: string; values: LectureValues; readOnly: boolean }) {
@@ -103,6 +205,15 @@ export function LectureEditor({ locale, values, readOnly }: { locale: string; va
           <input id={`${id}-title`} name="title" maxLength={LIMITS.title.max} defaultValue={values.title} aria-invalid={invalid("title")} className={`${inputClass} mt-2 h-12`} />
         </div>
         <div>
+          <label htmlFor={`${id}-objective`} className="text-[0.95rem] font-medium">
+            {t("form.objective")}
+          </label>
+          <p id={`${id}-objective-hint`} className="mt-1 text-sm text-muted">
+            {t("form.objectiveHint")}
+          </p>
+          <textarea id={`${id}-objective`} name="objective" rows={3} maxLength={LIMITS.objective} defaultValue={values.objective} aria-describedby={`${id}-objective-hint`} aria-invalid={invalid("objective")} className={`mt-2 ${textareaClass}`} />
+        </div>
+        <div>
           <label htmlFor={`${id}-body`} className="text-[0.95rem] font-medium">
             {t("form.body")}
           </label>
@@ -111,6 +222,8 @@ export function LectureEditor({ locale, values, readOnly }: { locale: string; va
           </p>
           <textarea id={`${id}-body`} name="body" rows={16} maxLength={LIMITS.body} defaultValue={values.body} aria-describedby={`${id}-body-hint`} aria-invalid={invalid("body")} className={`mt-2 ${textareaClass}`} />
         </div>
+        <SourceFields id={id} sourceType={values.sourceType} sourceRef={values.sourceRef} invalid={invalid} />
+        <CodeField id={id} code={values.code} invalid={invalid} />
         {!readOnly && (
           <div>
             <button type="submit" disabled={pending} className={primaryButton}>
@@ -137,16 +250,19 @@ export interface ExerciseValues {
   difficulty: 1 | 2 | 3;
   sourceType: SourceType;
   sourceRef: string;
+  lectureId: string | null;
+  code: string | null;
 }
 
 let nextKey = 1;
 
-export function ExerciseEditor({ locale, values, readOnly }: { locale: string; values: ExerciseValues; readOnly: boolean }) {
+export function ExerciseEditor({ locale, values, readOnly, lectures }: { locale: string; values: ExerciseValues; readOnly: boolean; lectures: LectureOption[] }) {
   const t = useTranslations("Linguistics");
   const id = useId();
   const [state, action, pending] = useActionState<LinguisticsActionState, FormData>(saveExerciseAction, { attempt: 0 });
   const { ref, message, invalid } = useFormError(state);
   const [kind, setKind] = useState<ExerciseKind>(values.kind);
+  const [section, setSection] = useState<Section>(values.section);
   const listOptions = Array.isArray(values.options) ? values.options.map(String) : [];
   const initialCorrect = new Set<number>(
     typeof values.answer === "number" ? [values.answer] : Array.isArray(values.answer) && (values.kind === "single" || values.kind === "multiple") ? values.answer.map(Number) : [],
@@ -163,6 +279,9 @@ export function ExerciseEditor({ locale, values, readOnly }: { locale: string; v
   );
   const distractors = initialMatch?.distractors.join("\n") ?? "";
   const accepted = values.kind === "text" && Array.isArray(values.answer) ? values.answer.map(String).join("\n") : "";
+  const ordering = values.kind === "ordering" ? splitOrdering(listOptions, values.answer).join("\n") : "";
+  const words = values.kind === "words" ? wordsMarkup(listOptions, values.answer) : "";
+  const fillKey = values.kind === "fill" ? fillKeyText(values.answer) : "";
   // Eng yangi reviziya: saqlash natijasi yoki (holat o'zgargach) serverdagi qiymat.
   const revision = Math.max(state.revision ?? 0, values.revision ?? 0);
   const update = (index: number, patch: Partial<(typeof options)[number]>) =>
@@ -183,10 +302,10 @@ export function ExerciseEditor({ locale, values, readOnly }: { locale: string; v
             <label htmlFor={`${id}-section`} className="text-[0.95rem] font-medium">
               {t("form.section")}
             </label>
-            <select id={`${id}-section`} name="section" defaultValue={values.section} aria-invalid={invalid("section")} className={`${inputClass} mt-2 h-12`}>
-              {SECTIONS.map((section) => (
-                <option key={section} value={section}>
-                  {t(`sections.${section}`)}
+            <select id={`${id}-section`} name="section" value={section} onChange={(event) => setSection(event.target.value as Section)} aria-invalid={invalid("section")} className={`${inputClass} mt-2 h-12`}>
+              {SECTIONS.map((item) => (
+                <option key={item} value={item}>
+                  {t(`sections.${item}`)}
                 </option>
               ))}
             </select>
@@ -220,7 +339,21 @@ export function ExerciseEditor({ locale, values, readOnly }: { locale: string; v
           <label htmlFor={`${id}-prompt`} className="text-[0.95rem] font-medium">
             {t("form.prompt")}
           </label>
-          <textarea id={`${id}-prompt`} name="prompt" rows={3} maxLength={LIMITS.prompt.max} defaultValue={values.prompt} aria-invalid={invalid("prompt")} className={`mt-2 ${textareaClass}`} />
+          {kind === "fill" && (
+            <p id={`${id}-prompt-hint`} className="mt-1 text-sm text-muted">
+              {t("form.fillPromptHint")}
+            </p>
+          )}
+          <textarea
+            id={`${id}-prompt`}
+            name="prompt"
+            rows={3}
+            maxLength={LIMITS.prompt.max}
+            defaultValue={values.prompt}
+            aria-describedby={kind === "fill" ? `${id}-prompt-hint` : undefined}
+            aria-invalid={invalid("prompt")}
+            className={`mt-2 ${textareaClass}`}
+          />
         </div>
 
         {kind === "matching" ? (
@@ -286,6 +419,36 @@ export function ExerciseEditor({ locale, values, readOnly }: { locale: string; v
               <textarea id={`${id}-distractors`} name="distractors" rows={3} defaultValue={distractors} aria-describedby={`${id}-distractors-hint`} className={`mt-2 ${textareaClass}`} />
             </div>
           </fieldset>
+        ) : kind === "ordering" ? (
+          <div>
+            <label htmlFor={`${id}-ordering`} className="text-[0.95rem] font-medium">
+              {t("form.orderingItems")}
+            </label>
+            <p id={`${id}-ordering-hint`} className="mt-1 text-sm text-muted">
+              {t("form.orderingHint")}
+            </p>
+            <textarea id={`${id}-ordering`} name="ordering" rows={6} defaultValue={ordering} aria-describedby={`${id}-ordering-hint`} aria-invalid={invalid("options")} className={`mt-2 ${textareaClass}`} />
+          </div>
+        ) : kind === "words" ? (
+          <div>
+            <label htmlFor={`${id}-words`} className="text-[0.95rem] font-medium">
+              {t("form.wordsText")}
+            </label>
+            <p id={`${id}-words-hint`} className="mt-1 text-sm text-muted">
+              {t("form.wordsHint")}
+            </p>
+            <textarea id={`${id}-words`} name="words" rows={4} defaultValue={words} aria-describedby={`${id}-words-hint`} aria-invalid={invalid("options") ?? invalid("answer")} className={`mt-2 ${textareaClass}`} />
+          </div>
+        ) : kind === "fill" ? (
+          <div>
+            <label htmlFor={`${id}-blanks`} className="text-[0.95rem] font-medium">
+              {t("form.fillKey")}
+            </label>
+            <p id={`${id}-blanks-hint`} className="mt-1 text-sm text-muted">
+              {t("form.fillKeyHint")}
+            </p>
+            <textarea id={`${id}-blanks`} name="blanks" rows={4} defaultValue={fillKey} aria-describedby={`${id}-blanks-hint`} aria-invalid={invalid("answer")} className={`mt-2 ${textareaClass}`} />
+          </div>
         ) : kind === "text" ? (
           <div>
             <label htmlFor={`${id}-accepted`} className="text-[0.95rem] font-medium">
@@ -366,29 +529,9 @@ export function ExerciseEditor({ locale, values, readOnly }: { locale: string; v
             {t("form.audienceHint")}
           </p>
         </div>
-        <div className="grid gap-6 sm:grid-cols-2">
-          <div>
-            <label htmlFor={`${id}-source-type`} className="text-[0.95rem] font-medium">
-              {t("form.sourceType")}
-            </label>
-            <select id={`${id}-source-type`} name="source_type" defaultValue={values.sourceType} aria-invalid={invalid("source_type")} className={`${inputClass} mt-2 h-12`}>
-              {SOURCE_TYPES.map((type) => (
-                <option key={type} value={type}>
-                  {t(`exercise.sources.${type}`)}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor={`${id}-source-ref`} className="text-[0.95rem] font-medium">
-              {t("form.sourceRef")}
-            </label>
-            <input id={`${id}-source-ref`} name="source_ref" maxLength={LIMITS.sourceRef} defaultValue={values.sourceRef} aria-describedby={`${id}-source-ref-hint`} aria-invalid={invalid("source_ref")} className={`${inputClass} mt-2 h-12`} />
-            <p id={`${id}-source-ref-hint`} className="mt-1 text-sm text-muted">
-              {t("form.sourceRefHint")}
-            </p>
-          </div>
-        </div>
+        <LectureSelect id={id} section={section} lectures={lectures} value={values.lectureId} invalid={invalid("lecture")} hint={t("form.exerciseLectureHint")} />
+        <SourceFields id={id} sourceType={values.sourceType} sourceRef={values.sourceRef} invalid={invalid} />
+        <CodeField id={id} code={values.code} invalid={invalid} />
         {!readOnly && (
           <div>
             <button type="submit" disabled={pending} className={primaryButton}>

@@ -1,0 +1,71 @@
+{
+  "section": "punctuation",
+  "number": "09",
+  "note": "AI qoralama (source_type: ai). Ekspert tekshiruvi va Admin tasdigʻisiz nashr qilinmaydi; importer faqat qoralama yaratadi.",
+  "topics": [
+    {
+      "code": "L-09-01",
+      "position": 1,
+      "title": "Gap oxiridagi tinish belgilari, uyushiq boʻlaklar va undalmada vergul",
+      "objective": "Talaba gap oxiriga mos tinish belgisini qoʻyadi, uyushiq boʻlaklar va undalmani vergul bilan toʻgʻri ajratadi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nTinish belgisi yozma nutqda intonatsiyani bildiradi. Notoʻgʻri qoʻyilgan belgi gap maʼnosini oʻzgartirishi mumkin.\n\n## Nazariya\n\nDarak gap oxiriga nuqta, soʻroq gap oxiriga soʻroq belgisi, his-hayajon (undov) gap oxiriga undov belgisi qoʻyiladi.\n\nBogʻlovchisiz bogʻlangan uyushiq boʻlaklar orasiga vergul qoʻyiladi. Undalma gapning boshqa boʻlaklaridan vergul bilan ajratiladi.\n\n## Qoidalar va misollar\n\n| Holat | Misol |\n|---|---|\n| Darak gap | Bugun havo issiq. |\n| Soʻroq gap | Darsga kelasanmi? |\n| Undov gap | Qanday goʻzal kun! |\n| Uyushiq boʻlaklar | Bogʻda olma, nok, uzum pishdi. |\n| Undalma | Aziz, bu yoqqa kel. |\n\n> «Bogʻda olma, nok, uzum pishdi»: olma, nok, uzum — uyushiq egalar, bogʻlovchisiz bogʻlangan.\n\n## Tekshiruv savollari\n\n- Uyushiq boʻlaklar orasiga qachon vergul qoʻyiladi?\n- Undalma nima va u qanday ajratiladi?\n\n## Amaliy topshiriq\n\nTinish belgilari tushirib qoldirilgan besh gapli matn tuzing va oʻquvchilar uchun javoblar kalitini yozing.\n\n## Koʻp uchraydigan xatolar\n\n- Undalmadan keyin vergul qoʻymaslik.\n- Soʻroq gapga nuqta qoʻyish.\n\n## Keyingi mavzu\n\nKeyingi boʻlimda matn va nutq madaniyati oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-09-01-Q01",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi gap oxiriga soʻroq belgisi qoʻyiladi?",
+          "options": [
+            "Bugun havo issiq",
+            "Darsga kelasanmi",
+            "Qanday goʻzal kun",
+            "Bogʻda olma pishdi"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 1,
+          "explanation": "«Darsga kelasanmi» — soʻroq gap (-mi yuklamasi), oxiriga soʻroq belgisi qoʻyiladi."
+        },
+        {
+          "code": "L-09-01-Q02",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "Vergul kerak boʻlgan joyga vergul yozing: Bogʻda olma___ nok___ uzum pishdi.",
+          "blanks": [
+            [
+              ","
+            ],
+            [
+              ","
+            ]
+          ],
+          "difficulty": 1,
+          "explanation": "Bogʻlovchisiz bogʻlangan uyushiq boʻlaklar orasiga vergul qoʻyiladi: olma, nok, uzum."
+        },
+        {
+          "code": "L-09-01-Q03",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Undalmani belgilang.",
+          "markup": "*Aziz,* bu yoqqa kel.",
+          "difficulty": 1,
+          "explanation": "Aziz — undalma: nutq qaratilgan shaxs. U vergul bilan ajratiladi."
+        }
+      ],
+      "test": {
+        "code": "L-09-01-T01",
+        "title": "Mavzu testi: Gap oxiridagi tinish belgilari, uyushiq boʻlaklar va undalmada vergul",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-09-01-Q01",
+          "L-09-01-Q02",
+          "L-09-01-Q03"
+        ]
+      }
+    }
+  ]
+}
