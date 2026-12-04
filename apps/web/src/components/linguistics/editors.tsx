@@ -10,7 +10,20 @@ import {
   setStatusAction,
 } from "@/app/[locale]/(app)/linguistics/actions";
 import { FormMessage, inputClass } from "@/components/forms/fields";
-import { type ContentStatus, type ExerciseKind, KINDS, LIMITS, SECTIONS, type Section, SOURCE_TYPES, type SourceType } from "@/lib/linguistics/shared";
+import {
+  type Audience,
+  AUDIENCES,
+  type ContentStatus,
+  type ExerciseKind,
+  isMatchOptions,
+  KINDS,
+  LIMITS,
+  SECTIONS,
+  type Section,
+  SOURCE_TYPES,
+  type SourceType,
+  splitMatching,
+} from "@/lib/linguistics/shared";
 import { Notice, primaryButton, quietButton, smallButton } from "./ui";
 
 const textareaClass =
@@ -51,7 +64,8 @@ export function LectureEditor({ locale, values, readOnly }: { locale: string; va
   const id = useId();
   const [state, action, pending] = useActionState<LinguisticsActionState, FormData>(saveLectureAction, { attempt: 0 });
   const { ref, message, invalid } = useFormError(state);
-  const revision = state.revision ?? values.revision ?? 0;
+  // Eng yangi reviziya: saqlash natijasi yoki (holat o'zgargach) serverdagi qiymat.
+  const revision = Math.max(state.revision ?? 0, values.revision ?? 0);
   return (
     <form onSubmit={submitWith(action)} className="grid gap-6">
       <input type="hidden" name="locale" value={locale} />
@@ -115,8 +129,10 @@ export interface ExerciseValues {
   section: Section;
   kind: ExerciseKind;
   prompt: string;
-  options: string[];
+  /** Bazadagi variantlar: massiv yoki moslashtirishda {left, right}. */
+  options: unknown;
   answer: unknown;
+  audience: Audience;
   explanation: string;
   difficulty: 1 | 2 | 3;
   sourceType: SourceType;
@@ -131,12 +147,24 @@ export function ExerciseEditor({ locale, values, readOnly }: { locale: string; v
   const [state, action, pending] = useActionState<LinguisticsActionState, FormData>(saveExerciseAction, { attempt: 0 });
   const { ref, message, invalid } = useFormError(state);
   const [kind, setKind] = useState<ExerciseKind>(values.kind);
-  const initialCorrect = new Set<number>(typeof values.answer === "number" ? [values.answer] : Array.isArray(values.answer) && values.kind !== "text" ? values.answer.map(Number) : []);
-  const [options, setOptions] = useState(() =>
-    (values.options.length > 0 ? values.options : ["", ""]).map((text, index) => ({ key: nextKey++, text, correct: initialCorrect.has(index) })),
+  const listOptions = Array.isArray(values.options) ? values.options.map(String) : [];
+  const initialCorrect = new Set<number>(
+    typeof values.answer === "number" ? [values.answer] : Array.isArray(values.answer) && (values.kind === "single" || values.kind === "multiple") ? values.answer.map(Number) : [],
   );
+  const [options, setOptions] = useState(() =>
+    (listOptions.length > 0 ? listOptions : ["", ""]).map((text, index) => ({ key: nextKey++, text, correct: initialCorrect.has(index) })),
+  );
+  const initialMatch = values.kind === "matching" && isMatchOptions(values.options) ? splitMatching(values.options, values.answer) : null;
+  const [pairs, setPairs] = useState(() =>
+    (initialMatch?.pairs.length ? initialMatch.pairs : [
+      { left: "", right: "" },
+      { left: "", right: "" },
+    ]).map((pair) => ({ key: nextKey++, ...pair })),
+  );
+  const distractors = initialMatch?.distractors.join("\n") ?? "";
   const accepted = values.kind === "text" && Array.isArray(values.answer) ? values.answer.map(String).join("\n") : "";
-  const revision = state.revision ?? values.revision ?? 0;
+  // Eng yangi reviziya: saqlash natijasi yoki (holat o'zgargach) serverdagi qiymat.
+  const revision = Math.max(state.revision ?? 0, values.revision ?? 0);
   const update = (index: number, patch: Partial<(typeof options)[number]>) =>
     setOptions((items) => items.map((item, i) => (i === index ? { ...item, ...patch } : kind === "single" && patch.correct ? { ...item, correct: false } : item)));
 
@@ -195,7 +223,70 @@ export function ExerciseEditor({ locale, values, readOnly }: { locale: string; v
           <textarea id={`${id}-prompt`} name="prompt" rows={3} maxLength={LIMITS.prompt.max} defaultValue={values.prompt} aria-invalid={invalid("prompt")} className={`mt-2 ${textareaClass}`} />
         </div>
 
-        {kind === "text" ? (
+        {kind === "matching" ? (
+          <fieldset aria-invalid={invalid("options") ?? invalid("answer")} className="grid gap-3">
+            <legend className="text-[0.95rem] font-medium">{t("form.pairs")}</legend>
+            <p id={`${id}-pairs-hint`} className="text-sm text-muted">
+              {t("form.pairsHint")}
+            </p>
+            <ul className="grid gap-3">
+              {pairs.map((pair, index) => (
+                <li key={pair.key} className="grid gap-2 rounded-xl border border-line p-3 sm:grid-cols-[1fr_1fr_auto] sm:items-center">
+                  <div>
+                    <label htmlFor={`${id}-left-${pair.key}`} className="sr-only">
+                      {t("form.pairLeft", { number: index + 1 })}
+                    </label>
+                    <input
+                      id={`${id}-left-${pair.key}`}
+                      name="pair_left"
+                      value={pair.left}
+                      onChange={(event) => setPairs((items) => items.map((item, i) => (i === index ? { ...item, left: event.target.value } : item)))}
+                      maxLength={LIMITS.option}
+                      placeholder={t("form.pairLeft", { number: index + 1 })}
+                      aria-describedby={`${id}-pairs-hint`}
+                      className={`${inputClass} h-11`}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor={`${id}-right-${pair.key}`} className="sr-only">
+                      {t("form.pairRight", { number: index + 1 })}
+                    </label>
+                    <input
+                      id={`${id}-right-${pair.key}`}
+                      name="pair_right"
+                      value={pair.right}
+                      onChange={(event) => setPairs((items) => items.map((item, i) => (i === index ? { ...item, right: event.target.value } : item)))}
+                      maxLength={LIMITS.option}
+                      placeholder={t("form.pairRight", { number: index + 1 })}
+                      className={`${inputClass} h-11`}
+                    />
+                  </div>
+                  {pairs.length > LIMITS.pairs.min && (
+                    <button type="button" className={smallButton} onClick={() => setPairs((items) => items.filter((_, i) => i !== index))} aria-label={t("form.removePair", { number: index + 1 })}>
+                      ×
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+            {pairs.length < LIMITS.pairs.max && (
+              <div>
+                <button type="button" className={quietButton} onClick={() => setPairs((items) => [...items, { key: nextKey++, left: "", right: "" }])}>
+                  {t("form.addPair")}
+                </button>
+              </div>
+            )}
+            <div>
+              <label htmlFor={`${id}-distractors`} className="text-[0.95rem] font-medium">
+                {t("form.distractors")}
+              </label>
+              <p id={`${id}-distractors-hint`} className="mt-1 text-sm text-muted">
+                {t("form.distractorsHint")}
+              </p>
+              <textarea id={`${id}-distractors`} name="distractors" rows={3} defaultValue={distractors} aria-describedby={`${id}-distractors-hint`} className={`mt-2 ${textareaClass}`} />
+            </div>
+          </fieldset>
+        ) : kind === "text" ? (
           <div>
             <label htmlFor={`${id}-accepted`} className="text-[0.95rem] font-medium">
               {t("form.accepted")}
@@ -260,6 +351,21 @@ export function ExerciseEditor({ locale, values, readOnly }: { locale: string; v
           </label>
           <textarea id={`${id}-explanation`} name="explanation" rows={3} maxLength={LIMITS.explanation} defaultValue={values.explanation} aria-invalid={invalid("explanation")} className={`mt-2 ${textareaClass}`} />
         </div>
+        <div>
+          <label htmlFor={`${id}-audience`} className="text-[0.95rem] font-medium">
+            {t("form.audience")}
+          </label>
+          <select id={`${id}-audience`} name="audience" defaultValue={values.audience} aria-describedby={`${id}-audience-hint`} aria-invalid={invalid("audience")} className={`${inputClass} mt-2 h-12`}>
+            {AUDIENCES.map((item) => (
+              <option key={item} value={item}>
+                {t(`form.audiences.${item}`)}
+              </option>
+            ))}
+          </select>
+          <p id={`${id}-audience-hint`} className="mt-1 text-sm text-muted">
+            {t("form.audienceHint")}
+          </p>
+        </div>
         <div className="grid gap-6 sm:grid-cols-2">
           <div>
             <label htmlFor={`${id}-source-type`} className="text-[0.95rem] font-medium">
@@ -305,7 +411,7 @@ export function ContentActions({
   canDelete,
 }: {
   locale: string;
-  kind: "lecture" | "exercise";
+  kind: "lecture" | "exercise" | "test";
   id: string;
   status: ContentStatus;
   canManage: boolean;
@@ -322,7 +428,12 @@ export function ContentActions({
             { next: "draft", label: t("form.toDraft") },
             { next: "archived", label: t("form.archive") },
           ]
-        : [{ next: "draft", label: t("form.restore") }]
+        : kind === "test"
+          ? [
+              { next: "published", label: t("form.republish") },
+              { next: "draft", label: t("form.restore") },
+            ]
+          : [{ next: "draft", label: t("form.restore") }]
     : [];
   const error = statusState.error ?? deleteState.error;
   return (

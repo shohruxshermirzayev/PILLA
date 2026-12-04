@@ -17,9 +17,12 @@ import {
   type LectureField,
   type LinguisticsError,
   mapDatabaseError,
+  normalizeAnswer,
   parseAnswer,
   parseExerciseForm,
   parseLectureForm,
+  parseTestForm,
+  type TestField,
 } from "@/lib/linguistics/shared";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -29,7 +32,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
  */
 export interface LinguisticsActionState {
   attempt: number;
-  error?: LinguisticsError | LectureField | ExerciseField;
+  error?: LinguisticsError | LectureField | ExerciseField | TestField;
   saved?: boolean;
   revision?: number;
 }
@@ -124,6 +127,7 @@ export async function saveExerciseAction(previous: LinguisticsActionState, formD
       p_difficulty: exercise.difficulty,
       p_source_type: exercise.sourceType,
       p_source_ref: exercise.sourceRef,
+      p_audience: exercise.audience,
     });
     if (error) return failure(previous, "exercise.save", error);
     const row = rowOf(data);
@@ -137,14 +141,18 @@ export async function saveExerciseAction(previous: LinguisticsActionState, formD
   return result;
 }
 
+export type ContentKind = "lecture" | "exercise" | "test";
+const CONTENT_KINDS: readonly ContentKind[] = ["lecture", "exercise", "test"];
+const isContentKind = (value: unknown): value is ContentKind => CONTENT_KINDS.includes(value as ContentKind);
+
 /** Holat (nashr, qoralamaga qaytarish, arxiv): faqat Admin — bazada tekshiriladi. */
 export async function setStatusAction(previous: LinguisticsActionState, formData: FormData): Promise<LinguisticsActionState> {
   const id = formData.get("id");
   const kind = formData.get("kind");
   const next = formData.get("status");
-  if (!isUuid(id) || (kind !== "lecture" && kind !== "exercise") || !CONTENT_STATUSES.includes(next as ContentStatus)) return { attempt: previous.attempt + 1, error: "invalid" };
+  if (!isUuid(id) || !isContentKind(kind) || !CONTENT_STATUSES.includes(next as ContentStatus)) return { attempt: previous.attempt + 1, error: "invalid" };
   return guarded(previous, async () => {
-    const { data, error } = await (await session()).rpc(kind === "lecture" ? "lg_set_lecture_status" : "lg_set_exercise_status", { p_id: id, p_status: next });
+    const { data, error } = await (await session()).rpc(`lg_set_${kind}_status`, { p_id: id, p_status: next });
     if (error) return failure(previous, `${kind}.status`, error);
     refresh();
     return { attempt: previous.attempt + 1, saved: true, revision: typeof data === "number" ? data : undefined };
@@ -156,10 +164,10 @@ export async function deleteContentAction(previous: LinguisticsActionState, form
   const locale = localeOf(formData);
   const id = formData.get("id");
   const kind = formData.get("kind");
-  if (!isUuid(id) || (kind !== "lecture" && kind !== "exercise")) return { attempt: previous.attempt + 1, error: "invalid" };
+  if (!isUuid(id) || !isContentKind(kind)) return { attempt: previous.attempt + 1, error: "invalid" };
   let deleted = false;
   const result = await guarded(previous, async () => {
-    const { error } = await (await session()).rpc(kind === "lecture" ? "lg_delete_lecture" : "lg_delete_exercise", { p_id: id });
+    const { error } = await (await session()).rpc(`lg_delete_${kind}`, { p_id: id });
     if (error) return failure(previous, `${kind}.delete`, error);
     deleted = true;
     return { attempt: previous.attempt + 1 };
@@ -173,8 +181,9 @@ export async function answerAction(previous: AnswerState, formData: FormData): P
   const id = formData.get("exercise");
   const kind = formData.get("kind");
   const count = Number(formData.get("optionCount") ?? 0);
-  if (!isUuid(id) || !KINDS.includes(kind as ExerciseKind) || !Number.isInteger(count)) return { attempt: previous.attempt + 1, error: "invalid" };
-  const value = parseAnswer(kind as ExerciseKind, formData, count);
+  const left = Number(formData.get("leftCount") ?? 0);
+  if (!isUuid(id) || !KINDS.includes(kind as ExerciseKind) || !Number.isInteger(count) || !Number.isInteger(left)) return { attempt: previous.attempt + 1, error: "invalid" };
+  const value = parseAnswer(kind as ExerciseKind, formData, count, left);
   if (value === null) return { attempt: previous.attempt + 1, error: "empty" };
   return guarded(previous, async () => {
     const { data, error } = await (await session()).rpc("lg_answer", { p_exercise: id, p_answer: value });
@@ -187,4 +196,113 @@ export async function answerAction(previous: AnswerState, formData: FormData): P
     if (!row || typeof row.correct !== "boolean") return { attempt: previous.attempt + 1, error: "failed" };
     return { attempt: previous.attempt + 1, result: { correct: row.correct, correctAnswer: row.correct_answer, explanation: String(row.explanation ?? ""), answer: value } };
   });
+}
+
+/** Sinovni saqlash (qoralama): Admin yoki biriktirilgan Expert. */
+export async function saveTestAction(previous: LinguisticsActionState, formData: FormData): Promise<LinguisticsActionState> {
+  const locale = localeOf(formData);
+  const idValue = formData.get("id");
+  const id = isUuid(idValue) ? idValue : null;
+  const revision = revisionOf(formData, id);
+  if (id && !Number.isInteger(revision)) return { attempt: previous.attempt + 1, error: "invalid" };
+  const parsed = parseTestForm(formData);
+  if (!parsed.ok) return { attempt: previous.attempt + 1, error: parsed.field };
+  const test = parsed.value;
+  let saved: { id: string; revision: number } | null = null;
+  const result = await guarded(previous, async () => {
+    const { data, error } = await (await session()).rpc("lg_save_test", {
+      p_id: id,
+      p_revision: revision,
+      p_title: test.title,
+      p_description: test.description,
+      p_purpose: test.purpose,
+      p_time_limit: test.timeLimit,
+      p_items: test.items,
+    });
+    if (error) return failure(previous, "test.save", error);
+    const row = rowOf(data);
+    if (!row?.id || typeof row.revision !== "number") return { attempt: previous.attempt + 1, error: "failed" as const };
+    saved = { id: row.id, revision: row.revision };
+    return { attempt: previous.attempt + 1, saved: true, revision: row.revision };
+  });
+  const target = saved as { id: string; revision: number } | null;
+  if (target && !id) redirect(getPathname({ href: `/linguistics/manage/tests/${target.id}?created=1`, locale }));
+  if (target) refresh();
+  return result;
+}
+
+export interface StartTestState {
+  attempt: number;
+  error?: LinguisticsError;
+}
+
+/** Sinovni boshlash yoki tugallanmagan urinishni davom ettirish — urinish sahifasiga o'tadi. */
+export async function startTestAction(previous: StartTestState, formData: FormData): Promise<StartTestState> {
+  const locale = localeOf(formData);
+  const test = formData.get("test");
+  if (!isUuid(test)) return { attempt: previous.attempt + 1, error: "invalid" };
+  let attemptId: string | null = null;
+  const result = await guarded(previous, async () => {
+    const { data, error } = await (await session()).rpc("lg_start_test", { p_test: test });
+    if (error) {
+      const mapped = mapDatabaseError(error.code, error.hint);
+      if (mapped === "failed") console.error(`[pilla-web] linguistics.test.start: ${error.code ?? "empty"}`);
+      return { attempt: previous.attempt + 1, error: mapped };
+    }
+    if (!isUuid(data)) return { attempt: previous.attempt + 1, error: "failed" as const };
+    attemptId = data;
+    return { attempt: previous.attempt + 1 };
+  });
+  if (attemptId) redirect(getPathname({ href: `/linguistics/tests/attempts/${attemptId}`, locale }));
+  return result;
+}
+
+/** Sinov ijrochisi uchun javob shakli (brauzerda tuzilgan xom javob serverda yana tekshiriladi). */
+export interface TestAnswerInput {
+  exercise: string;
+  kind: ExerciseKind;
+  options: number;
+  left: number;
+  raw: unknown;
+}
+
+const answerOf = (input: TestAnswerInput) =>
+  KINDS.includes(input.kind) && Number.isInteger(input.options) && Number.isInteger(input.left) ? normalizeAnswer(input.kind, input.raw, { options: input.options, left: input.left }) : null;
+
+export type TestCallResult = { ok: true } | { ok: false; error: LinguisticsError };
+
+/** Sinov davomida bitta javobni saqlash (avtomatik). To'liq bo'lmagan javob — saqlangan javobni olib tashlash. */
+export async function saveTestAnswerAction(attemptId: string, input: TestAnswerInput): Promise<TestCallResult> {
+  if (!isUuid(attemptId) || !isUuid(input?.exercise)) return { ok: false, error: "invalid" };
+  try {
+    const { error } = await (await session()).rpc("lg_save_test_answer", { p_attempt: attemptId, p_exercise: input.exercise, p_answer: answerOf(input) });
+    if (error) {
+      const mapped = mapDatabaseError(error.code, error.hint);
+      if (mapped === "failed") console.error(`[pilla-web] linguistics.test.answer: ${error.code ?? "empty"}`);
+      return { ok: false, error: mapped };
+    }
+    return { ok: true };
+  } catch (error) {
+    if (!(error instanceof EnvironmentError)) throw error;
+    return { ok: false, error: "failed" };
+  }
+}
+
+/** Sinovni yakunlash: oxirgi javoblar birga yuboriladi, natija sahifasi yangilanadi. */
+export async function submitTestAction(attemptId: string, inputs: TestAnswerInput[]): Promise<TestCallResult> {
+  if (!isUuid(attemptId) || !Array.isArray(inputs) || inputs.length > 100 || inputs.some((input) => !isUuid(input?.exercise))) return { ok: false, error: "invalid" };
+  const answers = Object.fromEntries(inputs.map((input) => [input.exercise, answerOf(input)]));
+  try {
+    const { error } = await (await session()).rpc("lg_submit_test", { p_attempt: attemptId, p_answers: answers });
+    if (error) {
+      const mapped = mapDatabaseError(error.code, error.hint);
+      if (mapped === "failed") console.error(`[pilla-web] linguistics.test.submit: ${error.code ?? "empty"}`);
+      return { ok: false, error: mapped };
+    }
+  } catch (error) {
+    if (!(error instanceof EnvironmentError)) throw error;
+    return { ok: false, error: "failed" };
+  }
+  refresh();
+  return { ok: true };
 }

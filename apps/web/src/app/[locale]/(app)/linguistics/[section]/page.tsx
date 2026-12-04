@@ -80,7 +80,7 @@ async function SectionView({ params }: { params: PageProps<"/[locale]/linguistic
               <ExerciseCard
                 key={exercise.id}
                 number={index + 1}
-                exercise={{ id: exercise.id, kind: exercise.kind, prompt: exercise.prompt, options: exercise.options, difficulty: exercise.difficulty, sourceType: exercise.sourceType, sourceRef: exercise.sourceRef }}
+                exercise={{ id: exercise.id, kind: exercise.kind, prompt: exercise.prompt, options: exercise.options, match: exercise.match, difficulty: exercise.difficulty, sourceType: exercise.sourceType, sourceRef: exercise.sourceRef }}
               />
             ))}
           </div>

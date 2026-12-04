@@ -41,10 +41,10 @@ describe('L moduli: lingvistik bilimlar', () => {
   };
   const saveLecture = (id: string | null, revision: number | null, section = 'phonetics', title = "Unli tovushlar", body = "Unli tovushlar og'iz bo'shlig'ida to'siqsiz hosil bo'ladi.") =>
     db.query<{ id: string; revision: number }>('select * from public.lg_save_lecture($1, $2, $3, $4, $5, $6)', [id, revision, section, title, body, 0]).then((r) => r[0]!);
-  type Ex = { section?: string; kind?: string; prompt?: string; options?: unknown; answer?: unknown; explanation?: string; difficulty?: number; source_type?: string; source_ref?: string };
+  type Ex = { section?: string; kind?: string; prompt?: string; options?: unknown; answer?: unknown; explanation?: string; difficulty?: number; source_type?: string; source_ref?: string; audience?: string };
   const saveExercise = (id: string | null, revision: number | null, e: Ex = {}) =>
     db
-      .query<{ id: string; revision: number }>('select * from public.lg_save_exercise($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)', [
+      .query<{ id: string; revision: number }>('select * from public.lg_save_exercise($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)', [
         id,
         revision,
         e.section ?? 'phonetics',
@@ -56,6 +56,7 @@ describe('L moduli: lingvistik bilimlar', () => {
         e.difficulty ?? 1,
         e.source_type ?? 'expert',
         e.source_ref ?? '',
+        e.audience ?? 'practice',
       ])
       .then((r) => r[0]!);
   const publish = (kind: 'lecture' | 'exercise', id: string) => db.query(`select public.lg_set_${kind}_status($1, 'published')`, [id]);

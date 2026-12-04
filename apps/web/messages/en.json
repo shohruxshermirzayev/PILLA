@@ -580,7 +580,8 @@
       "label": "Linguistic knowledge section",
       "home": "Sections",
       "mistakes": "Mistakes notebook",
-      "manage": "Content"
+      "manage": "Content",
+      "tests": "Tests"
     },
     "sections": {
       "phonetics": "Phonetics",
@@ -628,7 +629,9 @@
         "licensed": "licensed source",
         "expert": "written by an expert",
         "ai": "created by AI"
-      }
+      },
+      "matchHint": "Choose the matching answer for each item",
+      "matchChoose": "Choose"
     },
     "mistakes": {
       "title": "Mistakes notebook",
@@ -651,7 +654,10 @@
         "published": "Published",
         "archived": "Archived"
       },
-      "edit": "Edit"
+      "edit": "Edit",
+      "newTest": "New test",
+      "tests": "Tests",
+      "testsEmpty": "No tests yet."
     },
     "form": {
       "back": "Content management",
@@ -662,13 +668,14 @@
       "section": "Section",
       "title": "Title",
       "body": "Text",
-      "bodyHint": "Separate paragraphs with a blank line.",
+      "bodyHint": "Separate paragraphs with an empty line. Markup: “## ” heading; “- ” list; “1. ” steps of an analysis procedure; “| A | B |” rows make a table (the first row holds column names); “> ” worked example.",
       "position": "Order number",
       "kind": "Exercise type",
       "kinds": {
         "single": "One correct answer",
         "multiple": "Several correct answers",
-        "text": "Text answer"
+        "text": "Text answer",
+        "matching": "Matching"
       },
       "prompt": "Question",
       "options": "Answer options",
@@ -695,7 +702,23 @@
       "statusChanged": "Status changed.",
       "delete": "Delete draft",
       "deleteConfirm": "The draft will be deleted permanently. Continue?",
-      "publishOnlyAdmin": "An admin publishes."
+      "publishOnlyAdmin": "An admin publishes.",
+      "pairs": "Pairs",
+      "pairsHint": "Write the correct answer for each item in the left column. One answer may fit several items. Students see the right column in alphabetical order.",
+      "pairLeft": "Item {number}",
+      "pairRight": "Answer for item {number}",
+      "addPair": "Add pair",
+      "removePair": "Remove pair {number}",
+      "distractors": "Extra answers (optional)",
+      "distractorsHint": "Answers that match no item, one per line. The right column must have 2–10 answers in total.",
+      "audience": "Where it is used",
+      "audiences": {
+        "practice": "In practice and tests",
+        "test": "In tests only"
+      },
+      "audienceHint": "“In tests only”: the question is not shown on the section page; students see it only inside a test (for example, pre- and post-tests).",
+      "preview": "Open as a student",
+      "republish": "Publish again"
     },
     "errors": {
       "unavailable": "The section isn't available right now. Please try again shortly.",
@@ -712,12 +735,106 @@
       "position": "The order number must be 0–999.",
       "kind": "Choose an exercise type.",
       "prompt": "The question must be 3–2000 characters.",
-      "options": "Enter 2–8 options (up to 300 characters each).",
+      "options": "Check the options: 2–8 options (for matching, 2–8 pairs and 2–10 answers on the right), each up to 300 characters.",
       "answer": "Mark the correct answer.",
       "explanation": "The explanation must be at most 2000 characters.",
       "difficulty": "Choose a difficulty.",
       "source_type": "Choose a source type.",
-      "source_ref": "Give the source for this source type."
+      "source_ref": "Give the source for this source type.",
+      "audience": "Choose where the exercise is used.",
+      "inTest": "This exercise is in a test you have started. Finish the test first.",
+      "once": "This test can be taken only once, and you have taken it.",
+      "expired": "Time for this test is up.",
+      "submitted": "This test is already finished.",
+      "itemsState": "The test has no questions, or some questions were unpublished.",
+      "attempts": "Students have taken this test, so it cannot go back to draft. Archive it instead.",
+      "description": "The description must be 2000 characters or fewer.",
+      "purpose": "Choose the purpose of the test.",
+      "time_limit": "Set a time limit of 1–300 minutes, or leave it empty.",
+      "items": "Invalid question list: up to 100, published exercises only."
+    },
+    "lecture": {
+      "table": "Table",
+      "example": "Worked example"
+    },
+    "tests": {
+      "title": "Tests",
+      "intro": "Take a test on one or more sections. When you finish, you see your result, the correct answer and an explanation for each question; your mistakes go to your mistakes notebook.",
+      "empty": "No tests have been published yet.",
+      "purposes": {
+        "practice": "Practice test",
+        "diagnostic": "Topic diagnostic",
+        "pre": "Pre-test",
+        "post": "Post-test"
+      },
+      "items": "{count, plural, one {# question} other {# questions}}",
+      "limit": "{minutes} min",
+      "noLimit": "No time limit",
+      "lastResult": "Last result: {score} / {total}",
+      "continue": "Continue",
+      "start": "Start",
+      "retake": "Take again",
+      "startConfirm": "Once you start, the timer runs for {minutes} min. Start now?",
+      "startConfirmOnce": "This test can be taken only once. Start now?",
+      "startConfirmOnceTimed": "This test can be taken only once, with a {minutes} min time limit. Start now?",
+      "onceDone": "You have taken this test.",
+      "results": "My results",
+      "resultsEmpty": "You have not finished any tests yet.",
+      "score": "{score} / {total} correct",
+      "percent": "{percent}%",
+      "resultTitle": "Result",
+      "notOfficial": "This is not a BMBA national certificate score or level, only a practice result on this platform.",
+      "bySection": "By section",
+      "section": "Section",
+      "correctColumn": "Correct answers",
+      "practiceColumn": "Practise",
+      "practiceSection": "Practise: {section}",
+      "recommend": "Recommended for review: {sections}.",
+      "allCorrect": "You answered every question correctly.",
+      "review": "Questions and explanations",
+      "question": "Question {number} of {total}",
+      "unanswered": "Not answered.",
+      "yourAnswer": "Your answer: {answer}",
+      "backToTests": "Back to tests",
+      "answered": "Answered: {answered} / {total}",
+      "timeLeft": "Time left:",
+      "timeWarning": "{minutes, plural, one {# minute left} other {# minutes left}}",
+      "saving": "Saving…",
+      "saved": "Answers saved",
+      "saveFailed": "Answer not saved; it will be sent when you finish",
+      "autosave": "Answers are saved automatically",
+      "submit": "Finish test",
+      "submitting": "Finishing…",
+      "submitHint": "You cannot change your answers after finishing.",
+      "submitConfirm": "Finish the test? You cannot change your answers afterwards.",
+      "submitConfirmUnanswered": "{count, plural, one {# question is unanswered.} other {# questions are unanswered.}} Finish anyway?",
+      "later": "Continue later"
+    },
+    "testForm": {
+      "newTest": "New test",
+      "editTest": "Edit test",
+      "title": "Title",
+      "description": "Description (optional)",
+      "purpose": "Purpose",
+      "purposeHint": "Students take a pre-test or post-test only once.",
+      "timeLimit": "Time limit, minutes (optional)",
+      "timeLimitHint": "Empty means no limit. Time is measured on the server.",
+      "items": "Questions",
+      "itemsHint": "Only published exercises can be chosen; questions appear in the order of this list.",
+      "selected": "Selected: {count}",
+      "noExercises": "There are no published exercises yet. Create and publish exercises first.",
+      "readonly": "A published or archived test cannot be edited. If no one has taken it yet, an Admin can return it to draft.",
+      "missing": "{count, plural, one {# question is no longer published} other {# questions are no longer published}} and will be removed from the test when you save."
+    },
+    "testStats": {
+      "title": "Statistics",
+      "submitted": "Finished attempts",
+      "students": "Students",
+      "average": "Average result",
+      "inProgress": "{count, plural, one {# attempt is not finished yet} other {# attempts are not finished yet}}",
+      "question": "Question",
+      "correct": "Answered correctly",
+      "correctOf": "{correct} / {total}"
     }
   }
 }

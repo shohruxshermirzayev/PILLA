@@ -3,7 +3,8 @@
 import { useTranslations } from "next-intl";
 import { type FormEvent, startTransition, useActionState, useEffect, useId, useRef, useState } from "react";
 import { type AnswerState, answerAction } from "@/app/[locale]/(app)/linguistics/actions";
-import type { ExerciseKind, SourceType } from "@/lib/linguistics/shared";
+import { answerText, type ExerciseKind, type MatchOptions, type SourceType } from "@/lib/linguistics/shared";
+import { AnswerInputs } from "./answer-inputs";
 import { primaryButton, quietButton, SourceNote } from "./ui";
 
 export interface PracticeExercise {
@@ -11,17 +12,10 @@ export interface PracticeExercise {
   kind: ExerciseKind;
   prompt: string;
   options: string[];
+  match: MatchOptions | null;
   difficulty: 1 | 2 | 3;
   sourceType: SourceType;
   sourceRef: string;
-}
-
-/** To'g'ri javobni matnga aylantiradi (variant matni yoki qabul qilinadigan javoblar). */
-function answerText(exercise: PracticeExercise, value: unknown): string {
-  if (exercise.kind === "single" && typeof value === "number") return exercise.options[value] ?? "";
-  if (exercise.kind === "multiple" && Array.isArray(value)) return value.map((index) => exercise.options[Number(index)] ?? "").join("; ");
-  if (Array.isArray(value)) return value.map(String).join(" / ");
-  return typeof value === "string" ? value : "";
 }
 
 /**
@@ -66,29 +60,9 @@ export function ExerciseCard({ exercise, number }: { exercise: PracticeExercise;
       <form key={round} onSubmit={submit} className="mt-4 grid gap-4">
         <input type="hidden" name="exercise" value={exercise.id} />
         <input type="hidden" name="kind" value={exercise.kind} />
-        <input type="hidden" name="optionCount" value={exercise.options.length} />
-        {exercise.kind === "text" ? (
-          <div>
-            <label htmlFor={`${id}-answer`} className="text-[0.95rem] font-medium">
-              {t("exercise.textAnswer")}
-            </label>
-            <input id={`${id}-answer`} name="answer" maxLength={200} disabled={result !== null} autoComplete="off" className="mt-2 block h-12 w-full rounded-[10px] border border-line bg-surface px-4 text-base text-ink" />
-          </div>
-        ) : (
-          <fieldset disabled={result !== null}>
-            <legend className="text-sm text-muted">{exercise.kind === "single" ? t("exercise.chooseOne") : t("exercise.chooseMany")}</legend>
-            <ul className="mt-2 grid gap-2">
-              {exercise.options.map((option, index) => (
-                <li key={index}>
-                  <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-line px-4 py-2.5 has-[:checked]:border-primary">
-                    <input type={exercise.kind === "single" ? "radio" : "checkbox"} name="answer" value={index} className="mt-1 h-4 w-4 accent-[var(--primary)]" />
-                    <span className="leading-relaxed">{option}</span>
-                  </label>
-                </li>
-              ))}
-            </ul>
-          </fieldset>
-        )}
+        <input type="hidden" name="optionCount" value={exercise.kind === "matching" ? (exercise.match?.right.length ?? 0) : exercise.options.length} />
+        <input type="hidden" name="leftCount" value={exercise.match?.left.length ?? 0} />
+        <AnswerInputs idPrefix={id} name="answer" kind={exercise.kind} options={exercise.options} match={exercise.match} disabled={result !== null} />
         {result === null && (
           <div>
             <button type="submit" disabled={pending} className={primaryButton}>

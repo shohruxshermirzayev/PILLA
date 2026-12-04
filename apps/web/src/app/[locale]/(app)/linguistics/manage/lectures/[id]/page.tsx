@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/auth/auth-page";
 import { ContentActions, LectureEditor } from "@/components/linguistics/editors";
-import { LinguisticsNav, Notice, pageClass, StatusBadge, titleClass } from "@/components/linguistics/ui";
+import { LinguisticsNav, linkClass, Notice, pageClass, StatusBadge, titleClass } from "@/components/linguistics/ui";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { Link } from "@/i18n/navigation";
 import { loadLecture, requireLinguisticsUser } from "@/lib/linguistics/server";
@@ -58,10 +58,17 @@ async function Editor({ params, searchParams }: { params: PageProps<"/[locale]/l
       <div className="mt-6 grid gap-4">
         {search.created === "1" && <Notice>{t("form.created")}</Notice>}
         {readOnly && <p className="text-muted">{t("form.readonly")}</p>}
+        {lecture && (
+          <p>
+            <Link href={`/linguistics/lectures/${lecture.id}`} className={linkClass}>
+              {t("form.preview")}
+            </Link>
+          </p>
+        )}
       </div>
       <div className="mt-6">
         <LectureEditor
-          key={lecture ? `${lecture.id}-${lecture.revision}` : "new"}
+          key={lecture ? `${lecture.id}-${lecture.status}` : "new"}
           locale={access.locale}
           readOnly={readOnly}
           values={lecture ? { id: lecture.id, revision: lecture.revision, section: lecture.section, title: lecture.title, body: lecture.body, position: lecture.position } : { section: "phonetics", title: "", body: "", position: 0 }}

@@ -23,6 +23,15 @@ const suffix = () => accounts.suffix;
 const lectureTitle = () => `FAQAT-SINOV: unli tovushlar ${suffix()}`;
 const prompt = () => `FAQAT-SINOV ${suffix()}: qaysi harf unli tovushni bildiradi?`;
 const EXPLANATION = "FAQAT-SINOV izohi: «o» unli, havo og'iz bo'shlig'ida to'siqqa uchramaydi.";
+// L-2: belgili ma'ruza, moslashtirish va «faqat sinov» mashqlari, sinovlar.
+const T = L.tests;
+const markupTitle = () => `FAQAT-SINOV: unlilar jadvali ${suffix()}`;
+const matchPrompt = () => `FAQAT-SINOV ${suffix()}: so'zni turkumiga moslang`;
+const testOnlyPrompt = () => `FAQAT-SINOV ${suffix()}: qaysi tovush jarangli?`;
+const MATCH_EXPLANATION = "FAQAT-SINOV izohi: kitob va daftar — ot, yugurmoq — fe'l.";
+const diagTitle = () => `FAQAT-SINOV diagnostika ${suffix()}`;
+const preTitle = () => `FAQAT-SINOV dastlabki sinov ${suffix()}`;
+const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 test.beforeAll(async () => {
   accounts = await TestAccounts.connect();
@@ -170,18 +179,257 @@ test("biriktirilgan Expert qoralama tayyorlaydi, nashr qila olmaydi; biriktirilm
   await expect(outsider.getByRole("heading", { level: 1, name: uz.NotFound.title })).toBeVisible();
 });
 
+
+test("L-2, Admin: belgili ma'ruza (jadval, algoritm, ishlangan misol), moslashtirish va «faqat sinov» mashqlari, ikki sinov", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const admin = await signedIn(browser, adminName);
+  // Ma'ruza belgilari.
+  await admin.goto("/uz/linguistics/manage/lectures/new");
+  await expect(admin.getByText(f.bodyHint)).toBeVisible();
+  await admin.getByLabel(f.title, { exact: true }).fill(markupTitle());
+  await admin
+    .getByLabel(f.body, { exact: true })
+    .fill(
+      [
+        "## Unlilar tasnifi",
+        "Quyidagi jadvalda unlilar berilgan.",
+        "| Unli | Til holati |",
+        "|---|---|",
+        "| i | old qator |",
+        "| u | orqa qator |",
+        "",
+        "1. So'zni bo'g'inlarga ajrating.",
+        "2. Har bo'g'indagi unlini toping.",
+        "",
+        "> «Kitob»: ki-tob — ikki bo'g'in, unlilar i va o.",
+      ].join("\n"),
+    );
+  await admin.getByRole("button", { name: f.save }).click();
+  await expect(admin).toHaveURL(/\/uz\/linguistics\/manage\/lectures\/[0-9a-f-]{36}\?created=1$/);
+  await admin.getByRole("button", { name: f.publish }).filter({ visible: true }).click();
+  await expect(admin.getByText(L.manage.status.published, { exact: true }).filter({ visible: true })).toBeVisible();
+  await admin.getByRole("link", { name: f.preview }).filter({ visible: true }).click();
+  await expect(admin.getByRole("heading", { level: 1, name: markupTitle() })).toBeVisible();
+  await expect(admin.getByRole("heading", { level: 2, name: "Unlilar tasnifi" })).toBeVisible();
+  const table = admin.getByRole("table");
+  await expect(table.getByRole("columnheader", { name: "Til holati" })).toBeVisible();
+  await expect(table.getByRole("row")).toHaveCount(3);
+  await expect(admin.locator("main ol > li")).toHaveText(["So'zni bo'g'inlarga ajrating.", "Har bo'g'indagi unlini toping."]);
+  await expect(admin.getByRole("complementary", { name: L.lecture.example })).toContainText("ki-tob — ikki bo'g'in");
+  await expectNoAxeViolations(admin);
+
+  // Moslashtirish mashqi: juftliklar, ortiqcha javob; saqlangach muharrir juftliklarni qayta tiklaydi.
+  await admin.goto("/uz/linguistics/manage/exercises/new");
+  await admin.getByLabel(f.kind, { exact: true }).selectOption("matching");
+  await admin.getByLabel(f.prompt, { exact: true }).fill(matchPrompt());
+  const pairs: [string, string][] = [["kitob", "ot"], ["yugurmoq", "fe'l"], ["daftar", "ot"]];
+  await admin.getByRole("button", { name: f.addPair }).click();
+  for (const [index, [left, right]] of pairs.entries()) {
+    await admin.getByPlaceholder(f.pairLeft.replace("{number}", String(index + 1)), { exact: true }).fill(left);
+    await admin.getByPlaceholder(f.pairRight.replace("{number}", String(index + 1)), { exact: true }).fill(right);
+  }
+  await admin.getByLabel(f.distractors, { exact: true }).fill("sifat");
+  await admin.getByLabel(f.explanation, { exact: true }).fill(MATCH_EXPLANATION);
+  await admin.getByRole("button", { name: f.save }).click();
+  await expect(admin).toHaveURL(/\/uz\/linguistics\/manage\/exercises\/[0-9a-f-]{36}\?created=1$/);
+  await expect(admin.getByPlaceholder(f.pairLeft.replace("{number}", "3"), { exact: true }).filter({ visible: true })).toHaveValue("daftar");
+  await expect(admin.getByPlaceholder(f.pairRight.replace("{number}", "2"), { exact: true }).filter({ visible: true })).toHaveValue("fe'l");
+  await expect(admin.getByLabel(f.distractors, { exact: true }).filter({ visible: true })).toHaveValue("sifat");
+  await admin.getByRole("button", { name: f.publish }).filter({ visible: true }).click();
+  await expect(admin.getByText(L.manage.status.published, { exact: true }).filter({ visible: true })).toBeVisible();
+
+  // «Faqat sinov» mashqi.
+  await admin.goto("/uz/linguistics/manage/exercises/new");
+  await admin.getByLabel(f.prompt, { exact: true }).fill(testOnlyPrompt());
+  await admin.getByPlaceholder(f.option.replace("{number}", "1")).fill("p");
+  await admin.getByPlaceholder(f.option.replace("{number}", "2")).fill("b");
+  await admin.getByLabel(f.correctOption.replace("{number}", "2")).check();
+  await admin.getByLabel(f.audience, { exact: true }).selectOption("test");
+  await admin.getByRole("button", { name: f.save }).click();
+  await expect(admin).toHaveURL(/\?created=1$/);
+  await admin.getByRole("button", { name: f.publish }).filter({ visible: true }).click();
+  await expect(admin.getByText(L.manage.status.published, { exact: true }).filter({ visible: true })).toBeVisible();
+
+  // Diagnostika sinovi (10 daqiqa): avval savolsiz nashr — xato; keyin 3 savol.
+  const tf = L.testForm;
+  await admin.goto("/uz/linguistics/manage/tests/new");
+  await expect(admin.getByRole("heading", { level: 1, name: tf.newTest })).toBeVisible();
+  await admin.getByLabel(tf.title, { exact: true }).fill(diagTitle());
+  await admin.getByLabel(tf.purpose, { exact: true }).selectOption("diagnostic");
+  await admin.getByLabel(tf.timeLimit, { exact: true }).fill("10");
+  await admin.getByRole("button", { name: f.save }).click();
+  await expect(admin).toHaveURL(/\/uz\/linguistics\/manage\/tests\/[0-9a-f-]{36}\?created=1$/);
+  await admin.getByRole("button", { name: f.publish }).filter({ visible: true }).click();
+  await expect(admin.getByText(L.errors.itemsState).filter({ visible: true })).toBeVisible();
+  for (const text of [prompt(), matchPrompt(), testOnlyPrompt()]) {
+    await admin.getByRole("checkbox", { name: new RegExp(escape(text)) }).filter({ visible: true }).check();
+  }
+  await expect(admin.getByText(tf.selected.replace("{count}", "3")).filter({ visible: true })).toBeVisible();
+  await admin.getByRole("button", { name: f.save }).filter({ visible: true }).click();
+  await expect(admin.getByText(f.saved).filter({ visible: true })).toBeVisible();
+  await admin.reload();
+  await admin.getByRole("button", { name: f.publish }).filter({ visible: true }).click();
+  await expect(admin.getByText(tf.readonly).filter({ visible: true })).toBeVisible();
+  await expectNoAxeViolations(admin);
+
+  // Dastlabki (pre) sinov: bitta «faqat sinov» savoli, vaqtsiz.
+  await admin.goto("/uz/linguistics/manage/tests/new");
+  await admin.getByLabel(tf.title, { exact: true }).fill(preTitle());
+  await admin.getByLabel(tf.purpose, { exact: true }).selectOption("pre");
+  await admin.getByRole("checkbox", { name: new RegExp(escape(testOnlyPrompt())) }).check();
+  await admin.getByRole("button", { name: f.save }).click();
+  await expect(admin).toHaveURL(/\?created=1$/);
+  await admin.getByRole("button", { name: f.publish }).filter({ visible: true }).click();
+  await expect(admin.getByText(tf.readonly).filter({ visible: true })).toBeVisible();
+  await admin.goto("/uz/linguistics/manage");
+  await expect(admin.locator("main li").filter({ hasText: diagTitle() })).toContainText(T.purposes.diagnostic);
+  await expect(admin.locator("main li").filter({ hasText: testOnlyPrompt() })).toContainText(f.audiences.test);
+});
+
+test("L-2, talaba: moslashtirish mashqi; «faqat sinov» savoli bo'limda yo'q; vaqtli sinov — avtomatik saqlash, ochiq sinovdagi mashq bloklanadi, natija va izohlar", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const student = await signedIn(browser, studentName);
+  await student.goto("/uz/linguistics/phonetics");
+  await expect(student.getByRole("heading", { level: 1, name: L.sections.phonetics })).toBeVisible();
+  expect(await student.content()).not.toContain(testOnlyPrompt());
+  const matching = student.locator("article").filter({ hasText: matchPrompt() });
+  await expect(matching.getByText(L.exercise.matchHint)).toBeVisible();
+  await matching.getByLabel("kitob", { exact: true }).selectOption({ label: "fe'l" });
+  await matching.getByLabel("yugurmoq", { exact: true }).selectOption({ label: "fe'l" });
+  await matching.getByLabel("daftar", { exact: true }).selectOption({ label: "ot" });
+  await matching.getByRole("button", { name: L.exercise.check }).click();
+  await expect(matching.getByText(L.exercise.wrong)).toBeVisible();
+  await expect(matching.getByText(L.exercise.correctAnswer.replace("{answer}", "kitob → ot; yugurmoq → fe'l; daftar → ot"))).toBeVisible();
+  await expect(matching.getByText(MATCH_EXPLANATION)).toBeVisible();
+  await expectNoAxeViolations(student);
+
+  // Sinovlar ro'yxati.
+  await student.goto("/uz/linguistics/tests");
+  await expect(student.getByRole("heading", { level: 1, name: T.title })).toBeVisible();
+  const diag = student.locator("main li").filter({ hasText: diagTitle() });
+  await expect(diag).toContainText(`${T.purposes.diagnostic} · 3 ta savol · ${T.limit.replace("{minutes}", "10")}`);
+  await expectNoAxeViolations(student);
+  await diag.getByRole("button", { name: T.start }).click();
+  await expect(student).toHaveURL(/\/uz\/linguistics\/tests\/attempts\/[0-9a-f-]{36}$/);
+  const attemptUrl = student.url();
+  await expect(student.getByRole("timer")).toHaveText(/^(10:00|9:5\d)$/);
+  await expect(student.getByText(T.answered.replace("{answered}", "0").replace("{total}", "3"))).toBeVisible();
+  // Izoh va to'g'ri javob sinov davomida sahifada yo'q.
+  expect(await student.content()).not.toContain("FAQAT-SINOV izohi");
+  const first = student.locator("article").filter({ hasText: prompt() });
+  await first.getByLabel("o", { exact: true }).check();
+  const match = student.locator("article").filter({ hasText: matchPrompt() });
+  await match.getByLabel("kitob", { exact: true }).selectOption({ label: "ot" });
+  await match.getByLabel("yugurmoq", { exact: true }).selectOption({ label: "fe'l" });
+  await match.getByLabel("daftar", { exact: true }).selectOption({ label: "ot" });
+  await expect(student.getByText(T.answered.replace("{answered}", "2").replace("{total}", "3"))).toBeVisible();
+  await expect(student.getByText(T.saved)).toBeVisible();
+  await expectNoAxeViolations(student);
+  // Avtomatik saqlangan javoblar sahifa yangilangach joyida.
+  await student.reload();
+  await expect(student.locator("article").filter({ hasText: prompt() }).getByLabel("o", { exact: true })).toBeChecked();
+  await expect(student.locator("article").filter({ hasText: matchPrompt() }).getByLabel("yugurmoq", { exact: true })).toHaveValue("0");
+
+  // Ochiq sinovdagi mashqni bo'lim sahifasida tekshirib bo'lmaydi.
+  await student.goto("/uz/linguistics/phonetics");
+  const practice = student.locator("article").filter({ hasText: prompt() });
+  await practice.getByLabel("o", { exact: true }).check();
+  await practice.getByRole("button", { name: L.exercise.check }).click();
+  await expect(practice.getByText(L.errors.inTest)).toBeVisible();
+
+  // Davom ettirish va yakunlash (bitta savol javobsiz — tasdiq oynasi).
+  await student.goto("/uz/linguistics/tests");
+  await student.locator("main li").filter({ hasText: diagTitle() }).getByRole("link", { name: T.continue }).click();
+  await expect(student).toHaveURL(attemptUrl);
+  await student.getByRole("button", { name: T.submit }).click();
+  await expect(student.getByText(T.resultTitle, { exact: true })).toBeVisible();
+  await expect(student.getByText(T.score.replace("{score}", "2").replace("{total}", "3"), { exact: true }).first()).toBeVisible();
+  await expect(student.getByText(T.notOfficial)).toBeVisible();
+  await expect(student.getByText(EXPLANATION)).toBeVisible();
+  await expect(student.getByText(MATCH_EXPLANATION)).toBeVisible();
+  await expect(student.locator("article").filter({ hasText: testOnlyPrompt() })).toContainText(T.unanswered);
+  await expect(student.locator("article").filter({ hasText: testOnlyPrompt() })).toContainText(L.exercise.correctAnswer.replace("{answer}", "b"));
+  await expect(student.getByText(T.recommend.replace("{sections}", L.sections.phonetics))).toBeVisible();
+  await expectNoAxeViolations(student);
+
+  // Dastlabki sinov — bir marta.
+  await student.goto("/uz/linguistics/tests");
+  await student.locator("main li").filter({ hasText: preTitle() }).getByRole("button", { name: T.start }).click();
+  await student.locator("article").filter({ hasText: testOnlyPrompt() }).getByLabel("b", { exact: true }).check();
+  await expect(student.getByText(T.saved)).toBeVisible();
+  await student.getByRole("button", { name: T.submit }).click();
+  await expect(student.getByText(T.score.replace("{score}", "1").replace("{total}", "1"), { exact: true }).first()).toBeVisible();
+  await student.goto("/uz/linguistics/tests");
+  // Birinchi ro'yxat — sinovlar, «Mening natijalarim» — alohida bo'lim (unda ham sinov nomi bor).
+  const preCard = student.locator("main li").filter({ hasText: preTitle() }).filter({ hasNot: student.getByRole("link", { name: preTitle() }) });
+  await expect(preCard).toContainText(T.onceDone);
+  await expect(preCard.getByRole("button")).toHaveCount(0);
+  await expect(student.getByRole("region", { name: T.results }).getByRole("link")).toHaveCount(2);
+});
+
+test("L-2, vaqt chegarasi: taymer tugaganda sinov o'zi yakunlanadi; muddati o'tgan urinish sahifa ochilganda yakunlanadi; Admin statistikasi", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const student = await signedIn(browser, studentName);
+  const studentId = await accounts.userId(studentName);
+  const [diagTest] = await accounts.query<{ id: string }>("select id::text from public.lg_tests where title = $1", [diagTitle()]);
+
+  // Taymer brauzerda 0 ga yetadi — javoblar yuboriladi, natija sahifasi ochiladi.
+  await student.goto("/uz/linguistics/tests");
+  await student.locator("main li").filter({ hasText: diagTitle() }).getByRole("button", { name: T.retake }).click();
+  await expect(student).toHaveURL(/\/tests\/attempts\/[0-9a-f-]{36}$/);
+  const attemptId = student.url().split("/").pop()!;
+  await accounts.query("update public.lg_test_attempts set deadline = now() + interval '12 seconds' where id = $1 and student_id = $2", [attemptId, studentId]);
+  await student.reload();
+  await student.locator("article").filter({ hasText: prompt() }).getByLabel("o", { exact: true }).check();
+  await expect(student.getByRole("timer")).toHaveText(/^0:(0\d|1[0-2])$/);
+  await expect(student.getByText(T.resultTitle, { exact: true })).toBeVisible({ timeout: 30_000 });
+  await expect(student.getByText(T.score.replace("{score}", "1").replace("{total}", "3"), { exact: true }).first()).toBeVisible();
+
+  // Muddati (va 15 soniyalik kechikish) o'tgan urinish — server sahifa ochilganda yakunlaydi.
+  await student.goto("/uz/linguistics/tests");
+  await student.locator("main li").filter({ hasText: diagTitle() }).getByRole("button", { name: T.retake }).click();
+  await expect(student).toHaveURL(/\/tests\/attempts\/[0-9a-f-]{36}$/);
+  const expired = student.url().split("/").pop()!;
+  await accounts.query("update public.lg_test_attempts set deadline = now() - interval '1 minute' where id = $1 and student_id = $2", [expired, studentId]);
+  await student.reload();
+  await expect(student.getByText(T.resultTitle, { exact: true })).toBeVisible();
+  await expect(student.getByText(T.score.replace("{score}", "0").replace("{total}", "3"), { exact: true }).first()).toBeVisible();
+
+  // Admin: statistika; urinishi bor sinov qoralamaga qaytmaydi.
+  const admin = await signedIn(browser, adminName);
+  await admin.goto(`/uz/linguistics/manage/tests/${diagTest!.id}`);
+  const stats = admin.getByRole("region", { name: L.testStats.title });
+  await expect(stats.locator("dd").first()).toHaveText("3");
+  await expect(stats.getByRole("row")).toHaveCount(4);
+  await admin.getByRole("button", { name: f.toDraft }).click();
+  await expect(admin.getByText(L.errors.attempts).filter({ visible: true })).toBeVisible();
+  await expectNoAxeViolations(admin);
+});
+
 test("telefon (360 px) 4 tilda: bo'limlar, bo'lim va xatolar daftari gorizontal aylanmaydi; hisob sahifasida L havolasi", async ({ browser }) => {
   const page = await signedIn(browser, studentName);
   await expect(page.getByRole("link", { name: `${uz.Account.home.openModule}: ${uz.Home.modules.linguistics.name}` })).toBeVisible();
   await page.setViewportSize({ width: 360, height: 780 });
   for (const [locale, messages] of [["uz", uz], ["uz-Cyrl", uzCyrl], ["ru", ru], ["en", en]] as const) {
-    for (const path of ["/linguistics", "/linguistics/phonetics", "/linguistics/mistakes"]) {
+    for (const path of ["/linguistics", "/linguistics/phonetics", "/linguistics/mistakes", "/linguistics/tests"]) {
       await page.goto(`/${locale}${path}`);
       await expect(page.locator("main h1").first()).toBeVisible();
       await expectNoHorizontalScroll(page);
     }
     await page.goto(`/${locale}/linguistics`);
     await expect(page.getByRole("heading", { level: 1, name: messages.Linguistics.title })).toBeVisible();
+  }
+  await expectNoAxeViolations(page);
+  // Jadvalli ma'ruza va sinov natijasi: keng jadval o'z ichida suriladi, sahifa emas.
+  const [lecture] = await accounts.query<{ id: string }>("select id::text from public.lg_lectures where title = $1", [markupTitle()]);
+  const [attempt] = await accounts.query<{ id: string }>(
+    "select a.id::text from public.lg_test_attempts a join public.lg_tests t on t.id = a.test_id where t.title = $1 and a.status = 'submitted' order by a.submitted_at limit 1",
+    [diagTitle()],
+  );
+  for (const path of [`/uz/linguistics/lectures/${lecture!.id}`, `/uz/linguistics/tests/attempts/${attempt!.id}`]) {
+    await page.goto(path);
+    await expect(page.locator("main h1").first()).toBeVisible();
+    await expectNoHorizontalScroll(page);
   }
   await expectNoAxeViolations(page);
 });
@@ -210,9 +458,15 @@ async function auditPage(page: Page, url: string) {
 }
 
 test("audit: har bir L sahifasi har bir rol uchun — xato, bo'sh sahifa, singan havola yo'q; ruxsatlar matritsasi", async ({ browser }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(420_000);
   const [lecture] = await accounts.query<{ id: string }>("select id::text from public.lg_lectures where title = $1", [lectureTitle()]);
   const [exercise] = await accounts.query<{ id: string }>("select id::text from public.lg_exercises where prompt = $1", [prompt()]);
+  const [markup] = await accounts.query<{ id: string }>("select id::text from public.lg_lectures where title = $1", [markupTitle()]);
+  const [diagTest] = await accounts.query<{ id: string }>("select id::text from public.lg_tests where title = $1", [diagTitle()]);
+  const [attempt] = await accounts.query<{ id: string }>(
+    "select a.id::text from public.lg_test_attempts a join public.lg_tests t on t.id = a.test_id where t.title = $1 order by a.started_at limit 1",
+    [diagTitle()],
+  );
   const urls = {
     home: "/uz/linguistics",
     section: "/uz/linguistics/phonetics",
@@ -222,6 +476,11 @@ test("audit: har bir L sahifasi har bir rol uchun — xato, bo'sh sahifa, singan
     newLecture: "/uz/linguistics/manage/lectures/new",
     editLecture: `/uz/linguistics/manage/lectures/${lecture!.id}`,
     editExercise: `/uz/linguistics/manage/exercises/${exercise!.id}`,
+    markupLecture: `/uz/linguistics/lectures/${markup!.id}`,
+    tests: "/uz/linguistics/tests",
+    attempt: `/uz/linguistics/tests/attempts/${attempt!.id}`,
+    newTest: "/uz/linguistics/manage/tests/new",
+    editTest: `/uz/linguistics/manage/tests/${diagTest!.id}`,
   };
   const expertName = `br_lg_expert_${accounts.suffix}`;
   const outsiderName = `br_lg_outsider_${accounts.suffix}`;
@@ -232,10 +491,11 @@ test("audit: har bir L sahifasi har bir rol uchun — xato, bo'sh sahifa, singan
     outsider: await signedIn(browser, outsiderName),
   };
   const open: Record<keyof typeof roles, (keyof typeof urls)[]> = {
-    admin: ["home", "section", "lecture", "mistakes", "manage", "newLecture", "editLecture", "editExercise"],
-    student: ["home", "section", "lecture", "mistakes"],
-    expert: ["home", "section", "lecture", "mistakes", "manage", "newLecture", "editLecture", "editExercise"],
-    outsider: ["home", "section", "lecture", "mistakes"],
+    // Sinov urinishi faqat egasiga (talabaga) ochiladi — Admin ham boshqaning urinishini ko'rmaydi (statistika — alohida).
+    admin: ["home", "section", "lecture", "mistakes", "manage", "newLecture", "editLecture", "editExercise", "markupLecture", "tests", "newTest", "editTest"],
+    student: ["home", "section", "lecture", "mistakes", "markupLecture", "tests", "attempt"],
+    expert: ["home", "section", "lecture", "mistakes", "manage", "newLecture", "editLecture", "editExercise", "markupLecture", "tests", "newTest", "editTest"],
+    outsider: ["home", "section", "lecture", "mistakes", "markupLecture", "tests"],
   };
   const links = new Map<string, string>();
   for (const [role, page] of Object.entries(roles) as [keyof typeof roles, Page][]) {

@@ -3,11 +3,12 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/auth/auth-page";
+import { LectureBody } from "@/components/linguistics/lecture-body";
 import { LinguisticsNav, pageClass, titleClass } from "@/components/linguistics/ui";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { Link } from "@/i18n/navigation";
 import { loadLecture, requireLinguisticsUser } from "@/lib/linguistics/server";
-import { isUuid, paragraphs, PLACEHOLDER_ID } from "@/lib/linguistics/shared";
+import { isUuid, PLACEHOLDER_ID } from "@/lib/linguistics/shared";
 
 export function generateStaticParams() {
   return [{ id: PLACEHOLDER_ID }];
@@ -18,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: `${t("Linguistics.meta.title")} — ${t("Common.brand")}` };
 }
 
-/** Ma'ruza: nashr qilingan matn (xatboshilar; HTML emas). Qoralamani faqat tahrirlovchi ko'radi (RLS). */
+/** Ma'ruza: nashr qilingan matn (sarlavha, ro'yxat, jadval, ishlangan misol; HTML emas). Qoralamani faqat tahrirlovchi ko'radi (RLS). */
 export default async function LinguisticsLecturePage({ params }: PageProps<"/[locale]/linguistics/lectures/[id]">) {
   const t = await getTranslations("Linguistics");
   return (
@@ -49,12 +50,8 @@ async function LectureView({ params }: { params: PageProps<"/[locale]/linguistic
       </Link>
       <article className="mt-3 max-w-[70ch]">
         <h1 className={titleClass}>{lecture.title}</h1>
-        <div className="mt-8 grid gap-5 text-[1.05rem] leading-relaxed">
-          {paragraphs(lecture.body).map((paragraph, index) => (
-            <p key={index} className="whitespace-pre-line">
-              {paragraph}
-            </p>
-          ))}
+        <div className="mt-8">
+          <LectureBody body={lecture.body} />
         </div>
       </article>
     </>

@@ -60,13 +60,14 @@ export function Notice({ tone = "success", children }: { tone?: "success" | "inf
   );
 }
 
-export type LinguisticsNavKey = "home" | "mistakes" | "manage";
+export type LinguisticsNavKey = "home" | "tests" | "mistakes" | "manage";
 
-/** Bo'lim navigatsiyasi: bo'limlar, xatolar daftari va (tahrirlovchiga) kontent boshqaruvi. */
+/** Bo'lim navigatsiyasi: bo'limlar, sinovlar, xatolar daftari va (tahrirlovchiga) kontent boshqaruvi. */
 export function LinguisticsNav({ current, canEdit }: { current: LinguisticsNavKey | null; canEdit: boolean }) {
   const t = useTranslations("Linguistics.nav");
   const items: { key: LinguisticsNavKey; href: string }[] = [
     { key: "home", href: "/linguistics" },
+    { key: "tests", href: "/linguistics/tests" },
     { key: "mistakes", href: "/linguistics/mistakes" },
     ...(canEdit ? [{ key: "manage" as const, href: "/linguistics/manage" }] : []),
   ];

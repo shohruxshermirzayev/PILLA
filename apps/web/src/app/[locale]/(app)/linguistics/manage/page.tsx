@@ -33,7 +33,7 @@ async function Manage({ params, searchParams }: { params: PageProps<"/[locale]/l
   if (!loaded.ok) return <LinguisticsUnavailable />;
   const t = await getTranslations("Linguistics");
   const search = await searchParams;
-  const { lectures, exercises } = loaded.value;
+  const { lectures, exercises, tests } = loaded.value;
 
   return (
     <>
@@ -50,6 +50,9 @@ async function Manage({ params, searchParams }: { params: PageProps<"/[locale]/l
           <Link href="/linguistics/manage/exercises/new" className={quietButton}>
             {t("manage.newExercise")}
           </Link>
+          <Link href="/linguistics/manage/tests/new" className={quietButton}>
+            {t("manage.newTest")}
+          </Link>
         </div>
       </header>
       {search.deleted === "1" && (
@@ -57,6 +60,28 @@ async function Manage({ params, searchParams }: { params: PageProps<"/[locale]/l
           <Notice>{t("manage.deleted")}</Notice>
         </div>
       )}
+      <section aria-labelledby="lg-manage-tests" className="mt-10">
+        <h2 id="lg-manage-tests" className={sectionTitleClass}>
+          {t("manage.tests")}
+        </h2>
+        {tests.length === 0 ? (
+          <p className="mt-4 text-muted">{t("manage.testsEmpty")}</p>
+        ) : (
+          <ul className="mt-4 grid gap-2">
+            {tests.map((item) => (
+              <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3">
+                <Link href={`/linguistics/manage/tests/${item.id}`} className="min-w-0 font-medium break-words underline-offset-4 hover:underline">
+                  {item.title}
+                </Link>
+                <span className="flex flex-wrap items-center gap-3 text-sm text-muted">
+                  {t(`tests.purposes.${item.purpose}`)}
+                  <StatusBadge status={item.status} />
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
       {lectures.length === 0 && exercises.length === 0 ? (
         <p className="mt-10 rounded-2xl border border-dashed border-line px-5 py-6 text-center text-muted">{t("manage.empty")}</p>
       ) : (
@@ -82,6 +107,7 @@ async function Manage({ params, searchParams }: { params: PageProps<"/[locale]/l
                   <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3">
                     <Link href={`/linguistics/manage/exercises/${item.id}`} className="min-w-0 font-medium break-words underline-offset-4 hover:underline">
                       {t("manage.exercises")}: {item.prompt.length > 90 ? `${item.prompt.slice(0, 90)}…` : item.prompt}
+                      {item.audience === "test" && <span className="font-normal text-muted"> ({t("form.audiences.test")})</span>}
                     </Link>
                     <StatusBadge status={item.status} />
                   </li>

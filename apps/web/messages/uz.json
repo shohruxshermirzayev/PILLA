@@ -580,7 +580,8 @@
       "label": "Lingvistik bilimlar boʻlimi",
       "home": "Boʻlimlar",
       "mistakes": "Xatolar daftari",
-      "manage": "Kontent"
+      "manage": "Kontent",
+      "tests": "Sinovlar"
     },
     "sections": {
       "phonetics": "Fonetika",
@@ -628,7 +629,9 @@
         "licensed": "litsenziyali manba",
         "expert": "ekspert yozgan",
         "ai": "sunʼiy intellekt yaratgan"
-      }
+      },
+      "matchHint": "Har bir bandga mos javobni tanlang",
+      "matchChoose": "Tanlang"
     },
     "mistakes": {
       "title": "Xatolar daftari",
@@ -651,7 +654,10 @@
         "published": "Nashr qilingan",
         "archived": "Arxivda"
       },
-      "edit": "Tahrirlash"
+      "edit": "Tahrirlash",
+      "newTest": "Yangi sinov",
+      "tests": "Sinovlar",
+      "testsEmpty": "Hali sinov yoʻq."
     },
     "form": {
       "back": "Kontent boshqaruvi",
@@ -662,13 +668,14 @@
       "section": "Boʻlim",
       "title": "Nomi",
       "body": "Matn",
-      "bodyHint": "Xatboshilarni boʻsh qator bilan ajrating.",
+      "bodyHint": "Xatboshilarni boʻsh qator bilan ajrating. Belgilar: «## » — sarlavha; «- » — roʻyxat; «1. » — tahlil algoritmi qadamlari; «| A | B |» qatorlari — jadval (birinchi qator — ustun nomlari); «> » — ishlangan misol.",
       "position": "Tartib raqami",
       "kind": "Mashq turi",
       "kinds": {
         "single": "Bitta toʻgʻri javob",
         "multiple": "Bir nechta toʻgʻri javob",
-        "text": "Matnli javob"
+        "text": "Matnli javob",
+        "matching": "Moslashtirish"
       },
       "prompt": "Savol",
       "options": "Javob variantlari",
@@ -695,7 +702,23 @@
       "statusChanged": "Holat oʻzgartirildi.",
       "delete": "Qoralamani oʻchirish",
       "deleteConfirm": "Qoralama butunlay oʻchiriladi. Davom etilsinmi?",
-      "publishOnlyAdmin": "Nashr qilishni Admin bajaradi."
+      "publishOnlyAdmin": "Nashr qilishni Admin bajaradi.",
+      "pairs": "Juftliklar",
+      "pairsHint": "Chap ustundagi har bir bandga toʻgʻri javobni yozing. Bir javob bir nechta bandga mos kelishi mumkin. Talabaga oʻng ustun alifbo tartibida koʻrsatiladi.",
+      "pairLeft": "{number}-band",
+      "pairRight": "{number}-band javobi",
+      "addPair": "Juftlik qoʻshish",
+      "removePair": "{number}-juftlikni olib tashlash",
+      "distractors": "Ortiqcha javoblar (ixtiyoriy)",
+      "distractorsHint": "Hech bir bandga mos kelmaydigan javoblar, har biri yangi qatorda. Oʻng ustunda jami 2–10 ta javob boʻlsin.",
+      "audience": "Qayerda ishlatiladi",
+      "audiences": {
+        "practice": "Mashqlarda va sinovlarda",
+        "test": "Faqat sinovlarda"
+      },
+      "audienceHint": "«Faqat sinovlarda» — savol boʻlim sahifasida koʻrinmaydi, talaba uni faqat sinov ichida koʻradi (masalan, dastlabki va yakuniy sinov uchun).",
+      "preview": "Talaba koʻrinishida ochish",
+      "republish": "Qayta nashr qilish"
     },
     "errors": {
       "unavailable": "Boʻlim hozir ochilmadi. Birozdan keyin qayta urinib koʻring.",
@@ -712,12 +735,106 @@
       "position": "Tartib raqami 0–999 oraligʻida boʻlsin.",
       "kind": "Mashq turini tanlang.",
       "prompt": "Savol 3–2000 belgi boʻlsin.",
-      "options": "2–8 ta variant yozing (har biri 300 belgigacha).",
+      "options": "Variantlarni tekshiring: 2–8 ta variant (moslashtirishda 2–8 ta juftlik va oʻng ustunda 2–10 ta javob), har biri 300 belgigacha.",
       "answer": "Toʻgʻri javobni belgilang.",
       "explanation": "Izoh 2000 belgidan oshmasin.",
       "difficulty": "Qiyinlikni tanlang.",
       "source_type": "Manba turini tanlang.",
-      "source_ref": "Bu manba turi uchun manbani koʻrsating."
+      "source_ref": "Bu manba turi uchun manbani koʻrsating.",
+      "audience": "Qoʻllanish doirasini tanlang.",
+      "inTest": "Bu mashq siz boshlagan sinovda bor. Avval sinovni yakunlang.",
+      "once": "Bu sinov bir marta topshiriladi — siz uni topshirgansiz.",
+      "expired": "Sinov vaqti tugadi.",
+      "submitted": "Sinov allaqachon yakunlangan.",
+      "itemsState": "Sinovda savol yoʻq yoki ayrim savollar nashrdan olingan.",
+      "attempts": "Bu sinovni talabalar topshirgan — uni qoralamaga qaytarib boʻlmaydi. Arxivga oʻtkazing.",
+      "description": "Tavsif 2000 belgidan oshmasin.",
+      "purpose": "Sinov maqsadini tanlang.",
+      "time_limit": "Vaqt chegarasi 1–300 daqiqa boʻlsin yoki boʻsh qoldiring.",
+      "items": "Savollar roʻyxati notoʻgʻri: 100 tagacha, faqat nashr qilingan mashqlar."
+    },
+    "lecture": {
+      "table": "Jadval",
+      "example": "Ishlangan misol"
+    },
+    "tests": {
+      "title": "Sinovlar",
+      "intro": "Bir yoki bir nechta boʻlim boʻyicha sinov topshiring. Yakunlangach natija, har savolning toʻgʻri javobi va izohi koʻrsatiladi; xatolaringiz xatolar daftariga tushadi.",
+      "empty": "Hozircha nashr qilingan sinov yoʻq.",
+      "purposes": {
+        "practice": "Mashq sinovi",
+        "diagnostic": "Mavzu diagnostikasi",
+        "pre": "Dastlabki sinov",
+        "post": "Yakuniy sinov"
+      },
+      "items": "{count, plural, other {# ta savol}}",
+      "limit": "{minutes} daqiqa",
+      "noLimit": "Vaqt cheklanmagan",
+      "lastResult": "Oxirgi natija: {score} / {total}",
+      "continue": "Davom ettirish",
+      "start": "Boshlash",
+      "retake": "Qayta topshirish",
+      "startConfirm": "Sinov boshlangach {minutes} daqiqa vaqt hisoblanadi. Boshlansinmi?",
+      "startConfirmOnce": "Bu sinov bir marta topshiriladi. Boshlansinmi?",
+      "startConfirmOnceTimed": "Bu sinov bir marta topshiriladi, vaqti — {minutes} daqiqa. Boshlansinmi?",
+      "onceDone": "Siz bu sinovni topshirgansiz.",
+      "results": "Mening natijalarim",
+      "resultsEmpty": "Hali yakunlangan sinov yoʻq.",
+      "score": "{score} / {total} toʻgʻri",
+      "percent": "{percent}%",
+      "resultTitle": "Natija",
+      "notOfficial": "Bu natija BMBA milliy sertifikat bali yoki darajasi emas — u faqat shu platformadagi mashq natijasi.",
+      "bySection": "Boʻlimlar boʻyicha",
+      "section": "Boʻlim",
+      "correctColumn": "Toʻgʻri javoblar",
+      "practiceColumn": "Mashq qilish",
+      "practiceSection": "Mashq qilish: {section}",
+      "recommend": "Takrorlash tavsiya etiladi: {sections}.",
+      "allCorrect": "Barcha savollarga toʻgʻri javob berdingiz.",
+      "review": "Savollar va izohlar",
+      "question": "{number}-savol ({total} tadan)",
+      "unanswered": "Javob berilmagan.",
+      "yourAnswer": "Sizning javobingiz: {answer}",
+      "backToTests": "Sinovlar roʻyxati",
+      "answered": "Javob berildi: {answered} / {total}",
+      "timeLeft": "Qolgan vaqt:",
+      "timeWarning": "{minutes, plural, other {# daqiqa qoldi}}",
+      "saving": "Saqlanmoqda…",
+      "saved": "Javoblar saqlandi",
+      "saveFailed": "Javob saqlanmadi — yakunlashda qayta yuboriladi",
+      "autosave": "Javoblar avtomatik saqlanadi",
+      "submit": "Sinovni yakunlash",
+      "submitting": "Yakunlanmoqda…",
+      "submitHint": "Yakunlangach javoblarni oʻzgartirib boʻlmaydi.",
+      "submitConfirm": "Sinov yakunlansinmi? Javoblarni keyin oʻzgartirib boʻlmaydi.",
+      "submitConfirmUnanswered": "{count, plural, other {# ta savolga javob berilmagan.}} Baribir yakunlansinmi?",
+      "later": "Keyinroq davom ettirish"
+    },
+    "testForm": {
+      "newTest": "Yangi sinov",
+      "editTest": "Sinovni tahrirlash",
+      "title": "Nomi",
+      "description": "Tavsif (ixtiyoriy)",
+      "purpose": "Maqsadi",
+      "purposeHint": "Dastlabki va yakuniy sinov talabaga bir marta beriladi.",
+      "timeLimit": "Vaqt chegarasi, daqiqa (ixtiyoriy)",
+      "timeLimitHint": "Boʻsh — vaqt cheklanmagan. Vaqt serverda hisoblanadi.",
+      "items": "Savollar",
+      "itemsHint": "Faqat nashr qilingan mashqlar tanlanadi; sinovdagi tartib — roʻyxatdagi tartib.",
+      "selected": "Tanlandi: {count}",
+      "noExercises": "Hali nashr qilingan mashq yoʻq. Avval mashq yarating va nashr qiling.",
+      "readonly": "Nashr qilingan yoki arxivdagi sinov tahrirlanmaydi. Hali hech kim topshirmagan boʻlsa, Admin uni qoralamaga qaytaradi.",
+      "missing": "{count, plural, other {# ta savol endi nashr qilinmagan}} — saqlanganda sinovdan chiqariladi."
+    },
+    "testStats": {
+      "title": "Statistika",
+      "submitted": "Yakunlangan urinishlar",
+      "students": "Talabalar",
+      "average": "Oʻrtacha natija",
+      "inProgress": "{count, plural, other {# ta urinish hali yakunlanmagan}}",
+      "question": "Savol",
+      "correct": "Toʻgʻri javob berganlar",
+      "correctOf": "{correct} / {total}"
     }
   }
 }

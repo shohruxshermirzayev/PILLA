@@ -61,13 +61,26 @@ async function Editor({ params, searchParams }: { params: PageProps<"/[locale]/l
       </div>
       <div className="mt-6">
         <ExerciseEditor
-          key={exercise ? `${exercise.id}-${exercise.revision}` : "new"}
+          key={exercise ? `${exercise.id}-${exercise.status}` : "new"}
           locale={access.locale}
           readOnly={readOnly}
           values={
             exercise
-              ? { id: exercise.id, revision: exercise.revision, section: exercise.section, kind: exercise.kind, prompt: exercise.prompt, options: exercise.options, answer: key && key.ok ? key.value : null, explanation: exercise.explanation, difficulty: exercise.difficulty, sourceType: exercise.sourceType, sourceRef: exercise.sourceRef }
-              : { section: "phonetics", kind: "single", prompt: "", options: [], answer: null, explanation: "", difficulty: 1, sourceType: "expert", sourceRef: "" }
+              ? {
+                  id: exercise.id,
+                  revision: exercise.revision,
+                  section: exercise.section,
+                  kind: exercise.kind,
+                  prompt: exercise.prompt,
+                  options: exercise.match ?? exercise.options,
+                  answer: key && key.ok ? key.value : null,
+                  explanation: exercise.explanation,
+                  difficulty: exercise.difficulty,
+                  sourceType: exercise.sourceType,
+                  sourceRef: exercise.sourceRef,
+                  audience: exercise.audience,
+                }
+              : { section: "phonetics", kind: "single", prompt: "", options: [], answer: null, explanation: "", difficulty: 1, sourceType: "expert", sourceRef: "", audience: "practice" }
           }
         />
       </div>
