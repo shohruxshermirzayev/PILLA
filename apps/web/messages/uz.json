@@ -306,7 +306,8 @@
       },
       "staffIntro": "Hisobingiz tasdiqlangan va ikki bosqichli kirish yoqilgan.",
       "adminLink": "Arizalar va foydalanuvchilar",
-      "expertPending": "Ekspert boʻlimi keyingi bosqichlarda ochiladi."
+      "expertPending": "Ekspert boʻlimi keyingi bosqichlarda ochiladi.",
+      "openModule": "Ochish"
     },
     "missingProfile": {
       "title": "Hisob maʼlumotlari topilmadi",
@@ -567,6 +568,156 @@
       "failed": "Amal bajarilmadi. Qayta urinib koʻring.",
       "photoTooLarge": "Surat {size} MB dan katta.",
       "photoType": "Faqat JPEG, PNG yoki WebP rasm qabul qilinadi."
+    }
+  },
+  "Linguistics": {
+    "title": "Lingvistik bilimlarni mustahkamlash",
+    "meta": {
+      "title": "Lingvistik bilimlar"
+    },
+    "intro": "Ona tili boʻlimlari boʻyicha maʼruzalarni oʻqing, mashqlarni bajaring va javob izohidan oʻrganing. Xato qilgan mashqlaringiz xatolar daftarida saqlanadi.",
+    "nav": {
+      "label": "Lingvistik bilimlar boʻlimi",
+      "home": "Boʻlimlar",
+      "mistakes": "Xatolar daftari",
+      "manage": "Kontent"
+    },
+    "sections": {
+      "phonetics": "Fonetika",
+      "lexicology": "Leksikologiya",
+      "morphemics": "Morfemika",
+      "word_formation": "Soʻz yasalishi",
+      "morphology": "Morfologiya",
+      "syntax": "Sintaksis",
+      "orthography": "Imlo",
+      "punctuation": "Punktuatsiya"
+    },
+    "home": {
+      "progress": "{mastered} / {published} mashq oʻzlashtirilgan",
+      "lectures": "{count, plural, other {# ta maʼruza}}",
+      "empty": "Bu boʻlimda hali kontent yoʻq. Maʼruza va mashqlar mutaxassislar tomonidan qoʻshiladi.",
+      "open": "Boʻlimni ochish: {section}",
+      "lecturesNone": "Maʼruza yoʻq"
+    },
+    "section": {
+      "lecturesTitle": "Maʼruzalar",
+      "lecturesEmpty": "Bu boʻlimda hali maʼruza yoʻq.",
+      "exercisesTitle": "Mashqlar",
+      "exercisesEmpty": "Bu boʻlimda hali mashq yoʻq.",
+      "back": "Boʻlimlar"
+    },
+    "exercise": {
+      "difficulty": {
+        "1": "Oson",
+        "2": "Oʻrta",
+        "3": "Qiyin"
+      },
+      "check": "Javobni tekshirish",
+      "checking": "Tekshirilmoqda…",
+      "correct": "Toʻgʻri!",
+      "wrong": "Notoʻgʻri.",
+      "correctAnswer": "Toʻgʻri javob: {answer}",
+      "explanation": "Izoh",
+      "again": "Qayta urinish",
+      "textAnswer": "Javobingiz",
+      "chooseOne": "Bitta javobni tanlang",
+      "chooseMany": "Bir yoki bir nechta javobni tanlang",
+      "sourceLabel": "Manba: {source}",
+      "sources": {
+        "official_open": "rasmiy ochiq material",
+        "licensed": "litsenziyali manba",
+        "expert": "ekspert yozgan",
+        "ai": "sunʼiy intellekt yaratgan"
+      }
+    },
+    "mistakes": {
+      "title": "Xatolar daftari",
+      "intro": "Oxirgi javobingiz notoʻgʻri boʻlgan mashqlar. Toʻgʻri javob bersangiz, mashq daftardan chiqadi.",
+      "empty": "Xatolar daftari boʻsh.",
+      "wrongCount": "{count, plural, other {# marta notoʻgʻri}}",
+      "retry": "Qayta ishlash"
+    },
+    "manage": {
+      "title": "Kontent boshqaruvi",
+      "intro": "Maʼruza va mashq qoralamalarini tayyorlang. Nashr qilishni Admin bajaradi. Rasmiy imtihon savollari oʻylab topilmaydi; har bir mashqning manbasi koʻrsatiladi.",
+      "newLecture": "Yangi maʼruza",
+      "newExercise": "Yangi mashq",
+      "lectures": "Maʼruzalar",
+      "exercises": "Mashqlar",
+      "empty": "Hali kontent yoʻq.",
+      "deleted": "Qoralama oʻchirildi.",
+      "status": {
+        "draft": "Qoralama",
+        "published": "Nashr qilingan",
+        "archived": "Arxivda"
+      },
+      "edit": "Tahrirlash"
+    },
+    "form": {
+      "back": "Kontent boshqaruvi",
+      "newLecture": "Yangi maʼruza",
+      "newExercise": "Yangi mashq",
+      "editLecture": "Maʼruzani tahrirlash",
+      "editExercise": "Mashqni tahrirlash",
+      "section": "Boʻlim",
+      "title": "Nomi",
+      "body": "Matn",
+      "bodyHint": "Xatboshilarni boʻsh qator bilan ajrating.",
+      "position": "Tartib raqami",
+      "kind": "Mashq turi",
+      "kinds": {
+        "single": "Bitta toʻgʻri javob",
+        "multiple": "Bir nechta toʻgʻri javob",
+        "text": "Matnli javob"
+      },
+      "prompt": "Savol",
+      "options": "Javob variantlari",
+      "option": "{number}-variant",
+      "correctOption": "{number}-variant toʻgʻri",
+      "addOption": "Variant qoʻshish",
+      "removeOption": "{number}-variantni olib tashlash",
+      "accepted": "Qabul qilinadigan javoblar",
+      "acceptedHint": "Har birini yangi qatorda yozing. Katta-kichik harf, ortiqcha boʻshliq va tutuq belgisi farqi hisobga olinmaydi.",
+      "explanation": "Izoh (javobdan keyin koʻrsatiladi)",
+      "difficulty": "Qiyinlik",
+      "sourceType": "Manba turi",
+      "sourceRef": "Manba (havola yoki nomi)",
+      "sourceRefHint": "Rasmiy ochiq material va litsenziyali manba uchun majburiy.",
+      "save": "Saqlash",
+      "saving": "Saqlanmoqda…",
+      "saved": "Saqlandi.",
+      "created": "Qoralama yaratildi.",
+      "readonly": "Nashr qilingan yoki arxivdagi kontent tahrirlanmaydi. Tahrirlash uchun Admin uni qoralamaga qaytaradi.",
+      "publish": "Nashr qilish",
+      "toDraft": "Qoralamaga qaytarish",
+      "archive": "Arxivga oʻtkazish",
+      "restore": "Arxivdan qaytarish",
+      "statusChanged": "Holat oʻzgartirildi.",
+      "delete": "Qoralamani oʻchirish",
+      "deleteConfirm": "Qoralama butunlay oʻchiriladi. Davom etilsinmi?",
+      "publishOnlyAdmin": "Nashr qilishni Admin bajaradi."
+    },
+    "errors": {
+      "unavailable": "Boʻlim hozir ochilmadi. Birozdan keyin qayta urinib koʻring.",
+      "notFound": "Topilmadi yoki ruxsat yoʻq.",
+      "invalidState": "Bu amal hozirgi holatda bajarilmaydi.",
+      "stale": "Bu kontent boshqa oynada oʻzgartirilgan. Sahifani yangilang.",
+      "invalid": "Maʼlumotlar notoʻgʻri. Maydonlarni tekshiring.",
+      "rate": "Juda koʻp urinish. Bir daqiqadan keyin qayta urinib koʻring.",
+      "failed": "Saqlanmadi. Birozdan keyin qayta urinib koʻring.",
+      "empty": "Javobni tanlang yoki yozing.",
+      "section": "Boʻlimni tanlang.",
+      "title": "Nomi 3–200 belgi boʻlsin.",
+      "body": "Matnni yozing.",
+      "position": "Tartib raqami 0–999 oraligʻida boʻlsin.",
+      "kind": "Mashq turini tanlang.",
+      "prompt": "Savol 3–2000 belgi boʻlsin.",
+      "options": "2–8 ta variant yozing (har biri 300 belgigacha).",
+      "answer": "Toʻgʻri javobni belgilang.",
+      "explanation": "Izoh 2000 belgidan oshmasin.",
+      "difficulty": "Qiyinlikni tanlang.",
+      "source_type": "Manba turini tanlang.",
+      "source_ref": "Bu manba turi uchun manbani koʻrsating."
     }
   }
 }

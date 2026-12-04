@@ -306,7 +306,8 @@
       },
       "staffIntro": "Your account is approved and two-step sign-in is on.",
       "adminLink": "Applications and users",
-      "expertPending": "The expert section opens in later stages."
+      "expertPending": "The expert section opens in later stages.",
+      "openModule": "Open"
     },
     "missingProfile": {
       "title": "Account details not found",
@@ -567,6 +568,156 @@
       "failed": "The action failed. Please try again.",
       "photoTooLarge": "The photo is larger than {size} MB.",
       "photoType": "Only JPEG, PNG or WebP images are accepted."
+    }
+  },
+  "Linguistics": {
+    "title": "Strengthening linguistic knowledge",
+    "meta": {
+      "title": "Linguistic knowledge"
+    },
+    "intro": "Read lectures on the sections of the native language, do the exercises and learn from the answer explanations. Exercises you get wrong are kept in your mistakes notebook.",
+    "nav": {
+      "label": "Linguistic knowledge section",
+      "home": "Sections",
+      "mistakes": "Mistakes notebook",
+      "manage": "Content"
+    },
+    "sections": {
+      "phonetics": "Phonetics",
+      "lexicology": "Lexicology",
+      "morphemics": "Morphemics",
+      "word_formation": "Word formation",
+      "morphology": "Morphology",
+      "syntax": "Syntax",
+      "orthography": "Spelling",
+      "punctuation": "Punctuation"
+    },
+    "home": {
+      "progress": "{mastered} of {published} exercises mastered",
+      "lectures": "{count, plural, one {# lecture} other {# lectures}}",
+      "empty": "This section has no content yet. Specialists add the lectures and exercises.",
+      "open": "Open section: {section}",
+      "lecturesNone": "No lectures"
+    },
+    "section": {
+      "lecturesTitle": "Lectures",
+      "lecturesEmpty": "This section has no lectures yet.",
+      "exercisesTitle": "Exercises",
+      "exercisesEmpty": "This section has no exercises yet.",
+      "back": "Sections"
+    },
+    "exercise": {
+      "difficulty": {
+        "1": "Easy",
+        "2": "Medium",
+        "3": "Hard"
+      },
+      "check": "Check answer",
+      "checking": "Checking…",
+      "correct": "Correct!",
+      "wrong": "Incorrect.",
+      "correctAnswer": "Correct answer: {answer}",
+      "explanation": "Explanation",
+      "again": "Try again",
+      "textAnswer": "Your answer",
+      "chooseOne": "Choose one answer",
+      "chooseMany": "Choose one or more answers",
+      "sourceLabel": "Source: {source}",
+      "sources": {
+        "official_open": "official open material",
+        "licensed": "licensed source",
+        "expert": "written by an expert",
+        "ai": "created by AI"
+      }
+    },
+    "mistakes": {
+      "title": "Mistakes notebook",
+      "intro": "Exercises where your last answer was incorrect. Answer correctly and the exercise leaves the notebook.",
+      "empty": "Your mistakes notebook is empty.",
+      "wrongCount": "{count, plural, one {# incorrect answer} other {# incorrect answers}}",
+      "retry": "Try again"
+    },
+    "manage": {
+      "title": "Content management",
+      "intro": "Prepare draft lectures and exercises. An admin publishes them. Official exam questions are never invented; every exercise shows its source.",
+      "newLecture": "New lecture",
+      "newExercise": "New exercise",
+      "lectures": "Lectures",
+      "exercises": "Exercises",
+      "empty": "No content yet.",
+      "deleted": "Draft deleted.",
+      "status": {
+        "draft": "Draft",
+        "published": "Published",
+        "archived": "Archived"
+      },
+      "edit": "Edit"
+    },
+    "form": {
+      "back": "Content management",
+      "newLecture": "New lecture",
+      "newExercise": "New exercise",
+      "editLecture": "Edit lecture",
+      "editExercise": "Edit exercise",
+      "section": "Section",
+      "title": "Title",
+      "body": "Text",
+      "bodyHint": "Separate paragraphs with a blank line.",
+      "position": "Order number",
+      "kind": "Exercise type",
+      "kinds": {
+        "single": "One correct answer",
+        "multiple": "Several correct answers",
+        "text": "Text answer"
+      },
+      "prompt": "Question",
+      "options": "Answer options",
+      "option": "Option {number}",
+      "correctOption": "Option {number} is correct",
+      "addOption": "Add option",
+      "removeOption": "Remove option {number}",
+      "accepted": "Accepted answers",
+      "acceptedHint": "One per line. Letter case, extra spaces and apostrophe style are ignored.",
+      "explanation": "Explanation (shown after answering)",
+      "difficulty": "Difficulty",
+      "sourceType": "Source type",
+      "sourceRef": "Source (link or name)",
+      "sourceRefHint": "Required for official open material and licensed sources.",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved.",
+      "created": "Draft created.",
+      "readonly": "Published or archived content can't be edited. An admin returns it to draft first.",
+      "publish": "Publish",
+      "toDraft": "Return to draft",
+      "archive": "Archive",
+      "restore": "Restore from archive",
+      "statusChanged": "Status changed.",
+      "delete": "Delete draft",
+      "deleteConfirm": "The draft will be deleted permanently. Continue?",
+      "publishOnlyAdmin": "An admin publishes."
+    },
+    "errors": {
+      "unavailable": "The section isn't available right now. Please try again shortly.",
+      "notFound": "Not found or no access.",
+      "invalidState": "This action isn't available in the current state.",
+      "stale": "This content was changed in another window. Refresh the page.",
+      "invalid": "The data is invalid. Check the fields.",
+      "rate": "Too many attempts. Try again in a minute.",
+      "failed": "Not saved. Please try again shortly.",
+      "empty": "Choose or type an answer.",
+      "section": "Choose a section.",
+      "title": "The title must be 3–200 characters.",
+      "body": "Write the text.",
+      "position": "The order number must be 0–999.",
+      "kind": "Choose an exercise type.",
+      "prompt": "The question must be 3–2000 characters.",
+      "options": "Enter 2–8 options (up to 300 characters each).",
+      "answer": "Mark the correct answer.",
+      "explanation": "The explanation must be at most 2000 characters.",
+      "difficulty": "Choose a difficulty.",
+      "source_type": "Choose a source type.",
+      "source_ref": "Give the source for this source type."
     }
   }
 }

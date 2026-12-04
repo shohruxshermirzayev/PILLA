@@ -1,0 +1,368 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { type FormEvent, startTransition, useActionState, useEffect, useId, useRef, useState } from "react";
+import {
+  deleteContentAction,
+  type LinguisticsActionState,
+  saveExerciseAction,
+  saveLectureAction,
+  setStatusAction,
+} from "@/app/[locale]/(app)/linguistics/actions";
+import { FormMessage, inputClass } from "@/components/forms/fields";
+import { type ContentStatus, type ExerciseKind, KINDS, LIMITS, SECTIONS, type Section, SOURCE_TYPES, type SourceType } from "@/lib/linguistics/shared";
+import { Notice, primaryButton, quietButton, smallButton } from "./ui";
+
+const textareaClass =
+  "block w-full rounded-[10px] border border-line bg-surface px-4 py-3 text-base text-ink transition-colors duration-150 placeholder:text-muted/70 hover:border-muted/60 aria-[invalid=true]:border-danger";
+
+/** Xato xabari: fokus xabarga o'tadi (ekran o'quvchisi o'qiydi), maydon `aria-invalid` bilan belgilanadi. */
+function useFormError(state: LinguisticsActionState) {
+  const t = useTranslations("Linguistics.errors");
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (state.error) ref.current?.focus();
+  }, [state]);
+  const message = state.error ? t(state.error) : null;
+  const invalid = (field: string) => (state.error === field ? true : undefined);
+  return { ref, message, invalid };
+}
+
+/** Forma `onSubmit` orqali yuboriladi: React 19 `action` formani tozalaydi, xato bo'lsa kiritilganlar yo'qolardi. */
+function submitWith(action: (data: FormData) => void) {
+  return (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    startTransition(() => action(data));
+  };
+}
+
+export interface LectureValues {
+  id?: string;
+  revision?: number;
+  section: Section;
+  title: string;
+  body: string;
+  position: number;
+}
+
+export function LectureEditor({ locale, values, readOnly }: { locale: string; values: LectureValues; readOnly: boolean }) {
+  const t = useTranslations("Linguistics");
+  const id = useId();
+  const [state, action, pending] = useActionState<LinguisticsActionState, FormData>(saveLectureAction, { attempt: 0 });
+  const { ref, message, invalid } = useFormError(state);
+  const revision = state.revision ?? values.revision ?? 0;
+  return (
+    <form onSubmit={submitWith(action)} className="grid gap-6">
+      <input type="hidden" name="locale" value={locale} />
+      {values.id && <input type="hidden" name="id" value={values.id} />}
+      <input type="hidden" name="revision" value={revision} />
+      <div ref={ref} tabIndex={-1} className="outline-none">
+        {message && <FormMessage tone="error">{message}</FormMessage>}
+        {state.saved && !state.error && <Notice>{t("form.saved")}</Notice>}
+      </div>
+      <fieldset disabled={readOnly} className="grid gap-6">
+        <div className="grid gap-6 sm:grid-cols-[1fr_10rem]">
+          <div>
+            <label htmlFor={`${id}-section`} className="text-[0.95rem] font-medium">
+              {t("form.section")}
+            </label>
+            <select id={`${id}-section`} name="section" defaultValue={values.section} aria-invalid={invalid("section")} className={`${inputClass} mt-2 h-12`}>
+              {SECTIONS.map((section) => (
+                <option key={section} value={section}>
+                  {t(`sections.${section}`)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor={`${id}-position`} className="text-[0.95rem] font-medium">
+              {t("form.position")}
+            </label>
+            <input id={`${id}-position`} name="position" type="number" min={0} max={LIMITS.position} defaultValue={values.position} aria-invalid={invalid("position")} className={`${inputClass} mt-2 h-12`} />
+          </div>
+        </div>
+        <div>
+          <label htmlFor={`${id}-title`} className="text-[0.95rem] font-medium">
+            {t("form.title")}
+          </label>
+          <input id={`${id}-title`} name="title" maxLength={LIMITS.title.max} defaultValue={values.title} aria-invalid={invalid("title")} className={`${inputClass} mt-2 h-12`} />
+        </div>
+        <div>
+          <label htmlFor={`${id}-body`} className="text-[0.95rem] font-medium">
+            {t("form.body")}
+          </label>
+          <p id={`${id}-body-hint`} className="mt-1 text-sm text-muted">
+            {t("form.bodyHint")}
+          </p>
+          <textarea id={`${id}-body`} name="body" rows={16} maxLength={LIMITS.body} defaultValue={values.body} aria-describedby={`${id}-body-hint`} aria-invalid={invalid("body")} className={`mt-2 ${textareaClass}`} />
+        </div>
+        {!readOnly && (
+          <div>
+            <button type="submit" disabled={pending} className={primaryButton}>
+              {pending ? t("form.saving") : t("form.save")}
+            </button>
+          </div>
+        )}
+      </fieldset>
+    </form>
+  );
+}
+
+export interface ExerciseValues {
+  id?: string;
+  revision?: number;
+  section: Section;
+  kind: ExerciseKind;
+  prompt: string;
+  options: string[];
+  answer: unknown;
+  explanation: string;
+  difficulty: 1 | 2 | 3;
+  sourceType: SourceType;
+  sourceRef: string;
+}
+
+let nextKey = 1;
+
+export function ExerciseEditor({ locale, values, readOnly }: { locale: string; values: ExerciseValues; readOnly: boolean }) {
+  const t = useTranslations("Linguistics");
+  const id = useId();
+  const [state, action, pending] = useActionState<LinguisticsActionState, FormData>(saveExerciseAction, { attempt: 0 });
+  const { ref, message, invalid } = useFormError(state);
+  const [kind, setKind] = useState<ExerciseKind>(values.kind);
+  const initialCorrect = new Set<number>(typeof values.answer === "number" ? [values.answer] : Array.isArray(values.answer) && values.kind !== "text" ? values.answer.map(Number) : []);
+  const [options, setOptions] = useState(() =>
+    (values.options.length > 0 ? values.options : ["", ""]).map((text, index) => ({ key: nextKey++, text, correct: initialCorrect.has(index) })),
+  );
+  const accepted = values.kind === "text" && Array.isArray(values.answer) ? values.answer.map(String).join("\n") : "";
+  const revision = state.revision ?? values.revision ?? 0;
+  const update = (index: number, patch: Partial<(typeof options)[number]>) =>
+    setOptions((items) => items.map((item, i) => (i === index ? { ...item, ...patch } : kind === "single" && patch.correct ? { ...item, correct: false } : item)));
+
+  return (
+    <form onSubmit={submitWith(action)} className="grid gap-6">
+      <input type="hidden" name="locale" value={locale} />
+      {values.id && <input type="hidden" name="id" value={values.id} />}
+      <input type="hidden" name="revision" value={revision} />
+      <div ref={ref} tabIndex={-1} className="outline-none">
+        {message && <FormMessage tone="error">{message}</FormMessage>}
+        {state.saved && !state.error && <Notice>{t("form.saved")}</Notice>}
+      </div>
+      <fieldset disabled={readOnly} className="grid gap-6">
+        <div className="grid gap-6 sm:grid-cols-3">
+          <div>
+            <label htmlFor={`${id}-section`} className="text-[0.95rem] font-medium">
+              {t("form.section")}
+            </label>
+            <select id={`${id}-section`} name="section" defaultValue={values.section} aria-invalid={invalid("section")} className={`${inputClass} mt-2 h-12`}>
+              {SECTIONS.map((section) => (
+                <option key={section} value={section}>
+                  {t(`sections.${section}`)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor={`${id}-kind`} className="text-[0.95rem] font-medium">
+              {t("form.kind")}
+            </label>
+            <select id={`${id}-kind`} name="kind" value={kind} onChange={(event) => setKind(event.target.value as ExerciseKind)} aria-invalid={invalid("kind")} className={`${inputClass} mt-2 h-12`}>
+              {KINDS.map((item) => (
+                <option key={item} value={item}>
+                  {t(`form.kinds.${item}`)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor={`${id}-difficulty`} className="text-[0.95rem] font-medium">
+              {t("form.difficulty")}
+            </label>
+            <select id={`${id}-difficulty`} name="difficulty" defaultValue={values.difficulty} aria-invalid={invalid("difficulty")} className={`${inputClass} mt-2 h-12`}>
+              {([1, 2, 3] as const).map((level) => (
+                <option key={level} value={level}>
+                  {t(`exercise.difficulty.${level}`)}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <div>
+          <label htmlFor={`${id}-prompt`} className="text-[0.95rem] font-medium">
+            {t("form.prompt")}
+          </label>
+          <textarea id={`${id}-prompt`} name="prompt" rows={3} maxLength={LIMITS.prompt.max} defaultValue={values.prompt} aria-invalid={invalid("prompt")} className={`mt-2 ${textareaClass}`} />
+        </div>
+
+        {kind === "text" ? (
+          <div>
+            <label htmlFor={`${id}-accepted`} className="text-[0.95rem] font-medium">
+              {t("form.accepted")}
+            </label>
+            <p id={`${id}-accepted-hint`} className="mt-1 text-sm text-muted">
+              {t("form.acceptedHint")}
+            </p>
+            <textarea id={`${id}-accepted`} name="accepted" rows={4} defaultValue={accepted} aria-describedby={`${id}-accepted-hint`} aria-invalid={invalid("answer")} className={`mt-2 ${textareaClass}`} />
+          </div>
+        ) : (
+          <fieldset aria-invalid={invalid("options") ?? invalid("answer")}>
+            <legend className="text-[0.95rem] font-medium">{t("form.options")}</legend>
+            <ul className="mt-3 grid gap-3">
+              {options.map((option, index) => (
+                <li key={option.key} className="grid gap-2 rounded-xl border border-line p-3 sm:grid-cols-[1fr_auto] sm:items-center">
+                  <div>
+                    <label htmlFor={`${id}-option-${option.key}`} className="sr-only">
+                      {t("form.option", { number: index + 1 })}
+                    </label>
+                    <input
+                      id={`${id}-option-${option.key}`}
+                      name="option"
+                      value={option.text}
+                      onChange={(event) => update(index, { text: event.target.value })}
+                      maxLength={LIMITS.option}
+                      placeholder={t("form.option", { number: index + 1 })}
+                      className={`${inputClass} h-11`}
+                    />
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <label className="inline-flex min-h-11 items-center gap-2 text-[0.95rem]">
+                      <input
+                        type={kind === "single" ? "radio" : "checkbox"}
+                        name="correct"
+                        value={index}
+                        checked={option.correct}
+                        onChange={(event) => update(index, { correct: event.target.checked })}
+                        className="h-4 w-4 accent-[var(--primary)]"
+                      />
+                      {t("form.correctOption", { number: index + 1 })}
+                    </label>
+                    {options.length > LIMITS.options.min && (
+                      <button type="button" className={smallButton} onClick={() => setOptions((items) => items.filter((_, i) => i !== index))} aria-label={t("form.removeOption", { number: index + 1 })}>
+                        ×
+                      </button>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+            {options.length < LIMITS.options.max && (
+              <button type="button" className={`${quietButton} mt-3`} onClick={() => setOptions((items) => [...items, { key: nextKey++, text: "", correct: false }])}>
+                {t("form.addOption")}
+              </button>
+            )}
+          </fieldset>
+        )}
+
+        <div>
+          <label htmlFor={`${id}-explanation`} className="text-[0.95rem] font-medium">
+            {t("form.explanation")}
+          </label>
+          <textarea id={`${id}-explanation`} name="explanation" rows={3} maxLength={LIMITS.explanation} defaultValue={values.explanation} aria-invalid={invalid("explanation")} className={`mt-2 ${textareaClass}`} />
+        </div>
+        <div className="grid gap-6 sm:grid-cols-2">
+          <div>
+            <label htmlFor={`${id}-source-type`} className="text-[0.95rem] font-medium">
+              {t("form.sourceType")}
+            </label>
+            <select id={`${id}-source-type`} name="source_type" defaultValue={values.sourceType} aria-invalid={invalid("source_type")} className={`${inputClass} mt-2 h-12`}>
+              {SOURCE_TYPES.map((type) => (
+                <option key={type} value={type}>
+                  {t(`exercise.sources.${type}`)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor={`${id}-source-ref`} className="text-[0.95rem] font-medium">
+              {t("form.sourceRef")}
+            </label>
+            <input id={`${id}-source-ref`} name="source_ref" maxLength={LIMITS.sourceRef} defaultValue={values.sourceRef} aria-describedby={`${id}-source-ref-hint`} aria-invalid={invalid("source_ref")} className={`${inputClass} mt-2 h-12`} />
+            <p id={`${id}-source-ref-hint`} className="mt-1 text-sm text-muted">
+              {t("form.sourceRefHint")}
+            </p>
+          </div>
+        </div>
+        {!readOnly && (
+          <div>
+            <button type="submit" disabled={pending} className={primaryButton}>
+              {pending ? t("form.saving") : t("form.save")}
+            </button>
+          </div>
+        )}
+      </fieldset>
+    </form>
+  );
+}
+
+/** Holat tugmalari (faqat Admin ko'radi) va hech qachon nashr qilinmagan qoralamani o'chirish. */
+export function ContentActions({
+  locale,
+  kind,
+  id,
+  status,
+  canManage,
+  canDelete,
+}: {
+  locale: string;
+  kind: "lecture" | "exercise";
+  id: string;
+  status: ContentStatus;
+  canManage: boolean;
+  canDelete: boolean;
+}) {
+  const t = useTranslations("Linguistics");
+  const [statusState, statusAction, statusPending] = useActionState<LinguisticsActionState, FormData>(setStatusAction, { attempt: 0 });
+  const [deleteState, deleteAction, deletePending] = useActionState<LinguisticsActionState, FormData>(deleteContentAction, { attempt: 0 });
+  const transitions: { next: ContentStatus; label: string }[] = canManage
+    ? status === "draft"
+      ? [{ next: "published", label: t("form.publish") }]
+      : status === "published"
+        ? [
+            { next: "draft", label: t("form.toDraft") },
+            { next: "archived", label: t("form.archive") },
+          ]
+        : [{ next: "draft", label: t("form.restore") }]
+    : [];
+  const error = statusState.error ?? deleteState.error;
+  return (
+    <div className="grid gap-3">
+      {error && (
+        <p role="alert" className="text-[0.95rem] text-danger">
+          {t(`errors.${error}`)}
+        </p>
+      )}
+      {statusState.saved && !statusState.error && <Notice>{t("form.statusChanged")}</Notice>}
+      <div className="flex flex-wrap gap-3">
+        {transitions.map((item) => (
+          <form key={item.next} onSubmit={submitWith(statusAction)}>
+            <input type="hidden" name="id" value={id} />
+            <input type="hidden" name="kind" value={kind} />
+            <input type="hidden" name="status" value={item.next} />
+            <button type="submit" disabled={statusPending} className={item.next === "published" ? primaryButton : quietButton}>
+              {item.label}
+            </button>
+          </form>
+        ))}
+        {canDelete && (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!window.confirm(t("form.deleteConfirm"))) return;
+              const data = new FormData(event.currentTarget);
+              startTransition(() => deleteAction(data));
+            }}
+          >
+            <input type="hidden" name="locale" value={locale} />
+            <input type="hidden" name="id" value={id} />
+            <input type="hidden" name="kind" value={kind} />
+            <button type="submit" disabled={deletePending} className={quietButton}>
+              {t("form.delete")}
+            </button>
+          </form>
+        )}
+      </div>
+      {!canManage && status === "draft" && <p className="text-sm text-muted">{t("form.publishOnlyAdmin")}</p>}
+    </div>
+  );
+}
