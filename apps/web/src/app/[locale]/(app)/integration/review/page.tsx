@@ -66,6 +66,7 @@ async function Queue({ params, searchParams }: { params: PageProps<"/[locale]/in
             </div>
             <p className="mt-1 text-sm text-muted">
               {item.authorName && <>{item.authorName} · </>}
+              {item.authorGroup && <>{item.authorGroup} · </>}
               {t("home.grade", { grade: item.grade })} · {kind === "waiting" ? t("view.submittedAt", { date: date(item.submittedAt) }) : t("view.reviewedAt", { date: date(item.reviewedAt) })}
             </p>
             <div className="mt-3">

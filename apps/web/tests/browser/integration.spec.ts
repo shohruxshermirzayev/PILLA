@@ -360,6 +360,10 @@ test("audit: har bir I sahifasi har bir rol uchun — xato, bo'sh sahifa, singan
   // Mazmun: navbatda topshirilgan reja bor, qoralama yo'q; boshqalar muallif rejalarini ko'rmaydi.
   for (const role of ["admin", "expert"] as const) {
     expect(texts[`${role}:review`]).toContain(submittedTitle);
+    // Navbatda talabaning ismi va guruhi (Expert guruh bo'yicha biriktiriladi).
+    expect(texts[`${role}:review`]).toContain("Rasulova Dilnoza · BT-21");
+    // Reja sahifasida muallif: Expert profillar jadvalini emas, biriktirilgan talabalar ko'rinishini o'qiydi.
+    expect(texts[`${role}:reviewItem`]).toContain("Rasulova Dilnoza, BT-21");
     expect(texts[`${role}:review`]).not.toContain("Qoralama reja");
   }
   expect(texts["author:home"]).toContain(submittedTitle);

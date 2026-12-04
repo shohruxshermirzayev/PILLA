@@ -8,7 +8,7 @@ import { routing } from "@/i18n/routing";
 import { loadMfaState, mfaSatisfied } from "@/lib/auth/mfa";
 import { EnvironmentError } from "@/lib/env";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
-import { type LessonFields, type LessonStatus, LESSON_STATUSES, type Material, type Method, type Stage, type Subject } from "./shared";
+import { isUuid, type LessonFields, type LessonStatus, LESSON_STATUSES, type Material, type Method, type Stage, type Subject } from "./shared";
 
 export { type IntegrationError, mapDatabaseError } from "./shared";
 
@@ -177,6 +177,8 @@ export interface QueueItem {
   grade: number;
   subjects: Subject[];
   authorName: string;
+  /** Talabaning guruhi (Expert guruh bo'yicha biriktiriladi). */
+  authorGroup: string;
   status: LessonStatus;
   submittedAt: string | null;
   reviewedAt: string | null;
@@ -206,7 +208,7 @@ export async function loadReviewQueue(
 ): Promise<Loaded<ReviewQueue>> {
   const decided = options.decided ?? "all";
   const page = Math.max(1, Math.floor(options.page ?? 1));
-  const select = "id, title, grade, subjects, status, submitted_at, reviewed_at, author_id, author:profiles!il_lessons_author_id_fkey(first_name, last_name)";
+  const select = "id, title, grade, subjects, status, submitted_at, reviewed_at, author_id";
   const from = (page - 1) * DECIDED_PAGE_SIZE;
   const count = (status: string) =>
     session.from("il_lessons").select("id", { count: "exact", head: true }).eq("status", status).neq("author_id", userId);
@@ -234,14 +236,18 @@ export async function loadReviewQueue(
     if (done.error) return failed("loadReviewQueue", done.error);
     doneRows = (done.data ?? []) as Record<string, unknown>[];
   }
+  const rows = [...((waiting.data ?? []) as Record<string, unknown>[]), ...doneRows];
+  const authors = await loadAuthors(session, rows.map((row) => String(row.author_id)));
+  if (!authors.ok) return failed("loadReviewQueue", null);
   const toItem = (row: Record<string, unknown>): QueueItem => {
-    const author = (Array.isArray(row.author) ? row.author[0] : row.author) as { first_name?: string; last_name?: string } | null;
+    const author = authors.value.get(String(row.author_id));
     return {
       id: String(row.id),
       title: String(row.title ?? ""),
       grade: Number(row.grade),
       subjects: (Array.isArray(row.subjects) ? row.subjects : []) as Subject[],
-      authorName: author ? `${author.last_name ?? ""} ${author.first_name ?? ""}`.trim() : "",
+      authorName: author?.name ?? "",
+      authorGroup: author?.group ?? "",
       status: (row.status as LessonStatus) ?? "submitted",
       submittedAt: str(row.submitted_at),
       reviewedAt: str(row.reviewed_at),
@@ -259,7 +265,32 @@ export async function loadReviewQueue(
 }
 
 /** Ko'rib chiquvchi uchun muallif ismi (profil RLS bilan; topilmasa bo'sh). */
+/**
+ * Mualliflarning ismi va guruhi. Admin `profiles` ni o'qiydi; Expert esa faqat o'ziga biriktirilgan talabalarni
+ * niqoblangan `assigned_students` ko'rinishi orqali (I moduli bo'yicha) — `profiles` unga yopiq.
+ */
+export async function loadAuthors(session: SupabaseClient, ids: string[]): Promise<Loaded<Map<string, { name: string; group: string }>>> {
+  const unique = [...new Set(ids)].filter(isUuid);
+  const result = new Map<string, { name: string; group: string }>();
+  if (unique.length === 0) return { ok: true, value: result };
+  const put = (row: { first_name?: string | null; last_name?: string | null; group_name?: string | null }, id: string) =>
+    result.set(id, { name: `${row.last_name ?? ""} ${row.first_name ?? ""}`.trim(), group: row.group_name?.trim() ?? "" });
+  const profiles = await session.from("profiles").select("id, first_name, last_name, group_name").in("id", unique);
+  if (profiles.error) return failed("loadAuthors", profiles.error);
+  for (const row of profiles.data ?? []) put(row, String(row.id));
+  const missing = unique.filter((id) => !result.has(id));
+  if (missing.length > 0) {
+    const assigned = await session.from("assigned_students").select("student_id, first_name, last_name, group_name").eq("module_code", "innovative_lessons").in("student_id", missing);
+    if (assigned.error) return failed("loadAuthors", assigned.error);
+    for (const row of assigned.data ?? []) put(row, String(row.student_id));
+  }
+  return { ok: true, value: result };
+}
+
+/** Bitta muallif: «Familiya Ism, guruh» (ko'rib chiquvchi sahifasi uchun). */
 export async function loadAuthorName(session: SupabaseClient, authorId: string): Promise<string> {
-  const { data } = await session.from("profiles").select("first_name, last_name").eq("id", authorId).maybeSingle();
-  return data ? `${data.last_name ?? ""} ${data.first_name ?? ""}`.trim() : "";
+  const authors = await loadAuthors(session, [authorId]);
+  const author = authors.ok ? authors.value.get(authorId) : undefined;
+  if (!author) return "";
+  return author.group ? `${author.name}, ${author.group}` : author.name;
 }
