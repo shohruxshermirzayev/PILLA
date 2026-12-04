@@ -860,7 +860,9 @@
       "moreWaiting": "Next submissions awaiting review",
       "olderDone": "Earlier reviewed submissions",
       "backToStart": "Back to the start",
-      "pageEmpty": "No submissions left on this page. Go back to the start of the list."
+      "pageEmpty": "No submissions left on this page. Go back to the start of the list.",
+      "notAssignedTitle": "No students are assigned to you in this module",
+      "notAssigned": "An expert sees and grades work only from the institution (group) an admin has assigned them to. Once an admin assigns you to the Pedagogical observation module, submitted work will appear here."
     },
     "manage": {
       "title": "Lessons",

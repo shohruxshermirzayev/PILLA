@@ -48,7 +48,13 @@ export async function POST(request: NextRequest, { params }: Context): Promise<R
     if (!caps?.canEdit) return new Response(null, { status: 404, headers: NO_STORE });
 
     const path = `lessons/${id}/${kind}-${randomUUID()}.${extension}`;
-    const uploaded = await uploadObject(session, path, request.body.pipeThrough(signatureGuard(kind, length)), contentType, length);
+    const uploaded = await uploadObject(session, path, request.body.pipeThrough(signatureGuard(kind, length)), contentType, length, request.signal);
+    // Admin «Bekor qilish» bosdi yoki aloqa uzildi: fayl darsga biriktirilmaydi. Aks holda bekor qilingan, lekin
+    // serverga yetib bo'lgan yuklash keyinroq tugab, undan keyin yuklangan yangi videoning o'rnini egallashi mumkin edi.
+    if (uploaded === "aborted" || request.signal.aborted) {
+      await removeObjects(session, [path]);
+      return json({ error: "cancelled" }, 499);
+    }
     if (uploaded === "signature") return json({ error: "type" }, 415);
     if (uploaded !== "ok") return json({ error: "uploadFailed" }, 422);
 

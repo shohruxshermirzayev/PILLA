@@ -48,7 +48,8 @@ export async function streamObject(session: SupabaseClient, path: string, range:
 }
 
 /** Faylni yuklash (tana oqim sifatida). Muvaffaqiyatli bo'lsa true. */
-export type UploadResult = "ok" | "signature" | "failed";
+/** `aborted` — mijoz yuklashni bekor qildi yoki aloqa uzildi (`signal`): fayl biriktirilmasligi kerak. */
+export type UploadResult = "ok" | "signature" | "failed" | "aborted";
 
 export async function uploadObject(
   session: SupabaseClient,
@@ -56,7 +57,9 @@ export async function uploadObject(
   body: ReadableStream<Uint8Array>,
   contentType: string,
   contentLength: number,
+  signal?: AbortSignal,
 ): Promise<UploadResult> {
+  if (signal?.aborted) return "aborted";
   const token = await accessToken(session);
   if (!token) return "failed";
   const env = serverEnv();
@@ -75,8 +78,11 @@ export async function uploadObject(
     body,
     // Node fetch: oqim tanasi uchun majburiy.
     duplex: "half",
+    // Mijoz uzilsa Storage'ga yuklash ham to'xtaydi (qisman obyekt qolmaydi — J-3).
+    signal,
   } as RequestInit & { duplex: "half" });
   } catch (error) {
+    if (signal?.aborted) return "aborted";
     // Oqim fayl imzosi tekshiruvida to'xtatilgan (signatureGuard) yoki Storage javob bermadi.
     const message = error instanceof Error ? `${error.message} ${error.cause instanceof Error ? error.cause.message : ""}` : "";
     if (/unexpected file signature|body larger than declared|file too small/.test(message)) return "signature";

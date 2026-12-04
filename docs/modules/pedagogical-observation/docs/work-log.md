@@ -2,6 +2,15 @@
 
 Har bir muhim qaror yoki oʻzgarish: nima, nima uchun, foyda va xavf, qanday tekshirildi, natija. Yangilari yuqorida. Qisqa nazoratchi koʻrinishi: [docs/ai-supervisor/](../../../ai-supervisor/CHECKPOINTS.md).
 
+## 2026-12-03 — bekor qilingan video yuklash
+
+### J-22. «Bekor qilish»dan keyin ham fayl darsga biriktirilishi mumkin edi
+
+- **Topilma:** brauzer testlarini qayta yurgizishda D-68 video testi bir marta yiqildi: dars videosi kutilgan sinov fayli emas, TD-1 sinovida **bekor qilingan** 1 MB fayl edi. Sabab: fayl serverga to'liq yetib bo'lgach Admin «Bekor qilish» bosgan bo'lsa, server Storage'ga yuklashni va `po_attach_lesson_media` ni baribir tugatardi; bu keyingi yuklashdan keyin tugasa, eski (bekor qilingan) video yangisining o'rnini egallardi.
+- **Yechim (faqat P):** media route mijoz uzilganini (`request.signal`, Next mijoz yopilganda bekor qiladi) kuzatadi: signal Storage'ga yuklashga uzatiladi (`uploadObject(..., signal)` → `aborted`), mijoz uzilgan bo'lsa fayl biriktirilmaydi va Storage'dagi nusxa o'chiriladi. Biriktirish allaqachon tugagan bo'lsa (bekor qilish juda kech) — fayl qoladi, bu cheklov.
+- **Isbot:** yangi e2e testi (yig'ilgan ilova + o'z soxta Supabase'i, Storage javobi kechiktiriladi, mijoz tanani to'liq yuborib uziladi): tuzatish bilan — biriktirilmaydi, o'chiriladi; tuzatishsiz (mutatsiya) — test yiqiladi. Nazorat holati (uzilishsiz) — biriktiriladi. Brauzer testiga ham tekshiruv qo'shildi (bekor qilingandan keyin darsda video yo'q).
+- **Testlar:** birlik 289 (+3), e2e 56 (+2), brauzer 64, integratsiya 28 (+3 o'tkazildi: `first-admin` sinov stekida faol Admin bor), tsc, ESLint.
+
 ## 2026-12-03 — P sahifasi maʼlumot yuklamasdi (lokal muhit)
 
 ### J-21. P jadvallari bazada yoʻq: alohida xabar va server jurnali

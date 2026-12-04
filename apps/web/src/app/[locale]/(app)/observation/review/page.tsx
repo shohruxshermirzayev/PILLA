@@ -33,6 +33,21 @@ async function Queue({ params, searchParams }: { params: PageProps<"/[locale]/ob
   const access = await requireObservationUser(requested, "reviewer");
   if ("unavailable" in access) return <ObservationUnavailable />;
   const t = await getTranslations("Observation");
+  // Biriktirilmagan Expert: bazada hech bir ishni ko'rmaydi — bo'sh navbat o'rniga sababi va keyingi qadam.
+  if (!access.caps.assigned) {
+    return (
+      <>
+        <ObservationNav current="review" canReview={access.caps.canReview} canEdit={access.caps.canEdit} />
+        <h1 className={titleClass}>{t("review.title")}</h1>
+        <section aria-labelledby="po-not-assigned" className="mt-6 max-w-[68ch] rounded-2xl border border-line bg-surface px-5 py-4">
+          <h2 id="po-not-assigned" className="font-medium">
+            {t("review.notAssignedTitle")}
+          </h2>
+          <p className="mt-2 text-muted">{t("review.notAssigned")}</p>
+        </section>
+      </>
+    );
+  }
   const format = await getFormatter();
   const search = await searchParams;
   const waitingCursor = parseQueueCursor(search.waitingAfter);

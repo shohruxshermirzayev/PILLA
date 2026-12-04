@@ -422,6 +422,8 @@ export interface Capabilities {
   canEdit: boolean;
   canManage: boolean;
   canReview: boolean;
+  /** Ishlarni ko'ra oladi: Admin yoki P moduliga biriktirilgan Expert. Biriktirilmagan Expert baholash sahifasini ochadi, lekin ro'yxat o'rniga tushuntirish ko'radi. */
+  assigned: boolean;
 }
 
 export async function loadCapabilities(session: SupabaseClient, userId: string): Promise<Capabilities | null> {
@@ -433,7 +435,8 @@ export async function loadCapabilities(session: SupabaseClient, userId: string):
   const codes = (roles.data ?? []).map((row) => String(row.role_code));
   const isAdmin = codes.includes("admin");
   const isModuleExpert = codes.includes("expert") && (assignments.data ?? []).length > 0;
-  return { userId, canManage: isAdmin, canEdit: isAdmin || isModuleExpert, canReview: isAdmin || codes.includes("expert") };
+  if (assignments.error) return null;
+  return { userId, canManage: isAdmin, canEdit: isAdmin || isModuleExpert, canReview: isAdmin || codes.includes("expert"), assigned: isAdmin || isModuleExpert };
 }
 
 /**

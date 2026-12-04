@@ -56,6 +56,10 @@ let learnerUsername = "";
 let adminPage: Page;
 let learnerPage: Page;
 let lessonId = "";
+let expertPage: Page;
+let otherExpertPage: Page;
+let otherExpertUsername = "";
+let expertUsername = "";
 let observationId = "";
 const names = { map: "", rubric: "", lesson: "", sectionA: "Darsning maqsadi", sectionB: "Umumiy xulosa" };
 const indicators = ["Maqsad o'quvchilarga tushunarli aytildi", "Topshiriqlar maqsadga xizmat qildi"];
@@ -215,6 +219,10 @@ test("Admin: xarita va rubrikani tasdiqlaydi, dars yaratadi, video va muqova yuk
   await expect(shown(page, new RegExp(m.media.remaining.replace("{time}", "\\d+:\\d{2}")))).toBeVisible();
   await page.getByRole("button", { name: m.media.cancel }).click();
   await expect(shown(page, m.media.cancelled)).toBeVisible();
+  // Bekor qilingan yuklash darsga biriktirilmaydi — hatto fayl serverga yetib bo'lgan bo'lsa ham (server so'rov signalini
+  // tekshiradi). Aks holda u keyinroq tugab, keyingi yuklangan videoning o'rnini egallashi mumkin edi.
+  await page.waitForTimeout(3000);
+  expect(await accounts.query<{ video_path: string | null }>("select video_path from public.po_lessons where id = $1", [lessonId])).toEqual([{ video_path: null }]);
   await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
   await cdp.detach();
   await page.getByLabel(m.media.chooseVideo).setInputFiles(VIDEO);
@@ -542,12 +550,211 @@ test("Admin qaytaradi, talaba tuzatib qayta topshiradi, Admin baholaydi; natija 
   await snapshot(page, "results");
 });
 
+/** Bitta sahifaning holati: sarlavha, «topilmadi», bo'sh asosiy qism, brauzer xatolari va sahifadagi ichki havolalar. */
+interface PageAudit {
+  url: string;
+  finalUrl: string;
+  h1: string;
+  notFound: boolean;
+  mainText: number;
+  text: string;
+  errors: string[];
+  links: string[];
+}
+
+async function auditPage(page: Page, url: string): Promise<PageAudit> {
+  const errors: string[] = [];
+  const onError = (error: Error) => errors.push(`pageerror: ${error.message}`);
+  const onConsole = (message: { type(): string; text(): string }) => {
+    if (message.type() === "error") errors.push(`console: ${message.text()}`);
+  };
+  page.on("pageerror", onError);
+  page.on("console", onConsole);
+  try {
+    await page.goto(url);
+    // Sahifa oqim bilan keladi: sarlavha chiqquncha kutiladi (video tarmoqni band qiladi — "networkidle" kutilmaydi).
+    await page.locator("main h1").filter({ visible: true }).first().waitFor({ timeout: 15_000 }).catch(() => undefined);
+    const main = page.locator("main").filter({ visible: true }).first();
+    const h1 = (await page.locator("h1").filter({ visible: true }).first().textContent().catch(() => "")) ?? "";
+    const links = await main.locator("a[href^='/']").evaluateAll((items) => items.map((item) => item.getAttribute("href") ?? ""));
+    return {
+      url,
+      finalUrl: new URL(page.url()).pathname,
+      h1: h1.trim(),
+      notFound: h1.trim() === uz.NotFound.title,
+      mainText: ((await main.textContent()) ?? "").trim().length,
+      text: ((await main.innerText()) ?? "").replace(/\s+/g, " ").trim(),
+      errors,
+      links: [...new Set(links)].filter((href) => !href.startsWith("/api/auth/")),
+    };
+  } finally {
+    page.off("pageerror", onError);
+    page.off("console", onConsole);
+  }
+}
+
+test("audit: har bir P sahifasi har bir rol uchun — bo'sh sahifa, xato, singan havola yo'q; ruxsatlar kutilganidek", async ({ browser }) => {
+  test.setTimeout(240_000);
+  // Biriktirilgan Expert (talabaning muassasasi va guruhiga) va biriktirilmagan Expert.
+  const learnerId = await accounts.userId(learnerUsername);
+  const adminId = await accounts.userId(adminUsername);
+  const [institution] = await accounts.query<{ id: string }>("select id::text from public.institutions where name->>'uz' = 'Namangan davlat universiteti'");
+  await accounts.query("update public.profiles set institution_id = $2, group_name = 'BT-21' where id = $1", [learnerId, institution!.id]);
+  expertUsername = await accounts.activeUser("po_exp");
+  otherExpertUsername = await accounts.activeUser("po_exp2");
+  for (const username of [expertUsername, otherExpertUsername]) {
+    await accounts.query("insert into public.user_roles (user_id, role_code) values ($1, 'expert')", [await accounts.userId(username)]);
+  }
+  await accounts.query(
+    "insert into public.expert_assignments (expert_id, institution_id, group_name, module_code, assigned_by) values ($1, $2, 'bt-21', 'pedagogical_observation', $3)",
+    [await accounts.userId(expertUsername), institution!.id, adminId],
+  );
+  expertPage = await signedIn(browser, expertUsername);
+  otherExpertPage = await signedIn(browser, otherExpertUsername);
+
+  const [submission] = await accounts.query<{ id: string }>(
+    "select id::text from public.po_submissions where observation_id = $1 order by attempt desc limit 1",
+    [observationId],
+  );
+  const [lessonRow] = await accounts.query<{ map_id: string; rubric_id: string }>("select map_id::text, rubric_id::text from public.po_lessons where id = $1", [lessonId]);
+  const urls = {
+    home: "/uz/observation",
+    lesson: `/uz/observation/lessons/${lessonId}`,
+    results: `/uz/observation/results/${observationId}`,
+    review: "/uz/observation/review",
+    reviewItem: `/uz/observation/review/${submission!.id}`,
+    manage: "/uz/observation/manage",
+    newLesson: "/uz/observation/manage/lessons/new",
+    manageLesson: `/uz/observation/manage/lessons/${lessonId}`,
+    versions: "/uz/observation/manage/versions",
+    map: `/uz/observation/manage/versions/map/${lessonRow!.map_id}`,
+    rubric: `/uz/observation/manage/versions/rubric/${lessonRow!.rubric_id}`,
+  };
+  const roles = { admin: adminPage, learner: learnerPage, expert: expertPage, otherExpert: otherExpertPage };
+  const report: Record<string, Record<string, Omit<PageAudit, "links" | "url" | "text">>> = {};
+  const texts: Record<string, string> = {};
+  const allLinks = new Map<string, string>();
+  for (const [role, page] of Object.entries(roles)) {
+    report[role] = {};
+    for (const [name, url] of Object.entries(urls)) {
+      const { links, finalUrl, h1, notFound, mainText, errors, text } = await auditPage(page, url);
+      report[role]![name] = { finalUrl, h1, notFound, mainText, errors };
+      texts[`${role}:${name}`] = text;
+      for (const link of links) allLinks.set(`${role} ${link}`, `${role}:${name}`);
+    }
+  }
+  const out = process.env.OBSERVATION_AUDIT_OUT;
+  if (out) (await import("node:fs")).writeFileSync(out, JSON.stringify({ report, texts, links: Object.fromEntries(allLinks) }, null, 2));
+
+  // Brauzer xatosi yo'q, har sahifada sarlavha va mazmun bor.
+  for (const [role, pages] of Object.entries(report)) {
+    for (const [name, result] of Object.entries(pages)) {
+      expect(result.errors, `${role} ${name}`).toEqual([]);
+      expect(result.h1, `${role} ${name}: sarlavha`).not.toBe("");
+      expect(result.mainText, `${role} ${name}: bo'sh sahifa`).toBeGreaterThan(40);
+    }
+  }
+  // Ruxsatlar matritsasi: kutilgan sahifalar ochiladi, qolganlari «topilmadi» (ma'lumot oshkor qilinmaydi).
+  const open: Record<keyof typeof roles, (keyof typeof urls)[]> = {
+    admin: ["home", "lesson", "review", "reviewItem", "manage", "newLesson", "manageLesson", "versions", "map", "rubric"],
+    learner: ["home", "lesson", "results"],
+    expert: ["home", "lesson", "review", "reviewItem", "manage", "newLesson", "manageLesson", "versions", "map", "rubric"],
+    otherExpert: ["home", "lesson", "review"],
+  };
+  for (const [role, pages] of Object.entries(report)) {
+    for (const [name, result] of Object.entries(pages)) {
+      const expected = open[role as keyof typeof roles].includes(name as keyof typeof urls);
+      expect(result.notFound, `${role} ${name}: ${expected ? "ochilishi kerak" : "yopiq bo'lishi kerak"}`).toBe(!expected);
+    }
+  }
+  // Biriktirilgan Expert talabaning ishini navbatda ko'radi; biriktirilmagani bo'sh navbat emas, sababini ko'radi.
+  expect(texts["expert:review"]).toContain("Karimova Aziza");
+  expect(texts["otherExpert:review"]).toContain(o.review.notAssignedTitle);
+  expect(texts["otherExpert:review"]).not.toContain("Karimova");
+  expect(texts["expert:review"]).not.toContain(o.review.notAssignedTitle);
+  expect(texts["admin:review"]).not.toContain(o.review.notAssignedTitle);
+
+  // Sahifalardagi har bir ichki havola o'sha rol seansi bilan brauzerda ochiladi: «topilmadi» emas, xato yo'q.
+  // (HTTP holati yetarli emas: sahifa oqim bilan yuboriladi, «topilmadi» ham 200 bilan keladi.)
+  for (const [key, source] of allLinks) {
+    const [role, href] = key.split(" ") as [keyof typeof roles, string];
+    const result = await auditPage(roles[role], href);
+    expect(result.notFound, `${key} (${source}): topilmadi`).toBe(false);
+    expect(result.errors, `${key} (${source})`).toEqual([]);
+  }
+});
+
+/** Foydalanuvchi nomidan (aal1) baza funksiyasi; birinchi ustun qiymati qaytadi. */
+async function asUserValue<T>(userId: string, sql: string, params: unknown[]): Promise<T> {
+  await accounts.query("begin");
+  try {
+    await accounts.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify({ sub: userId, role: "authenticated", aal: "aal1" })]);
+    await accounts.query("set local role authenticated");
+    const rows = await accounts.query<{ value: T }>(sql, params);
+    await accounts.query("commit");
+    return rows[0]!.value;
+  } catch (error) {
+    await accounts.query("rollback");
+    throw error;
+  }
+}
+
+test("biriktirilgan Expert baholaydi (D-64): navbatda faqat o'z guruhi; biriktirilmagan Expert ishni ochmaydi va baza rad etadi", async () => {
+  // Ikkinchi talaba (o'sha muassasa, guruh nomi boshqa registrda — biriktirish katta-kichik harfga qaramaydi) ishini topshiradi.
+  const learner = await accounts.activeUser("po_l2");
+  const learnerId = await accounts.userId(learner);
+  await accounts.query(
+    "update public.profiles set institution_id = (select id from public.institutions where name->>'uz' = 'Namangan davlat universiteti'), group_name = 'BT-21', first_name = 'Dilnoza', last_name = 'Rasulova' where id = $1",
+    [learnerId],
+  );
+  const observation = await asUserValue<string>(learnerId, "select public.po_start_observation($1::uuid)::text as value", [lessonId]);
+  await asUserValue(learnerId, "select public.po_add_note($1::uuid, 3, $2, 'goal')::text as value", [observation, "O'qituvchi maqsadni doskaga yozdi."]);
+  const answers = {
+    goal: { indicators: { goal_i1: "observed", goal_i2: "partial" }, analysis: "Maqsad aytildi, lekin dars oxirida qayta tekshirilmadi (0:03)." },
+    summary: { analysis: "Maqsadni yakunda qayta tekshirish tavsiya etiladi." },
+  };
+  const [{ revision }] = await accounts.query<{ revision: number }>("select answers_revision as revision from public.po_observations where id = $1", [observation]);
+  await asUserValue(learnerId, "select public.po_save_observation($1::uuid, $2::jsonb, 0, $3) as value", [observation, answers, revision]);
+  const submission = await asUserValue<string>(learnerId, "select public.po_submit_observation($1::uuid)::text as value", [observation]);
+
+  // Biriktirilmagan Expert: navbatda yo'q, sahifasi «topilmadi», baza baholashni rad etadi.
+  await otherExpertPage.goto(`/uz/observation/review/${submission}`);
+  await expect(otherExpertPage.getByRole("heading", { name: uz.NotFound.title })).toBeVisible();
+  const otherId = await accounts.userId(otherExpertUsername);
+  await expect(
+    asUserValue(otherId, "select public.po_review_submission($1::uuid, '{\"evidence\": 4, \"conclusion\": 4}'::jsonb, 'graded', 'x', null, null)::text as value", [submission]),
+  ).rejects.toMatchObject({ code: "PL001" });
+
+  // Biriktirilgan Expert navbatda ko'radi va brauzerda baholaydi.
+  const page = expertPage;
+  await page.goto("/uz/observation/review");
+  await page.getByRole("link", { name: "Rasulova Dilnoza" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: names.lesson })).toBeVisible();
+  for (const title of criteria) {
+    await page.getByRole("group", { name: title }).getByRole("radio", { name: /^3 — / }).check();
+  }
+  await page.getByLabel(o.review.strengths, { exact: true }).fill("Dalil vaqt belgisi bilan berilgan.");
+  await page.getByRole("button", { name: o.review.grade, exact: true }).click();
+  await expect(shown(page, o.review.gradedMessage)).toBeVisible();
+  await expectNoAxeViolations(page);
+  const [saved] = await accounts.query<{ reviewer: string; percent: string; decision: string }>(
+    "select reviewer_id::text as reviewer, percent::text, decision from public.po_reviews where submission_id = $1",
+    [submission],
+  );
+  expect(saved).toMatchObject({ reviewer: await accounts.userId(expertUsername), decision: "graded" });
+  // 60 × 3/4 + 40 × 3/4 = 75 → "Yaxshi daraja".
+  expect(Number(saved!.percent)).toBe(75);
+});
+
 test("kirish nazorati: talaba boshqaruvga kira olmaydi; video faqat kirgan foydalanuvchiga Range bilan beriladi", async ({ browser }) => {
   const page = learnerPage;
   // Sahifa oqim bilan yuboriladi: "topilmadi" holati sahifa mazmunida (HTTP holati qobiq yuborilgach o'zgarmaydi).
   for (const path of ["/uz/observation/manage", "/uz/observation/review", "/uz/observation/manage/versions", `/uz/observation/manage/lessons/${lessonId}`]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { name: uz.NotFound.title })).toBeVisible();
+    // Oqim boshlangach HTTP holati 200 bo'lib qoladi (Next.js 16): sahifa baribir indekslanmasligi kerak. Manba —
+    // (app)/layout.tsx dagi `robots: { index: false }` (barcha shaxsiy sahifalar), Next.js ham oqim ichidagi 404 ga qo'shadi.
+    await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
   }
   await expect(page.getByRole("link", { name: o.nav.manage })).toHaveCount(0);
   const partial = await page.request.get(`/api/observation/lessons/${lessonId}/video`, { headers: { Range: "bytes=0-99" } });
@@ -768,4 +975,82 @@ test("TD-7: bog'lanmagan fayl — Admin ko'radi va tugma bilan o'chiradi; darsni
   const [audit] = await accounts.query<{ metadata: { requested: number; verified: number } }>("select metadata from public.audit_logs where action = 'po.media_cleanup' order by seq desc limit 1");
   expect(audit!.metadata.verified).toBeGreaterThanOrEqual(1);
   await expectNoAxeViolations(page);
+});
+
+test("Admin boshqaruvi: dars ma'lumotini tahrirlash, rozilikni bekor qilish va qayta tasdiqlash, arxivlash (ishlar saqlanadi); versiya nusxasi, JSON tahriri va tekshiruvi, foydalanishdan chiqarish", async () => {
+  test.setTimeout(120_000);
+  const m = o.manage;
+  const page = adminPage;
+  const [lessonRow] = await accounts.query<{ map_id: string }>("select map_id::text from public.po_lessons where id = $1", [lessonId]);
+
+  // Dars ma'lumotini tahrirlash: saqlanadi va qayta ochilganda o'zgarish joyida.
+  await page.goto(`/uz/observation/manage/lessons/${lessonId}`);
+  const instructions = "Savoldan keyingi kutish vaqtini va o'quvchilar javobini qayd eting.";
+  const instructionsField = page.getByRole("textbox", { name: new RegExp(`^${m.form.instructions}`) });
+  await instructionsField.fill(instructions);
+  await page.getByRole("button", { name: m.form.save, exact: true }).click();
+  await expect(shown(page, m.form.saved)).toBeVisible();
+  await page.reload();
+  await expect(instructionsField).toHaveValue(instructions);
+  const [saved] = await accounts.query<{ instructions: unknown }>("select instructions from public.po_lessons where id = $1", [lessonId]);
+  expect(JSON.stringify(saved!.instructions)).toContain("kutish vaqtini");
+
+  // Rozilik: bekor qilinadi (dars e'londan yopiladi) va qayta tasdiqlanadi.
+  await page.getByRole("button", { name: m.revokeConsent, exact: true }).click();
+  await expect(shown(page, m.consentMissing)).toBeVisible();
+  await page.getByRole("button", { name: m.confirmConsent, exact: true }).click();
+  await expect(shown(page, /^Rozilik tasdiqlangan:/)).toBeVisible();
+
+  // B-05 testidan keyin dars yopiq: «voyaga yetmaganlar ko'rinmaydi» belgilanib, qayta e'lon qilinadi.
+  const status = async () => (await accounts.query<{ status: string }>("select status from public.po_lessons where id = $1", [lessonId]))[0]!.status;
+  if ((await status()) !== "published") {
+    await page.getByRole("button", { name: m.markNoMinors, exact: true }).click();
+    await expect(shown(page, m.minorsNo)).toBeVisible();
+    await page.getByRole("button", { name: m.publish, exact: true }).click();
+    await expect.poll(status).toBe("published");
+  }
+  // Arxivlash: kutubxonadan olinadi, talabaning natijasi saqlanadi; e'lon qilingan dars qoralamaga qaytmaydi.
+  await page.reload();
+  await page.getByRole("button", { name: m.archive, exact: true }).click();
+  await expect.poll(status).toBe("archived");
+  await page.reload();
+  await expect(shown(page, o.lessonStatus.archived, true)).toBeVisible();
+  await expect(page.getByRole("button", { name: m.toDraft })).toHaveCount(0);
+  await learnerPage.goto(`/uz/observation/results/${observationId}`);
+  await expect(shown(learnerPage, "90%")).toBeVisible();
+  await expectNoAxeViolations(page);
+
+  // Versiya: nusxadan yangi qoralama → JSON tahriri (tekshiruv xatoni ko'rsatadi) → saqlash.
+  const v = m.versions;
+  await page.goto(`/uz/observation/manage/versions/map/${lessonRow!.map_id}`);
+  await page.getByRole("button", { name: v.clone, exact: true }).click();
+  await expect(page).toHaveURL(/\/uz\/observation\/manage\/versions\/map\/[0-9a-f-]{36}\?created=1$/);
+  await expect(shown(page, v.created)).toBeVisible();
+  const draftId = new URL(page.url()).pathname.split("/").at(-1)!;
+  expect(draftId).not.toBe(lessonRow!.map_id);
+  const title = page.getByLabel(v.titleLabel, { exact: true });
+  const structure = page.getByLabel(v.structureLabel, { exact: true });
+  const original = await structure.inputValue();
+  await structure.fill("{ buzilgan");
+  await page.getByRole("button", { name: v.validate, exact: true }).click();
+  await expect(page.locator("form [role=alert]")).toContainText(v.structureJson);
+  await structure.fill(original);
+  const newTitle = `${names.map} — v2`;
+  await title.fill(JSON.stringify({ uz: newTitle }));
+  await page.getByRole("button", { name: v.validate, exact: true }).click();
+  await expect(page.locator("form [role=status]")).toHaveText(v.valid);
+  await page.getByRole("button", { name: v.saveDraft, exact: true }).click();
+  await expect(shown(page, v.saved)).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: newTitle })).toBeVisible();
+  await expectNoAxeViolations(page);
+
+  // Eski tasdiqlangan versiya foydalanishdan chiqariladi.
+  await page.goto(`/uz/observation/manage/versions/map/${lessonRow!.map_id}`);
+  await page.getByRole("button", { name: v.retire, exact: true }).click();
+  await expect(shown(page, o.versionStatus.retired, true)).toBeVisible();
+  const [map] = await accounts.query<{ status: string }>("select status from public.po_maps where id = $1", [lessonRow!.map_id]);
+  expect(map!.status).toBe("retired");
+  await page.goto("/uz/observation/manage/versions");
+  await expect(page.getByRole("link", { name: newTitle })).toBeVisible();
 });
