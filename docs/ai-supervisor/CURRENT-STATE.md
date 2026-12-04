@@ -3,13 +3,13 @@
 > Bu fayl ChatGPT nazoratchisi va keyingi Claude Code sessiyasi uchun. Maxfiy qiymatlar yozilmaydi.
 > Ziddiyat bo'lsa Git, kod va testlarning haqiqiy holati asosiy hisoblanadi.
 
-**Yangilangan:** 2026-12-03 (+0500), CP-12 dan keyin. P tayyorligi: [launch-readiness.md](../modules/pedagogical-observation/docs/launch-readiness.md).
+**Yangilangan:** 2026-12-04 (+0500), CP-13 (avtonom rejim yakuni). Yakuniy hisobot: [FINAL-OVERNIGHT-REPORT.md](FINAL-OVERNIGHT-REPORT.md) 3-qism. P tayyorligi: [launch-readiness.md](../modules/pedagogical-observation/docs/launch-readiness.md).
 
 ## Branchlar va commitlar (hech biri `develop`/`main` ga merge qilinmagan)
 
 | Branch | Uchi | Mazmun | CI |
 |---|---|---|---|
-| `feat/p-pedagogical-observation` | `8d1f06d` + shu commit | P moduli; J-21; I nomi; tayyorlik hujjati (ekspert biriktirish da'vosi tuzatildi); nazoratchi fayllari | 135 ✅, 141 ✅ |
+| `feat/p-pedagogical-observation` | `b3d2e0b` + shu commit | P moduli; J-21; I nomi; tayyorlik hujjati (ekspert biriktirish da'vosi tuzatildi); nazoratchi fayllari | 135 ✅, 141 ✅, 144 ✅ |
 | `fix/p-upload-cancel` (P ustida) | `212f3a7` | J-22: bekor qilingan video yuklash darsga biriktirilmaydi | Run 130 ✅ |
 | `fix/auth-session-isolation` (P ustida) | `291edf1` | Auth: «seans eskirgan» holati; `SESSION_COOKIE_SCOPE`; test bazasi himoyasi (fail-closed) | Run 129 ✅ |
 | `docs/coordinator-audit` (`develop` ustida) | `410a857` | COORDINATOR-AUDIT (12.3, Q-6 regex'lari, 12.4 branchlar va birlashtirish mashqi) | Run 143 ✅ |

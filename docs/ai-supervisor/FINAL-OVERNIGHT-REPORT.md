@@ -1,11 +1,93 @@
 # FINAL-OVERNIGHT-REPORT — P moduli (Pedagogik kuzatuv)
 
-**Yangilangan:** 2026-12-03 (+0500), Claude Code. Ikki qism: **2-qism** — yakuniy mustahkamlash va production-readiness auditi (2026-12-03, yangi); **1-qism** — tungi ish hisoboti (2026-12-03 ~08:20, tarix sifatida saqlangan).
+**Yangilangan:** 2026-12-04 (+0500), Claude Code. Uch qism: **3-qism** — avtonom rejim yakuni (koordinator, 12 band; yangi); **2-qism** — P yakuniy mustahkamlash (2026-12-03); **1-qism** — tungi ish hisoboti (2026-12-03 ~08:20). Eski qismlar tarix sifatida o'zgarishsiz.
 **Kim uchun:** ChatGPT nazoratchisi va loyiha egasi.
 **Asos:** Git, fayllar, sinov stekida (`pilla_iso`) yurgizilgan testlar, GitHub Actions sahifasi, asosiy lokal bazani faqat oʻqib tekshirish.
 **Belgilar:** ✅ tekshirilgan haqiqiy natija · ⏳ kutilmoqda · ❌ bajarilmagan yoki yiqilgan · ⚪ bekor qilingan (xato emas).
 
 Maxfiy qiymatlar (parol, token, kalit, `.env`) bu hujjatda yoʻq.
+
+---
+
+# 3-qism. Avtonom rejim yakuni — koordinator hisoboti (2026-12-04)
+
+Egasining 15 soatlik avtonom topshirig'i bo'yicha. Barcha xavfsiz vazifalar tugadi; qolganlari egasining ruxsati yoki qarorini kutadi.
+
+## 3.1 Bajarilgan ishlar
+
+- **Auth:** «seans eskirgan» holati (`resolveMissingProfile`), seans cookie nomini stek bo'yicha ajratish (`SESSION_COOKIE_SCOPE`), test bazasi himoyasi.
+- **P:** J-21 (jadvallar yo'qligi aniq xabar va server jurnali bilan), J-22 (bekor qilingan yuklash biriktirilmaydi), tayyorlik hujjati (`launch-readiness.md`) va undagi xato da'vo tuzatildi.
+- **I (Fanlararo integratsiya):** MVP — reja muharriri, topshirish, Admin/biriktirilgan Expert ko'rib chiqishi; 4 til; testlar; qo'llanma.
+- **Admin:** ekspertni modul/muassasa/guruhga biriktirish interfeysi (oldin yo'q edi), migratsiyasiz.
+- **Umumiy:** `FormMessage` muvaffaqiyat kontrasti (axe bilan isbot).
+- **Koordinator:** COORDINATOR-AUDIT 12.3–12.4 (qarorlar, Q-6 regex'lari, branchlar, PR tartibi, birlashtirish mashqi).
+- **Zaxira:** asosiy lokal bazaning to'liq zaxirasi; vaqtinchalik bazaga tiklanib qator sonlari mosligi tekshirildi.
+
+## 3.2 Auth
+
+Login muammosining sababi — dev server sinov stekiga ulangan edi (kod xatosi emas). `.env.local` zaxiradan tiklandi (A variant). Kod tomoni: profil topilmasa `getUser` bilan sabab aniqlanadi (`missing_profile` / `stale_session` / `unavailable`), «Chiqish va qayta kirish» formasi. `fix/auth-session-isolation` `291edf1`, Run 129 ✅.
+
+## 3.3 Muhitlar ajratilgani isboti
+
+Sinov steki `pilla_iso` (5562x portlar) o'z ES256 imzo kalitiga ega; asosiy stek kaliti o'zgarmagan. Bir stek tokeni ikkinchisida rad etiladi (tekshirilgan). Cookie nomlari `pilla-<scope>-session` bilan ajratilgan. Sozlamalar doimiy joyda: `/Users/macbook/Dev/PILLA-sinov-steki/`.
+
+## 3.4 Test himoyasi
+
+`supabase/tests/support/target-guard.ts` — fail-closed: asosiy stek portlari (`supabase/config.jsonc` dan o'qiladi) va loopback bo'lmagan manzillar bloklanadi; istisno faqat `GITHUB_ACTIONS=true`. `apiConfig`, `createTestDatabase` va `playwright.config.ts` ga ulangan. Port tuzog'i ostida asosiy bazaga 0 ta ulanish urinishi, baza o'zgarmagan.
+
+## 3.5 26 ta test qoldig'i
+
+O'chirilmagan. Egasi ruxsat bergan, lekin Claude Code avtomatik xavfsizlik tekshiruvi blokladi; chetlab o'tilmadi. Zaxira (131 qator), tiklash va o'chirish skripti sinov stekida tekshirilgan. Tayyor buyruq — [OWNER-ACTIONS.md](OWNER-ACTIONS.md) (`-v confirm=DELETE`).
+
+## 3.6 P holati
+
+Kod va testlar tayyor; tayyorlik ro'yxati 6/14. Asosiy bazada P jadvallari yo'q (Q-1 qo'llanmagan) — sahifa «ishga tushirilmagan» panelini ko'rsatadi. Production'ga to'siqlar: ekspert ko'rigi, Q-1, B-05, infratuzilma (2-qism 2.7).
+
+## 3.7 I funksiyalari
+
+Reja muharriri (2–5 fan, sinf, mavzu, maqsad, kompetensiyalar, bosqichlar va metodlar, materiallar — havola), qoralama saqlash (versiya bilan), topshirish, o'chirish (qoralama), Admin yoki biriktirilgan Expert ko'rib chiqishi (tasdiqlash yoki izoh bilan qaytarish), 4 til, 360 px. Migratsiya faqat sinov stekida.
+
+## 3.8 O'zgargan fayllar (asosiylari)
+
+- Auth: `apps/web/src/lib/account.ts`, `src/app/[locale]/(app)/app/page.tsx`, `src/lib/env.ts`, `src/lib/supabase/session-cookie.ts`, `supabase/tests/support/target-guard.ts`, `supabase/README.md`.
+- P: `apps/web/src/lib/observation/server.ts`, `src/components/observation/unavailable.tsx`, media route, `tests/e2e/observation-upload-cancel.e2e.test.ts`, `docs/modules/pedagogical-observation/docs/launch-readiness.md`.
+- I: `supabase/migrations/20261204100000_innovative_lessons.sql`, `apps/web/src/lib/integration/*`, `src/app/[locale]/(app)/integration/*`, `src/components/integration/*`, testlar, `docs/modules/innovative-lessons/*`.
+- Admin: `admin/actions.ts`, `admin/users/page.tsx`, `components/admin/admin-forms.tsx`, `lib/admin.ts`, `tests/browser/admin.spec.ts`, `messages/*.json`, `docs/CHANGELOG.md`.
+- Kontrast: `apps/web/src/components/forms/fields.tsx` va a11y testlari.
+- Hujjatlar: `docs/ai-supervisor/*`.
+
+## 3.9 Commitlar va branchlar
+
+| Branch | Oxirgi commit |
+|---|---|
+| `feat/p-pedagogical-observation` | `b3d2e0b` + CP-13 commiti |
+| `fix/p-upload-cancel` | `212f3a7` |
+| `fix/auth-session-isolation` | `291edf1` |
+| `feat/i-integration` | `bfbf83a` |
+| `fix/form-message-contrast` | `436e1c7` |
+| `feat/admin-expert-assignments` | `b27a121` |
+| `docs/coordinator-audit` | `410a857` |
+
+Hammasi lokal = remote. `develop`/`main` o'zgarmagan; force push, branch o'chirish yo'q.
+
+## 3.10 CI natijalari
+
+Run 129 (auth), 130 (J-22), 132 (I), 135 (P), 136 (kontrast), 139–140 (I), 141 (P hujjat), 142 (admin), 143 (audit), 144 (P nazoratchi fayllari) — ✅. Oraliqda: Run 128 ❌ (skaner soxta parolni ushladi → `FAQAT-SINOV` bilan tuzatildi), Run 131 ❌ (probe, vaqtinchalik).
+
+## 3.11 Ochiq masalalar va kutilayotgan ruxsatlar
+
+1. Q-1 — asosiy lokal bazaga P migratsiyalari (xavfsizlik tekshiruvi blokladi; buyruq tayyor).
+2. 26 ta qoldiqni o'chirish (xuddi shunday).
+3. PR va merge: PL → kontrast → admin biriktirish → P (+ J-22) → auth → I (konfliktlar va yechimlar — COORDINATOR-AUDIT 12.4.5). GitHub avtorizatsiyasi Claude'da yo'q va egasi qoidasi bo'yicha merge taqiqlangan.
+4. Repo ko'rinishi va tarif (Q-3/Q-4) — taqiqlangan, egasi.
+5. Ekspert tanlash, B-05, O-1…O-9, I marshruti va `il_` prefiksi (Q-6).
+
+## 3.12 Keyingi 24 soat
+
+1. Egasi: PR'larni tartib bilan ochish va tasdiqlash.
+2. Egasi: Q-1 va qoldiq buyruqlari (zaxira tayyor).
+3. Claude (ruxsatdan keyin): asosiy muhitda qabul sinovi (`launch-readiness` 6-bo'lim); ekspertni yangi interfeys orqali P va I ga biriktirish.
+4. Ekspert xulosasidan keyin: mazmun tuzatishlari yangi migratsiya bilan, testlar, Q-1 xeshlari.
 
 ---
 

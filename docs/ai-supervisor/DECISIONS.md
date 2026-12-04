@@ -30,6 +30,10 @@ Toʻliq qarorlar jurnali: [`docs/DECISIONS.md`](../DECISIONS.md) (D-68, D-69, D-
 | I: marshrut `/integration`, prefiks `il_`, hujjat `docs/modules/innovative-lessons/` | COORDINATOR-AUDIT 10-bo'lim taklifi va Q-6 papka qoidasi | — (marshrut va prefiks hali tasdiqlanmagan) |
 | Formalar `onSubmit` + `startTransition` (I) | React 19 `action` xato bo'lsa formani tozalardi | `<form action>` |
 | Asosiy papka doim P branchida (dev server); boshqa modul ishi koordinator papkasida | P sahifasi 404 hodisasi (CP-10) | Asosiy papkada branch almashtirish |
+| Ekspert biriktirish interfeysi alohida `feat/admin-expert-assignments` branchida, PL ustida (`b27a121`) | Admin bo'limi umumiy (P ham, I ham ishlatadi); bazadagi `assign_expert`/`revoke_expert_assignment` tayyor — migratsiya kerak emas | P yoki I branchiga qo'shish (ikkinchisida takrorlanardi) |
+| Guruh nomi ≤ 40 belgi (forma va server amali) | Baza cheklovi `char_length(group_name) between 1 and 40`; avval formada 60 edi — 41–60 belgili guruh noaniq xato berardi | Bazadagi chegarani kengaytirish (migratsiya) |
+| Takroriy biriktirish va faol bo'lmagan ekspert — bitta `assignmentFailed` xabari | Baza ikkalasiga ham PL002 qaytaradi; xabar ikkala sababni aytadi | Bazaga yangi xato kodi (migratsiya) |
+| PR tartibida admin branch P va I'dan oldin (2a) | Ikkala modulda ekspert ko'rigi shu interfeysga tayanadi; birlashtirish mashqida toza | Oxirida birlashtirish |
 
 ## Egasining ruxsatini talab qiladigan qarorlar
 

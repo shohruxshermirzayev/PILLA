@@ -1,6 +1,6 @@
 # NEXT-TASK
 
-**Yangilangan:** 2026-12-03 (+0500), CP-12 dan keyin.
+**Yangilangan:** 2026-12-04 (+0500), CP-13.
 
 ## Claude uchun faol vazifa yo'q — egasining qarorlari kutilmoqda
 
@@ -16,7 +16,7 @@ Bajarilgan va CI'dan o'tgan: auth (`fix/auth-session-isolation`), J-22 (`fix/p-u
 
 ## Claude (tasdiqdan keyin)
 
-- Q-1: zaxira → `supabase migration up` → qabul sinovi (launch-readiness 6-bo'lim).
+- Q-1: zaxira → `supabase migration up` → qabul sinovi (launch-readiness 6-bo'lim); 4-qadam — ekspertni yangi interfeys orqali biriktirish (admin branch birlashtirilgach).
 - I: rubrika tasdiqlangach baholash; fayl biriktirish (qaror bilan); umumiy `Home.modules.integration` nomi (koordinator).
 
 ## Testlar

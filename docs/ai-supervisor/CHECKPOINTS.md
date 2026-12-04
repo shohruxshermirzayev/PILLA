@@ -2,6 +2,13 @@
 
 Yangilari yuqorida.
 
+## CP-13 — avtonom rejim yakuni, nazoratchi fayllari va yakuniy hisobot (2026-12-04)
+
+- **Holat:** 7 ta feature branch, hammasi lokal = remote, ikkala papka toza. Oxirgi CI: Run 144 ✅ (CP-12 commiti `b3d2e0b`). Bu bosqichdagi barcha run'lar ✅: 136, 139, 140, 141, 142, 143, 144.
+- **Bajarildi:** DECISIONS (ekspert biriktirish qarorlari), CHATGPT-HANDOFF to'liq yangilandi, FINAL-OVERNIGHT-REPORT 3-qism (12 band).
+- **Remote tekshiruvi (`git fetch`):** `develop` `885d22f`, `main` `ab905be` — o'zgarmagan; PR yoki merge yo'q.
+- **Keyingi bosqich:** egasining qarorlari (NEXT-TASK).
+
 ## CP-12 — ekspert biriktirish interfeysi, I qo'llanmasi, tayyorlik hujjati tuzatildi (2026-12-03, avtonom rejim)
 
 - **Topilma:** P `launch-readiness.md` (4- va 13-band) va I qo'llanmasi Admin → Foydalanuvchilar sahifasida ekspertni modulga biriktirish mumkin deb yozgan — **xato**: interfeys yo'q edi, biriktirish faqat SQL (`public.assign_expert`) orqali. P va I ekspert oqimi shunga tayanadi.
