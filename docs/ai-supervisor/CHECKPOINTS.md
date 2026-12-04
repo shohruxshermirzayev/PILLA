@@ -2,6 +2,15 @@
 
 Yangilari yuqorida.
 
+## CP-14 — P funksional auditi, Q-1 repetitsiyasi asosiy baza nusxasida (2026-12-04)
+
+- **Nega avvalgi avtonom ish to'xtadi:** men P ni asosan yashil CI va mavjud testlarga qarab «tayyor» deb baholadim va «xavfsiz vazifalar tugadi» degan xulosa bilan yakuniy hisobot berdim. Har sahifa va har rol bo'yicha brauzer auditi qilinmagan edi — bu xato; endi bajarildi.
+- **«Ishga tushirilmagan» xabari sababi (isbotlangan):** dev server (3000) asosiy lokal stekka (`127.0.0.1:54321`) ulangan; asosiy bazada P migratsiyalari `20261202100000`, `20261202100100` yo'q (`po_` jadvallar 0). Sinov stekida bor. Kod xatosi emas; xabar to'g'ri ishlaydi.
+- **Q-1 repetitsiyasi** (asosiy bazaning `pg_dump` nusxasi sinov stekida, vaqtinchalik baza keyin o'chirildi): qo'llash xatosiz; 7 jadval RLS bilan, 7 siyosat, 26 funksiya; mavjud ma'lumot o'zgarmadi; anon va talaba ruxsatlari to'g'ri; orqaga qaytarishdan keyin `public`/`private` sxemasi asosiy baza bilan bir xil (farq 0). Reja, xavflar, tartib — [OWNER-ACTIONS.md](OWNER-ACTIONS.md) 2-bo'lim (`4b21069`). **Asosiy bazaga qo'llanmagan — egasining tasdig'i kutilmoqda.**
+- **P auditi** (`fix/p-functional-audit` `6d9aee0`, J-22 ustida): 4 rol × 11 sahifa haqiqiy brauzerda — xato, bo'sh sahifa, singan havola yo'q; ruxsatlar matritsasi testda. Topilma va tuzatish: P ga biriktirilmagan Expert bo'sh navbat ko'rardi → endi sababini ko'radi. Yangi test: biriktirilgan Expert baholaydi (75 %, `reviewer_id` — Expert), biriktirilmagani PL001. Mutatsiya isboti bor. Lokal: tsc, ESLint, i18n 816×4, birlik 289, e2e 56, brauzer 66 (+1), skaner.
+- **CI:** Run 145 (CP-13) — «Supabase lokal muhiti» ishi 20 daqiqalik chegaradan oshib bekor qilindi (infratuzilma; boshqa ishlar ✅); keyingi push (`4b21069`) — Run 146 ✅ (Supabase ishi ham o'tdi: vaqtinchalik edi).
+- **Asosiy papka:** `fix/p-functional-audit` (eng yangi P kodi).
+
 ## CP-13 — avtonom rejim yakuni, nazoratchi fayllari va yakuniy hisobot (2026-12-04)
 
 - **Holat:** 7 ta feature branch, hammasi lokal = remote, ikkala papka toza. Oxirgi CI: Run 144 ✅ (CP-12 commiti `b3d2e0b`). Bu bosqichdagi barcha run'lar ✅: 136, 139, 140, 141, 142, 143, 144.

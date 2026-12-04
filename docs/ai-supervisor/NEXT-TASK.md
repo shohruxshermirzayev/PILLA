@@ -1,6 +1,6 @@
 # NEXT-TASK
 
-**Yangilangan:** 2026-12-04 (+0500), CP-13.
+**Yangilangan:** 2026-12-04 (+0500), CP-14.
 
 ## Claude uchun faol vazifa yo'q — egasining qarorlari kutilmoqda
 
@@ -8,9 +8,9 @@ Bajarilgan va CI'dan o'tgan: auth (`fix/auth-session-isolation`), J-22 (`fix/p-u
 
 ## Egasi (tayyor buyruqlar — [OWNER-ACTIONS.md](OWNER-ACTIONS.md); zaxira olingan)
 
-1. **Q-1:** P migratsiyalarini asosiy lokal bazaga qo'llash (zaxira bilan). Migratsiyalar muzlatilgan — ekspertdan oldin ham mumkin ([launch-readiness.md](../modules/pedagogical-observation/docs/launch-readiness.md)).
+1. **Q-1 (bloker):** P migratsiyalarini asosiy lokal bazaga qo'llash — busiz brauzerda «ishga tushirilmagan» xabari qoladi. Asosiy baza nusxasida repetitsiya ✅ (OWNER-ACTIONS 2.1); tartib, xavflar, yangi zaxira va orqaga qaytarish — 2.2–2.4. Migratsiyalar muzlatilgan — ekspertdan oldin ham mumkin ([launch-readiness.md](../modules/pedagogical-observation/docs/launch-readiness.md)).
 2. **26 ta test qoldig'ini o'chirish:** `~/Dev/PILLA-backups/2026-12-03-test-residue/delete-test-residue.sql`, `-v confirm=DELETE`.
-3. **PR va merge tartibi:** PL → kontrast → admin ekspert biriktirish → P (+ J-22) → auth → I (konfliktlar va yechimlar — COORDINATOR-AUDIT 12.4.5).
+3. **PR va merge tartibi:** PL → kontrast → admin ekspert biriktirish → P (+ J-22 + audit) → auth → I (konfliktlar va yechimlar — COORDINATOR-AUDIT 12.4.5).
 4. **I:** marshrut `/integration` va prefiks `il_` (Q-6), rus/ingliz nomi.
 5. Ekspert paketi; B-05; O-1…O-9; Q-3…Q-13.
 
