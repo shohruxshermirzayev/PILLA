@@ -131,10 +131,10 @@ export interface Exercise {
 }
 
 const LECTURE_COLUMNS = "id, section, title, body, position, objective, source_type, source_ref, code, status, revision, first_published_at, updated_at";
-const EXERCISE_COLUMNS =
-  "id, section, kind, prompt, options, explanation, difficulty, source_type, source_ref, audience, lecture_id, code, status, revision, first_published_at, updated_at";
-// Talaba sahifasi: izoh so'ralmaydi — u faqat javobdan keyin `lg_answer` natijasida ko'rsatiladi.
+// Izoh (`explanation`) jadvaldan o'qilmaydi (bazada ustun huquqi yo'q): talabaga — javobdan keyin `lg_answer` va
+// sinov natijasida, muharrirga — `lg_exercise_explanation` orqali.
 const PRACTICE_COLUMNS = "id, section, kind, prompt, options, difficulty, source_type, source_ref, audience, lecture_id, code, status, revision, first_published_at, updated_at";
+const EXERCISE_COLUMNS = PRACTICE_COLUMNS;
 
 function toLecture(row: Record<string, unknown>): Lecture {
   return {
@@ -324,10 +324,14 @@ export async function loadLecture(session: SupabaseClient, id: string): Promise<
   return { ok: true, value: data ? toLecture(data as Record<string, unknown>) : null };
 }
 
+/** Muharrir uchun mashq (izohi bilan — faqat Admin yoki biriktirilgan Expert, bazada tekshiriladi). */
 export async function loadExercise(session: SupabaseClient, id: string): Promise<Loaded<Exercise | null>> {
   const { data, error } = await session.from("lg_exercises").select(EXERCISE_COLUMNS).eq("id", id).maybeSingle();
   if (error) return failed("exercise", error);
-  return { ok: true, value: data ? toExercise(data as Record<string, unknown>) : null };
+  if (!data) return { ok: true, value: null };
+  const explanation = await session.rpc("lg_exercise_explanation", { p_id: id });
+  if (explanation.error) return failed("exercise.explanation", explanation.error);
+  return { ok: true, value: { ...toExercise(data as Record<string, unknown>), explanation: String(explanation.data ?? "") } };
 }
 
 /** Muharrir uchun to'g'ri javob (faqat Admin yoki biriktirilgan Expert — bazada tekshiriladi). */

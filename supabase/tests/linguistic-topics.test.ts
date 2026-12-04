@@ -312,4 +312,29 @@ describe('L moduli: mavzular, yangi mashq turlari va monitoring (L-3)', () => {
       expect((await expectFailure(db, () => as(user, () => db.query('select public.lg_admin_overview()')))).code).toBe(NOT_FOUND);
     }
   });
+
+  it("izoh jadvaldan o'qilmaydi (kirish/chiqish sinovi savolining izohi oldindan ochilmaydi); muharrir — funksiya orqali", async () => {
+    const w = await world();
+    // Amaliyot mashqi ham kirish sinovida bo'lishi mumkin (talaba uni bo'limda ko'radi) — izohi oldindan ochilmasligi kerak.
+    const exercise = await publishedExercise(w.admin);
+    const pre = await as(w.admin, () => saveTest([exercise], 'pre'));
+    await as(w.admin, () => publish('test', pre.id));
+    // Talaba: mashq qatori ko'rinadi, izoh ustuni — yo'q (ustun huquqi), `select *` ham rad etiladi.
+    expect(await as(w.student, () => db.query('select id, prompt from public.lg_exercises where id = $1', [exercise]))).toHaveLength(1);
+    for (const sql of ['select explanation from public.lg_exercises where id = $1', 'select * from public.lg_exercises where id = $1']) {
+      expect((await expectFailure(db, () => as(w.student, () => db.query(sql, [exercise])))).code).toBe('42501');
+    }
+    expect((await expectFailure(db, () => as(w.student, () => db.query('select public.lg_exercise_explanation($1)', [exercise])))).code).toBe(NOT_FOUND);
+    // Muharrir (Admin va biriktirilgan Expert) izohni funksiya orqali oladi; yo'q mashq — PL001.
+    for (const editor of [w.admin, w.expert]) {
+      const [row] = await as(editor, () => db.query<{ e: string }>('select public.lg_exercise_explanation($1) as e', [exercise]));
+      expect(row!.e).toBe('Izoh.');
+    }
+    expect((await expectFailure(db, () => as(w.admin, () => db.query('select public.lg_exercise_explanation($1)', ['00000000-0000-4000-8000-000000000000'])))).code).toBe(NOT_FOUND);
+    // Topshirilgandan keyin talaba izohni natijada oladi.
+    const attempt = await as(w.student, () => start(pre.id));
+    await as(w.student, () => submit(attempt, { [exercise]: 0 }));
+    const [item] = await as(w.student, () => attemptItems(attempt));
+    expect(item!.explanation).toBe('Izoh.');
+  });
 });

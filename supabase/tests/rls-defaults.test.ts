@@ -28,7 +28,6 @@ const EXPECTED_TABLE_GRANTS = [
   'authenticated: SELECT on institutions',
   // L moduli: nashr qilingan ma'ruza va mashqlar (tahrirlovchiga qoralamalar ham), o'z javoblari (RLS); kalitlar jadvaliga huquq yo'q.
   'authenticated: SELECT on lg_attempts',
-  'authenticated: SELECT on lg_exercises',
   'authenticated: SELECT on lg_lecture_progress',
   'authenticated: SELECT on lg_lectures',
   // L-2: sinovlar — nashr qilingani (tahrirlovchiga hammasi), o'z urinishlari va javoblari (RLS).
@@ -79,6 +78,7 @@ const EXPECTED_FUNCTION_GRANTS = [
   'authenticated: lg_delete_exercise(uuid)',
   'authenticated: lg_delete_lecture(uuid)',
   'authenticated: lg_delete_test(uuid)',
+  'authenticated: lg_exercise_explanation(uuid)',
   'authenticated: lg_exercise_key(uuid)',
   'authenticated: lg_mark_lecture(uuid, boolean)',
   'authenticated: lg_mistakes()',
@@ -210,7 +210,7 @@ describe('standart himoya: RLS va ruxsatlar', () => {
     expect(rows.map((row) => row.grant)).toEqual(EXPECTED_TABLE_GRANTS);
   });
 
-  it("ustun darajasidagi huquqlar aynan kutilgan ro'yxatga teng: foydalanuvchi faqat til va mavzuni o'zgartiradi", async () => {
+  it("ustun darajasidagi huquqlar aynan kutilgan ro'yxatga teng: foydalanuvchi faqat til va mavzuni o'zgartiradi; mashq izohi o'qilmaydi", async () => {
     // Jadval darajasida berilmagan, lekin alohida ustunlarga berilgan huquqlar.
     const rows = await db.query<{ grant: string }>(
       `select format('%s: %s (%s) on %s', r.rolname, p.privilege, a.attname, c.relname) as grant
@@ -225,6 +225,27 @@ describe('standart himoya: RLS va ruxsatlar', () => {
        order by 1`,
     );
     expect(rows.map((row) => row.grant)).toEqual([
+      // L-3: mashq izohidan (`explanation`) boshqa ustunlar — izoh faqat funksiyalar orqali.
+      'authenticated: SELECT (audience) on lg_exercises',
+      'authenticated: SELECT (code) on lg_exercises',
+      'authenticated: SELECT (created_at) on lg_exercises',
+      'authenticated: SELECT (created_by) on lg_exercises',
+      'authenticated: SELECT (difficulty) on lg_exercises',
+      'authenticated: SELECT (first_published_at) on lg_exercises',
+      'authenticated: SELECT (id) on lg_exercises',
+      'authenticated: SELECT (kind) on lg_exercises',
+      'authenticated: SELECT (lecture_id) on lg_exercises',
+      'authenticated: SELECT (options) on lg_exercises',
+      'authenticated: SELECT (prompt) on lg_exercises',
+      'authenticated: SELECT (published_at) on lg_exercises',
+      'authenticated: SELECT (published_by) on lg_exercises',
+      'authenticated: SELECT (revision) on lg_exercises',
+      'authenticated: SELECT (section) on lg_exercises',
+      'authenticated: SELECT (source_ref) on lg_exercises',
+      'authenticated: SELECT (source_type) on lg_exercises',
+      'authenticated: SELECT (status) on lg_exercises',
+      'authenticated: SELECT (updated_at) on lg_exercises',
+      'authenticated: SELECT (updated_by) on lg_exercises',
       'authenticated: UPDATE (locale) on profiles',
       'authenticated: UPDATE (theme) on profiles',
     ]);

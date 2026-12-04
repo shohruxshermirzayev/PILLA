@@ -11,8 +11,8 @@
 | `supabase/migrations/20261205110000_linguistic_tests.sql` (L-2) | `e35cd3bec5c356cc` | 4 yangi jadval (`lg_tests`, `lg_test_items`, `lg_test_attempts`, `lg_test_answers`; RLS), `lg_exercises.audience` ustuni (standart `practice`) va `matching` turi, 9 yangi va 5 yangilangan `public.lg_*` funksiya. Mavjud L-1 qatorlari o'zgarmaydi |
 | Orqaga qaytarish: `supabase/rollback/20261205110000_linguistic_tests.down.sql` | `d8d7a328cf4eccea` | L-2 ni olib tashlaydi, L-1 funksiyalarini tiklaydi. Moslashtirish yoki «faqat sinov» mashqlari bo'lsa to'xtaydi (ma'lumot yo'qolmasin) |
 
-| `supabase/migrations/20261205120000_linguistic_topics.sql` (L-3) | `53d330ddbb720083` | 1 yangi jadval (`lg_lecture_progress`; RLS, 1 siyosat), 3 bo'lim va 3 tur qo'shiladi (CHECK cheklovlari kengayadi), `lg_lectures`/`lg_exercises`/`lg_tests` ga ixtiyoriy ustunlar (maqsad, manba, kod, mavzu/bo'lim bog'lanishi; noyob kod indekslari), 3 yangi (`lg_mark_lecture`, `lg_topics`, `lg_admin_overview`) va 7 yangilangan `public.lg_*` funksiya (`lg_save_lecture`, `lg_save_exercise`, `lg_save_test`, `lg_set_test_status`, `lg_tests_overview`, `lg_answer`, `lg_test_attempt`), `private` yordamchilar (baholash, tekshiruv, kalit yashirish). Mavjud qatorlar o'zgarmaydi (yangi ustunlar `null`/standart) |
-| Orqaga qaytarish: `supabase/rollback/20261205120000_linguistic_topics.down.sql` | `7de1a0bfbaad6901` | L-3 ni olib tashlaydi, L-2 funksiyalarini tiklaydi. L-3 ma'lumoti (yangi bo'lim/tur, mavzu maydonlari, mavzu/bo'lim testlari, «o'rganildi» belgilari) bo'lsa to'xtaydi |
+| `supabase/migrations/20261205120000_linguistic_topics.sql` (L-3) | `da6c3ef19247570a` | 1 yangi jadval (`lg_lecture_progress`; RLS, 1 siyosat), 3 bo'lim va 3 tur qo'shiladi (CHECK cheklovlari kengayadi), `lg_lectures`/`lg_exercises`/`lg_tests` ga ixtiyoriy ustunlar (maqsad, manba, kod, mavzu/bo'lim bog'lanishi; noyob kod indekslari), 4 yangi (`lg_mark_lecture`, `lg_topics`, `lg_admin_overview`, `lg_exercise_explanation`) va 7 yangilangan `public.lg_*` funksiya (`lg_save_lecture`, `lg_save_exercise`, `lg_save_test`, `lg_set_test_status`, `lg_tests_overview`, `lg_answer`, `lg_test_attempt`), `private` yordamchilar (baholash, tekshiruv, kalit yashirish). `lg_exercises` o'qish huquqi ustun darajasiga o'tadi — `explanation` ustunisiz (izoh faqat funksiyalar orqali). Mavjud qatorlar o'zgarmaydi (yangi ustunlar `null`/standart) |
+| Orqaga qaytarish: `supabase/rollback/20261205120000_linguistic_topics.down.sql` | `8352916a54bf43cb` | L-3 ni olib tashlaydi, L-2 funksiyalarini tiklaydi. L-3 ma'lumoti (yangi bo'lim/tur, mavzu maydonlari, mavzu/bo'lim testlari, «o'rganildi» belgilari) bo'lsa to'xtaydi |
 Nishon: **asosiy lokal stek `pilla`** (`127.0.0.1:54322`). Sinov steki va production emas.
 
 ## 2b. L-1 + L-2 + L-3 repetitsiyasi (2026-12-04, ✅)
@@ -22,10 +22,11 @@ Asosiy baza faqat o'qildi (`pg_dump`); nusxa sinov stekidagi vaqtinchalik `l3_re
 | Tekshiruv | Natija |
 |---|---|
 | L-1, L-2, L-3 qo'llash | Xatosiz |
-| Obyektlar | 9 `lg_` jadval, hammasida RLS; 8 siyosat; 22 public funksiya, SECURITY DEFINER'larning hammasida `search_path` qat'iy |
+| Obyektlar | 9 `lg_` jadval, hammasida RLS; 8 siyosat; 23 public funksiya, SECURITY DEFINER'larning hammasida `search_path` qat'iy |
 | Huquqlar | API rollarida `lg_` jadvallarga yozish huquqi 0 |
 | Mavjud ma'lumot | `lg_` dan tashqari jadvallar qatorlari — farq 0 |
 | Rollback himoyasi | L-3 ma'lumoti (yangi bo'limdagi mavzu) bor bazada L-3 rollback to'xtadi, hech narsa o'chmadi |
+| Takroriy repetitsiya (izoh huquqi tuzatilgandan keyin, yangi SHA bilan) | Xuddi shu natijalar; 23 public funksiya |
 | L-3 → L-2, L-2 → L-1, L-1 → asl | Xatosiz; har bosqichda sxema oldingi holat bilan farq 0; oxirida `public`/`private` sxemasi asl nusxa bilan farq 0, qatorlar farqi 0 |
 
 Asosiy bazada `lg_` jadval — 0 (tegilmagan).
@@ -69,7 +70,7 @@ docker exec supabase_db_pilla pg_dumpall -U postgres --globals-only > "$B/global
 cd ~/Dev/PILLA                                  # preview/p-i-local (L birlashtirilgan)
 shasum -a 256 supabase/migrations/20261205100000_linguistic_knowledge.sql   # b960cc15e992c55c…
 shasum -a 256 supabase/migrations/20261205110000_linguistic_tests.sql       # e35cd3bec5c356cc…
-shasum -a 256 supabase/migrations/20261205120000_linguistic_topics.sql      # 53d330ddbb720083…
+shasum -a 256 supabase/migrations/20261205120000_linguistic_topics.sql      # da6c3ef19247570a…
 supabase migration list                         # faqat 20261205100000, 20261205110000, 20261205120000 qo'llanmagan
 supabase migration up
 docker exec supabase_db_pilla psql -U postgres -tAc "select count(*) from pg_tables where tablename like 'lg\_%' and rowsecurity"   # 9

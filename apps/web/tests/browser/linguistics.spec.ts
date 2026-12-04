@@ -98,6 +98,9 @@ test("Admin: ma'ruza va mashq tayyorlaydi (tekshiruv xatosi maydonda, kiritilgan
   await expect(admin).toHaveURL(/\/uz\/linguistics\/manage\/exercises\/[0-9a-f-]{36}\?created=1$/);
   // Muharrirda to'g'ri javob saqlangan (faqat tahrirlovchiga ko'rinadi). Next.js oldingi sahifani yashirin saqlaydi — faqat ko'rinayotgani.
   await expect(admin.getByLabel(f.correctOption.replace("{number}", "2")).filter({ visible: true })).toBeChecked();
+  // Izoh jadvaldan emas, muharrir funksiyasi orqali o'qiladi (L-3) — qayta yuklanganda ham muharrirda.
+  await admin.reload();
+  await expect(admin.getByLabel(f.explanation, { exact: true })).toHaveValue(EXPLANATION);
   await expectNoAxeViolations(admin);
   await admin.getByRole("button", { name: f.publish }).filter({ visible: true }).click();
   await expect(admin.getByText(L.manage.status.published, { exact: true }).filter({ visible: true })).toBeVisible();

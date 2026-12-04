@@ -277,6 +277,15 @@ alter table public.lg_exercises
 create unique index lg_exercises_code_idx on public.lg_exercises (code) where code is not null;
 create index lg_exercises_lecture_idx on public.lg_exercises (lecture_id) where lecture_id is not null;
 
+-- Mashq izohi (ko'pincha to'g'ri javobni ochadi) jadvaldan to'g'ridan-to'g'ri o'qilmaydi: talaba uni faqat javobdan
+-- keyin oladi (lg_answer, yakunlangan sinov natijasi — lg_test_attempt), muharrir — lg_exercise_explanation orqali.
+-- Aks holda topshirilmagan kirish/chiqish sinovi savollarining izohi REST orqali oldindan o'qilishi mumkin edi.
+-- Ustun darajasidagi huquq: keyingi migratsiyada lg_exercises ga qo'shilgan ustun shu ro'yxatga alohida qo'shiladi.
+revoke select on public.lg_exercises from authenticated;
+grant select (id, section, kind, prompt, options, difficulty, source_type, source_ref, status, revision, created_by, updated_by,
+  published_by, first_published_at, published_at, created_at, updated_at, audience, lecture_id, code)
+  on public.lg_exercises to authenticated;
+
 alter table public.lg_tests
   add column section text,
   add column lecture_id uuid references public.lg_lectures (id) on delete set null,
@@ -984,6 +993,27 @@ begin
 end;
 $$;
 
+-- Muharrir uchun: mashq izohi (faqat Admin yoki biriktirilgan Expert; talabaga — javobdan keyin, boshqa funksiyalarda).
+create function public.lg_exercise_explanation(p_id uuid) returns text
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_explanation text;
+begin
+  if not private.lg_can_edit() then
+    raise exception 'not found' using errcode = 'PL001';
+  end if;
+  select e.explanation into v_explanation from public.lg_exercises e where e.id = p_id;
+  if not found then
+    raise exception 'not found' using errcode = 'PL001';
+  end if;
+  return v_explanation;
+end;
+$$;
+
 -- ---------------------------------------------------------------------------------------------
 -- 9. Huquqlar.
 -- ---------------------------------------------------------------------------------------------
@@ -994,6 +1024,7 @@ revoke all on function public.lg_mark_lecture(uuid, boolean) from public;
 revoke all on function public.lg_topics() from public;
 revoke all on function public.lg_tests_overview() from public;
 revoke all on function public.lg_admin_overview() from public;
+revoke all on function public.lg_exercise_explanation(uuid) from public;
 grant execute on function public.lg_save_lecture(uuid, integer, text, text, text, integer, text, text, text, text) to authenticated;
 grant execute on function public.lg_save_exercise(uuid, integer, text, text, text, jsonb, jsonb, text, integer, text, text, text, uuid, text) to authenticated;
 grant execute on function public.lg_save_test(uuid, integer, text, text, text, integer, uuid[], text, uuid, text) to authenticated;
@@ -1001,3 +1032,4 @@ grant execute on function public.lg_mark_lecture(uuid, boolean) to authenticated
 grant execute on function public.lg_topics() to authenticated;
 grant execute on function public.lg_tests_overview() to authenticated;
 grant execute on function public.lg_admin_overview() to authenticated;
+grant execute on function public.lg_exercise_explanation(uuid) to authenticated;

@@ -118,8 +118,10 @@ describe('L moduli: lingvistik bilimlar', () => {
     await as(w.admin, () => publish('exercise', ex.id));
     expect((await expectFailure(db, () => as(w.student, () => db.query('select * from public.lg_exercise_keys')))).code).toBe('42501');
     expect((await expectFailure(db, () => as(w.student, () => db.query('select public.lg_exercise_key($1)', [ex.id])))).code).toBe(NOT_FOUND);
-    const [row] = await as(w.student, () => db.query<Record<string, unknown>>('select * from public.lg_exercises where id = $1', [ex.id]));
+    const [row] = await as(w.student, () => db.query<Record<string, unknown>>('select id, prompt, options from public.lg_exercises where id = $1', [ex.id]));
     expect(Object.keys(row!)).not.toContain('answer');
+    // L-3: izoh ustuniga huquq yo'q — `select *` ham rad etiladi (izoh faqat javobdan keyin).
+    expect((await expectFailure(db, () => as(w.student, () => db.query('select * from public.lg_exercises where id = $1', [ex.id])))).code).toBe('42501');
     expect(await as(w.expert, () => db.query<{ key: unknown }>('select public.lg_exercise_key($1) as key', [ex.id]).then((r) => r[0]!.key))).toBe(1);
     expect((await expectFailure(db, () => asRole(db, { role: 'anon' }, () => db.query('select count(*) from public.lg_exercises')))).code).toBe('42501');
   });

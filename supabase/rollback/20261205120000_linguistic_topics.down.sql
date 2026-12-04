@@ -13,6 +13,7 @@ end;
 $$;
 
 drop function public.lg_admin_overview();
+drop function public.lg_exercise_explanation(uuid);
 drop function public.lg_topics();
 drop function public.lg_mark_lecture(uuid, boolean);
 
@@ -603,6 +604,9 @@ drop function private.lg_key_hidden(uuid, uuid);
 drop table public.lg_lecture_progress;
 alter table public.lg_tests drop column code, drop column lecture_id, drop column section;
 alter table public.lg_exercises drop column code, drop column lecture_id;
+-- Ustun darajasidagi huquq o'rniga L-1 dagi jadval darajasidagi o'qish huquqi.
+revoke all on public.lg_exercises from authenticated;
+grant select on public.lg_exercises to authenticated;
 alter table public.lg_exercises drop constraint lg_exercises_kind;
 alter table public.lg_exercises add constraint lg_exercises_kind check (kind in ('single', 'multiple', 'text', 'matching'));
 alter table public.lg_lectures drop column code, drop column source_ref, drop column source_type, drop column objective;
