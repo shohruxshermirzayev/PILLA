@@ -3,7 +3,7 @@
 > Bu fayl ChatGPT nazoratchisi va keyingi Claude Code sessiyasi uchun. Maxfiy qiymatlar yozilmaydi.
 > Ziddiyat bo'lsa Git, kod va testlarning haqiqiy holati asosiy hisoblanadi.
 
-**Yangilangan:** 2026-12-04 (+0500), CP-16 — Q-1 qoldirildi; I auditi; I migratsiyasi tasdiq kutmoqda. Yakuniy hisobot: [FINAL-OVERNIGHT-REPORT.md](FINAL-OVERNIGHT-REPORT.md) 3-qism. P tayyorligi: [launch-readiness.md](../modules/pedagogical-observation/docs/launch-readiness.md).
+**Yangilangan:** 2026-12-04 (+0500), CP-17 — I: versiyalar va Expert ko'rinishi; I migratsiyasi (2 fayl) tasdiq kutmoqda.
 
 ## Branchlar va commitlar (hech biri `develop`/`main` ga merge qilinmagan)
 
@@ -14,7 +14,7 @@
 | `fix/p-functional-audit` (J-22 ustida) | `07af286` | P funksional auditi (4 rol × 11 sahifa); biriktirilmagan Expert tushuntirishi; Expert baholash va Admin boshqaruvi brauzer testlari | Run 147 ✅, 149 ❌ (infratuzilma), 151 ✅ |
 | `fix/auth-session-isolation` (P ustida) | `291edf1` | Auth: «seans eskirgan» holati; `SESSION_COOKIE_SCOPE`; test bazasi himoyasi (fail-closed) | Run 129 ✅ |
 | `docs/coordinator-audit` (`develop` ustida) | `51027f5` | COORDINATOR-AUDIT (12.3, 12.4 — branchlar, PR tartibi, birlashtirish mashqi 2026-12-04, asosiy baza holati) | Run 143 ✅ (keyingisi — CHECKPOINTS) |
-| `feat/i-integration` (`feat/portfolio-launch` ustida) | `d6bdc16` | I MVP; funksional audit; qarorlar filtri va sahifalash (360 px, 4 til); migratsiya rejasi; qo'llanma | Run 153 ✅ (keyingilari — CHECKPOINTS) |
+| `feat/i-integration` (`feat/portfolio-launch` ustida) | `2a804a2` | I MVP; funksional audit; qarorlar filtri va sahifalash; versiyalar tarixi; saqlanmagan o'zgarishlar himoyasi; Expert talaba ismini ko'radi; migratsiya rejasi (2 fayl) | Run 160 ✅ |
 | `fix/form-message-contrast` (PL ustida) | `436e1c7` | Umumiy `FormMessage` muvaffaqiyat kontrasti | Run 136 ✅ |
 | `feat/admin-expert-assignments` (PL ustida) | `b27a121` | Admin → Foydalanuvchilar: ekspertni modul/muassasa/guruhga biriktirish (migratsiyasiz) | Run 142 ✅ |
 

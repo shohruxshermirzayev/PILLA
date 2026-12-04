@@ -2,6 +2,14 @@
 
 Yangilari yuqorida.
 
+## CP-17 — I: versiyalar, Expert ko'rinishi tuzatildi, saqlanmagan o'zgarishlar himoyasi (2026-12-04)
+
+- **Spetsifikatsiyadagi bajarilmagan vazifa (3-faza):** «har bir versiya saqlanadi» → `il_lesson_versions` (yangi migratsiya `20261204110000`, trigger, RLS), «Versiyalar tarixi» muallif va ko'rib chiquvchida (`350889b`). Asosiy baza nusxasida ikkala I migratsiyasi bilan repetitsiya — sxema farqi 0.
+- **Topilma va tuzatish:** biriktirilgan Expert navbatda va reja sahifasida talabaning **ismini umuman ko'rmasdi** (`profiles` unga yopiq; `assigned_students` orqali o'qish kerak edi) — `2a804a2`; navbatda guruh ham. Diagnostika: haqiqiy Admin tokeni bilan PostgREST to'g'ri; sabab Expert huquqida.
+- **Boshqalar:** saqlanmagan o'zgarishlar himoyasi (`2f0b97a`, mutatsiya isboti); bosh sahifada I ning rasmiy nomi va AI va'da qilmaydigan tavsif (`fdff668`); README — spetsifikatsiya holati jadvali (`7cfe1e2`).
+- **CI:** Run 159 bekor qilindi (infratuzilma, Supabase ishi); Run 160 (barcha 5 commit) ✅. Lokal: birlik 271, e2e 49, brauzer 60, PGlite 575 (+31).
+- **Context7:** plagin o'rnatilgan, lekin bu sessiyada MCP vositalari yuklanmagan (sessiya plagindan oldin boshlangan, interaktiv emas) — egasi qayta ishga tushirib `/mcp` orqali autentifikatsiya qiladi.
+
 ## CP-16 — Q-1 qoldirildi; I funksional auditi va Admin boshqaruvi; I migratsiyasi rejasi (2026-12-04)
 
 - **Q-1 bo'yicha keyingi so'rov** (migratsiyani hali qo'llamaslik va hisobot) kelganda Q-1 allaqachon qo'llangan edi (egasining avvalgi tasdig'i bilan). Hisobot berildi: fayllar, uchinchi migratsiya (I — `20261204100000`, faqat I branchida, qo'llanmagan), nishon (`127.0.0.1:54322`), 5 trigger, 10 siyosat, 2 seed qator. Yangi zaxira `~/Dev/PILLA-backups/2026-12-04-0839-after-q1/`; ikkala zaxira (oldin/keyin) tiklanib tekshirildi; joriy baza nusxasida orqaga qaytarish sinovi — sxema farqi 0. **Egasi qarori: Q-1 qoladi.**

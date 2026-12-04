@@ -1,6 +1,6 @@
 # NEXT-TASK
 
-**Yangilangan:** 2026-12-04 (+0500), CP-16.
+**Yangilangan:** 2026-12-04 (+0500), CP-17.
 
 ## Claude uchun faol vazifa yo'q — egasining qarorlari kutilmoqda
 
@@ -9,7 +9,7 @@ Bajarilgan va CI'dan o'tgan: auth (`fix/auth-session-isolation`), J-22 (`fix/p-u
 ## Egasi (tayyor buyruqlar — [OWNER-ACTIONS.md](OWNER-ACTIONS.md); zaxira olingan)
 
 1. **Q-1 ✅ qo'llandi (CP-15).** Egasi: `localhost:3000/uz/observation` ni Admin va talaba bilan ochib tasdiqlash; keyin ekspert biriktirish va xarita/rubrika ekspert ko'rigi.
-2. **I migratsiyasi (tasdiq kerak):** `feat/i-integration` → `docs/modules/innovative-lessons/migration-plan.md` (repetitsiya ✅, tartib, orqaga qaytarish).
+2. **I migratsiyasi (tasdiq kerak):** ikki fayl (`20261204100000`, `20261204110000`) — `feat/i-integration` → `docs/modules/innovative-lessons/migration-plan.md` (repetitsiya ✅, tartib, orqaga qaytarish). I ning AI'siz 3-faza funksiyalari tayyor; qolgani AI (N-10), rubrika (D-63), fayl biriktirish, Q-6 — egasining qarori.
 2a. **26 ta test qoldig'ini o'chirish:** `~/Dev/PILLA-backups/2026-12-03-test-residue/delete-test-residue.sql`, `-v confirm=DELETE`.
 3. **PR va merge tartibi:** PL → kontrast → admin ekspert biriktirish → P (+ J-22 + audit) → auth → I (konfliktlar va yechimlar — COORDINATOR-AUDIT 12.4.5).
 4. **I:** marshrut `/integration` va prefiks `il_` (Q-6), rus/ingliz nomi.
