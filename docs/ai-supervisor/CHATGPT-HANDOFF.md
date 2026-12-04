@@ -1,12 +1,12 @@
 # CHATGPT-HANDOFF — PILLA (P, I, auth, Admin, koordinator)
 
-**Yangilangan:** 2026-12-04 (+0500), CP-13 — avtonom rejim yakuni. Yakuniy hisobot: [FINAL-OVERNIGHT-REPORT.md](FINAL-OVERNIGHT-REPORT.md) 3-qism.
+**Yangilangan:** 2026-12-04 (+0500), CP-16. Batafsil: [CHECKPOINTS.md](CHECKPOINTS.md) CP-14…CP-16. Yakuniy hisobot: [FINAL-OVERNIGHT-REPORT.md](FINAL-OVERNIGHT-REPORT.md) 3-qism.
 **Belgilar:** ✅ haqiqiy, tekshirilgan · ⏳ kutilmoqda · ❌ bajarilmagan · 🔮 reja.
 
 ## 1. Loyihaning joriy holati
 
-- ✅ **P moduli** — kod va testlar tayyor; tayyorlik ro'yxati 6/14 ([launch-readiness.md](../modules/pedagogical-observation/docs/launch-readiness.md)). ❌ Asosiy lokal bazada P jadvallari yo'q (Q-1) — sahifa «ishga tushirilmagan» panelini ko'rsatadi.
-- ✅ **I moduli (Fanlararo integratsiya)** — ishlaydigan MVP, AI'siz, alohida branch, foydalanuvchi qo'llanmasi bilan; CI ✅. Asosiy bazada yo'q (migratsiya faqat sinov stekida).
+- ✅ **P moduli ishlaydi** (egasi brauzerda tasdiqladi, 2026-12-04). Q-1 egasining tasdig'i bilan asosiy lokal bazaga qo'llandi (zaxiralar tiklanib tekshirilgan). Funksional audit: 4 rol × 11 sahifa, Expert baholash va Admin boshqaruvi brauzerda (`fix/p-functional-audit`). Tayyorlik 8/14 ([launch-readiness.md](../modules/pedagogical-observation/docs/launch-readiness.md)).
+- ✅ **I moduli (Fanlararo integratsiya)** — ishlaydigan MVP (AI'siz), funksional audit (5 rol × 7 sahifa), Admin boshqaruvi: qarorlar filtri va sahifalash; CI ✅. ⏳ Asosiy bazaga migratsiya — repetitsiya ✅, **egasining tasdig'i kutilmoqda** (`docs/modules/innovative-lessons/migration-plan.md`).
 - ✅ **Ekspert biriktirish interfeysi** (Admin → Foydalanuvchilar) — `feat/admin-expert-assignments`, migratsiyasiz, CI ✅. Oldin bu interfeys yo'q edi, hujjatlarda esa «bor» deyilgan edi (tuzatildi, CP-12). P va I ekspert oqimi shunga tayanadi.
 - ✅ **Auth** — login muammosi tushuntirildi (sayt sinov bazasiga ulangan edi); «seans eskirgan» holati; muhitlar ajratildi; testlar asosiy bazaga ulanmaydi.
 - ✅ **Umumiy `FormMessage` kontrasti** tuzatildi (alohida branch).
@@ -59,7 +59,7 @@ DECISIONS.md, 2026-12-03/04 qatorlari: A variant; `stale_session`; muhitlarni aj
 
 Asosiy bazani o'zgartiruvchi 1–2-bandlarga egasi ruxsat bergan, lekin Claude Code xavfsizlik tekshiruvi blokladi — tayyor buyruqlar [OWNER-ACTIONS.md](OWNER-ACTIONS.md).
 
-1. Q-1 (asosiy lokal bazaga P migratsiyalari).
+1. ~~Q-1~~ — ✅ qo'llandi (2026-12-04). **I migratsiyasi** — tasdiq kutmoqda.
 2. 26 ta test qoldig'ini o'chirish (`-v confirm=DELETE`).
 3. PR va merge: PL → kontrast → admin biriktirish → P (+ J-22) → auth → I.
 4. I: `/integration`, `il_` (Q-6), rus/ingliz nomi.
