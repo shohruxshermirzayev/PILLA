@@ -489,8 +489,9 @@ Egasining 15 soatlik avtonom topshirig'i bo'yicha. Hech qaysi branch `develop`/`
 | `feat/p-pedagogical-observation` | PL | P moduli; J-21; nazoratchi fayllari; `launch-readiness.md`; `OWNER-ACTIONS.md` (Q-1 rejasi va bajarilgani) | `f03cd40` | Run 154 ✅ |
 | `fix/p-upload-cancel` | P (`73a4490`) | J-22: bekor qilingan video yuklash biriktirilmaydi | `212f3a7` | Run 130 ✅ |
 | `fix/p-functional-audit` | J-22 | P funksional auditi (4 rol × 11 sahifa); biriktirilmagan Expert tushuntirishi; Expert baholash va Admin boshqaruvi brauzer testlari | `07af286` | Run 147 ✅, 151 ✅ |
+| `fix/scroll-behavior` | PL | `<html data-scroll-behavior="smooth">` — Next.js 16 o'tishlarda silliq aylantirishni o'chiradi | `b885acc` | Run 165 ✅ |
 | `fix/auth-session-isolation` | P (`73a4490`) | «Seans eskirgan» (`resolveMissingProfile`); `SESSION_COOKIE_SCOPE`; test bazasi himoyasi (fail-closed) | `291edf1` | Run 129 ✅ |
-| `feat/i-integration` | PL | I moduli MVP; funksional audit (5 rol × 7 sahifa); qarorlar filtri va sahifalash; migratsiya rejasi; qo'llanma | `d6bdc16` | Run 153 ✅ (keyingilari — CHECKPOINTS) |
+| `feat/i-integration` | PL | I moduli MVP; audit; qarorlar filtri; versiyalar tarixi; saqlanmagan o'zgarishlar himoyasi; Expert talaba ismini ko'radi; migratsiyalar (2 fayl, asosiy lokal bazaga qo'llangan) | `4821e9e` | Run 164 ✅ |
 | `fix/form-message-contrast` | PL | Umumiy `FormMessage` muvaffaqiyat kontrasti (axe bilan isbot) | `436e1c7` | Run 136 ✅ |
 | `feat/admin-expert-assignments` | PL | Admin → Foydalanuvchilar: ekspertni modul/muassasa/guruhga biriktirish va bekor qilish (D-64; migratsiyasiz, mavjud `assign_expert`) — P va I ekspert oqimining yetishmagan interfeysi | `b27a121` | ⏳ (CHECKPOINTS) |
 | `docs/coordinator-audit` | `develop` | Shu hujjat | shu commit | — |
@@ -498,6 +499,7 @@ Egasining 15 soatlik avtonom topshirig'i bo'yicha. Hech qaysi branch `develop`/`
 #### 12.4.2. Tavsiya etilgan PR tartibi va konfliktlar
 
 1. `feat/portfolio-launch` → `develop`.
+1a. `fix/scroll-behavior` (PL ustida, bitta fayl va test) — PL'dan keyin, konfliktsiz.
 2. `fix/form-message-contrast` (PL ustida, kichik; umumiy komponent) — PL'dan keyin.
 2a. `feat/admin-expert-assignments` (PL ustida) — P va I'dan oldin: ikkala modulda ekspert ko'rigi shu interfeysga tayanadi.
 3. `feat/p-pedagogical-observation` + `fix/p-upload-cancel` (J-22) + `fix/p-functional-audit` — P.
@@ -518,11 +520,11 @@ Asosiy lokal bazani o'zgartiruvchi ikki amal (26 ta test qoldig'ini o'chirish; Q
 
 #### 12.4.5. Birlashtirish mashqi (`git merge-tree`, faqat xotirada; ref va push yo'q)
 
-Tartib: `develop` ← PL ← `fix/form-message-contrast` ← `feat/admin-expert-assignments` ← P ← `fix/p-upload-cancel` ← `fix/p-functional-audit` ← `fix/auth-session-isolation` ← `feat/i-integration` (2026-12-04, `origin` bo'yicha qayta tekshirildi: admin va audit branchlari toza; konfliktlar o'zgarmagan).
+Tartib: `develop` ← PL ← `fix/scroll-behavior` ← `fix/form-message-contrast` ← `feat/admin-expert-assignments` ← P ← `fix/p-upload-cancel` ← `fix/p-functional-audit` ← `fix/auth-session-isolation` ← `feat/i-integration` (2026-12-04, `origin` bo'yicha qayta tekshirildi: admin va audit branchlari toza; konfliktlar o'zgarmagan).
 
 | Qadam | Natija | Yechim |
 |---|---|---|
-| PL, kontrast, admin, P, J-22, P auditi | Toza | — |
+| PL, scroll-behavior, kontrast, admin, P, J-22, P auditi | Toza | — |
 | auth | Konflikt: `docs/CHANGELOG.md` | «Tuzatildi» bo'limida ikkala qatorni saqlash |
 | I | Konflikt: `apps/web/messages/{uz,uz-Cyrl,ru,en}.json` | Fayl oxirida ikkita yangi nomlar fazosi (`Observation`, `Integration`) — ikkalasini saqlash; keyin `pnpm i18n:cyrl` va `pnpm i18n:check` |
 | I | Konflikt: `docs/CHANGELOG.md` (admin branch qatori bilan, «Qo'shildi» boshida) | Ikkala qatorni saqlash |
@@ -532,4 +534,4 @@ Avtomatik birlashadi: `supabase/tests/rls-defaults.test.ts`, `supabase/tests/sup
 
 #### 12.4.6. Asosiy lokal baza (2026-12-04)
 
-Q-1 egasining tasdig'i bilan qo'llandi (P ishlaydi, egasi tasdiqladi); zaxiralar `~/Dev/PILLA-backups/2026-12-04-0832-before-q1/` va `…-0839-after-q1/` tiklanib tekshirilgan. I migratsiyasi (`20261204100000`) — repetitsiya ✅, asosiy bazaga **qo'llanmagan**, tasdiq kutmoqda (`feat/i-integration` → `docs/modules/innovative-lessons/migration-plan.md`). Merge bilan migratsiyalar hech qaysi bazaga qo'llanmaydi.
+Q-1 egasining tasdig'i bilan qo'llandi (P ishlaydi, egasi tasdiqladi); zaxiralar `~/Dev/PILLA-backups/2026-12-04-0832-before-q1/` va `…-0839-after-q1/` tiklanib tekshirilgan. I migratsiyalari (`20261204100000`, `20261204110000`) egasining tasdig'i bilan qo'llandi (2026-12-04 ~10:22; zaxira `…-1021-before-i/`). 3001-port sinovidan qolgan 4 FAQAT-SINOV hisobi — tozalash skripti egasida. Merge bilan migratsiyalar hech qaysi bazaga qo'llanmaydi.
