@@ -15,7 +15,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
  */
 export interface AdminActionState {
   attempt: number;
-  error?: "reasonRequired" | "notFound" | "invalidState" | "ownAccount" | "lastAdmin" | "failed";
+  error?: "reasonRequired" | "notFound" | "invalidState" | "ownAccount" | "lastAdmin" | "assignmentFailed" | "failed";
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -120,4 +120,32 @@ export async function roleAction(previous: AdminActionState, formData: FormData)
     return { attempt: previous.attempt + 1, error: "failed" };
   }
   return callAdminFunction(previous, operation === "grant" ? "grant_role" : "revoke_role", { p_user_id: userId, p_role_code: role });
+}
+
+/**
+ * Expert'ni modulga biriktirish (D-64): muassasa va ixtiyoriy guruh bo'yicha. Baza tekshiradi: Admin, foydalanuvchi faol
+ * Expert, o'z hisobi emas, modul kodi to'g'ri, takroriy biriktirish yo'q (ikkalasi ham PL002 — bitta aniq xabar).
+ */
+export async function assignExpertAction(previous: AdminActionState, formData: FormData): Promise<AdminActionState> {
+  const expertId = formText(formData, "expertId");
+  const moduleCode = formText(formData, "moduleCode");
+  const institutionId = formText(formData, "institutionId");
+  const groupName = formText(formData, "groupName").trim();
+  if (!UUID.test(expertId) || !UUID.test(institutionId) || !accessV2.isModuleCode(moduleCode) || groupName.length > 40) {
+    return { attempt: previous.attempt + 1, error: "failed" };
+  }
+  const result = await callAdminFunction(previous, "assign_expert", {
+    p_expert_id: expertId,
+    p_institution_id: institutionId,
+    p_module_code: moduleCode,
+    p_group_name: groupName || null,
+  });
+  return result.error === "invalidState" ? { ...result, error: "assignmentFailed" } : result;
+}
+
+/** Biriktirishni bekor qilish (tarix saqlanadi: `revoked_at`). */
+export async function revokeExpertAssignmentAction(previous: AdminActionState, formData: FormData): Promise<AdminActionState> {
+  const assignmentId = formText(formData, "assignmentId");
+  if (!UUID.test(assignmentId)) return { attempt: previous.attempt + 1, error: "failed" };
+  return callAdminFunction(previous, "revoke_expert_assignment", { p_id: assignmentId });
 }

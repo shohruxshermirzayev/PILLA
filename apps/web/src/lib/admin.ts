@@ -162,3 +162,54 @@ export async function loadUsers(
     })),
   };
 }
+
+/** Expert'ning modulga biriktirilishi (D-64): muassasa va ixtiyoriy guruh bo'yicha. */
+export interface ExpertAssignment {
+  id: string;
+  expertId: string;
+  moduleCode: string;
+  institutionId: string;
+  institutionLabel: string;
+  groupName: string | null;
+}
+
+/** Ko'rsatilgan Expert'larning faol biriktirishlari (Admin barchasini ko'radi — RLS `users.manage`). */
+export async function loadExpertAssignments(
+  session: SupabaseClient,
+  expertIds: string[],
+  locale: Locale,
+): Promise<{ ok: true; items: ExpertAssignment[] } | { ok: false }> {
+  if (expertIds.length === 0) return { ok: true, items: [] };
+  const { data, error } = await session
+    .from("expert_assignments")
+    .select("id, expert_id, module_code, institution_id, group_name, institution:institutions(name)")
+    .is("revoked_at", null)
+    .in("expert_id", expertIds)
+    .order("assigned_at", { ascending: true });
+  if (error) return { ok: false };
+  return {
+    ok: true,
+    items: (data ?? []).map((row) => {
+      const institution = (Array.isArray(row.institution) ? row.institution[0] : row.institution) as { name?: unknown } | null;
+      return {
+        id: String(row.id),
+        expertId: String(row.expert_id),
+        moduleCode: String(row.module_code),
+        institutionId: String(row.institution_id),
+        institutionLabel: localizedName(institution?.name, locale) ?? "",
+        groupName: row.group_name ? String(row.group_name) : null,
+      };
+    }),
+  };
+}
+
+/** Faol muassasalar (biriktirish formasi uchun), Adminning o'z seansi bilan. */
+export async function loadInstitutionOptions(session: SupabaseClient, locale: Locale): Promise<{ ok: true; items: { id: string; label: string }[] } | { ok: false }> {
+  const { data, error } = await session.from("institutions").select("id, name").eq("status", "active");
+  if (error) return { ok: false };
+  const items = (data ?? [])
+    .map((row) => ({ id: String(row.id), label: localizedName(row.name, locale) }))
+    .filter((row): row is { id: string; label: string } => row.label !== null)
+    .sort((a, b) => a.label.localeCompare(b.label, locale));
+  return { ok: true, items };
+}

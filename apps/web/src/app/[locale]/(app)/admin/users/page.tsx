@@ -2,12 +2,21 @@ import { accessV2 } from "@pilla/shared";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
-import { BlockForm, RecoveryCodeForm, RoleForms } from "@/components/admin/admin-forms";
+import { BlockForm, ExpertAssignments, RecoveryCodeForm, RoleForms } from "@/components/admin/admin-forms";
 import { AdminNav } from "@/components/admin/admin-nav";
 import { FormSkeleton } from "@/components/auth/auth-page";
 import { inputClass } from "@/components/forms/fields";
-import { loadUsers, USER_STATUSES, type UserStatus } from "@/lib/admin";
+import { loadExpertAssignments, loadInstitutionOptions, loadUsers, USER_STATUSES, type UserStatus } from "@/lib/admin";
 import { AdminUnavailable, requireAdmin } from "../guard";
+
+/** Baza modul kodi → interfeys kodi (`Home.modules` matnlari): kodlar ikki joyda belgilangan va o'zgarmaydi. */
+const MODULE_UI_CODE = {
+  pedagogical_observation: "pedagogy",
+  innovative_lessons: "integration",
+  linguistic_knowledge: "linguistics",
+  project_learning: "projects",
+  practice_portfolio: "practice",
+} as const;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -45,6 +54,16 @@ async function Users({
   const status = typeof search.status === "string" && (USER_STATUSES as readonly string[]).includes(search.status) ? (search.status as UserStatus) : null;
   const result = await loadUsers(guard.access.session, { query, status });
   if (!result.ok) return <AdminUnavailable />;
+  // Expert'larning modul biriktirishlari (D-64) va biriktirish formasi uchun muassasalar.
+  const experts = result.items.filter((user) => user.status === "active" && user.roles.includes("expert")).map((user) => user.id);
+  const [assignments, institutions] = await Promise.all([
+    loadExpertAssignments(guard.access.session, experts, guard.locale),
+    experts.length > 0 ? loadInstitutionOptions(guard.access.session, guard.locale) : Promise.resolve({ ok: true as const, items: [] }),
+  ]);
+  if (!assignments.ok || !institutions.ok) return <AdminUnavailable />;
+  const tm = await getTranslations("Home.modules");
+  const moduleLabel = (code: string) => tm(`${MODULE_UI_CODE[code as keyof typeof MODULE_UI_CODE] ?? "pedagogy"}.name`);
+  const modules = accessV2.MODULES.map((code) => ({ code, label: moduleLabel(code) }));
 
   return (
     <section aria-labelledby="users-title" className="mt-8">
@@ -99,6 +118,17 @@ async function Users({
                   </div>
                   {user.status === "active" && (
                     <RoleForms userId={user.id} roles={user.roles} assignable={[...accessV2.ROLES]} roleLabels={roleLabels} label={label} />
+                  )}
+                  {user.status === "active" && user.roles.includes("expert") && (
+                    <ExpertAssignments
+                      expertId={user.id}
+                      label={label}
+                      modules={modules}
+                      institutions={institutions.items}
+                      assignments={assignments.items
+                        .filter((item) => item.expertId === user.id)
+                        .map((item) => ({ id: item.id, moduleLabel: moduleLabel(item.moduleCode), institutionLabel: item.institutionLabel, groupName: item.groupName }))}
+                    />
                   )}
                 </div>
                 {!self && (

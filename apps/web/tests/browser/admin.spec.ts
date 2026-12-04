@@ -196,6 +196,64 @@ test("foydalanuvchilar: rol berish va olish, bloklash; Admin o'zini bloklay olma
   await expect(self.getByText(uz.Admin.errors.ownAccount)).toBeVisible();
 });
 
+test("ekspert biriktirish: Admin ekspertni modul, muassasa va guruhga biriktiradi; takror rad etiladi; bekor qilinadi", async ({ page }) => {
+  const a = uz.Admin.users.assignments;
+  const expert = await accounts.activeUser("asg");
+  const expertId = await accounts.userId(expert);
+  await accounts.query("insert into public.user_roles (user_id, role_code) values ($1, 'expert')", [expertId]);
+  const active = async () =>
+    (
+      await accounts.query<{ n: number }>(
+        "select count(*)::int as n from public.expert_assignments where expert_id = $1 and revoked_at is null",
+        [expertId],
+      )
+    )[0]!.n;
+
+  await signIn(page, adminUsername);
+  await page.getByLabel(uz.Mfa.code.label, { exact: true }).fill(await freshCode());
+  await page.getByRole("button", { name: uz.Mfa.verify.submit }).click();
+  await expect(page.getByRole("link", { name: uz.Account.home.adminLink })).toBeVisible();
+
+  await page.goto(`/uz/admin/users?q=${expert}`);
+  const row = page.locator("main li").filter({ hasText: expert }).first();
+  await expect(row.getByRole("heading", { name: a.title })).toBeVisible();
+  await expect(row.getByText(a.none)).toBeVisible();
+  await expectNoAxeViolations(page);
+
+  const moduleName = uz.Home.modules.pedagogy.name;
+  const assign = async () => {
+    await row.getByLabel(a.module, { exact: true }).selectOption({ label: moduleName });
+    await row.getByLabel(a.institution, { exact: true }).selectOption({ label: "Namangan davlat universiteti" });
+    await row.getByLabel(a.group, { exact: true }).fill("BT-21");
+    await row.getByRole("button", { name: a.assign, exact: true }).click();
+  };
+  const text = `${moduleName} — Namangan davlat universiteti, BT-21`;
+
+  await assign();
+  await expect(row.getByText(text, { exact: true })).toBeVisible();
+  await expect(row.getByText(a.none)).toHaveCount(0);
+  expect(await active()).toBe(1);
+
+  // Xuddi shu faol biriktirish ikkinchi marta yaratilmaydi (baza noyob indeksi).
+  await assign();
+  await expect(row.getByRole("alert")).toHaveText(uz.Admin.errors.assignmentFailed);
+  expect(await active()).toBe(1);
+  await expectNoAxeViolations(page);
+  await page.setViewportSize({ width: 360, height: 780 });
+  await expectNoHorizontalScroll(page);
+  await page.setViewportSize({ width: 1280, height: 720 });
+
+  // Bekor qilish: yozuv o'chirilmaydi, bekor qilingan deb belgilanadi.
+  await row.getByRole("button", { name: a.revoke.replace("{assignment}", text), exact: true }).click();
+  await expect(row.getByText(a.none)).toBeVisible();
+  expect(await active()).toBe(0);
+  const history = await accounts.query<{ n: number }>(
+    "select count(*)::int as n from public.expert_assignments where expert_id = $1 and revoked_at is not null and revoked_by is not null",
+    [expertId],
+  );
+  expect(history[0]!.n).toBe(1);
+});
+
 test("tiklash kodi: Admin kod yaratadi, foydalanuvchi kod bilan parolni o'zi o'rnatadi; Admin o'zi uchun kod ololmaydi", async ({ page, browser }) => {
   const username = await accounts.activeUser("recovery");
 

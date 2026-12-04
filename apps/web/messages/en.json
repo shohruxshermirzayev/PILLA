@@ -397,6 +397,16 @@
         "create": "Recovery code",
         "codeLabel": "One-time code (valid for 24 hours)",
         "codeNote": "The code is shown only now. Give it to the user in a secure way; a new code cancels the previous one."
+      },
+      "assignments": {
+        "title": "Module assignments",
+        "none": "No assignments: the expert can't see any student work.",
+        "module": "Module",
+        "institution": "Institution",
+        "group": "Group (optional)",
+        "assign": "Assign",
+        "revokeShort": "Revoke",
+        "revoke": "Revoke assignment: {assignment}"
       }
     },
     "statuses": {
@@ -413,7 +423,8 @@
       "invalidState": "The status has changed: refresh the page and try again.",
       "ownAccount": "This cannot be done to your own account.",
       "lastAdmin": "At least one active administrator must remain.",
-      "failed": "The action failed. Try again."
+      "failed": "The action failed. Try again.",
+      "assignmentFailed": "Couldn't assign: the user isn't an active expert, or this assignment already exists."
     }
   },
   "Portfolio": {
