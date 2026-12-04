@@ -2,6 +2,7 @@
 
 **Tayyorlangan:** 2026-12-04, Claude Code. **Kim uchun:** egasi (GitHub'da PR ochadi) va ko'rib chiquvchilar.
 **Qanday ishlatiladi:** har PR uchun «Base» va «Compare» ni tanlang, sarlavhani va tavsifni (````markdown bloki ichidagi matnni) qo'ying. Tartib muhim — keyingisini oldingisi `develop` ga birlashtirilgach oching.
+**Amaliy mashq:** hammasi `preview/p-i-local` branchida birlashtirib sinalgan (CI Run 172 ✅) — konflikt yechimlarini shu yerdan olish mumkin.
 **Umumiy qoida:** birlashtirish hech qaysi bazaga migratsiya qo'llamaydi. Har birlashtirishdan keyin `develop` da CI. Konfliktlar va yechimlar — COORDINATOR-AUDIT 12.4.5.
 
 | № | Compare → Base | Mazmun | Migratsiya | CI |
@@ -269,7 +270,7 @@ Konflikt: `docs/CHANGELOG.md` — ikkala qatorni saqlash.
 
 **Blast Radius:** database
 
-Konfliktlar: `apps/web/messages/*.json` (Observation va Integration — ikkalasini saqlash, keyin `pnpm i18n:cyrl`, `pnpm i18n:check`), `account-sections.tsx` (`MODULE_ROUTES = { pedagogy: "/observation", integration: "/integration" }`), `docs/CHANGELOG.md`. Batafsil — COORDINATOR-AUDIT 12.4.5.
+Konfliktlar: `apps/web/messages/*.json` (Observation va Integration — ikkalasini saqlash, keyin `pnpm i18n:cyrl`, `pnpm i18n:check`), `account-sections.tsx` (`MODULE_ROUTES = { pedagogy: "/observation", integration: "/integration" }` va har havolaga `aria-label` «Ochish: <modul>»; I testi shu nom bo'yicha), `docs/CHANGELOG.md`. Tayyor yechim — `preview/p-i-local` (`cbef18d`, `c38f517`; CI Run 172 ✅). Batafsil — COORDINATOR-AUDIT 12.4.5, 12.4.7.
 ````
 
 ---

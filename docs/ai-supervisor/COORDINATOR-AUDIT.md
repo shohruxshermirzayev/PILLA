@@ -528,9 +528,13 @@ Tartib: `develop` ← PL ← `fix/scroll-behavior` ← `fix/form-message-contras
 | auth | Konflikt: `docs/CHANGELOG.md` | «Tuzatildi» bo'limida ikkala qatorni saqlash |
 | I | Konflikt: `apps/web/messages/{uz,uz-Cyrl,ru,en}.json` | Fayl oxirida ikkita yangi nomlar fazosi (`Observation`, `Integration`) — ikkalasini saqlash; keyin `pnpm i18n:cyrl` va `pnpm i18n:check` |
 | I | Konflikt: `docs/CHANGELOG.md` (admin branch qatori bilan, «Qo'shildi» boshida) | Ikkala qatorni saqlash |
-| I | Konflikt: `apps/web/src/components/account/account-sections.tsx` | P (`pedagogy` → `/observation`, `Account.openModule`) va I (`integration` → `/integration`, `Integration.home.open`) bitta xaritaga: `const MODULE_ROUTES = { pedagogy: "/observation", integration: "/integration" } as const;` — havola matni `Account.openModule` (P kaliti), `Integration.home.open` kerak bo'lmay qoladi (i18n tekshiruvi ishlatilmagan kalitni ushlamaydi — qoldirish yoki olib tashlash). Havola rangi `text-primary` (kontrast) |
+| I | Konflikt: `apps/web/src/components/account/account-sections.tsx` | P (`pedagogy` → `/observation`, `Account.openModule`) va I (`integration` → `/integration`, `Integration.home.open`) bitta xaritaga: `const MODULE_ROUTES = { pedagogy: "/observation", integration: "/integration" } as const;` — havola matni `Account.openModule` (P kaliti), `Integration.home.open` kerak bo'lmay qoladi (i18n tekshiruvi ishlatilmagan kalitni ushlamaydi — qoldirish yoki olib tashlash). Havola rangi `text-primary` (kontrast). **Qo'shimcha (preview'da topildi):** endi ikkita bir xil «Ochish» havolasi — har biriga `aria-label={`${t("openModule")}: ${tm(`${module.code}.name`)}`}` (WCAG 2.5.3, ko'rinadigan matn nom boshida); I brauzer testi `I.home.open` o'rniga `«Ochish: <I nomi>»` bo'yicha bosadi (`c38f517`) |
 
 Avtomatik birlashadi: `supabase/tests/rls-defaults.test.ts`, `supabase/tests/support/api.ts`, `supabase/tests/support/database.ts` (`hint` o'zgarishi P va I da bir xil). CI test chegaralari: birlashgan `develop` da yangi sonlar bilan (S-7).
+
+#### 12.4.7. Preview branch — birlashtirishning amaliy mashqi (2026-12-04)
+
+`preview/p-i-local` (PL ustida; `develop`/`main` emas): 12.4.2 tartibida 7 ta branch haqiqiy birlashtirildi, konfliktlar 12.4.5 bo'yicha hal qilindi (`messages/*.json` — kalit bo'yicha 3 tomonlama birlashtirish, ikkala tomon o'zgartirgan kalit yo'q, 979 × 4). Topilma: «Ochish» havolalari (yuqorida). Natija: birlik 325, e2e 56, brauzer 82 (+1), PGlite 620 (+31), i18n 979×4; CI Run 172 ✅. Egasining 3000-port dev serveri shu branchdan ishlaydi (P va I bitta saytda). Haqiqiy PR'larni birlashtirishda shu natija kutiladi.
 
 #### 12.4.6. Asosiy lokal baza (2026-12-04)
 
