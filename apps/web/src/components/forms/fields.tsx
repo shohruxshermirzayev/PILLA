@@ -136,7 +136,9 @@ export function FormMessage({
   const color =
     tone === "error"
       ? "border-[color-mix(in_srgb,var(--danger)_45%,transparent)] bg-[color-mix(in_srgb,var(--danger)_8%,transparent)] text-danger"
-      : "border-[color-mix(in_srgb,var(--success)_45%,transparent)] bg-[color-mix(in_srgb,var(--success)_8%,transparent)] text-success";
+      : // Matn asosiy rangda: yashil matn yashil fon ustida sahifa fonida 4,5:1 ga yetmasdi (WCAG 1.4.3, axe). Holat —
+        // chegara va fon rangida.
+        "border-[color-mix(in_srgb,var(--success)_55%,transparent)] bg-[color-mix(in_srgb,var(--success)_8%,transparent)] text-ink";
   return (
     <div
       id={id}

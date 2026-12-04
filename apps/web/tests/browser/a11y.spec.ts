@@ -28,6 +28,26 @@ for (const scheme of ["light", "dark"] as const) {
       await audit(page);
     });
 
+    test("kirish sahifasi — muvaffaqiyat xabari bilan (ariza yuborildi, parol yangilandi)", async ({ page }) => {
+      for (const [query, text] of [["registered", uz.Auth.login.registered], ["recovered", uz.Auth.login.recovered]] as const) {
+        await page.goto(`/uz/login?${query}=1`);
+        await expect(page.getByRole("status").filter({ hasText: text })).toBeVisible();
+        await audit(page);
+      }
+    });
+
+    test("Admin portfoliosi — muvaffaqiyat xabari sahifa fonida", async ({ page }) => {
+      const username = await accounts.admin();
+      await page.goto("/uz/login");
+      await page.getByLabel(uz.Auth.fields.username.label, { exact: true }).fill(username);
+      await page.getByLabel(uz.Auth.fields.password.label, { exact: true }).fill(accounts.password);
+      await page.getByRole("button", { name: uz.Auth.login.submit, exact: true }).click();
+      await expect(page).toHaveURL(/\/uz\/app$/);
+      await page.goto("/uz/admin/portfolio?deleted=1");
+      await expect(page.getByRole("status").filter({ hasText: uz.Portfolio.admin.deleted })).toBeVisible();
+      await audit(page);
+    });
+
     test("kirish sahifasi — xato xabari bilan", async ({ page }) => {
       await page.goto("/uz/login");
       await audit(page);
