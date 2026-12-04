@@ -426,6 +426,16 @@ test("Admin boshqaruvi: qarorlar holat bo'yicha saralanadi va sahifalanadi — h
   // Mavjud bo'lmagan sahifa — tushuntirish (bo'sh ro'yxat emas).
   await page.goto("/uz/integration/review?page=999");
   await expect(page.getByText(r.pageEmpty)).toBeVisible();
+
+  // Telefon (360 px), 4 tilda: filtr va sahifalash gorizontal aylanmaydi.
+  await page.setViewportSize({ width: 360, height: 780 });
+  for (const [locale, messages] of [["uz", uz], ["uz-Cyrl", uzCyrl], ["ru", ru], ["en", en]] as const) {
+    await page.goto(`/${locale}/integration/review?page=2`);
+    await expect(page.getByRole("navigation", { name: messages.Integration.review.filterLabel })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: messages.Integration.review.pagerLabel })).toBeVisible();
+    await expectNoHorizontalScroll(page);
+  }
+  await expectNoAxeViolations(page);
 });
 
 /** Admin nomidan (aal2) baza funksiyasi. */
