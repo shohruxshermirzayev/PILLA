@@ -5,6 +5,9 @@ import { formatUzPhone } from "@pilla/shared";
 import { Link } from "@/i18n/navigation";
 import type { AccountProfile } from "@/lib/account";
 
+/** Ishlaydigan modullarning bo'limi (qolganlari «tez orada»): P — Pedagogik kuzatuv, I — Fanlararo integratsiya. */
+const MODULE_ROUTES = { pedagogy: "/observation", integration: "/integration" } as const;
+
 /** Hisob sahifasining bo'limlari (server komponentlari). */
 
 export function StatusPanel({
@@ -118,8 +121,8 @@ export function StudentHome({ firstName, roles, staff = false }: { firstName: st
               </span>
               <div>
                 <h3 className="font-semibold">{tm(`${module.code}.name`)}</h3>
-                {module.code === "pedagogy" ? (
-                  <Link href="/observation" className="mt-1.5 inline-flex min-h-11 items-center text-[0.95rem] font-medium text-primary underline-offset-4 hover:underline">
+                {module.code in MODULE_ROUTES ? (
+                  <Link href={MODULE_ROUTES[module.code as keyof typeof MODULE_ROUTES]} className="mt-1.5 inline-flex min-h-11 items-center text-[0.95rem] font-medium text-primary underline-offset-4 hover:underline">
                     {t("openModule")}
                   </Link>
                 ) : (

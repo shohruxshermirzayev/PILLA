@@ -25,6 +25,9 @@ const EXPECTED_TABLE_GRANTS = [
   'authenticated: SELECT on audit_logs',
   'authenticated: SELECT on audit_logs_masked',
   'authenticated: SELECT on expert_assignments',
+  // I moduli: muallif o'z rejalarini, Admin yoki biriktirilgan Expert topshirilganlarini o'qiydi (RLS); yozish — il_* funksiyalari.
+  'authenticated: SELECT on il_lesson_versions',
+  'authenticated: SELECT on il_lessons',
   'authenticated: SELECT on institutions',
   'authenticated: SELECT on my_registration_reviews',
   'authenticated: SELECT on permissions',
@@ -72,6 +75,10 @@ const EXPECTED_FUNCTION_GRANTS = [
   'authenticated: grant_role(uuid, text)',
   'authenticated: grant_sensitive_access(uuid, uuid, text, integer)',
   'authenticated: health()',
+  'authenticated: il_delete_lesson(uuid)',
+  'authenticated: il_review_lesson(uuid, text, text)',
+  'authenticated: il_save_lesson(uuid, integer, text, integer, text[], text, text, text[], jsonb, jsonb)',
+  'authenticated: il_submit_lesson(uuid, integer)',
   'authenticated: list_my_security_events(integer)',
   'authenticated: list_my_sessions()',
   'authenticated: po_add_note(uuid, integer, text, text)',
@@ -292,6 +299,8 @@ describe('standart himoya: RLS va ruxsatlar', () => {
       'authenticated: can_manage_portfolio()',
       'authenticated: can_review_practice_object(text)',
       'authenticated: has_permission(text, permission_scope)',
+      // I moduli: ko'rib chiquvchi tekshiruvi RLS siyosatida so'rov egasi nomidan bajariladi.
+      'authenticated: il_can_review(uuid)',
       'authenticated: is_active()',
       'authenticated: is_assigned_expert(uuid, text)',
       // P moduli: RLS siyosatlari va Storage siyosatlari ichida so'rov egasi nomidan bajariladi.
