@@ -10,6 +10,12 @@ import { z } from "zod";
  * Nomlarda `NEXT_PUBLIC_` yo'q: bu qiymatlar yig'ish paytida kodga yozib qo'yilmaydi, har bir muhitda
  * (lokal, sinov, ishchi) ishga tushirish paytida o'qiladi. Brauzerga hech biri avtomatik chiqmaydi.
  */
+/**
+ * Bo'sh qiymat "berilmagan" deb hisoblanadi: `KEY=` yozilgan joylash fayli yoki sinov serveri kalitni aniq
+ * o'chirib qo'yishi mumkin (Next.js mavjud o'zgaruvchini `.env*` fayllaridan to'ldirmaydi).
+ */
+const optional = <T extends z.ZodType>(schema: T) => z.preprocess((value) => (value === "" ? undefined : value), schema.optional());
+
 const serverEnvSchema = z.object({
   /** Supabase API manzili (lokalda: http://127.0.0.1:54321). */
   SUPABASE_URL: z.url({ protocol: /^https?$/ }),
@@ -19,13 +25,13 @@ const serverEnvSchema = z.object({
    * Maxfiy kalit: RLS'ni chetlab o'tadi. Faqat serverda, faqat aniq ro'yxatdagi Admin amallarida (D-30).
    * Hozircha hech qaysi amal uni ishlatmaydi, shuning uchun majburiy emas.
    */
-  SUPABASE_SECRET_KEY: z.string().min(20).optional(),
+  SUPABASE_SECRET_KEY: optional(z.string().min(20)),
   /**
    * Server oldida turgan ishonchli proksi-serverlar soni (odatda bitta: TLS'ni yakunlaydigan nginx yoki Caddy).
    * So'rov egasining IP manzili `X-Forwarded-For` ro'yxatining o'ngdan shuncha-inchi yozuvidan olinadi:
    * undan chapdagi yozuvlarni mijozning o'zi yozgan bo'lishi mumkin. Berilmasa — 1.
    */
-  TRUSTED_PROXY_COUNT: z.coerce.number().int().min(0).max(5).optional(),
+  TRUSTED_PROXY_COUNT: optional(z.coerce.number().int().min(0).max(5)),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

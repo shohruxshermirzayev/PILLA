@@ -188,6 +188,33 @@ export const CLEANUP_STEPS: readonly CleanupStep[] = [
     guarded: true,
     sql: 'delete from public.user_roles where user_id = any($1::uuid[]) or granted_by = any($1::uuid[]) or revoked_by = any($1::uuid[])',
   },
+  // P moduli: sinov hisoblarining kuzatuvlari (va ular yaratgan darslardagi barcha ishlar), darslari va versiyalari.
+  {
+    table: 'public.po_reviews',
+    optional: true,
+    guarded: false,
+    sql: 'delete from public.po_reviews where reviewer_id = any($1::uuid[]) or submission_id in (select s.id from public.po_submissions s where s.observation_id in (select o.id from public.po_observations o join public.po_lessons l on l.id = o.lesson_id where o.student_id = any($1::uuid[]) or l.created_by = any($1::uuid[])))',
+  },
+  { table: 'public.po_submissions', optional: true, guarded: false, sql: 'delete from public.po_submissions where observation_id in (select o.id from public.po_observations o join public.po_lessons l on l.id = o.lesson_id where o.student_id = any($1::uuid[]) or l.created_by = any($1::uuid[]))' },
+  { table: 'public.po_notes', optional: true, guarded: false, sql: 'delete from public.po_notes where observation_id in (select o.id from public.po_observations o join public.po_lessons l on l.id = o.lesson_id where o.student_id = any($1::uuid[]) or l.created_by = any($1::uuid[]))' },
+  { table: 'public.po_observations', optional: true, guarded: false, sql: 'delete from public.po_observations where id in (select o.id from public.po_observations o join public.po_lessons l on l.id = o.lesson_id where o.student_id = any($1::uuid[]) or l.created_by = any($1::uuid[]))' },
+  { table: 'public.po_lessons', optional: true, guarded: false, sql: 'delete from public.po_lessons where created_by = any($1::uuid[])' },
+  {
+    table: 'public.po_maps',
+    optional: true,
+    guarded: false,
+    sql: 'delete from public.po_maps m where m.created_by = any($1::uuid[]) and not exists (select 1 from public.po_lessons l where l.map_id = m.id) and not exists (select 1 from public.po_submissions s where s.map_id = m.id)',
+  },
+  { table: 'public.po_maps', optional: true, guarded: false, sql: 'update public.po_maps set created_by = null where created_by = any($1::uuid[])' },
+  { table: 'public.po_maps', optional: true, guarded: false, sql: 'update public.po_maps set approved_by = null where approved_by = any($1::uuid[])' },
+  {
+    table: 'public.po_rubrics',
+    optional: true,
+    guarded: false,
+    sql: 'delete from public.po_rubrics r where r.created_by = any($1::uuid[]) and not exists (select 1 from public.po_lessons l where l.rubric_id = r.id) and not exists (select 1 from public.po_submissions s where s.rubric_id = r.id)',
+  },
+  { table: 'public.po_rubrics', optional: true, guarded: false, sql: 'update public.po_rubrics set created_by = null where created_by = any($1::uuid[])' },
+  { table: 'public.po_rubrics', optional: true, guarded: false, sql: 'update public.po_rubrics set approved_by = null where approved_by = any($1::uuid[])' },
   { table: 'public.profiles', optional: false, guarded: true, sql: 'delete from public.profiles where id = any($1::uuid[])' },
 ];
 
