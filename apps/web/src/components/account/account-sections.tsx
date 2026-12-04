@@ -122,7 +122,12 @@ export function StudentHome({ firstName, roles, staff = false }: { firstName: st
               <div>
                 <h3 className="font-semibold">{tm(`${module.code}.name`)}</h3>
                 {module.code in MODULE_ROUTES ? (
-                  <Link href={MODULE_ROUTES[module.code as keyof typeof MODULE_ROUTES]} className="mt-1.5 inline-flex min-h-11 items-center text-[0.95rem] font-medium text-primary underline-offset-4 hover:underline">
+                  // Bir nechta «Ochish» havolasi: ekran o'quvchisi uchun modul nomi ham (ko'rinadigan matn nom boshida — WCAG 2.5.3).
+                  <Link
+                    href={MODULE_ROUTES[module.code as keyof typeof MODULE_ROUTES]}
+                    aria-label={`${t("openModule")}: ${tm(`${module.code}.name`)}`}
+                    className="mt-1.5 inline-flex min-h-11 items-center text-[0.95rem] font-medium text-primary underline-offset-4 hover:underline"
+                  >
                     {t("openModule")}
                   </Link>
                 ) : (

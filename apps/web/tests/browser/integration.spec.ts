@@ -41,7 +41,7 @@ test("talaba reja tuzadi va topshiradi; Admin qaytaradi; talaba tuzatadi; Admin 
   const title = `Fasllar va sonlar ${accounts.suffix}`;
 
   // Hisob sahifasidagi modul kartochkasidan bo'limga.
-  await student.getByRole("link", { name: I.home.open }).click();
+  await student.getByRole("link", { name: `${uz.Account.home.openModule}: ${uz.Home.modules.integration.name}` }).click();
   await expect(student).toHaveURL(/\/uz\/integration$/);
   await expect(student.getByRole("heading", { level: 1, name: I.title })).toBeVisible();
   await expect(student.getByText(I.home.empty)).toBeVisible();
