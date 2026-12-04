@@ -672,7 +672,8 @@
       "deleteConfirm": "Qoralama butunlay oʻchiriladi. Davom etasizmi?",
       "deleting": "Oʻchirilmoqda…",
       "back": "Mening rejalarim",
-      "deleted": "Qoralama oʻchirildi."
+      "deleted": "Qoralama oʻchirildi.",
+      "leaveConfirm": "Saqlanmagan oʻzgarishlar bor. Sahifadan chiqsangiz, ular yoʻqoladi. Chiqasizmi?"
     },
     "view": {
       "subjects": "Fanlar",

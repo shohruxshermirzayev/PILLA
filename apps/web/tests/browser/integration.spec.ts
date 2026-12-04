@@ -466,3 +466,52 @@ async function asUserAal2(userId: string, sql: string, params: unknown[]): Promi
     throw error;
   }
 }
+
+test("saqlanmagan o'zgarishlar: havola bosilsa tasdiq so'raladi (bekor qilinsa matn joyida), tab yopilsa ogohlantirish; saqlash ogohlantirmaydi", async ({ browser }) => {
+  const page = await signedIn(browser, await accounts.activeUser("il_leave"));
+  const dialogs: { type: string; message: string }[] = [];
+  let accept = false;
+  page.on("dialog", (dialog) => {
+    dialogs.push({ type: dialog.type(), message: dialog.message() });
+    void (accept ? dialog.accept() : dialog.dismiss());
+  });
+  const title = `Saqlanmagan reja ${accounts.suffix}`;
+  const mine = page.getByRole("navigation", { name: I.nav.label }).filter({ visible: true }).getByRole("link", { name: I.nav.mine });
+  // Next.js oldingi sahifani yashirin saqlaydi (Activity): faqat ko'rinib turgan maydon.
+  const visible = (label: string) => page.getByLabel(label, { exact: true }).filter({ visible: true });
+
+  // O'zgarishsiz sahifadan chiqish — so'rovsiz.
+  await page.goto("/uz/integration/new");
+  await mine.click();
+  await expect(page).toHaveURL(/\/uz\/integration$/);
+  expect(dialogs).toEqual([]);
+
+  // O'zgarish bor: bekor qilinsa sahifada qoladi va matn saqlanadi; tasdiqlansa chiqadi.
+  await page.goto("/uz/integration/new");
+  await visible(f.title).fill(title);
+  await mine.click();
+  await expect.poll(() => dialogs.length).toBe(1);
+  expect(dialogs[0]).toEqual({ type: "confirm", message: f.leaveConfirm });
+  await expect(page).toHaveURL(/\/uz\/integration\/new$/);
+  await expect(visible(f.title)).toHaveValue(title);
+  accept = true;
+  await mine.click();
+  await expect(page).toHaveURL(/\/uz\/integration$/);
+
+  // Saqlash (yo'naltirish bilan) — ogohlantirishsiz.
+  dialogs.length = 0;
+  await page.goto("/uz/integration/new");
+  await visible(f.title).fill(title);
+  await visible(I.subjects.music).check();
+  await visible(I.subjects.mathematics).check();
+  await page.getByRole("button", { name: f.save, exact: true }).filter({ visible: true }).click();
+  await expect(page).toHaveURL(/\/uz\/integration\/[0-9a-f-]{36}\?created=1$/);
+  await expect(page.getByText(f.created).filter({ visible: true })).toBeVisible();
+  expect(dialogs).toEqual([]);
+
+  // Tabni yopish: brauzer ogohlantirishi (beforeunload).
+  await visible(f.title).fill(`${title} (o'zgartirildi)`);
+  accept = false;
+  await page.close({ runBeforeUnload: true });
+  await expect.poll(() => dialogs.map((dialog) => dialog.type)).toContain("beforeunload");
+});

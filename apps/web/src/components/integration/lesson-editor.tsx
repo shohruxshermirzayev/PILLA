@@ -43,16 +43,62 @@ export function LessonEditor({
   const id = useId();
   const fields = lesson?.fields;
   const [state, action, pending] = useActionState<IntegrationActionState, FormData>(saveLessonAction, { attempt: 0 });
-  const [stages, setStages] = useState<StageDraft[]>(() =>
+  const [stages, setStagesRaw] = useState<StageDraft[]>(() =>
     (fields?.stages ?? []).map((stage) => ({ key: key(), title: stage.title, minutes: String(stage.minutes), activities: stage.activities, methods: stage.methods })),
   );
-  const [materials, setMaterials] = useState<MaterialDraft[]>(() =>
+  const [materials, setMaterialsRaw] = useState<MaterialDraft[]>(() =>
     (fields?.materials ?? []).map((material) => ({ key: key(), title: material.title, url: material.url ?? "", note: material.note })),
   );
   const message = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (state.error) message.current?.focus();
   }, [state]);
+
+  // Saqlanmagan o'zgarishlar himoyasi: tabni yopish/yangilash — brauzer ogohlantirishi; ilova ichidagi havola —
+  // tasdiqlash. Yuborish paytida (muvaffaqiyatli saqlashdan keyingi yo'naltirish) himoya o'chadi; saqlangach tozalanadi.
+  const [dirty, setDirty] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const setStages: typeof setStagesRaw = (value) => {
+    setStagesRaw(value);
+    setDirty(true);
+  };
+  const setMaterials: typeof setMaterialsRaw = (value) => {
+    setMaterialsRaw(value);
+    setDirty(true);
+  };
+  // Server javobi kelganda (render paytidagi moslashtirish — React tavsiyasi): yuborish tugadi; saqlangan bo'lsa toza.
+  const [handled, setHandled] = useState(state);
+  if (handled !== state) {
+    setHandled(state);
+    setSubmitting(false);
+    if (state.saved) setDirty(false);
+  }
+  const leaveText = tf("leaveConfirm");
+  const guarded = dirty && !submitting;
+  useEffect(() => {
+    if (!guarded) return;
+    const beforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    const click = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = (event.target as Element | null)?.closest?.("a[href]");
+      if (!(link instanceof HTMLAnchorElement) || link.target === "_blank" || link.hasAttribute("download")) return;
+      const url = new URL(link.href, window.location.href);
+      if (url.origin !== window.location.origin || (url.pathname === window.location.pathname && url.search === window.location.search)) return;
+      if (!window.confirm(leaveText)) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+    window.addEventListener("beforeunload", beforeUnload);
+    document.addEventListener("click", click, true);
+    return () => {
+      window.removeEventListener("beforeunload", beforeUnload);
+      document.removeEventListener("click", click, true);
+    };
+  }, [guarded, leaveText]);
 
   const revision = state.revision ?? lesson?.revision ?? 0;
   const invalid = (field: string) => (state.error === field ? true : undefined);
@@ -71,11 +117,12 @@ export function LessonEditor({
     event.preventDefault();
     const submitter = (event.nativeEvent as SubmitEvent).submitter;
     const data = new FormData(event.currentTarget, submitter instanceof HTMLButtonElement ? submitter : null);
+    setSubmitting(true);
     startTransition(() => action(data));
   };
 
   return (
-    <form onSubmit={submit} noValidate className="grid gap-8">
+    <form onSubmit={submit} onChange={() => setDirty(true)} noValidate className="grid gap-8">
       <input type="hidden" name="locale" value={locale} />
       {lesson && <input type="hidden" name="id" value={lesson.id} />}
       {lesson && <input type="hidden" name="revision" value={revision} />}

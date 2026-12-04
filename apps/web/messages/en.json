@@ -672,7 +672,8 @@
       "deleteConfirm": "The draft will be deleted permanently. Continue?",
       "deleting": "Deleting…",
       "back": "My plans",
-      "deleted": "Draft deleted."
+      "deleted": "Draft deleted.",
+      "leaveConfirm": "You have unsaved changes. They will be lost if you leave this page. Leave anyway?"
     },
     "view": {
       "subjects": "Subjects",
