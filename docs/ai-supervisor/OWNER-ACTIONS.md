@@ -23,7 +23,10 @@ docker exec supabase_db_pilla psql -U postgres -tAc "select count(*) from auth.u
 
 Orqaga qaytarish: `docker exec -i supabase_db_pilla psql -U postgres -X -v ON_ERROR_STOP=1 -1 < "$R/restore.sql"`.
 
-## 2. Q-1 — P migratsiyalarini asosiy lokal bazaga qo'llash (egasining tasdig'i kutilmoqda)
+## 2. Q-1 — P migratsiyalarini asosiy lokal bazaga qo'llash — ✅ BAJARILDI (2026-12-04 08:3x, egasi tasdiqladi)
+
+**Natija:** yangi zaxira `~/Dev/PILLA-backups/2026-12-04-0832-before-q1/` (`postgres.dump`, `globals.sql`, `SHA256SUMS` — tekshirildi, 74 jadval ma'lumoti); xeshlar `49a25f26…`, `39e22ee5…` mos; `supabase migration list` — faqat shu 2 ta kutilgan; `supabase migration up` (`127.0.0.1:54322`) — ikkalasi qo'llandi. Tekshiruv: 7 jadval (hammasida RLS), 7 siyosat, 26 funksiya, `search_path` qat'iy, `observation-media` yopiq, xarita/rubrika v1 `draft`; mavjud jadvallar qator sonlari o'zgarmagan; PostgREST endi `PGRST205` emas, anonimga `42501` qaytaradi. Kirgan foydalanuvchi bilan brauzerdagi tekshiruv — egasi (haqiqiy hisob parollari Claude'da yo'q va bo'lmasligi kerak). Quyidagi reja tarix sifatida saqlanadi.
+
 
 **Nega kerak:** brauzerdagi «Pedagogik kuzatuv bu serverda hali ishga tushirilmagan: maʼlumotlar bazasi tayyor emas» xabari to'g'ri. Dev server (3000) asosiy lokal stekka ulangan (`127.0.0.1:54321`); u yerda P migratsiyalari (`20261202100000`, `20261202100100`) qo'llanmagan — `po_` jadvallari 0 ta. Sinov stekida ikkalasi qo'llangan va P to'liq ishlaydi (brauzer testlari). Kodda xato yo'q; yetishmayotgani — sxema. Xabarni yashirish yoki soxta ma'lumot ko'rsatish to'g'ri yechim emas.
 

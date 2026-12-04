@@ -96,8 +96,8 @@ Asosiy oqimlar (2, 5–6, 8–14) sinov stekidagi avtomatik brauzer testlarida t
 | 4 | 4 til, a11y, 360 px | ✅ | Claude |
 | 5 | Migratsiyalar: xesh, bog'liqlik, rollback sinovi | ✅ | Claude |
 | 6 | Qo'llash, zaxira, orqaga qaytarish rejasi; asosiy baza nusxasida repetitsiya | ✅ (shu hujjat, migration-audit, OWNER-ACTIONS 2-bo'lim — 2026-12-04 repetitsiyasi: sxema farqi 0) | Claude |
-| 7 | Q-1 ruxsati (ekspertdan oldin yoki keyin — 3-bo'lim). **Busiz asosiy muhitda «ishga tushirilmagan» xabari qoladi** | ❌ | Egasi |
-| 8 | Zaxira va qo'llash | ❌ (7-banddan keyin, ~1 soat) | Egasi / Claude |
+| 7 | Q-1 ruxsati (ekspertdan oldin yoki keyin — 3-bo'lim) | ✅ 2026-12-04 (egasi) | Egasi |
+| 8 | Zaxira va qo'llash | ✅ 2026-12-04: zaxira `2026-12-04-0832-before-q1`, `supabase migration up`, tekshiruv (OWNER-ACTIONS 2) | Claude |
 | 9 | Ekspertni tanlash va paketni yuborish | ❌ | Egasi |
 | 10 | Ekspert xulosasi → tuzatish migratsiyasi → testlar | ❌ (9-banddan keyin; Claude ~1–2 kun) | Ekspert, Claude |
 | 11 | Haqiqiy dars videolari va yozma rozilik | ❌ | Egasi / mijoz |
@@ -105,7 +105,7 @@ Asosiy oqimlar (2, 5–6, 8–14) sinov stekidagi avtomatik brauzer testlarida t
 | 13 | Ekspertni P'ga biriktirish | ❌ (8-banddan va `feat/admin-expert-assignments` birlashtirilgandan keyin, 1 daqiqa) | Admin |
 | 14 | Asosiy muhitda qabul sinovi (6-bo'lim) | ❌ | Egasi + Claude |
 
-**Bajarilgani: 6 / 14.** Claude bajara oladigan qismning hammasi tayyor; qolgan 8 tasi egasi, ekspert yoki mijozga bog'liq.
+**Bajarilgani: 8 / 14.** Claude bajara oladigan qismning hammasi tayyor; qolgan 8 tasi egasi, ekspert yoki mijozga bog'liq.
 
 ## 8. Muddat (taxmin emas — bog'liqliklar bilan)
 

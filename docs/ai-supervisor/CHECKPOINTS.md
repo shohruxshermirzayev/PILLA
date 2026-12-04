@@ -2,6 +2,12 @@
 
 Yangilari yuqorida.
 
+## CP-15 — Q-1 asosiy lokal bazaga qo'llandi (2026-12-04, egasi tasdiqladi)
+
+- **Bajarildi:** yangi zaxira (`~/Dev/PILLA-backups/2026-12-04-0832-before-q1/`, SHA256 tekshirildi) → xeshlar mos → `supabase migration up` (faqat `20261202100000`, `20261202100100`; nishon `127.0.0.1:54322`) → tekshiruv: repetitsiya bilan aynan bir xil natija (7 jadval RLS bilan, 7 siyosat, 26 funksiya, kontent `draft`), mavjud ma'lumot o'zgarmagan; PostgREST yangi jadvallarni ko'radi (`42501` anonimga, avval `PGRST205`).
+- **Egasi tekshiradi:** `localhost:3000/uz/observation` — Admin bilan (`/manage`, `/manage/versions`) va talaba bilan. Claude haqiqiy hisoblar bilan kira olmaydi (parollar yo'q; asosiy bazaga test hisobi qo'shilmadi).
+- **Orqaga qaytarish** kerak bo'lsa: OWNER-ACTIONS 2.4.
+
 ## CP-14 — P funksional auditi, Q-1 repetitsiyasi asosiy baza nusxasida (2026-12-04)
 
 - **Nega avvalgi avtonom ish to'xtadi:** men P ni asosan yashil CI va mavjud testlarga qarab «tayyor» deb baholadim va «xavfsiz vazifalar tugadi» degan xulosa bilan yakuniy hisobot berdim. Har sahifa va har rol bo'yicha brauzer auditi qilinmagan edi — bu xato; endi bajarildi.
