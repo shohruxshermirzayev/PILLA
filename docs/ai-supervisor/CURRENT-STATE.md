@@ -3,7 +3,7 @@
 > Bu fayl ChatGPT nazoratchisi va keyingi Claude Code sessiyasi uchun. Maxfiy qiymatlar yozilmaydi.
 > Ziddiyat bo'lsa Git, kod va testlarning haqiqiy holati asosiy hisoblanadi.
 
-**Yangilangan:** 2026-12-04 (+0500), CP-15 — Q-1 asosiy lokal bazaga qo'llandi. Yakuniy hisobot: [FINAL-OVERNIGHT-REPORT.md](FINAL-OVERNIGHT-REPORT.md) 3-qism. P tayyorligi: [launch-readiness.md](../modules/pedagogical-observation/docs/launch-readiness.md).
+**Yangilangan:** 2026-12-04 (+0500), CP-16 — Q-1 qoldirildi; I auditi; I migratsiyasi tasdiq kutmoqda. Yakuniy hisobot: [FINAL-OVERNIGHT-REPORT.md](FINAL-OVERNIGHT-REPORT.md) 3-qism. P tayyorligi: [launch-readiness.md](../modules/pedagogical-observation/docs/launch-readiness.md).
 
 ## Branchlar va commitlar (hech biri `develop`/`main` ga merge qilinmagan)
 
@@ -14,14 +14,14 @@
 | `fix/p-functional-audit` (J-22 ustida) | `6d9aee0` | P funksional auditi (4 rol × 11 sahifa); biriktirilmagan Expert tushuntirishi; Expert baholash testi | ⏳ (CHECKPOINTS) |
 | `fix/auth-session-isolation` (P ustida) | `291edf1` | Auth: «seans eskirgan» holati; `SESSION_COOKIE_SCOPE`; test bazasi himoyasi (fail-closed) | Run 129 ✅ |
 | `docs/coordinator-audit` (`develop` ustida) | `410a857` | COORDINATOR-AUDIT (12.3, Q-6 regex'lari, 12.4 branchlar va birlashtirish mashqi) | Run 143 ✅ |
-| `feat/i-integration` (`feat/portfolio-launch` ustida) | `bfbf83a` | I moduli MVP — Fanlararo integratsiya (AI'siz); biriktirilgan Expert brauzer testi; qo'llanma | Run 139 ✅, 140 ✅ |
+| `feat/i-integration` (`feat/portfolio-launch` ustida) | `f31247c` | I MVP; funksional audit; qarorlar filtri va sahifalash; migratsiya rejasi; qo'llanma | ⏳ (CHECKPOINTS) |
 | `fix/form-message-contrast` (PL ustida) | `436e1c7` | Umumiy `FormMessage` muvaffaqiyat kontrasti | Run 136 ✅ |
 | `feat/admin-expert-assignments` (PL ustida) | `b27a121` | Admin → Foydalanuvchilar: ekspertni modul/muassasa/guruhga biriktirish (migratsiyasiz) | Run 142 ✅ |
 
 ## Muhit
 
 - **Asosiy papka** (`/Users/macbook/Dev/PILLA`) — dev server shu yerdan: doim P branchida (`fix/p-functional-audit`). Boshqa modul ishi — koordinator papkasida (`/Users/macbook/Dev/PILLA-KOORDINATOR`); hozir u `docs/coordinator-audit` da, toza.
-- Dev server (3000) — asosiy lokal stek `pilla` (`.env.local` zaxiradan tiklangan, A variant). P migratsiyalari asosiy bazaga qo'llangan (Q-1, 2026-12-04; zaxira `2026-12-04-0832-before-q1`).
+- Dev server (3000) — asosiy lokal stek `pilla` (`.env.local` zaxiradan tiklangan, A variant). P migratsiyalari asosiy bazaga qo'llangan (Q-1, 2026-12-04; zaxiralar `2026-12-04-0832-before-q1`, `2026-12-04-0839-after-q1` — ikkalasi tiklanib tekshirilgan). I migratsiyasi asosiy bazada yo'q (tasdiq kutmoqda).
 - Sinov steki `pilla_iso`: o'z JWT imzo kaliti (asosiy stekniki o'zgarmagan); sun'iy `sinov_admin` hisobi. Sozlamalar doimiy papkada: `/Users/macbook/Dev/PILLA-sinov-steki/` ([OWNER-ACTIONS.md](OWNER-ACTIONS.md) 4).
 - Asosiy baza: o'zgarmagan. To'liq zaxira olingan va tiklanishi tekshirilgan: `~/Dev/PILLA-backups/2026-12-03-before-q1/`. 26 ta test qoldig'ini o'chirish va Q-1 — egasi ruxsat bergan, lekin Claude Code'ning avtomatik xavfsizlik tekshiruvi rad etdi; tayyor buyruqlar — [OWNER-ACTIONS.md](OWNER-ACTIONS.md).
 

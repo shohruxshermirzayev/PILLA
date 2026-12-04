@@ -2,6 +2,12 @@
 
 Yangilari yuqorida.
 
+## CP-16 — Q-1 qoldirildi; I funksional auditi va Admin boshqaruvi; I migratsiyasi rejasi (2026-12-04)
+
+- **Q-1 bo'yicha keyingi so'rov** (migratsiyani hali qo'llamaslik va hisobot) kelganda Q-1 allaqachon qo'llangan edi (egasining avvalgi tasdig'i bilan). Hisobot berildi: fayllar, uchinchi migratsiya (I — `20261204100000`, faqat I branchida, qo'llanmagan), nishon (`127.0.0.1:54322`), 5 trigger, 10 siyosat, 2 seed qator. Yangi zaxira `~/Dev/PILLA-backups/2026-12-04-0839-after-q1/`; ikkala zaxira (oldin/keyin) tiklanib tekshirildi; joriy baza nusxasida orqaga qaytarish sinovi — sxema farqi 0. **Egasi qarori: Q-1 qoladi.**
+- **I auditi** (`feat/i-integration` `ef690c4`): 5 rol × 7 sahifa brauzerda — xato, bo'sh sahifa, singan havola yo'q; ruxsatlar matritsasi. Topilma: «Oxirgi qarorlar» faqat 30 ta — eskilarini topib bo'lmasdi → holatlar soni, filtr va sahifalash; oxirgi sahifadan keyin PostgREST xatosi (PGRST103) → tuzatildi (test ushladi). Biriktirishlarni o'qish xatosi endi yashirilmaydi. Lokal: tsc, ESLint, i18n 532×4, birlik 271, e2e 49, brauzer 59, PGlite 574 (+31), skaner.
+- **I migratsiyasi** — asosiy baza nusxasida repetitsiya ✅ (qo'llash, RLS, xulq, orqaga qaytarish — sxema farqi 0). Reja: `docs/modules/innovative-lessons/migration-plan.md` (`d5a3d9c`). **Asosiy bazaga qo'llanmagan — egasining tasdig'i kerak.** I interfeysini ko'rish uchun birlashtirishsiz yo'l: koordinator papkasidan 3001-portda dev server (reja 5-bo'lim).
+
 ## CP-15 — Q-1 asosiy lokal bazaga qo'llandi (2026-12-04, egasi tasdiqladi)
 
 - **Bajarildi:** yangi zaxira (`~/Dev/PILLA-backups/2026-12-04-0832-before-q1/`, SHA256 tekshirildi) → xeshlar mos → `supabase migration up` (faqat `20261202100000`, `20261202100100`; nishon `127.0.0.1:54322`) → tekshiruv: repetitsiya bilan aynan bir xil natija (7 jadval RLS bilan, 7 siyosat, 26 funksiya, kontent `draft`), mavjud ma'lumot o'zgarmagan; PostgREST yangi jadvallarni ko'radi (`42501` anonimga, avval `PGRST205`).
