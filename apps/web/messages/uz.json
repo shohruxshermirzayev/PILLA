@@ -693,7 +693,8 @@
       "readonly": "Reja koʻrib chiqilmoqda yoki tasdiqlangan — tahrirlab boʻlmaydi.",
       "versionsTitle": "Versiyalar tarixi",
       "versionsHint": "Har bir topshirilgan versiya oʻzgarmasdan saqlanadi; qaror va izoh shu versiyaga yoziladi.",
-      "version": "{version}-versiya"
+      "version": "{version}-versiya",
+      "noComment": "Izohsiz tasdiqlangan."
     },
     "review": {
       "title": "Koʻrib chiqish",

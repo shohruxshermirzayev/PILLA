@@ -117,7 +117,11 @@ export function ReviewComment({ lesson }: { lesson: IntegrationLesson }) {
         {tv("reviewComment")}
         {lesson.reviewedAt && <> · {tv("reviewedAt", { date: format.dateTime(new Date(lesson.reviewedAt), { dateStyle: "medium", timeStyle: "short" }) })}</>}
       </figcaption>
-      {lesson.reviewComment && <blockquote className="mt-2 leading-relaxed whitespace-pre-line">{lesson.reviewComment}</blockquote>}
+      {lesson.reviewComment ? (
+        <blockquote className="mt-2 leading-relaxed whitespace-pre-line">{lesson.reviewComment}</blockquote>
+      ) : (
+        <p className="mt-2 text-muted">{tv("noComment")}</p>
+      )}
     </figure>
   );
 }
@@ -153,7 +157,7 @@ export function VersionHistory({ lesson, versions }: { lesson: IntegrationLesson
                       {tv("reviewComment")}
                       {item.reviewedAt && <> · {tv("reviewedAt", { date: date(item.reviewedAt) })}</>}
                     </figcaption>
-                    {item.reviewComment ? <blockquote className="mt-2 leading-relaxed whitespace-pre-line">{item.reviewComment}</blockquote> : <p className="mt-2 text-muted">{tv("none")}</p>}
+                    {item.reviewComment ? <blockquote className="mt-2 leading-relaxed whitespace-pre-line">{item.reviewComment}</blockquote> : <p className="mt-2 text-muted">{tv("noComment")}</p>}
                   </figure>
                 )}
                 <LessonView

@@ -130,6 +130,8 @@ test("talaba reja tuzadi va topshiradi; Admin qaytaradi; talaba tuzatadi; Admin 
   // Versiyalar tarixi: har topshirish saqlangan, qaror shu versiyada; eski versiya mazmuni o'zgarmagan.
   await expect(history(student).getByRole("listitem")).toHaveCount(2);
   await expect(versionItem(student, 2)).toContainText(I.status.approved);
+  // Izohsiz tasdiqlash — bo'sh oyna emas, aniq matn (joriy holatda ham, 2-versiyada ham).
+  await expect(student.getByText(I.view.noComment).filter({ visible: true }).first()).toBeVisible();
   await expect(versionItem(student, 1)).toContainText(I.status.returned);
   await versionItem(student, 1).locator("summary").click();
   await expect(versionItem(student, 1).getByText("Bosqichlarda fanlar qanday bog'lanishini aniqroq yozing.")).toBeVisible();

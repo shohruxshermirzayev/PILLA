@@ -693,7 +693,8 @@
       "readonly": "The plan is in review or approved, so it can't be edited.",
       "versionsTitle": "Version history",
       "versionsHint": "Every submitted version is kept unchanged; the decision and comment are recorded against that version.",
-      "version": "Version {version}"
+      "version": "Version {version}",
+      "noComment": "Approved without a comment."
     },
     "review": {
       "title": "Review",
