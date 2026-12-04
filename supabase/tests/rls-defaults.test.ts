@@ -26,6 +26,7 @@ const EXPECTED_TABLE_GRANTS = [
   'authenticated: SELECT on audit_logs_masked',
   'authenticated: SELECT on expert_assignments',
   // I moduli: muallif o'z rejalarini, Admin yoki biriktirilgan Expert topshirilganlarini o'qiydi (RLS); yozish — il_* funksiyalari.
+  'authenticated: SELECT on il_lesson_versions',
   'authenticated: SELECT on il_lessons',
   'authenticated: SELECT on institutions',
   'authenticated: SELECT on my_registration_reviews',

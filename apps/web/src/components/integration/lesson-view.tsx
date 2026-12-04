@@ -1,10 +1,10 @@
 import { useFormatter, useTranslations } from "next-intl";
-import type { IntegrationLesson } from "@/lib/integration/server";
+import type { IntegrationLesson, LessonVersion } from "@/lib/integration/server";
 import { totalMinutes } from "@/lib/integration/shared";
-import { sectionTitleClass, SubjectChips } from "./ui";
+import { sectionTitleClass, StatusBadge, SubjectChips } from "./ui";
 
 /** Rejaning to'liq ko'rinishi (faqat o'qish): muallif — topshirilgan/tasdiqlangan holatda, ko'rib chiquvchi — har doim. */
-export function LessonView({ lesson }: { lesson: IntegrationLesson }) {
+export function LessonView({ lesson, idPrefix = "il" }: { lesson: IntegrationLesson; idPrefix?: string }) {
   const t = useTranslations("Integration");
   const tv = useTranslations("Integration.view");
   const format = useFormatter();
@@ -24,15 +24,15 @@ export function LessonView({ lesson }: { lesson: IntegrationLesson }) {
         </div>
       </dl>
 
-      <section aria-labelledby="il-objective">
-        <h2 id="il-objective" className={sectionTitleClass}>
+      <section aria-labelledby={`${idPrefix}-objective`}>
+        <h2 id={`${idPrefix}-objective`} className={sectionTitleClass}>
           {tv("objective")}
         </h2>
         <div className="mt-3 max-w-[70ch] leading-relaxed whitespace-pre-line">{lesson.objective || none}</div>
       </section>
 
-      <section aria-labelledby="il-competencies">
-        <h2 id="il-competencies" className={sectionTitleClass}>
+      <section aria-labelledby={`${idPrefix}-competencies`}>
+        <h2 id={`${idPrefix}-competencies`} className={sectionTitleClass}>
           {tv("competencies")}
         </h2>
         {lesson.competencies.length > 0 ? (
@@ -46,8 +46,8 @@ export function LessonView({ lesson }: { lesson: IntegrationLesson }) {
         )}
       </section>
 
-      <section aria-labelledby="il-stages">
-        <h2 id="il-stages" className={sectionTitleClass}>
+      <section aria-labelledby={`${idPrefix}-stages`}>
+        <h2 id={`${idPrefix}-stages`} className={sectionTitleClass}>
           {tv("stages")}{" "}
           <span className="font-sans text-base font-normal text-muted">({t("form.total", { minutes: totalMinutes(lesson.stages) })})</span>
         </h2>
@@ -75,8 +75,8 @@ export function LessonView({ lesson }: { lesson: IntegrationLesson }) {
         )}
       </section>
 
-      <section aria-labelledby="il-materials">
-        <h2 id="il-materials" className={sectionTitleClass}>
+      <section aria-labelledby={`${idPrefix}-materials`}>
+        <h2 id={`${idPrefix}-materials`} className={sectionTitleClass}>
           {tv("materials")}
         </h2>
         {lesson.materials.length > 0 ? (
@@ -119,5 +119,52 @@ export function ReviewComment({ lesson }: { lesson: IntegrationLesson }) {
       </figcaption>
       {lesson.reviewComment && <blockquote className="mt-2 leading-relaxed whitespace-pre-line">{lesson.reviewComment}</blockquote>}
     </figure>
+  );
+}
+
+/**
+ * Versiyalar tarixi: har bir topshirilgan versiya (o'zgarmas nusxa) va unga berilgan qaror, eng yangisi birinchi.
+ * Mazmun yopiq bo'limda — ochilganda o'sha versiyaning to'liq ko'rinishi.
+ */
+export function VersionHistory({ lesson, versions }: { lesson: IntegrationLesson; versions: LessonVersion[] }) {
+  const tv = useTranslations("Integration.view");
+  const format = useFormatter();
+  if (versions.length === 0) return null;
+  const date = (value: string) => format.dateTime(new Date(value), { dateStyle: "medium", timeStyle: "short" });
+  return (
+    <section aria-labelledby="il-versions">
+      <h2 id="il-versions" className={sectionTitleClass}>
+        {tv("versionsTitle")}
+      </h2>
+      <p className="mt-1 text-sm text-muted">{tv("versionsHint")}</p>
+      <ol className="mt-4 grid gap-3">
+        {versions.map((item) => (
+          <li key={item.version} className="rounded-2xl border border-line bg-surface">
+            <details>
+              <summary className="flex min-h-11 cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3">
+                <span className="font-medium">{tv("version", { version: item.version })}</span>
+                <span className="text-sm text-muted">{tv("submittedAt", { date: date(item.submittedAt) })}</span>
+                <StatusBadge status={item.decision ?? "submitted"} />
+              </summary>
+              <div className="grid gap-6 border-t border-line px-5 py-4">
+                {item.decision && (
+                  <figure className="rounded-xl border border-line bg-surface-2 px-4 py-3">
+                    <figcaption className="text-sm font-medium text-muted">
+                      {tv("reviewComment")}
+                      {item.reviewedAt && <> · {tv("reviewedAt", { date: date(item.reviewedAt) })}</>}
+                    </figcaption>
+                    {item.reviewComment ? <blockquote className="mt-2 leading-relaxed whitespace-pre-line">{item.reviewComment}</blockquote> : <p className="mt-2 text-muted">{tv("none")}</p>}
+                  </figure>
+                )}
+                <LessonView
+                  idPrefix={`il-v${item.version}`}
+                  lesson={{ ...lesson, ...item.content, status: item.decision ?? "submitted", submittedAt: null, reviewedAt: item.reviewedAt, reviewComment: item.reviewComment }}
+                />
+              </div>
+            </details>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }

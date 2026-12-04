@@ -689,7 +689,10 @@
       "reviewedAt": "Reviewed {date}",
       "submittedAt": "Submitted {date}",
       "author": "Author",
-      "readonly": "The plan is in review or approved, so it can't be edited."
+      "readonly": "The plan is in review or approved, so it can't be edited.",
+      "versionsTitle": "Version history",
+      "versionsHint": "Every submitted version is kept unchanged; the decision and comment are recorded against that version.",
+      "version": "Version {version}"
     },
     "review": {
       "title": "Review",

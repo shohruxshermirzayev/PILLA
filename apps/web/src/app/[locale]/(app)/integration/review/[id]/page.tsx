@@ -4,11 +4,11 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/auth/auth-page";
 import { ReviewLessonForm } from "@/components/integration/lesson-forms";
-import { LessonView, ReviewComment } from "@/components/integration/lesson-view";
+import { LessonView, ReviewComment, VersionHistory } from "@/components/integration/lesson-view";
 import { IntegrationNav, pageClass, sectionTitleClass, StatusBadge, titleClass } from "@/components/integration/ui";
 import { IntegrationUnavailable } from "@/components/integration/unavailable";
 import { Link } from "@/i18n/navigation";
-import { loadAuthorName, loadLesson, requireIntegrationUser } from "@/lib/integration/server";
+import { loadAuthorName, loadLesson, loadVersions, requireIntegrationUser } from "@/lib/integration/server";
 import { isUuid, PLACEHOLDER_ID } from "@/lib/integration/shared";
 
 export function generateStaticParams() {
@@ -43,7 +43,8 @@ async function ReviewLesson({ params }: { params: PageProps<"/[locale]/integrati
   // Ko'rib chiquvchi o'z rejasini va (RLS bo'yicha) ko'rinmaydigan rejani ko'rmaydi.
   if (!lesson || lesson.authorId === access.userId || lesson.status === "draft") notFound();
   const t = await getTranslations("Integration");
-  const author = await loadAuthorName(access.session, lesson.authorId);
+  const [author, versions] = await Promise.all([loadAuthorName(access.session, lesson.authorId), loadVersions(access.session, lesson.id)]);
+  if (!versions.ok) return <IntegrationUnavailable />;
 
   return (
     <>
@@ -68,6 +69,9 @@ async function ReviewLesson({ params }: { params: PageProps<"/[locale]/integrati
       </div>
       <div className="mt-8">
         <LessonView lesson={lesson} />
+      </div>
+      <div className="mt-10">
+        <VersionHistory lesson={lesson} versions={versions.value} />
       </div>
       {lesson.status === "submitted" && (
         <section aria-labelledby="il-decision" className="mt-10">

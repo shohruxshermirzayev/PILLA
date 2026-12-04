@@ -4,7 +4,8 @@ import { asRole, createProfile, createTestDatabase, expectFailure, type TestData
 /**
  * I moduli — Fanlararo integratsiya (supabase/migrations/20261204100000_innovative_lessons.sql). Birinchi versiya
  * AI'siz (D-63): talaba integratsiyalashgan dars rejasini tuzadi va topshiradi; Admin yoki modulga biriktirilgan
- * Expert tasdiqlaydi yoki izoh bilan qaytaradi.
+ * Expert tasdiqlaydi yoki izoh bilan qaytaradi. Har bir topshirilgan versiya qarori bilan saqlanadi
+ * (20261204110000_il_lesson_versions.sql).
  */
 const MODULE = 'innovative_lessons';
 const NOT_FOUND = 'PL001';
@@ -184,5 +185,46 @@ describe('I moduli: integratsiyalashgan dars rejalari', () => {
     expect(anon.code).toBe('42501');
     const update = await expectFailure(db, () => as(w.author, () => db.query("update public.il_lessons set status = 'approved'")));
     expect(update.code).toBe('42501');
+  });
+
+  it("versiyalar: har topshirish o'zgarmas nusxa, qaror shu versiyaga yoziladi; ko'rish huquqi rejaning o'zidek", async () => {
+    const w = await world();
+    const versions = (userId: string) =>
+      as(userId, () =>
+        db.query<{ version: number; topic: string; decision: string | null; review_comment: string | null; reviewed_by: string | null }>(
+          "select version, content->>'topic' as topic, decision, review_comment, reviewed_by::text from public.il_lesson_versions order by version",
+        ),
+      );
+    const draft = await as(w.author, () => save(null, null));
+    expect(await versions(w.author)).toEqual([]);
+
+    await as(w.author, () => submit(draft.id, 0));
+    expect(await versions(w.author)).toEqual([{ version: 1, topic: 'Fasllar', decision: null, review_comment: null, reviewed_by: null }]);
+    await as(w.expert, () => review(draft.id, 'returned', "Bosqichlarda fanlar bog'lanishini aniqroq yozing."));
+    const [returned] = await as(w.author, () => db.query<{ revision: number }>('select revision from public.il_lessons'));
+    const edited = await as(w.author, () => save(draft.id, returned!.revision, lesson({ topic: 'Fasllar va sonlar' })));
+    await as(w.author, () => submit(draft.id, edited.revision));
+    await as(w.admin, () => review(draft.id, 'approved', null));
+
+    const expected = [
+      { version: 1, topic: 'Fasllar', decision: 'returned', review_comment: "Bosqichlarda fanlar bog'lanishini aniqroq yozing.", reviewed_by: w.expert },
+      { version: 2, topic: 'Fasllar va sonlar', decision: 'approved', review_comment: null, reviewed_by: w.admin },
+    ];
+    // Muallif, Admin va biriktirilgan Expert — ikkala versiya; boshqa talaba va biriktirilmagan Expert — hech narsa.
+    expect(await versions(w.author)).toEqual(expected);
+    expect(await versions(w.admin)).toEqual(expected);
+    expect(await versions(w.expert)).toEqual(expected);
+    expect(await versions(w.peer)).toEqual([]);
+    expect(await versions(w.other)).toEqual([]);
+
+    // Yozish faqat trigger orqali: to'g'ridan-to'g'ri o'zgartirish, qo'shish va o'chirish rad etiladi; anon ko'rmaydi.
+    for (const sql of [
+      "update public.il_lesson_versions set content = '{}'::jsonb",
+      "delete from public.il_lesson_versions",
+      `insert into public.il_lesson_versions (lesson_id, version, content) values ('${draft.id}', 3, '{}'::jsonb)`,
+    ]) {
+      expect((await expectFailure(db, () => as(w.author, () => db.query(sql)))).code).toBe('42501');
+    }
+    expect((await expectFailure(db, () => asRole(db, { role: 'anon' }, () => db.query('select count(*) from public.il_lesson_versions')))).code).toBe('42501');
   });
 });

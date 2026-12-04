@@ -87,7 +87,7 @@ test("talaba reja tuzadi va topshiradi; Admin qaytaradi; talaba tuzatadi; Admin 
   await admin.getByRole("link", { name: title }).click();
   await expect(admin.getByRole("heading", { level: 1, name: title })).toBeVisible();
   await expect(admin.getByText(I.subjects.natural_science).first()).toBeVisible();
-  await expect(admin.getByText("Kirish: fasllar haqida suhbat")).toBeVisible();
+  await expect(admin.getByText("Kirish: fasllar haqida suhbat").first()).toBeVisible();
   await admin.getByLabel(I.review.return, { exact: true }).check();
   await admin.getByRole("button", { name: I.review.submit }).click();
   await expect(admin.locator("form [role=alert]")).toHaveText(I.errors.comment);
@@ -101,7 +101,7 @@ test("talaba reja tuzadi va topshiradi; Admin qaytaradi; talaba tuzatadi; Admin 
   await student.goto(lessonUrl);
   await expect(status(student, "returned")).toBeVisible();
   await expect(student.getByText(f.returnedNotice)).toBeVisible();
-  await expect(student.getByText("Bosqichlarda fanlar qanday bog'lanishini aniqroq yozing.")).toBeVisible();
+  await expect(student.getByText("Bosqichlarda fanlar qanday bog'lanishini aniqroq yozing.").first()).toBeVisible();
   await student.getByRole("button", { name: f.addMaterial }).click();
   await student.getByLabel(f.materialTitle, { exact: true }).fill("Fasllar jadvali");
   await student.getByLabel(f.materialUrl, { exact: false }).fill("https://example.org/fasllar");
@@ -112,6 +112,11 @@ test("talaba reja tuzadi va topshiradi; Admin qaytaradi; talaba tuzatadi; Admin 
   await admin.goto("/uz/integration/review");
   await admin.getByRole("link", { name: title }).click();
   await expect(admin.getByRole("link", { name: /https:\/\/example\.org\/fasllar/ })).toBeVisible();
+  // Ko'rib chiquvchi oldingi versiyani va o'z izohini ko'radi (versiyalar tarixi).
+  const history = (page: Page) => page.getByRole("region", { name: I.view.versionsTitle });
+  const versionItem = (page: Page, version: number) => history(page).getByRole("listitem").filter({ hasText: I.view.version.replace("{version}", String(version)) });
+  await expect(versionItem(admin, 2)).toContainText(I.status.submitted);
+  await expect(versionItem(admin, 1)).toContainText(I.status.returned);
   await admin.getByLabel(I.review.approve, { exact: true }).check();
   await admin.getByRole("button", { name: I.review.submit }).click();
   await expect(admin.getByText(I.review.decided)).toBeVisible();
@@ -121,6 +126,16 @@ test("talaba reja tuzadi va topshiradi; Admin qaytaradi; talaba tuzatadi; Admin 
   await expect(status(student, "approved")).toBeVisible();
   await student.getByRole("link", { name: title }).click();
   await expect(student.getByText(I.view.readonly)).toBeVisible();
+
+  // Versiyalar tarixi: har topshirish saqlangan, qaror shu versiyada; eski versiya mazmuni o'zgarmagan.
+  await expect(history(student).getByRole("listitem")).toHaveCount(2);
+  await expect(versionItem(student, 2)).toContainText(I.status.approved);
+  await expect(versionItem(student, 1)).toContainText(I.status.returned);
+  await versionItem(student, 1).locator("summary").click();
+  await expect(versionItem(student, 1).getByText("Bosqichlarda fanlar qanday bog'lanishini aniqroq yozing.")).toBeVisible();
+  await expect(versionItem(student, 1).getByText("Fasllar jadvali")).toHaveCount(0);
+  await versionItem(student, 2).locator("summary").click();
+  await expect(versionItem(student, 2).getByRole("link", { name: /https:\/\/example\.org\/fasllar/ })).toBeVisible();
   await expectNoAxeViolations(student);
 });
 
@@ -192,7 +207,7 @@ test("I moduliga biriktirilgan Expert o'z muassasasi talabasining rejasini ko'ra
 
   await student.reload();
   await expect(status(student, "returned")).toBeVisible();
-  await expect(student.getByText("Ikkinchi bosqichda matematika qismini kengaytiring.")).toBeVisible();
+  await expect(student.getByText("Ikkinchi bosqichda matematika qismini kengaytiring.").first()).toBeVisible();
 });
 
 test("biriktirilmagan Expert ko'rib chiqish bo'limini ko'rmaydi", async ({ browser }) => {

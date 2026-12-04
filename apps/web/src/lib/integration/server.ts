@@ -80,6 +80,44 @@ const COLUMNS =
 
 const str = (value: unknown) => (typeof value === "string" ? value : null);
 
+/** Rejaning topshirilgan versiyasi (o'zgarmas nusxa) va unga berilgan qaror. */
+export interface LessonVersion {
+  version: number;
+  content: LessonFields;
+  submittedAt: string;
+  decision: "approved" | "returned" | null;
+  reviewComment: string | null;
+  reviewedAt: string | null;
+}
+
+/** Versiyalar, eng yangisi birinchi (RLS: muallif yoki ko'rib chiquvchi; boshqalar uchun bo'sh). */
+export async function loadVersions(session: SupabaseClient, lessonId: string): Promise<Loaded<LessonVersion[]>> {
+  const { data, error } = await session
+    .from("il_lesson_versions")
+    .select("version, content, submitted_at, decision, review_comment, reviewed_at")
+    .eq("lesson_id", lessonId)
+    .order("version", { ascending: false })
+    .limit(100);
+  if (error) return failed("loadVersions", error);
+  return {
+    ok: true,
+    value: ((data ?? []) as Record<string, unknown>[]).map((row) => {
+      const content = toLesson({ ...((row.content ?? {}) as Record<string, unknown>), id: "", author_id: "", created_at: "", updated_at: "" });
+      return {
+        version: Number(row.version),
+        content: {
+          title: content.title, grade: content.grade, subjects: content.subjects, topic: content.topic,
+          objective: content.objective, competencies: content.competencies, stages: content.stages, materials: content.materials,
+        },
+        submittedAt: String(row.submitted_at),
+        decision: row.decision === "approved" || row.decision === "returned" ? row.decision : null,
+        reviewComment: str(row.review_comment),
+        reviewedAt: str(row.reviewed_at),
+      };
+    }),
+  };
+}
+
 function toLesson(row: Record<string, unknown>): IntegrationLesson {
   const status = LESSON_STATUSES.includes(row.status as LessonStatus) ? (row.status as LessonStatus) : "draft";
   const stages = Array.isArray(row.stages) ? (row.stages as Record<string, unknown>[]) : [];

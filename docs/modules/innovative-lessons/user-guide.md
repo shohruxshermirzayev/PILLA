@@ -22,12 +22,14 @@
 
 **Holatlar.** Qoralama → Ko'rib chiqilmoqda → Qaytarilgan (izoh bilan; tuzatib qayta topshirasiz) yoki Tasdiqlangan (faqat ko'rish). Qoralamani o'chirish mumkin; topshirilganini — yo'q.
 
+**Versiyalar tarixi.** Har topshirishda rejangizning nusxasi saqlanadi va o'zgarmaydi; ko'rib chiquvchining qarori va izohi shu versiyaga yoziladi. Reja sahifasining pastida «Versiyalar tarixi» — versiyani bosib, o'sha paytdagi mazmunni va izohni ko'rasiz. Qoralamadagi oraliq saqlashlar versiya hisoblanmaydi.
+
 ## Admin va biriktirilgan ekspert
 
 **Ko'rib chiqish.** Bo'lim menyusidagi «Ko'rib chiqish» (Admin yoki I moduliga biriktirilgan ekspertga ko'rinadi):
 - «Kutayotganlar» — topshirilgan rejalar (eng eskisi birinchi).
 - «Qarorlar» — barcha tasdiqlangan va qaytarilgan rejalar (eng yangisi birinchi). Filtr: «Hammasi», «Tasdiqlangan», «Qaytarilgan» (qavsda soni); 20 tadan sahifalab — «Keyingi sahifa» / «Oldingi sahifa».
-- Rejani oching → to'liq mazmun → **Qaror**: «Tasdiqlash» yoki «Izoh bilan qaytarish» (izoh majburiy, kamida 10 belgi) → «Qarorni saqlash».
+- Rejani oching → to'liq mazmun va «Versiyalar tarixi» (oldingi versiyalar va berilgan izohlar) → **Qaror**: «Tasdiqlash» yoki «Izoh bilan qaytarish» (izoh majburiy, kamida 10 belgi) → «Qarorni saqlash».
 - O'z rejangizni ko'rib chiqa olmaysiz.
 
 **Ekspertni biriktirish.** Ekspert faqat I moduliga (kod `innovative_lessons`) muassasa (va ixtiyoriy guruh) bo'yicha biriktirilgan bo'lsa, o'sha muassasa talabalarining rejalarini ko'radi. Biriktirish — Admin → Foydalanuvchilar → ekspert qatorida «Modullarga biriktirish» (modul «Fanlararo integratsiya», muassasa, ixtiyoriy guruh). Bu interfeys `feat/admin-expert-assignments` branchida; u birlashtirilguncha bu branchda bazadagi `public.assign_expert(ekspert, muassasa, 'innovative_lessons', guruh)` funksiyasi (Admin seansi bilan) ishlatiladi.

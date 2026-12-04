@@ -5,11 +5,11 @@ import { Suspense } from "react";
 import { FormSkeleton } from "@/components/auth/auth-page";
 import { LessonEditor } from "@/components/integration/lesson-editor";
 import { DeleteLessonForm } from "@/components/integration/lesson-forms";
-import { LessonView, ReviewComment } from "@/components/integration/lesson-view";
+import { LessonView, ReviewComment, VersionHistory } from "@/components/integration/lesson-view";
 import { IntegrationNav, Notice, pageClass, StatusBadge, titleClass } from "@/components/integration/ui";
 import { IntegrationUnavailable } from "@/components/integration/unavailable";
 import { Link } from "@/i18n/navigation";
-import { loadLesson, requireIntegrationUser } from "@/lib/integration/server";
+import { loadLesson, loadVersions, requireIntegrationUser } from "@/lib/integration/server";
 import { isEditable, isUuid, PLACEHOLDER_ID } from "@/lib/integration/shared";
 
 export function generateStaticParams() {
@@ -42,6 +42,8 @@ async function Lesson({ params, searchParams }: { params: PageProps<"/[locale]/i
   if (!loaded.ok) return <IntegrationUnavailable />;
   const lesson = loaded.value;
   if (!lesson) notFound();
+  const versions = await loadVersions(access.session, lesson.id);
+  if (!versions.ok) return <IntegrationUnavailable />;
   const t = await getTranslations("Integration");
   const search = await searchParams;
   const mine = lesson.authorId === access.userId;
@@ -81,6 +83,9 @@ async function Lesson({ params, searchParams }: { params: PageProps<"/[locale]/i
         ) : (
           <LessonView lesson={lesson} />
         )}
+      </div>
+      <div className="mt-10">
+        <VersionHistory lesson={lesson} versions={versions.value} />
       </div>
     </>
   );

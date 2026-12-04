@@ -26,7 +26,7 @@ Fanlar (14) va metodlar (14) ro'yxati — interfeys uchun ma'lumotnoma, rasmiy s
 | Matnlar | `messages/*.json` → `Integration` (uz, ru, en; uz-Cyrl generator bilan) |
 | Kirish nuqtasi | Hisob sahifasidagi modul kartochkasi: «Bo'limni ochish» (`components/account/account-sections.tsx`) |
 
-**Ma'lumot modeli:** `public.il_lessons` — bitta jadval. Bosqichlar va materiallar `jsonb` (bazada `il_stages_valid`, `il_materials_valid` bilan tekshiriladi). Holatlar: `draft → submitted → (returned → submitted)* → approved`. Reviziya (`revision`) — boshqa oynadagi o'zgarish ustidan yozilmaydi (`PL002`, hint `stale`).
+**Ma'lumot modeli:** `public.il_lessons` — bitta jadval. Bosqichlar va materiallar `jsonb` (bazada `il_stages_valid`, `il_materials_valid` bilan tekshiriladi). Holatlar: `draft → submitted → (returned → submitted)* → approved`. Reviziya (`revision`) — boshqa oynadagi o'zgarish ustidan yozilmaydi (`PL002`, hint `stale`). **Versiyalar** (`20261204110000_il_lesson_versions.sql`): `public.il_lesson_versions` — har topshirishdagi o'zgarmas nusxa (`content`) va unga berilgan qaror (`decision`, `review_comment`, `reviewed_by`); `il_lessons.status` o'zgarganda trigger yozadi (MODULE_SPECIFICATIONS: «har bir versiya saqlanadi»). Qoralamadagi oraliq saqlashlar versiya emas. Ko'rish — rejaning o'zidek (RLS); yozish — faqat trigger.
 
 **Himoya:** RLS faqat `SELECT` (muallif — o'zinikini; Admin yoki biriktirilgan Expert — topshirilganlarini). Yozish faqat `SECURITY DEFINER` funksiyalar orqali (`il_save_lesson`, `il_submit_lesson`, `il_delete_lesson`, `il_review_lesson`; `search_path = ''`), har biri auditda (`integration.lesson_*`). Xato kodlari: `PL001` topilmadi/ruxsat yo'q (bir xil javob), `PL002` holat, `22023` maydon (hint — maydon nomi).
 
@@ -36,10 +36,10 @@ Fanlar (14) va metodlar (14) ro'yxati — interfeys uchun ma'lumotnoma, rasmiy s
 
 | To'plam | Fayl | Natija (lokal) |
 |---|---|---|
-| Baza (PGlite) | `supabase/tests/innovative-lessons.test.ts` | 19 / 19 — rollar, RLS, holatlar, tekshiruvlar, reviziya, audit, o'z ishini ko'rib chiqish taqiqi |
+| Baza (PGlite) | `supabase/tests/innovative-lessons.test.ts` | 20 / 20 — rollar, RLS, holatlar, tekshiruvlar, reviziya, audit, o'z ishini ko'rib chiqish taqiqi, versiyalar (nusxa, qaror, ko'rish huquqi, to'g'ridan-to'g'ri yozish taqiqi) |
 | API huquqlari | `supabase/tests/rls-defaults.test.ts` | yangi funksiyalar va jadval ro'yxatda |
 | Veb birlik | `apps/web/tests/unit/integration.test.ts` | 19 / 19 — forma tahlili; fanlar va metodlar migratsiyadagi bilan aynan teng |
-| Brauzer | `apps/web/tests/browser/integration.spec.ts` | 5 / 5 — to'liq oqim (talaba → Admin qaytaradi → tuzatish → tasdiqlash), qoralama va o'chirish, boshqa talaba ko'rmaydi, biriktirilgan Expert o'z muassasasi talabasining rejasini qaytaradi, biriktirilmagan Expert ko'rmaydi, axe, 360 px × 4 til |
+| Brauzer | `apps/web/tests/browser/integration.spec.ts` | 7 / 7 — to'liq oqim (talaba → Admin qaytaradi → tuzatish → tasdiqlash) va versiyalar tarixi, qoralama va o'chirish, boshqa talaba ko'rmaydi, biriktirilgan Expert qaytaradi, biriktirilmagan Expert ko'rmaydi, funksional audit (5 rol × 7 sahifa, havolalar), Admin: qarorlar filtri va sahifalash, axe, 360 px × 4 til |
 
 ## Ochiq masalalar (egasi yoki koordinator)
 
