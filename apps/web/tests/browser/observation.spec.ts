@@ -973,3 +973,81 @@ test("TD-7: bog'lanmagan fayl — Admin ko'radi va tugma bilan o'chiradi; darsni
   expect(audit!.metadata.verified).toBeGreaterThanOrEqual(1);
   await expectNoAxeViolations(page);
 });
+
+test("Admin boshqaruvi: dars ma'lumotini tahrirlash, rozilikni bekor qilish va qayta tasdiqlash, arxivlash (ishlar saqlanadi); versiya nusxasi, JSON tahriri va tekshiruvi, foydalanishdan chiqarish", async () => {
+  test.setTimeout(120_000);
+  const m = o.manage;
+  const page = adminPage;
+  const [lessonRow] = await accounts.query<{ map_id: string }>("select map_id::text from public.po_lessons where id = $1", [lessonId]);
+
+  // Dars ma'lumotini tahrirlash: saqlanadi va qayta ochilganda o'zgarish joyida.
+  await page.goto(`/uz/observation/manage/lessons/${lessonId}`);
+  const instructions = "Savoldan keyingi kutish vaqtini va o'quvchilar javobini qayd eting.";
+  const instructionsField = page.getByRole("textbox", { name: new RegExp(`^${m.form.instructions}`) });
+  await instructionsField.fill(instructions);
+  await page.getByRole("button", { name: m.form.save, exact: true }).click();
+  await expect(shown(page, m.form.saved)).toBeVisible();
+  await page.reload();
+  await expect(instructionsField).toHaveValue(instructions);
+  const [saved] = await accounts.query<{ instructions: unknown }>("select instructions from public.po_lessons where id = $1", [lessonId]);
+  expect(JSON.stringify(saved!.instructions)).toContain("kutish vaqtini");
+
+  // Rozilik: bekor qilinadi (dars e'londan yopiladi) va qayta tasdiqlanadi.
+  await page.getByRole("button", { name: m.revokeConsent, exact: true }).click();
+  await expect(shown(page, m.consentMissing)).toBeVisible();
+  await page.getByRole("button", { name: m.confirmConsent, exact: true }).click();
+  await expect(shown(page, /^Rozilik tasdiqlangan:/)).toBeVisible();
+
+  // B-05 testidan keyin dars yopiq: «voyaga yetmaganlar ko'rinmaydi» belgilanib, qayta e'lon qilinadi.
+  const status = async () => (await accounts.query<{ status: string }>("select status from public.po_lessons where id = $1", [lessonId]))[0]!.status;
+  if ((await status()) !== "published") {
+    await page.getByRole("button", { name: m.markNoMinors, exact: true }).click();
+    await expect(shown(page, m.minorsNo)).toBeVisible();
+    await page.getByRole("button", { name: m.publish, exact: true }).click();
+    await expect.poll(status).toBe("published");
+  }
+  // Arxivlash: kutubxonadan olinadi, talabaning natijasi saqlanadi; e'lon qilingan dars qoralamaga qaytmaydi.
+  await page.reload();
+  await page.getByRole("button", { name: m.archive, exact: true }).click();
+  await expect.poll(status).toBe("archived");
+  await page.reload();
+  await expect(shown(page, o.lessonStatus.archived, true)).toBeVisible();
+  await expect(page.getByRole("button", { name: m.toDraft })).toHaveCount(0);
+  await learnerPage.goto(`/uz/observation/results/${observationId}`);
+  await expect(shown(learnerPage, "90%")).toBeVisible();
+  await expectNoAxeViolations(page);
+
+  // Versiya: nusxadan yangi qoralama → JSON tahriri (tekshiruv xatoni ko'rsatadi) → saqlash.
+  const v = m.versions;
+  await page.goto(`/uz/observation/manage/versions/map/${lessonRow!.map_id}`);
+  await page.getByRole("button", { name: v.clone, exact: true }).click();
+  await expect(page).toHaveURL(/\/uz\/observation\/manage\/versions\/map\/[0-9a-f-]{36}\?created=1$/);
+  await expect(shown(page, v.created)).toBeVisible();
+  const draftId = new URL(page.url()).pathname.split("/").at(-1)!;
+  expect(draftId).not.toBe(lessonRow!.map_id);
+  const title = page.getByLabel(v.titleLabel, { exact: true });
+  const structure = page.getByLabel(v.structureLabel, { exact: true });
+  const original = await structure.inputValue();
+  await structure.fill("{ buzilgan");
+  await page.getByRole("button", { name: v.validate, exact: true }).click();
+  await expect(page.locator("form [role=alert]")).toContainText(v.structureJson);
+  await structure.fill(original);
+  const newTitle = `${names.map} — v2`;
+  await title.fill(JSON.stringify({ uz: newTitle }));
+  await page.getByRole("button", { name: v.validate, exact: true }).click();
+  await expect(page.locator("form [role=status]")).toHaveText(v.valid);
+  await page.getByRole("button", { name: v.saveDraft, exact: true }).click();
+  await expect(shown(page, v.saved)).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: newTitle })).toBeVisible();
+  await expectNoAxeViolations(page);
+
+  // Eski tasdiqlangan versiya foydalanishdan chiqariladi.
+  await page.goto(`/uz/observation/manage/versions/map/${lessonRow!.map_id}`);
+  await page.getByRole("button", { name: v.retire, exact: true }).click();
+  await expect(shown(page, o.versionStatus.retired, true)).toBeVisible();
+  const [map] = await accounts.query<{ status: string }>("select status from public.po_maps where id = $1", [lessonRow!.map_id]);
+  expect(map!.status).toBe("retired");
+  await page.goto("/uz/observation/manage/versions");
+  await expect(page.getByRole("link", { name: newTitle })).toBeVisible();
+});
