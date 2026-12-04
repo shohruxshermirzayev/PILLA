@@ -84,19 +84,19 @@ Qo'shimcha (2026-12-03):
 13. Baholash: rubrika bo'yicha ball, qaytarish yoki baholash; o'z ishini baholay olmaydi.
 14. Talaba natija va tavsiyalarni ko'radi; qaytarilgan bo'lsa qayta topshiradi.
 
-Asosiy oqimlar (2, 5–6, 8–14) sinov stekidagi avtomatik brauzer testlarida tekshiriladi (`tests/browser/observation.spec.ts`); 4-qadam (ekspert biriktirish) — Admin bo'limining umumiy funksiyasi; interfeysi `feat/admin-expert-assignments` branch'ida va o'sha branch'ning brauzer testida (`tests/browser/admin.spec.ts`) tekshiriladi, asosiy muhitda qo'lda tekshiriladi.
+Asosiy oqimlar (2, 5–6, 8–14) sinov stekidagi avtomatik brauzer testlarida tekshiriladi (`tests/browser/observation.spec.ts`). 2026-12-04 funksional auditi (`fix/p-functional-audit`): 4 rol (Admin, talaba, biriktirilgan va biriktirilmagan Expert) × 11 sahifa — xato, bo'sh sahifa va singan havola yo'q, ruxsatlar matritsasi; biriktirilgan Expert brauzerda baholaydi; Admin boshqaruvi (dars tahriri, rozilik, qayta e'lon, arxiv, versiya nusxasi va JSON tahriri, foydalanishdan chiqarish) brauzerda; 4-qadam (ekspert biriktirish) — Admin bo'limining umumiy funksiyasi; interfeysi `feat/admin-expert-assignments` branch'ida va o'sha branch'ning brauzer testida (`tests/browser/admin.spec.ts`) tekshiriladi, asosiy muhitda qo'lda tekshiriladi.
 
 ## 7. Tayyorlik ro'yxati
 
 | № | Shart | Holat | Kim |
 |---|---|---|---|
 | 1 | Funksional kod (talaba, baholovchi, Admin) | ✅ | Claude |
-| 2 | Avtomatik testlar va CI | ✅ Run 124 (`73a4490`); J-22 CI — 9-band | Claude |
+| 2 | Avtomatik testlar va CI | ✅ Run 124 (`73a4490`); J-22 — Run 130; funksional audit — Run 147 (`6d9aee0`) | Claude |
 | 3 | Xavfsizlik auditi (D-68, 8/8) | ✅ | Claude |
 | 4 | 4 til, a11y, 360 px | ✅ | Claude |
 | 5 | Migratsiyalar: xesh, bog'liqlik, rollback sinovi | ✅ | Claude |
-| 6 | Qo'llash, zaxira, orqaga qaytarish rejasi | ✅ (shu hujjat va migration-audit) | Claude |
-| 7 | Q-1 ruxsati (ekspertdan oldin yoki keyin — 3-bo'lim) | ❌ | Egasi |
+| 6 | Qo'llash, zaxira, orqaga qaytarish rejasi; asosiy baza nusxasida repetitsiya | ✅ (shu hujjat, migration-audit, OWNER-ACTIONS 2-bo'lim — 2026-12-04 repetitsiyasi: sxema farqi 0) | Claude |
+| 7 | Q-1 ruxsati (ekspertdan oldin yoki keyin — 3-bo'lim). **Busiz asosiy muhitda «ishga tushirilmagan» xabari qoladi** | ❌ | Egasi |
 | 8 | Zaxira va qo'llash | ❌ (7-banddan keyin, ~1 soat) | Egasi / Claude |
 | 9 | Ekspertni tanlash va paketni yuborish | ❌ | Egasi |
 | 10 | Ekspert xulosasi → tuzatish migratsiyasi → testlar | ❌ (9-banddan keyin; Claude ~1–2 kun) | Ekspert, Claude |
