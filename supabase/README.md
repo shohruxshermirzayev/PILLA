@@ -45,16 +45,18 @@ pnpm --filter @pilla/shared build      # testlar umumiy paketdagi rollar ro'yxat
 # 1. Tez yo'l: jarayon ichidagi PostgreSQL (PGlite). Docker kerak emas.
 pnpm --filter @pilla/supabase test
 
-# 2. To'liq yo'l: ishlab turgan Supabase (supabase start yoki supabase db reset dan keyin).
-SUPABASE_DB_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres pnpm --filter @pilla/supabase test
+# 2. To'liq yo'l: ishlab turgan **alohida sinov steki** (asosiy stek portlari lokalda taqiqlangan, pastga qarang).
+SUPABASE_DB_URL=postgresql://postgres:postgres@127.0.0.1:<sinov-db-port>/postgres pnpm --filter @pilla/supabase test
 
-# 3. To'liq yo'l + REST API orqali haqiqiy tokenlar bilan rol testlari (tests/api).
-eval "$(supabase status -o env 2> /dev/null | sed 's/^/export /')"
+# 3. To'liq yo'l + REST API orqali haqiqiy tokenlar bilan rol testlari (tests/api). Sinov stekining papkasidan:
+eval "$(supabase status --workdir <sinov papkasi> -o env 2> /dev/null | sed 's/^/export /')"
 SUPABASE_DB_URL="$DB_URL" SUPABASE_API_URL="$API_URL" SUPABASE_PUBLISHABLE_KEY="$PUBLISHABLE_KEY" SUPABASE_SECRET_KEY="$SECRET_KEY" \
   pnpm --filter @pilla/supabase test
 ```
 
 Tez yo'lda Supabase yo'q; uning kerakli qismi (API rollari, `auth` sxemasi, `auth.uid()`) [tests/support/supabase-shim.sql](tests/support/supabase-shim.sql) bilan almashtiriladi. Bu almashtirish haqiqiy muhitga mosligi `tests/environment.test.ts` da tekshiriladi. Ba'zi narsalar faqat haqiqiy Supabase'da ko'rinadi (masalan, standart huquqlar), shuning uchun CI har doim ikkala yo'lni yuritadi.
+
+**Testlar asosiy bazada yurmaydi (fail-closed).** `SUPABASE_DB_URL` yoki `SUPABASE_API_URL` asosiy lokal stekning portiga (`config.jsonc`: API, baza, shadow) yoki shu kompyuterdan tashqaridagi serverga qarasa, to'liq yo'l testlari, veb integratsiya testlari va brauzer testlari (Playwright konfiguratsiyasi) bazaga ulanmasdan to'xtaydi: `UnsafeTestTargetError` ([tests/support/target-guard.ts](tests/support/target-guard.ts)). Istisno faqat GitHub Actions (stek har safar toza). O'chirib qo'yadigan o'zgaruvchi yo'q. Sabab: 2026-11-30 da integratsiya testlari asosiy bazada 26 ta test hisobini qoldirgan.
 
 **To'liq yo'l toza bazani talab qiladi.** Testlar bazada foydalanuvchi yo'q deb hisoblaydi (masalan, "yagona Admin" qoidasi va Admin ko'radigan profillar soni). Bazada profil bo'lsa testlar boshlanmaydi va sababini aytadi: `supabase db reset` (lokal ma'lumot o'chadi) yoki tez yo'ldan foydalaning.
 
@@ -63,6 +65,14 @@ Tez yo'lda Supabase yo'q; uning kerakli qismi (API rollari, `auth` sxemasi, `aut
 Bir vaqtda bajariladigan amallar (ikki Admin bir-birining rolini olib tashlashi) ham `tests/api/` da, ikki alohida ulanish bilan sinaladi: jarayon ichidagi bazada ulanish bitta.
 
 Yangi migratsiya: `migrations/<YYYYMMDDHHMMSS>_<nom>.sql` faylini yarating, test yozing, ikkala yo'lda tekshiring.
+
+## Bir nechta lokal stek (asosiy va sinov)
+
+Bitta kompyuterda ikkita lokal Supabase ishlashi mumkin: asosiy (`project_id: pilla`, 54321–54324) va testlar uchun alohida sinov steki (boshqa `project_id` va portlar). Ular bir-biridan ajratilgan bo'lishi shart:
+
+- **JWT imzo kaliti.** Supabase CLI barcha lokal steklarga bir xil standart kalitni beradi: bir stekning tokeni ikkinchisida ham imzo bo'yicha o'tadi (`getClaims` foydalanuvchi bazada borligini so'ramaydi). Sinov stekiga o'z kaliti beriladi: `supabase gen signing-key --algorithm ES256 --workdir <sinov papkasi>` (natija — kalit massivi, `[ ... ]`), fayl sinov stekining `supabase/signing_keys.json` ga (huquqi 600, repozitoriyga emas) va sinov konfiguratsiyasiga `"auth": { "signing_keys_path": "./signing_keys.json" }`; keyin faqat shu stek `supabase stop --workdir <sinov papkasi>` (ma'lumot saqlanadi; `--no-backup` va `--all` ishlatilmaydi) va `supabase start --workdir <sinov papkasi>`. Tekshirish: ikkala stekning `/auth/v1/.well-known/jwks.json` dagi `kid` farq qiladi. Asosiy stekning kaliti o'zgartirilmaydi.
+- **Seans cookie'si.** Bir brauzerda ikkala stek bilan `localhost:3000` orqali ishlaganda sinov muhitining `apps/web/.env.local` iga `SESSION_COOKIE_SCOPE=iso` qo'shiladi: seans `pilla-iso-session` da saqlanadi, asosiy muhitning `pilla-session` cookie'si o'qilmaydi va o'zgartirilmaydi. Asosiy muhitda bu qiymat berilmaydi (cookie nomi va mavjud seanslar o'zgarmaydi).
+- **Boshqa muhitdan qolgan seans** (masalan, kalit ajratilishidan oldin berilgan token) hisob sahifasida «Seans eskirgan» deb ko'rsatiladi va «Chiqish va qayta kirish» tugmasi beriladi (`apps/web/src/lib/account.ts`, `resolveMissingProfile`).
 
 ## Qoidalar
 

@@ -3,6 +3,7 @@ import en from "../../messages/en.json";
 import ru from "../../messages/ru.json";
 import cyrl from "../../messages/uz-Cyrl.json";
 import uz from "../../messages/uz.json";
+import { expectNoAxeViolations } from "./support/axe";
 import { TestAccounts } from "./support/accounts";
 
 /**
@@ -139,6 +140,30 @@ test("noto'g'ri parol: umumiy xabar, qaysi qism noto'g'ri ekani aytilmaydi", asy
 
   await signIn(page, accounts.username("ghost"), accounts.password);
   await expect(page.locator("form [role=alert]")).toHaveText(uz.Auth.errors.INVALID_CREDENTIALS);
+});
+
+test("profilsiz hisob va eskirgan seans: tushunarli xabar, «Chiqish va qayta kirish» seansni yopadi", async ({ page }) => {
+  // Ro'yxatdan o'tish yarim yo'lda uzilgan: Auth hisobi bor, profil (ariza) yo'q.
+  const username = await accounts.authOnly("noprofile");
+  await signIn(page, username, accounts.password);
+  await expect(page).toHaveURL(/\/uz\/app$/);
+  await expect(page.getByRole("heading", { level: 1, name: uz.Account.missingProfile.title })).toBeVisible();
+  await expect(page.getByRole("button", { name: uz.Account.signInAgain })).toBeVisible();
+
+  // Auth hisobi o'chiriladi: brauzerdagi tokenning imzosi hali to'g'ri (getClaims uni lokal tekshiradi), lekin Auth
+  // foydalanuvchini tanimaydi — boshqa muhitdan qolgan seans bilan aynan bir xil holat. Endi «seans eskirgan».
+  await accounts.deleteAuthUser(username);
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: uz.Account.staleSession.title })).toBeVisible();
+  await expect(page.getByText(uz.Account.missingProfile.body)).toHaveCount(0);
+  await expectNoAxeViolations(page);
+
+  // Tugma seansni yopadi: cookie'lar o'chiriladi, hisob sahifasi endi kirishni so'raydi.
+  await page.getByRole("button", { name: uz.Account.signInAgain }).click();
+  await expect(page).toHaveURL(/\/uz$/);
+  expect((await page.context().cookies()).filter((cookie) => cookie.name.startsWith("pilla-session"))).toEqual([]);
+  await page.goto("/uz/app");
+  await expect(page).toHaveURL(/\/uz\/login$/);
 });
 
 test("kirmagan foydalanuvchi hisob sahifasidan o'z tilidagi kirish sahifasiga yo'naltiriladi", async ({ page }) => {

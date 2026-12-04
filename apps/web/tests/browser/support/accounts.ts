@@ -1,4 +1,4 @@
-import { apiConfig, type ApiConfig, createAuthAccount, removeTestAccounts } from "@pilla/supabase/test-support/api";
+import { apiConfig, type ApiConfig, createAuthAccount, removeTestAccounts, request } from "@pilla/supabase/test-support/api";
 import { authIdentifier } from "@pilla/shared";
 import { randomBytes } from "node:crypto";
 import pg from "pg";
@@ -91,6 +91,23 @@ export class TestAccounts {
       await this.database.query("rollback");
       throw error;
     }
+  }
+
+  /** Profilsiz Auth hisobi: ro'yxatdan o'tish yarim yo'lda uzilgan holat (ariza yo'q). Foydalanuvchi nomi qaytadi. */
+  async authOnly(label: string): Promise<string> {
+    const username = this.username(label);
+    await createAuthAccount(this.api, authIdentifier(username), this.password);
+    return username;
+  }
+
+  /**
+   * Auth hisobini o'chiradi (faqat profilsiz hisob: profil Auth'ga RESTRICT bilan bog'langan). Brauzerdagi token
+   * imzosi hali to'g'ri, lekin Auth foydalanuvchini tanimaydi — boshqa muhitdan qolgan seans bilan bir xil holat.
+   */
+  async deleteAuthUser(username: string): Promise<void> {
+    const id = await this.userId(username);
+    const response = await request(this.api, `/auth/v1/admin/users/${id}`, { method: "DELETE", key: this.api.secretKey });
+    if (response.status !== 200) throw new Error(`Auth hisobi o'chirilmadi: ${response.status}`);
   }
 
   async userId(username: string): Promise<string> {
