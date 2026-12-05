@@ -129,3 +129,37 @@ test("Admin: umumiy ko'rinish, muassasalar va audit jurnali", async ({ browser }
     }
   }
 });
+
+test("Admin foydalanuvchilar: kurs, ta'lim shakli va guruh bo'yicha filtr; sahifalash filtrni saqlaydi", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const adminName = await accounts.admin();
+  const group = `F-${accounts.suffix}`.slice(0, 20);
+  const first = await accounts.activeUser("ac_filter_a");
+  const second = await accounts.activeUser("ac_filter_b");
+  await accounts.query("update public.profiles set course_year = 2, study_form = 'evening', group_name = $2 where id = $1", [await accounts.userId(first), group]);
+  await accounts.query("update public.profiles set course_year = 3, study_form = 'full_time', group_name = $2 where id = $1", [await accounts.userId(second), group]);
+
+  const admin = await signedIn(browser, adminName);
+  await admin.goto("/uz/admin/users");
+  await admin.getByLabel(A.users.group, { exact: true }).fill(group.toLowerCase());
+  await admin.getByRole("button", { name: A.users.apply }).click();
+  await expect(admin).toHaveURL(/group=/);
+  const list = admin.getByRole("main").getByRole("listitem").filter({ has: admin.getByRole("heading", { level: 2 }) });
+  await expect(list).toHaveCount(2);
+
+  await admin.getByLabel(A.users.course, { exact: true }).selectOption("2");
+  await admin.getByRole("button", { name: A.users.apply }).click();
+  await expect(list).toHaveCount(1);
+  await expect(list.first()).toContainText(first);
+  await expect(admin.getByLabel(A.users.course, { exact: true })).toHaveValue("2");
+
+  await admin.getByLabel(A.users.course, { exact: true }).selectOption("");
+  await admin.getByLabel(A.users.studyForm, { exact: true }).selectOption("full_time");
+  await admin.getByRole("button", { name: A.users.apply }).click();
+  await expect(list).toHaveCount(1);
+  await expect(list.first()).toContainText(second);
+  await expectNoAxeViolations(admin);
+
+  await admin.setViewportSize({ width: 360, height: 780 });
+  await expectNoHorizontalScroll(admin);
+});

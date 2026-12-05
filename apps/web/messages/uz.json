@@ -447,7 +447,14 @@
       "next": "Keyingi sahifa",
       "first": "Birinchi sahifaga",
       "message": "{name} ga xabar yozish",
-      "messageShort": "Xabar yozish"
+      "messageShort": "Xabar yozish",
+      "institution": "Muassasa",
+      "allInstitutions": "Barcha muassasalar",
+      "course": "Kurs",
+      "allCourses": "Barcha kurslar",
+      "studyForm": "Taʼlim shakli",
+      "allStudyForms": "Barcha shakllar",
+      "group": "Guruh"
     },
     "statuses": {
       "pending": "Koʻrib chiqilmoqda",
