@@ -657,6 +657,78 @@ as $$
   select r.enrollment_id from public.pp_reports r where r.id = p_report;
 $$;
 
+-- Ish (kundalik, dars, topshiriq urinishi, portfolio, hisobot) qaysi biriktirishga tegishli va holati (RLS'siz).
+create function private.pp_work_of(p_type text, p_id uuid) returns table (enrollment_id uuid, status text)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select x.enrollment_id, x.status from public.pp_entries x where p_type = 'entry' and x.id = p_id and x.deleted_at is null
+  union all
+  select x.enrollment_id, x.status from public.pp_lessons x where p_type = 'lesson' and x.id = p_id and x.deleted_at is null
+  union all
+  select x.enrollment_id, x.status from public.pp_submissions x where p_type = 'submission' and x.id = p_id
+  union all
+  select x.enrollment_id, x.status from public.pp_portfolio_items x where p_type = 'portfolio' and x.id = p_id and x.deleted_at is null
+  union all
+  select x.enrollment_id, x.status from public.pp_reports x where p_type = 'report' and x.id = p_id;
+$$;
+
+-- Ishga bog'liq yozuv (ilova, AI fikri) ko'rinadimi: egasi — har doim; rahbar va Admin — ish qoralama bo'lmasa.
+create function private.pp_work_visible(p_type text, p_id uuid) returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce((
+    select private.pp_is_owner(w.enrollment_id) or (w.status <> 'draft' and private.pp_can_review(w.enrollment_id))
+    from private.pp_work_of(p_type, p_id) w limit 1
+  ), false);
+$$;
+
+-- Baho tasdiqlanganmi (talabaga baho, unga oid izoh va tarix shundan keyin ochiladi).
+create function private.pp_assessment_confirmed(p_enrollment uuid) returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (select 1 from public.pp_assessments a where a.enrollment_id = p_enrollment and a.status = 'confirmed');
+$$;
+
+-- Tarix yozuvi ko'rinadimi: talaba — baho tasdiqlanmaguncha baho yozuvlarisiz; rahbar va Admin — qoralama
+-- yaratish/o'chirish yozuvlarisiz va faqat o'zi ko'ra oladigan fayllar bo'yicha.
+create function private.pp_event_visible(p_enrollment uuid, p_event text, p_target_type text, p_target_id uuid) returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select case
+    when private.pp_is_owner(p_enrollment) then
+      p_target_type is distinct from 'assessment' or private.pp_assessment_confirmed(p_enrollment)
+    when private.pp_can_review(p_enrollment) then
+      p_event not in ('entry_created', 'lesson_created', 'portfolio_added', 'report_created', 'submission_created', 'submission_reopened', 'draft_deleted')
+      and (p_target_type is distinct from 'file' or private.pp_can_see_file(p_target_id))
+    else false
+  end;
+$$;
+
+-- Amaliyot Expert'i (biror talabaga `practice_portfolio` bo'yicha faol biriktirilgan): mezonlar qoralamasini ko'radi.
+create function private.pp_is_practice_expert() returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select private.has_permission('practice.review', 'assigned') and exists (
+    select 1 from public.expert_assignments a
+    where a.expert_id = (select auth.uid()) and a.module_code = 'practice_portfolio' and a.revoked_at is null
+  );
+$$;
+
 -- Mezonlar to'plami tuzilmasi: 1–20 mezon; kod noyob; nom (uz) bor; vazn butun son, yig'indisi 100; aynan 4 daraja
 -- (1..4) va har birida tavsif (uz).
 create function private.pp_rubric_valid(p_criteria jsonb) returns boolean
@@ -725,7 +797,7 @@ create policy pp_places_select on public.pp_places for select to authenticated
 create policy pp_periods_select on public.pp_periods for select to authenticated
   using (private.pp_can_see_period(id));
 create policy pp_enrollments_select on public.pp_enrollments for select to authenticated
-  using (private.pp_can_see(id));
+  using (private.pp_can_see(id) and private.pp_can_see_period(period_id));
 -- Qoralama — talabaning shaxsiy ishi: rahbar va Admin faqat yuborilganini ko'radi.
 create policy pp_entries_select on public.pp_entries for select to authenticated
   using (deleted_at is null and (private.pp_is_owner(enrollment_id) or (status <> 'draft' and private.pp_can_review(enrollment_id))));
@@ -737,10 +809,13 @@ create policy pp_submissions_select on public.pp_submissions for select to authe
   using (private.pp_is_owner(enrollment_id) or (status <> 'draft' and private.pp_can_review(enrollment_id)));
 create policy pp_files_select on public.pp_files for select to authenticated
   using (private.pp_can_see_file(id));
+-- Ilova: fayl ham, ish ham ko'rinishi kerak (rahbar qoralama ishlarning ilovalarini ko'rmaydi).
 create policy pp_attachments_select on public.pp_attachments for select to authenticated
-  using (private.pp_can_see_file(file_id));
+  using (private.pp_can_see_file(file_id) and private.pp_work_visible(target_type, target_id));
+-- Baho bo'yicha izohlar talabaga baho tasdiqlangandan keyin ochiladi.
 create policy pp_comments_select on public.pp_comments for select to authenticated
-  using (private.pp_can_see(enrollment_id));
+  using (private.pp_can_review(enrollment_id)
+    or (private.pp_is_owner(enrollment_id) and (target_type <> 'assessment' or private.pp_assessment_confirmed(enrollment_id))));
 create policy pp_portfolio_items_select on public.pp_portfolio_items for select to authenticated
   using (deleted_at is null and (private.pp_is_owner(enrollment_id) or (status <> 'draft' and private.pp_can_review(enrollment_id))));
 -- Ishchi nusxa — talaba; rahbar va Admin faqat yuborilgan yoki qabul qilingan holatda ko'radi (bu holatda ishchi nusxa
@@ -751,14 +826,15 @@ create policy pp_report_versions_select on public.pp_report_versions for select 
   using (private.pp_can_see(private.pp_report_enrollment(report_id)));
 -- Tasdiqlangan to'plam — har bir faol foydalanuvchiga; qoralama — Admin va amaliyot Expert'lariga.
 create policy pp_rubrics_select on public.pp_rubrics for select to authenticated
-  using (private.is_active() and (status <> 'draft' or private.has_permission('practice.review', 'assigned') or private.pp_can_manage()));
+  using (private.is_active() and (status <> 'draft' or private.pp_is_practice_expert() or private.pp_can_manage()));
 -- Talaba bahoni faqat Admin tasdiqlagandan keyin ko'radi.
 create policy pp_assessments_select on public.pp_assessments for select to authenticated
   using (private.pp_can_review(enrollment_id) or (status = 'confirmed' and private.pp_is_owner(enrollment_id)));
 create policy pp_events_select on public.pp_events for select to authenticated
-  using ((enrollment_id is not null and private.pp_can_see(enrollment_id)) or (enrollment_id is null and private.pp_can_manage()));
+  using ((enrollment_id is not null and private.pp_event_visible(enrollment_id, event, target_type, target_id))
+    or (enrollment_id is null and private.pp_can_manage()));
 create policy pp_ai_feedback_select on public.pp_ai_feedback for select to authenticated
-  using (private.pp_can_see(enrollment_id));
+  using (private.pp_work_visible(target_type, target_id));
 
 revoke all on public.pp_places, public.pp_periods, public.pp_enrollments, public.pp_entries, public.pp_lessons, public.pp_tasks,
   public.pp_submissions, public.pp_files, public.pp_attachments, public.pp_comments, public.pp_portfolio_items, public.pp_reports,
@@ -1256,6 +1332,11 @@ begin
   select * into v_row from public.pp_enrollments e where e.id = p_id for update;
   if not found then raise exception 'not found' using errcode = 'PL001'; end if;
   if p_revision is distinct from v_row.revision then raise exception 'stale' using errcode = 'PL002', hint = 'revision'; end if;
+  -- Tasdiqlangan baho bilan yakunlangan amaliyot o'zgarmaydi; arxivdagi davr ham.
+  if v_row.status = 'completed' then raise exception 'locked' using errcode = 'PL002', hint = 'status'; end if;
+  if exists (select 1 from public.pp_periods p where p.id = v_row.period_id and p.status = 'archived') then
+    raise exception 'locked' using errcode = 'PL002', hint = 'period';
+  end if;
   perform private.pp_check_enrollment_fields(p_place, p_place_other, p_class, p_mentor_name, p_mentor_position, p_study_form);
   if p_supervisor is not null and p_supervisor is distinct from v_row.supervisor_id and not private.pp_expert_covers(p_supervisor, v_row.student_id) then
     raise exception 'invalid' using errcode = '22023', hint = 'supervisor';
@@ -1745,9 +1826,8 @@ begin
     select x.enrollment_id, x.status, x.revision,
         char_length(btrim(x.body)) >= 2 or exists (select 1 from public.pp_attachments a where a.target_type = 'submission' and a.target_id = x.id)
       into v_enrollment, v_status, v_revision, v_ok from public.pp_submissions x where x.id = p_id for update;
-    if found and not exists (select 1 from public.pp_tasks t join public.pp_submissions s on s.task_id = t.id where s.id = p_id and t.status = 'active') then
-      raise exception 'locked' using errcode = 'PL002', hint = 'task';
-    end if;
+    -- Qaytarilgan urinish — tarix: tuzatish yangi urinishda (pp_save_submission).
+    if v_status = 'returned' then v_status := 'history'; end if;
   elsif p_type = 'portfolio' then
     select x.enrollment_id, x.status, x.revision, true
       into v_enrollment, v_status, v_revision, v_ok from public.pp_portfolio_items x where x.id = p_id and x.deleted_at is null for update;
@@ -1766,6 +1846,11 @@ begin
   end if;
   if v_enrollment is null then raise exception 'not found' using errcode = 'PL001'; end if;
   perform private.pp_require_writer(v_enrollment);
+  if p_type = 'submission' and not exists (
+    select 1 from public.pp_tasks t join public.pp_submissions s on s.task_id = t.id where s.id = p_id and t.status = 'active'
+  ) then
+    raise exception 'locked' using errcode = 'PL002', hint = 'task';
+  end if;
   if not private.pp_editable(v_status) then raise exception 'locked' using errcode = 'PL002', hint = 'status'; end if;
   if p_revision is distinct from v_revision then raise exception 'stale' using errcode = 'PL002', hint = 'revision'; end if;
   if not coalesce(v_ok, false) then raise exception 'invalid' using errcode = '22023', hint = 'incomplete'; end if;
@@ -1873,6 +1958,7 @@ declare
   v_sha text := lower(btrim(coalesce(p_sha256, '')));
 begin
   if p_user is null or private.pp_enrollment_of_object(p_path) is null or v_sha !~ '^[0-9a-f]{64}$'
+     or not exists (select 1 from public.pp_enrollments e where e.id = private.pp_enrollment_of_object(p_path) and e.student_id = p_user)
      or p_mime is distinct from private.pp_mime_for_ext(split_part(p_path, '.', 2)) or p_size is null or p_size <= 0 then
     raise exception 'invalid' using errcode = '22023', hint = 'file';
   end if;
@@ -1942,6 +2028,10 @@ begin
     raise exception 'invalid' using errcode = '22023', hint = 'fileName';
   end if;
 
+  -- Rahbar yoki Admin yopgan fayl (olib tashlangan bo'lsa ham) shu amaliyotga qayta qo'shilmaydi — faqat Admin ochadi.
+  if exists (select 1 from public.pp_files f where f.enrollment_id = p_enrollment and f.sha256 = v_upload.sha256 and f.hidden_at is not null) then
+    raise exception 'hidden' using errcode = 'PL002', hint = 'hidden';
+  end if;
   begin
     insert into public.pp_files (id, enrollment_id, uploaded_by, object_path, file_name, mime_type, size_bytes, sha256, kind, minors_cleared)
     values (p_id, p_enrollment, (select auth.uid()), p_path, v_name, v_upload.mime_type, v_upload.size_bytes, v_upload.sha256, p_kind,
@@ -1950,7 +2040,7 @@ begin
     when unique_violation then raise exception 'duplicate' using errcode = 'PL002', hint = 'duplicate';
   end;
   delete from private.pp_uploads u where u.object_path = p_path;
-  perform private.pp_log(p_enrollment, 'file_added', 'file', p_id, jsonb_build_object('name', v_name, 'size', v_upload.size_bytes, 'kind', p_kind));
+  perform private.pp_log(p_enrollment, 'file_added', 'file', p_id, jsonb_build_object('size', v_upload.size_bytes, 'kind', p_kind));
   perform private.audit('practice.file_added', 'practice_file', p_id::text, jsonb_build_object('enrollment_id', p_enrollment, 'sha256', v_upload.sha256));
   return p_id;
 end;
@@ -1995,7 +2085,7 @@ begin
     where a.file_id = p_file and not private.pp_editable(case a.target_type
       when 'entry' then (select x.status from public.pp_entries x where x.id = a.target_id)
       when 'lesson' then (select x.status from public.pp_lessons x where x.id = a.target_id)
-      when 'submission' then (select x.status from public.pp_submissions x where x.id = a.target_id)
+      when 'submission' then (select case when x.status = 'returned' then 'history' else x.status end from public.pp_submissions x where x.id = a.target_id)
     end)
   ) then
     raise exception 'locked' using errcode = 'PL002', hint = 'attached';
@@ -2005,7 +2095,7 @@ begin
   end if;
   delete from public.pp_attachments a where a.file_id = p_file;
   update public.pp_files f set removed_at = now(), removed_by = (select auth.uid()) where f.id = p_file;
-  perform private.pp_log(v_file.enrollment_id, 'file_removed', 'file', p_file, jsonb_build_object('name', v_file.file_name));
+  perform private.pp_log(v_file.enrollment_id, 'file_removed', 'file', p_file);
   perform private.audit('practice.file_removed', 'practice_file', p_file::text, jsonb_build_object('enrollment_id', v_file.enrollment_id));
   return v_file.object_path;
 end;
@@ -2022,7 +2112,8 @@ as $$
   union all
   select x.enrollment_id, x.status from public.pp_lessons x where p_type = 'lesson' and x.id = p_id and x.deleted_at is null
   union all
-  select x.enrollment_id, x.status from public.pp_submissions x where p_type = 'submission' and x.id = p_id;
+  select x.enrollment_id, case when x.status = 'returned' then 'history' else x.status end
+  from public.pp_submissions x where p_type = 'submission' and x.id = p_id;
 $$;
 
 create function public.pp_attach(p_target_type text, p_target_id uuid, p_file uuid) returns void
@@ -2366,7 +2457,7 @@ begin
   if v_row.percent is null or char_length(v_row.summary) < 20 then raise exception 'invalid' using errcode = '22023', hint = 'incomplete'; end if;
   update public.pp_assessments a set status = 'submitted', submitted_at = now(), return_note = null, revision = a.revision + 1
   where a.id = v_row.id returning * into v_row;
-  perform private.pp_log(p_enrollment, 'assessment_submitted', 'assessment', v_row.id, jsonb_build_object('percent', v_row.percent));
+  perform private.pp_log(p_enrollment, 'assessment_submitted', 'assessment', v_row.id);
   perform private.audit('practice.assessment_submitted', 'practice_assessment', v_row.id::text, jsonb_build_object('percent', v_row.percent));
   return v_row.revision;
 end;
@@ -2389,6 +2480,8 @@ begin
   if not found then raise exception 'not found' using errcode = 'PL001'; end if;
   if v_row.status <> 'submitted' then raise exception 'transition' using errcode = 'PL002', hint = 'status'; end if;
   if p_revision is distinct from v_row.revision then raise exception 'stale' using errcode = 'PL002', hint = 'revision'; end if;
+  -- Vazifalar ajratilgan: bahoni qo'ygan kishi uni o'zi tasdiqlamaydi (qaytara oladi).
+  if p_decision = 'confirm' and v_row.assessed_by = (select auth.uid()) then raise exception 'own' using errcode = 'PL003'; end if;
   if p_decision = 'return' then
     if not private.pp_text_ok(p_note, 5, 2000) then raise exception 'invalid' using errcode = '22023', hint = 'note'; end if;
     update public.pp_assessments a set status = 'returned', return_note = btrim(p_note), revision = a.revision + 1 where a.id = v_row.id;
@@ -2563,7 +2656,8 @@ begin
       'decision', v.decision, 'decision_note', v.decision_note) order by v.version_no), '[]')
       from public.pp_report_versions v join public.pp_reports r on r.id = v.report_id where r.enrollment_id = e.id),
     'comments', (select coalesce(jsonb_agg(jsonb_build_object('target_type', c.target_type, 'target_id', c.target_id, 'kind', c.kind, 'body', c.body,
-      'created_at', c.created_at, 'mine', c.author_id = v_uid) order by c.created_at), '[]') from public.pp_comments c where c.enrollment_id = e.id),
+      'created_at', c.created_at, 'mine', c.author_id = v_uid) order by c.created_at), '[]') from public.pp_comments c where c.enrollment_id = e.id
+      and (c.target_type <> 'assessment' or exists (select 1 from public.pp_assessments a where a.enrollment_id = e.id and a.status = 'confirmed'))),
     'files', (select coalesce(jsonb_agg(jsonb_build_object('id', f.id, 'name', f.file_name, 'mime_type', f.mime_type, 'size', f.size_bytes,
       'sha256', f.sha256, 'kind', f.kind, 'created_at', f.created_at) order by f.created_at), '[]') from public.pp_files f
       where f.enrollment_id = e.id and f.removed_at is null),
@@ -2602,8 +2696,13 @@ begin
   if p_user is null or not exists (select 1 from public.pp_enrollments e where e.id = p_enrollment) then
     raise exception 'not found' using errcode = 'PL001';
   end if;
-  if p_target_type is null or p_target_type not in ('entry', 'lesson', 'submission', 'portfolio', 'report') or p_target_id is null then
+  if p_target_type is null or p_target_type not in ('entry', 'lesson', 'submission', 'portfolio', 'report') or p_target_id is null
+     or not exists (select 1 from private.pp_work_of(p_target_type, p_target_id) w where w.enrollment_id = p_enrollment) then
     raise exception 'invalid' using errcode = '22023', hint = 'target';
+  end if;
+  if not exists (select 1 from public.pp_enrollments e where e.id = p_enrollment and (e.student_id = p_user or e.supervisor_id = p_user))
+     and not exists (select 1 from public.user_roles r where r.user_id = p_user and r.role_code = 'admin' and r.revoked_at is null) then
+    raise exception 'not found' using errcode = 'PL001';
   end if;
   if not private.pp_text_ok(p_provider, 2, 40) or not private.pp_text_ok(p_model, 2, 80)
      or not private.pp_text_ok(p_prompt_code, 2, 60) or not private.pp_text_ok(p_prompt_version, 1, 20) then
@@ -2630,7 +2729,10 @@ as $$
 declare
   v_result jsonb;
 begin
-  if not private.pp_can_see(p_enrollment) then raise exception 'not found' using errcode = 'PL001'; end if;
+  if not private.pp_can_see(p_enrollment)
+     or not private.pp_can_see_period((select e.period_id from public.pp_enrollments e where e.id = p_enrollment)) then
+    raise exception 'not found' using errcode = 'PL001';
+  end if;
   select jsonb_build_object(
     'id', e.id, 'status', e.status, 'revision', e.revision, 'student_id', e.student_id, 'supervisor_id', e.supervisor_id,
     'student_name', btrim(coalesce(s.last_name, '') || ' ' || coalesce(s.first_name, '')), 'group_name', s.group_name, 'course_year', s.course_year,
@@ -2682,6 +2784,8 @@ revoke all on function
   private.pp_expert_covers(uuid, uuid), private.pp_is_owner(uuid), private.pp_is_supervisor(uuid), private.pp_can_review(uuid),
   private.pp_can_see(uuid), private.pp_student_can_write(uuid), private.pp_can_see_period(uuid), private.pp_can_see_file(uuid),
   private.pp_editable(text), private.pp_log(uuid, text, text, uuid, jsonb), private.pp_rubric_valid(jsonb), private.pp_report_enrollment(uuid),
+  private.pp_work_of(text, uuid), private.pp_work_visible(text, uuid), private.pp_assessment_confirmed(uuid),
+  private.pp_event_visible(uuid, text, text, uuid), private.pp_is_practice_expert(),
   private.pp_report_versions_guard(), private.pp_rubrics_guard(), private.pp_assessments_guard(), private.pp_files_guard(),
   private.pp_enrollment_of_object(text), private.pp_can_read_object(text), private.pp_object_deletable(text),
   private.pp_requirements_ok(jsonb), private.pp_student_fits(uuid, uuid),
@@ -2694,7 +2798,8 @@ from public;
 grant execute on function
   private.pp_is_owner(uuid), private.pp_is_supervisor(uuid), private.pp_can_review(uuid), private.pp_can_see(uuid),
   private.pp_can_manage(), private.pp_can_see_period(uuid), private.pp_can_see_file(uuid), private.pp_can_read_object(text),
-  private.pp_object_deletable(text), private.pp_report_enrollment(uuid)
+  private.pp_object_deletable(text), private.pp_report_enrollment(uuid), private.pp_work_visible(text, uuid),
+  private.pp_assessment_confirmed(uuid), private.pp_event_visible(uuid, text, text, uuid), private.pp_is_practice_expert()
 to authenticated;
 
 revoke all on function

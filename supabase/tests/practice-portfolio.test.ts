@@ -544,7 +544,8 @@ describe('A: amaliyot va portfolio', () => {
       const otherId = randomUUID();
       const otherPath = `${s.enrollment}/${otherId}.pdf`;
       await storeObject(otherPath);
-      await register(s.student2, otherPath);
+      // Server boshqa talaba nomidan bu amaliyot papkasiga yuklashni qayd eta olmaydi.
+      expect((await expectFailure(db, () => register(s.student2, otherPath))).hint).toBe('file');
       expect((await expectFailure(db, () => addFile(s.student, s.enrollment, otherId, otherPath, 'reja.pdf'))).code).toBe(NOT_FOUND);
       const thirdId = randomUUID();
       const thirdPath = `${s.enrollment}/${thirdId}.pdf`;
@@ -927,6 +928,125 @@ describe('A: amaliyot va portfolio', () => {
       const experts = await as(s.admin, () => db.query<{ id: string }>('select id from public.pp_experts()'));
       expect(experts.map((e) => e.id)).toEqual([s.expert]);
       expect((await expectFailure(db, () => as(s.expert, () => db.query('select * from public.pp_experts()')))).code).toBe(NOT_FOUND);
+    });
+  });
+
+  // ---------------------------------------------------------------------------------------------------------------
+  describe('xavfsizlik ko‘rigi: tasdiqlanmagan baho, yopiq fayllar, vazifalar ajratilishi', () => {
+    const events = (userId: string) =>
+      as(userId, () => db.query<{ event: string; target_type: string | null; details: Record<string, unknown> }>('select event, target_type, details from public.pp_events where enrollment_id is not null'));
+    const comments = (userId: string) => as(userId, () => db.query<{ target_type: string }>('select target_type from public.pp_comments'));
+
+    it('talaba tasdiqlanmagan bahoni tarix va izohlar orqali ham bilmaydi; tasdiqlangach ko‘radi', async () => {
+      const s = await setup();
+      const rubric = await approvedRubric(s.admin);
+      const revision = await saveAssessment(s.expert, s.enrollment, null, rubric, allScores(3));
+      const submitted = await as(s.expert, () => one<{ r: number }>('select public.pp_submit_assessment($1, $2) as r', [s.enrollment, revision]).then((r) => r.r));
+      const assessment = await one<{ id: string }>('select id from public.pp_assessments where enrollment_id = $1', [s.enrollment]);
+      await as(s.expert, () => db.query("select public.pp_add_comment($1, 'assessment', $2, 'comment', 'Refleksiya bahosini muhokama qilaylik.')", [s.enrollment, assessment.id]));
+      expect((await events(s.student)).filter((e) => e.target_type === 'assessment')).toEqual([]);
+      expect((await comments(s.student)).filter((c) => c.target_type === 'assessment')).toEqual([]);
+      const exported = await as(s.student, () => one<{ d: unknown }>('select public.pp_my_export() as d').then((r) => r.d));
+      expect(JSON.stringify(exported)).not.toContain('Refleksiya bahosini');
+      // Tarixda foiz yo'q (hatto rahbar uchun ham — foiz faqat baho yozuvida).
+      expect((await events(s.expert)).find((e) => e.event === 'assessment_submitted')?.details).toEqual({});
+      await acceptedReport(s);
+      await as(s.admin, () => db.query("select public.pp_confirm_assessment($1, $2, 'confirm', null)", [s.enrollment, submitted]));
+      expect((await events(s.student)).some((e) => e.event === 'assessment_confirmed')).toBe(true);
+      expect((await comments(s.student)).filter((c) => c.target_type === 'assessment')).toHaveLength(1);
+    });
+
+    it('bahoni qo‘ygan Admin uni o‘zi tasdiqlay olmaydi (PL003); boshqa Admin tasdiqlaydi', async () => {
+      const s = await setup();
+      const admin2 = await member('admin');
+      const rubric = await approvedRubric(s.admin);
+      const revision = await saveAssessment(s.admin, s.enrollment, null, rubric, allScores(4));
+      const submitted = await as(s.admin, () => one<{ r: number }>('select public.pp_submit_assessment($1, $2) as r', [s.enrollment, revision]).then((r) => r.r));
+      await acceptedReport(s);
+      const confirm = (userId: string) => as(userId, () => db.query("select public.pp_confirm_assessment($1, $2, 'confirm', null)", [s.enrollment, submitted]));
+      expect((await expectFailure(db, () => confirm(s.admin))).code).toBe(OWN);
+      await confirm(admin2);
+      expect((await rowOf('pp_enrollments', s.enrollment)).status).toBe('completed');
+    });
+
+    it('rahbar tarixda yopiq fayllar nomini, qoralama yaratilishini va qoralama ilovalarini ko‘rmaydi', async () => {
+      const s = await setup();
+      const secret = await uploadFile(s.student, s.enrollment, { minors: false, ext: 'jpg', mime: 'image/jpeg', kind: 'photo' });
+      const open = await uploadFile(s.student, s.enrollment);
+      const draft = await saveEntry(s.student, s.enrollment, { date: daysAgo(4) });
+      await as(s.student, () => db.query("select public.pp_attach('entry', $1, $2)", [draft.id, open.fileId]));
+      const expertEvents = await events(s.expert);
+      expect(expertEvents.filter((e) => e.target_type === 'file')).toHaveLength(1);
+      expect(expertEvents.some((e) => e.event === 'entry_created')).toBe(false);
+      expect(JSON.stringify(await events(s.student))).not.toContain('reja-');
+      const attachments = (userId: string) => as(userId, () => db.query('select file_id from public.pp_attachments')).then((r) => r.length);
+      expect([await attachments(s.student), await attachments(s.expert)]).toEqual([1, 0]);
+      await submit(s.student, 'entry', draft.id, draft.revision);
+      expect(await attachments(s.expert)).toBe(1);
+      expect(secret.fileId).not.toBe(open.fileId);
+    });
+
+    it('rahbar yopgan faylni talaba olib tashlab, qayta yuklab rahbarga ko‘rsata olmaydi', async () => {
+      const s = await setup();
+      const fileId = randomUUID();
+      const path = `${s.enrollment}/${fileId}.pdf`;
+      await storeObject(path);
+      await register(s.student, path);
+      await addFile(s.student, s.enrollment, fileId, path, 'rasm.pdf');
+      await as(s.expert, () => db.query("select public.pp_flag_file($1, true, 'O‘quvchilar ismi ko‘rinadi')", [fileId]));
+      await as(s.student, () => db.query('select public.pp_remove_file($1)', [fileId]));
+      // Xuddi shu baytlar (xesh yo'ldan hisoblanadi — shu yo'lni qayta qayd etamiz).
+      await db.query('delete from private.pp_uploads where object_path = $1', [path]);
+      const againId = randomUUID();
+      const againPath = `${s.enrollment}/${againId}.pdf`;
+      await storeObject(againPath);
+      await service(() => db.query('select public.pp_register_upload($1, $2, $3, $4, $5)', [s.student, againPath, sha(path), PDF, 2048]));
+      expect((await expectFailure(db, () => addFile(s.student, s.enrollment, againId, againPath, 'rasm.pdf'))).hint).toBe('hidden');
+    });
+
+    it('qaytarilgan topshiriq urinishi — tarix: qayta yuborilmaydi, fayl biriktirilmaydi va ajratilmaydi', async () => {
+      const s = await setup();
+      const task = await as(s.admin, () =>
+        one<{ id: string }>("select public.pp_save_task(null, $1, 'Dars ishlanmasi', '', 'document', null, true, 'active') as id", [s.period]).then((r) => r.id),
+      );
+      const first = await as(s.student, () => one<{ id: string; revision: number }>("select * from public.pp_save_submission($1, null, 'Birinchi urinish matni')", [task]));
+      const file = await uploadFile(s.student, s.enrollment);
+      await as(s.student, () => db.query("select public.pp_attach('submission', $1, $2)", [first.id, file.fileId]));
+      const sent = await submit(s.student, 'submission', first.id, first.revision);
+      await review(s.expert, 'submission', first.id, sent, 'returned', 'Mezonlarni qo‘shing.');
+      const returned = await rowOf<{ revision: number }>('pp_submissions', first.id);
+      expect((await expectFailure(db, () => submit(s.student, 'submission', first.id, returned.revision))).hint).toBe('status');
+      const other = await uploadFile(s.student, s.enrollment);
+      expect((await expectFailure(db, () => as(s.student, () => db.query("select public.pp_attach('submission', $1, $2)", [first.id, other.fileId])))).hint).toBe('status');
+      expect((await expectFailure(db, () => as(s.student, () => db.query("select public.pp_detach('submission', $1, $2)", [first.id, file.fileId])))).hint).toBe('status');
+      expect((await expectFailure(db, () => as(s.student, () => db.query('select public.pp_remove_file($1)', [file.fileId])))).hint).toBe('attached');
+    });
+
+    it('yakunlangan amaliyot biriktirishi o‘zgartirilmaydi; qoralama davrdagi biriktirish talabaga ko‘rinmaydi', async () => {
+      const s = await setup();
+      await db.query("update public.pp_enrollments set status = 'completed' where id = $1", [s.enrollment]);
+      const row = await rowOf<{ revision: number }>('pp_enrollments', s.enrollment);
+      const update = () =>
+        as(s.admin, () => db.query("select public.pp_update_enrollment($1, $2, null, '12-maktab', '4-A', '', '', 'full_time', $3, 'active')", [s.enrollment, row.revision, s.expert]));
+      expect((await expectFailure(db, update)).hint).toBe('status');
+      const draftPeriod = await savePeriod(s.admin, { title: 'Kelgusi amaliyot davri', inst: s.inst });
+      const hidden = await enroll(s.admin, draftPeriod.id, s.student2, s.expert);
+      expect((await expectFailure(db, () => as(s.student2, () => db.query('select public.pp_enrollment_card($1)', [hidden])))).code).toBe(NOT_FOUND);
+      expect(await as(s.student2, () => db.query('select id from public.pp_enrollments')).then((r) => r.length)).toBe(0);
+      expect(await as(s.admin, () => db.query('select public.pp_enrollment_card($1)', [hidden])).then((r) => r.length)).toBe(1);
+    });
+
+    it('AI fikri faqat shu amaliyotdagi ishga yoziladi; mezonlar qoralamasini faqat amaliyot Expert‘i va Admin ko‘radi', async () => {
+      const s = await setup();
+      const other = await enroll(s.admin, s.period, s.student2, null);
+      const foreign = await saveEntry(s.student2, other);
+      const record = (target: string) =>
+        service(() =>
+          db.query("select public.pp_record_ai_feedback($1, $2, 'entry', $3, 'test-provider', 'test-model', 'diary_advice', '1', '{}'::jsonb)", [s.student, s.enrollment, target]),
+        );
+      expect((await expectFailure(db, () => record(foreign.id))).hint).toBe('target');
+      const rubrics = (userId: string) => as(userId, () => db.query("select id from public.pp_rubrics where status = 'draft'")).then((r) => r.length);
+      expect([await rubrics(s.expert), await rubrics(s.expert2), await rubrics(s.admin)]).toEqual([1, 0, 1]);
     });
   });
 

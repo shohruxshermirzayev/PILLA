@@ -11,8 +11,8 @@ baza nusxasida repetitsiya → (egasi ruxsati bilan) asosiy lokal baza. Pulli AI
 | Bosqich | Holat | Dalil |
 |---|---|---|
 | 1. Spetsifikatsiya | ✅ | `docs/modules/practice-portfolio/SPEC.md`, `CLAUDE-CODE-PROMPT.md` |
-| 2. Baza va RLS | ✅ PGlite, iso | `supabase/migrations/20261206100000_practice_portfolio.sql`, rollback, 45 test |
-| 3. Server qatlami (web) | ⏳ | — |
+| 2. Baza va RLS | ✅ PGlite, iso, mustaqil xavfsizlik ko‘rigi | `supabase/migrations/20261206100000_practice_portfolio.sql`, rollback, 54 test |
+| 3. Server qatlami (web) | 🔄 | `apps/web/src/lib/practice/{shared,server}.ts` |
 | 4. Talaba interfeysi | ⏳ | — |
 | 5. Rahbar / Admin interfeysi | ⏳ | — |
 | 6. Tarjimalar (4 til) | ⏳ | — |
@@ -41,12 +41,31 @@ baza nusxasida repetitsiya → (egasi ruxsati bilan) asosiy lokal baza. Pulli AI
 
 | To'plam | Natija |
 |---|---|
-| `supabase/tests/practice-portfolio.test.ts` (PGlite) | 45/45 |
-| Supabase to'liq to'plami (PGlite) | 723 o'tdi, 31 o'tkazib yuborildi (avval 677) |
+| `supabase/tests/practice-portfolio.test.ts` (PGlite) | 54/54 |
+| Supabase to'liq to'plami (PGlite) | 732 o'tdi, 31 o'tkazib yuborildi (avval 677) |
 | `rls-defaults`, `test-account-cleanup` | yangilandi (A huquqlari ro'yxati, sinov hisoblarini tozalash + Storage) |
-| iso stekiga qo'llash | ✅ (71 funksiya, mezonlar qoralamasi) |
+| iso stekiga qo'llash | ✅ (rollback → qayta qo'llash, 79 funksiya) |
 
-CI chegaralari: Supabase PGlite 677 → 723, haqiqiy Supabase 708 → 754.
+CI chegaralari: Supabase PGlite 677 → 732, haqiqiy Supabase 708 → 763.
+
+### Mustaqil xavfsizlik ko'rigi (2026-12-05)
+
+Alohida agent migratsiyani hujumchi ko'zi bilan tekshirdi. Tasdiqlangan topilmalar va yechimlar:
+
+| Topilma | Yechim |
+|---|---|
+| Talaba tasdiqlanmagan bahoni `pp_events` (foiz) va baho izohlari orqali bilardi | `pp_event_visible`: baho yozuvlari talabaga tasdiqdan keyin; tarixda foiz yo'q; izoh siyosati va `pp_my_export` shu qoidada |
+| Rahbar yopiq (voyaga yetmaganlar) fayl nomini tarixdan o'qirdi | tarixda fayl nomi yo'q; fayl yozuvlari faqat `pp_can_see_file` bo'lsa; qoralama yaratish yozuvlari rahbarga ko'rinmaydi |
+| Bitta Admin bahoni qo'yib, o'zi tasdiqlay olardi | `pp_confirm_assessment`: baholovchi o'zi tasdiqlamaydi (PL003) |
+| Qaytarilgan topshiriq urinishini qayta yuborish/fayl o'zgartirish mumkin edi | qaytarilgan urinish — tarix (`history`), tuzatish faqat yangi urinishda |
+| Yopilgan faylni olib tashlab qayta yuklash | shu amaliyotda yopilgan xesh qayta qo'shilmaydi (`hidden`) |
+| Qoralama ishlar ilovalari rahbarga ko'rinardi | `pp_attachments` siyosati ish holatini ham tekshiradi (`pp_work_visible`) |
+| Yakunlangan biriktirishni qayta ochish | `completed` — yakuniy; arxiv davr o'zgarmaydi |
+| Kartochka qoralama davrni ko'rsatardi | kartochka va `pp_enrollments` siyosati `pp_can_see_period` bilan |
+| `pp_register_upload` begona amaliyot papkasiga; AI fikri begona ishga; mezonlar qoralamasi har qanday Expert'ga | yo'l egasi tekshiriladi; AI nishoni shu amaliyotdan; qoralama — faqat amaliyot Expert'i va Admin |
+
+Qabul qilingan (o'zgarishsiz): statistikani ko'rish audit qilinmaydi, faqat CSV eksport (`p_export = true`, server marshruti har doim beradi).
+Rahbar «voyaga yetmaganlar yo'q» deb belgilangan biriktirilmagan faylni ko'radi — bu talabaning ongli ulashishi.
 
 ## Topilgan muammolar va yechimlar
 
