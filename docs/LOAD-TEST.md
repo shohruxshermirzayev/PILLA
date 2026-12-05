@@ -82,17 +82,38 @@ Natija va ruxsat qoidasi o'zgarmagan (A moduli testlari 54/54).
 | Bosh sahifa | 231 ms | 177 ms |
 | Ish maydoni | 297 ms | 226 ms |
 
-3 nusxali qayta o'lchov (150 va 300 VU) **hisobga olinmaydi**: o'sha vaqtda shu mashinada lokal AI modeli (Ollama, 9B)
-ishlagan (yuklama o'rtacha 9+), natija ilova emas, mashina bandligini ko'rsatdi. U AI sinovi tugagach qayta o'lchanadi.
+### 3-bosqich: 3 nusxa, tuzatishdan keyin (qayta o'lchov, 2026-12-05 kechqurun)
+
+Avvalgi 3 nusxali qayta o'lchov hisobga olinmadi (o'sha vaqtda lokal AI modeli ishlagan, yuklama o'rtacha 9+). Qayta
+o'lchov Ollama bo'sh turganda (CPU 0 %), yangi seanslar bilan, 3 ta `next start` (3300–3302) va k6 nusxalar orasida
+navbat bilan taqsimlab. Kod: `50b1607` (chat, bildirishnomalar, L-2 tanlovlar bilan).
+
+| O'lchov | So'rovlar | Xato | req/s | median | p95 | p99 | NFR-02 |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Doimiy 50 VU, 1 nusxa (nazorat) | 1 968 (1 min) | 0 % | 20,7 | 40 ms | 92 ms | 133 ms | ✓ |
+| Doimiy 150 VU, 1 nusxa (nazorat) | 10 300 | 0 % | 65,8 | 108 ms | 295 ms | 403 ms | ✓ |
+| **Doimiy 150 VU, 3 nusxa** | 10 733 | 0 % | 68,5 | 34 ms | **90 ms** | 130 ms | ✓ barcha sahifalar |
+| **Doimiy 300 VU, 3 nusxa** | 20 986 | 0 % | 133,5 | 80 ms | **232 ms** | 346 ms | ✓ barcha sahifalar |
+
+300 VU, 3 nusxa: eng sekin sahifalar — rahbar statistikasi p95 397 ms, ko'rib chiqish navbati p95 350 ms (oldin 2,22 s
+umumiy p95). Mashina yuklamasi o'rtacha 4 → 9,7 (3 ilova + baza + k6 bitta noutbukda). Baza tomonida (pg_stat_statements,
+50 VU) eng og'ir chaqiriqlar — A statistikasi va eksport funksiyalari (~74 ms, rahbar sahifasida), qolganlari < 3 ms.
+
+**Sovuq ishga tushish.** Birinchi urinishda yangi ishga tushirilgan nusxalar «isitilmagan» edi: 3×150 da p95 5 s (yuklama
+o'rtacha 11). Nusxalar qisqa isitilgach (5 VU, 20 s) natija yuqoridagidek. Production'da: deploydan keyin trafikni
+nusxaga sog'liq tekshiruvi va qisqa isitishdan keyin berish (rolling deploy).
 
 ### Xulosa (o'lchangan, taxmin emas)
 
 - **Bitta ilova nusxasi bitta noutbukda 150 bir vaqtdagi faol foydalanuvchini (67 so'rov/s) NFR-02 ichida, 0 % xato bilan
   ko'taradi.** 300 bir vaqtdagi foydalanuvchida bitta jarayonning protsessori to'yinadi (p95 2,6 s, xato yo'q).
+- **3 nusxa bitta noutbukda 300 bir vaqtdagi faol foydalanuvchini (133 so'rov/s) NFR-02 ichida ko'taradi: p95 232 ms,
+  0 % xato, barcha sahifalar < 500 ms.** Bu gorizontal kengayish ishlashini ko'rsatadi; production serverlari alohida.
 - 2 000 ro'yxatdagi foydalanuvchi ≠ 2 000 bir vaqtdagi foydalanuvchi. Odatiy faollikda (ro'yxatdagilarning 5–15 % i bir
-  vaqtda) bu 100–300 VU. 300 VU uchun **2–3 ilova nusxasi alohida serverlarda** va boshqariladigan Postgres kerak —
-  bu production infratuzilmasi bo'yicha egasining qarori; shu noutbukda uni isbotlab bo'lmaydi.
+  vaqtda) bu 100–300 VU. 300 VU uchun 3 nusxa yetarli ekani
+  shu noutbukda o'lchandi; production'da alohida serverlar va boshqariladigan Postgres — egasining qarori (BLOCKED).
 - Baza tomonida topilgan yagona sekin joy (rahbar navbati/statistikasi) tuzatildi. Ichki chat, Admin dashboard so'rovlari
   sahifalangan va indekslangan; ular hali yuklama ostida o'lchanmagan.
-- **2 000 foydalanuvchiga tayyor deb aytilmaydi**: 150 VU bitta nusxada isbotlangan; 300 VU — bir nechta nusxa va
-  production muhitida qayta o'lchash sharti bilan.
+- **2 000 foydalanuvchiga tayyor deb aytilmaydi**: o'lchangan — 300 bir vaqtdagi faol foydalanuvchi (3 nusxa, bitta
+  mashina). 2 000 bir vaqtdagi foydalanuvchi, chat va bildirishnoma so'rovlari (polling) yuklamasi va production
+  muhitidagi tarmoq kechikishi o'lchanmagan — production muhitida qayta o'lchash sharti.

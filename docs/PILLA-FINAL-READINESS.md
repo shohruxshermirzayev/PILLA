@@ -13,7 +13,7 @@
 
 | # | Ish | Holat |
 |---|---|---|
-| 1 | 2000 foydalanuvchi: yuklama sinovi (k6, sinov steki) | o'lchandi — [LOAD-TEST.md](LOAD-TEST.md); 3 nusxali qayta o'lchov kutmoqda (avvalgisi lokal AI yuklamasi bilan buzilgan, hisobga olinmaydi) |
+| 1 | 2000 foydalanuvchi: yuklama sinovi (k6, sinov steki) | **o'lchandi** — [LOAD-TEST.md](LOAD-TEST.md): 3 nusxa, 300 VU — p95 232 ms, 0 % xato |
 | 2 | Admin foydalanuvchilar ro'yxati: sahifalash | **bajarildi** (`3b3e411`) |
 | 3 | Ichki chat: baza + veb + fayl + moderatsiya | **bajarildi** (`4aeb166`); xavfsizlik tuzatishlari `db3049c` (yashirilgan xabar faqat Admin'ga), `d4a9eee` (MFA sharti bazada) |
 | 4 | L-1 kontenti: 11 bo'lim × 5 mavzu (AI qoralama) | **bajarildi** (`bade59a`): 55 mavzu, 417 mashq; ekspert ro'yxati — [L1-EXPERT-REVIEW.md](L1-EXPERT-REVIEW.md) |
@@ -105,7 +105,7 @@ server orqali qisqa so'rov (polling, faqat sahifa ko'rinib turganda). 2000 foyda
 
 | Talab | Holat | Dalil |
 |---|---|---|
-| Yuklama sinovi | **o'lchandi: bitta nusxa 150 VU da p95 207 ms, 0 % xato (A indeksidan keyin); 2000 foydalanuvchiga tayyor deb aytilmaydi** | [LOAD-TEST.md](LOAD-TEST.md) |
+| Yuklama sinovi | **o'lchandi: 1 nusxa 150 VU — p95 207–295 ms; 3 nusxa 300 VU — p95 232 ms, 133 so'rov/s, 0 % xato. 2000 bir vaqtdagi foydalanuvchiga tayyor deb aytilmaydi (production'da qayta o'lchash)** | [LOAD-TEST.md](LOAD-TEST.md) |
 | Indekslar | COMPLETE (issiq yo'llar) | audit; `20261207090000_practice_review_perf.sql` (A ko'rib chiqish navbati) |
 | Pagination | PARTIAL | Admin foydalanuvchilar, audit jurnali, chat ro'yxati — tayyor; boshqa ro'yxatlar bitta talaba doirasida |
 | Rate limit | PARTIAL | kirish — bazada; modullar — jarayon xotirasida; chat — bazada |
