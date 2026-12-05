@@ -294,6 +294,22 @@ export async function removeTestAccounts(database: pg.Client, config: ApiConfig,
     if (rows[0]?.found) existing.add(step.table);
   }
   const steps = plannedCleanup(existing);
+  // L-2: test loyihalarining Storage fayllari. Ular SQL bilan o'chirilmaydi (Storage `protect_delete`), faqat Storage API
+  // orqali — aks holda fayllar yetim qoladi. Bazadagi yozuvlardan oldin, chunki yo'llar loyiha egasi orqali topiladi.
+  if (existing.has('public.pj_projects')) {
+    const { rows: objects } = await database.query<{ name: string }>(
+      "select o.name from storage.objects o where o.bucket_id = 'project-files' and split_part(o.name, '/', 1) in (select id::text from public.pj_projects where owner_id = any($1::uuid[]))",
+      [ids],
+    );
+    for (let index = 0; index < objects.length; index += 100) {
+      const removed = await request(config, '/storage/v1/object/project-files', {
+        method: 'DELETE',
+        key: config.secretKey,
+        body: { prefixes: objects.slice(index, index + 100).map((row) => row.name) },
+      });
+      if (removed.status !== 200) throw new Error(`project-files cleanup failed: ${removed.status}`);
+    }
+  }
   await database.query('begin');
   try {
     for (const step of steps.filter((candidate) => candidate.guarded)) await database.query(`alter table ${step.table} disable trigger user`);

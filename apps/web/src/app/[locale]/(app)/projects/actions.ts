@@ -227,6 +227,9 @@ export async function decideVersionAction(previous: ProjectActionState, formData
   if (note.length > LIMITS.decisionNote || (decision !== "approved" && !note)) return next(previous, { error: "note" });
   const result = await rpc("pj_decide_version", { p_version: versionId, p_decision: decision, p_note: note || null }, PROJECT_LIMITS.workflow);
   if (!result.ok) return next(previous, { error: result.error });
+  // Qarordan keyin forma yo'qoladi (kutilayotgan versiya qolmaydi): tasdiq xabari sahifada ko'rsatiladi.
+  const projectId = formData.get("projectId");
+  if (isUuid(projectId)) redirect(getPathname({ href: `/projects/manage/${projectId}?decided=1`, locale: localeOf(formData) }));
   refresh();
   return next(previous, { done: true });
 }

@@ -22,18 +22,18 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** Admin: bitta loyihani ko'rib chiqish — topshirilgan versiya, fayllar, mualliflar, qaror, katalog, tarix. */
-export default async function ManageProjectPage({ params }: PageProps<"/[locale]/projects/manage/[id]">) {
+export default async function ManageProjectPage({ params, searchParams }: PageProps<"/[locale]/projects/manage/[id]">) {
   const t = await getTranslations("Projects");
   return (
     <div className={pageClass}>
       <Suspense fallback={<FormSkeleton rows={6} label={t("manage.title")} />}>
-        <Review params={params} />
+        <Review params={params} searchParams={searchParams} />
       </Suspense>
     </div>
   );
 }
 
-async function Review({ params }: { params: PageProps<"/[locale]/projects/manage/[id]">["params"] }) {
+async function Review({ params, searchParams }: { params: PageProps<"/[locale]/projects/manage/[id]">["params"]; searchParams: PageProps<"/[locale]/projects/manage/[id]">["searchParams"] }) {
   const { locale: requested, id } = await params;
   if (!isUuid(id)) notFound();
   const access = await requireProjectsUser(requested, "moderator");
@@ -50,6 +50,7 @@ async function Review({ params }: { params: PageProps<"/[locale]/projects/manage
   const shown = pending ?? versions[0] ?? null;
   // O'z loyihasini (muallif bo'lsa) ko'rib chiqa olmaydi — baza ham rad etadi (PL003).
   const own = people.some((person) => person.userId === access.userId && (person.status === "active" || person.status === "invited"));
+  const search = await searchParams;
   const date = (value: string) => format.dateTime(new Date(value), { dateStyle: "medium", timeStyle: "short" });
 
   return (
@@ -66,9 +67,10 @@ async function Review({ params }: { params: PageProps<"/[locale]/projects/manage
           <span className="text-sm text-muted">{project.listed ? t("manage.listed") : t("manage.notListed")}</span>
         </div>
       </header>
-      {own && (
-        <div className="mt-6">
-          <Notice tone="info">{t("manage.own")}</Notice>
+      {(own || search.decided === "1") && (
+        <div className="mt-6 grid gap-3">
+          {search.decided === "1" && <Notice>{t("manage.decided")}</Notice>}
+          {own && <Notice tone="info">{t("manage.own")}</Notice>}
         </div>
       )}
 
@@ -115,7 +117,7 @@ async function Review({ params }: { params: PageProps<"/[locale]/projects/manage
 
         <div className="grid min-w-0 content-start gap-6">
           <Panel id="pj-review-decision" title={t("manage.reviewTitle")}>
-            {!pending ? <p className="text-muted">{t("manage.noPending")}</p> : own ? <p className="text-muted">{t("manage.own")}</p> : <DecisionForm versionId={pending.id} action={decideVersionAction} />}
+            {!pending ? <p className="text-muted">{t("manage.noPending")}</p> : own ? <p className="text-muted">{t("manage.own")}</p> : <DecisionForm versionId={pending.id} projectId={project.id} locale={locale} action={decideVersionAction} />}
           </Panel>
 
           {project.publishedVersion !== null && (

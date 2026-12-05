@@ -327,7 +327,7 @@ export function FileUploader({ projectId, maxBytes, hint }: { projectId: string;
 }
 
 /** Admin qarori: tasdiqlash, o'zgartirishga qaytarish yoki rad etish; qaytarish va rad etishda izoh (talablar) shart. */
-export function DecisionForm({ versionId, action }: { versionId: string; action: Action }) {
+export function DecisionForm({ versionId, projectId, locale, action }: { versionId: string; projectId: string; locale: string; action: Action }) {
   const t = useTranslations("Projects");
   const m = useTranslations("Projects.manage");
   const uid = useId();
@@ -347,6 +347,8 @@ export function DecisionForm({ versionId, action }: { versionId: string; action:
       className="grid gap-5"
     >
       <input type="hidden" name="versionId" value={versionId} />
+      <input type="hidden" name="projectId" value={projectId} />
+      <input type="hidden" name="locale" value={locale} />
       {state.error && (
         <FormMessage tone="error" focusRef={message}>
           {t(`errors.${state.error}`)}

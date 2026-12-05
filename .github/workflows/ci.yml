@@ -74,15 +74,15 @@ jobs:
       - name: "Himoya: Supabase sxemasi testlari soni"
         run: |
           pnpm --filter @pilla/supabase test --reporter=default --reporter=github-actions --reporter=json --outputFile.json="$RUNNER_TEMP/supabase-report.json"
-          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/supabase-report.json" 646 "Supabase sxemasi (PGlite)"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/supabase-report.json" 677 "Supabase sxemasi (PGlite)"
 
       # Veb-serverning server qatlami (M5): birlik testlari va yig'ilgan ilova haqiqiy server sifatida.
       - name: "Himoya: veb-server testlari soni"
         run: |
           pnpm --filter @pilla/web test --reporter=default --reporter=github-actions --reporter=json --outputFile.json="$RUNNER_TEMP/web-report.json"
-          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-report.json" 369 "veb-server (birlik)"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-report.json" 398 "veb-server (birlik)"
           pnpm --filter @pilla/web test:e2e --reporter=default --reporter=github-actions --reporter=json --outputFile.json="$RUNNER_TEMP/web-e2e-report.json"
-          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-e2e-report.json" 56 "veb-server (yig'ilgan server)"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-e2e-report.json" 61 "veb-server (yig'ilgan server)"
 
       # Eski tizimning har bir testi yangi tizimda o'z o'rniga ega (docs/M3_REPORT.md, docs/M5_REPORT.md).
       # Kutayotgan test qolmagan: bog'lanmagan eski test paydo bo'lsa bu qadam yiqiladi.

@@ -65,3 +65,25 @@ Brauzerdan kelgan "to'lov o'tdi" ma'lumotiga ishonilmaydi.
 ## 6. Haqiqiy to'lovni yoqishdan oldin
 
 Merchant shartnomasi (YaTT yoki yuridik shaxs), fiskal chek talablari, ommaviy oferta va qaytarish shartlari (huquqshunos), mualliflar bilan litsenziya shartlari, sinov muhitida haqiqiy kichik to'lov, keyin `payments_enabled`.
+
+## 7. Amalga oshirilgan holat (L-2, 2026-12-05)
+
+Batafsil: [modules/project-learning/README.md](modules/project-learning/README.md). Jadval nomlari loyihadagidan farq qiladi:
+
+| Loyihada | Amalda |
+|---|---|
+| `orders` | `pj_orders` |
+| `payment_transactions` | `pj_payment_events` |
+| `entitlements` | `pj_entitlements` |
+| `downloads` | `pj_downloads` |
+
+Qaytarish alohida jadvalda emas: buyurtmaning `refunded` holati va huquqning `revoked_at` maydoni orqali.
+
+| Qism | Holat |
+|---|---|
+| Buyurtma, takrorlanish kaliti, bitta ochiq buyurtma, bitta faol huquq, `(provider, provider_txn_id)` yagona, summa va provayder tekshiruvi, rad etilgan urinishlar jurnali | Bor (baza testlari) |
+| Yuklab olish faqat huquq bilan (402), har bir yuklab olish yoziladi | Bor |
+| Sinov provayderi | Faqat lokal: `PAYMENTS_TEST_MODE=on` + lokal Supabase + bazadagi `payments_test_mode` (faqat `service_role`). Hamma joyda «SINOV REJIMI» deb belgilanadi, haqiqiy daromadga qo'shilmaydi |
+| Click, Payme | **Ulanmagan** (B-09). Bazada `pj_payment_confirm` tayyor; hisob-faktura, webhook imzosi va holat so'rash adapterlari kalitlar kelgach yoziladi |
+| Admin | To'lov statistikasi (haqiqiy va sinov alohida) va so'nggi buyurtmalar. Qaytarish — faqat server funksiyasi (interfeys yo'q). Tungi solishtirish yo'q |
+| 5 daqiqalik imzolangan havola | Ishlatilmagan: fayl har so'rovda huquq tekshirilgandan keyin server orqali oqim sifatida beriladi (havola tarqalib ketmaydi) |
