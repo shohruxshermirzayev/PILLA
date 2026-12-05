@@ -1,0 +1,21 @@
+# Bog'liqliklar skaneri (xavfsizlik ko'rigi, 8-bo'lim): haftalik yangilanish takliflari — faqat PR, avtomatik merge yo'q.
+# Xavfsizlik ogohlantirishlari (Dependabot alerts) repo sozlamasida yoqiladi (egasi).
+version: 2
+updates:
+  - package-ecosystem: npm # pnpm workspace (pnpm-lock.yaml)
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: pip
+    directory: /apps/ai
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
