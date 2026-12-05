@@ -647,6 +647,16 @@ as $$
     p_event, p_target_type, p_target_id, coalesce(p_details, '{}'::jsonb);
 $$;
 
+-- Hisobot qaysi biriktirishga tegishli (RLS'siz o'qiladi: hisobotning ishchi nusxasi rahbarga yopiq bo'lsa ham versiyalar ochiq).
+create function private.pp_report_enrollment(p_report uuid) returns uuid
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select r.enrollment_id from public.pp_reports r where r.id = p_report;
+$$;
+
 -- Mezonlar to'plami tuzilmasi: 1–20 mezon; kod noyob; nom (uz) bor; vazn butun son, yig'indisi 100; aynan 4 daraja
 -- (1..4) va har birida tavsif (uz).
 create function private.pp_rubric_valid(p_criteria jsonb) returns boolean
@@ -733,11 +743,12 @@ create policy pp_comments_select on public.pp_comments for select to authenticat
   using (private.pp_can_see(enrollment_id));
 create policy pp_portfolio_items_select on public.pp_portfolio_items for select to authenticated
   using (deleted_at is null and (private.pp_is_owner(enrollment_id) or (status <> 'draft' and private.pp_can_review(enrollment_id))));
--- Ishchi nusxa — faqat talaba; yuborilgan versiyalar — talaba, rahbar, Admin.
+-- Ishchi nusxa — talaba; rahbar va Admin faqat yuborilgan yoki qabul qilingan holatda ko'radi (bu holatda ishchi nusxa
+-- oxirgi topshirilgan versiyaga teng). Qaytarilgan hisobotni talaba tuzatayotganda rahbar faqat versiyalarni ko'radi.
 create policy pp_reports_select on public.pp_reports for select to authenticated
-  using (private.pp_is_owner(enrollment_id) or private.pp_can_review(enrollment_id));
+  using (private.pp_is_owner(enrollment_id) or (status in ('submitted', 'accepted') and private.pp_can_review(enrollment_id)));
 create policy pp_report_versions_select on public.pp_report_versions for select to authenticated
-  using (exists (select 1 from public.pp_reports r where r.id = report_id and private.pp_can_see(r.enrollment_id)));
+  using (private.pp_can_see(private.pp_report_enrollment(report_id)));
 -- Tasdiqlangan to'plam — har bir faol foydalanuvchiga; qoralama — Admin va amaliyot Expert'lariga.
 create policy pp_rubrics_select on public.pp_rubrics for select to authenticated
   using (private.is_active() and (status <> 'draft' or private.has_permission('practice.review', 'assigned') or private.pp_can_manage()));
@@ -2479,7 +2490,7 @@ as $$
 $$;
 
 -- Statistika (talaba bo'yicha qator; guruh yig'indisi interfeysda). Admin — davrdagi hamma; rahbar — faqat o'z talabalari.
--- `p_export` — CSV eksport uchun chaqirilganda audit yoziladi.
+-- Login (username) faqat Adminga. `p_export` — CSV eksport uchun chaqirilganda audit yoziladi.
 create function public.pp_stats(p_period uuid, p_export boolean default false)
 returns table (
   enrollment_id uuid, student_id uuid, username text, student_name text, group_name text, course_year smallint, study_form text,
@@ -2500,7 +2511,7 @@ begin
     perform private.audit('practice.exported', 'practice_period', p_period::text, '{}'::jsonb);
   end if;
   return query
-    select e.id, e.student_id, s.username::text, btrim(coalesce(s.last_name, '') || ' ' || coalesce(s.first_name, '')), s.group_name,
+    select e.id, e.student_id, case when private.pp_can_manage() then s.username::text end, btrim(coalesce(s.last_name, '') || ' ' || coalesce(s.first_name, '')), s.group_name,
       s.course_year::smallint, e.study_form, coalesce(pl.name, nullif(e.place_other, '')),
       nullif(btrim(coalesce(sv.last_name, '') || ' ' || coalesce(sv.first_name, '')), ''), e.status,
       (select count(*) from public.pp_entries x where x.enrollment_id = e.id and x.deleted_at is null and x.status = 'accepted'),
@@ -2608,6 +2619,60 @@ begin
 end;
 $$;
 
+-- Biriktirish kartochkasi: davr, joy, mentor, talaba va rahbar ismi (ism-familiya — profilga to'g'ridan-to'g'ri RLS
+-- ruxsati bo'lmasa ham, faqat shu biriktirishni ko'ra oladiganlarga). Login va telefon qaytarilmaydi.
+create function public.pp_enrollment_card(p_enrollment uuid) returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_result jsonb;
+begin
+  if not private.pp_can_see(p_enrollment) then raise exception 'not found' using errcode = 'PL001'; end if;
+  select jsonb_build_object(
+    'id', e.id, 'status', e.status, 'revision', e.revision, 'student_id', e.student_id, 'supervisor_id', e.supervisor_id,
+    'student_name', btrim(coalesce(s.last_name, '') || ' ' || coalesce(s.first_name, '')), 'group_name', s.group_name, 'course_year', s.course_year,
+    'supervisor_name', nullif(btrim(coalesce(sv.last_name, '') || ' ' || coalesce(sv.first_name, '')), ''),
+    'place_id', e.place_id, 'place', pl.name, 'place_address', nullif(btrim(concat_ws(', ', nullif(pl.region, ''), nullif(pl.district, ''), nullif(pl.address, ''))), ''),
+    'place_other', e.place_other, 'class_label', e.class_label, 'mentor_name', e.mentor_name, 'mentor_position', e.mentor_position,
+    'study_form', e.study_form, 'institution', i.name,
+    'period', jsonb_build_object('id', p.id, 'title', p.title, 'academic_year', p.academic_year, 'starts_on', p.starts_on, 'ends_on', p.ends_on,
+      'status', p.status, 'requirements', p.requirements),
+    'viewer', case when e.student_id = (select auth.uid()) then 'student' when private.pp_can_manage() then 'admin' else 'supervisor' end
+  ) into v_result
+  from public.pp_enrollments e
+  join public.pp_periods p on p.id = e.period_id
+  join public.profiles s on s.id = e.student_id
+  left join public.profiles sv on sv.id = e.supervisor_id
+  left join public.pp_places pl on pl.id = e.place_id
+  left join public.institutions i on i.id = s.institution_id
+  where e.id = p_enrollment;
+  return v_result;
+end;
+$$;
+
+-- Rahbar nomzodlari (Admin uchun): `practice_portfolio` bo'yicha faol biriktirishi bor faol Expert'lar.
+create function public.pp_experts() returns table (id uuid, name text, institution_id uuid, group_name text)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if not private.pp_can_manage() then raise exception 'not found' using errcode = 'PL001'; end if;
+  return query
+    select p.id, btrim(coalesce(p.last_name, '') || ' ' || coalesce(p.first_name, '')), a.institution_id, a.group_name
+    from public.expert_assignments a
+    join public.profiles p on p.id = a.expert_id
+    where a.module_code = 'practice_portfolio' and a.revoked_at is null and p.status = 'active'
+      and exists (select 1 from public.user_roles r where r.user_id = p.id and r.role_code = 'expert' and r.revoked_at is null and r.scope_type is null)
+    order by 2, 3
+    limit 500;
+end;
+$$;
+
 -- ---------------------------------------------------------------------------------------------
 -- 12. Huquqlar: hamma funksiyalar avval hammadan olinadi; foydalanuvchi funksiyalari — `authenticated`,
 --     server funksiyalari — faqat `service_role`.
@@ -2616,7 +2681,7 @@ revoke all on function
   private.pp_text_ok(text, integer, integer), private.pp_text_max(text, integer), private.pp_mime_for_ext(text), private.pp_can_manage(),
   private.pp_expert_covers(uuid, uuid), private.pp_is_owner(uuid), private.pp_is_supervisor(uuid), private.pp_can_review(uuid),
   private.pp_can_see(uuid), private.pp_student_can_write(uuid), private.pp_can_see_period(uuid), private.pp_can_see_file(uuid),
-  private.pp_editable(text), private.pp_log(uuid, text, text, uuid, jsonb), private.pp_rubric_valid(jsonb),
+  private.pp_editable(text), private.pp_log(uuid, text, text, uuid, jsonb), private.pp_rubric_valid(jsonb), private.pp_report_enrollment(uuid),
   private.pp_report_versions_guard(), private.pp_rubrics_guard(), private.pp_assessments_guard(), private.pp_files_guard(),
   private.pp_enrollment_of_object(text), private.pp_can_read_object(text), private.pp_object_deletable(text),
   private.pp_requirements_ok(jsonb), private.pp_student_fits(uuid, uuid),
@@ -2629,7 +2694,7 @@ from public;
 grant execute on function
   private.pp_is_owner(uuid), private.pp_is_supervisor(uuid), private.pp_can_review(uuid), private.pp_can_see(uuid),
   private.pp_can_manage(), private.pp_can_see_period(uuid), private.pp_can_see_file(uuid), private.pp_can_read_object(text),
-  private.pp_object_deletable(text)
+  private.pp_object_deletable(text), private.pp_report_enrollment(uuid)
 to authenticated;
 
 revoke all on function
@@ -2671,6 +2736,8 @@ revoke all on function
   public.pp_review_queue(uuid),
   public.pp_stats(uuid, boolean),
   public.pp_my_export(),
+  public.pp_enrollment_card(uuid),
+  public.pp_experts(),
   public.pp_record_ai_feedback(uuid, uuid, text, uuid, text, text, text, text, jsonb)
 from public, anon;
 
@@ -2711,7 +2778,9 @@ grant execute on function
   public.pp_progress(uuid),
   public.pp_review_queue(uuid),
   public.pp_stats(uuid, boolean),
-  public.pp_my_export()
+  public.pp_my_export(),
+  public.pp_enrollment_card(uuid),
+  public.pp_experts()
 to authenticated;
 
 grant execute on function

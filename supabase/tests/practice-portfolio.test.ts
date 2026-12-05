@@ -793,12 +793,14 @@ describe('A: amaliyot va portfolio', () => {
       const e = await submittedEntry(s);
       await review(s.expert, 'entry', e.id, e.revision, 'accepted');
       const stats = (userId: string, exportFlag = false) =>
-        as(userId, () => db.query<{ student_id: string; entries_accepted: string | number; supervisor_name: string | null; place: string | null }>('select * from public.pp_stats($1, $2)', [s.period, exportFlag]));
+        as(userId, () => db.query<{ student_id: string; username: string | null; entries_accepted: string | number; supervisor_name: string | null; place: string | null }>('select * from public.pp_stats($1, $2)', [s.period, exportFlag]));
       const adminRows = await stats(s.admin, true);
       expect(adminRows.length).toBe(2);
       const mine = adminRows.find((r) => r.student_id === s.student)!;
       expect([Number(mine.entries_accepted), mine.supervisor_name, mine.place]).toEqual([1, 'Rahbarov Rahbar', '12-maktab']);
-      expect((await stats(s.expert)).map((r) => r.student_id)).toEqual([s.student]);
+      expect(mine.username).toBe(await usernameOf(s.student));
+      // Rahbar loginni ko'rmaydi (faqat ism-familiya).
+      expect((await stats(s.expert)).map((r) => [r.student_id, r.username])).toEqual([[s.student, null]]);
       expect(await stats(s.student)).toEqual([]);
       expect((await expectFailure(db, () => stats(s.expert2))).code).toBe(NOT_FOUND);
       expect(await audit('practice.exported')).toBe(1);
@@ -897,6 +899,34 @@ describe('A: amaliyot va portfolio', () => {
       }
       const failure = await expectFailure(db, () => as(s.expert, () => db.query("select public.pp_add_comment($1, 'general', null, 'comment', 'Yana bir izoh')", [s.enrollment])));
       expect(failure.hint).toBe('rate');
+    });
+
+    it('qaytarilgan hisobotning ishchi nusxasi (tuzatilayotgan matn) rahbarga ko‘rinmaydi — faqat topshirilgan versiyalar', async () => {
+      const s = await setup();
+      const r1 = await saveReport(s.student, s.enrollment, null, fullReport);
+      const report = await one<{ id: string }>('select id from public.pp_reports where enrollment_id = $1', [s.enrollment]);
+      const reports = (userId: string) => as(userId, () => db.query('select id from public.pp_reports')).then((r) => r.length);
+      expect(await reports(s.expert)).toBe(0);
+      const sent = await submit(s.student, 'report', report.id, r1);
+      expect(await reports(s.expert)).toBe(1);
+      await review(s.expert, 'report', report.id, sent, 'returned', 'Xulosani kengaytiring.');
+      expect(await reports(s.expert)).toBe(0);
+      expect(await as(s.expert, () => db.query('select id from public.pp_report_versions')).then((r) => r.length)).toBe(1);
+      expect(await reports(s.student)).toBe(1);
+    });
+
+    it('biriktirish kartochkasi: ism, joy, mentor va davr — faqat ko‘ra oladiganlarga; login qaytarilmaydi', async () => {
+      const s = await setup();
+      const card = (userId: string) => as(userId, () => one<{ c: Record<string, unknown> }>('select public.pp_enrollment_card($1) as c', [s.enrollment]).then((r) => r.c));
+      const student = await card(s.student);
+      expect(student).toMatchObject({ student_name: 'Karimov Bobur', supervisor_name: 'Rahbarov Rahbar', place_other: '12-maktab', mentor_name: 'Gulnora Sobirova', viewer: 'student' });
+      expect(JSON.stringify(student)).not.toContain(await usernameOf(s.student));
+      expect((await card(s.expert)).viewer).toBe('supervisor');
+      expect((await card(s.admin)).viewer).toBe('admin');
+      for (const who of [s.student2, s.expert2]) expect((await expectFailure(db, () => card(who))).code).toBe(NOT_FOUND);
+      const experts = await as(s.admin, () => db.query<{ id: string }>('select id from public.pp_experts()'));
+      expect(experts.map((e) => e.id)).toEqual([s.expert]);
+      expect((await expectFailure(db, () => as(s.expert, () => db.query('select * from public.pp_experts()')))).code).toBe(NOT_FOUND);
     });
   });
 
