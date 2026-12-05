@@ -118,3 +118,21 @@ CI chegaralari: veb unit 398 → 418, brauzer 96 → 97.
   ochiladi; 360 px × 4 til — gorizontal aylanish yo'q; brauzer konsolida xato yo'q. Skrinshotlar: `pp/main-shots/`.
 - CI run 199: bitta mavjud test (`auth.spec.ts`) «Tez orada» belgisini kutgan — A qo'shilgach hamma modul ochiq.
   Test yangilandi (`ee41a80`): beshala modulning «Ochish» havolasi va belgi yo'qligi tekshiriladi.
+
+## Veb qatlam mustaqil xavfsizlik ko'rigi (2026-12-05)
+
+Alohida agent API yo'llari, server amallari va Storage oqimini hujumchi ko'zi bilan tekshirdi. Critical/High/Medium yo'q.
+Low topilmalar tuzatildi (`da545ab`):
+
+| Topilma | Yechim |
+|---|---|
+| `pp_my_export` qoralama davrdagi biriktirishni (nom, joy, murabbiy) talabaga berardi | `p.status <> 'draft'`; PGlite testi |
+| Audit yozadigan GET (`/api/practice/export`, CSV) begona saytdan ochilsa soxta «eksport» yozuvi | `Sec-Fetch-Site: cross-site` → 403; unit test |
+| Hujjat chegarasi (20 MiB) fayl Storage'ga yozilgandan keyin tekshirilardi; sozlama 50 MiB bucket chegarasidan oshardi | `pp_can_upload(p_size)` yozishdan oldin; sozlama ≤ 50 MiB (jadval va `pp_set_settings`); testlar |
+| Katta harfli UUID yo'li yetim obyekt qoldirardi | yo'l kichik harfda |
+| Har qanday 22023 «juda katta» deb ko'rsatilardi | hint bo'yicha (`fileName`, `file`) |
+
+Qabul qilingan (ma'lumot uchun): yuklab olishlar auditga yozilmaydi (L-2 dan farqli); Office fayllari faqat ZIP imzosi bilan
+tekshiriladi (ilova sifatida `nosniff` bilan beriladi); mp4 uchun Range so'rovi yo'q (Safari'da video o'ynashi mumkin emas).
+Asosiy lokal bazaga o'zgargan ta'riflar nuqtali yangilash bilan qo'llandi (`pp/patch-web-review.sql`, migratsiya fayli bilan bir xil).
+CI chegarasi: veb unit 419.
