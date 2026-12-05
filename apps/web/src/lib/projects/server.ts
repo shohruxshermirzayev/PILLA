@@ -8,7 +8,17 @@ import { routing } from "@/i18n/routing";
 import { loadMfaState, mfaSatisfied } from "@/lib/auth/mfa";
 import { EnvironmentError } from "@/lib/env";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
-import { isKind, isStatus, type OrderStatus, ORDER_STATUSES, type ProjectKind, type ProjectStatus } from "./shared";
+import {
+  type CompetitionStatus,
+  type EvaluationOutcome,
+  isCompetitionStatus,
+  isKind,
+  isStatus,
+  type OrderStatus,
+  ORDER_STATUSES,
+  type ProjectKind,
+  type ProjectStatus,
+} from "./shared";
 
 export { mapDatabaseError, type ProjectsError } from "./shared";
 
@@ -26,6 +36,8 @@ export interface ProjectsAccess {
   canModerate: boolean;
   /** To'lov hisobotlari (Admin, `payments.read`). */
   canSeePayments: boolean;
+  /** Expert roli: biriktirilgan talabalarning topshirilgan loyihalarini ko'rib chiqadi va baholaydi (D-64). */
+  isExpert: boolean;
 }
 
 export type ProjectsGuard = ProjectsAccess | { unavailable: true; locale: Locale };
@@ -59,7 +71,7 @@ export async function requireProjectsUser(requested: string, need: "member" | "a
 
   const canAuthor = codes.some((code) => code === "student" || code === "expert" || code === "admin");
   const canModerate = codes.includes("admin");
-  const access: ProjectsAccess = { locale, session, userId: String(userId), canAuthor, canModerate, canSeePayments: canModerate };
+  const access: ProjectsAccess = { locale, session, userId: String(userId), canAuthor, canModerate, canSeePayments: canModerate, isExpert: codes.includes("expert") };
   if (need === "author" && !canAuthor) notFound();
   if (need === "moderator" && !canModerate) notFound();
   return access;
@@ -518,5 +530,179 @@ export async function loadOrder(session: SupabaseClient, id: string, userId: str
   return {
     ok: true,
     value: { id: String(row.id), projectId: String(row.project_id), amountUzs: num(row.amount_uzs), provider: String(row.provider), isTest: row.is_test === true, status: orderStatus(row.status) },
+  };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Ko'rib chiqish (Expert), baholash va himoya
+// ---------------------------------------------------------------------------------------------------------------
+
+/**
+ * Expert uchun: unga biriktirilgan talabalarning topshirilgan loyihalari (RLS — `pj_is_reviewer`), o'zi muallif
+ * bo'lganlari chiqarib tashlanadi. Admin uchun ishlatilmaydi (Admin moderatsiya navbatidan foydalanadi).
+ */
+export async function loadReviewProjects(session: SupabaseClient, userId: string): Promise<Loaded<Project[]>> {
+  const memberships = await session.from("pj_members").select("project_id").eq("user_id", userId).limit(500);
+  if (memberships.error) return failed("reviewMemberships", memberships.error);
+  const mine = new Set(((memberships.data ?? []) as { project_id: string }[]).map((row) => row.project_id));
+  const { data, error } = await session
+    .from("pj_projects")
+    .select(PROJECT_COLUMNS)
+    .not("first_submitted_at", "is", null)
+    .is("deleted_at", null)
+    .order("submitted_at", { ascending: false, nullsFirst: false })
+    .limit(200);
+  if (error) return failed("reviewProjects", error);
+  return { ok: true, value: ((data ?? []) as Record<string, unknown>[]).map(toProject).filter((project) => !mine.has(project.id)) };
+}
+
+export interface Evaluation {
+  id: string;
+  versionId: string;
+  reviewerId: string;
+  outcome: EvaluationOutcome;
+  comment: string;
+  defendedOn: string | null;
+  createdAt: string;
+}
+
+/** Baholash va himoya xulosalari (Expert yoki Admin). RLS: loyihani ko'ra oladiganlar (mualliflar ham). */
+export async function loadEvaluations(session: SupabaseClient, projectId: string): Promise<Loaded<Evaluation[]>> {
+  const { data, error } = await session
+    .from("pj_evaluations")
+    .select("id, version_id, reviewer_id, outcome, comment, defended_on, created_at")
+    .eq("project_id", projectId)
+    .order("created_at", { ascending: false })
+    .limit(100);
+  if (error) return failed("evaluations", error);
+  return {
+    ok: true,
+    value: ((data ?? []) as Record<string, unknown>[]).map((row) => ({
+      id: String(row.id),
+      versionId: String(row.version_id),
+      reviewerId: String(row.reviewer_id),
+      outcome: row.outcome === "revise" ? "revise" : "passed",
+      comment: String(row.comment ?? ""),
+      defendedOn: str(row.defended_on),
+      createdAt: String(row.created_at),
+    })),
+  };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Tanlovlar
+// ---------------------------------------------------------------------------------------------------------------
+
+export interface Competition {
+  id: string;
+  title: string;
+  description: string;
+  /** Qatnashishi mumkin bo'lgan loyiha turlari; bo'sh — hammasi. */
+  kinds: ProjectKind[];
+  startsOn: string | null;
+  endsOn: string | null;
+  status: CompetitionStatus;
+  revision: number;
+  createdAt: string;
+  finishedAt: string | null;
+}
+
+const COMPETITION_COLUMNS = "id, title, description, kinds, starts_on, ends_on, status, revision, created_at, finished_at";
+
+function toCompetition(row: Record<string, unknown>): Competition {
+  return {
+    id: String(row.id),
+    title: String(row.title ?? ""),
+    description: String(row.description ?? ""),
+    kinds: (Array.isArray(row.kinds) ? row.kinds : []).filter(isKind),
+    startsOn: str(row.starts_on),
+    endsOn: str(row.ends_on),
+    status: isCompetitionStatus(row.status) ? row.status : "draft",
+    revision: num(row.revision),
+    createdAt: String(row.created_at),
+    finishedAt: str(row.finished_at),
+  };
+}
+
+/** Tanlovlar: faol foydalanuvchiga — e'lon qilinganlari (qoralamasiz), Admin'ga — hammasi (RLS). */
+export async function loadCompetitions(session: SupabaseClient): Promise<Loaded<Competition[]>> {
+  const { data, error } = await session.from("pj_competitions").select(COMPETITION_COLUMNS).order("created_at", { ascending: false }).limit(200);
+  if (error) return failed("competitions", error);
+  return { ok: true, value: ((data ?? []) as Record<string, unknown>[]).map(toCompetition) };
+}
+
+export async function loadCompetition(session: SupabaseClient, id: string): Promise<Loaded<Competition | null>> {
+  const { data, error } = await session.from("pj_competitions").select(COMPETITION_COLUMNS).eq("id", id).maybeSingle();
+  if (error) return failed("competition", error);
+  return { ok: true, value: data ? toCompetition(data as Record<string, unknown>) : null };
+}
+
+export interface CompetitionEntry {
+  entryId: string;
+  projectId: string;
+  title: string;
+  kind: ProjectKind;
+  authors: string;
+  versionNo: number;
+  enteredAt: string;
+  /** O'rin va mukofot: natija e'lon qilingach (Admin'ga doim). */
+  place: number | null;
+  award: string | null;
+  /** So'rov egasi shu loyiha muallifi. */
+  mine: boolean;
+}
+
+export async function loadCompetitionEntries(session: SupabaseClient, id: string): Promise<Loaded<CompetitionEntry[]>> {
+  const { data, error } = await session.rpc("pj_competition_entries_list", { p_competition: id });
+  if (error) return failed("competitionEntries", error);
+  return {
+    ok: true,
+    value: ((data ?? []) as Record<string, unknown>[]).map((row) => ({
+      entryId: String(row.entry_id),
+      projectId: String(row.project_id),
+      title: String(row.title ?? ""),
+      kind: kindOf(row.kind),
+      authors: String(row.authors ?? ""),
+      versionNo: num(row.version_no),
+      enteredAt: String(row.entered_at),
+      place: row.place === null || row.place === undefined ? null : num(row.place),
+      award: str(row.award),
+      mine: row.mine === true,
+    })),
+  };
+}
+
+export interface EnterableProject {
+  id: string;
+  /** Nashr qilingan (katalogdagi) versiya nomi va turi — tanlovga shu versiya kiradi. */
+  title: string;
+  kind: ProjectKind;
+}
+
+/** Tanlovga qatnashtirish mumkin bo'lgan loyihalar: foydalanuvchi egasi, tasdiqlangan va katalogda. */
+export async function loadEnterableProjects(session: SupabaseClient, userId: string): Promise<Loaded<EnterableProject[]>> {
+  const projects = await session
+    .from("pj_projects")
+    .select("id, published_version")
+    .eq("owner_id", userId)
+    .eq("listed", true)
+    .not("published_version", "is", null)
+    .is("deleted_at", null)
+    .limit(200);
+  if (projects.error) return failed("enterable", projects.error);
+  const rows = (projects.data ?? []) as { id: string; published_version: number }[];
+  if (rows.length === 0) return { ok: true, value: [] };
+  const versions = await session
+    .from("pj_versions")
+    .select("project_id, version_no, title, kind")
+    .in("project_id", rows.map((row) => row.id));
+  if (versions.error) return failed("enterableVersions", versions.error);
+  const published = new Map(rows.map((row) => [row.id, num(row.published_version)]));
+  return {
+    ok: true,
+    value: ((versions.data ?? []) as Record<string, unknown>[])
+      .filter((row) => published.get(String(row.project_id)) === num(row.version_no))
+      .map((row) => ({ id: String(row.project_id), title: String(row.title ?? ""), kind: kindOf(row.kind) }))
+      .sort((a, b) => a.title.localeCompare(b.title)),
   };
 }

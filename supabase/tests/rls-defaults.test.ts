@@ -189,6 +189,8 @@ const EXPECTED_FUNCTION_GRANTS = [
   'authenticated: pj_payment_orders(text, boolean)',
   'authenticated: pj_payment_overview()',
   'authenticated: pj_people(uuid)',
+  // L-2: Admin sinov buyurtmasini qaytaradi (payments.read + projects.moderate; haqiqiy to'lov — faqat service_role).
+  'authenticated: pj_refund_test_order(uuid)',
   'authenticated: pj_remove_file(uuid)',
   'authenticated: pj_remove_member(uuid, uuid)',
   'authenticated: pj_respond_invitation(uuid, boolean)',

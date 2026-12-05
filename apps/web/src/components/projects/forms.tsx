@@ -99,7 +99,30 @@ export function TextArea({ name, label, hint, rows = 4, maxLength, defaultValue,
   );
 }
 
-export function TextInput({ name, label, hint, maxLength, autoComplete = "off" }: { name: string; label: string; hint?: string; maxLength: number; autoComplete?: string }) {
+export function TextInput({
+  name,
+  label,
+  hint,
+  maxLength,
+  autoComplete = "off",
+  defaultValue,
+  required,
+  type = "text",
+  min,
+  max,
+}: {
+  name: string;
+  label: string;
+  hint?: string;
+  maxLength?: number;
+  autoComplete?: string;
+  defaultValue?: string;
+  required?: boolean;
+  /** `date` — sana (YYYY-MM-DD); `min`/`max` bilan chegaralanadi (yakuniy tekshiruv bazada). */
+  type?: "text" | "date";
+  min?: string;
+  max?: string;
+}) {
   const id = useId();
   return (
     <div>
@@ -111,17 +134,108 @@ export function TextInput({ name, label, hint, maxLength, autoComplete = "off" }
           {hint}
         </p>
       )}
-      <input id={id} name={name} maxLength={maxLength} autoComplete={autoComplete} aria-describedby={hint ? `${id}-hint` : undefined} className={inputClass} />
+      <input
+        id={id}
+        name={name}
+        type={type}
+        maxLength={maxLength}
+        min={min}
+        max={max}
+        required={required}
+        defaultValue={defaultValue}
+        autoComplete={autoComplete}
+        aria-describedby={hint ? `${id}-hint` : undefined}
+        className={inputClass}
+      />
     </div>
   );
 }
 
-export function Checkbox({ name, label }: { name: string; label: string }) {
+export function Checkbox({ name, label, value, defaultChecked }: { name: string; label: string; value?: string; defaultChecked?: boolean }) {
   return (
     <label className="flex min-h-11 items-start gap-3">
-      <input type="checkbox" name={name} className="mt-1 h-5 w-5 shrink-0 accent-[var(--primary)]" />
+      <input type="checkbox" name={name} value={value} defaultChecked={defaultChecked} className="mt-1 h-5 w-5 shrink-0 accent-[var(--primary)]" />
       <span>{label}</span>
     </label>
+  );
+}
+
+/** Ro'yxatdan tanlash (forma ichida). */
+export function SelectField({
+  name,
+  label,
+  hint,
+  options,
+  defaultValue,
+}: {
+  name: string;
+  label: string;
+  hint?: string;
+  options: { value: string; label: string }[];
+  defaultValue?: string;
+}) {
+  const id = useId();
+  return (
+    <div>
+      <label htmlFor={id} className="mb-2 block font-medium">
+        {label}
+      </label>
+      {hint && (
+        <p id={`${id}-hint`} className="mb-2 text-sm text-muted">
+          {hint}
+        </p>
+      )}
+      <select id={id} name={name} defaultValue={defaultValue} aria-describedby={hint ? `${id}-hint` : undefined} className={inputClass}>
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
+/** Bir nechta variantdan bittasi (radio) yoki bir nechtasi (checkbox) — `fieldset` va `legend` bilan. */
+export function ChoiceGroup({
+  name,
+  legend,
+  hint,
+  options,
+  multiple = false,
+  defaultValues = [],
+}: {
+  name: string;
+  legend: string;
+  hint?: string;
+  options: { value: string; label: string }[];
+  multiple?: boolean;
+  defaultValues?: string[];
+}) {
+  const id = useId();
+  return (
+    <fieldset aria-describedby={hint ? `${id}-hint` : undefined}>
+      <legend className="mb-2 font-medium">{legend}</legend>
+      {hint && (
+        <p id={`${id}-hint`} className="mb-2 text-sm text-muted">
+          {hint}
+        </p>
+      )}
+      <div className="grid gap-2">
+        {options.map((option) => (
+          <label key={option.value} className="flex min-h-11 items-center gap-3 rounded-xl border border-line px-4 py-2">
+            <input
+              type={multiple ? "checkbox" : "radio"}
+              name={name}
+              value={option.value}
+              defaultChecked={defaultValues.includes(option.value)}
+              className="h-5 w-5 shrink-0 accent-[var(--primary)]"
+            />
+            <span className="min-w-0 break-words">{option.label}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 

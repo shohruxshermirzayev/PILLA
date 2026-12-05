@@ -564,6 +564,70 @@ describe('L-2: loyihalar, moderatsiya, katalog va to‘lov', () => {
       expect(await testPay(order.id, w.buyer)).toBe('rejected:status');
       expect((await createOrder(w.buyer, project)).id).not.toBe(order.id);
     });
+
+    // 20261207140000_project_refund_admin.sql: Admin sinov buyurtmasini qaytaradi; haqiqiy to'lov — faqat provayder orqali.
+    const refundTest = (userId: string, order: string) => as(userId, () => db.query('select public.pj_refund_test_order($1)', [order]));
+    const myOrders = (userId: string) =>
+      as(userId, () => db.query<{ id: string; status: string; entitled: boolean }>('select id, status, entitled from public.pj_my_orders()'));
+
+    it('Admin sinov buyurtmasini qaytaradi: huquq bekor, xaridor tarixida «qaytarilgan», hodisa va auditda bajaruvchi', async () => {
+      const w = await world();
+      const { project, file } = await published(w);
+      await testMode(true);
+      const order = (await createOrder(w.buyer, project)).id;
+      expect(await testPay(order, w.buyer)).toBe('paid');
+      expect((await download(w.buyer, file.fileId)).object_path).toBe(file.path);
+      expect(await myOrders(w.buyer)).toEqual([{ id: order, status: 'paid', entitled: true }]);
+
+      await refundTest(w.admin, order);
+      expect(await db.query('select status from public.pj_orders where id = $1', [order])).toEqual([{ status: 'refunded' }]);
+      expect(await db.query<{ revoked: boolean }>('select revoked_at is not null as revoked from public.pj_entitlements where order_id = $1', [order])).toEqual([{ revoked: true }]);
+      expect((await expectFailure(db, () => download(w.buyer, file.fileId))).hint).toBe('payment');
+      expect(await visibleObjects(w.buyer, file.path)).toBe(0);
+      expect(await myOrders(w.buyer)).toEqual([{ id: order, status: 'refunded', entitled: false }]);
+      expect((await catalogProject(w.buyer, project))!.access).toBe('payment');
+      expect(
+        await db.query("select event, actor_id from public.pj_payment_events where order_id = $1 and event = 'refunded'", [order]),
+      ).toEqual([{ event: 'refunded', actor_id: w.admin }]);
+      const logs = await db.query<{ actor_id: string; entity_id: string; metadata: Record<string, unknown> }>(
+        "select actor_id, entity_id, metadata from public.audit_logs where action = 'payments.refunded'",
+      );
+      expect(logs).toEqual([{ actor_id: w.admin, entity_id: order, metadata: { is_test: true, project_id: project, amount_uzs: 10000 } }]);
+      // Qaytarilgan buyurtma qayta qaytarilmaydi; xaridor qayta sotib olishi mumkin (yangi buyurtma).
+      expect((await expectFailure(db, () => refundTest(w.admin, order))).hint).toBe('status');
+      expect((await createOrder(w.buyer, project)).id).not.toBe(order);
+    });
+
+    it('[xavfsizlik] sinov buyurtmasini qaytarish: faqat Admin; haqiqiy va to‘lanmagan buyurtma rad etiladi', async () => {
+      const w = await world();
+      const { project } = await published(w);
+      await testMode(true);
+      const paid = (await createOrder(w.buyer, project)).id;
+      await testPay(paid, w.buyer);
+      // Admin emas (xaridorning o'zi, Expert, begona, TOTP tasdiqlanmagan Admin) — topilmadi.
+      for (const userId of [w.buyer, w.expert, w.stranger, w.author]) {
+        expect((await expectFailure(db, () => refundTest(userId, paid))).code).toBe(NOT_FOUND);
+      }
+      await enrollTotp(db, w.admin);
+      expect((await expectFailure(db, () => as(w.admin, () => db.query('select public.pj_refund_test_order($1)', [paid]), 'aal1'))).code).toBe(NOT_FOUND);
+      // service_role (server) ham bu funksiyani chaqira olmaydi: u uchun pj_payment_refund bor.
+      expect((await expectFailure(db, () => service(() => db.query('select public.pj_refund_test_order($1)', [paid])))).code).toBe(DENIED);
+      expect(await db.query('select status from public.pj_orders where id = $1', [paid])).toEqual([{ status: 'paid' }]);
+
+      // Haqiqiy (Payme) to'langan buyurtma — o'zgarmaydi (hint 'real').
+      const real = await db
+        .query<{ id: string }>("insert into public.pj_orders (user_id, project_id, amount_uzs, provider, is_test, idempotency_key) values ($1, $2, 10000, 'payme', false, $3) returning id", [w.stranger, project, key()])
+        .then((r) => r[0]!.id);
+      await confirm(real, 'payme', 'PAYME-R1', 10000);
+      expect((await expectFailure(db, () => refundTest(w.admin, real))).hint).toBe('real');
+      expect(await db.query('select status from public.pj_orders where id = $1', [real])).toEqual([{ status: 'paid' }]);
+
+      // To'lanmagan (ochiq) sinov buyurtmasi — hint 'status'; mavjud bo'lmagan buyurtma — topilmadi.
+      const pending = (await createOrder(w.coauthor, project)).id;
+      expect((await expectFailure(db, () => refundTest(w.admin, pending))).hint).toBe('status');
+      expect((await expectFailure(db, () => refundTest(w.admin, randomUUID()))).code).toBe(NOT_FOUND);
+      expect(await audit('payments.refunded')).toBe(0);
+    });
   });
 
   // ---------------------------------------------------------------------------------------------------------------
@@ -601,11 +665,31 @@ describe('L-2: loyihalar, moderatsiya, katalog va to‘lov', () => {
       expect((await leftovers()).length).toBeGreaterThan(50);
       const others = () => db.query<{ n: number }>("select count(*)::int as n from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname ~ '^(po|il|lg)_'");
       const before = await others();
+      // Keyingi migratsiyalar avval (teskari tartibda) qaytariladi: Admin sinov qaytarishi (20261207140000).
+      for (const statement of statements('../rollback/20261207140000_project_refund_admin.down.sql')) await db.query(statement);
       for (const statement of statements('../rollback/20261205130000_project_learning.down.sql')) await db.query(statement);
       expect(await leftovers()).toEqual([]);
       expect(await others()).toEqual(before);
       for (const statement of statements('../migrations/20261205130000_project_learning.sql')) await db.query(statement);
+      for (const statement of statements('../migrations/20261207140000_project_refund_admin.sql')) await db.query(statement);
       expect((await leftovers()).length).toBeGreaterThan(50);
+    });
+
+    it('Admin sinov qaytarishi migratsiyasi: rollback faqat shu funksiyani olib tashlaydi; qayta qo‘llanadi', async () => {
+      const refund = () =>
+        db.query<{ name: string }>("select p.proname::text as name from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'pj_refund_test_order'");
+      const total = async () => (await leftovers()).length;
+      expect(await refund()).toEqual([{ name: 'pj_refund_test_order' }]);
+      const before = await total();
+      for (const statement of statements('../rollback/20261207140000_project_refund_admin.down.sql')) await db.query(statement);
+      expect(await refund()).toEqual([]);
+      expect(await total()).toBe(before - 1);
+      for (const statement of statements('../migrations/20261207140000_project_refund_admin.sql')) await db.query(statement);
+      expect(await refund()).toEqual([{ name: 'pj_refund_test_order' }]);
+      const grants = await db.query<{ anon: boolean; authenticated: boolean }>(
+        "select has_function_privilege('anon', 'public.pj_refund_test_order(uuid)', 'execute') as anon, has_function_privilege('authenticated', 'public.pj_refund_test_order(uuid)', 'execute') as authenticated",
+      );
+      expect(grants).toEqual([{ anon: false, authenticated: true }]);
     });
 
     it('bucket’da fayl bo‘lsa rollback to‘xtaydi (Storage’dagi fayllar yetim qolmaydi)', async () => {

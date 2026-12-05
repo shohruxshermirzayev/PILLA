@@ -6,7 +6,7 @@ import { ActionForm } from "@/components/projects/forms";
 import { KindChip, Notice, pageClass, primaryButton, ProjectsNav, ProjectStatusBadge, titleClass } from "@/components/projects/ui";
 import { ProjectsUnavailable } from "@/components/projects/unavailable";
 import { Link } from "@/i18n/navigation";
-import { loadMyProjects, requireProjectsUser } from "@/lib/projects/server";
+import { loadMyProjects, loadReviewProjects, requireProjectsUser } from "@/lib/projects/server";
 import { respondInvitationAction } from "./actions";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -30,8 +30,12 @@ async function Home({ params, searchParams }: { params: PageProps<"/[locale]/pro
   const { locale: requested } = await params;
   const access = await requireProjectsUser(requested);
   if ("unavailable" in access) return <ProjectsUnavailable />;
-  const loaded = await loadMyProjects(access.session, access.userId);
-  if (!loaded.ok) return <ProjectsUnavailable />;
+  const [loaded, review] = await Promise.all([
+    loadMyProjects(access.session, access.userId),
+    // Expert: biriktirilgan talabalarning topshirilgan loyihalari (Admin moderatsiya navbatidan foydalanadi).
+    access.isExpert && !access.canModerate ? loadReviewProjects(access.session, access.userId) : Promise.resolve({ ok: true as const, value: [] }),
+  ]);
+  if (!loaded.ok || !review.ok) return <ProjectsUnavailable />;
   const t = await getTranslations("Projects");
   const format = await getFormatter();
   const search = await searchParams;
@@ -97,6 +101,32 @@ async function Home({ params, searchParams }: { params: PageProps<"/[locale]/pro
             </li>
           ))}
         </ul>
+      )}
+      {review.value.length > 0 && (
+        <section aria-labelledby="pj-review" className="mt-10">
+          <h2 id="pj-review" className="font-serif text-xl font-medium sm:text-2xl">
+            {t("home.review")}
+          </h2>
+          <p className="mt-2 text-sm text-muted">{t("home.reviewHint")}</p>
+          <ul className="mt-4 grid gap-4">
+            {review.value.map((project) => (
+              <li key={project.id} className="rounded-2xl border border-line bg-surface p-5">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <h3 className="min-w-0 text-lg font-semibold break-words">
+                    <Link href={`/projects/manage/${project.id}`} className="underline-offset-4 hover:underline">
+                      {project.title}
+                    </Link>
+                  </h3>
+                  <ProjectStatusBadge status={project.status} />
+                </div>
+                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">
+                  <KindChip kind={project.kind} />
+                  {project.submittedAt && <span>{t("manage.submitted", { date: format.dateTime(new Date(project.submittedAt), { dateStyle: "medium" }) })}</span>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </>
   );

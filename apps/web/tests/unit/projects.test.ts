@@ -3,20 +3,27 @@ import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   cleanFileName,
+  COMPETITION_STATUSES,
+  competitionTransitions,
+  EVALUATION_OUTCOMES,
   extensionForMime,
   FILE_TYPES,
   formatUzs,
+  isCompetitionStatus,
   isIdempotencyKey,
   isKind,
   isUuid,
   KINDS,
   mapDatabaseError,
   mimeForFileName,
+  parseDateField,
+  todayIso,
 } from "@/lib/projects/shared";
 import { inspectUpload, signatureMatches } from "@/lib/projects/storage";
 
 /** L-2 — Loyihalar moduli: umumiy qoidalar, fayl tekshiruvi va to'lov sinov qulfi. */
 const MIGRATION = readFileSync(new URL("../../../../supabase/migrations/20261205130000_project_learning.sql", import.meta.url), "utf8");
+const REFUND = readFileSync(new URL("../../../../supabase/migrations/20261207140000_project_refund_admin.sql", import.meta.url), "utf8");
 
 const PDF = [0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x37];
 const ZIP = [0x50, 0x4b, 0x03, 0x04, 0x14, 0x00, 0x06, 0x00];
@@ -125,6 +132,12 @@ describe("L-2: bazadagi xato → interfeys kodi", () => {
     ["PL002", "owned", "owned"],
     ["PL002", "provider", "provider"],
     ["PL002", "noma'lum", "invalidState"],
+    ["PL002", "closed", "closed"],
+    ["PL002", "entered", "entered"],
+    ["PL002", "transition", "transition"],
+    ["PL002", "evaluated", "evaluated"],
+    ["PL002", "real", "real"],
+    ["PL002", "kind", "kindNotAllowed"],
     ["22023", "username", "username"],
     ["22023", "title", "invalid"],
     ["23514", null, "invalid"],
@@ -183,5 +196,54 @@ describe("L-2: sinov to'lovi qulfi (server)", () => {
     expect(off.providers.filter((provider) => provider.configured)).toEqual([]);
     const local = await allowed({ SUPABASE_URL: "http://127.0.0.1:55621", PAYMENTS_TEST_MODE: "on" });
     expect(local.active).toEqual({ id: "test", configured: true, test: true });
+  });
+});
+
+describe("L-2: tanlovlar va baholash — bazadagi qoidalar bilan bir xil", () => {
+  it("tanlov holatlari va baholash xulosalari — migratsiyadagi CHECK bilan aynan teng", () => {
+    const statuses = /pj_competitions_status_known check \(status in \(([^)]*)\)\)/.exec(MIGRATION)![1]!;
+    expect([...COMPETITION_STATUSES]).toEqual([...statuses.matchAll(/'([a-z]+)'/g)].map((match) => match[1]));
+    const outcomes = /pj_evaluations_outcome_known check \(outcome in \(([^)]*)\)\)/.exec(MIGRATION)![1]!;
+    expect([...EVALUATION_OUTCOMES]).toEqual([...outcomes.matchAll(/'([a-z]+)'/g)].map((match) => match[1]));
+    expect(isCompetitionStatus("open")).toBe(true);
+    expect(isCompetitionStatus("archived")).toBe(false);
+  });
+
+  it("holat o'tishlari pj_set_competition_status bilan bir xil (open → draft faqat qatnashchisiz)", () => {
+    expect(competitionTransitions("draft", false)).toEqual(["open"]);
+    expect(competitionTransitions("open", false)).toEqual(["closed", "draft"]);
+    expect(competitionTransitions("open", true)).toEqual(["closed"]);
+    expect(competitionTransitions("closed", true)).toEqual(["open", "finished"]);
+    expect(competitionTransitions("finished", true)).toEqual([]);
+    const body = /function public\.pj_set_competition_status[\s\S]*?\$\$;/.exec(MIGRATION)![0];
+    expect(body).toContain("(v_row.status = 'draft' and p_status = 'open')");
+    expect(body).toContain("(v_row.status = 'open' and p_status = 'closed')");
+    expect(body).toContain("(v_row.status = 'closed' and p_status in ('open', 'finished'))");
+    expect(body).toMatch(/v_row\.status = 'open' and p_status = 'draft'\s+and not exists/);
+  });
+
+  it("sana maydoni: bo'sh — null, haqiqiy sana — o'zi, noto'g'ri — false", () => {
+    expect(parseDateField("")).toBeNull();
+    expect(parseDateField("2026-12-05")).toBe("2026-12-05");
+    expect(parseDateField("2026-02-30")).toBe(false);
+    expect(parseDateField("05.12.2026")).toBe(false);
+    expect(parseDateField("2026-12-05T00:00")).toBe(false);
+  });
+
+  it("bugungi sana Toshkent vaqti bilan (UTC kechasi — ertangi kun)", () => {
+    expect(todayIso("Asia/Tashkent", new Date("2026-12-05T20:30:00Z"))).toBe("2026-12-06");
+    expect(todayIso("Asia/Tashkent", new Date("2026-12-05T10:00:00Z"))).toBe("2026-12-05");
+  });
+});
+
+describe("L-2: sinov buyurtmasini qaytarish (20261207140000)", () => {
+  it("faqat Admin (payments.read + projects.moderate), faqat sinov va to'langan buyurtma; bajaruvchi auditda", () => {
+    expect(REFUND).toMatch(/create function public\.pj_refund_test_order\(p_order uuid\) returns void\s+language plpgsql\s+security definer\s+set search_path = ''/);
+    expect(REFUND).toContain("private.has_permission('payments.read', 'all') and private.pj_can_moderate()");
+    expect(REFUND).toContain("if not v_order.is_test then raise exception 'real payment' using errcode = 'PL002', hint = 'real'");
+    expect(REFUND).toContain("if v_order.status <> 'paid' then raise exception 'not paid' using errcode = 'PL002', hint = 'status'");
+    expect(REFUND).toContain("perform private.audit('payments.refunded'");
+    expect(REFUND).toContain("grant execute on function public.pj_refund_test_order(uuid) to authenticated;");
+    expect(REFUND).not.toMatch(/to (anon|service_role)/);
   });
 });
