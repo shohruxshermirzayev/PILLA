@@ -36,6 +36,7 @@ const preOnlyPrompt = () => `FAQAT-SINOV ${suffix()}: qaysi tovush jarangsiz?`;
 const MATCH_EXPLANATION = "FAQAT-SINOV izohi: kitob va daftar — ot, yugurmoq — fe'l.";
 const diagTitle = () => `FAQAT-SINOV diagnostika ${suffix()}`;
 const preTitle = () => `FAQAT-SINOV dastlabki sinov ${suffix()}`;
+const postTitle = () => `FAQAT-SINOV yakuniy sinov ${suffix()}`;
 const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 test.beforeAll(async () => {
@@ -301,7 +302,12 @@ test("L-2, Admin: belgili ma'ruza (jadval, algoritm, ishlangan misol), moslashti
   await admin.goto("/uz/linguistics/manage/tests/new");
   await admin.getByLabel(tf.title, { exact: true }).fill(preTitle());
   await admin.getByLabel(tf.purpose, { exact: true }).selectOption("pre");
+  // Bo'lim mashqi (talaba kalitini oldindan bilib olishi mumkin) kirish sinoviga qo'shilmaydi.
+  await admin.getByRole("checkbox", { name: new RegExp(escape(matchPrompt())) }).check();
   await admin.getByRole("checkbox", { name: new RegExp(escape(testOnlyPrompt())) }).check();
+  await admin.getByRole("button", { name: f.save }).click();
+  await expect(admin.getByText(L.errors.testAudience).filter({ visible: true })).toBeVisible();
+  await admin.getByRole("checkbox", { name: new RegExp(escape(matchPrompt())) }).uncheck();
   await admin.getByRole("button", { name: f.save }).click();
   await expect(admin).toHaveURL(/\?created=1$/);
   await admin.getByRole("button", { name: f.publish }).filter({ visible: true }).click();
@@ -397,6 +403,26 @@ test("L-2, talaba: moslashtirish mashqi; «faqat sinov» savoli bo'limda yo'q; v
   await expect(preCard).toContainText(T.onceDone);
   await expect(preCard.getByRole("button")).toHaveCount(0);
   await expect(student.getByRole("region", { name: T.results }).getByRole("link")).toHaveCount(2);
+
+  // Yakuniy sinov (hali qoralama) shu savolni bo'lishadi — talaba uni topshirmaguncha dastlabki sinov balli va kaliti yashirin.
+  const admin = await signedIn(browser, adminName);
+  await admin.goto("/uz/linguistics/manage/tests/new");
+  await admin.getByLabel(L.testForm.title, { exact: true }).fill(postTitle());
+  await admin.getByLabel(L.testForm.purpose, { exact: true }).selectOption("post");
+  await admin.getByRole("checkbox", { name: new RegExp(escape(preOnlyPrompt())) }).check();
+  await admin.getByRole("button", { name: L.form.save }).click();
+  await expect(admin).toHaveURL(/\?created=1$/);
+  await admin.close();
+  await student.goto("/uz/linguistics/tests");
+  await expect(preCard).toContainText(T.resultPending);
+  const history = student.getByRole("region", { name: T.results });
+  await expect(history.locator("li").filter({ hasText: preTitle() })).toContainText(T.resultPending);
+  await history.getByRole("link", { name: preTitle() }).click();
+  await expect(student.getByText(T.resultHidden)).toBeVisible();
+  await expect(student.getByText(T.score.replace("{score}", "1").replace("{total}", "1"), { exact: true })).toHaveCount(0);
+  await expect(exerciseCard(student, preOnlyPrompt())).toContainText(T.yourAnswer.replace("{answer}", "p"));
+  await expect(exerciseCard(student, preOnlyPrompt())).not.toContainText(L.exercise.correctAnswer.replace("{answer}", "p"));
+  await expectNoAxeViolations(student);
 });
 
 test("L-2, vaqt chegarasi: taymer tugaganda sinov o'zi yakunlanadi; muddati o'tgan urinish sahifa ochilganda yakunlanadi; Admin statistikasi", async ({ browser }) => {

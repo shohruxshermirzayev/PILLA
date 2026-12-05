@@ -797,7 +797,8 @@
       "objective": "Mavzu maqsadi 1000 belgidan oshmasin.",
       "code": "Kod notoʻgʻri yoki band: lotin bosh harflari, raqam, «-», «_» (2–40 belgi).",
       "lecture": "Mavzu topilmadi yoki boshqa boʻlimga tegishli.",
-      "shared": "Dastlabki va yakuniy sinov savollari boshqa sinovlarda ishlatilmaydi — boshqa mashq tanlang."
+      "shared": "Dastlabki va yakuniy sinov savollari boshqa sinovlarda ishlatilmaydi — boshqa mashq tanlang.",
+      "testAudience": "Dastlabki va yakuniy sinovga faqat «Faqat sinovlarda» doirasidagi mashqlar qoʻshiladi — boʻlim mashqini talaba sinovdan oldin yechib, javobini bilib olishi mumkin."
     },
     "lecture": {
       "table": "Jadval",
@@ -866,7 +867,10 @@
         "section": "Boʻlim yakuniy testlari",
         "topic": "Mavzu testlari"
       },
-      "keyHidden": "Toʻgʻri javob bu sinov uchun yashirin: savol boshqa sinovda ham ishlatiladi."
+      "keyHidden": "Toʻgʻri javob bu sinov uchun yashirin: savol boshqa sinovda ham ishlatiladi.",
+      "resultPending": "Natija keyinroq koʻrsatiladi",
+      "resultHidden": "Bu sinov savollari siz hali topshirmagan dastlabki yoki yakuniy sinovda ham bor. Shuning uchun ball va toʻgʻri javoblar oʻsha sinovni topshirganingizdan keyin shu sahifada koʻrinadi.",
+      "yourAnswers": "Javoblaringiz"
     },
     "testForm": {
       "newTest": "Yangi sinov",

@@ -83,7 +83,9 @@ async function Tests({ params }: { params: PageProps<"/[locale]/linguistics/test
                 </Link>
                 <span className="text-sm text-muted">
                   {format.dateTime(new Date(attempt.submittedAt), { dateStyle: "medium", timeStyle: "short" })} ·{" "}
-                  <span className="text-ink">{t("tests.score", { score: attempt.score, total: attempt.total })}</span>
+                  <span className="text-ink">
+                    {attempt.score !== null && attempt.total !== null ? t("tests.score", { score: attempt.score, total: attempt.total }) : t("tests.resultPending")}
+                  </span>
                 </span>
               </li>
             ))}

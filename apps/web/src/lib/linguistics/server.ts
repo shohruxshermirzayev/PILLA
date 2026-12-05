@@ -421,8 +421,9 @@ export interface AttemptSummary {
   testTitle: string;
   purpose: TestPurpose;
   submittedAt: string;
-  score: number;
-  total: number;
+  /** `null` — natija yashirin (savollari hali topshirilmagan kirish/chiqish sinovida ham bor). */
+  score: number | null;
+  total: number | null;
 }
 
 /**
@@ -456,28 +457,21 @@ async function loadTestCards(session: SupabaseClient): Promise<Loaded<TestCard[]
 export async function loadTestsHome(session: SupabaseClient): Promise<Loaded<{ tests: TestCard[]; attempts: AttemptSummary[] }>> {
   const overview = await loadTestCards(session);
   if (!overview.ok) return overview;
-  const attempts = await session
-    .from("lg_test_attempts")
-    .select("id, submitted_at, score, total, lg_tests(title, purpose)")
-    .eq("status", "submitted")
-    .order("submitted_at", { ascending: false })
-    .limit(50);
+  // Ball jadvaldan o'qilmaydi (bazada ustun huquqi yo'q): funksiya yashirin natijani niqoblaydi.
+  const attempts = await session.rpc("lg_my_attempts");
   if (attempts.error) return failed("tests.attempts", attempts.error);
   return {
     ok: true,
     value: {
       tests: overview.value,
-      attempts: ((attempts.data ?? []) as Record<string, unknown>[]).map((row) => {
-        const test = (Array.isArray(row.lg_tests) ? row.lg_tests[0] : row.lg_tests) as Record<string, unknown> | null;
-        return {
-          id: String(row.id),
-          testTitle: String(test?.title ?? ""),
-          purpose: toPurpose(test?.purpose),
-          submittedAt: String(row.submitted_at ?? ""),
-          score: Number(row.score ?? 0),
-          total: Number(row.total ?? 0),
-        };
-      }),
+      attempts: ((attempts.data ?? []) as Record<string, unknown>[]).map((row) => ({
+        id: String(row.id),
+        testTitle: String(row.title ?? ""),
+        purpose: toPurpose(row.purpose),
+        submittedAt: String(row.submitted_at ?? ""),
+        score: typeof row.score === "number" ? row.score : null,
+        total: typeof row.total === "number" ? row.total : null,
+      })),
     },
   };
 }
@@ -499,7 +493,7 @@ export interface AttemptItem {
   correct?: boolean;
   correctAnswer?: unknown;
   explanation?: string;
-  /** Yakunlangach ham kalit yashirin: savol ochiq urinishda yoki hali topshirilmagan kirish/chiqish sinovida. */
+  /** Yakunlangach ham yashirin (to'g'ri/noto'g'ri, kalit va izoh): natija yashirin. */
   hidden?: boolean;
 }
 
@@ -518,6 +512,11 @@ export interface AttemptView {
   submittedAt: string | null;
   score: number | null;
   total: number | null;
+  /**
+   * Natija yashirin: sinov savollari talaba hali topshirmagan kirish/chiqish sinovida ham bor — ball va to'g'ri javoblar
+   * o'sha sinov topshirilgach ko'rinadi.
+   */
+  resultHidden: boolean;
   /** Server vaqti — brauzer soatidagi farqni hisobga olish uchun. */
   now: string;
   items: AttemptItem[];
@@ -549,6 +548,7 @@ export async function loadAttempt(session: SupabaseClient, id: string): Promise<
       submittedAt: str(row.submitted_at),
       score: typeof row.score === "number" ? row.score : null,
       total: typeof row.total === "number" ? row.total : null,
+      resultHidden: done && row.result_hidden === true,
       now: String(row.now ?? ""),
       items: (Array.isArray(row.items) ? (row.items as Record<string, unknown>[]) : []).map((item) => ({
         exerciseId: String(item.exercise_id),
@@ -565,7 +565,7 @@ export async function loadAttempt(session: SupabaseClient, id: string): Promise<
         answer: item.answer ?? null,
         ...(done
           ? item.hidden === true
-            ? { correct: item.correct === true, hidden: true }
+            ? { hidden: true }
             : { correct: item.correct === true, correctAnswer: item.correct_answer ?? null, explanation: String(item.explanation ?? "") }
           : {}),
       })),

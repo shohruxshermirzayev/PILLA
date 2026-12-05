@@ -14,6 +14,7 @@ $$;
 
 drop function public.lg_admin_overview();
 drop function public.lg_exercise_explanation(uuid);
+drop function public.lg_my_attempts();
 drop function public.lg_topics();
 drop function public.lg_mark_lecture(uuid, boolean);
 
@@ -598,7 +599,23 @@ grant execute on function public.lg_save_test(uuid, integer, text, text, text, i
 grant execute on function public.lg_tests_overview() to authenticated;
 
 drop function private.lg_grade(text, jsonb, jsonb, jsonb);
+drop function private.lg_result_hidden(uuid, uuid);
 drop function private.lg_key_hidden(uuid, uuid);
+
+-- Indeks tekshiruvi (L-2).
+create or replace function private.lg_index_valid(p_value jsonb, p_count integer) returns boolean
+language sql
+immutable
+set search_path = ''
+as $$
+  select p_value is not null and jsonb_typeof(p_value) = 'number'
+    and (p_value #>> '{}')::numeric = trunc((p_value #>> '{}')::numeric)
+    and (p_value #>> '{}')::numeric >= 0 and (p_value #>> '{}')::numeric < p_count;
+$$;
+
+-- Natija ustunlari: L-2 dagi jadval darajasidagi o'qish huquqi.
+revoke all on public.lg_test_attempts, public.lg_test_answers from authenticated;
+grant select on public.lg_test_attempts, public.lg_test_answers to authenticated;
 
 -- Jadvallar.
 drop table public.lg_lecture_progress;

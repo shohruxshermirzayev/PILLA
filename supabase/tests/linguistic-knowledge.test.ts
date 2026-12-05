@@ -9,7 +9,6 @@ import { asRole, createProfile, createTestDatabase, expectFailure, type TestData
 const MODULE = 'linguistic_knowledge';
 const NOT_FOUND = 'PL001';
 const INVALID_STATE = 'PL002';
-const INVALID = '22023';
 
 describe('L moduli: lingvistik bilimlar', () => {
   let db: TestDatabase;

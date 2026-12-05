@@ -235,48 +235,108 @@ describe('L moduli: mavzular, yangi mashq turlari va monitoring (L-3)', () => {
     expect(byId[general.id]).toMatchObject({ section: null, lecture_id: null });
   });
 
-  it("kalit yashiriladi: topshirilmagan kirish/chiqish sinovidagi va ochiq urinishdagi savolning javobi ko'rsatilmaydi; savollar qayta topshiriladigan sinov bilan bo'lishilmaydi", async () => {
+  it("kalit va natija yashiriladi: kirish/chiqish sinovi savoli faqat «sinov» doirasida; topshirilmagan (qoralamadagi ham) yakuniy sinov bor ekan ball va to'g'ri/noto'g'ri ko'rinmaydi; ustunlar API'ga yopiq", async () => {
     const w = await world();
-    const shared = await publishedExercise(w.admin);
-    const other = await publishedExercise(w.admin, { prompt: "Qaysi harf o'zbek alifbosida yo'q?", options: ['c', 'q', 'x'], answer: 0 });
-    const third = await publishedExercise(w.admin, { prompt: 'Alifboda nechta unli harf bor?', options: ['5', '6', '7'], answer: 1 });
+    const shared = await publishedExercise(w.admin, { audience: 'test' });
+    const practiceItem = await publishedExercise(w.admin, { prompt: "Qaysi harf o'zbek alifbosida yo'q?", options: ['c', 'q', 'x'], answer: 0 });
 
-    // Kirish va chiqish sinovi savol bo'lishadi (mumkin), mashq sinovi bilan esa — yo'q.
+    // Bo'lim mashqi (talaba uni oldindan yechishi mumkin) kirish/chiqish sinoviga qo'yilmaydi.
+    const audience = await expectFailure(db, () => as(w.admin, () => saveTest([practiceItem], 'pre', {}, 'Kirish sinovi')));
+    expect([audience.code, audience.hint]).toEqual([INVALID_STATE, 'test_audience']);
+    // «Faqat sinov» mashqi mashq sifatida umuman tekshirilmaydi.
+    expect((await expectFailure(db, () => as(w.student, () => answer(shared, 0)))).code).toBe(NOT_FOUND);
+
+    // Kirish sinovi nashr qilingan, chiqish sinovi hali qoralama (savol bo'lishadi). Mashq sinovi bilan bo'lishish — yo'q.
     const pre = await as(w.admin, () => saveTest([shared], 'pre', {}, 'Kirish sinovi'));
     const post = await as(w.admin, () => saveTest([shared], 'post', {}, 'Chiqish sinovi'));
-    const practice = await as(w.admin, () => saveTest([shared, other], 'practice', {}, 'Mashq sinovi'));
+    const practice = await as(w.admin, () => saveTest([shared, practiceItem], 'practice', {}, 'Mashq sinovi'));
     await as(w.admin, () => publish('test', pre.id));
-    await as(w.admin, () => publish('test', post.id));
     const sharedFailure = await expectFailure(db, () => as(w.admin, () => publish('test', practice.id)));
     expect([sharedFailure.code, sharedFailure.hint]).toEqual([INVALID_STATE, 'shared']);
 
-    // Talaba kirish sinovini topshirmaguncha (va chiqish sinovini ham) shu savolni mashqda tekshira olmaydi.
-    const blocked = await expectFailure(db, () => as(w.student, () => answer(shared, 0)));
-    expect([blocked.code, blocked.hint]).toEqual([INVALID_STATE, 'in_test']);
     await as(w.student, async () => submit(await start(pre.id), { [shared]: 0 }));
     const preAttempt = await as(w.student, () => db.query<{ id: string }>('select id from public.lg_test_attempts where test_id = $1', [pre.id]).then((r) => r[0]!.id));
-    // Chiqish sinovi hali topshirilmagan: kirish sinovi natijasida ham kalit ko'rinmaydi.
-    expect((await as(w.student, () => attemptItems(preAttempt)))[0]).toEqual(expect.objectContaining({ correct: true, hidden: true }));
-    expect((await as(w.student, () => attemptItems(preAttempt)))[0]).not.toHaveProperty('correct_answer');
-    expect((await expectFailure(db, () => as(w.student, () => answer(shared, 0)))).hint).toBe('in_test');
-    await as(w.student, async () => submit(await start(post.id), { [shared]: 0 }));
-    expect((await as(w.student, () => attemptItems(preAttempt)))[0]).toMatchObject({ correct: true, correct_answer: 0, explanation: 'Izoh.' });
-    expect((await as(w.student, () => answer(shared, 0))).correct).toBe(true);
-    // Boshqa talaba uchun hali yashirin.
-    expect((await expectFailure(db, () => as(w.peer, () => answer(shared, 0)))).hint).toBe('in_test');
+    type Attempt = { score: number | null; total: number | null; result_hidden: boolean; items: Item[] };
+    const attempt = (id: string) => as(w.student, () => db.query<{ a: Attempt }>('select public.lg_test_attempt($1) as a', [id]).then((r) => r[0]!.a));
+    // Chiqish sinovi (qoralama bo'lsa ham) topshirilmagan: ball ham, to'g'ri/noto'g'ri ham, kalit ham yo'q — faqat o'z javobi.
+    const hiddenResult = await attempt(preAttempt);
+    expect(hiddenResult).toMatchObject({ score: null, total: null, result_hidden: true });
+    expect(hiddenResult.items[0]).toMatchObject({ answer: 0, hidden: true });
+    for (const key of ['correct', 'correct_answer', 'explanation']) expect(hiddenResult.items[0]).not.toHaveProperty(key);
+    const [card] = await as(w.student, () => db.query<{ last_score: number | null; submitted: number }>('select last_score, submitted from public.lg_tests_overview() where id = $1', [pre.id]));
+    expect(card).toEqual({ last_score: null, submitted: 1 });
+    expect(await as(w.student, () => db.query('select score, total from public.lg_my_attempts()'))).toEqual([{ score: null, total: null }]);
+    // Natija ustunlari jadvaldan to'g'ridan-to'g'ri o'qilmaydi.
+    for (const sql of ['select score from public.lg_test_attempts', 'select total from public.lg_test_attempts', 'select * from public.lg_test_attempts', 'select correct from public.lg_test_answers']) {
+      expect((await expectFailure(db, () => as(w.student, () => db.query(sql)))).code).toBe('42501');
+    }
+    expect(await as(w.student, () => db.query('select answer from public.lg_test_answers'))).toEqual([{ answer: 0 }]);
 
-    // Ochiq urinish: ikki mashq sinovi bir savolni bo'lishadi; ikkinchisi ochiq ekan, birinchisi natijasida kalit yo'q.
+    // Chiqish sinovi nashr qilinib topshirilgach — ikkala natija to'liq ochiladi.
+    await as(w.admin, () => publish('test', post.id));
+    await as(w.student, async () => submit(await start(post.id), { [shared]: 1 }));
+    const open = await attempt(preAttempt);
+    expect(open).toMatchObject({ score: 1, total: 1, result_hidden: false });
+    expect(open.items[0]).toMatchObject({ correct: true, correct_answer: 0, explanation: 'Izoh.' });
+    expect(await as(w.student, () => db.query('select title, score, total from public.lg_my_attempts() order by title'))).toEqual([
+      { title: 'Chiqish sinovi', score: 0, total: 1 },
+      { title: 'Kirish sinovi', score: 1, total: 1 },
+    ]);
+    // «Faqat sinov» savoli boshqa talabaga ham mashq sifatida ochilmaydi.
+    expect((await expectFailure(db, () => as(w.peer, () => answer(shared, 0)))).code).toBe(NOT_FOUND);
+
+    // Faqat qoralamadagi kirish sinovi boshqa natijalarni yashirmaydi: diagnostika savoli qoralama sinovda ham bo'lsa.
+    const diagItem = await publishedExercise(w.admin, { audience: 'test', prompt: 'Alifboda nechta unli harf bor?', options: ['5', '6', '7'], answer: 1 });
+    await as(w.admin, () => saveTest([diagItem], 'pre', {}, 'Qoralama kirish sinovi'));
+    const diagnostic = await as(w.admin, () => saveTest([diagItem], 'diagnostic', {}, 'Diagnostika'));
+    await as(w.admin, () => publish('test', diagnostic.id));
+    const diagAttempt = await as(w.student, () => start(diagnostic.id));
+    await as(w.student, () => submit(diagAttempt, { [diagItem]: 1 }));
+    expect(await attempt(diagAttempt)).toMatchObject({ score: 1, total: 1, result_hidden: false });
+
+    // Ochiq urinish: ikki mashq sinovi bir savolni bo'lishadi; ikkinchisi ochiq ekan, birinchisi natijasi yashirin.
+    const other = await publishedExercise(w.admin, { prompt: 'Qaysi biri unli?', options: ['a', 'b'], answer: 0 });
+    const third = await publishedExercise(w.admin, { prompt: 'Qaysi biri undosh?', options: ['o', 'd'], answer: 1 });
     const one = await as(w.admin, () => saveTest([other, third], 'practice', {}, 'Mashq sinovi 1'));
     const two = await as(w.admin, () => saveTest([third], 'practice', {}, 'Mashq sinovi 2'));
     await as(w.admin, () => publish('test', one.id));
     await as(w.admin, () => publish('test', two.id));
     const first = await as(w.student, () => start(one.id));
+    const second = await as(w.student, () => start(two.id));
     await as(w.student, () => submit(first, { [other]: 0, [third]: 1 }));
-    await as(w.student, () => start(two.id));
-    const items = await as(w.student, () => attemptItems(first));
-    expect(items.find((i) => i.exercise_id === third)).toEqual(expect.objectContaining({ hidden: true }));
-    expect(items.find((i) => i.exercise_id === third)).not.toHaveProperty('correct_answer');
-    expect(items.find((i) => i.exercise_id === other)).toMatchObject({ correct_answer: 0 });
+    // Yakunlashda ochiq urinishdagi savol xatolar daftariga (lg_attempts) ko'chirilmaydi — faqat ochiq savol.
+    const copied = await as(w.student, () => db.query<{ exercise_id: string }>('select exercise_id from public.lg_attempts'));
+    expect(copied.map((r) => r.exercise_id)).toEqual([other]);
+    const during = await attempt(first);
+    expect(during).toMatchObject({ score: null, result_hidden: true });
+    expect(during.items.every((item) => item.hidden === true && !('correct_answer' in item))).toBe(true);
+    // Ochiq urinishdagi savolning javobi xatolar daftariga ham, mashq sifatida ham ochilmaydi.
+    expect((await expectFailure(db, () => as(w.student, () => answer(third, 1)))).hint).toBe('in_test');
+    await as(w.student, () => submit(second, { [third]: 1 }));
+    const after = await attempt(first);
+    expect(after).toMatchObject({ score: 2, total: 2, result_hidden: false });
+    expect(after.items.find((i) => i.exercise_id === other)).toMatchObject({ correct_answer: 0 });
+  });
+
+  it("nashr paytida ham tekshiriladi: savol keyin «mashq»ga o'tkazilsa kirish sinovi nashr qilinmaydi; tartiblash javobida 1.0 kabi kasr indeks rad etiladi", async () => {
+    const w = await world();
+    // Savol kirish sinoviga (qoralama) qo'shiladi, keyin qoralamaga qaytarilib «mashq»ga o'zgartiriladi va qayta nashr qilinadi.
+    const item = await as(w.admin, () => saveExercise({ audience: 'test' }));
+    await as(w.admin, () => publish('exercise', item.id));
+    const pre = await as(w.admin, () => saveTest([item.id], 'pre'));
+    await as(w.admin, () => db.query("select public.lg_set_exercise_status($1, 'draft')", [item.id]));
+    const [current] = await as(w.admin, () => db.query<{ revision: number }>('select revision from public.lg_exercises where id = $1', [item.id]));
+    await as(w.admin, () => saveExercise({ id: item.id, revision: current!.revision, audience: 'practice' }));
+    await as(w.admin, () => publish('exercise', item.id));
+    const failure = await expectFailure(db, () => as(w.admin, () => publish('test', pre.id)));
+    expect([failure.code, failure.hint]).toEqual([INVALID_STATE, 'test_audience']);
+
+    const id = await publishedExercise(w.admin, { kind: 'ordering', prompt: "Harflardan so'z tuzing", options: ['t', 'o', 'n'], answer: [2, 1, 0] });
+    for (const raw of ['[2, 1, 0.0]', '[2.0, 1, 0]', '[2, 1, 1e0]']) {
+      const bad = await expectFailure(db, () => as(w.student, () => db.query('select * from public.lg_answer($1, $2::jsonb)', [id, raw])));
+      expect([bad.code, bad.hint]).toEqual(['22023', 'answer']);
+    }
+    expect((await as(w.student, () => answer(id, [2, 1, 0]))).correct).toBe(true);
   });
 
   it("Admin monitoringi: bo'limlar kesimida kontent va javoblar, talabalar o'zlashtirishi; Admin'dan boshqasiga yopiq", async () => {
@@ -315,25 +375,29 @@ describe('L moduli: mavzular, yangi mashq turlari va monitoring (L-3)', () => {
 
   it("izoh jadvaldan o'qilmaydi (kirish/chiqish sinovi savolining izohi oldindan ochilmaydi); muharrir — funksiya orqali", async () => {
     const w = await world();
-    // Amaliyot mashqi ham kirish sinovida bo'lishi mumkin (talaba uni bo'limda ko'radi) — izohi oldindan ochilmasligi kerak.
     const exercise = await publishedExercise(w.admin);
-    const pre = await as(w.admin, () => saveTest([exercise], 'pre'));
+    const testItem = await publishedExercise(w.admin, { audience: 'test' });
+    const pre = await as(w.admin, () => saveTest([testItem], 'pre'));
     await as(w.admin, () => publish('test', pre.id));
     // Talaba: mashq qatori ko'rinadi, izoh ustuni — yo'q (ustun huquqi), `select *` ham rad etiladi.
     expect(await as(w.student, () => db.query('select id, prompt from public.lg_exercises where id = $1', [exercise]))).toHaveLength(1);
     for (const sql of ['select explanation from public.lg_exercises where id = $1', 'select * from public.lg_exercises where id = $1']) {
       expect((await expectFailure(db, () => as(w.student, () => db.query(sql, [exercise])))).code).toBe('42501');
     }
-    expect((await expectFailure(db, () => as(w.student, () => db.query('select public.lg_exercise_explanation($1)', [exercise])))).code).toBe(NOT_FOUND);
+    // «Faqat sinov» mashqining qatori ham talabaga ko'rinmaydi.
+    expect(await as(w.student, () => db.query('select id from public.lg_exercises where id = $1', [testItem]))).toEqual([]);
+    for (const id of [exercise, testItem]) {
+      expect((await expectFailure(db, () => as(w.student, () => db.query('select public.lg_exercise_explanation($1)', [id])))).code).toBe(NOT_FOUND);
+    }
     // Muharrir (Admin va biriktirilgan Expert) izohni funksiya orqali oladi; yo'q mashq — PL001.
     for (const editor of [w.admin, w.expert]) {
-      const [row] = await as(editor, () => db.query<{ e: string }>('select public.lg_exercise_explanation($1) as e', [exercise]));
+      const [row] = await as(editor, () => db.query<{ e: string }>('select public.lg_exercise_explanation($1) as e', [testItem]));
       expect(row!.e).toBe('Izoh.');
     }
     expect((await expectFailure(db, () => as(w.admin, () => db.query('select public.lg_exercise_explanation($1)', ['00000000-0000-4000-8000-000000000000'])))).code).toBe(NOT_FOUND);
-    // Topshirilgandan keyin talaba izohni natijada oladi.
+    // Topshirilgandan keyin (boshqa yashiruvchi sinov yo'q) talaba izohni natijada oladi.
     const attempt = await as(w.student, () => start(pre.id));
-    await as(w.student, () => submit(attempt, { [exercise]: 0 }));
+    await as(w.student, () => submit(attempt, { [testItem]: 0 }));
     const [item] = await as(w.student, () => attemptItems(attempt));
     expect(item!.explanation).toBe('Izoh.');
   });

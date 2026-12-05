@@ -23,7 +23,11 @@ export async function TestCardView({ test, locale, headingLevel = 2, showScope =
         {t(`tests.purposes.${test.purpose}`)} · {t("tests.items", { count: test.items })} · {test.timeLimit ? t("tests.limit", { minutes: test.timeLimit }) : t("tests.noLimit")}
       </p>
       {test.description && <p className="mt-3 max-w-[70ch] leading-relaxed whitespace-pre-line">{test.description}</p>}
-      {test.lastScore !== null && test.lastTotal !== null && <p className="mt-3 text-ink">{t("tests.lastResult", { score: test.lastScore, total: test.lastTotal })}</p>}
+      {test.lastScore !== null && test.lastTotal !== null ? (
+        <p className="mt-3 text-ink">{t("tests.lastResult", { score: test.lastScore, total: test.lastTotal })}</p>
+      ) : (
+        test.submitted > 0 && <p className="mt-3 text-ink">{t("tests.resultPending")}</p>
+      )}
       <div className="mt-4">
         {test.activeAttempt ? (
           <Link href={`/linguistics/tests/attempts/${test.activeAttempt}`} className={primaryButton}>

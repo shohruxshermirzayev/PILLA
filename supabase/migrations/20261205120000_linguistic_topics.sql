@@ -313,8 +313,12 @@ grant select on public.lg_lecture_progress to authenticated;
 -- ---------------------------------------------------------------------------------------------
 -- 4. Kalitni yashirish qoidasi.
 -- ---------------------------------------------------------------------------------------------
--- Talabaga mashq kaliti (to'g'ri javob, izoh) ko'rsatilmaydi: mashq uning muddati o'tmagan ochiq urinishida bo'lsa yoki
--- u hali topshirmagan nashr qilingan kirish/chiqish sinovida bo'lsa.
+-- Talabaga mashq kaliti (to'g'ri javob, izoh, to'g'ri/noto'g'ri belgisi) ko'rsatilmaydi:
+--   * mashq uning muddati o'tmagan ochiq urinishida bo'lsa;
+--   * yoki u hali topshirmagan kirish/chiqish sinovida bo'lsa — sinov istalgan holatda (qoralamadagi yakuniy sinov keyin
+--     nashr qilinadi, arxivdagisi qayta nashr qilinishi mumkin), lekin mashq kamida bitta nashr qilingan yoki arxivdagi
+--     kirish/chiqish sinovida bo'lishi sharti bilan (faqat qoralamadagi sinov boshqa natijalarni abadiy yashirmasin).
+-- Kirish/chiqish sinovi savollari faqat `test` doirasida (lg_save_test), shuning uchun mashq sifatida ham ochilmaydi.
 create function private.lg_key_hidden(p_student uuid, p_exercise uuid) returns boolean
 language sql
 stable
@@ -325,14 +329,46 @@ as $$
     select 1 from public.lg_test_attempts t
     join public.lg_test_items i on i.test_id = t.test_id and i.exercise_id = p_exercise
     where t.student_id = p_student and t.status = 'in_progress' and (t.deadline is null or now() <= t.deadline + interval '15 seconds')
-  ) or exists (
-    select 1 from public.lg_tests t
-    join public.lg_test_items i on i.test_id = t.id and i.exercise_id = p_exercise
-    where t.status = 'published' and t.purpose in ('pre', 'post')
-      and not exists (select 1 from public.lg_test_attempts a where a.test_id = t.id and a.student_id = p_student and a.status = 'submitted')
+  ) or (
+    exists (
+      select 1 from public.lg_tests t
+      join public.lg_test_items i on i.test_id = t.id and i.exercise_id = p_exercise
+      where t.purpose in ('pre', 'post')
+        and not exists (select 1 from public.lg_test_attempts a where a.test_id = t.id and a.student_id = p_student and a.status = 'submitted')
+    ) and exists (
+      select 1 from public.lg_tests t
+      join public.lg_test_items i on i.test_id = t.id and i.exercise_id = p_exercise
+      where t.purpose in ('pre', 'post') and t.status <> 'draft'
+    )
   );
 $$;
 revoke all on function private.lg_key_hidden(uuid, uuid) from public;
+
+-- Urinish natijasi (ball, to'g'ri/noto'g'ri) yashirin: sinovning birorta savoli kaliti talabaga hali yashirin bo'lsa.
+-- Aks holda umumiy ball ham kalitni ochib qo'yadi (masalan, 5/5 — hamma javob to'g'ri).
+create function private.lg_result_hidden(p_student uuid, p_test uuid) returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.lg_test_items i where i.test_id = p_test and private.lg_key_hidden(p_student, i.exercise_id)
+  );
+$$;
+revoke all on function private.lg_result_hidden(uuid, uuid) from public;
+
+-- Indeks — faqat butun son yozuvi (`1.0` emas): aks holda takrorlanish tekshiruvi (`1` va `1.0` — har xil matn)
+-- chetlab o'tiladi va baholashdagi `::integer` xato beradi (talabaning urinishi yakunlanmay qoladi).
+create or replace function private.lg_index_valid(p_value jsonb, p_count integer) returns boolean
+language sql
+immutable
+set search_path = ''
+as $$
+  select p_value is not null and jsonb_typeof(p_value) = 'number'
+    and (p_value #>> '{}') ~ '^[0-9]{1,6}$'
+    and (p_value #>> '{}')::integer < p_count;
+$$;
 
 -- ---------------------------------------------------------------------------------------------
 -- 5. Mavzu (ma'ruza) funksiyalari.
@@ -694,6 +730,13 @@ begin
      or (select count(*) from public.lg_exercises e where e.id = any (v_items) and e.status = 'published') <> cardinality(v_items) then
     raise exception 'invalid' using errcode = '22023', hint = 'items';
   end if;
+  -- Kirish/chiqish sinovi savollari — faqat `test` doirasidagi mashqlar: bo'lim mashqi sifatida talaba ularning kalitini
+  -- sinovdan oldin bilib olmasligi kerak.
+  if p_purpose in ('pre', 'post') and exists (
+    select 1 from public.lg_exercises e where e.id = any (v_items) and e.audience <> 'test'
+  ) then
+    raise exception 'pre/post items must be test-only exercises' using errcode = 'PL002', hint = 'test_audience';
+  end if;
   if p_id is null then
     insert into public.lg_tests (title, description, purpose, time_limit_minutes, section, lecture_id, code, created_by, updated_by)
     values (btrim(p_title), coalesce(p_description, ''), p_purpose, p_time_limit, v_section, p_lecture, v_code, v_user, v_user)
@@ -753,6 +796,11 @@ begin
   ) then
     raise exception 'test has no publishable items' using errcode = 'PL002', hint = 'items';
   end if;
+  if p_status = 'published' and v_row.purpose in ('pre', 'post') and exists (
+    select 1 from public.lg_test_items i join public.lg_exercises e on e.id = i.exercise_id where i.test_id = p_id and e.audience <> 'test'
+  ) then
+    raise exception 'pre/post items must be test-only exercises' using errcode = 'PL002', hint = 'test_audience';
+  end if;
   if p_status = 'published' and exists (
     select 1 from public.lg_test_items i
     join public.lg_test_items j on j.exercise_id = i.exercise_id and j.test_id <> i.test_id
@@ -808,7 +856,7 @@ begin
     from public.lg_test_answers ans
     join public.lg_test_items i on i.test_id = v_attempt.test_id and i.exercise_id = ans.exercise_id
     join public.lg_exercises e on e.id = ans.exercise_id and e.audience = 'practice' and e.status = 'published'
-   where ans.attempt_id = p_attempt
+   where ans.attempt_id = p_attempt and not private.lg_key_hidden(v_attempt.student_id, ans.exercise_id)
    order by i.position;
 end;
 $$;
@@ -840,7 +888,8 @@ begin
          (select count(*)::integer from public.lg_test_items i where i.test_id = t.id),
          (select a.id from public.lg_test_attempts a where a.test_id = t.id and a.student_id = v_user and a.status = 'in_progress'),
          (select count(*)::integer from public.lg_test_attempts a where a.test_id = t.id and a.student_id = v_user and a.status = 'submitted'),
-         last.score, last.total,
+         case when hide.hidden then null else last.score end,
+         case when hide.hidden then null else last.total end,
          t.purpose not in ('pre', 'post') or not exists (
            select 1 from public.lg_test_attempts a where a.test_id = t.id and a.student_id = v_user and a.status = 'submitted'
          ),
@@ -852,12 +901,14 @@ begin
       where a.test_id = t.id and a.student_id = v_user and a.status = 'submitted'
       order by a.submitted_at desc limit 1
     ) last on true
+    cross join lateral (select private.lg_result_hidden(v_user, t.id) as hidden) hide
    where t.status = 'published'
    order by t.published_at desc nulls last, t.created_at desc;
 end;
 $$;
 
--- Urinish: L-2 + kaliti yashirin savollarda to'g'ri javob va izoh o'rniga `hidden: true`; sinov doirasi.
+-- Urinish: L-2 + sinov doirasi; natija yashirin bo'lsa (lg_result_hidden) ball, to'g'ri/noto'g'ri, kalit va izoh o'rniga
+-- `result_hidden: true` va savollarda `hidden: true`.
 create or replace function public.lg_test_attempt(p_attempt uuid) returns jsonb
 language plpgsql
 security definer
@@ -868,6 +919,7 @@ declare
   v_attempt public.lg_test_attempts;
   v_test public.lg_tests;
   v_done boolean;
+  v_hidden boolean;
 begin
   if v_user is null or not private.is_active() then
     raise exception 'not found' using errcode = 'PL001';
@@ -882,6 +934,8 @@ begin
   end if;
   select * into v_test from public.lg_tests t where t.id = v_attempt.test_id;
   v_done := v_attempt.status = 'submitted';
+  -- Natija yashirin bo'lsa: ball ham, har bir savolning to'g'ri/noto'g'ri belgisi ham berilmaydi (faqat o'z javobi).
+  v_hidden := v_done and private.lg_result_hidden(v_user, v_test.id);
   return jsonb_build_object(
     'id', v_attempt.id,
     'test_id', v_test.id,
@@ -895,8 +949,9 @@ begin
     'started_at', v_attempt.started_at,
     'deadline', v_attempt.deadline,
     'submitted_at', v_attempt.submitted_at,
-    'score', v_attempt.score,
-    'total', v_attempt.total,
+    'score', case when v_hidden then null else v_attempt.score end,
+    'total', case when v_hidden then null else v_attempt.total end,
+    'result_hidden', v_hidden,
     'now', now(),
     'items', coalesce((
       select jsonb_agg(
@@ -906,7 +961,7 @@ begin
           'answer', ans.answer
         ) || case
           when not v_done then '{}'::jsonb
-          when private.lg_key_hidden(v_user, e.id) then jsonb_build_object('correct', coalesce(ans.correct, false), 'hidden', true)
+          when v_hidden then jsonb_build_object('hidden', true)
           else jsonb_build_object('correct', coalesce(ans.correct, false), 'correct_answer', k.answer, 'explanation', e.explanation)
         end
         order by i.position)
@@ -1014,9 +1069,36 @@ begin
 end;
 $$;
 
+-- Talabaning yakunlangan urinishlari (tarix): ball — natija yashirin bo'lmasa. Jadvaldagi ball va to'g'ri/noto'g'ri
+-- ustunlari API'ga yopiq (quyida), aks holda yashirin natijani to'g'ridan-to'g'ri o'qib bo'lardi.
+create function public.lg_my_attempts()
+returns table (id uuid, test_id uuid, title text, purpose text, submitted_at timestamptz, score integer, total integer)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select a.id, t.id, t.title, t.purpose, a.submitted_at,
+         case when h.hidden then null else a.score end,
+         case when h.hidden then null else a.total end
+    from public.lg_test_attempts a
+    join public.lg_tests t on t.id = a.test_id
+    cross join lateral (select private.lg_result_hidden(a.student_id, a.test_id) as hidden) h
+   where a.student_id = (select auth.uid()) and a.status = 'submitted' and private.is_active()
+   order by a.submitted_at desc
+   limit 50;
+$$;
+
 -- ---------------------------------------------------------------------------------------------
 -- 9. Huquqlar.
 -- ---------------------------------------------------------------------------------------------
+-- Natija ustunlari (ball, to'g'ri/noto'g'ri) API'ga yopiq: talaba ularni faqat lg_test_attempt, lg_tests_overview va
+-- lg_my_attempts orqali oladi — u yerda yashirin natija niqoblanadi.
+revoke select on public.lg_test_attempts from authenticated;
+grant select (id, test_id, student_id, status, started_at, deadline, submitted_at) on public.lg_test_attempts to authenticated;
+revoke select on public.lg_test_answers from authenticated;
+grant select (attempt_id, exercise_id, answer, updated_at) on public.lg_test_answers to authenticated;
+
 revoke all on function public.lg_save_lecture(uuid, integer, text, text, text, integer, text, text, text, text) from public;
 revoke all on function public.lg_save_exercise(uuid, integer, text, text, text, jsonb, jsonb, text, integer, text, text, text, uuid, text) from public;
 revoke all on function public.lg_save_test(uuid, integer, text, text, text, integer, uuid[], text, uuid, text) from public;
@@ -1025,6 +1107,7 @@ revoke all on function public.lg_topics() from public;
 revoke all on function public.lg_tests_overview() from public;
 revoke all on function public.lg_admin_overview() from public;
 revoke all on function public.lg_exercise_explanation(uuid) from public;
+revoke all on function public.lg_my_attempts() from public;
 grant execute on function public.lg_save_lecture(uuid, integer, text, text, text, integer, text, text, text, text) to authenticated;
 grant execute on function public.lg_save_exercise(uuid, integer, text, text, text, jsonb, jsonb, text, integer, text, text, text, uuid, text) to authenticated;
 grant execute on function public.lg_save_test(uuid, integer, text, text, text, integer, uuid[], text, uuid, text) to authenticated;
@@ -1033,3 +1116,4 @@ grant execute on function public.lg_topics() to authenticated;
 grant execute on function public.lg_tests_overview() to authenticated;
 grant execute on function public.lg_admin_overview() to authenticated;
 grant execute on function public.lg_exercise_explanation(uuid) to authenticated;
+grant execute on function public.lg_my_attempts() to authenticated;

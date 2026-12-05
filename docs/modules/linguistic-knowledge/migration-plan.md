@@ -11,8 +11,8 @@
 | `supabase/migrations/20261205110000_linguistic_tests.sql` (L-2) | `e35cd3bec5c356cc` | 4 yangi jadval (`lg_tests`, `lg_test_items`, `lg_test_attempts`, `lg_test_answers`; RLS), `lg_exercises.audience` ustuni (standart `practice`) va `matching` turi, 9 yangi va 5 yangilangan `public.lg_*` funksiya. Mavjud L-1 qatorlari o'zgarmaydi |
 | Orqaga qaytarish: `supabase/rollback/20261205110000_linguistic_tests.down.sql` | `d8d7a328cf4eccea` | L-2 ni olib tashlaydi, L-1 funksiyalarini tiklaydi. Moslashtirish yoki «faqat sinov» mashqlari bo'lsa to'xtaydi (ma'lumot yo'qolmasin) |
 
-| `supabase/migrations/20261205120000_linguistic_topics.sql` (L-3) | `da6c3ef19247570a` | 1 yangi jadval (`lg_lecture_progress`; RLS, 1 siyosat), 3 bo'lim va 3 tur qo'shiladi (CHECK cheklovlari kengayadi), `lg_lectures`/`lg_exercises`/`lg_tests` ga ixtiyoriy ustunlar (maqsad, manba, kod, mavzu/bo'lim bog'lanishi; noyob kod indekslari), 4 yangi (`lg_mark_lecture`, `lg_topics`, `lg_admin_overview`, `lg_exercise_explanation`) va 7 yangilangan `public.lg_*` funksiya (`lg_save_lecture`, `lg_save_exercise`, `lg_save_test`, `lg_set_test_status`, `lg_tests_overview`, `lg_answer`, `lg_test_attempt`), `private` yordamchilar (baholash, tekshiruv, kalit yashirish). `lg_exercises` o'qish huquqi ustun darajasiga o'tadi — `explanation` ustunisiz (izoh faqat funksiyalar orqali). Mavjud qatorlar o'zgarmaydi (yangi ustunlar `null`/standart) |
-| Orqaga qaytarish: `supabase/rollback/20261205120000_linguistic_topics.down.sql` | `8352916a54bf43cb` | L-3 ni olib tashlaydi, L-2 funksiyalarini tiklaydi. L-3 ma'lumoti (yangi bo'lim/tur, mavzu maydonlari, mavzu/bo'lim testlari, «o'rganildi» belgilari) bo'lsa to'xtaydi |
+| `supabase/migrations/20261205120000_linguistic_topics.sql` (L-3) | `d13f3761fbb070a8` | 1 yangi jadval (`lg_lecture_progress`; RLS, 1 siyosat), 3 bo'lim va 3 tur qo'shiladi (CHECK cheklovlari kengayadi), `lg_lectures`/`lg_exercises`/`lg_tests` ga ixtiyoriy ustunlar (maqsad, manba, kod, mavzu/bo'lim bog'lanishi; noyob kod indekslari), 5 yangi (`lg_mark_lecture`, `lg_topics`, `lg_admin_overview`, `lg_exercise_explanation`, `lg_my_attempts`) va 7 yangilangan `public.lg_*` funksiya (`lg_save_lecture`, `lg_save_exercise`, `lg_save_test`, `lg_set_test_status`, `lg_tests_overview`, `lg_answer`, `lg_test_attempt`), `private` yordamchilar (baholash, tekshiruv, kalit yashirish). `lg_exercises` o'qish huquqi ustun darajasiga o'tadi — `explanation` ustunisiz (izoh faqat funksiyalar orqali); `lg_test_attempts` — `score`/`total` siz, `lg_test_answers` — `correct` siz (yashirin natija faqat niqoblovchi funksiyalar orqali). Mavjud qatorlar o'zgarmaydi (yangi ustunlar `null`/standart) |
+| Orqaga qaytarish: `supabase/rollback/20261205120000_linguistic_topics.down.sql` | `d01dbaedc6e436aa` | L-3 ni olib tashlaydi, L-2 funksiyalarini tiklaydi. L-3 ma'lumoti (yangi bo'lim/tur, mavzu maydonlari, mavzu/bo'lim testlari, «o'rganildi» belgilari) bo'lsa to'xtaydi |
 Nishon: **asosiy lokal stek `pilla`** (`127.0.0.1:54322`). Sinov steki va production emas.
 
 ## 2b. L-1 + L-2 + L-3 repetitsiyasi (2026-12-04, ✅)
@@ -70,7 +70,7 @@ docker exec supabase_db_pilla pg_dumpall -U postgres --globals-only > "$B/global
 cd ~/Dev/PILLA                                  # preview/p-i-local (L birlashtirilgan)
 shasum -a 256 supabase/migrations/20261205100000_linguistic_knowledge.sql   # b960cc15e992c55c…
 shasum -a 256 supabase/migrations/20261205110000_linguistic_tests.sql       # e35cd3bec5c356cc…
-shasum -a 256 supabase/migrations/20261205120000_linguistic_topics.sql      # da6c3ef19247570a…
+shasum -a 256 supabase/migrations/20261205120000_linguistic_topics.sql      # d13f3761fbb070a8…
 supabase migration list                         # faqat 20261205100000, 20261205110000, 20261205120000 qo'llanmagan
 supabase migration up
 docker exec supabase_db_pilla psql -U postgres -tAc "select count(*) from pg_tables where tablename like 'lg\_%' and rowsecurity"   # 9

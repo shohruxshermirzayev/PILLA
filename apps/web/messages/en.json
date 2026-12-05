@@ -797,7 +797,8 @@
       "objective": "The topic goal must be at most 1000 characters.",
       "code": "The code is invalid or already used: capital Latin letters, digits, “-”, “_” (2–40 characters).",
       "lecture": "The topic was not found or belongs to another section.",
-      "shared": "Pre- and post-test questions are not used in other tests. Choose another exercise."
+      "shared": "Pre- and post-test questions are not used in other tests. Choose another exercise.",
+      "testAudience": "Pre- and post-tests accept only exercises set to “Tests only”: a student could solve a section exercise in advance and learn its answer."
     },
     "lecture": {
       "table": "Table",
@@ -866,7 +867,10 @@
         "section": "Section tests",
         "topic": "Topic tests"
       },
-      "keyHidden": "The correct answer is hidden for this test because the question is also used in another test."
+      "keyHidden": "The correct answer is hidden for this test because the question is also used in another test.",
+      "resultPending": "The result will be shown later",
+      "resultHidden": "The questions in this test also appear in a pre- or post-test you have not taken yet. Your score and the correct answers will appear on this page after you take that test.",
+      "yourAnswers": "Your answers"
     },
     "testForm": {
       "newTest": "New test",

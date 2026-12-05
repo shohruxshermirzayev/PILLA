@@ -246,8 +246,8 @@ describe('L moduli: sinovlar va moslashtirish (L-2)', () => {
 
   it("pre/post sinov bir marta topshiriladi; mashq sinovini qayta topshirish mumkin; soatiga 10 tadan ortiq urinish rad etiladi", async () => {
     const w = await world();
-    const a = await published(w.admin);
-    // L-3: kirish/chiqish sinovi savoli qayta topshiriladigan sinovda bo'lmaydi — mashq sinoviga boshqa savol.
+    // L-3: kirish/chiqish sinovi savoli — faqat «sinov» doirasidagi mashq va qayta topshiriladigan sinovda bo'lmaydi.
+    const a = await published(w.admin, { audience: 'test' });
     const b = await published(w.admin);
     const pre = await as(w.admin, () => saveTest(null, null, [a], 'pre'));
     const practice = await as(w.admin, () => saveTest(null, null, [b], 'practice', null, 'Mashq sinovi'));

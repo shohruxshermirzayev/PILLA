@@ -31,8 +31,6 @@ const EXPECTED_TABLE_GRANTS = [
   'authenticated: SELECT on lg_lecture_progress',
   'authenticated: SELECT on lg_lectures',
   // L-2: sinovlar — nashr qilingani (tahrirlovchiga hammasi), o'z urinishlari va javoblari (RLS).
-  'authenticated: SELECT on lg_test_answers',
-  'authenticated: SELECT on lg_test_attempts',
   'authenticated: SELECT on lg_test_items',
   'authenticated: SELECT on lg_tests',
   'authenticated: SELECT on my_registration_reviews',
@@ -82,6 +80,7 @@ const EXPECTED_FUNCTION_GRANTS = [
   'authenticated: lg_exercise_key(uuid)',
   'authenticated: lg_mark_lecture(uuid, boolean)',
   'authenticated: lg_mistakes()',
+  'authenticated: lg_my_attempts()',
   'authenticated: lg_progress()',
   'authenticated: lg_save_exercise(uuid, integer, text, text, text, jsonb, jsonb, text, integer, text, text, text, uuid, text)',
   'authenticated: lg_save_lecture(uuid, integer, text, text, text, integer, text, text, text, text)',
@@ -224,7 +223,8 @@ describe('standart himoya: RLS va ruxsatlar', () => {
          and has_column_privilege(r.rolname, c.oid, a.attnum, p.privilege)
        order by 1`,
     );
-    expect(rows.map((row) => row.grant)).toEqual([
+    // Tartib ahamiyatsiz (guruhlab yozilgan) — JS'da saralab solishtiriladi.
+    expect(rows.map((row) => row.grant).sort()).toEqual([
       // L-3: mashq izohidan (`explanation`) boshqa ustunlar — izoh faqat funksiyalar orqali.
       'authenticated: SELECT (audience) on lg_exercises',
       'authenticated: SELECT (code) on lg_exercises',
@@ -246,9 +246,21 @@ describe('standart himoya: RLS va ruxsatlar', () => {
       'authenticated: SELECT (status) on lg_exercises',
       'authenticated: SELECT (updated_at) on lg_exercises',
       'authenticated: SELECT (updated_by) on lg_exercises',
+      // L-3: sinov javobi va urinish — natija ustunlarisiz (`correct`, `score`, `total`): yashirin natija faqat funksiyalar orqali niqoblanib beriladi.
+      'authenticated: SELECT (answer) on lg_test_answers',
+      'authenticated: SELECT (attempt_id) on lg_test_answers',
+      'authenticated: SELECT (exercise_id) on lg_test_answers',
+      'authenticated: SELECT (updated_at) on lg_test_answers',
+      'authenticated: SELECT (deadline) on lg_test_attempts',
+      'authenticated: SELECT (id) on lg_test_attempts',
+      'authenticated: SELECT (started_at) on lg_test_attempts',
+      'authenticated: SELECT (status) on lg_test_attempts',
+      'authenticated: SELECT (student_id) on lg_test_attempts',
+      'authenticated: SELECT (submitted_at) on lg_test_attempts',
+      'authenticated: SELECT (test_id) on lg_test_attempts',
       'authenticated: UPDATE (locale) on profiles',
       'authenticated: UPDATE (theme) on profiles',
-    ]);
+    ].sort());
   });
 
   it("anon faqat muassasalar ro'yxatini o'qiydi; service_role ga jadval va ko'rinishlarda hech qanday huquq berilmagan", async () => {

@@ -69,6 +69,7 @@ async function AttemptPage({ params }: { params: PageProps<"/[locale]/linguistic
 
 async function Result({ attempt }: { attempt: AttemptView }) {
   const t = await getTranslations("Linguistics");
+  if (attempt.resultHidden) return <HiddenResult attempt={attempt} />;
   const score = attempt.score ?? 0;
   const total = attempt.total ?? attempt.items.length;
   const percent = total > 0 ? Math.round((score / total) * 100) : 0;
@@ -179,6 +180,54 @@ async function Result({ attempt }: { attempt: AttemptView }) {
           {t("tests.backToTests")}
         </Link>
       </div>
+    </>
+  );
+}
+
+/**
+ * Natija yashirin: sinov savollari talaba hali topshirmagan kirish/chiqish sinovida ham bor. Ball, to'g'ri/noto'g'ri
+ * belgisi, to'g'ri javob va izoh ko'rsatilmaydi (aks holda keyingi sinov javoblari oldindan ma'lum bo'ladi) — faqat
+ * talabaning o'z javoblari.
+ */
+async function HiddenResult({ attempt }: { attempt: AttemptView }) {
+  const t = await getTranslations("Linguistics");
+  return (
+    <>
+      <section aria-labelledby="lg-score" className="mt-8 rounded-2xl border border-line bg-surface p-5 sm:p-6">
+        <h2 id="lg-score" className="text-sm font-semibold text-muted">
+          {t("tests.resultTitle")}
+        </h2>
+        <p className="mt-2 text-lg font-medium text-ink">{t("tests.resultPending")}</p>
+        <p className="mt-2 max-w-[70ch] leading-relaxed text-ink">{t("tests.resultHidden")}</p>
+        <p className="mt-4 max-w-[70ch] text-sm leading-relaxed text-muted">{t("tests.notOfficial")}</p>
+      </section>
+
+      <section aria-labelledby="lg-review" className="mt-12">
+        <h2 id="lg-review" className={sectionTitleClass}>
+          {t("tests.yourAnswers")}
+        </h2>
+        <ol className="mt-4 grid gap-4">
+          {attempt.items.map((item, index) => {
+            const given = item.answer === null ? "" : answerText(item, item.answer);
+            return (
+              <li key={item.exerciseId}>
+                <article aria-labelledby={`lg-review-${index}`} className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
+                  <p className="text-sm text-muted">
+                    {t("tests.question", { number: index + 1, total: attempt.items.length })} · {t(`sections.${item.section}`)}
+                  </p>
+                  <h3 id={`lg-review-${index}`} className="mt-2 text-[1.05rem] leading-relaxed font-medium whitespace-pre-line">
+                    {displayPrompt(item.kind, item.prompt)}
+                  </h3>
+                  <p className="mt-3 text-ink">{given ? t("tests.yourAnswer", { answer: given }) : t("tests.unanswered")}</p>
+                  <div className="mt-3">
+                    <SourceNote type={item.sourceType} reference={item.sourceRef} />
+                  </div>
+                </article>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
     </>
   );
 }

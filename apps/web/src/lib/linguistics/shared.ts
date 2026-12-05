@@ -536,7 +536,7 @@ export const isUuid = (value: unknown): value is string => typeof value === "str
 /** `[id]` sahifalarini yig'ishda tayyorlash uchun namunaviy parametr (mavjud yozuv emas). */
 export const PLACEHOLDER_ID = "00000000-0000-0000-0000-000000000000";
 
-export type LinguisticsError = "notFound" | "invalidState" | "stale" | "invalid" | "rate" | "failed" | "inTest" | "once" | "expired" | "submitted" | "itemsState" | "attempts" | "shared";
+export type LinguisticsError = "notFound" | "invalidState" | "stale" | "invalid" | "rate" | "failed" | "inTest" | "once" | "expired" | "submitted" | "itemsState" | "attempts" | "shared" | "testAudience";
 
 /** PL002 hint'lari (bazadagi holat sabablari) → interfeys xatosi. */
 const STATE_HINTS: Record<string, LinguisticsError> = {
@@ -549,6 +549,7 @@ const STATE_HINTS: Record<string, LinguisticsError> = {
   items: "itemsState",
   attempts: "attempts",
   shared: "shared",
+  test_audience: "testAudience",
 };
 
 /** Baza xato kodi → interfeys xatosi (sabab matni foydalanuvchiga chiqmaydi). */
