@@ -5,7 +5,7 @@
 > ekspert tasdig'i yoki egasi qarori kerak; **UNVERIFIED** — tekshirilmagan. Tasdiqlanmagan ish «tayyor» deb yozilmaydi.
 > Ustuvorlik: **U1** — yakuniy mahsulot uchun majburiy, **U2** — muhim, **U3** — keyinroq.
 
-**Yangilangan:** 2026-12-05 (sessiya: yakuniy tayyorlik, 1-kun, kechqurun).
+**Yangilangan:** 2026-12-05 (sessiya: yakuniy tayyorlik, 1-kun, tun — preview integratsiyasi).
 **Ish branchi:** `feat/scale-readiness` (`feat/a-practice-portfolio` ustida: P + I + L-1 + L-2 + A). `main`/`develop` ga merge yo'q.
 **Batafsil audit:** [PILLA-UMUMIY-AUDIT-2026-12-05.md](PILLA-UMUMIY-AUDIT-2026-12-05.md).
 
@@ -19,11 +19,11 @@
 | 4 | L-1 kontenti: 11 bo'lim × 5 mavzu (AI qoralama) | **bajarildi** (`bade59a`): 55 mavzu, 417 mashq; ekspert ro'yxati — [L1-EXPERT-REVIEW.md](L1-EXPERT-REVIEW.md) |
 | 5 | Ta'lim shakli (kunduzgi/kechki/sirtqi) | **bajarildi** (`ab35b55`) |
 | 6 | Admin: umumiy ko'rinish, audit jurnali, muassasalar | **bajarildi** (`93320b2`) |
-| 7 | AI mentor: lokal Ollama provayderi, orchestrator + auditor | agent ishlamoqda; keyin veb sahifa |
+| 7 | AI mentor: lokal Ollama provayderi, orchestrator + auditor | **xizmatda bajarildi** (`7eb2214`; xavfsizlik `72b59c9`); veb sahifa — navbatda |
 | 8 | Bildirishnomalar markazi | **bajarildi** (`44716f1`, `d4a9eee`) |
-| 9 | L-2: tanlov va baholash interfeysi; sinov buyurtmasini qaytarish | agent ishlamoqda (baza funksiyalari bor edi, veb yo'q edi) |
+| 9 | L-2: tanlov va baholash interfeysi; sinov buyurtmasini qaytarish | **bajarildi** (`35e2e5f`) |
 | 10 | Zaxira va tiklash skripti + sinov | **bajarildi** (`5a786da`): sinov stekida 78 jadval, 28 403 qator mos, tiklash 7 s |
-| 11 | Push `feat/scale-readiness`, CI, lokal preview'ga qo'shish, asosiy lokal bazaga migratsiyalar (zaxiradan keyin), brauzerda rollar bo'yicha tekshiruv | navbatda |
+| 11 | Push `feat/scale-readiness`, CI, lokal preview'ga qo'shish, asosiy lokal bazaga migratsiyalar (zaxiradan keyin), brauzerda rollar bo'yicha tekshiruv | **bajarildi lokalda**: CI 207 yashil; zaxira `pilla-20261205T144506Z`; 6 migratsiya asosiy lokal bazada; L-1 qoralamalari (528 yozuv, nashr qilinmagan) import; 3000-portda talaba/Expert/Admin tekshiruvi (topilgan 360 px toshishi `4c7b0af` da tuzatildi). `preview/p-i-local` push — **egasi tasdig'i kutilmoqda** |
 
 ## 3.1. Foydalanuvchilar va ro'yxatdan o'tish
 
@@ -59,8 +59,8 @@
 |---|---|---|---|---|
 | P — Pedagogik kuzatuv | COMPLETE (kontent BLOCKED) | baza 30, unit 37, e2e 7, brauzer 17 test | videoga savollar, talabaning o'z videosi; xarita/rubrika ekspert tasdig'i (BLOCKED) | U2 |
 | I — Fanlararo integratsiya | PARTIAL | baza 10, unit 5, brauzer 8 | rubrika (D-63, BLOCKED), fayl ilovalari, AI yordam | U2 |
-| L-1 — Lingvistika | PARTIAL (kontent ekspertda BLOCKED) | baza 26, unit 40, brauzer 12; 11 bo'lim × 5 mavzu, 417 mashq (`bade59a`; 2–5-mavzular AI qoralama, faqat qoralama sifatida import qilinadi) | ekspert tasdig'i ([L1-EXPERT-REVIEW.md](L1-EXPERT-REVIEW.md)), umumiy imtihon, Milliy sertifikat simulyatori (BLOCKED: rasmiy format va BMBA ruxsati), yozma javob | U1 |
-| L-2 — Loyihalar | PARTIAL | baza 27, unit 15, e2e 5, brauzer 2 | tanlov/baholash interfeysi, refund interfeysi; Click/Payme (BLOCKED, B-09) | U2 |
+| L-1 — Lingvistika | PARTIAL (kontent ekspertda BLOCKED) | baza 26, unit 40, brauzer 12; 11 bo'lim × 5 mavzu, 417 mashq (`bade59a`; 2–5-mavzular AI qoralama, faqat qoralama sifatida import qilinadi); umumiy takrorlash testi L-GEN-01 (22 savol, `fc1c664`); asosiy lokal bazada qoralama sifatida, talaba ko'rmaydi | ekspert tasdig'i ([L1-EXPERT-REVIEW.md](L1-EXPERT-REVIEW.md)), pre/post test savollari (tadqiqotchi), Milliy sertifikat simulyatori (BLOCKED: rasmiy format va BMBA ruxsati), yozma javob | U1 |
+| L-2 — Loyihalar | COMPLETE (to'lov BLOCKED) | `35e2e5f`: tanlovlar sahifalari, himoya bahosi (sana Toshkent vaqti bo'yicha tekshiriladi), faqat sinov buyurtmasini qaytarish (`pj_refund_test_order`, haqiqiy buyurtma rad etiladi); `projects-competition.spec.ts` | Click/Payme (BLOCKED, B-09) | — |
 | A — Amaliyot va portfolio | COMPLETE (mezonlar BLOCKED) | baza 54, unit 21, brauzer 1 to'liq oqim; CI 201–204 | 9 mezonni kafedra tasdiqlashi (BLOCKED) | — |
 
 To'lov: sinov rejimi uch shart bilan qulflangan; haqiqiy to'lov provayderi ulanmagan va soxtalashtirilmaydi.
@@ -82,9 +82,9 @@ server orqali qisqa so'rov (polling, faqat sahifa ko'rinib turganda). 2000 foyda
 
 | Talab | Holat | Dalil | Reja |
 |---|---|---|---|
-| Provayder adapteri, timeout, retry, fallback, log, byudjet | COMPLETE (xizmatda) | `apps/ai` (FastAPI), 281 pytest | — |
-| Real provayder bilan funksional sinov | MISSING → mumkin | kompyuterda bepul lokal Ollama (`qwen3.5:9b`) bor | Ollama adapteri, haqiqiy sinov |
-| 9 agent, orchestrator, auditor, 2 tuzatish sikli | MISSING | faqat `tasks.py` da 8 vazifa turi | orchestrator + auditor, agent marshrutlash |
+| Provayder adapteri, timeout, retry, fallback, log, byudjet | COMPLETE (xizmatda) | `apps/ai` (FastAPI), 351 pytest; mentor budjeti kirish tokenlarini ham band qiladi, shaxsiy ma'lumot barcha maydonlardan olinadi (`72b59c9`) | — |
+| Real provayder bilan funksional sinov | PARTIAL | bepul lokal Ollama adapteri; [MENTOR-LIVE-CHECK.md](../apps/ai/docs/MENTOR-LIVE-CHECK.md): hamma so'rov 200, lekin sifat past va 40–220 s | ekspert tasdiqlagan promptlar, kuchliroq model (egasi), RAG |
+| 9 agent, orchestrator, auditor, 2 tuzatish sikli | COMPLETE (xizmatda; promptlar AI qoralama — BLOCKED) | `7eb2214`: `mentor/` (orchestrator 7 mutaxassisdan ≤2 tasini tanlaydi, auditor, ≤2 tuzatish, manbasiz da'vo belgilanadi, baho so'rovi rad etiladi); tasdiqlanmagan promptda `503 prompt_not_approved` | promptlarni ekspert tasdig'i |
 | Veb interfeys (AI mentor sahifasi) | MISSING | `lib/ai/signing.ts` faqat imzo | sahifa, AI mavjud bo'lmasa ham ishlaydi |
 | Multimodal (rasm, hujjat, audio, video) | MISSING | — | U3: hujjat matni; rasm — model imkoniyatiga qarab |
 | AI rasmiy baho qo'ymaydi | COMPLETE | `official: false` (xizmat), A da CHECK | — |
@@ -98,7 +98,7 @@ server orqali qisqa so'rov (polling, faqat sahifa ko'rinib turganda). 2000 foyda
 | Shaxsiy dashboard va umumiy progress | PARTIAL | modul kartochkalari bor; modullar bo'yicha progress yo'q (U1) |
 | Yagona portfolio | COMPLETE | A portfoliosi P/I/L-1/L-2 ishlarini yig'adi |
 | Bildirishnomalar | COMPLETE | `/notifications` + sarlavhada qo'ng'iroq; `notifications.spec.ts` (360 px × 4 til, axe) |
-| 4 til | COMPLETE | `i18n:check` — 2466 kalit × 4 til |
+| 4 til | COMPLETE | `i18n:check` — 2585 kalit × 4 til |
 | 360 px, axe | COMPLETE | brauzer testlari (har modul) |
 
 ## 7. 2000 foydalanuvchi
@@ -118,7 +118,9 @@ Batafsil: auditning 8-bo'limi. Critical/High topilma yo'q. Bu sessiyadagi avtoma
 ikkalasi tuzatildi va test bilan yopildi: chat yashirilgan xabari API orqali egasiga ko'rinardi (`db3049c`); chat va
 bildirishnomalarda baza MFA shartini tekshirmasdi (`d4a9eee`). Bog'liqliklar: `pnpm audit --prod` — critical/high yo'q,
 2 moderate faqat ishlab chiqish vositasida; Dependabot sozlandi (`1b67c5f`, `main`ga tushgach ishlaydi).
-Ochiq: CSP `unsafe-inline`, antivirus/EXIF yo'q, rozilik matni (yurist), saqlash muddati tozalashi rejalashtirilmagan.
+Mentor xizmati ko'rigi (2 MEDIUM: ilova nomi/manba sarlavhasi tozalanmasdi; budjet kirish tokenlarini hisobga olmasdi) — `72b59c9` da
+tuzatildi va test bilan yopildi.
+Ochiq: CSP `unsafe-inline` (PPR inline skriptlari uchun ongli qaror, hujjatlangan), antivirus/EXIF yo'q, rozilik matni (yurist), saqlash muddati tozalashi rejalashtirilmagan.
 
 ## Tashqi to'siqlar (BLOCKED) — egasi yoki tashqi tomon
 
@@ -138,3 +140,8 @@ Ochiq: CSP `unsafe-inline`, antivirus/EXIF yo'q, rozilik matni (yurist), saqlash
 - 2026-12-05 (tun): `f1d44af` L kontent testi (5 mavzu), `5a786da` zaxira/tiklash, `1b67c5f` Dependabot, `dc30129` sxema
   hujjati, `44716f1` bildirishnomalar markazi, `d4a9eee` MFA sharti bazada + sarlavha 768 px. To'liq brauzer sinovi
   (iso): 95/100 o'tdi, 2 yiqilgan va 2 ishga tushmagan test tuzatildi va qayta o'tdi.
+- 2026-12-05 (tun, 2): `fc1c664` L-1 umumiy test, `35e2e5f` L-2 tanlov/baholash/sinov qaytarish, `7eb2214` AI mentor
+  (Ollama), `2ab91fc` yuklama 3 nusxa, `d64d0cf` CI chegaralari; CI 207 yashil. Asosiy lokal baza zaxiralandi, 6 migratsiya
+  qo'llandi, L-1 qoralamalari import qilindi (nashrsiz). 3000-portda rollar bo'yicha brauzer tekshiruvi: chat (talaba ↔ Admin,
+  jonli javob, yopish), bildirishnomalar, Admin sahifalari, L-2 to'lovlar (faqat sinov qaytarish), ro'yxatdan o'tishda ta'lim
+  shakli — ishlaydi; Admin arizalar kartochkasi 360 px da 80 px toshardi — `4c7b0af`. Mentor xavfsizlik ko'rigi — `72b59c9`.
