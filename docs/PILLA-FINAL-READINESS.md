@@ -108,7 +108,7 @@ server orqali qisqa so'rov (polling, faqat sahifa ko'rinib turganda). 2000 foyda
 | Yuklama sinovi | **o'lchandi: 1 nusxa 150 VU — p95 207–295 ms; 3 nusxa 300 VU — p95 232 ms, 133 so'rov/s, 0 % xato. 2000 bir vaqtdagi foydalanuvchiga tayyor deb aytilmaydi (production'da qayta o'lchash)** | [LOAD-TEST.md](LOAD-TEST.md) |
 | Indekslar | COMPLETE (issiq yo'llar) | audit; `20261207090000_practice_review_perf.sql` (A ko'rib chiqish navbati) |
 | Pagination | PARTIAL | Admin foydalanuvchilar, audit jurnali, chat ro'yxati — tayyor; boshqa ro'yxatlar bitta talaba doirasida |
-| Rate limit | PARTIAL | kirish — bazada; modullar — jarayon xotirasida; chat — bazada |
+| Rate limit | PARTIAL (ongli qaror) | bazada (barcha nusxalar uchun umumiy): kirish, ro'yxatdan o'tish, tiklash, MFA, parol, chat xabar/suhbat/fayl. Jarayon xotirasida (har nusxa alohida — N nusxada chegara N barobar): modul saqlash/yuklash, bildirishnoma, AI mentor (AI xizmatining o'z budjeti bor). Bular ikkinchi to'siq; bazaga ko'chirish har so'rovga yozuv qo'shadi (2000 foydalanuvchida qimmat). Ishchi serverda nusxalar soni aniq bo'lgach qayta ko'riladi |
 | Kesh, background jobs, AI navbati, xatolar kuzatuvi | MISSING | U2 |
 | Zaxira va tiklash | PARTIAL | `tools/backup/` skriptlari + tiklash mashqi (sinov steki, 7 s); serverda cron va WAL arxivi — server bilan (BLOCKED) |
 
@@ -120,6 +120,8 @@ bildirishnomalarda baza MFA shartini tekshirmasdi (`d4a9eee`). Bog'liqliklar: `p
 2 moderate faqat ishlab chiqish vositasida; Dependabot sozlandi (`1b67c5f`, `main`ga tushgach ishlaydi).
 Mentor xizmati ko'rigi (2 MEDIUM: ilova nomi/manba sarlavhasi tozalanmasdi; budjet kirish tokenlarini hisobga olmasdi) — `72b59c9` da
 tuzatildi va test bilan yopildi.
+Saqlash muddati tozalashi: mexanizm bor (`purge_security_events`, anonimlashtirish), muddatni egasi belgilaydi (B-05) — shundan keyin
+serverda rejalashtiriladi.
 Ochiq: CSP `unsafe-inline` (PPR inline skriptlari uchun ongli qaror, hujjatlangan), antivirus/EXIF yo'q, rozilik matni (yurist), saqlash muddati tozalashi rejalashtirilmagan.
 
 ## Tashqi to'siqlar (BLOCKED) — egasi yoki tashqi tomon
