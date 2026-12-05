@@ -2053,6 +2053,24 @@
         "invalidState": "Archived content can't be marked.",
         "failed": "Not saved. Try again in a moment."
       }
+    },
+    "history": {
+      "title": "Edit history",
+      "intro": "When a draft is edited, the full text of the previous version is kept here. Publishing and archiving are not listed — they don't change the text.",
+      "empty": "Not edited yet — there are no earlier versions.",
+      "unavailable": "The history couldn't be loaded. Refresh the page in a moment.",
+      "version": "Revision {revision}",
+      "editedBy": "written by {name}, {date}",
+      "replacedBy": "Replaced by {name}, {date}",
+      "expertReviewed": "Reviewed by an expert: {name}, {date}",
+      "expertNot": "No expert reviewed this version.",
+      "changed": "Changed in the next version: {fields}",
+      "changedMark": "changed",
+      "unknown": "unknown",
+      "fields": {
+        "answer": "Correct answer",
+        "code": "Code"
+      }
     }
   },
   "Projects": {

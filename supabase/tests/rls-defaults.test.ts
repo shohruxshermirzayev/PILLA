@@ -157,6 +157,7 @@ const EXPECTED_FUNCTION_GRANTS = [
   'authenticated: lg_my_attempts()',
   'authenticated: lg_progress()',
   'authenticated: lg_review_essay(uuid, text, text)',
+  'authenticated: lg_revision_history(text, uuid, integer)',
   'authenticated: lg_save_essay_task(uuid, integer, text, uuid, text, text, text, integer, integer)',
   'authenticated: lg_save_exercise(uuid, integer, text, text, text, jsonb, jsonb, text, integer, text, text, text, uuid, text)',
   'authenticated: lg_save_lecture(uuid, integer, text, text, text, integer, text, text, text, text)',

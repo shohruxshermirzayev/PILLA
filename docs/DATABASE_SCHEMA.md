@@ -167,6 +167,8 @@ o'z suhbatini, Admin (`messages.admin`) hammasini; **yashirilgan xabar va uning 
 keyin; `ch_file_for_download`; `ch_threads_list`, `ch_unread_count`. Spam chegarasi bazada (daqiqasiga 20 xabar, soatiga 10
 suhbat). Har amal audit (`chat.*`).
 
+**L-1 kontent tarixi (20261208130000, D-74).** `lg_revisions` (`entity_kind` lecture/exercise/essay_task, `entity_id`, `revision` — almashtirilgan versiya, `content` jsonb — xizmat ustunlarisiz mazmun, mashqda `answer`, `status`, `edited_by`/`edited_at`, `reviewer_id`/`reviewed_at` — o'sha versiyaning ekspert belgisi, `replaced_by`/`replaced_at`; unique (kind, id, revision)). Yozuvchi — `AFTER UPDATE` trigger (`private.lg_record_revision`), faqat mazmun o'zgarsa; `AFTER DELETE` — tarix o'chadi. RLS yoqilgan, API rollariga huquq yo'q; o'qish `lg_revision_history(p_kind, p_id, p_limit)` (Admin yoki biriktirilgan Expert, `changed` maydonlari bilan).
+
 **Chat: o'qilganlik va qidiruv (20261208120000, D-73).** `ch_read_receipt(p_thread) → timestamptz` — egasiga boshqa o'quvchilarning
 eng so'nggi `last_read_at`, Admin'ga egasiniki (`ch_can_read` talab qilinadi). `ch_threads_list` ga `p_query text default null`
 qo'shildi: 2 belgidan qisqa — e'tiborsiz, 100 gacha qirqiladi, `% _ \` ekranlanadi; mavzu yoki ko'rinadigan xabar matni

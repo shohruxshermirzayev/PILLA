@@ -2053,6 +2053,24 @@
         "invalidState": "Arxivdagi kontentga belgi qoʻyilmaydi.",
         "failed": "Saqlanmadi. Birozdan keyin qayta urinib koʻring."
       }
+    },
+    "history": {
+      "title": "Tahrirlar tarixi",
+      "intro": "Qoralama tahrirlanganda oldingi versiyaning toʻliq matni shu yerda saqlanadi. Nashr va arxivga oʻtkazish bu yerga yozilmaydi — matn oʻzgarmaydi.",
+      "empty": "Hali tahrirlanmagan — oldingi versiya yoʻq.",
+      "unavailable": "Tarixni yuklab boʻlmadi. Sahifani birozdan keyin yangilang.",
+      "version": "{revision}-reviziya",
+      "editedBy": "yozgan: {name}, {date}",
+      "replacedBy": "Almashtirgan: {name}, {date}",
+      "expertReviewed": "Bu versiyani ekspert koʻrgan: {name}, {date}",
+      "expertNot": "Bu versiyani ekspert koʻrmagan.",
+      "changed": "Keyingi versiyada oʻzgargan: {fields}",
+      "changedMark": "oʻzgargan",
+      "unknown": "nomaʼlum",
+      "fields": {
+        "answer": "Toʻgʻri javob",
+        "code": "Kod"
+      }
     }
   },
   "Projects": {
