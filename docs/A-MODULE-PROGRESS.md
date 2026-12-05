@@ -17,7 +17,7 @@ baza nusxasida repetitsiya → (egasi ruxsati bilan) asosiy lokal baza. Pulli AI
 | 5. Rahbar / Admin interfeysi | ✅ | `/practice/review`, `/practice/manage`, `/practice/manage/periods/[id]`, `/practice/stats` + CSV |
 | 6. Tarjimalar (4 til) | ✅ | `Practice` bo'limi, 614 kalit × 4 til, `i18n:check` o'tdi |
 | 7. Brauzer testlari, 360 px, axe | ✅ lokal (iso) | `tests/browser/practice.spec.ts` — 1 to'liq oqim, 42 s |
-| 8. Lokal preview integratsiyasi | ⏳ | — |
+| 8. Lokal preview integratsiyasi | ✅ lokal (push kutilmoqda) | asosiy lokal baza + `preview/p-i-local` (lokal), `localhost:3000` brauzerda |
 | 9. CI | ⏳ | — |
 
 ## 2. Baza (2026-12-05)
@@ -102,3 +102,19 @@ Rahbar «voyaga yetmaganlar yo'q» deb belgilangan biriktirilmagan faylni ko'rad
 | Brauzer `practice.spec.ts` (iso) | 1/1 — Admin → talaba → rahbar → Admin, begona, CSV, axe, 360 px × 4 til |
 
 CI chegaralari: veb unit 398 → 418, brauzer 96 → 97.
+
+## 8. Lokal preview (2026-12-05)
+
+- Zaxira: `~/Dev/PILLA-backups/2026-12-05-1638-before-a-merge/pilla.dump` (109 jadval ma'lumoti, o'qiladigan arxiv).
+- Repetitsiya (asosiy baza nusxasi iso stekida, `pp/rehearse.sh`): qo'llash xatosiz; RLS 17/17, 17 siyosat; API yozish
+  huquqi 0; `anon` funksiyasi 0; bucket yopiq; mezonlar `draft`; video o'chiq; `pp_` dan tashqari qatorlar o'zgarmagan;
+  rollback → sxema va qatorlar boshlang'ich bilan bir xil; qayta qo'llash xatosiz.
+- Asosiy lokal bazaga (`pilla`, 54322) qo'llandi: 0 xato, `schema_migrations` ga `20261206100000` yozildi. Production — yo'q.
+- `preview/p-i-local` ga LOKAL merge: `357f0fb` (+ `b8516fd` auth testi). GitHub'ga push — egasi ruxsati bilan.
+- `localhost:3000` brauzer tekshiruvi (`pp/verify-main.mjs`, faqat «FAQAT SINOV» hisoblari va ma'lumotlari): Admin davr
+  yaratdi, topshiriq qo'shdi, talabani rahbar bilan biriktirdi, davrni ochdi; talaba kundalik, PDF, hisobot yubordi;
+  rahbar navbatda ko'rdi va tasdiqladi; baho bo'limi mezonlar tasdiqlanmagani uchun yopiq (to'g'ri — AI qoralamani
+  kafedra tasdiqlaydi); rahbar Admin sahifasiga kira olmaydi; hisob, P, I, L-1, L-2, A sahifalari va Admin paneli
+  ochiladi; 360 px × 4 til — gorizontal aylanish yo'q; brauzer konsolida xato yo'q. Skrinshotlar: `pp/main-shots/`.
+- CI run 199: bitta mavjud test (`auth.spec.ts`) «Tez orada» belgisini kutgan — A qo'shilgach hamma modul ochiq.
+  Test yangilandi (`ee41a80`): beshala modulning «Ochish» havolasi va belgi yo'qligi tekshiriladi.
