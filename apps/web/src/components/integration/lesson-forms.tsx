@@ -5,6 +5,7 @@ import { type FormEvent, startTransition, useActionState, useEffect, useId, useR
 import { deleteLessonAction, type IntegrationActionState, reviewLessonAction } from "@/app/[locale]/(app)/integration/actions";
 import { FormMessage } from "@/components/forms/fields";
 import { primaryButton, quietButton } from "./ui";
+import { Textarea } from "@/components/forms/textarea";
 
 const initial: IntegrationActionState = { attempt: 0 };
 
@@ -78,7 +79,7 @@ export function ReviewLessonForm({ id, locale }: { id: string; locale: string })
         <p id={`${uid}-comment-hint`} className="mb-2 text-sm text-muted">
           {tr("commentHint")}
         </p>
-        <textarea
+        <Textarea
           id={`${uid}-comment`}
           name="comment"
           rows={4}

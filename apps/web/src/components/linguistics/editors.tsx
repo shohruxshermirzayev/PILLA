@@ -29,6 +29,7 @@ import {
 } from "@/lib/linguistics/shared";
 import type { LectureOption } from "@/lib/linguistics/server";
 import { Notice, primaryButton, quietButton, smallButton } from "./ui";
+import { Textarea } from "@/components/forms/textarea";
 
 const textareaClass =
   "block w-full rounded-[10px] border border-line bg-surface px-4 py-3 text-base text-ink transition-colors duration-150 placeholder:text-muted/70 hover:border-muted/60 aria-[invalid=true]:border-danger";
@@ -211,7 +212,7 @@ export function LectureEditor({ locale, values, readOnly }: { locale: string; va
           <p id={`${id}-objective-hint`} className="mt-1 text-sm text-muted">
             {t("form.objectiveHint")}
           </p>
-          <textarea id={`${id}-objective`} name="objective" rows={3} maxLength={LIMITS.objective} defaultValue={values.objective} aria-describedby={`${id}-objective-hint`} aria-invalid={invalid("objective")} className={`mt-2 ${textareaClass}`} />
+          <Textarea id={`${id}-objective`} name="objective" rows={3} maxLength={LIMITS.objective} defaultValue={values.objective} aria-describedby={`${id}-objective-hint`} aria-invalid={invalid("objective")} className={`mt-2 ${textareaClass}`} />
         </div>
         <div>
           <label htmlFor={`${id}-body`} className="text-[0.95rem] font-medium">
@@ -220,7 +221,7 @@ export function LectureEditor({ locale, values, readOnly }: { locale: string; va
           <p id={`${id}-body-hint`} className="mt-1 text-sm text-muted">
             {t("form.bodyHint")}
           </p>
-          <textarea id={`${id}-body`} name="body" rows={16} maxLength={LIMITS.body} defaultValue={values.body} aria-describedby={`${id}-body-hint`} aria-invalid={invalid("body")} className={`mt-2 ${textareaClass}`} />
+          <Textarea id={`${id}-body`} name="body" rows={16} maxLength={LIMITS.body} defaultValue={values.body} aria-describedby={`${id}-body-hint`} aria-invalid={invalid("body")} className={`mt-2 ${textareaClass}`} />
         </div>
         <SourceFields id={id} sourceType={values.sourceType} sourceRef={values.sourceRef} invalid={invalid} />
         <CodeField id={id} code={values.code} invalid={invalid} />
@@ -344,7 +345,7 @@ export function ExerciseEditor({ locale, values, readOnly, lectures }: { locale:
               {t("form.fillPromptHint")}
             </p>
           )}
-          <textarea
+          <Textarea
             id={`${id}-prompt`}
             name="prompt"
             rows={3}
@@ -416,7 +417,7 @@ export function ExerciseEditor({ locale, values, readOnly, lectures }: { locale:
               <p id={`${id}-distractors-hint`} className="mt-1 text-sm text-muted">
                 {t("form.distractorsHint")}
               </p>
-              <textarea id={`${id}-distractors`} name="distractors" rows={3} defaultValue={distractors} aria-describedby={`${id}-distractors-hint`} className={`mt-2 ${textareaClass}`} />
+              <Textarea id={`${id}-distractors`} name="distractors" rows={3} defaultValue={distractors} aria-describedby={`${id}-distractors-hint`} className={`mt-2 ${textareaClass}`} />
             </div>
           </fieldset>
         ) : kind === "ordering" ? (
@@ -427,7 +428,7 @@ export function ExerciseEditor({ locale, values, readOnly, lectures }: { locale:
             <p id={`${id}-ordering-hint`} className="mt-1 text-sm text-muted">
               {t("form.orderingHint")}
             </p>
-            <textarea id={`${id}-ordering`} name="ordering" rows={6} defaultValue={ordering} aria-describedby={`${id}-ordering-hint`} aria-invalid={invalid("options")} className={`mt-2 ${textareaClass}`} />
+            <Textarea id={`${id}-ordering`} name="ordering" rows={6} defaultValue={ordering} aria-describedby={`${id}-ordering-hint`} aria-invalid={invalid("options")} className={`mt-2 ${textareaClass}`} />
           </div>
         ) : kind === "words" ? (
           <div>
@@ -437,7 +438,7 @@ export function ExerciseEditor({ locale, values, readOnly, lectures }: { locale:
             <p id={`${id}-words-hint`} className="mt-1 text-sm text-muted">
               {t("form.wordsHint")}
             </p>
-            <textarea id={`${id}-words`} name="words" rows={4} defaultValue={words} aria-describedby={`${id}-words-hint`} aria-invalid={invalid("options") ?? invalid("answer")} className={`mt-2 ${textareaClass}`} />
+            <Textarea id={`${id}-words`} name="words" rows={4} defaultValue={words} aria-describedby={`${id}-words-hint`} aria-invalid={invalid("options") ?? invalid("answer")} className={`mt-2 ${textareaClass}`} />
           </div>
         ) : kind === "fill" ? (
           <div>
@@ -447,7 +448,7 @@ export function ExerciseEditor({ locale, values, readOnly, lectures }: { locale:
             <p id={`${id}-blanks-hint`} className="mt-1 text-sm text-muted">
               {t("form.fillKeyHint")}
             </p>
-            <textarea id={`${id}-blanks`} name="blanks" rows={4} defaultValue={fillKey} aria-describedby={`${id}-blanks-hint`} aria-invalid={invalid("answer")} className={`mt-2 ${textareaClass}`} />
+            <Textarea id={`${id}-blanks`} name="blanks" rows={4} defaultValue={fillKey} aria-describedby={`${id}-blanks-hint`} aria-invalid={invalid("answer")} className={`mt-2 ${textareaClass}`} />
           </div>
         ) : kind === "text" ? (
           <div>
@@ -457,7 +458,7 @@ export function ExerciseEditor({ locale, values, readOnly, lectures }: { locale:
             <p id={`${id}-accepted-hint`} className="mt-1 text-sm text-muted">
               {t("form.acceptedHint")}
             </p>
-            <textarea id={`${id}-accepted`} name="accepted" rows={4} defaultValue={accepted} aria-describedby={`${id}-accepted-hint`} aria-invalid={invalid("answer")} className={`mt-2 ${textareaClass}`} />
+            <Textarea id={`${id}-accepted`} name="accepted" rows={4} defaultValue={accepted} aria-describedby={`${id}-accepted-hint`} aria-invalid={invalid("answer")} className={`mt-2 ${textareaClass}`} />
           </div>
         ) : (
           <fieldset aria-invalid={invalid("options") ?? invalid("answer")}>
@@ -512,7 +513,7 @@ export function ExerciseEditor({ locale, values, readOnly, lectures }: { locale:
           <label htmlFor={`${id}-explanation`} className="text-[0.95rem] font-medium">
             {t("form.explanation")}
           </label>
-          <textarea id={`${id}-explanation`} name="explanation" rows={3} maxLength={LIMITS.explanation} defaultValue={values.explanation} aria-invalid={invalid("explanation")} className={`mt-2 ${textareaClass}`} />
+          <Textarea id={`${id}-explanation`} name="explanation" rows={3} maxLength={LIMITS.explanation} defaultValue={values.explanation} aria-invalid={invalid("explanation")} className={`mt-2 ${textareaClass}`} />
         </div>
         <div>
           <label htmlFor={`${id}-audience`} className="text-[0.95rem] font-medium">

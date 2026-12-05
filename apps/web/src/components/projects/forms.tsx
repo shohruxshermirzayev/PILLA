@@ -1,9 +1,10 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type ChangeEvent, type ComponentProps, type FormEvent, type ReactNode, startTransition, useActionState, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { type ChangeEvent, type FormEvent, type ReactNode, startTransition, useActionState, useEffect, useId, useRef, useState } from "react";
 import { type ProjectActionState, saveProjectAction } from "@/app/[locale]/(app)/projects/actions";
 import { FormMessage, inputClass } from "@/components/forms/fields";
+import { Textarea } from "@/components/forms/textarea";
 import { useRouter } from "@/i18n/navigation";
 import { ACCEPT, KINDS, LIMITS, mimeForFileName, type ProjectKind } from "@/lib/projects/shared";
 
@@ -15,20 +16,6 @@ const textareaClass = "block w-full rounded-[10px] border border-line bg-surface
 
 type Action = (previous: ProjectActionState, formData: FormData) => Promise<ProjectActionState>;
 
-const noSubscribe = () => () => {};
-/** Serverda va gidratatsiya paytida `false`, gidratatsiyadan keyin `true`. */
-function useHydrated() {
-  return useSyncExternalStore(noSubscribe, () => true, () => false);
-}
-
-/**
- * Matn maydoni gidratatsiya tugaguncha faqat o'qiladi. React gidratatsiyada `textarea` qiymatini qayta o'rnatadi:
- * undan oldin yozilgan matn yo'qoladi yoki eski matn bilan qo'shilib ketadi (sekin qurilmada va CI'da takrorlangan).
- */
-function Textarea({ readOnly, ...props }: Omit<ComponentProps<"textarea">, "className">) {
-  const hydrated = useHydrated();
-  return <textarea {...props} readOnly={readOnly || !hydrated} className={textareaClass} />;
-}
 
 /**
  * Umumiy amal formasi: yashirin maydonlar, ixtiyoriy tasdiq, xato va muvaffaqiyat xabari. Forma `onSubmit` bilan
@@ -107,7 +94,7 @@ export function TextArea({ name, label, hint, rows = 4, maxLength, defaultValue,
           {hint}
         </p>
       )}
-      <Textarea id={id} name={name} rows={rows} maxLength={maxLength} defaultValue={defaultValue} required={required} aria-describedby={hint ? `${id}-hint` : undefined} />
+      <Textarea id={id} name={name} rows={rows} maxLength={maxLength} defaultValue={defaultValue} required={required} aria-describedby={hint ? `${id}-hint` : undefined} className={textareaClass} />
     </div>
   );
 }
@@ -224,8 +211,7 @@ export function ProjectForm({ values, locale, isOwner }: { values: ProjectFormVa
           maxLength={LIMITS.summary}
           defaultValue={values.summary}
           aria-describedby={`${uid}-summary-hint`}
-          aria-invalid={invalid("summary")}
-        />
+          aria-invalid={invalid("summary")} className={textareaClass} />
       </div>
       <div>
         <label htmlFor={`${uid}-body`} className="mb-2 block font-medium">
@@ -241,8 +227,7 @@ export function ProjectForm({ values, locale, isOwner }: { values: ProjectFormVa
           maxLength={LIMITS.body}
           defaultValue={values.body}
           aria-describedby={`${uid}-body-hint`}
-          aria-invalid={invalid("body")}
-        />
+          aria-invalid={invalid("body")} className={textareaClass} />
       </div>
       {isOwner && (
         <div>
@@ -398,8 +383,7 @@ export function DecisionForm({ versionId, projectId, locale, action }: { version
           rows={5}
           maxLength={LIMITS.decisionNote}
           aria-describedby={`${uid}-note-hint`}
-          aria-invalid={state.error === "note" ? true : undefined}
-        />
+          aria-invalid={state.error === "note" ? true : undefined} className={textareaClass} />
       </div>
       <div>
         <button type="submit" disabled={pending} className={primary}>

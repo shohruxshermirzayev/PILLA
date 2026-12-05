@@ -7,6 +7,7 @@ import type { Note } from "@/lib/observation/server";
 import { formatTimestamp, NOTE_MAX, parseTimestamp } from "@/lib/observation/shared";
 import { quietButton, primaryButton, selectClass, textareaClass } from "./ui";
 import type { PlayerHandle } from "./video-player";
+import { Textarea } from "@/components/forms/textarea";
 
 /**
  * Vaqt belgili qaydlar: yozish boshlanganda videoning joriy vaqti olinadi (o'zgartirish mumkin), qayd xarita
@@ -216,7 +217,7 @@ export function NotesPanel({
           <label htmlFor={`${id}-body`} className="text-[0.95rem] font-medium">
             {editing ? t("editLabel") : t("newLabel")}
           </label>
-          <textarea
+          <Textarea
             id={`${id}-body`}
             ref={body}
             rows={3}

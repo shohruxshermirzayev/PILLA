@@ -30,6 +30,7 @@ import {
 import { AnswerInputs, type RawAnswer } from "./answer-inputs";
 import { LectureSelect } from "./editors";
 import { Notice, primaryButton, quietButton, SourceNote } from "./ui";
+import { Textarea } from "@/components/forms/textarea";
 
 const textareaClass =
   "block w-full rounded-[10px] border border-line bg-surface px-4 py-3 text-base text-ink transition-colors duration-150 placeholder:text-muted/70 hover:border-muted/60 aria-[invalid=true]:border-danger";
@@ -110,7 +111,7 @@ export function TestEditor({
           <label htmlFor={`${id}-description`} className="text-[0.95rem] font-medium">
             {t("testForm.description")}
           </label>
-          <textarea id={`${id}-description`} name="description" rows={3} maxLength={LIMITS.testDescription} defaultValue={values.description} aria-invalid={invalid("description")} className={`mt-2 ${textareaClass}`} />
+          <Textarea id={`${id}-description`} name="description" rows={3} maxLength={LIMITS.testDescription} defaultValue={values.description} aria-invalid={invalid("description")} className={`mt-2 ${textareaClass}`} />
         </div>
         <div className="grid gap-6 sm:grid-cols-2">
           <div>

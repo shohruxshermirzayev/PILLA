@@ -14,6 +14,7 @@ import {
 } from "@/app/[locale]/(app)/admin/actions";
 import { FormMessage, inputClass } from "@/components/forms/fields";
 import { useHydrated } from "@/lib/use-hydrated";
+import { Textarea } from "@/components/forms/textarea";
 
 function useAdminError(state: AdminActionState): string | undefined {
   const t = useTranslations("Admin.errors");
@@ -44,7 +45,7 @@ export function ReviewForm({ profileId, applicantName }: { profileId: string; ap
         <label htmlFor={`${id}-reason`} className="text-[0.95rem] font-medium">
           {t("reasonLabel")}
         </label>
-        <textarea
+        <Textarea
           id={`${id}-reason`}
           name="reason"
           rows={2}

@@ -29,6 +29,7 @@ import {
   uploadForecast,
 } from "@/lib/observation/shared";
 import { dangerButton, primaryButton, quietButton, SuccessNotice, textareaClass } from "./ui";
+import { Textarea } from "@/components/forms/textarea";
 
 /** Kontent boshqaruvi formalari (Admin; qoralamani modul Experti ham tayyorlaydi). Ruxsat va holat qoidalari bazada. */
 
@@ -126,7 +127,7 @@ export function LessonForm({ values, maps, rubrics, locked }: { values: LessonFo
           <p id={`lesson-${name}-hint`} className="mt-0.5 text-sm text-muted">
             {t(`${name}Hint`)}
           </p>
-          <textarea
+          <Textarea
             id={`lesson-${name}`}
             name={name}
             rows={name === "objective" ? 3 : 5}
@@ -486,7 +487,7 @@ export function VersionJsonForm({ kind, id, title, structure, mode }: { kind: "m
         <label htmlFor="version-title" className="text-[0.95rem] font-medium">
           {t("titleLabel")}
         </label>
-        <textarea id="version-title" name="title" rows={3} value={titleText} onChange={(event) => {
+        <Textarea id="version-title" name="title" rows={3} value={titleText} onChange={(event) => {
             setTitleText(event.target.value);
             setValidated(false);
           }} spellCheck={false} className={`mt-2 font-mono text-sm ${textareaClass}`} />
@@ -495,7 +496,7 @@ export function VersionJsonForm({ kind, id, title, structure, mode }: { kind: "m
         <label htmlFor="version-structure" className="text-[0.95rem] font-medium">
           {t("structureLabel")}
         </label>
-        <textarea
+        <Textarea
           id="version-structure"
           name="structure"
           rows={24}
@@ -571,7 +572,7 @@ export function VersionApproveForm({ kind, id }: { kind: "map" | "rubric"; id: s
       <p id="expert-review-hint" className="-mt-2 text-sm text-muted">
         {t("expertReviewHint")}
       </p>
-      <textarea
+      <Textarea
         id="expert-review"
         name="expertReview"
         rows={4}
