@@ -18,7 +18,9 @@ const DENIED = SQLSTATE.insufficientPrivilege;
 const PDF = 'application/pdf';
 
 const sha = (value: string) => createHash('sha256').update(value).digest('hex');
-const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
+/** Toshkent sanasiga nisbatan n kun oldin (baza «bugun»ni Toshkent bo'yicha oladi — private.tashkent_today). */
+const daysAgo = (n: number) =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tashkent', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(Date.now() - n * 86_400_000));
 
 const CRITERIA = [
   'practical_skills',
@@ -387,6 +389,20 @@ describe('A: amaliyot va portfolio', () => {
       expect((await expectFailure(db, () => saveEntry(s.student, s.enrollment, { id: e.id, revision: 1 }))).hint).toBe('revision');
       // Boshqa talaba bu biriktirishga yoza olmaydi.
       expect((await expectFailure(db, () => saveEntry(s.student2, s.enrollment, { date: daysAgo(3) }))).code).toBe(NOT_FOUND);
+    });
+
+    it('«bugun» — Toshkent sanasi, server vaqt zonasidan qat’i nazar (20261207190000_tashkent_today)', async () => {
+      const s = await setup();
+      const { today, tomorrow } = await one<{ today: string; tomorrow: string }>(
+        "select ((now() at time zone 'Asia/Tashkent')::date)::text as today, ((now() at time zone 'Asia/Tashkent')::date + 1)::text as tomorrow",
+      );
+      // UTC−12: `current_date` Toshkentdan bir kun orqada bo'lishi mumkin — Toshkentdagi bugungi yozuv baribir qabul qilinadi.
+      await db.query("set local timezone = 'Etc/GMT+12'");
+      expect((await saveEntry(s.student, s.enrollment, { date: today })).revision).toBe(1);
+      // UTC+14: `current_date` Toshkentdan bir kun oldinda bo'lishi mumkin — Toshkentdagi ertangi sana baribir rad etiladi.
+      await db.query("set local timezone = 'Pacific/Kiritimati'");
+      expect((await expectFailure(db, () => saveEntry(s.student, s.enrollment, { date: tomorrow }))).hint).toBe('entryDate');
+      await db.query("set local timezone = 'UTC'");
     });
 
     it('qoralama rahbar va Adminga ko‘rinmaydi; yuborilgach ko‘rinadi; bo‘sh kundalik yuborilmaydi', async () => {
