@@ -113,6 +113,19 @@ create table private.pj_settings (
 insert into private.pj_settings default values;
 alter table private.pj_settings enable row level security;
 
+-- Server tekshirgan yuklashlar: fayl Storage'ga FAQAT server (service_role) orqali yoziladi — imzo, o'lcham va SHA-256
+-- serverda hisoblanadi va shu yerga `pj_register_upload` bilan yoziladi. `pj_add_file` xesh, tur va o'lchamni mijozdan
+-- emas, shu jadvaldan oladi (foydalanuvchi Storage'ga to'g'ridan-to'g'ri yozib, tekshiruvni chetlab o'ta olmaydi).
+create table private.pj_uploads (
+  object_path text primary key,
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  sha256 text not null check (sha256 ~ '^[0-9a-f]{64}$'),
+  mime_type text not null,
+  size_bytes bigint not null check (size_bytes > 0),
+  created_at timestamptz not null default now()
+);
+alter table private.pj_uploads enable row level security;
+
 -- ---------------------------------------------------------------------------------------------
 -- 3. Jadvallar.
 -- ---------------------------------------------------------------------------------------------
@@ -202,6 +215,10 @@ create table public.pj_files (
   constraint pj_files_path_id check (split_part(split_part(object_path, '/', 2), '.', 1) = id::text),
   constraint pj_files_mime_matches check (mime_type = private.pj_mime_for_ext(split_part(object_path, '.', 2))),
   constraint pj_files_name_valid check (char_length(btrim(file_name)) between 1 and 200 and file_name !~ '[/\\[:cntrl:]]'),
+  -- Nom kengaytmasi turga mos (yuklab olishda nom brauzerga shu ko'rinishda boradi).
+  constraint pj_files_name_type check (
+    coalesce(private.pj_mime_for_ext(replace(lower(substring(file_name from '\.([A-Za-z0-9]+)$')), 'jpeg', 'jpg')) = mime_type, false)
+  ),
   constraint pj_files_size_positive check (size_bytes > 0),
   constraint pj_files_sha256_format check (sha256 ~ '^[0-9a-f]{64}$'),
   constraint pj_files_removed_consistent check ((removed_at is null) = (removed_by is null))
@@ -745,9 +762,10 @@ as $$
   end;
 $$;
 
--- Yuklash: faol muallif, ishchi nusxa tahrirlanadigan holatda, yuklash yoqilgan, chegaralar ichida.
--- Bucket'dagi obyektlar soni ham cheklangan (bog'lanmagan obyektlar bilan to'ldirib bo'lmaydi).
-create function private.pj_can_upload_object(p_name text) returns boolean
+-- Yuklash mumkinmi (server faylni qabul qilishdan OLDIN so'raydi): faol muallif, ishchi nusxa tahrirlanadigan holatda,
+-- yuklash yoqilgan, chegaralar ichida. Bucket'dagi obyektlar soni ham cheklangan (bog'lanmagan obyektlar bilan
+-- to'ldirib bo'lmaydi). Storage'ga foydalanuvchi nomidan yozish siyosati YO'Q — yozuvchi faqat server.
+create function public.pj_can_upload(p_project uuid) returns boolean
 language sql
 stable
 security definer
@@ -758,7 +776,7 @@ as $$
       and (select count(*) from public.pj_files f where f.project_id = p.id and f.removed_at is null) < s.max_files_per_project
       and (select count(*) from storage.objects o where o.bucket_id = 'project-files' and split_part(o.name, '/', 1) = p.id::text) < s.max_files_per_project * 5
     from public.pj_projects p cross join private.pj_settings s
-    where p.id = private.pj_project_of_object(p_name) and p.deleted_at is null
+    where p.id = p_project and p.deleted_at is null
   ), false);
 $$;
 
@@ -798,17 +816,11 @@ as $$
     )
     or (
       not exists (select 1 from public.pj_files f where f.object_path = p_name)
-      and exists (
-        select 1 from storage.objects o
-        where o.bucket_id = 'project-files' and o.name = p_name
-          and coalesce(o.owner_id, o.owner::text) = (select auth.uid())::text
-      )
+      and exists (select 1 from private.pj_uploads u where u.object_path = p_name and u.user_id = (select auth.uid()))
     )
   );
 $$;
 
-create policy project_files_insert on storage.objects for insert to authenticated
-  with check (bucket_id = 'project-files' and private.pj_can_upload_object(name));
 create policy project_files_select on storage.objects for select to authenticated
   using (bucket_id = 'project-files' and private.pj_can_read_object(name));
 create policy project_files_delete on storage.objects for delete to authenticated
@@ -910,14 +922,45 @@ $$;
 -- 9. Fayllar. Xesh serverda hisoblanadi (mijoz bergan xeshga ishonilmaydi; school_evaluations bilan bir xil).
 --    O'lcham va tur Storage metama'lumoti bilan solishtiriladi.
 -- ---------------------------------------------------------------------------------------------
+-- Server tekshirgan yuklashni qayd etadi (faqat service_role, server faylni Storage'ga o'zi yozgandan keyin).
+-- Obyekt mavjud, hali qayd etilmagan, tur kengaytmaga va Storage o'lchamiga mos bo'lishi shart.
+create function public.pj_register_upload(p_user uuid, p_path text, p_sha256 text, p_mime text, p_size bigint) returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_metadata jsonb;
+  v_sha text := lower(btrim(coalesce(p_sha256, '')));
+begin
+  if p_user is null or private.pj_project_of_object(p_path) is null or v_sha !~ '^[0-9a-f]{64}$'
+     or p_mime is distinct from private.pj_mime_for_ext(split_part(p_path, '.', 2)) or p_size is null or p_size <= 0 then
+    raise exception 'invalid' using errcode = '22023', hint = 'file';
+  end if;
+  select o.metadata into v_metadata from storage.objects o where o.bucket_id = 'project-files' and o.name = p_path;
+  if not found then raise exception 'not found' using errcode = 'PL001'; end if;
+  if (v_metadata ->> 'size') ~ '^[0-9]+$' and (v_metadata ->> 'size')::bigint <> p_size then
+    raise exception 'invalid' using errcode = '22023', hint = 'file';
+  end if;
+  if coalesce(v_metadata ->> 'mimetype', p_mime) <> p_mime then
+    raise exception 'invalid' using errcode = '22023', hint = 'file';
+  end if;
+  if exists (select 1 from public.pj_files f where f.object_path = p_path) then
+    raise exception 'duplicate' using errcode = 'PL002', hint = 'duplicate';
+  end if;
+  insert into private.pj_uploads (object_path, user_id, sha256, mime_type, size_bytes) values (p_path, p_user, v_sha, p_mime, p_size)
+  on conflict (object_path) do nothing;
+  if not found then raise exception 'duplicate' using errcode = 'PL002', hint = 'duplicate'; end if;
+end;
+$$;
+
+-- Faylni loyihaga biriktirish (muallif nomidan). Xesh, tur va o'lcham — server qayd etgan yuklashdan (`pj_uploads`),
+-- fayl nomining kengaytmasi turga mos bo'lishi shart (yuklab olishda `hisobot.exe` kabi nom chiqmaydi).
 create function public.pj_add_file(
   p_project uuid,
   p_id uuid,
   p_path text,
-  p_name text,
-  p_sha256 text,
-  p_mime text,
-  p_size bigint
+  p_name text
 ) returns uuid
 language plpgsql
 security definer
@@ -926,9 +969,9 @@ as $$
 declare
   v_row public.pj_projects;
   v_settings private.pj_settings;
-  v_metadata jsonb;
-  v_sha text := lower(btrim(coalesce(p_sha256, '')));
+  v_upload private.pj_uploads;
   v_name text := btrim(coalesce(p_name, ''));
+  v_ext text;
 begin
   select * into v_row from public.pj_projects p where p.id = p_project and p.deleted_at is null for update;
   if not found or not private.pj_is_member(p_project) then raise exception 'not found' using errcode = 'PL001'; end if;
@@ -942,35 +985,34 @@ begin
      or split_part(split_part(p_path, '/', 2), '.', 1) <> p_id::text then
     raise exception 'invalid' using errcode = '22023', hint = 'file';
   end if;
-  select o.metadata into v_metadata from storage.objects o where o.bucket_id = 'project-files' and o.name = p_path;
+  -- Faqat shu foydalanuvchi uchun server qayd etgan yuklash (boshqa birovning obyektini biriktirib bo'lmaydi).
+  select * into v_upload from private.pj_uploads u where u.object_path = p_path and u.user_id = (select auth.uid()) for update;
   if not found then raise exception 'not found' using errcode = 'PL001'; end if;
-  if v_sha !~ '^[0-9a-f]{64}$' or p_mime is distinct from private.pj_mime_for_ext(split_part(p_path, '.', 2))
-     or p_size is null or p_size <= 0 or p_size > v_settings.max_file_bytes then
+  if v_upload.size_bytes > v_settings.max_file_bytes then
     raise exception 'invalid' using errcode = '22023', hint = 'file';
   end if;
   if char_length(v_name) not between 1 and 200 or v_name ~ '[/\\[:cntrl:]]' then
     raise exception 'invalid' using errcode = '22023', hint = 'fileName';
   end if;
-  if (v_metadata ->> 'size') ~ '^[0-9]+$' and (v_metadata ->> 'size')::bigint <> p_size then
-    raise exception 'invalid' using errcode = '22023', hint = 'file';
-  end if;
-  if coalesce(v_metadata ->> 'mimetype', p_mime) <> p_mime then
-    raise exception 'invalid' using errcode = '22023', hint = 'file';
+  v_ext := lower(substring(v_name from '\.([A-Za-z0-9]+)$'));
+  if private.pj_mime_for_ext(case when v_ext = 'jpeg' then 'jpg' else v_ext end) is distinct from v_upload.mime_type then
+    raise exception 'invalid' using errcode = '22023', hint = 'fileName';
   end if;
 
   begin
     insert into public.pj_files (id, project_id, uploaded_by, object_path, file_name, mime_type, size_bytes, sha256)
-    values (p_id, p_project, (select auth.uid()), p_path, v_name, p_mime, p_size, v_sha);
+    values (p_id, p_project, (select auth.uid()), p_path, v_name, v_upload.mime_type, v_upload.size_bytes, v_upload.sha256);
   exception
     when unique_violation then
       raise exception 'duplicate' using errcode = 'PL002', hint = 'duplicate';
   end;
+  delete from private.pj_uploads u where u.object_path = p_path;
 
   -- Tasdiqlangan ishchi nusxa o'zgardi — yana qoralama.
   update public.pj_projects p set status = case when p.status = 'approved' then 'draft' else p.status end, revision = p.revision + 1
   where p.id = p_project;
-  perform private.pj_log(p_project, 'file_added', jsonb_build_object('file_id', p_id, 'name', v_name, 'size', p_size));
-  perform private.audit('projects.file_added', 'project', p_project::text, jsonb_build_object('file_id', p_id, 'sha256', v_sha));
+  perform private.pj_log(p_project, 'file_added', jsonb_build_object('file_id', p_id, 'name', v_name, 'size', v_upload.size_bytes));
+  perform private.audit('projects.file_added', 'project', p_project::text, jsonb_build_object('file_id', p_id, 'sha256', v_upload.sha256));
   return p_id;
 end;
 $$;
@@ -2164,7 +2206,6 @@ revoke all on function private.pj_can_see_version(uuid) from public;
 revoke all on function private.pj_editable(text) from public;
 revoke all on function private.pj_log(uuid, text, jsonb) from public;
 revoke all on function private.pj_project_of_object(text) from public;
-revoke all on function private.pj_can_upload_object(text) from public;
 revoke all on function private.pj_can_read_object(text) from public;
 revoke all on function private.pj_object_deletable(text) from public;
 revoke all on function private.pj_is_involved(uuid, uuid) from public;
@@ -2179,13 +2220,14 @@ grant execute on function private.pj_can_moderate() to authenticated;
 grant execute on function private.pj_is_member(uuid) to authenticated;
 grant execute on function private.pj_can_see(uuid) to authenticated;
 grant execute on function private.pj_can_see_version(uuid) to authenticated;
-grant execute on function private.pj_can_upload_object(text) to authenticated;
 grant execute on function private.pj_can_read_object(text) to authenticated;
 grant execute on function private.pj_object_deletable(text) to authenticated;
 
 revoke all on function public.pj_save_project(uuid, integer, text, text, text, text, boolean) from public;
 revoke all on function public.pj_delete_project(uuid) from public;
-revoke all on function public.pj_add_file(uuid, uuid, text, text, text, text, bigint) from public;
+revoke all on function public.pj_add_file(uuid, uuid, text, text) from public;
+revoke all on function public.pj_can_upload(uuid) from public;
+revoke all on function public.pj_register_upload(uuid, text, text, text, bigint) from public;
 revoke all on function public.pj_remove_file(uuid) from public;
 revoke all on function public.pj_invite_member(uuid, text) from public;
 revoke all on function public.pj_respond_invitation(uuid, boolean) from public;
@@ -2225,7 +2267,8 @@ revoke all on function public.pj_payment_orders(text, boolean) from public;
 
 grant execute on function public.pj_save_project(uuid, integer, text, text, text, text, boolean) to authenticated;
 grant execute on function public.pj_delete_project(uuid) to authenticated;
-grant execute on function public.pj_add_file(uuid, uuid, text, text, text, text, bigint) to authenticated;
+grant execute on function public.pj_add_file(uuid, uuid, text, text) to authenticated;
+grant execute on function public.pj_can_upload(uuid) to authenticated;
 grant execute on function public.pj_remove_file(uuid) to authenticated;
 grant execute on function public.pj_invite_member(uuid, text) to authenticated;
 grant execute on function public.pj_respond_invitation(uuid, boolean) to authenticated;
@@ -2263,3 +2306,5 @@ grant execute on function public.pj_payment_confirm(uuid, text, text, integer, t
 grant execute on function public.pj_test_payment_complete(uuid, uuid, text) to service_role;
 grant execute on function public.pj_payment_refund(uuid) to service_role;
 grant execute on function public.pj_set_payment_test_mode(boolean) to service_role;
+-- Yuklashni qayd etish — faqat server (fayl imzosi, o'lchami va xeshi serverda tekshirilgandan keyin).
+grant execute on function public.pj_register_upload(uuid, text, text, text, bigint) to service_role;

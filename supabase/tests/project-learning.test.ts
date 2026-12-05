@@ -68,16 +68,24 @@ describe('L-2: loyihalar, moderatsiya, katalog va to‘lov', () => {
   const revisionOf = (id: string) => db.query<{ revision: number }>('select revision from public.pj_projects where id = $1', [id]).then((r) => r[0]!.revision);
   const statusOf = (id: string) => db.query<{ status: string }>('select status from public.pj_projects where id = $1', [id]).then((r) => r[0]!.status);
 
-  /** Brauzer → server → Storage: obyekt foydalanuvchi nomidan yoziladi (Storage siyosati tekshiradi), keyin bazaga biriktiriladi. */
+  /**
+   * Brauzer → server → Storage: obyektni FAQAT server (service_role) yozadi va tekshirgan xeshini qayd etadi
+   * (`pj_register_upload`); keyin fayl muallif nomidan loyihaga biriktiriladi (`pj_add_file`).
+   */
+  const storeObject = (path: string, mime = PDF, size = 2048) =>
+    service(() =>
+      db.query("insert into storage.objects (bucket_id, name, metadata) values ($1, $2, jsonb_build_object('size', $3::bigint, 'mimetype', $4::text))", [BUCKET, path, size, mime]),
+    );
+  const register = (userId: string, path: string, mime = PDF, size = 2048) =>
+    service(() => db.query('select public.pj_register_upload($1, $2, $3, $4, $5)', [userId, path, sha(path), mime, size]));
+  const attach = (userId: string, project: string, fileId: string, path: string, name: string) =>
+    as(userId, () => db.query('select public.pj_add_file($1, $2, $3, $4)', [project, fileId, path, name]));
   const uploadFile = async (userId: string, project: string, ext = 'pdf', mime = PDF, size = 2048) => {
     const fileId = randomUUID();
     const path = `${project}/${fileId}.${ext}`;
-    await as(userId, () =>
-      db.query("insert into storage.objects (bucket_id, name, owner_id, metadata) values ($1, $2, $3, jsonb_build_object('size', $4::bigint, 'mimetype', $5::text))", [
-        BUCKET, path, userId, size, mime,
-      ]),
-    );
-    await as(userId, () => db.query('select public.pj_add_file($1, $2, $3, $4, $5, $6, $7)', [project, fileId, path, `fayl-${fileId.slice(0, 4)}.${ext}`, sha(path), mime, size]));
+    await storeObject(path, mime, size);
+    await register(userId, path, mime, size);
+    await attach(userId, project, fileId, path, `fayl-${fileId.slice(0, 4)}.${ext}`);
     return { fileId, path };
   };
   const consent = (userId: string, project: string) => as(userId, () => db.query('select public.pj_give_consent($1)', [project]));
@@ -187,41 +195,90 @@ describe('L-2: loyihalar, moderatsiya, katalog va to‘lov', () => {
 
   // ---------------------------------------------------------------------------------------------------------------
   describe('fayllar', () => {
-    it('muallif fayl yuklaydi; begona yuklay olmaydi; noto‘g‘ri tur va o‘lcham rad etiladi', async () => {
+    it('muallif fayl yuklaydi; xesh, tur va o‘lcham server qayd etganidan olinadi', async () => {
       const w = await world();
       const project = await as(w.author, () => save(null, null));
+      expect(await as(w.author, () => db.query<{ ok: boolean }>('select public.pj_can_upload($1) as ok', [project.id]).then((r) => r[0]!.ok))).toBe(true);
+      expect(await as(w.stranger, () => db.query<{ ok: boolean }>('select public.pj_can_upload($1) as ok', [project.id]).then((r) => r[0]!.ok))).toBe(false);
       const file = await uploadFile(w.author, project.id);
-      expect(await db.query('select sha256 from public.pj_files where id = $1', [file.fileId])).toEqual([{ sha256: sha(file.path) }]);
-      // Begona foydalanuvchi shu loyiha papkasiga obyekt yoza olmaydi (Storage siyosati).
-      const foreign = await expectFailure(db, () =>
-        as(w.stranger, () => db.query('insert into storage.objects (bucket_id, name, owner_id) values ($1, $2, $3)', [BUCKET, `${project.id}/${randomUUID()}.pdf`, w.stranger])),
-      );
-      expect(foreign.code).toBe(DENIED);
-      // Kengaytma va tur mos emas.
-      const id = randomUUID();
-      const path = `${project.id}/${id}.pdf`;
-      await as(w.author, () => db.query("insert into storage.objects (bucket_id, name, owner_id, metadata) values ($1, $2, $3, jsonb_build_object('size', 10, 'mimetype', 'application/pdf'))", [BUCKET, path, w.author]));
-      const wrongType = await expectFailure(db, () => as(w.author, () => db.query('select public.pj_add_file($1, $2, $3, $4, $5, $6, $7)', [project.id, id, path, 'a.pdf', sha(path), 'image/png', 10])));
-      expect(wrongType.hint).toBe('file');
-      const tooBig = await expectFailure(db, () => as(w.author, () => db.query('select public.pj_add_file($1, $2, $3, $4, $5, $6, $7)', [project.id, id, path, 'a.pdf', sha(path), PDF, 20971521])));
-      expect(tooBig.hint).toBe('file');
-      const sizeMismatch = await expectFailure(db, () => as(w.author, () => db.query('select public.pj_add_file($1, $2, $3, $4, $5, $6, $7)', [project.id, id, path, 'a.pdf', sha(path), PDF, 11])));
-      expect(sizeMismatch.hint).toBe('file');
-      const badName = await expectFailure(db, () => as(w.author, () => db.query('select public.pj_add_file($1, $2, $3, $4, $5, $6, $7)', [project.id, id, path, '../a.pdf', sha(path), PDF, 10])));
-      expect(badName.hint).toBe('fileName');
+      expect(await db.query('select sha256, mime_type, size_bytes::int as size from public.pj_files where id = $1', [file.fileId])).toEqual([
+        { sha256: sha(file.path), mime_type: PDF, size: 2048 },
+      ]);
+      // Qayd etilgan yuklash bir marta ishlatiladi.
+      expect(await db.query('select count(*)::int as n from private.pj_uploads where object_path = $1', [file.path])).toEqual([{ n: 0 }]);
     });
 
-    it('fayl soni chegarasi (sozlama) va bir xil fayl ikki marta qo‘shilmaydi', async () => {
+    it('Storage’ga foydalanuvchi nomidan yozib bo‘lmaydi (muallif ham, begona ham): server tekshiruvini chetlab o‘tish yo‘q', async () => {
+      const w = await world();
+      const project = await as(w.author, () => save(null, null));
+      for (const user of [w.author, w.stranger]) {
+        const direct = await expectFailure(db, () =>
+          as(user, () => db.query('insert into storage.objects (bucket_id, name, owner_id) values ($1, $2, $3)', [BUCKET, `${project.id}/${randomUUID()}.pdf`, user])),
+        );
+        expect(direct.code).toBe(DENIED);
+      }
+      // Yuklashni qayd etish — faqat server: muallif o‘zi «tekshirilgan» xesh yoza olmaydi.
+      const path = `${project.id}/${randomUUID()}.pdf`;
+      await storeObject(path);
+      const selfRegister = await expectFailure(db, () => as(w.author, () => db.query('select public.pj_register_upload($1, $2, $3, $4, $5)', [w.author, path, sha(path), PDF, 2048])));
+      expect(selfRegister.code).toBe(DENIED);
+      // Qayd etilmagan obyektni biriktirib bo‘lmaydi.
+      const id = path.split('/')[1]!.split('.')[0]!;
+      expect((await expectFailure(db, () => attach(w.author, project.id, id, path, 'a.pdf'))).code).toBe(NOT_FOUND);
+      // Boshqa foydalanuvchi uchun qayd etilgan yuklashni ham biriktirib bo‘lmaydi.
+      await register(w.coauthor, path);
+      expect((await expectFailure(db, () => attach(w.author, project.id, id, path, 'a.pdf'))).code).toBe(NOT_FOUND);
+    });
+
+    it('qayd etishda tur, o‘lcham va takror tekshiriladi; nom kengaytmasi turga mos bo‘lishi shart', async () => {
+      const w = await world();
+      const project = await as(w.author, () => save(null, null));
+      const id = randomUUID();
+      const path = `${project.id}/${id}.pdf`;
+      await storeObject(path, PDF, 10);
+      // Tur kengaytmaga mos emas; Storage’dagi o‘lcham boshqa.
+      expect((await expectFailure(db, () => register(w.author, path, 'image/png', 10))).hint).toBe('file');
+      expect((await expectFailure(db, () => register(w.author, path, PDF, 11))).hint).toBe('file');
+      expect((await expectFailure(db, () => register(w.author, `${project.id}/${randomUUID()}.pdf`, PDF, 10))).code).toBe(NOT_FOUND);
+      await register(w.author, path, PDF, 10);
+      expect((await expectFailure(db, () => register(w.author, path, PDF, 10))).hint).toBe('duplicate');
+      // Nom: yo‘l belgisi, bajariluvchi kengaytma, boshqa tur kengaytmasi, kengaytmasiz — rad etiladi.
+      for (const name of ['../a.pdf', 'virus.exe', 'hisobot.pdf.exe', 'rasm.png', 'nomsiz']) {
+        expect((await expectFailure(db, () => attach(w.author, project.id, id, path, name))).hint).toBe('fileName');
+      }
+      await attach(w.author, project.id, id, path, 'Hisobot.PDF');
+      // Jadval cheklovi ham: nom va tur mos kelmasa yozuv saqlanmaydi.
+      const other = randomUUID();
+      const constraint = await expectFailure(db, () =>
+        db.query("insert into public.pj_files (id, project_id, uploaded_by, object_path, file_name, mime_type, size_bytes, sha256) values ($1, $2, $3, $4, 'hisobot.exe', $5, 10, $6)", [
+          other, project.id, w.author, `${project.id}/${other}.pdf`, PDF, sha(other),
+        ]),
+      );
+      expect(constraint.code).toBe('23514');
+    });
+
+    it('sozlamadagi o‘lchamdan katta fayl biriktirilmaydi', async () => {
+      const w = await world();
+      const project = await as(w.author, () => save(null, null));
+      const id = randomUUID();
+      const path = `${project.id}/${id}.pdf`;
+      await storeObject(path, PDF, 20971521);
+      await register(w.author, path, PDF, 20971521);
+      expect((await expectFailure(db, () => attach(w.author, project.id, id, path, 'katta.pdf'))).hint).toBe('file');
+    });
+
+    it('fayl soni chegarasi (sozlama)', async () => {
       const w = await world();
       await as(w.admin, () => db.query('select public.pj_set_settings(null, null, 2, null)'));
       const project = await as(w.author, () => save(null, null));
       await uploadFile(w.author, project.id);
       await uploadFile(w.author, project.id, 'png', 'image/png');
-      // Uchinchi obyektni Storage siyosati yozdirmaydi.
-      const third = await expectFailure(db, () =>
-        as(w.author, () => db.query('insert into storage.objects (bucket_id, name, owner_id) values ($1, $2, $3)', [BUCKET, `${project.id}/${randomUUID()}.pdf`, w.author])),
-      );
-      expect(third.code).toBe(DENIED);
+      expect(await as(w.author, () => db.query<{ ok: boolean }>('select public.pj_can_upload($1) as ok', [project.id]).then((r) => r[0]!.ok))).toBe(false);
+      const id = randomUUID();
+      const path = `${project.id}/${id}.pdf`;
+      await storeObject(path);
+      await register(w.author, path);
+      expect((await expectFailure(db, () => attach(w.author, project.id, id, path, 'uchinchi.pdf'))).hint).toBe('quota');
     });
 
     it('olib tashlangan, versiyaga kirmagan fayl yo‘li qaytadi (Storage’dan o‘chirish uchun); versiyadagisi saqlanadi', async () => {

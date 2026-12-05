@@ -19,6 +19,7 @@ begin
 end;
 $$;
 
+-- Oldingi qoralama (sinov stekida qo'llangan) foydalanuvchi nomidan yozish siyosati — bo'lsa o'chiriladi.
 drop policy if exists project_files_insert on storage.objects;
 drop policy if exists project_files_select on storage.objects;
 drop policy if exists project_files_delete on storage.objects;
@@ -29,7 +30,9 @@ reset storage.allow_delete_query;
 
 drop function if exists public.pj_save_project(uuid, integer, text, text, text, text, boolean);
 drop function if exists public.pj_delete_project(uuid);
-drop function if exists public.pj_add_file(uuid, uuid, text, text, text, text, bigint);
+drop function if exists public.pj_add_file(uuid, uuid, text, text);
+drop function if exists public.pj_register_upload(uuid, text, text, text, bigint);
+drop function if exists public.pj_can_upload(uuid);
 drop function if exists public.pj_remove_file(uuid);
 drop function if exists public.pj_invite_member(uuid, text);
 drop function if exists public.pj_respond_invitation(uuid, boolean);
@@ -106,4 +109,5 @@ drop function if exists private.pj_can_upload_object(text);
 drop function if exists private.pj_can_read_object(text);
 drop function if exists private.pj_object_deletable(text);
 drop function if exists private.pj_apply_payment(uuid, text, text, integer, text);
+drop table if exists private.pj_uploads;
 drop table if exists private.pj_settings;

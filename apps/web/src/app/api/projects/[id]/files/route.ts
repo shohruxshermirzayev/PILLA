@@ -4,8 +4,9 @@ import { connection } from "next/server";
 import { EnvironmentError } from "@/lib/env";
 import { isSameOrigin, json, NO_STORE } from "@/lib/observation/http";
 import { allowProjectsRequest, PROJECT_LIMITS } from "@/lib/projects/rate-limit";
-import { cleanFileName, extensionForMime, isUuid, mapDatabaseError } from "@/lib/projects/shared";
-import { inspectUpload, removeObjects, uploadObject } from "@/lib/projects/storage";
+import { cleanFileName, extensionForMime, isUuid, mapDatabaseError, mimeForFileName } from "@/lib/projects/shared";
+import { inspectUpload, removeUnattached, uploadObject } from "@/lib/projects/storage";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
 type Context = { params: Promise<{ id: string }> };
@@ -15,8 +16,12 @@ const HARD_LIMIT = 52_428_800;
 
 /**
  * POST /api/projects/{id}/files — loyihaga fayl (PDF, DOCX, PPTX, XLSX, PNG, JPEG). Tana — faylning o'zi (multipart
- * emas), `x-file-name` — asl nom (URL-kodlangan). Tur birinchi baytlardan tekshiriladi, xesh serverda hisoblanadi.
- * Ruxsat: Storage siyosati va `pj_add_file` (faol muallif, tahrirlanadigan holat, yuklash yoqilgan, chegaralar).
+ * emas), `x-file-name` — asl nom (URL-kodlangan; kengaytmasi turga mos bo'lishi shart).
+ *
+ * Ishonch chegarasi server: (1) ruxsat bazada oldindan so'raladi (`pj_can_upload`, foydalanuvchi nomidan); (2) fayl
+ * oqim davomida tekshiriladi (birinchi baytlar, aniq o'lcham, SHA-256) va Storage'ga SERVER nomidan yoziladi — foydalanuvchi
+ * nomidan yozish siyosati yo'q; (3) tekshirilgan xesh, tur va o'lcham `pj_register_upload` (service_role) bilan qayd
+ * etiladi; (4) fayl `pj_add_file` bilan foydalanuvchi nomidan biriktiriladi (muallif, holat, chegaralar yana tekshiriladi).
  */
 export async function POST(request: NextRequest, { params }: Context): Promise<Response> {
   await connection();
@@ -37,7 +42,8 @@ export async function POST(request: NextRequest, { params }: Context): Promise<R
     return json({ error: "fileName" }, 400);
   }
   const name = cleanFileName(rawName);
-  if (!name) return json({ error: "fileName" }, 400);
+  // Nom kengaytmasi e'lon qilingan turga mos (yuklab olishda nom shu ko'rinishda boradi; bazada ham tekshiriladi).
+  if (!name || mimeForFileName(name) !== contentType) return json({ error: "fileName" }, 400);
   if (!request.body) return json({ error: "invalid" }, 400);
 
   try {
@@ -48,30 +54,49 @@ export async function POST(request: NextRequest, { params }: Context): Promise<R
     const allowed = allowProjectsRequest(PROJECT_LIMITS.upload, String(userId));
     if (!allowed.ok) return Response.json({ error: "rateLimited" }, { status: 429, headers: { ...NO_STORE, "Retry-After": String(Math.ceil(allowed.retryAfterMs / 1000)) } });
 
+    // Ruxsat faylni qabul qilishdan OLDIN: muallif emas, holat qulflangan, yuklash o'chiq yoki chegarada — tana o'qilmaydi.
+    const permitted = await session.rpc("pj_can_upload", { p_project: id });
+    if (permitted.error) {
+      const mapped = mapDatabaseError(permitted.error.code, permitted.error.hint);
+      if (mapped === "failed") console.error(`[pilla-web] projects.can_upload: ${permitted.error.code}`);
+      return json({ error: mapped === "failed" ? "uploadFailed" : "denied" }, mapped === "failed" ? 503 : 403);
+    }
+    if (permitted.data !== true) {
+      await request.body.cancel().catch(() => undefined);
+      return json({ error: "denied" }, 403);
+    }
+
     const fileId = randomUUID();
     const path = `${id}/${fileId}.${ext}`;
     const inspected = inspectUpload(ext, length);
-    const uploaded = await uploadObject(session, path, request.body.pipeThrough(inspected.stream), contentType, length, request.signal);
+    const uploaded = await uploadObject(path, request.body.pipeThrough(inspected.stream), contentType, length, request.signal);
     if (uploaded === "aborted" || request.signal.aborted) {
-      await removeObjects(session, [path]);
+      await removeUnattached([path]);
       return json({ error: "cancelled" }, 499);
     }
     if (uploaded === "signature") return json({ error: "type" }, 415);
-    // Storage siyosati rad etdi: muallif emas yoki loyiha topilmadi, yuklash o'chiq yoki fayllar soni chegarasida.
-    if (uploaded === "denied") return json({ error: "denied" }, 403);
+    if (uploaded === "tooLarge") return json({ error: "tooLarge" }, 413);
+    if (uploaded === "duplicate") return json({ error: "duplicate" }, 409);
     if (uploaded !== "ok") return json({ error: "uploadFailed" }, 422);
 
-    const { error } = await session.rpc("pj_add_file", {
-      p_project: id,
-      p_id: fileId,
+    // Server tekshirgan xesh, tur va o'lcham — bazaga faqat maxfiy kalit bilan yoziladi.
+    const registered = await createSupabaseAdminClient().rpc("pj_register_upload", {
+      p_user: String(userId),
       p_path: path,
-      p_name: name,
       p_sha256: inspected.digest(),
       p_mime: contentType,
       p_size: length,
     });
+    if (registered.error) {
+      await removeUnattached([path]);
+      const mapped = mapDatabaseError(registered.error.code, registered.error.hint);
+      console.error(`[pilla-web] projects.register_upload: ${registered.error.code}`);
+      return json({ error: mapped === "duplicate" ? "duplicate" : "uploadFailed" }, mapped === "duplicate" ? 409 : 422);
+    }
+
+    const { error } = await session.rpc("pj_add_file", { p_project: id, p_id: fileId, p_path: path, p_name: name });
     if (error) {
-      await removeObjects(session, [path]);
+      await removeUnattached([path]);
       const mapped = mapDatabaseError(error.code, error.hint);
       if (mapped === "failed") console.error(`[pilla-web] projects.attach: ${error.code}`);
       return json({ error: mapped }, mapped === "notFound" ? 404 : 409);

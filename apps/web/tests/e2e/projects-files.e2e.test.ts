@@ -51,9 +51,11 @@ describe("L-2: loyiha fayllari manzillari (veb-server)", () => {
     }
   });
 
-  it("bo'sh yoki noto'g'ri nom — 400", async () => {
-    expect((await upload(`/api/projects/${ID}/files`, { "x-file-name": "" })).status).toBe(400);
-    expect((await upload(`/api/projects/${ID}/files`, { "x-file-name": "%E0%A4%A" })).status).toBe(400);
+  it("bo'sh, noto'g'ri yoki turga mos kelmaydigan nom — 400 (virus.exe PDF sifatida o'tmaydi)", async () => {
+    for (const name of ["", "%E0%A4%A", encodeURIComponent("virus.exe"), encodeURIComponent("hisobot.pdf.exe"), encodeURIComponent("rasm.png"), encodeURIComponent("nomsiz")]) {
+      expect((await upload(`/api/projects/${ID}/files`, { "x-file-name": name })).status).toBe(400);
+    }
+    expect(touched()).toHaveLength(0);
   });
 
   it("seanssiz yuklash va yuklab olish — 401; Storage va bazaga murojaat yo'q", async () => {

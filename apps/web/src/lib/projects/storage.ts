@@ -1,13 +1,17 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { serverEnv } from "@/lib/env";
+import { requireSecretKey, serverEnv } from "@/lib/env";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { FileExtension } from "./shared";
 
 /**
- * L-2 fayllari Storage'da (`project-files`, yopiq). Brauzer Supabase'ga to'g'ridan-to'g'ri murojaat qilmaydi (CSP):
- * fayl server orqali, FOYDALANUVCHINING O'Z TOKENI bilan oqim sifatida uzatiladi — ruxsatni Storage RLS beradi
- * (yuklash: faol muallif; o'qish: muallif, Admin, biriktirilgan Expert yoki to'lov qilgan foydalanuvchi).
+ * L-2 fayllari Storage'da (`project-files`, yopiq). Brauzer Supabase'ga to'g'ridan-to'g'ri murojaat qilmaydi (CSP).
+ * Yozish: FAQAT server (maxfiy kalit) — fayl imzosi, o'lchami va SHA-256 oqim davomida tekshirilgandan keyin; foydalanuvchi
+ * nomidan yozish siyosati yo'q, shuning uchun tekshiruvni chetlab o'tib Storage'ga yozib bo'lmaydi. Ruxsat yozishdan oldin
+ * (`pj_can_upload`) va biriktirishda (`pj_add_file`, foydalanuvchi nomidan) bazada tekshiriladi.
+ * O'qish: FOYDALANUVCHINING O'Z TOKENI bilan oqim — ruxsatni Storage RLS beradi (muallif, Admin, biriktirilgan Expert yoki
+ * to'lov qilgan foydalanuvchi).
  */
 export const PROJECT_BUCKET = "project-files";
 
@@ -81,10 +85,10 @@ export function inspectUpload(ext: FileExtension, expectedLength: number): { str
   return { stream, digest: () => hex };
 }
 
-export type UploadResult = "ok" | "signature" | "failed" | "aborted" | "denied";
+export type UploadResult = "ok" | "signature" | "failed" | "aborted" | "tooLarge" | "duplicate";
 
+/** Obyektni server nomidan yozadi (maxfiy kalit). Chaqiruvchi ruxsatni oldindan tekshirgan bo'lishi shart. */
 export async function uploadObject(
-  session: SupabaseClient,
   path: string,
   body: ReadableStream<Uint8Array>,
   contentType: string,
@@ -92,16 +96,15 @@ export async function uploadObject(
   signal?: AbortSignal,
 ): Promise<UploadResult> {
   if (signal?.aborted) return "aborted";
-  const token = await accessToken(session);
-  if (!token) return "failed";
   const env = serverEnv();
+  const key = requireSecretKey();
   let response: Response;
   try {
     response = await fetch(`${env.SUPABASE_URL}/storage/v1/object/${PROJECT_BUCKET}/${encodePath(path)}`, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${token}`,
-        apikey: env.SUPABASE_PUBLISHABLE_KEY,
+        Authorization: `Bearer ${key}`,
+        apikey: key,
         "Content-Type": contentType,
         "Content-Length": String(contentLength),
         "x-upsert": "false",
@@ -120,12 +123,24 @@ export async function uploadObject(
   }
   if (!response.ok) {
     await response.body?.cancel();
-    // Storage siyosati rad etdi (muallif emas, chegara, yuklash o'chiq) — 400/403.
-    if (response.status === 400 || response.status === 403) return "denied";
+    // Bucket chegarasi (o'lcham) yoki bir xil yo'l — boshqa holatlar server xatosi.
+    if (response.status === 413) return "tooLarge";
+    if (response.status === 409) return "duplicate";
     console.error(`[pilla-web] projects.upload: status=${response.status}`);
     return "failed";
   }
   return "ok";
+}
+
+/** Server yozgan, lekin bazaga biriktirilmagan obyektni o'chirish (maxfiy kalit bilan). */
+export async function removeUnattached(paths: string[]): Promise<void> {
+  if (paths.length === 0) return;
+  try {
+    const { error } = await createSupabaseAdminClient().storage.from(PROJECT_BUCKET).remove(paths);
+    if (error) console.error("[pilla-web] projects.remove-unattached: failed");
+  } catch {
+    console.error("[pilla-web] projects.remove-unattached: failed");
+  }
 }
 
 /** Faylni o'qish (foydalanuvchi tokeni bilan — Storage RLS). Ruxsat yo'q yoki fayl yo'q — null. */
