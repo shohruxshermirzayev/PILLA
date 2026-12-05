@@ -177,6 +177,15 @@
       "specializationName": {
         "label": "Programme"
       },
+      "studyForm": {
+        "label": "Mode of study",
+        "placeholder": "Choose",
+        "options": {
+          "full_time": "Full-time",
+          "part_time": "Part-time (distance)",
+          "evening": "Evening"
+        }
+      },
       "courseYear": {
         "label": "Year of study",
         "placeholder": "Choose",
@@ -188,15 +197,6 @@
       "code": {
         "label": "Recovery code",
         "hint": "The code from an administrator: XXXX-XXXX-XXXX. It works once and is valid for 24 hours."
-      },
-      "studyForm": {
-        "label": "Mode of study",
-        "placeholder": "Choose",
-        "options": {
-          "full_time": "Full-time",
-          "part_time": "Part-time (distance)",
-          "evening": "Evening"
-        }
       }
     },
     "fieldErrors": {
@@ -234,6 +234,10 @@
         "in_future": "The date cannot be in the future",
         "too_early": "Check the date"
       },
+      "studyForm": {
+        "required": "Choose the mode of study",
+        "invalid": "Choose the mode of study"
+      },
       "courseYear": {
         "required": "Choose the year of study",
         "invalid": "Choose the year of study"
@@ -244,10 +248,6 @@
       },
       "currentPassword": {
         "invalid_current": "The current password is incorrect"
-      },
-      "studyForm": {
-        "required": "Choose the mode of study",
-        "invalid": "Choose the mode of study"
       }
     },
     "errors": {
@@ -303,9 +303,9 @@
       "institution": "University",
       "faculty": "Faculty",
       "specialization": "Programme",
+      "studyForm": "Mode of study",
       "course": "Year of study",
-      "group": "Group",
-      "studyForm": "Mode of study"
+      "group": "Group"
     },
     "home": {
       "greeting": "Welcome, {name}!",
@@ -381,7 +381,11 @@
       "label": "Administration sections",
       "registrations": "Applications",
       "users": "Users",
-      "portfolio": "Portfolio"
+      "portfolio": "Portfolio",
+      "overview": "Overview",
+      "institutions": "Institutions",
+      "audit": "Audit log",
+      "messages": "Messages"
     },
     "registrations": {
       "title": "Applications",
@@ -452,6 +456,108 @@
       "lastAdmin": "At least one active administrator must remain.",
       "failed": "The action failed. Try again.",
       "assignmentFailed": "Couldn't assign: the user isn't an active expert, or this assignment already exists."
+    },
+    "overview": {
+      "title": "Overview",
+      "generated": "As of {time}",
+      "usersTitle": "Users",
+      "activeUsers": "Active users",
+      "testAccounts": "Test accounts: {count}",
+      "pending": "Awaiting review",
+      "pendingHint": "Applications and requests for more information",
+      "new7d": "Registered in the last 7 days",
+      "active7d": "Active in the last 7 days",
+      "active7dHint": "Users who performed at least one action",
+      "roles": "Students: {students} · Experts: {experts} · Admins: {admins} · Blocked: {blocked}",
+      "activityTitle": "Activity over the last 14 days",
+      "activityHint": "Actions per day (from the audit log).",
+      "activityTable": "Table by day",
+      "day": "Day",
+      "events": "Actions",
+      "actors": "Users",
+      "modulesTitle": "Modules",
+      "openModule": "Open module",
+      "modules": {
+        "observation": "P — Pedagogical observation",
+        "integration": "I — Integrated lessons",
+        "linguistics": "L-1 — Mother tongue",
+        "projects": "L-2 — Projects",
+        "practice": "A — Practice",
+        "chat": "Messages"
+      },
+      "rows": {
+        "observationsSubmitted": "Submitted observations",
+        "observationsInProgress": "Observations in progress",
+        "submissions": "Answer sheets",
+        "lessonsTotal": "Lesson plans",
+        "lessonsSubmitted": "Under review",
+        "lessonsApproved": "Approved",
+        "learners": "Students who did exercises",
+        "attempts": "Exercise attempts",
+        "attemptsCorrect": "{count} ({share}% correct)",
+        "lectures": "Lectures read",
+        "tests": "Tests submitted",
+        "projectsPublished": "Published projects",
+        "projectsReview": "Under review",
+        "ordersPaid": "Paid downloads",
+        "ordersTest": "Test-mode orders",
+        "competition": "Competition entries",
+        "enrollmentsActive": "Students in practice",
+        "enrollmentsCompleted": "Completed",
+        "submissionsWaiting": "Work awaiting review",
+        "submissionsAccepted": "Accepted work",
+        "threadsOpen": "Open conversations",
+        "threadsClosed": "Closed conversations",
+        "messages7d": "Messages in the last 7 days"
+      },
+      "paymentsNote": "Payments: only orders actually paid are counted; test-mode orders are shown separately.",
+      "institutionsTitle": "Institutions by number of students (top 10)",
+      "institutionsEmpty": "No active students are linked to an institution yet.",
+      "institution": "Institution",
+      "students": "Active students"
+    },
+    "audit": {
+      "title": "Audit log",
+      "intro": "Important actions in the system: who performed them and when. The log can't be changed; details (IP, browser, internal data) aren't shown here.",
+      "filter": "Action type",
+      "filterHint": "Start of the action name, for example registrations. or chat.",
+      "apply": "Show",
+      "presets": "Quick filters",
+      "empty": "No entries match this filter.",
+      "unknownActor": "Deleted user",
+      "system": "System",
+      "pages": "Pages",
+      "newest": "Newest",
+      "older": "Older entries"
+    },
+    "institutions": {
+      "title": "Institutions",
+      "intro": "Higher education institutions offered in the registration form. An archived institution isn't offered in new applications; existing profiles don't change. There is no deletion.",
+      "new": "New institution",
+      "list": "List: {count}",
+      "empty": "No institutions yet.",
+      "archived": "Archived",
+      "edit": "Edit name",
+      "create": "Add",
+      "save": "Save",
+      "saving": "Saving…",
+      "created": "Institution added.",
+      "saved": "Saved.",
+      "archive": "Archive",
+      "restore": "Restore",
+      "archiveConfirm": "Archive “{name}”? It won't be offered in new applications.",
+      "fields": {
+        "uz": "Name (Uzbek, required)",
+        "uz-Cyrl": "Name (Cyrillic)",
+        "ru": "Name (Russian)",
+        "en": "Name (English)"
+      },
+      "errors": {
+        "taken": "An institution with this name already exists (archived ones included).",
+        "invalid": "The Uzbek name is required (2–200 characters); others up to 200.",
+        "notFound": "Institution not found, or you don't have permission.",
+        "failed": "Couldn't save. Try again shortly."
+      }
     }
   },
   "Portfolio": {

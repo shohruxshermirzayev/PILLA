@@ -177,6 +177,15 @@
       "specializationName": {
         "label": "Taʼlim yoʻnalishi"
       },
+      "studyForm": {
+        "label": "Taʼlim shakli",
+        "placeholder": "Tanlang",
+        "options": {
+          "full_time": "Kunduzgi",
+          "part_time": "Sirtqi",
+          "evening": "Kechki"
+        }
+      },
       "courseYear": {
         "label": "Kurs",
         "placeholder": "Tanlang",
@@ -188,15 +197,6 @@
       "code": {
         "label": "Tiklash kodi",
         "hint": "Administrator bergan kod: XXXX-XXXX-XXXX. U bir marta ishlaydi va 24 soat amal qiladi."
-      },
-      "studyForm": {
-        "label": "Taʼlim shakli",
-        "placeholder": "Tanlang",
-        "options": {
-          "full_time": "Kunduzgi",
-          "part_time": "Sirtqi",
-          "evening": "Kechki"
-        }
       }
     },
     "fieldErrors": {
@@ -234,6 +234,10 @@
         "in_future": "Sana kelajakda boʻlishi mumkin emas",
         "too_early": "Sanani tekshiring"
       },
+      "studyForm": {
+        "required": "Taʼlim shaklini tanlang",
+        "invalid": "Taʼlim shaklini tanlang"
+      },
       "courseYear": {
         "required": "Kursni tanlang",
         "invalid": "Kursni tanlang"
@@ -244,10 +248,6 @@
       },
       "currentPassword": {
         "invalid_current": "Joriy parol notoʻgʻri"
-      },
-      "studyForm": {
-        "required": "Taʼlim shaklini tanlang",
-        "invalid": "Taʼlim shaklini tanlang"
       }
     },
     "errors": {
@@ -303,9 +303,9 @@
       "institution": "Muassasa",
       "faculty": "Fakultet",
       "specialization": "Yoʻnalish",
+      "studyForm": "Taʼlim shakli",
       "course": "Kurs",
-      "group": "Guruh",
-      "studyForm": "Taʼlim shakli"
+      "group": "Guruh"
     },
     "home": {
       "greeting": "Xush kelibsiz, {name}!",
@@ -381,7 +381,11 @@
       "label": "Boshqaruv boʻlimlari",
       "registrations": "Arizalar",
       "users": "Foydalanuvchilar",
-      "portfolio": "Portfolio"
+      "portfolio": "Portfolio",
+      "overview": "Umumiy koʻrinish",
+      "institutions": "Muassasalar",
+      "audit": "Audit jurnali",
+      "messages": "Xabarlar"
     },
     "registrations": {
       "title": "Arizalar",
@@ -452,6 +456,108 @@
       "lastAdmin": "Tizimda kamida bitta faol Admin qolishi kerak.",
       "failed": "Amal bajarilmadi. Qayta urinib koʻring.",
       "assignmentFailed": "Biriktirib boʻlmadi: foydalanuvchi faol ekspert emas yoki bu biriktirish allaqachon bor."
+    },
+    "overview": {
+      "title": "Umumiy koʻrinish",
+      "generated": "Holat: {time}",
+      "usersTitle": "Foydalanuvchilar",
+      "activeUsers": "Faol foydalanuvchilar",
+      "testAccounts": "Sinov hisoblari: {count}",
+      "pending": "Koʻrib chiqilishi kerak",
+      "pendingHint": "Arizalar va qoʻshimcha maʼlumot kutilayotganlar",
+      "new7d": "Soʻnggi 7 kunda roʻyxatdan oʻtgan",
+      "active7d": "Soʻnggi 7 kunda faol",
+      "active7dHint": "Kamida bitta amal bajargan foydalanuvchilar",
+      "roles": "Talabalar: {students} · Expert: {experts} · Admin: {admins} · Bloklangan: {blocked}",
+      "activityTitle": "Soʻnggi 14 kun faolligi",
+      "activityHint": "Kunlik amallar soni (audit jurnali boʻyicha).",
+      "activityTable": "Kunlar boʻyicha jadval",
+      "day": "Kun",
+      "events": "Amallar",
+      "actors": "Foydalanuvchilar",
+      "modulesTitle": "Modullar",
+      "openModule": "Modulni ochish",
+      "modules": {
+        "observation": "P — Pedagogik kuzatuv",
+        "integration": "I — Integratsiyalashgan darslar",
+        "linguistics": "L-1 — Ona tili",
+        "projects": "L-2 — Loyihalar",
+        "practice": "A — Amaliyot",
+        "chat": "Xabarlar"
+      },
+      "rows": {
+        "observationsSubmitted": "Topshirilgan kuzatuvlar",
+        "observationsInProgress": "Jarayondagi kuzatuvlar",
+        "submissions": "Javob varaqalari",
+        "lessonsTotal": "Dars ishlanmalari",
+        "lessonsSubmitted": "Koʻrib chiqishda",
+        "lessonsApproved": "Tasdiqlangan",
+        "learners": "Mashq bajargan talabalar",
+        "attempts": "Mashq urinishlari",
+        "attemptsCorrect": "{count} ({share} % toʻgʻri)",
+        "lectures": "Oʻqilgan maʼruzalar",
+        "tests": "Topshirilgan testlar",
+        "projectsPublished": "Eʼlon qilingan loyihalar",
+        "projectsReview": "Koʻrib chiqishda",
+        "ordersPaid": "Toʻlangan yuklab olishlar",
+        "ordersTest": "Sinov rejimidagi buyurtmalar",
+        "competition": "Tanlov ishtirokchilari",
+        "enrollmentsActive": "Amaliyotdagi talabalar",
+        "enrollmentsCompleted": "Yakunlagan",
+        "submissionsWaiting": "Tekshiruv kutayotgan ishlar",
+        "submissionsAccepted": "Qabul qilingan ishlar",
+        "threadsOpen": "Ochiq suhbatlar",
+        "threadsClosed": "Yopilgan suhbatlar",
+        "messages7d": "Soʻnggi 7 kundagi xabarlar"
+      },
+      "paymentsNote": "Toʻlovlar: faqat haqiqiy toʻlangan buyurtmalar hisoblanadi; sinov rejimidagilar alohida koʻrsatiladi.",
+      "institutionsTitle": "Talabalar soni boʻyicha muassasalar (top 10)",
+      "institutionsEmpty": "Muassasaga biriktirilgan faol talaba hali yoʻq.",
+      "institution": "Muassasa",
+      "students": "Faol talabalar"
+    },
+    "audit": {
+      "title": "Audit jurnali",
+      "intro": "Tizimdagi muhim amallar: kim va qachon bajargan. Jurnalni oʻzgartirib boʻlmaydi; tafsilotlar (IP, brauzer, ichki maʼlumot) bu yerda koʻrsatilmaydi.",
+      "filter": "Amal turi",
+      "filterHint": "Amal nomining boshlanishi, masalan registrations. yoki chat.",
+      "apply": "Koʻrsatish",
+      "presets": "Tez tanlash",
+      "empty": "Bu filtr boʻyicha yozuv yoʻq.",
+      "unknownActor": "Oʻchirilgan foydalanuvchi",
+      "system": "Tizim",
+      "pages": "Sahifalar",
+      "newest": "Eng yangilari",
+      "older": "Oldingi yozuvlar"
+    },
+    "institutions": {
+      "title": "Muassasalar",
+      "intro": "Roʻyxatdan oʻtish formasida tanlanadigan oliy taʼlim muassasalari. Arxivlangan muassasa yangi arizalarda koʻrinmaydi, mavjud profillar oʻzgarmaydi. Oʻchirish yoʻq.",
+      "new": "Yangi muassasa",
+      "list": "Roʻyxat: {count}",
+      "empty": "Hali muassasa yoʻq.",
+      "archived": "Arxivda",
+      "edit": "Nomini tahrirlash",
+      "create": "Qoʻshish",
+      "save": "Saqlash",
+      "saving": "Saqlanmoqda…",
+      "created": "Muassasa qoʻshildi.",
+      "saved": "Saqlandi.",
+      "archive": "Arxivlash",
+      "restore": "Qaytarish",
+      "archiveConfirm": "«{name}» arxivlansinmi? U yangi arizalarda koʻrinmaydi.",
+      "fields": {
+        "uz": "Nomi (oʻzbekcha, majburiy)",
+        "uz-Cyrl": "Nomi (kirill)",
+        "ru": "Nomi (ruscha)",
+        "en": "Nomi (inglizcha)"
+      },
+      "errors": {
+        "taken": "Bu nomli muassasa allaqachon bor (arxivdagilar ham hisobga olinadi).",
+        "invalid": "Oʻzbekcha nom majburiy (2–200 belgi), boshqa tillar — 200 belgigacha.",
+        "notFound": "Muassasa topilmadi yoki sizda ruxsat yoʻq.",
+        "failed": "Saqlab boʻlmadi. Birozdan keyin qayta urinib koʻring."
+      }
     }
   },
   "Portfolio": {
