@@ -164,6 +164,8 @@ const EXPECTED_FUNCTION_GRANTS = [
   'authenticated: lg_topics()',
   'authenticated: list_my_security_events(integer)',
   'authenticated: list_my_sessions()',
+  // Bosh sahifa progressi: faqat o'z sonlari, faol + MFA.
+  'authenticated: my_progress()',
   'authenticated: notifications_list(integer, uuid)',
   'authenticated: notifications_mark_read(uuid)',
   'authenticated: notifications_unread_count()',

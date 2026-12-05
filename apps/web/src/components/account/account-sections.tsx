@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { formatUzPhone } from "@pilla/shared";
 import { Link } from "@/i18n/navigation";
 import type { AccountProfile } from "@/lib/account";
+import type { MyProgress } from "@/lib/progress-shared";
 
 /** Ishlaydigan modullarning bo'limi (qolganlari «tez orada»): P — Pedagogik kuzatuv, I — Fanlararo integratsiya, L — Lingvistika, L — Loyihalar. */
 const MODULE_ROUTES = { pedagogy: "/observation", integration: "/integration", linguistics: "/linguistics", projects: "/projects", practice: "/practice" } as const;
@@ -78,7 +79,18 @@ export function ApplicationSummary({ profile, institutionLabel }: { profile: Acc
   );
 }
 
-export function StudentHome({ firstName, roles, staff = false }: { firstName: string; roles: string[]; staff?: boolean }) {
+export function StudentHome({
+  firstName,
+  roles,
+  staff = false,
+  progress = null,
+}: {
+  firstName: string;
+  roles: string[];
+  staff?: boolean;
+  /** Talaba uchun modullar bo'yicha progress (`my_progress`); null — ko'rsatilmaydi. */
+  progress?: MyProgress | null;
+}) {
   const t = useTranslations("Account.home");
   const tm = useTranslations("Home.modules");
   const tmentor = useTranslations("Mentor.dashboard");
@@ -122,8 +134,9 @@ export function StudentHome({ firstName, roles, staff = false }: { firstName: st
               <span aria-hidden="true" className="font-serif text-[2.5rem] leading-none font-medium text-muted">
                 {module.letter}
               </span>
-              <div>
+              <div className="min-w-0 flex-1">
                 <h3 className="font-semibold">{tm(`${module.code}.name`)}</h3>
+                {progress && module.code in progress && <ProgressLine item={progress[module.code as keyof MyProgress]} />}
                 {module.code in MODULE_ROUTES ? (
                   // Bir nechta «Ochish» havolasi: ekran o'quvchisi uchun modul nomi ham (ko'rinadigan matn nom boshida — WCAG 2.5.3).
                   <Link
@@ -157,5 +170,20 @@ export function StudentHome({ firstName, roles, staff = false }: { firstName: st
         </Link>
       </section>
     </>
+  );
+}
+
+function ProgressLine({ item }: { item: MyProgress[keyof MyProgress] }) {
+  const t = useTranslations("Account.home.progress");
+  return (
+    <div className="mt-1.5">
+      <p className="text-sm text-muted">{t(item.key as "pedagogy", item.values as never)}</p>
+      {item.bar && (
+        // Matn sonlarni aytadi; chiziq faqat ko'rinish uchun.
+        <div aria-hidden="true" className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-2">
+          <div className="h-full rounded-full bg-primary" style={{ width: `${Math.round((item.bar.done / item.bar.total) * 100)}%` }} />
+        </div>
+      )}
+    </div>
   );
 }

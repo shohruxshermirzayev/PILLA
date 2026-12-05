@@ -321,7 +321,16 @@
       "staffIntro": "Hisobingiz tasdiqlangan va ikki bosqichli kirish yoqilgan.",
       "adminLink": "Arizalar va foydalanuvchilar",
       "expertPending": "Ekspert boʻlimi keyingi bosqichlarda ochiladi.",
-      "openModule": "Ochish"
+      "openModule": "Ochish",
+      "progress": {
+        "pedagogy": "Topshirilgan kuzatuvlar: {submitted} / {available} · baholangan: {graded}",
+        "integration": "Dars ishlanmalari: {lessons} · topshirilgan: {submitted} · tasdiqlangan: {approved}",
+        "linguistics": "Oʻzlashtirilgan mashqlar: {mastered} / {exercises} · oʻqilgan maʼruzalar: {lecturesDone} / {lectures}",
+        "projects": "Loyihalar: {projects} · tasdiqlangan: {approved}",
+        "practice": "Kundalik yozuvlari: {entries} (qabul qilingan: {accepted}) · qabul qilingan vazifalar: {tasks}",
+        "practiceCompleted": "Amaliyot yakunlangan · qabul qilingan yozuvlar: {accepted} · vazifalar: {tasks}",
+        "practiceNone": "Amaliyotga hali biriktirilmagansiz."
+      }
     },
     "missingProfile": {
       "title": "Hisob maʼlumotlari topilmadi",

@@ -15,6 +15,7 @@ import { type AccountProfile, loadAccount } from "@/lib/account";
 import { mfaSatisfied } from "@/lib/auth/mfa";
 import { todayInTashkent } from "@/lib/auth/registration-schema";
 import { loadInstitutions } from "@/lib/institutions";
+import { loadMyProgress } from "@/lib/progress";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -66,7 +67,12 @@ async function Account({ params }: { params: PageProps<"/[locale]/app">["params"
       if (mfa && !mfaSatisfied(mfa) && mfa.factorId) return <TotpVerify factorId={mfa.factorId} />;
       return (
         <>
-          <StudentHome firstName={profile.firstName} roles={roles} staff={Boolean(mfa?.staff)} />
+          <StudentHome
+            firstName={profile.firstName}
+            roles={roles}
+            staff={Boolean(mfa?.staff)}
+            progress={roles.includes("student") ? await loadMyProgress() : null}
+          />
           <ChangePasswordForm />
           {mfa?.enrolled ? <TotpEnabled /> : <TotpSetup />}
         </>

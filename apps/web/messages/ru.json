@@ -321,7 +321,16 @@
       "staffIntro": "Ваша учётная запись подтверждена, двухэтапный вход включён.",
       "adminLink": "Заявки и пользователи",
       "expertPending": "Раздел эксперта откроется на следующих этапах.",
-      "openModule": "Открыть"
+      "openModule": "Открыть",
+      "progress": {
+        "pedagogy": "Отправлено наблюдений: {submitted} / {available} · оценено: {graded}",
+        "integration": "Разработки уроков: {lessons} · отправлено: {submitted} · утверждено: {approved}",
+        "linguistics": "Освоено упражнений: {mastered} / {exercises} · прочитано лекций: {lecturesDone} / {lectures}",
+        "projects": "Проекты: {projects} · утверждено: {approved}",
+        "practice": "Записи дневника: {entries} (принято: {accepted}) · принятые задания: {tasks}",
+        "practiceCompleted": "Практика завершена · принято записей: {accepted} · заданий: {tasks}",
+        "practiceNone": "Вы пока не прикреплены к практике."
+      }
     },
     "missingProfile": {
       "title": "Данные учётной записи не найдены",

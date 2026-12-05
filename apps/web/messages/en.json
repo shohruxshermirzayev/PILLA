@@ -321,7 +321,16 @@
       "staffIntro": "Your account is approved and two-step sign-in is on.",
       "adminLink": "Applications and users",
       "expertPending": "The expert section opens in later stages.",
-      "openModule": "Open"
+      "openModule": "Open",
+      "progress": {
+        "pedagogy": "Observations submitted: {submitted} / {available} · graded: {graded}",
+        "integration": "Lesson plans: {lessons} · submitted: {submitted} · approved: {approved}",
+        "linguistics": "Exercises mastered: {mastered} / {exercises} · lectures read: {lecturesDone} / {lectures}",
+        "projects": "Projects: {projects} · approved: {approved}",
+        "practice": "Diary entries: {entries} (accepted: {accepted}) · tasks accepted: {tasks}",
+        "practiceCompleted": "Practice completed · entries accepted: {accepted} · tasks: {tasks}",
+        "practiceNone": "You are not assigned to a practice yet."
+      }
     },
     "missingProfile": {
       "title": "Account details not found",
