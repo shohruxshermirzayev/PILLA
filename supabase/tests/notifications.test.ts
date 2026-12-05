@@ -10,7 +10,8 @@ import { asRole, createProfile, createTestDatabase, expectFailure, SQLSTATE, typ
 const NOT_FOUND = 'PL001';
 const DENIED = SQLSTATE.insufficientPrivilege;
 
-interface Note {
+// `type` (interface emas): so'rov natijasi turi `Row` (Record<string, unknown>) cheklovini qondirishi kerak.
+type Note = {
   id: string;
   kind: string;
   entity_type: string | null;
@@ -18,7 +19,7 @@ interface Note {
   link: string | null;
   metadata: Record<string, unknown>;
   read_at: string | null;
-}
+};
 
 describe('bildirishnomalar', () => {
   let db: TestDatabase;
