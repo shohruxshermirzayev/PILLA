@@ -5,6 +5,12 @@
 
 **Yangilangan:** 2026-12-04 (+0500), CP-19.
 
+## 2026-12-05 — Umumiy yakuniy audit
+
+- [../PILLA-UMUMIY-AUDIT-2026-12-05.md](../PILLA-UMUMIY-AUDIT-2026-12-05.md): P, I, L-1, L-2, A, AI mentor, kontent, xavfsizlik,
+  2000 foydalanuvchi va production talablari alohida baholangan; production'ga chiqish ro'yxati va tavsiya etilgan tartib.
+- `preview/p-i-local` GitHub'da `cc59f06` (egasi ruxsati bilan push, 2026-12-05).
+
 ## 2026-12-05 — A moduli (Amaliyot va portfolio) — eng so'nggi holat
 
 - Branch `feat/a-practice-portfolio` (P + I + L-1 + L-2 + umumiy Textarea ustida). Batafsil: [../A-MODULE-PROGRESS.md](../A-MODULE-PROGRESS.md),
