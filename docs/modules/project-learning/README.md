@@ -1,6 +1,6 @@
 # L moduli (2-qism) — Loyiha asosida mustaqil ta'lim (L-2, «Loyihalar»)
 
-**Holat (2026-12-05):** talaba va Admin oqimlari, katalog, to'lov arxitekturasi va **sinov rejimidagi** to'lov tayyor. Branch `feat/project-learning`. Migratsiya faqat sinov stekiga (`pilla_iso`) qo'llangan. Asosiy lokal bazaga egasining alohida ruxsati bilan qo'llanadi ([migration-plan.md](migration-plan.md)). Production'ga hech narsa qo'llanmagan.
+**Holat (2026-12-05):** talaba va Admin oqimlari, katalog, to'lov arxitekturasi va **sinov rejimidagi** to'lov tayyor. Branch `feat/project-learning`. Migratsiya sinov stekiga (`pilla_iso`) va egasining so'rovi bilan asosiy lokal bazaga qo'llangan ([migration-plan.md](migration-plan.md)); L-2 lokal `preview/p-i-local` ga birlashtirilgan (`localhost:3000`). Production'ga hech narsa qo'llanmagan.
 
 **Haqiqiy to'lov ulanmagan.** Click va Payme kalitlari va merchant shartnomasi yo'q (B-09). Shuning uchun:
 - haqiqiy pul operatsiyasi yo'q;
@@ -86,8 +86,8 @@ Tanlovlar (`pj_competitions`, `pj_competition_entries`) va Expert baholashi (`pj
 | Veb birlik | `apps/web/tests/unit/projects.test.ts` (28), `env.test.ts` | butun to'plam: 398 o'tdi |
 | Veb e2e (yig'ilgan server) | `apps/web/tests/e2e/projects-files.e2e.test.ts` (5) | butun to'plam: 61 o'tdi |
 | Brauzer (haqiqiy Supabase, Chrome) | `apps/web/tests/browser/projects.spec.ts` | o'tdi (lokal va CI). Qamrov: talaba → hammuallif → Admin (qaytarish, tasdiqlash) → katalog → muvaffaqiyatsiz va muvaffaqiyatli sinov to'lovi → yuklab olish (402/401/200, baytma-bayt mos) → to'lovlar tarixi → statistika; begona foydalanuvchiga «topilmadi»; axe; 360 px × 4 til |
-| Haqiqiy Supabase (CI) | baza testlari butun to'plam | 708 o'tdi (CI run 188); CI chegarasi 708 |
-| Brauzer, butun to'plam | `apps/web/tests/browser/*` | lokal: 95 o'tdi, 1 o'tkazildi (oldindan bor katta video testi); CI chegarasi 95 |
+| Haqiqiy Supabase (CI) | baza testlari butun to'plam | 708 o'tdi (CI run 189); CI chegarasi 708 |
+| Brauzer, butun to'plam | `apps/web/tests/browser/*` | lokal va CI (run 189): 95 o'tdi, 1 o'tkazildi (oldindan bor katta video testi); CI chegarasi 95 |
 | Migratsiya repetitsiyasi | asosiy baza nusxasida | qo'llash, rollback (sxema va qatorlar farqi 0), qayta qo'llash — xatosiz |
 
 ## Ochiq masalalar
@@ -95,7 +95,6 @@ Tanlovlar (`pj_competitions`, `pj_competition_entries`) va Expert baholashi (`pj
 Egasining qarori yoki tashqi ma'lumot kerak:
 - Click va Payme kalitlari, merchant shartnomasi, fiskal chek, oferta va qaytarish shartlari.
 - Litsenziya roziligi matni: hozir qoralama (`draft-1`), huquqshunos tasdig'i kerak.
-- Asosiy lokal bazaga migratsiya (reja tayyor).
 - Narxni o'zgartirish interfeysi yo'q: narx bazadagi sozlama, standart 10 000.
 
 Keyingi bosqich (PJ-2):
