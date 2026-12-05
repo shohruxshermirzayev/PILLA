@@ -58,6 +58,7 @@ async function registerStudent(browser: Browser, label: string): Promise<{ page:
   await page.getByLabel(f.institution.label, { exact: true }).selectOption({ label: "Namangan davlat universiteti" });
   await page.getByLabel(f.facultyName.label, { exact: true }).fill("Pedagogika fakulteti");
   await page.getByLabel(f.specializationName.label, { exact: true }).fill("Boshlangʻich taʼlim");
+  await page.getByLabel(f.studyForm.label, { exact: true }).selectOption("full_time");
   await page.getByLabel(f.courseYear.label, { exact: true }).selectOption("2");
   await page.getByLabel(f.groupName.label, { exact: true }).fill("BT-21");
   await page.getByRole("button", { name: uz.Auth.register.submit }).click();
@@ -118,6 +119,8 @@ test("keyingi kirishda kod so'raladi; Admin arizani ko'rib chiqadi, talaba natij
 
   const card = applicationCard(page, student.username);
   await expect(card.getByRole("heading", { name: "Karimova Aziza Anvar qizi" })).toBeVisible();
+  // Admin arizada ta'lim shaklini ko'radi.
+  await expect(card.getByText(f.studyForm.options.full_time, { exact: true })).toBeVisible();
   await expectNoAxeViolations(page);
 
   // Rad etish va ma'lumot so'rash izohsiz qabul qilinmaydi.

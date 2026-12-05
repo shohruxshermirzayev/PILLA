@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { loadMfaState, mfaSatisfied } from "@/lib/auth/mfa";
 import { EnvironmentError } from "@/lib/env";
 import { localizedName } from "@/lib/institutions";
+import { isStudyForm, type StudyForm } from "@/lib/study-forms";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
 /**
@@ -59,6 +60,8 @@ export interface Application {
   specializationName: string | null;
   courseYear: number | null;
   groupName: string | null;
+  /** Ta'lim shakli; avvalgi (shakl so'ralmagan) arizalarda yo'q. */
+  studyForm: StudyForm | null;
   birthDate: string | null;
   birthPlace: string | null;
   submittedAt: string;
@@ -66,7 +69,7 @@ export interface Application {
 
 const APPLICATION_COLUMNS =
   "id, username, first_name, last_name, patronymic, phone, email, institution_id, institution_other, faculty_name, " +
-  "specialization_name, course_year, group_name, birth_date, birth_place, updated_at";
+  "specialization_name, course_year, group_name, study_form, birth_date, birth_place, updated_at";
 
 /** Ko'rib chiqilishi kerak bo'lgan arizalar: eng eskisi birinchi. */
 export async function loadApplications(
@@ -94,6 +97,7 @@ export async function loadApplications(
       specializationName: text("specialization_name"),
       courseYear: typeof row.course_year === "number" ? row.course_year : null,
       groupName: text("group_name"),
+      studyForm: isStudyForm(row.study_form) ? row.study_form : null,
       birthDate: text("birth_date"),
       birthPlace: text("birth_place"),
       submittedAt: text("updated_at") ?? "",

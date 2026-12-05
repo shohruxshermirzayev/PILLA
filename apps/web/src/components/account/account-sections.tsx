@@ -47,6 +47,7 @@ export function StatusPanel({
 export function ApplicationSummary({ profile, institutionLabel }: { profile: AccountProfile; institutionLabel: string | null }) {
   const t = useTranslations("Account.summary");
   const tc = useTranslations("Auth.fields.courseYear");
+  const tf = useTranslations("Auth.fields.studyForm.options");
   const rows: [string, string | null][] = [
     [t("name"), [profile.lastName, profile.firstName, profile.patronymic].filter(Boolean).join(" ")],
     [t("username"), profile.username],
@@ -54,6 +55,7 @@ export function ApplicationSummary({ profile, institutionLabel }: { profile: Acc
     [t("institution"), institutionLabel],
     [t("faculty"), profile.facultyName],
     [t("specialization"), profile.specializationName],
+    [t("studyForm"), profile.studyForm ? tf(profile.studyForm) : null],
     [t("course"), profile.courseYear ? tc("option", { year: profile.courseYear }) : null],
     [t("group"), profile.groupName],
   ];

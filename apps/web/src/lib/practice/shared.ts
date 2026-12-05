@@ -3,6 +3,7 @@
  * bilan bir xil (supabase/migrations/20261206100000_practice_portfolio.sql); baza yakuniy tekshiruvchi.
  */
 import { latinToCyrillic } from "@pilla/shared";
+import { STUDY_FORMS } from "@/lib/study-forms";
 
 export const MODULE_CODE = "practice_portfolio";
 
@@ -23,8 +24,8 @@ export const PERIOD_TRANSITIONS: Record<PeriodStatus, Exclude<PeriodStatus, "dra
 export const ENROLLMENT_STATUSES = ["active", "completed", "withdrawn"] as const;
 export type EnrollmentStatus = (typeof ENROLLMENT_STATUSES)[number];
 
-export const STUDY_FORMS = ["full_time", "part_time", "evening"] as const;
-export type StudyForm = (typeof STUDY_FORMS)[number];
+// Ta'lim shakli kodlari profil bilan umumiy (lib/study-forms.ts).
+export { STUDY_FORMS, type StudyForm } from "@/lib/study-forms";
 
 export const LESSON_KINDS = ["observed", "taught"] as const;
 export type LessonKind = (typeof LESSON_KINDS)[number];

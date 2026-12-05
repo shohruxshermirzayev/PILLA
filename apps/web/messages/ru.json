@@ -188,6 +188,15 @@
       "code": {
         "label": "Код восстановления",
         "hint": "Код от администратора: XXXX-XXXX-XXXX. Он работает один раз и действует 24 часа."
+      },
+      "studyForm": {
+        "label": "Форма обучения",
+        "placeholder": "Выберите",
+        "options": {
+          "full_time": "Очная",
+          "part_time": "Заочная",
+          "evening": "Вечерняя"
+        }
       }
     },
     "fieldErrors": {
@@ -235,6 +244,10 @@
       },
       "currentPassword": {
         "invalid_current": "Неверный текущий пароль"
+      },
+      "studyForm": {
+        "required": "Выберите форму обучения",
+        "invalid": "Выберите форму обучения"
       }
     },
     "errors": {
@@ -291,7 +304,8 @@
       "faculty": "Факультет",
       "specialization": "Направление",
       "course": "Курс",
-      "group": "Группа"
+      "group": "Группа",
+      "studyForm": "Форма обучения"
     },
     "home": {
       "greeting": "Добро пожаловать, {name}!",

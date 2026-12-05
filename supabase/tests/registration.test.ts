@@ -1,5 +1,6 @@
 import { authIdentifier, DATABASE_ERRORS } from '@pilla/shared';
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
   asRole,
@@ -40,6 +41,7 @@ const CREATE_REGISTRATION = {
   p_birth_place: 'text',
   p_email: 'text',
   p_locale: 'text',
+  p_study_form: 'text',
 } as const;
 
 const RESUBMIT_REGISTRATION = {
@@ -55,6 +57,7 @@ const RESUBMIT_REGISTRATION = {
   p_group_name: 'text',
   p_birth_date: 'date',
   p_birth_place: 'text',
+  p_study_form: 'text',
 } as const;
 
 const REVIEW_REGISTRATION = {
@@ -98,6 +101,7 @@ describe("ro'yxatdan o'tish va hisoblarni boshqarish", () => {
       p_specialization_name: "Boshlang'ich ta'lim",
       p_course_year: 2,
       p_group_name: 'BT-21',
+      p_study_form: 'full_time',
       ...overrides,
     };
   };
@@ -409,10 +413,11 @@ describe("ro'yxatdan o'tish va hisoblarni boshqarish", () => {
         p_birth_place: ' Namangan shahri ',
         p_email: '  Aziza.Karimova@Example.UZ ',
         p_locale: 'uz-Cyrl',
+        p_study_form: 'part_time',
       });
       const [row] = await db.query(
         `select username, phone, status::text, locale, first_name, last_name, patronymic, institution_id::text,
-                institution_other, faculty_name, specialization_name, course_year::int, group_name,
+                institution_other, faculty_name, specialization_name, course_year::int, group_name, study_form,
                 birth_date::text, birth_place, email, email_verified_at::text, is_test_account
          from public.profiles where id = $1`,
         [application.id],
@@ -431,6 +436,7 @@ describe("ro'yxatdan o'tish va hisoblarni boshqarish", () => {
         specialization_name: "Boshlang'ich ta'lim",
         course_year: 2,
         group_name: 'BT-21',
+        study_form: 'part_time',
         birth_date: '2004-05-17',
         birth_place: 'Namangan shahri',
         email: 'aziza.karimova@example.uz',
@@ -446,6 +452,48 @@ describe("ro'yxatdan o'tish va hisoblarni boshqarish", () => {
         [application.id],
       );
       expect(row).toEqual({ locale: 'uz', birth_date: null, birth_place: null, email: null });
+    });
+
+    it.each(['full_time', 'part_time', 'evening'])("ta'lim shakli saqlanadi: %s", async (studyForm) => {
+      const application = await submit({ p_study_form: studyForm });
+      const [row] = await db.query('select study_form from public.profiles where id = $1', [application.id]);
+      expect(row).toEqual({ study_form: studyForm });
+    });
+
+    it("ta'lim shaklisiz ariza qabul qilinadi (bazada ixtiyoriy): qiymat null; bo'sh satr ham null", async () => {
+      const { p_study_form: _omitted, ...withoutStudyForm } = validApplication();
+      const id = await createAuthUser(db, authIdentifier(withoutStudyForm.p_username));
+      await asRole(db, { role: 'service_role' }, () =>
+        callFunction(db, 'create_registration', CREATE_REGISTRATION, { p_user_id: id, ...withoutStudyForm }),
+      );
+      const explicitNull = await submit({ p_study_form: null });
+      const blank = await submit({ p_study_form: '  ' });
+      const rows = await db.query<{ study_form: string | null }>(
+        'select study_form from public.profiles where id = any($1::uuid[])',
+        [[id, explicitNull.id, blank.id]],
+      );
+      expect(rows).toEqual([{ study_form: null }, { study_form: null }, { study_form: null }]);
+    });
+
+    it.each(['distance', 'Full_time', 'kunduzgi'])("noma'lum ta'lim shakli rad etiladi (22023): %s", async (studyForm) => {
+      const application = validApplication({ p_study_form: studyForm });
+      const id = await createAuthUser(db, authIdentifier(application.p_username));
+      const failure = await expectFailure(db, () =>
+        asRole(db, { role: 'service_role' }, () =>
+          callFunction(db, 'create_registration', CREATE_REGISTRATION, { p_user_id: id, ...application }),
+        ),
+      );
+      expect(failure.code).toBe('22023');
+      const [row] = await db.query<{ count: number }>('select count(*)::int as count from public.profiles where id = $1', [id]);
+      expect(row).toEqual({ count: 0 });
+    });
+
+    it("jadval cheklovi ham noma'lum ta'lim shaklini qabul qilmaydi", async () => {
+      const application = await submit();
+      const failure = await expectFailure(db, () =>
+        db.query("update public.profiles set study_form = 'distance' where id = $1", [application.id]),
+      );
+      expect(failure.code).toBe(SQLSTATE.checkViolation);
     });
 
     it('yangi hisobga hech qanday rol berilmaydi va u auditga yoziladi', async () => {
@@ -666,10 +714,11 @@ describe("ro'yxatdan o'tish va hisoblarni boshqarish", () => {
           p_specialization_name: "Boshlang'ich ta'lim",
           p_course_year: 3,
           p_group_name: ' BT-21-uzb ',
+          p_study_form: 'evening',
         }),
       );
       const [row] = await db.query(
-        'select status::text, username, phone, first_name, course_year::int, group_name from public.profiles where id = $1',
+        'select status::text, username, phone, first_name, course_year::int, group_name, study_form from public.profiles where id = $1',
         [application.id],
       );
       expect(row).toEqual({
@@ -679,6 +728,7 @@ describe("ro'yxatdan o'tish va hisoblarni boshqarish", () => {
         first_name: 'Aziza',
         course_year: 3,
         group_name: 'BT-21-uzb',
+        study_form: 'evening',
       });
 
       await asAdmin(admin, () => review(application.id, 'approved'));
@@ -717,6 +767,32 @@ describe("ro'yxatdan o'tish va hisoblarni boshqarish", () => {
       }
       const [row] = await db.query('select first_name from public.profiles where id = $1', [approved.id]);
       expect(row).toEqual({ first_name: 'Aziza' });
+    });
+
+    it("qayta yuborishda noma'lum ta'lim shakli rad etiladi (22023); ariza o'zgarmaydi", async () => {
+      const admin = await createMember('admin');
+      const application = await submit({ p_study_form: 'part_time' });
+      await asAdmin(admin, () => review(application.id, 'info_requested', "Ta'lim shaklini tekshiring"));
+      const failure = await expectFailure(db, () =>
+        as(application.id, () =>
+          callFunction(db, 'resubmit_registration', RESUBMIT_REGISTRATION, {
+            p_phone: application.p_phone,
+            p_first_name: 'Aziza',
+            p_last_name: 'Karimova',
+            p_patronymic: null,
+            p_institution_id: null,
+            p_institution_other: "Farg'ona davlat universiteti",
+            p_faculty_name: 'Pedagogika fakulteti',
+            p_specialization_name: "Boshlang'ich ta'lim",
+            p_course_year: 2,
+            p_group_name: 'BT-21',
+            p_study_form: 'remote',
+          }),
+        ),
+      );
+      expect(failure.code).toBe('22023');
+      const [row] = await db.query('select status::text, study_form from public.profiles where id = $1', [application.id]);
+      expect(row).toEqual({ status: 'info_requested', study_form: 'part_time' });
     });
 
     it("qayta yuborishda boshqa hisobning telefoni band deb rad etiladi", async () => {
@@ -1216,6 +1292,66 @@ describe("ro'yxatdan o'tish va hisoblarni boshqarish", () => {
       await db.query('update public.user_roles set revoked_at = now() where user_id = $1', [expert]);
       await db.query("update public.profiles set status = 'blocked' where id = $1", [expert]);
       expect(await statusOf(expert)).toBe('blocked');
+    });
+  });
+
+  // -------------------------------------------------------------------------------------------
+  describe("ta'lim shakli migratsiyasini orqaga qaytarish (20261207110000)", () => {
+    /** SQL faylni alohida buyruqlarga bo'ladi (`$$ ... $$` ichidagi `;` hisobga olinmaydi). */
+    const statements = (file: string) => {
+      const sql = readFileSync(new URL(file, import.meta.url), 'utf8');
+      const out: string[] = [];
+      let current: string[] = [];
+      let quoted = false;
+      for (const line of sql.split('\n')) {
+        if (!quoted && (line.trim() === '' || line.trim().startsWith('--'))) continue;
+        current.push(line);
+        if ((line.match(/\$\$/g) ?? []).length % 2 === 1) quoted = !quoted;
+        if (!quoted && line.trimEnd().endsWith(';')) {
+          out.push(current.join('\n'));
+          current = [];
+        }
+      }
+      expect(current.join('').trim()).toBe('');
+      return out;
+    };
+    const signatures = () =>
+      db.query<{ signature: string }>(
+        `select p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ')' as signature
+           from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+          where (n.nspname = 'public' and p.proname in ('create_registration', 'resubmit_registration'))
+             or (n.nspname = 'private' and p.proname = 'normalize_study_form')
+          order by 1`,
+      );
+    const hasColumn = async () =>
+      (
+        await db.query<{ n: number }>(
+          "select count(*)::int as n from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'study_form'",
+        )
+      )[0]!.n === 1;
+
+    it("rollback ustunni va yangi imzolarni olib tashlaydi, eski funksiyalar ishlaydi; migratsiya qayta qo'llanadi", async () => {
+      const after = await signatures();
+      expect(after.map((row) => row.signature.split('(')[0])).toEqual(['create_registration', 'normalize_study_form', 'resubmit_registration']);
+      expect(await hasColumn()).toBe(true);
+
+      for (const statement of statements('../rollback/20261207110000_profile_study_form.down.sql')) await db.query(statement);
+      expect(await hasColumn()).toBe(false);
+      expect((await signatures()).map((row) => row.signature)).toEqual([
+        'create_registration(p_user_id uuid, p_username text, p_phone text, p_first_name text, p_last_name text, p_patronymic text, p_institution_id uuid, p_institution_other text, p_faculty_name text, p_specialization_name text, p_course_year smallint, p_group_name text, p_birth_date date, p_birth_place text, p_email text, p_locale text)',
+        'resubmit_registration(p_phone text, p_first_name text, p_last_name text, p_patronymic text, p_institution_id uuid, p_institution_other text, p_faculty_name text, p_specialization_name text, p_course_year smallint, p_group_name text, p_birth_date date, p_birth_place text)',
+      ]);
+      // Eski funksiya ta'lim shaklisiz ariza yaratadi.
+      const { p_study_form: _omitted, ...legacy } = validApplication();
+      const id = await createAuthUser(db, authIdentifier(legacy.p_username));
+      await asRole(db, { role: 'service_role' }, () =>
+        callFunction(db, 'create_registration', CREATE_REGISTRATION, { p_user_id: id, ...legacy }),
+      );
+      expect(await statusOf(id)).toBe('pending');
+
+      for (const statement of statements('../migrations/20261207110000_profile_study_form.sql')) await db.query(statement);
+      expect(await hasColumn()).toBe(true);
+      expect(await signatures()).toEqual(after);
     });
   });
 });

@@ -188,6 +188,15 @@
       "code": {
         "label": "Recovery code",
         "hint": "The code from an administrator: XXXX-XXXX-XXXX. It works once and is valid for 24 hours."
+      },
+      "studyForm": {
+        "label": "Mode of study",
+        "placeholder": "Choose",
+        "options": {
+          "full_time": "Full-time",
+          "part_time": "Part-time (distance)",
+          "evening": "Evening"
+        }
       }
     },
     "fieldErrors": {
@@ -235,6 +244,10 @@
       },
       "currentPassword": {
         "invalid_current": "The current password is incorrect"
+      },
+      "studyForm": {
+        "required": "Choose the mode of study",
+        "invalid": "Choose the mode of study"
       }
     },
     "errors": {
@@ -291,7 +304,8 @@
       "faculty": "Faculty",
       "specialization": "Programme",
       "course": "Year of study",
-      "group": "Group"
+      "group": "Group",
+      "studyForm": "Mode of study"
     },
     "home": {
       "greeting": "Welcome, {name}!",

@@ -79,6 +79,7 @@ test("hisob sahifasi — ariza ko'rib chiqilmoqda", async ({ page }) => {
   await page.getByLabel(f.institution.label, { exact: true }).selectOption({ label: "Namangan davlat universiteti" });
   await page.getByLabel(f.facultyName.label, { exact: true }).fill("Pedagogika fakulteti");
   await page.getByLabel(f.specializationName.label, { exact: true }).fill("Boshlangʻich taʼlim");
+  await page.getByLabel(f.studyForm.label, { exact: true }).selectOption("part_time");
   await page.getByLabel(f.courseYear.label, { exact: true }).selectOption("3");
   await page.getByLabel(f.groupName.label, { exact: true }).fill("BT-31");
   await page.getByRole("button", { name: uz.Auth.register.submit }).click();

@@ -29,6 +29,7 @@ const FIELD_ORDER: RegistrationField[] = [
   "institutionOther",
   "facultyName",
   "specializationName",
+  "studyForm",
   "courseYear",
   "groupName",
 ];

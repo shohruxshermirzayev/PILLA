@@ -21,6 +21,7 @@ const FIELD_ORDER: ResubmissionField[] = [
   "institutionOther",
   "facultyName",
   "specializationName",
+  "studyForm",
   "courseYear",
   "groupName",
 ];

@@ -58,6 +58,7 @@ async function Registrations({ params }: { params: PageProps<"/[locale]/admin">[
               [ts("institution"), application.institution],
               [ts("faculty"), application.facultyName],
               [ts("specialization"), application.specializationName],
+              [ts("studyForm"), application.studyForm ? tc(`studyForm.options.${application.studyForm}`) : null],
               [ts("course"), application.courseYear ? tc("courseYear.option", { year: application.courseYear }) : null],
               [ts("group"), application.groupName],
               [tc("birthDate.label"), application.birthDate ? format.dateTime(new Date(application.birthDate), { dateStyle: "long", timeZone: "UTC" }) : null],

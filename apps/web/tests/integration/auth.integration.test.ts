@@ -72,6 +72,7 @@ describe.skipIf(!config)("kirish va ro'yxatdan o'tish: haqiqiy Supabase bilan", 
     specializationName: "Boshlang'ich ta'lim",
     courseYear: "2",
     groupName: "BT-21",
+    studyForm: "full_time",
     birthDate: "",
     birthPlace: "",
     email: "",
@@ -170,14 +171,14 @@ describe.skipIf(!config)("kirish va ro'yxatdan o'tish: haqiqiy Supabase bilan", 
       const username = usernameFor("new");
       const result = await registerAccount(
         deps(),
-        form(`  ${username.toUpperCase()} `, { birthDate: "2004-05-17", email: ` Web_${suffix}@Example.UZ `, locale: "ru" }),
+        form(`  ${username.toUpperCase()} `, { birthDate: "2004-05-17", email: ` Web_${suffix}@Example.UZ `, locale: "ru", studyForm: "evening" }),
       );
       expect(result).toEqual({ ok: true, value: { userId: expect.any(String), username } });
       if (!result.ok) return;
       created.push(result.value.userId);
 
       const { rows } = await database.query(
-        `select username, status::text, locale, first_name, course_year::int, birth_date::text, email, institution_other
+        `select username, status::text, locale, first_name, course_year::int, study_form, birth_date::text, email, institution_other
          from public.profiles where id = $1`,
         [result.value.userId],
       );
@@ -188,6 +189,7 @@ describe.skipIf(!config)("kirish va ro'yxatdan o'tish: haqiqiy Supabase bilan", 
           locale: "ru",
           first_name: "Aziza",
           course_year: 2,
+          study_form: "evening",
           birth_date: "2004-05-17",
           email: `web_${suffix}@example.uz`,
           institution_other: "Farg'ona davlat universiteti",

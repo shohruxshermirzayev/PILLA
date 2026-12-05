@@ -188,6 +188,15 @@
       "code": {
         "label": "Tiklash kodi",
         "hint": "Administrator bergan kod: XXXX-XXXX-XXXX. U bir marta ishlaydi va 24 soat amal qiladi."
+      },
+      "studyForm": {
+        "label": "Taʼlim shakli",
+        "placeholder": "Tanlang",
+        "options": {
+          "full_time": "Kunduzgi",
+          "part_time": "Sirtqi",
+          "evening": "Kechki"
+        }
       }
     },
     "fieldErrors": {
@@ -235,6 +244,10 @@
       },
       "currentPassword": {
         "invalid_current": "Joriy parol notoʻgʻri"
+      },
+      "studyForm": {
+        "required": "Taʼlim shaklini tanlang",
+        "invalid": "Taʼlim shaklini tanlang"
       }
     },
     "errors": {
@@ -291,7 +304,8 @@
       "faculty": "Fakultet",
       "specialization": "Yoʻnalish",
       "course": "Kurs",
-      "group": "Guruh"
+      "group": "Guruh",
+      "studyForm": "Taʼlim shakli"
     },
     "home": {
       "greeting": "Xush kelibsiz, {name}!",

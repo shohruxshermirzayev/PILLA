@@ -18,6 +18,7 @@ const valid = (overrides: Record<string, unknown> = {}): Record<string, unknown>
   specializationName: "Boshlang'ich ta'lim",
   courseYear: "2",
   groupName: "BT-21",
+  studyForm: "full_time",
   birthDate: "",
   birthPlace: "",
   email: "",
@@ -61,6 +62,7 @@ describe("ro'yxatdan o'tish formasi sxemasi", () => {
         specializationName: "Boshlang'ich ta'lim",
         courseYear: 2,
         groupName: "BT-21",
+        studyForm: "full_time",
         birthDate: "2004-05-17",
         birthPlace: "Namangan shahri",
         email: "aziza.karimova@example.uz",
@@ -97,6 +99,7 @@ describe("ro'yxatdan o'tish formasi sxemasi", () => {
       specializationName: "required",
       courseYear: "required",
       groupName: "required",
+      studyForm: "required",
       locale: "invalid",
     });
   });
@@ -243,6 +246,7 @@ describe("ro'yxatdan o'tish formasi sxemasi", () => {
       specializationName: 0,
       courseYear: "x",
       groupName: null,
+      studyForm: 3,
       birthDate: 20040517,
       birthPlace: 5,
       email: 5,
@@ -266,6 +270,7 @@ describe("ro'yxatdan o'tish formasi sxemasi", () => {
         "patronymic",
         "phone",
         "specializationName",
+        "studyForm",
         "username",
       ].sort(),
     );
@@ -292,10 +297,24 @@ describe("ro'yxatdan o'tish formasi sxemasi", () => {
           "patronymic",
           "phone",
           "specializationName",
+          "studyForm",
           "username",
         ].sort(),
       );
     }
+  });
+
+  it.each(["full_time", "part_time", "evening"] as const)("ta'lim shakli %j qabul qilinadi", (studyForm) => {
+    const result = parseRegistration(valid({ studyForm }), TODAY);
+    expect(result.ok && result.value.studyForm).toBe(studyForm);
+  });
+
+  it.each([undefined, "", "   "])("ta'lim shakli tanlanmasa (%j) xato: majburiy", (studyForm) => {
+    expect(fieldsOf(valid({ studyForm }))).toEqual({ studyForm: "required" });
+  });
+
+  it.each(["kunduzgi", "Full_time", "distance", " full_time ", 1, ["evening"]])("noma'lum ta'lim shakli %j qabul qilinmaydi", (studyForm) => {
+    expect(fieldsOf(valid({ studyForm }))).toEqual({ studyForm: "invalid" });
   });
 
   it("bugungi sana Toshkent vaqti bo'yicha olinadi", () => {
@@ -317,6 +336,7 @@ describe("arizani qayta yuborish sxemasi", () => {
     specializationName: "Boshlang'ich ta'lim",
     courseYear: "3",
     groupName: " BT-21-uzb ",
+    studyForm: "part_time",
     birthDate: "",
     birthPlace: "",
     ...overrides,
@@ -337,6 +357,7 @@ describe("arizani qayta yuborish sxemasi", () => {
         specializationName: "Boshlang'ich ta'lim",
         courseYear: 3,
         groupName: "BT-21-uzb",
+        studyForm: "part_time",
         birthDate: null,
         birthPlace: null,
       },
@@ -346,13 +367,21 @@ describe("arizani qayta yuborish sxemasi", () => {
   it("ro'yxatdan o'tishdagi qoidalar amal qiladi", async () => {
     const { parseResubmission } = await import("@/lib/auth/registration-schema");
     const result = parseResubmission(
-      resubmission({ phone: "123", courseYear: "8", institutionOther: "", birthDate: "2030-01-01", firstName: "" }),
+      resubmission({ phone: "123", courseYear: "8", institutionOther: "", birthDate: "2030-01-01", firstName: "", studyForm: "sirtqi" }),
       TODAY,
     );
     expect(result).toEqual({
       ok: false,
-      fields: { phone: "invalid", courseYear: "invalid", institutionId: "required", birthDate: "in_future", firstName: "required" },
+      fields: {
+        phone: "invalid",
+        courseYear: "invalid",
+        institutionId: "required",
+        birthDate: "in_future",
+        firstName: "required",
+        studyForm: "invalid",
+      },
     });
+    expect(parseResubmission(resubmission({ studyForm: "" }), TODAY)).toEqual({ ok: false, fields: { studyForm: "required" } });
   });
 
   it("username yoki holat kabi ortiqcha maydonlar natijaga kirmaydi", async () => {

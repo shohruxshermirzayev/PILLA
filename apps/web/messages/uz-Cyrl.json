@@ -188,6 +188,15 @@
       "code": {
         "label": "Тиклаш коди",
         "hint": "Администратор берган код: ХХХХ-ХХХХ-ХХХХ. У бир марта ишлайди ва 24 соат амал қилади."
+      },
+      "studyForm": {
+        "label": "Таълим шакли",
+        "placeholder": "Танланг",
+        "options": {
+          "full_time": "Кундузги",
+          "part_time": "Сиртқи",
+          "evening": "Кечки"
+        }
       }
     },
     "fieldErrors": {
@@ -235,6 +244,10 @@
       },
       "currentPassword": {
         "invalid_current": "Жорий парол нотўғри"
+      },
+      "studyForm": {
+        "required": "Таълим шаклини танланг",
+        "invalid": "Таълим шаклини танланг"
       }
     },
     "errors": {
@@ -291,7 +304,8 @@
       "faculty": "Факултет",
       "specialization": "Йўналиш",
       "course": "Курс",
-      "group": "Гуруҳ"
+      "group": "Гуруҳ",
+      "studyForm": "Таълим шакли"
     },
     "home": {
       "greeting": "Хуш келибсиз, {name}!",

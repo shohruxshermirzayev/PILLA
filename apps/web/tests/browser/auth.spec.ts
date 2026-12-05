@@ -21,7 +21,7 @@ test.afterAll(async () => {
 });
 
 /** Ro'yxatdan o'tish formasini to'ldirib yuboradi (o'zbek tilida). */
-async function register(page: Page, username: string, overrides: { group?: string } = {}) {
+async function register(page: Page, username: string, overrides: { group?: string; studyForm?: "full_time" | "part_time" | "evening" } = {}) {
   await page.goto("/uz/register");
   await page.getByLabel(f.username.label, { exact: true }).fill(username);
   await page.getByLabel(f.password.label, { exact: true }).fill(accounts.password);
@@ -33,6 +33,7 @@ async function register(page: Page, username: string, overrides: { group?: strin
   await page.getByLabel(f.institution.label, { exact: true }).selectOption({ label: "Namangan davlat universiteti" });
   await page.getByLabel(f.facultyName.label, { exact: true }).fill("Pedagogika fakulteti");
   await page.getByLabel(f.specializationName.label, { exact: true }).fill("Boshlangʻich taʼlim");
+  await page.getByLabel(f.studyForm.label, { exact: true }).selectOption(overrides.studyForm ?? "full_time");
   await page.getByLabel(f.courseYear.label, { exact: true }).selectOption("2");
   await page.getByLabel(f.groupName.label, { exact: true }).fill(overrides.group ?? "BT-21");
   await page.getByRole("button", { name: uz.Auth.register.submit }).click();
@@ -54,6 +55,8 @@ test("ro'yxatdan o'tish → ariza holati → chiqish → qayta kirish", async ({
   const summary = page.locator("dl");
   await expect(summary.getByText("Karimova Aziza Anvar qizi")).toBeVisible();
   await expect(summary.getByText("Namangan davlat universiteti")).toBeVisible();
+  // Ta'lim shakli arizada saqlangan va o'z nomi bilan ko'rsatiladi.
+  await expect(summary.getByText(f.studyForm.options.full_time, { exact: true })).toBeVisible();
   expect(await accounts.status(username)).toBe("pending");
 
   // Seans cookie'si brauzer skriptiga yopiq (HttpOnly).
@@ -92,6 +95,10 @@ test("bo'sh forma: xabar o'zbekcha, birinchi xatoli maydon belgilanadi va fokus 
   // Xato matni maydonga bog'langan (ekran o'quvchi uni maydon bilan birga o'qiydi).
   const describedBy = (await username.getAttribute("aria-describedby")) ?? "";
   expect(describedBy.split(" ")).toContain("register-username-error");
+  // Ta'lim shakli majburiy: tanlanmasa o'z xatosi.
+  const studyForm = page.getByLabel(f.studyForm.label, { exact: true });
+  await expect(studyForm).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByText(uz.Auth.fieldErrors.studyForm.required)).toBeVisible();
 });
 
 test("noto'g'ri qiymatlardan keyin kiritilganlar saqlanadi; parol javobga ham, formaga ham qaytmaydi", async ({ page }) => {
@@ -102,6 +109,7 @@ test("noto'g'ri qiymatlardan keyin kiritilganlar saqlanadi; parol javobga ham, f
   await page.getByLabel(f.passwordConfirm.label, { exact: true }).fill(`${secret}-boshqa`);
   await page.getByLabel(f.lastName.label, { exact: true }).fill("Karimova");
   await page.getByLabel(f.phone.label, { exact: true }).fill("12345");
+  await page.getByLabel(f.studyForm.label, { exact: true }).selectOption("evening");
 
   // Server amalining javobi (forma holati) parolni o'z ichiga olmaydi.
   const response = page.waitForResponse((candidate) => candidate.request().method() === "POST" && candidate.url().includes("/uz/register"));
@@ -114,6 +122,7 @@ test("noto'g'ri qiymatlardan keyin kiritilganlar saqlanadi; parol javobga ham, f
   await expect(page.getByText(uz.Auth.fieldErrors.phone.invalid)).toBeVisible();
   await expect(page.getByLabel(f.lastName.label, { exact: true })).toHaveValue("Karimova");
   await expect(page.getByLabel(f.phone.label, { exact: true })).toHaveValue("12345");
+  await expect(page.getByLabel(f.studyForm.label, { exact: true })).toHaveValue("evening");
   await expect(page.getByLabel(f.password.label, { exact: true })).toHaveValue("");
   await expect(page.getByLabel(f.passwordConfirm.label, { exact: true })).toHaveValue("");
 });
@@ -199,11 +208,14 @@ test("qo'shimcha ma'lumot so'ralsa: Admin izohi ko'rinadi, ariza to'ldirib qayta
   // Forma saqlangan ariza bilan to'ldirilgan.
   await expect(page.getByLabel(f.lastName.label, { exact: true })).toHaveValue("Karimova");
   await expect(page.getByLabel(f.institution.label, { exact: true })).toHaveValue(/.+/);
+  await expect(page.getByLabel(f.studyForm.label, { exact: true })).toHaveValue("full_time");
 
   await page.getByLabel(f.groupName.label, { exact: true }).fill("BT-21-uzb");
+  await page.getByLabel(f.studyForm.label, { exact: true }).selectOption("part_time");
   await page.getByRole("button", { name: uz.Account.status.info_requested.submit }).click();
   await expect(page.getByRole("heading", { level: 1, name: uz.Account.status.pending.title })).toBeVisible();
   await expect(page.getByText("BT-21-uzb")).toBeVisible();
+  await expect(page.locator("dl").getByText(f.studyForm.options.part_time, { exact: true })).toBeVisible();
   expect(await accounts.status(username)).toBe("pending");
 });
 

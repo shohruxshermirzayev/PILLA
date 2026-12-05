@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { SelectField, TextField } from "@/components/forms/fields";
+import { STUDY_FORMS } from "@/lib/study-forms";
 
 export interface InstitutionOption {
   id: string;
@@ -188,6 +189,22 @@ export function ProfileFields({
           error={errors.specializationName}
           maxLength={200}
         />
+        <SelectField
+          id={id("studyForm")}
+          name="studyForm"
+          label={t("fields.studyForm.label")}
+          defaultValue={values.studyForm ?? ""}
+          error={errors.studyForm}
+        >
+          <option value="" disabled>
+            {t("fields.studyForm.placeholder")}
+          </option>
+          {STUDY_FORMS.map((form) => (
+            <option key={form} value={form}>
+              {t(`fields.studyForm.options.${form}`)}
+            </option>
+          ))}
+        </SelectField>
         <SelectField
           id={id("courseYear")}
           name="courseYear"

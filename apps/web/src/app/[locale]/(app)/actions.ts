@@ -63,6 +63,7 @@ export async function resubmitAction(
       p_group_name: value.groupName,
       p_birth_date: value.birthDate,
       p_birth_place: value.birthPlace,
+      p_study_form: value.studyForm,
     });
     if (error) {
       databaseCode = error.code;
@@ -81,6 +82,9 @@ export async function resubmitAction(
       return next({ code: "INVALID_INPUT", fields: { phone: "taken" } });
     case "23503":
       return next({ code: "INVALID_INPUT", fields: { institutionId: "invalid" } });
+    case "22023":
+      // Noma'lum ta'lim shakli (baza kodni tanimadi).
+      return next({ code: "INVALID_INPUT", fields: { studyForm: "invalid" } });
     case "23514":
       return next({ code: "INVALID_INPUT" });
     case DATABASE_ERRORS.invalidState:
