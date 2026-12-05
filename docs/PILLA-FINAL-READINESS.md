@@ -24,8 +24,8 @@
 | 9 | L-2: tanlov va baholash interfeysi; sinov buyurtmasini qaytarish | **bajarildi** (`35e2e5f`) |
 | 10 | Zaxira va tiklash skripti + sinov | **bajarildi** (`5a786da`): sinov stekida 78 jadval, 28 403 qator mos, tiklash 7 s |
 | 11 | Push `feat/scale-readiness`, CI, lokal preview'ga qo'shish, asosiy lokal bazaga migratsiyalar (zaxiradan keyin), brauzerda rollar bo'yicha tekshiruv | **bajarildi lokalda**: CI 207 yashil; zaxira `pilla-20261205T144506Z`; 6 migratsiya asosiy lokal bazada; L-1 qoralamalari (528 yozuv, nashr qilinmagan) import; 3000-portda talaba/Expert/Admin tekshiruvi (topilgan 360 px toshishi `4c7b0af` da tuzatildi). `preview/p-i-local` push — **egasi tasdig'i kutilmoqda** |
-| 12 | L-1 yozma javob (insho): topshiriq (Expert qoralama, Admin nashr), talaba javobi (so'z hisoblagichi, chegara), Expert/Admin ko'rib chiqishi (qabul / izoh bilan qaytarish — ball yo'q, AI baholamaydi), talabaga bildirishnoma, 4 til | **bajarildi** (`9ceaaef` baza, shu commit — veb): baza 7 + tozalash 1, unit 5, brauzer 4 (axe, 360 px × 4 til); sinov stekida tekshirildi. Topshiriq matnlarini ekspert tayyorlaydi — hozircha topshiriq yo'q |
-| 13 | L-1 ekspert ko'rigi belgisi (ma'ruza, mashq, sinov, yozma topshiriq): faqat L ga biriktirilgan Expert qo'yadi/olib tashlaydi, matn tahrirlansa avtomatik o'chadi, nashr/arxivda saqlanadi; Admin muharrirda va ro'yxatda ko'radi, «ekspert ko'rmagan qoralamalar» soni; nashr bloklanmaydi (Admin qarori) | **bajarildi** (shu commit): baza 4 + tozalash 1, brauzer 1; sinov stekida tekshirildi |
+| 12 | L-1 yozma javob (insho): topshiriq (Expert qoralama, Admin nashr), talaba javobi (so'z hisoblagichi, chegara), Expert/Admin ko'rib chiqishi (qabul / izoh bilan qaytarish — ball yo'q, AI baholamaydi), talabaga bildirishnoma, 4 til | **bajarildi** (`9ceaaef` baza, `bd277bd` veb, CI 215 yashil): baza 7 + tozalash 1, unit 5, brauzer 4 (axe, 360 px × 4 til); sinov stekida tekshirildi. Topshiriq matnlarini ekspert tayyorlaydi — hozircha topshiriq yo'q |
+| 13 | L-1 ekspert ko'rigi belgisi (ma'ruza, mashq, sinov, yozma topshiriq): faqat L ga biriktirilgan Expert qo'yadi/olib tashlaydi, matn tahrirlansa avtomatik o'chadi, nashr/arxivda saqlanadi; Admin muharrirda va ro'yxatda ko'radi, «ekspert ko'rmagan qoralamalar» soni; nashr bloklanmaydi (Admin qarori) | **bajarildi** (`0b82fca`, CI 216 yashil): baza 4 + tozalash 1, brauzer 1; asosiy lokal bazada (zaxiradan keyin), 3000-portda tekshirildi |
 
 ## 3.1. Foydalanuvchilar va ro'yxatdan o'tish
 
@@ -157,3 +157,7 @@ Ochiq: CSP `unsafe-inline` (PPR inline skriptlari uchun ongli qaror, hujjatlanga
   qiladi; ball yo'q; AI baholamaydi. Sinov hisoblarini tozalash yangi jadvallarni ham o'chiradi.
 - 2026-12-05 (tun, 5): `bd277bd` yozma javob veb qatlami (CI kutilmoqda), L-1 ekspert ko'rigi belgisi — AI qoralamalarini ekspert
   tekshiruvi jarayoni uchun (kim, qachon); AI materiali ekspert tasdiqlagan deb ko'rsatilmaydi — belgini faqat Expert qo'yadi.
+- 2026-12-05 (tun, 6): 3000-portda rollar bo'yicha tekshiruvda topildi: L mashq va I dars muharririda qator kalitlari
+  serverda so'rovlar bo'ylab o'sib borardi (gidratatsiya mos kelmasligi, `id`/`htmlFor`) — `88f1745`. Ikkala migratsiya
+  asosiy lokal bazada (zaxiralar `pilla-20261205T174333Z`, `pilla-20261205T175855Z`); lokal preview `a47bd9d` (push — egasi
+  tasdig'i kutilmoqda).
