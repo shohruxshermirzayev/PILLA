@@ -859,9 +859,11 @@ test("kontent paketi: importer qoralama yaratadi (idempotent, nashr qilmaydi), A
         LG_IMPORT_PASSWORD: accounts.password,
       },
     });
-  expect(runImport()).toContain("Natija: yangi 6, yangilangan 0");
+  // Paketdagi yozuvlar: har mavzu — ma'ruza, mashqlar va test (sonlar kontent faylidan, paket kengaysa test o'zgarmaydi).
+  const records = pack.topics.reduce((sum, item) => sum + item.exercises.length + 2, 0);
+  expect(runImport()).toContain(`Natija: yangi ${records}, yangilangan 0`);
   // Qayta ishga tushirish dublikat yaratmaydi; hech narsa nashr qilinmaydi.
-  expect(runImport()).toContain("Natija: yangi 0, yangilangan 6");
+  expect(runImport()).toContain(`Natija: yangi 0, yangilangan ${records}`);
   const statuses = await accounts.query<{ status: string }>(
     "select status from public.lg_lectures where code = $1 union all select status from public.lg_exercises where code like $2 union all select status from public.lg_tests where code = $3",
     [topic.code, `${topic.code}-Q%`, topic.test.code],
@@ -882,7 +884,8 @@ test("kontent paketi: importer qoralama yaratadi (idempotent, nashr qilmaydi), A
     await expect(admin.getByText(L.manage.status.published, { exact: true }).filter({ visible: true })).toBeVisible();
   }
   // Mashqlar nashr qilingach import mavzu testiga savollarni qo'shadi; nashr qilingan kontentga tegmaydi.
-  expect(runImport()).toContain("tegilmagan (nashr/arxiv) 5; savollari keyin qo'shiladigan testlar 0");
+  // Faqat birinchi mavzu nashr qilindi: qolgan mavzular testlari mashqlari nashr qilinguncha savolsiz qoladi.
+  expect(runImport()).toContain(`tegilmagan (nashr/arxiv) ${topic.exercises.length + 1}; savollari keyin qo'shiladigan testlar ${pack.topics.length - 1}`);
   const [topicTest] = await accounts.query<{ id: string; items: number }>(
     "select t.id::text, (select count(*)::int from public.lg_test_items i where i.test_id = t.id) as items from public.lg_tests t where t.code = $1",
     [topic.test.code],
