@@ -805,6 +805,8 @@ describe('A: amaliyot va portfolio', () => {
       expect(await stats(s.student)).toEqual([]);
       expect((await expectFailure(db, () => stats(s.expert2))).code).toBe(NOT_FOUND);
       expect(await audit('practice.exported')).toBe(1);
+      // Audit yozadigan funksiya `stable` bo'lmasligi kerak: PostgREST uni faqat o'qish tranzaksiyasida chaqirardi.
+      expect((await db.query<{ v: string }>("select provolatile as v from pg_proc where proname = 'pp_stats'"))[0]!.v).toBe('v');
     });
 
     it('talaba o‘z ma’lumotlarini yuklab oladi: faqat o‘ziniki, baho faqat tasdiqlangan bo‘lsa; audit yoziladi', async () => {

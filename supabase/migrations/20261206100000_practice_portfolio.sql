@@ -2594,7 +2594,8 @@ returns table (
   report_status text, assessment_status text, assessment_percent numeric
 )
 language plpgsql
-stable
+-- `volatile`: eksportda audit yoziladi; `stable` funksiyani PostgREST faqat o'qish tranzaksiyasida chaqiradi (25006).
+volatile
 security definer
 set search_path = ''
 as $$

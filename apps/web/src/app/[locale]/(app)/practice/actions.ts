@@ -119,6 +119,10 @@ export async function saveEntryAction(previous: PracticeActionState, formData: F
   const fields = ["activities", "observations", "results", "reflection"] as const;
   const values = Object.fromEntries(fields.map((name) => [name, text(formData, name)])) as Record<(typeof fields)[number], string>;
   for (const name of fields) if (tooLong(values[name], LIMITS.diaryText)) return invalid(previous, name);
+  const submit = formData.get("intent") === "submit";
+  // Yuborish sharti (bazadagi `pp_submit` bilan bir xil) saqlashdan OLDIN: aks holda qoralama yaratilib, forma qayta
+  // yuborilganda o'sha kunga ikkinchi yozuv urinilardi.
+  if (submit && values.activities.length < 10) return next(previous, { error: "incomplete", field: "activities" });
   const result = await rpc("pp_save_entry", {
     p_enrollment: enrollment,
     p_id: id,
@@ -133,9 +137,13 @@ export async function saveEntryAction(previous: PracticeActionState, formData: F
   if (!result.ok) return failure(previous, result);
   const row = firstRow(result.data);
   // Yangi yozuv — darhol yuborish ham so'ralgan bo'lsa.
-  if (formData.get("intent") === "submit" && row?.id) {
+  if (submit && row?.id) {
     const sent = await rpc("pp_submit", { p_type: "entry", p_id: row.id, p_revision: row.revision }, PRACTICE_LIMITS.workflow);
-    if (!sent.ok) return failure(previous, sent);
+    if (!sent.ok) {
+      // Qoralama saqlandi (ro'yxatda «Yuborish» tugmasi bilan) — forma tozalanadi, yuborish xatosi ko'rsatiladi.
+      refresh();
+      return next(previous, { done: true, error: sent.error });
+    }
     return done(previous, sent.data);
   }
   return done(previous, row?.revision);

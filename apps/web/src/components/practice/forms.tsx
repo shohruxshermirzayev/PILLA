@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { type ChangeEvent, createContext, type FormEvent, type ReactNode, startTransition, useActionState, useContext, useEffect, useId, useRef, useState } from "react";
 import type { PracticeActionState } from "@/app/[locale]/(app)/practice/actions";
 import { FormMessage, inputClass } from "@/components/forms/fields";
-import { Textarea } from "@/components/forms/textarea";
+import { Textarea, useHydrated } from "@/components/forms/textarea";
 import { useRouter } from "@/i18n/navigation";
 import { ACCEPT_DOCUMENTS, ACCEPT_WITH_VIDEO, FILE_KINDS, type FileKind, mimeForFileName } from "@/lib/practice/shared";
 
@@ -69,6 +69,8 @@ export function PracticeForm({
     if (state.error) message.current?.focus();
     if (state.done && resetOnSuccess && state.attempt === submitted) form.current?.reset();
   }, [state, resetOnSuccess, submitted]);
+  // Gidratatsiyagacha tugmalar o'chiq: aks holda forma brauzerning oddiy GET yuborishi bilan ketardi (matn manzil satriga tushardi).
+  const hydrated = useHydrated();
   const buttons: Intent[] = intents ?? [{ value: "", label: label ?? "", tone, confirm }];
   const buttonClass = (value?: Intent["tone"]) => (value === "quiet" ? quietClass : value === "danger" ? `${quietClass} text-danger` : primaryClass);
   const fieldLabel = state.field && t.has(`fields.${state.field}` as never) ? t(`fields.${state.field}` as never) : null; // kalit t.has bilan tekshirilgan
@@ -111,7 +113,7 @@ export function PracticeForm({
             type="submit"
             name={button.value ? "intent" : undefined}
             value={button.value || undefined}
-            disabled={pending}
+            disabled={pending || !hydrated}
             aria-label={buttons.length === 1 ? ariaLabel : undefined}
             className={buttonClass(button.tone)}
           >
@@ -320,6 +322,8 @@ export function PracticeUploader({
   const [error, setError] = useState<UploadError | null>(null);
   const [done, setDone] = useState(false);
   const id = useId();
+  // Gidratatsiyagacha fayl tanlab bo'lmaydi (aks holda tanlangan fayl hech qayerga yuborilmasdi).
+  const hydrated = useHydrated();
 
   async function upload(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -394,8 +398,8 @@ export function PracticeUploader({
       </div>
       <div>
         {/* Tizim fayl oynasi ko'rinmas maydon orqali; klaviatura va ekran o'quvchi oddiy tugma bilan ishlaydi. */}
-        <input ref={input} type="file" accept={videoEnabled ? ACCEPT_WITH_VIDEO : ACCEPT_DOCUMENTS} onChange={upload} tabIndex={-1} aria-hidden="true" className="hidden" />
-        <button type="button" onClick={() => input.current?.click()} disabled={Boolean(busy)} aria-describedby={`${id}-hint`} className={quietClass}>
+        <input ref={input} type="file" accept={videoEnabled ? ACCEPT_WITH_VIDEO : ACCEPT_DOCUMENTS} onChange={upload} disabled={!hydrated} tabIndex={-1} aria-hidden="true" className="hidden" />
+        <button type="button" onClick={() => input.current?.click()} disabled={!hydrated || Boolean(busy)} aria-describedby={`${id}-hint`} className={quietClass}>
           {attach ? t("chooseAttach") : t("choose")}
         </button>
       </div>

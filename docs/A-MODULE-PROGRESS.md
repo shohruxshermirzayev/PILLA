@@ -12,11 +12,11 @@ baza nusxasida repetitsiya → (egasi ruxsati bilan) asosiy lokal baza. Pulli AI
 |---|---|---|
 | 1. Spetsifikatsiya | ✅ | `docs/modules/practice-portfolio/SPEC.md`, `CLAUDE-CODE-PROMPT.md` |
 | 2. Baza va RLS | ✅ PGlite, iso, mustaqil xavfsizlik ko‘rigi | `supabase/migrations/20261206100000_practice_portfolio.sql`, rollback, 54 test |
-| 3. Server qatlami (web) | 🔄 | `apps/web/src/lib/practice/{shared,server}.ts` |
-| 4. Talaba interfeysi | ⏳ | — |
-| 5. Rahbar / Admin interfeysi | ⏳ | — |
-| 6. Tarjimalar (4 til) | ⏳ | — |
-| 7. Brauzer testlari, 360 px, axe | ⏳ | — |
+| 3. Server qatlami (web) | ✅ | `apps/web/src/lib/practice/*`, `app/api/practice/*`, `practice/actions.ts` |
+| 4. Talaba interfeysi | ✅ | `/practice`, `/practice/[id]` (9 bo'lim), `/practice/[id]/print` |
+| 5. Rahbar / Admin interfeysi | ✅ | `/practice/review`, `/practice/manage`, `/practice/manage/periods/[id]`, `/practice/stats` + CSV |
+| 6. Tarjimalar (4 til) | ✅ | `Practice` bo'limi, 614 kalit × 4 til, `i18n:check` o'tdi |
+| 7. Brauzer testlari, 360 px, axe | ✅ lokal (iso) | `tests/browser/practice.spec.ts` — 1 to'liq oqim, 42 s |
 | 8. Lokal preview integratsiyasi | ⏳ | — |
 | 9. CI | ⏳ | — |
 
@@ -81,3 +81,24 @@ Rahbar «voyaga yetmaganlar yo'q» deb belgilangan biriktirilmagan faylni ko'rad
 1. Server qatlami: `apps/web/src/lib/practice/*` (seans, xatolar, fayl yuklash/yuklab olish, CSV eksport, shaxsiy eksport).
 2. Sahifalar: talaba (bosh sahifa, kundalik, darslar, topshiriqlar, fayllar, portfolio, hisobot), ko'rib chiqish, boshqaruv, statistika.
 3. Tarjimalar, brauzer testlari, mustaqil xavfsizlik ko'rigi, CI, lokal preview.
+
+## 3–7. Veb qatlam (2026-12-05)
+
+- Commitlar: `12bf65b` (veb qatlam, tarjimalar, 20 unit test), keyingi commit (brauzer testi va u topgan 3 tuzatish).
+- Brauzer testi topgan va tuzatilgan xatolar:
+  1. «Saqlash va yuborish» (kundalik): yuborish sharti bajarilmasa ham qoralama yaratilardi → qayta urinishda o'sha kunga
+     ikkinchi yozuv. Endi shart saqlashdan oldin tekshiriladi, xato maydon nomi bilan.
+  2. Gidratatsiyagacha forma tugmalari va fayl tanlash ishlardi (forma GET bilan ketib matn manzilga tushardi; fayl jim
+     yo'qolardi). Endi gidratatsiyagacha o'chiq (umumiy `useHydrated`).
+  3. `pp_stats` `stable` edi, eksportda audit yozadi → PostgREST o'qish tranzaksiyasida 25006 (CSV 503). Endi `volatile`;
+     PGlite testida tekshiruv qo'shildi. Migratsiya iso stekiga qayta qo'llandi.
+- Unit testlar topgan: `task_saved` hodisasi va `task` nishoni tarjimasi yo'q edi — qo'shildi.
+
+| To'plam | Natija |
+|---|---|
+| Supabase PGlite | 732 o'tdi (31 o'tkazib yuborildi) |
+| Veb unit | 418 (+20 `practice.test.ts`: baza bilan moslik, imzo, CSV, xato kodlari, foiz) |
+| Veb e2e | 61 |
+| Brauzer `practice.spec.ts` (iso) | 1/1 — Admin → talaba → rahbar → Admin, begona, CSV, axe, 360 px × 4 til |
+
+CI chegaralari: veb unit 398 → 418, brauzer 96 → 97.
