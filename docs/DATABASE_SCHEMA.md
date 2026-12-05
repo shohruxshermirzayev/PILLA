@@ -166,6 +166,15 @@ o'z suhbatini, Admin (`messages.admin`) hammasini; **yashirilgan xabar va uning 
 keyin; `ch_file_for_download`; `ch_threads_list`, `ch_unread_count`. Spam chegarasi bazada (daqiqasiga 20 xabar, soatiga 10
 suhbat). Har amal audit (`chat.*`).
 
+**Bildirishnomalar (20261207130000).** `notifications` (`recipient_id`, `kind`, `entity_type`/`entity_id`, `link` — ilova
+ichidagi nisbiy manzil, `actor_id`, `metadata`, `read_at`, `seq`). Yozuvchi — `audit_logs` dagi `AFTER INSERT` trigger
+(`private.notify_from_audit`): faqat xaritadagi amallar (`registrations.approved`, `po.submission_reviewed`,
+`integration.lesson_reviewed`, `projects.decided`/`evaluated`/`member_invited`, `practice.enrolled`/`reviewed`/
+`assessment_confirmed`/`assessment_returned`, `experts.assigned`) egasiga aylanadi; bajaruvchi o'ziga olmaydi; xatosi asosiy
+amalni bekor qilmaydi. `users.anonymized` — hisob bildirishnomalari o'chadi. RLS faqat SELECT (o'zinikini, faol hisob);
+funksiyalar: `notifications_list(limit, before)` (kursor), `notifications_unread_count()`, `notifications_mark_read(id|null)`.
+Chat bu yerga kirmaydi.
+
 Xato kodlari (SQLSTATE; manba: `packages/shared` — `DATABASE_ERRORS`): `PL001` topilmadi yoki ruxsat yo'q · `PL002` holat mos emas · `PL003` o'z hisobi ustidan amal · `PL004` oxirgi faol Admin · `PL005` Auth hisobi username'ga mos emas (ichki) · `PL010` username band · `PL011` telefon band · `PL012` email band · `PL013` muassasa nomi band. Matnni interfeys foydalanuvchi tilida ko'rsatadi.
 
 **Kamida bitta faol Admin** ([ROLE_PERMISSION_MATRIX.md](ROLE_PERMISSION_MATRIX.md) §3): trigger bilan — o'zgarish qaysi yo'l bilan kiritilishidan qat'i nazar (funksiya, server, to'g'ridan-to'g'ri SQL). Admin tarkibini o'zgartiradigan amallar navbat bilan bajariladi: ikki Admin bir vaqtda bir-birining rolini olib tashlay olmaydi (D-49).

@@ -42,6 +42,8 @@ const EXPECTED_TABLE_GRANTS = [
   'authenticated: SELECT on lg_test_items',
   'authenticated: SELECT on lg_tests',
   'authenticated: SELECT on my_registration_reviews',
+  // Bildirishnomalar: foydalanuvchi faqat o'zinikini o'qiydi (RLS); yozish — audit triggeri, o'qildi belgisi — funksiya.
+  'authenticated: SELECT on notifications',
   'authenticated: SELECT on permissions',
   // L-2 moduli (Loyihalar): o'qish RLS bilan, yozish faqat pj_* funksiyalari orqali; to'lov jadvallari — o'zi va payments.read.
   'authenticated: SELECT on pj_competition_entries',
@@ -162,6 +164,9 @@ const EXPECTED_FUNCTION_GRANTS = [
   'authenticated: lg_topics()',
   'authenticated: list_my_security_events(integer)',
   'authenticated: list_my_sessions()',
+  'authenticated: notifications_list(integer, uuid)',
+  'authenticated: notifications_mark_read(uuid)',
+  'authenticated: notifications_unread_count()',
   'authenticated: pj_add_file(uuid, uuid, text, text)',
   'authenticated: pj_admin_overview()',
   'authenticated: pj_admin_projects(text, text, text)',

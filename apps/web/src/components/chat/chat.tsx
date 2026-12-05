@@ -394,7 +394,7 @@ export function ChatNavLink({ className = "" }: { className?: string }) {
   return (
     <Link
       href="/messages"
-      className={`inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-line px-3 text-[0.95rem] transition-colors duration-150 hover:border-muted/60 sm:px-4 ${className}`}
+      className={`inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border border-line px-2.5 text-[0.95rem] sm:gap-2 transition-colors duration-150 hover:border-muted/60 sm:px-4 ${className}`}
     >
       <svg viewBox="0 0 24 24" className="h-5 w-5 sm:hidden" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
         <path d="M4 6h16v12H4z" />

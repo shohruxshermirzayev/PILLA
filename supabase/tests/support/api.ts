@@ -300,6 +300,8 @@ export const CLEANUP_STEPS: readonly CleanupStep[] = [
   { table: 'public.ch_files', optional: true, guarded: false, sql: `delete from public.ch_files where thread_id in ${CH_TEST_THREADS} or uploaded_by = any($1::uuid[])` },
   { table: 'private.ch_uploads', optional: true, guarded: false, sql: 'delete from private.ch_uploads where user_id = any($1::uuid[])' },
   { table: 'public.ch_threads', optional: true, guarded: false, sql: `delete from public.ch_threads where id in ${CH_TEST_THREADS}` },
+  // Bildirishnomalar: sinov hisobiga kelgan va sinov hisobi amalidan yaratilganlar (profil o'chishidan oldin).
+  { table: 'public.notifications', optional: true, guarded: false, sql: 'delete from public.notifications where recipient_id = any($1::uuid[]) or actor_id = any($1::uuid[])' },
   { table: 'public.profiles', optional: false, guarded: true, sql: 'delete from public.profiles where id = any($1::uuid[])' },
 ];
 

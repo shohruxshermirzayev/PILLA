@@ -2911,5 +2911,62 @@
       "failed": "Faylni yuklab boʻlmadi. Qayta urinib koʻring."
     },
     "unreadSr": "ta oʻqilmagan"
+  },
+  "Notifications": {
+    "title": "Bildirishnomalar",
+    "nav": "Bildirishnomalar",
+    "unreadSr": "oʻqilmagan",
+    "intro": "Sizga taalluqli oʻzgarishlar: arizangiz, ishlaringiz va loyihalaringiz boʻyicha qarorlar, yangi topshiriqlar. Chat xabarlari bu yerga kirmaydi — ular «Xabarlar» boʻlimida.",
+    "markAll": "Barchasini oʻqilgan deb belgilash",
+    "markedAll": "Barcha bildirishnomalar oʻqilgan deb belgilandi.",
+    "empty": "Hozircha bildirishnoma yoʻq. Ishingiz baholansa yoki arizangiz boʻyicha qaror chiqsa, shu yerda koʻrinadi.",
+    "emptyPage": "Bundan oldingi bildirishnoma yoʻq.",
+    "new": "Yangi",
+    "unreadCount": "Oʻqilmagan: {count}",
+    "list": "Bildirishnomalar roʻyxati",
+    "pages": "Sahifalar",
+    "more": "Koʻproq",
+    "newest": "Eng yangilariga qaytish",
+    "loading": "Bildirishnomalar yuklanmoqda",
+    "errors": {
+      "unavailable": "Bildirishnomalarni hozir yuklab boʻlmadi. Birozdan keyin qayta urinib koʻring.",
+      "failed": "Amal bajarilmadi. Sahifani yangilab, qayta urinib koʻring."
+    },
+    "kinds": {
+      "registration_approved": "Arizangiz tasdiqlandi — platformaning boʻlimlari siz uchun ochiq.",
+      "observation_graded": "Pedagogik kuzatuv ishingiz baholandi. Natijani koʻring.",
+      "observation_returned": "Pedagogik kuzatuv ishingiz qayta ishlash uchun qaytarildi.",
+      "integration_approved": "Integratsiyalashgan dars rejangiz tasdiqlandi.",
+      "integration_returned": "Integratsiyalashgan dars rejangiz izoh bilan qaytarildi.",
+      "projects_approved": "Loyihangiz tasdiqlandi va eʼlon qilindi.",
+      "projects_changes_requested": "Loyihangizga oʻzgartirish kiritish soʻraldi.",
+      "projects_rejected": "Loyihangiz rad etildi. Sababini loyiha sahifasida koʻring.",
+      "projects_evaluation_passed": "Loyihangiz baholandi: muvaffaqiyatli.",
+      "projects_evaluation_revise": "Loyihangiz baholandi: qayta ishlash kerak.",
+      "projects_invited": "Sizni loyihaga hammuallif sifatida taklif qilishdi.",
+      "practice_enrolled": "Siz pedagogik amaliyotga biriktirildingiz.",
+      "practice_accepted": "Amaliyot ishingiz qabul qilindi: {item}.",
+      "practice_returned": "Amaliyot ishingiz izoh bilan qaytarildi: {item}.",
+      "practice_assessment_confirmed": "Amaliyot boʻyicha yakuniy bahoingiz tasdiqlandi.",
+      "practice_assessment_returned": "Siz qoʻygan amaliyot bahosi qayta koʻrib chiqish uchun qaytarildi.",
+      "experts_assigned": "Sizga «{module}» boʻyicha ishlarni tekshirish biriktirildi.",
+      "other": "Sizga taalluqli yangi oʻzgarish bor."
+    },
+    "items": {
+      "entry": "kundalik yozuvi",
+      "lesson": "dars ishlanmasi",
+      "submission": "topshiriq",
+      "portfolio": "portfolio ishi",
+      "report": "yakuniy hisobot",
+      "other": "ish"
+    },
+    "modules": {
+      "pedagogical_observation": "Pedagogik kuzatuv",
+      "innovative_lessons": "Innovatsion darslar",
+      "linguistic_knowledge": "Lingvistik bilimlar",
+      "project_learning": "Loyiha ishlari",
+      "practice_portfolio": "Pedagogik amaliyot",
+      "other": "PILLA"
+    }
   }
 }

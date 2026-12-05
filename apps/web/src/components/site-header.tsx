@@ -4,6 +4,7 @@ import { LOCALE_SHORT_NAMES } from "@/i18n/locale-names";
 import { Link } from "@/i18n/navigation";
 import { LocaleSwitcher } from "./locale-switcher";
 import { Logo } from "./logo";
+import { NotificationsNavLink } from "./notifications/notifications";
 import { ThemeToggle } from "./theme-toggle";
 
 const SECTIONS = ["modules", "research"] as const;
@@ -12,7 +13,7 @@ const SECTIONS = ["modules", "research"] as const;
  * Sarlavha uch ko'rinishda:
  * - `site` — ochiq sayt: bo'limlar, kirish va ro'yxatdan o'tish;
  * - `auth` — kirish va ro'yxatdan o'tish sahifalari: faqat brend, til va mavzu;
- * - `app` — hisob sahifalari: brend, xabarlar (o'qilmaganlar soni mijozda so'raladi), til, mavzu va chiqish.
+ * - `app` — hisob sahifalari: brend, bildirishnomalar va xabarlar (o'qilmaganlar soni mijozda so'raladi), til, mavzu va chiqish.
  * Sarlavha seansni o'qimaydi (sahifa oldindan tayyorlanadi): kim kirganini sahifaning o'zi biladi.
  */
 export function SiteHeader({ variant = "site" }: { variant?: "site" | "auth" | "app" }) {
@@ -40,7 +41,7 @@ export function SiteHeader({ variant = "site" }: { variant?: "site" | "auth" | "
       >
         {t("Common.skipToContent")}
       </a>
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5 sm:px-8">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-3 sm:px-8">
         <Link href={variant === "app" ? "/app" : "/"} className="inline-flex h-11 items-center rounded-md">
           <Logo name={t("Common.brand")} />
           <span className="sr-only">{t("Common.home")}</span>
@@ -65,7 +66,7 @@ export function SiteHeader({ variant = "site" }: { variant?: "site" | "auth" | "
           </nav>
         )}
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           {/* Kompyuter va planshet: til va mavzu sarlavhaning o'zida. */}
           <div className="hidden items-center gap-2 md:flex">
             <LocaleSwitcher />
@@ -88,6 +89,7 @@ export function SiteHeader({ variant = "site" }: { variant?: "site" | "auth" | "
               </Link>
             </>
           )}
+          {variant === "app" && <NotificationsNavLink />}
           {variant === "app" && <ChatNavLink />}
           {variant === "app" && <div className="hidden md:block">{signOut}</div>}
 

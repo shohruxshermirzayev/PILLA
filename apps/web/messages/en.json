@@ -2911,5 +2911,62 @@
       "failed": "Couldn't upload the file. Try again."
     },
     "unreadSr": "unread"
+  },
+  "Notifications": {
+    "title": "Notifications",
+    "nav": "Notifications",
+    "unreadSr": "unread",
+    "intro": "Changes that concern you: decisions on your application, your work and your projects, and new review assignments. Chat messages are not shown here — they are in Messages.",
+    "markAll": "Mark all as read",
+    "markedAll": "All notifications are marked as read.",
+    "empty": "No notifications yet. When your work is graded or your application is decided, it will appear here.",
+    "emptyPage": "There are no earlier notifications.",
+    "new": "New",
+    "unreadCount": "Unread: {count}",
+    "list": "Notification list",
+    "pages": "Pages",
+    "more": "Show more",
+    "newest": "Back to the newest",
+    "loading": "Loading notifications",
+    "errors": {
+      "unavailable": "Notifications could not be loaded right now. Please try again shortly.",
+      "failed": "The action failed. Refresh the page and try again."
+    },
+    "kinds": {
+      "registration_approved": "Your application was approved — the platform sections are now open to you.",
+      "observation_graded": "Your pedagogical observation was graded. See the result.",
+      "observation_returned": "Your pedagogical observation was returned for revision.",
+      "integration_approved": "Your integrated lesson plan was approved.",
+      "integration_returned": "Your integrated lesson plan was returned with comments.",
+      "projects_approved": "Your project was approved and published.",
+      "projects_changes_requested": "Changes were requested for your project.",
+      "projects_rejected": "Your project was rejected. See the reason on the project page.",
+      "projects_evaluation_passed": "Your project was evaluated: passed.",
+      "projects_evaluation_revise": "Your project was evaluated: needs revision.",
+      "projects_invited": "You were invited to join a project as a co-author.",
+      "practice_enrolled": "You were enrolled in a teaching practice.",
+      "practice_accepted": "Your practice work was accepted: {item}.",
+      "practice_returned": "Your practice work was returned with comments: {item}.",
+      "practice_assessment_confirmed": "Your final practice grade was confirmed.",
+      "practice_assessment_returned": "The practice grade you gave was returned for review.",
+      "experts_assigned": "You were assigned to review work in «{module}».",
+      "other": "There is a new change that concerns you."
+    },
+    "items": {
+      "entry": "diary entry",
+      "lesson": "lesson plan",
+      "submission": "assignment",
+      "portfolio": "portfolio item",
+      "report": "final report",
+      "other": "work"
+    },
+    "modules": {
+      "pedagogical_observation": "Pedagogical observation",
+      "innovative_lessons": "Innovative lessons",
+      "linguistic_knowledge": "Linguistic knowledge",
+      "project_learning": "Projects",
+      "practice_portfolio": "Teaching practice",
+      "other": "PILLA"
+    }
   }
 }
