@@ -129,6 +129,9 @@ describe('L-1 yozma javoblar', () => {
     // Navbat: Expert faqat o'z muassasasidagi talabani ko'radi; Admin — hammasini.
     const expertQueue = await as(w.expert, () => db.query<{ id: string; first_name: string }>("select id, first_name from public.lg_essay_queue('submitted', 100)"));
     expect(expertQueue.map((r) => r.id)).toEqual([essay.id]);
+    // Bitta ish (ko'rib chiqish sahifasi): o'ziniki — topiladi, begona muassasaniki — yo'q.
+    expect(await as(w.expert, () => db.query('select id from public.lg_essay_queue(null, 1, $1)', [essay.id]))).toEqual([{ id: essay.id }]);
+    expect(await as(w.expert, () => db.query('select id from public.lg_essay_queue(null, 1, $1)', [foreign.id]))).toEqual([]);
     expect(await as(w.admin, () => db.query("select id from public.lg_essay_queue('submitted', 100)"))).toHaveLength(2);
     expect(await as(w.outsider, () => db.query("select id from public.lg_essay_queue('submitted', 100)"))).toEqual([]);
     expect(await as(w.student, () => db.query("select id from public.lg_essay_queue(null, 100)"))).toEqual([]);

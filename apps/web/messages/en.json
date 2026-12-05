@@ -1422,7 +1422,9 @@
       "home": "Sections",
       "mistakes": "Mistakes notebook",
       "manage": "Content",
-      "tests": "Tests"
+      "tests": "Tests",
+      "essays": "Written work",
+      "review": "Review"
     },
     "sections": {
       "alphabet": "Alphabet and writing",
@@ -1786,6 +1788,121 @@
       "testAverage": "Test average",
       "lastActive": "Last active",
       "testAccount": "test account"
+    },
+    "essays": {
+      "title": "Written work",
+      "intro": "Read the task and write your answer. An expert reads it and either accepts it or returns it with feedback. There are no points, and AI does not grade.",
+      "reviewLink": "Review students' written work",
+      "empty": "No written tasks yet. They appear here once an expert prepares them and an administrator publishes them.",
+      "words": "{min}–{max} words",
+      "notStarted": "Not started",
+      "back": "Written work",
+      "draftPreview": "This task is not published — you are seeing it as an editor. Students can't see it.",
+      "criteria": "What the expert looks for",
+      "attempts": "Your answers",
+      "pending": "Your answer was sent to the expert. You'll get a notification when it's reviewed.",
+      "acceptedFinal": "Your work was accepted. This task is complete.",
+      "write": "Write your answer",
+      "rewrite": "Write again",
+      "attempt": "Attempt {attempt}",
+      "wordCount": "{count, plural, one {# word} other {# words}}",
+      "showText": "Show text",
+      "feedback": "Expert feedback",
+      "status": {
+        "submitted": "In review",
+        "accepted": "Accepted",
+        "returned": "Returned"
+      },
+      "compose": {
+        "label": "Your answer",
+        "labelAgain": "Your answer (attempt {attempt})",
+        "hint": "{min} to {max} words. Take the expert's feedback into account.",
+        "count": "{count} words ({min}–{max})",
+        "humanOnly": "Only an expert reviews your work. You can't edit the text after sending.",
+        "sending": "Sending…",
+        "submit": "Send to expert"
+      },
+      "review": {
+        "title": "Decision",
+        "text": "Student's text",
+        "history": "Earlier attempts",
+        "humanOnly": "You make the decision. There are no points; the student sees your feedback.",
+        "decision": "Decision",
+        "decisions": {
+          "accepted": "Accept",
+          "returned": "Return for revision"
+        },
+        "decisionHints": {
+          "accepted": "The work meets the requirements. The student won't rewrite this task.",
+          "returned": "The student reads your feedback and sends a new attempt."
+        },
+        "feedback": "Feedback to the student",
+        "feedbackHint": "Say what works and what to fix — be specific (at least 3 characters).",
+        "saving": "Saving…",
+        "submit": "Save decision"
+      },
+      "queue": {
+        "title": "Review written work",
+        "intro": "Written work from students assigned to you (administrators see all). The oldest submission comes first.",
+        "filter": "By status",
+        "tabs": {
+          "submitted": "Waiting",
+          "accepted": "Accepted",
+          "returned": "Returned"
+        },
+        "empty": {
+          "submitted": "Nothing is waiting for review.",
+          "accepted": "No accepted work yet.",
+          "returned": "No returned work yet."
+        },
+        "done": {
+          "accepted": "Work accepted. The student has been notified.",
+          "returned": "Work returned with feedback. The student has been notified."
+        },
+        "unnamed": "Unnamed student",
+        "back": "Back to queue"
+      },
+      "form": {
+        "new": "New written task",
+        "edit": "Written task",
+        "intro": "An administrator publishes the draft. An expert reads each answer and accepts it or returns it with feedback — no points.",
+        "readonly": "A published task can't be edited. To change it, an administrator must move it back to draft (only if there are no answers yet).",
+        "studentView": "Page the student sees",
+        "lectureHint": "Optional: which topic the task belongs to.",
+        "prompt": "Task",
+        "promptHint": "What the student should write about. 10–4000 characters.",
+        "criteria": "What the expert looks for",
+        "criteriaHint": "Shown to students: for example, coherence, spelling, examples. Not an official rubric.",
+        "words": "Word count",
+        "wordsHint": "Minimum 0–2000, maximum 20–5000; the minimum must be lower than the maximum.",
+        "minWords": "Minimum",
+        "maxWords": "Maximum"
+      },
+      "manage": {
+        "title": "Written tasks",
+        "new": "New written task",
+        "empty": "No written tasks yet."
+      },
+      "errors": {
+        "notFound": "Not found, or you don't have access.",
+        "invalidState": "This action isn't available in the current state.",
+        "stale": "This task was changed in another window. Refresh the page.",
+        "invalid": "Some data is invalid. Check the fields.",
+        "failed": "Not saved. Try again in a moment.",
+        "pending": "Your previous answer hasn't been reviewed yet. You can write again after the decision.",
+        "accepted": "Your work on this task has already been accepted.",
+        "reviewed": "This work has already been reviewed.",
+        "hasAnswers": "Students have already answered — the task can't go back to draft. Archive it instead.",
+        "body": "Write your answer.",
+        "words": "The word count is outside the allowed range.",
+        "feedback": "Feedback must be 3–4000 characters.",
+        "decision": "Choose a decision.",
+        "section": "Choose a section.",
+        "lecture": "The topic doesn't belong to this section.",
+        "title": "The title must be 3–200 characters.",
+        "prompt": "The task must be 10–4000 characters.",
+        "criteria": "Requirements must not exceed 4000 characters."
+      }
     }
   },
   "Projects": {
@@ -3113,6 +3230,8 @@
       "practice_assessment_confirmed": "Your final practice grade was confirmed.",
       "practice_assessment_returned": "The practice grade you gave was returned for review.",
       "experts_assigned": "You were assigned to review work in «{module}».",
+      "linguistics_essay_accepted": "Your written work was accepted.",
+      "linguistics_essay_returned": "Your written work was returned with feedback. Read it and write again.",
       "other": "There is a new change that concerns you."
     },
     "items": {

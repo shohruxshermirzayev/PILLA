@@ -5,6 +5,7 @@ import { FormSkeleton } from "@/components/auth/auth-page";
 import { LinguisticsNav, Notice, pageClass, primaryButton, quietButton, sectionTitleClass, StatusBadge, titleClass } from "@/components/linguistics/ui";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { Link } from "@/i18n/navigation";
+import { loadEssayManageList } from "@/lib/linguistics/essays";
 import { type Exercise, loadManageList, requireLinguisticsUser } from "@/lib/linguistics/server";
 import { SECTIONS } from "@/lib/linguistics/shared";
 
@@ -29,8 +30,8 @@ async function Manage({ params, searchParams }: { params: PageProps<"/[locale]/l
   const { locale: requested } = await params;
   const access = await requireLinguisticsUser(requested, "editor");
   if ("unavailable" in access) return <LinguisticsUnavailable />;
-  const loaded = await loadManageList(access.session);
-  if (!loaded.ok) return <LinguisticsUnavailable />;
+  const [loaded, essays] = await Promise.all([loadManageList(access.session), loadEssayManageList(access.session)]);
+  if (!loaded.ok || !essays.ok) return <LinguisticsUnavailable />;
   const t = await getTranslations("Linguistics");
   const search = await searchParams;
   const { lectures, exercises, tests } = loaded.value;
@@ -52,6 +53,9 @@ async function Manage({ params, searchParams }: { params: PageProps<"/[locale]/l
           </Link>
           <Link href="/linguistics/manage/tests/new" className={quietButton}>
             {t("manage.newTest")}
+          </Link>
+          <Link href="/linguistics/manage/essays/new" className={quietButton}>
+            {t("essays.manage.new")}
           </Link>
           {access.canManage && (
             <Link href="/linguistics/manage/progress" className={quietButton}>
@@ -83,6 +87,28 @@ async function Manage({ params, searchParams }: { params: PageProps<"/[locale]/l
                   {item.lectureId ? t("tests.scopes.topic") : item.section ? t(`sections.${item.section}`) : t("tests.scopes.general")}
                   {" · "}
                   {t(`tests.purposes.${item.purpose}`)}
+                  <StatusBadge status={item.status} />
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      <section aria-labelledby="lg-manage-essays" className="mt-10">
+        <h2 id="lg-manage-essays" className={sectionTitleClass}>
+          {t("essays.manage.title")}
+        </h2>
+        {essays.value.length === 0 ? (
+          <p className="mt-4 text-muted">{t("essays.manage.empty")}</p>
+        ) : (
+          <ul className="mt-4 grid gap-2">
+            {essays.value.map((item) => (
+              <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3">
+                <Link href={`/linguistics/manage/essays/${item.id}`} className="min-w-0 font-medium break-words underline-offset-4 hover:underline">
+                  {item.title}
+                </Link>
+                <span className="flex flex-wrap items-center gap-3 text-sm text-muted">
+                  {t(`sections.${item.section}`)}
                   <StatusBadge status={item.status} />
                 </span>
               </li>

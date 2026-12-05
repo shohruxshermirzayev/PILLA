@@ -146,7 +146,7 @@ const EXPECTED_FUNCTION_GRANTS = [
   'authenticated: lg_delete_exercise(uuid)',
   'authenticated: lg_delete_lecture(uuid)',
   'authenticated: lg_delete_test(uuid)',
-  'authenticated: lg_essay_queue(text, integer)',
+  'authenticated: lg_essay_queue(text, integer, uuid)',
   'authenticated: lg_exercise_explanation(uuid)',
   'authenticated: lg_exercise_key(uuid)',
   'authenticated: lg_mark_lecture(uuid, boolean)',

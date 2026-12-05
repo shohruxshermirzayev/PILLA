@@ -265,7 +265,7 @@ $$;
 -- ---------------------------------------------------------------------------------------------
 -- 4. Ko'rib chiqish: navbat va qaror (biriktirilgan Expert yoki Admin; o'z ishini emas).
 -- ---------------------------------------------------------------------------------------------
-create function public.lg_essay_queue(p_status text default 'submitted', p_limit integer default 100)
+create function public.lg_essay_queue(p_status text default 'submitted', p_limit integer default 100, p_essay uuid default null)
 returns table (
   id uuid,
   task_id uuid,
@@ -294,6 +294,7 @@ as $$
   where (select auth.uid()) is not null
     and private.lg_can_review_essay(e.student_id)
     and (p_status is null or e.status = p_status)
+    and (p_essay is null or e.id = p_essay)
   order by case when e.status = 'submitted' then e.submitted_at end asc nulls last, e.reviewed_at desc nulls last
   limit least(greatest(coalesce(p_limit, 100), 1), 200);
 $$;
@@ -341,12 +342,12 @@ $$;
 revoke all on function public.lg_save_essay_task(uuid, integer, text, uuid, text, text, text, integer, integer) from public, anon;
 revoke all on function public.lg_set_essay_task_status(uuid, text) from public, anon;
 revoke all on function public.lg_submit_essay(uuid, text) from public, anon;
-revoke all on function public.lg_essay_queue(text, integer) from public, anon;
+revoke all on function public.lg_essay_queue(text, integer, uuid) from public, anon;
 revoke all on function public.lg_review_essay(uuid, text, text) from public, anon;
 grant execute on function public.lg_save_essay_task(uuid, integer, text, uuid, text, text, text, integer, integer) to authenticated;
 grant execute on function public.lg_set_essay_task_status(uuid, text) to authenticated;
 grant execute on function public.lg_submit_essay(uuid, text) to authenticated;
-grant execute on function public.lg_essay_queue(text, integer) to authenticated;
+grant execute on function public.lg_essay_queue(text, integer, uuid) to authenticated;
 grant execute on function public.lg_review_essay(uuid, text, text) to authenticated;
 
 comment on table public.lg_essay_tasks is 'L-1 yozma topshiriq (insho). Qoralama — Admin/Expert, nashr — Admin.';

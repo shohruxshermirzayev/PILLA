@@ -98,6 +98,33 @@ describe('sinov hisoblarini tozalash', () => {
     expect(await profileCount(keeper)).toBe(1);
   });
 
+  it("L-1 yozma javoblar: sinov hisoblari yozgan topshiriq, javob va qaror birga o'chadi; boshqalarniki qoladi", async () => {
+    const admin = await createProfile(db, { status: 'active' });
+    const learner = await createProfile(db, { status: 'active' });
+    const keeper = await createProfile(db, { status: 'active' });
+    const task = (author: string, title: string) =>
+      db
+        .query<{ id: string }>(
+          "insert into public.lg_essay_tasks (section, title, prompt, status, created_by, updated_by) values ('text', $2, 'Qisqa insho yozing, kamida bir gap.', 'published', $1, $1) returning id",
+          [author, title],
+        )
+        .then((r) => r[0]!.id);
+    const ours = await task(admin, 'Sinov topshirigi');
+    const theirs = await task(keeper, 'Qoladigan topshiriq');
+    await db.query(
+      "insert into public.lg_essays (task_id, student_id, attempt, body, word_count, status, reviewer_id, reviewed_at, feedback) values ($1, $2, 1, 'matn', 1, 'returned', $3, now(), 'izoh')",
+      [theirs, learner, keeper],
+    );
+    await db.query("insert into public.lg_essays (task_id, student_id, attempt, body, word_count) values ($1, $2, 1, 'matn', 1)", [ours, keeper]);
+
+    await run([admin, learner]);
+    expect(await profileCount(admin)).toBe(0);
+    expect(await profileCount(learner)).toBe(0);
+    expect(await db.query('select title from public.lg_essay_tasks where id = any($1::uuid[])', [[ours, theirs]])).toEqual([{ title: 'Qoladigan topshiriq' }]);
+    expect(await db.query('select 1 from public.lg_essays')).toEqual([]);
+    expect(await profileCount(keeper)).toBe(1);
+  });
+
   it("ixtiyoriy jadval yo'q bo'lsa (migratsiyasi qo'llanmagan) shu qadam o'tkazib yuboriladi, qolganlari ishlaydi", async () => {
     const id = await createProfile(db, { status: 'active' });
     await db.query('drop view public.security_events_masked');

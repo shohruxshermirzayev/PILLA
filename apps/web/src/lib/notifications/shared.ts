@@ -34,6 +34,8 @@ export const NOTIFICATION_KINDS = [
   "practice.assessment_confirmed",
   "practice.assessment_returned",
   "experts.assigned",
+  "linguistics.essay_accepted",
+  "linguistics.essay_returned",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 type Underscored<K extends string> = K extends `${infer A}.${infer B}` ? `${A}_${B}` : K;
