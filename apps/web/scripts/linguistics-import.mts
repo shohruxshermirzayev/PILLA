@@ -8,7 +8,8 @@
 //   2. Ruxsat berilgan foydalanuvchi (Admin yoki L moduliga biriktirilgan Expert) o'z seansi bilan kiradi: hamma yozish
 //      UI bilan bir xil baza funksiyalari orqali (`lg_save_*`), ruxsat va audit bazada. Maxfiy kalit (service role)
 //      ishlatilmaydi. Login va parol muhit o'zgaruvchilaridan olinadi va hech qayerga chiqarilmaydi:
-//      LG_IMPORT_USERNAME, LG_IMPORT_PASSWORD; baza manzili — NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY.
+//      LG_IMPORT_USERNAME, LG_IMPORT_PASSWORD; baza manzili va ochiq kalit — ilova bilan bir xil `SUPABASE_URL`,
+//      `SUPABASE_PUBLISHABLE_KEY` (`apps/web/.env.local`, src/lib/env.ts).
 //   3. Kod bo'yicha idempotent: yo'q bo'lsa — yangi qoralama; qoralama bo'lsa — yangilanadi; nashr qilingan yoki
 //      arxivdagi kontentga tegilmaydi. Hech narsa nashr qilinmaydi — nashr Admin ekspert tekshiruvidan keyin qiladi.
 //   4. Mavzu testi savollari faqat nashr qilingan mashqlardan bo'ladi (baza qoidasi): mashqlar hali qoralama bo'lsa,
@@ -59,19 +60,20 @@ console.log(`Tekshiruv o'tdi: ${files.length} paket, ${totals.topics} mavzu, ${t
 if (args["dry-run"]) process.exit(0);
 
 // 2. Seans.
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
-const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
+// Ilova muhit nomlari (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`); eski `NEXT_PUBLIC_*` nomlari ham qabul qilinadi.
+const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+const key = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
 const username = process.env.LG_IMPORT_USERNAME ?? "";
 const password = process.env.LG_IMPORT_PASSWORD ?? "";
 if (!url || !key || !username || !password) {
-  console.error("Kerakli muhit o'zgaruvchilari yo'q: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, LG_IMPORT_USERNAME, LG_IMPORT_PASSWORD.");
+  console.error("Kerakli muhit o'zgaruvchilari yo'q: SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, LG_IMPORT_USERNAME, LG_IMPORT_PASSWORD.");
   process.exit(2);
 }
 let origin: URL;
 try {
   origin = new URL(url);
 } catch {
-  console.error("NEXT_PUBLIC_SUPABASE_URL noto'g'ri.");
+  console.error("SUPABASE_URL noto'g'ri.");
   process.exit(2);
 }
 if (!["localhost", "127.0.0.1"].includes(origin.hostname)) {
