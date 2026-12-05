@@ -258,6 +258,12 @@
       },
       "currentPassword": {
         "invalid_current": "Joriy parol notoʻgʻri"
+      },
+      "code": {
+        "required": "Pochtangizga kelgan kodni kiriting.",
+        "invalid": "Kod 6 ta raqamdan iborat.",
+        "expired": "Kod muddati oʻtgan. Yangi kod soʻrang.",
+        "locked": "Urinishlar tugadi. Yangi kod soʻrang."
       }
     },
     "errors": {
@@ -266,7 +272,8 @@
       "RATE_LIMITED": "Urinishlar juda koʻp. {minutes} daqiqadan keyin qayta urinib koʻring.",
       "UNAVAILABLE": "Xizmat vaqtincha ishlamayapti. Birozdan keyin qayta urinib koʻring.",
       "INTERNAL": "Kutilmagan xato yuz berdi. Qayta urinib koʻring.",
-      "INVALID_RECOVERY": "Foydalanuvchi nomi yoki tiklash kodi notoʻgʻri, yoki kod eskirgan. Administratordan yangi kod soʻrang."
+      "INVALID_RECOVERY": "Foydalanuvchi nomi yoki tiklash kodi notoʻgʻri, yoki kod eskirgan. Administratordan yangi kod soʻrang.",
+      "EMAIL_NOT_VERIFIED": "Email tasdigʻi muddati tugadi (30 daqiqa). Emailni qayta tasdiqlang — kiritgan maʼlumotlaringizni qaytadan yozishingiz kerak boʻladi."
     },
     "recover": {
       "metaTitle": "Parolni tiklash",
@@ -280,6 +287,38 @@
     "shell": {
       "title": "Qurtdan kapalakkacha",
       "body": "Ipak qurti pilla oʻraydi, pilladan kapalak uchadi. PILLA — talabadan boshlangʻich taʼlim pedagogigacha boʻlgan yoʻl: kuzatuv, integratsiya, lingvistika, loyihalar va amaliyot."
+    },
+    "signup": {
+      "steps": {
+        "label": "Roʻyxatdan oʻtish bosqichlari",
+        "email": "Email",
+        "code": "Tasdiqlash",
+        "details": "Maʼlumotlar",
+        "done": "bajarildi"
+      },
+      "email": {
+        "title": "Elektron pochtangiz",
+        "body": "Pochtangizga 6 raqamli tasdiqlash kodi yuboramiz. Email hisobingizga biriktiriladi: xabarnomalar va hisobni tiklash uchun.",
+        "submit": "Davom etish",
+        "pending": "Yuborilmoqda…"
+      },
+      "code": {
+        "title": "Kodni kiriting",
+        "body": "{email} manziliga 6 raqamli kod yubordik. Kod 10 daqiqa amal qiladi.",
+        "label": "Tasdiqlash kodi",
+        "hint": "Xat kelmasa, «Spam» jildini tekshiring yoki kodni qayta yuboring.",
+        "submit": "Tasdiqlash",
+        "pending": "Tekshirilmoqda…",
+        "resend": "Kodni qayta yuborish",
+        "resent": "Yangi kod yuborildi. Avvalgi kod endi ishlamaydi.",
+        "change": "Boshqa email kiritish",
+        "wrong": "Kod notoʻgʻri. Yana {attempts, plural, one {# ta urinish} other {# ta urinish}} qoldi."
+      },
+      "details": {
+        "verified": "Email tasdiqlandi",
+        "unverified": "Email (keyinroq tasdiqlanadi)",
+        "change": "Oʻzgartirish"
+      }
     }
   },
   "Account": {
@@ -3368,6 +3407,19 @@
       "title": "AI mentor",
       "body": "Savolingizga mutaxassis agentlar javob beradi, auditor tekshiradi. Rasmiy baho emas.",
       "link": "Mentorni ochish"
+    }
+  },
+  "Email": {
+    "signup": {
+      "code": {
+        "subject": "PILLA: email tasdiqlash kodi",
+        "body": "Assalomu alaykum!\n\nPILLA platformasida roʻyxatdan oʻtish uchun tasdiqlash kodi:\n\n{code}\n\nKod 10 daqiqa amal qiladi. Uni hech kimga aytmang: PILLA xodimlari bu kodni hech qachon soʻramaydi.\n\nAgar siz roʻyxatdan oʻtmayotgan boʻlsangiz, bu xatni eʼtiborsiz qoldiring."
+      },
+      "taken": {
+        "subject": "PILLA: bu email bilan hisob mavjud",
+        "body": "Assalomu alaykum!\n\nKimdir (ehtimol, siz) PILLA platformasida shu email bilan roʻyxatdan oʻtmoqchi boʻldi. Bu email bilan hisob allaqachon mavjud, shuning uchun tasdiqlash kodi yuborilmadi.\n\nHisobingizga foydalanuvchi nomingiz bilan kiring. Parolni unutgan boʻlsangiz, administratordan tiklash kodini soʻrang.\n\nAgar bu siz boʻlmasangiz, xatni eʼtiborsiz qoldiring: hisobingizda hech narsa oʻzgarmadi.",
+        "link": "Kirish sahifasi: {url}"
+      }
     }
   }
 }

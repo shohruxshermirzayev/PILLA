@@ -5,6 +5,7 @@ import cyrl from "../../messages/uz-Cyrl.json";
 import uz from "../../messages/uz.json";
 import { expectNoAxeViolations } from "./support/axe";
 import { TestAccounts } from "./support/accounts";
+import { confirmEmail, mailsTo, mailText, signupCode } from "./support/signup";
 
 /**
  * Ro'yxatdan o'tish va kirish — haqiqiy brauzerda, yig'ilgan ilova va haqiqiy Supabase bilan.
@@ -23,6 +24,7 @@ test.afterAll(async () => {
 /** Ro'yxatdan o'tish formasini to'ldirib yuboradi (o'zbek tilida). */
 async function register(page: Page, username: string, overrides: { group?: string; studyForm?: "full_time" | "part_time" | "evening" } = {}) {
   await page.goto("/uz/register");
+  await confirmEmail(page, emailFor(username));
   await page.getByLabel(f.username.label, { exact: true }).fill(username);
   await page.getByLabel(f.password.label, { exact: true }).fill(accounts.password);
   await page.getByLabel(f.passwordConfirm.label, { exact: true }).fill(accounts.password);
@@ -39,6 +41,9 @@ async function register(page: Page, username: string, overrides: { group?: strin
   await page.getByRole("button", { name: uz.Auth.register.submit }).click();
   await expect(page).toHaveURL(/\/uz\/app$/);
 }
+
+/** Username'dan email: `br_flow_<qo'shimcha>` → `br-flow-<qo'shimcha>@pilla.test` (tozalashda shu andoza bilan o'chiriladi). */
+const emailFor = (username: string) => `${username.replace(/_/g, "-")}@pilla.test`;
 
 async function signIn(page: Page, username: string, password: string) {
   await page.goto("/uz/login");
@@ -58,6 +63,9 @@ test("ro'yxatdan o'tish → ariza holati → chiqish → qayta kirish", async ({
   // Ta'lim shakli arizada saqlangan va o'z nomi bilan ko'rsatiladi.
   await expect(summary.getByText(f.studyForm.options.full_time, { exact: true })).toBeVisible();
   expect(await accounts.status(username)).toBe("pending");
+  // Email kod bilan tasdiqlangan: profilga tasdiqlangan holda yozilgan; bir martalik chipta cookie'si o'chirilgan.
+  expect(await accounts.profileEmail(username)).toEqual({ email: emailFor(username), verified: true });
+  expect((await page.context().cookies()).filter((cookie) => cookie.name.endsWith("-signup") || cookie.name === "pilla-signup")).toEqual([]);
 
   // Seans cookie'si brauzer skriptiga yopiq (HttpOnly).
   const session = (await page.context().cookies()).filter((cookie) => cookie.name.startsWith("pilla-session"));
@@ -85,6 +93,7 @@ test("ro'yxatdan o'tish → ariza holati → chiqish → qayta kirish", async ({
 
 test("bo'sh forma: xabar o'zbekcha, birinchi xatoli maydon belgilanadi va fokus oladi", async ({ page }) => {
   await page.goto("/uz/register");
+  await confirmEmail(page, accounts.email("empty"));
   await page.getByRole("button", { name: uz.Auth.register.submit }).click();
 
   await expect(page.locator("form [role=alert]")).toContainText(uz.Auth.errors.INVALID_INPUT);
@@ -104,6 +113,7 @@ test("bo'sh forma: xabar o'zbekcha, birinchi xatoli maydon belgilanadi va fokus 
 test("noto'g'ri qiymatlardan keyin kiritilganlar saqlanadi; parol javobga ham, formaga ham qaytmaydi", async ({ page }) => {
   const secret = `Maxfiy-Parol-${accounts.suffix}`;
   await page.goto("/uz/register");
+  await confirmEmail(page, accounts.email("keep"));
   await page.getByLabel(f.username.label, { exact: true }).fill(accounts.username("keep"));
   await page.getByLabel(f.password.label, { exact: true }).fill(secret);
   await page.getByLabel(f.passwordConfirm.label, { exact: true }).fill(`${secret}-boshqa`);
@@ -130,6 +140,7 @@ test("noto'g'ri qiymatlardan keyin kiritilganlar saqlanadi; parol javobga ham, f
 test("band foydalanuvchi nomi yozilgan zahoti aytiladi; bo'sh nom tasdiqlanadi", async ({ page }) => {
   const taken = await accounts.admin();
   await page.goto("/uz/register");
+  await confirmEmail(page, accounts.email("taken-name"));
   const field = page.getByLabel(f.username.label, { exact: true });
   await field.fill(taken.toUpperCase());
   await expect(page.getByText(uz.Auth.fieldErrors.username.taken)).toBeVisible();
@@ -237,8 +248,8 @@ test("formalar tanlangan tilda: rus, ingliz va oʻzbek kirill", async ({ page })
   ] as const) {
     await page.goto(`/${locale}/register`);
     await expect(page.getByRole("heading", { level: 1, name: messages.Auth.register.title })).toBeVisible();
-    await expect(page.getByLabel(messages.Auth.fields.username.label, { exact: true })).toBeVisible();
-    await page.getByRole("button", { name: messages.Auth.register.submit }).click();
+    await expect(page.getByLabel(messages.Auth.fields.email.label, { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: messages.Auth.signup.email.submit }).click();
     await expect(page.locator("form [role=alert]")).toContainText(messages.Auth.errors.INVALID_INPUT);
     await expect(page.locator("html")).toHaveAttribute("lang", locale);
   }
@@ -250,4 +261,135 @@ test("bosh sahifadan ro'yxatdan o'tish va kirish sahifalariga o'tiladi", async (
   await expect(page).toHaveURL(/\/uz\/register$/);
   await page.getByRole("main").getByRole("link", { name: uz.Auth.register.signInLink }).click();
   await expect(page).toHaveURL(/\/uz\/login$/);
+});
+
+test.describe("email kodi", () => {
+  const c = uz.Auth.signup;
+  const wrongText = (left: number) => c.code.wrong.replace("{attempts, plural, one {# ta urinish} other {# ta urinish}}", `${left} ta urinish`);
+
+  test("noto'g'ri kod: qolgan urinishlar aytiladi; qayta yuborilgan kod eskisini yopadi; to'g'ri kod bilan ma'lumotlar bosqichi", async ({ page }) => {
+    const email = accounts.email("otp");
+    await page.goto("/uz/register");
+    const steps = page.getByRole("list", { name: c.steps.label });
+    await expect(steps.locator("[aria-current=step]")).toContainText(c.steps.email);
+
+    // Bo'sh va noto'g'ri email — server xatosi maydonga bog'langan.
+    await page.getByRole("button", { name: c.email.submit }).click();
+    const field = page.getByLabel(f.email.label, { exact: true });
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    await expect(field).toBeFocused();
+    await field.fill("emas-email");
+    await page.getByRole("button", { name: c.email.submit }).click();
+    await expect(page.getByText(uz.Auth.fieldErrors.email.invalid)).toBeVisible();
+
+    await page.getByLabel(f.email.label, { exact: true }).fill(email.toUpperCase());
+    await page.getByRole("button", { name: c.email.submit }).click();
+    await expect(page.getByRole("heading", { name: c.code.title })).toBeFocused();
+    await expect(steps.locator("[aria-current=step]")).toContainText(c.steps.code);
+    await expect(page.getByText(c.code.body.replace("{email}", email))).toBeVisible();
+    const first = await signupCode(email);
+    const mail = await mailText((await mailsTo(email))[0]!.ID);
+    expect(mail).toContain(first);
+    await expectNoAxeViolations(page);
+
+    const code = page.getByLabel(c.code.label, { exact: true });
+    await code.fill(first === "000000" ? "111111" : "000000");
+    await page.getByRole("button", { name: c.code.submit }).click();
+    await expect(page.getByText(wrongText(4))).toBeVisible();
+    await expect(page.getByLabel(c.code.label, { exact: true })).toHaveAttribute("aria-invalid", "true");
+    await expectNoAxeViolations(page);
+
+    // Qayta yuborish 60 soniyadan keyin: hozir — cheklov xabari (necha daqiqa kutish).
+    await page.getByRole("button", { name: c.code.resend }).click();
+    await expect(page.getByRole("alert").filter({ hasText: uz.Auth.errors.RATE_LIMITED.replace("{minutes}", "1") })).toBeVisible();
+    // Vaqt o'tganini bazada belgilaymiz (60 soniya kutmaslik uchun) — so'ng yangi kod keladi, eskisi ishlamaydi.
+    await accounts.query("update private.signup_email_codes set created_at = created_at - interval '61 seconds' where email = $1", [email]);
+    await page.getByRole("button", { name: c.code.resend }).click();
+    await expect(page.getByText(c.code.resent)).toBeVisible();
+    const second = await signupCode(email, 2);
+    if (second !== first) {
+      await page.getByLabel(c.code.label, { exact: true }).fill(first);
+      await page.getByRole("button", { name: c.code.submit }).click();
+      await expect(page.getByLabel(c.code.label, { exact: true })).toHaveAttribute("aria-invalid", "true");
+    }
+    await page.getByLabel(c.code.label, { exact: true }).fill(`${second.slice(0, 3)} ${second.slice(3)}`);
+    await page.getByRole("button", { name: c.code.submit }).click();
+    await expect(page.getByText(c.details.verified)).toBeVisible();
+    await expect(page.getByText(email, { exact: true })).toBeVisible();
+    await expect(steps.locator("[aria-current=step]")).toContainText(c.steps.details);
+
+    // Chipta faqat httpOnly cookie'da — skript o'qiy olmaydi.
+    const ticket = (await page.context().cookies()).filter((cookie) => cookie.name === "pilla-signup");
+    expect(ticket).toHaveLength(1);
+    expect(ticket[0]).toMatchObject({ httpOnly: true, sameSite: "Lax", path: "/" });
+    expect(await page.evaluate(() => document.cookie)).not.toContain("pilla-signup");
+    await expectNoAxeViolations(page);
+
+    // «O'zgartirish» — chipta o'chadi, email bosqichiga qaytiladi.
+    await page.getByRole("button", { name: c.details.change }).click();
+    await expect(page.getByLabel(f.email.label, { exact: true })).toHaveValue(email);
+    expect((await page.context().cookies()).filter((cookie) => cookie.name === "pilla-signup")).toEqual([]);
+  });
+
+  test("band email: sahifadagi javob bir xil (kod bosqichi), lekin xatda kod yo'q — «hisobingiz bor»", async ({ page }) => {
+    const owner = await accounts.activeUser("mailowner");
+    const email = accounts.email("owned");
+    await accounts.query("update public.profiles set email = $2 where id = $1", [await accounts.userId(owner), email]);
+    await page.goto("/uz/register");
+    await page.getByLabel(f.email.label, { exact: true }).fill(email);
+    await page.getByRole("button", { name: c.email.submit }).click();
+    await expect(page.getByRole("heading", { name: c.code.title })).toBeVisible();
+    await expect.poll(async () => (await mailsTo(email)).length, { timeout: 15_000 }).toBe(1);
+    const [message] = await mailsTo(email);
+    expect(message!.Subject).toBe(uz.Email.signup.taken.subject);
+    expect(await mailText(message!.ID)).not.toMatch(/\b[0-9]{6}\b/);
+  });
+
+  test("5 ta noto'g'ri urinishdan keyin kod yopiladi — to'g'ri kod ham qabul qilinmaydi", async ({ page }) => {
+    const email = accounts.email("locked");
+    await page.goto("/uz/register");
+    await page.getByLabel(f.email.label, { exact: true }).fill(email);
+    await page.getByRole("button", { name: c.email.submit }).click();
+    const right = await signupCode(email);
+    const wrong = right === "000000" ? "111111" : "000000";
+    // Har urinishdan keyin o'z javobi kutiladi (aks holda keyingi kod forma yangilanishidan oldin yozilib, o'chib ketadi).
+    for (const left of [4, 3, 2, 1]) {
+      await page.getByLabel(c.code.label, { exact: true }).fill(wrong);
+      await page.getByRole("button", { name: c.code.submit }).click();
+      await expect(page.getByText(wrongText(left))).toBeVisible();
+    }
+    await page.getByLabel(c.code.label, { exact: true }).fill(wrong);
+    await page.getByRole("button", { name: c.code.submit }).click();
+    await expect(page.getByText(uz.Auth.fieldErrors.code.locked)).toBeVisible();
+    await page.getByLabel(c.code.label, { exact: true }).fill(right);
+    const answered = page.waitForResponse((response) => response.request().method() === "POST" && response.url().includes("/uz/register"));
+    await page.getByRole("button", { name: c.code.submit }).click();
+    await answered;
+    await expect(page.getByText(uz.Auth.fieldErrors.code.locked)).toBeVisible();
+    await expect(page.getByText(c.details.verified)).toHaveCount(0);
+  });
+
+  test("chipta muddati o'tsa ariza qabul qilinmaydi — email bosqichiga qaytariladi, hisob yaratilmaydi", async ({ page }) => {
+    const username = accounts.username("lateticket");
+    await page.goto("/uz/register");
+    await confirmEmail(page, emailFor(username));
+    await accounts.query("update private.signup_email_codes set ticket_expires_at = now() - interval '1 second' where email = $1", [emailFor(username)]);
+    await page.getByLabel(f.username.label, { exact: true }).fill(username);
+    await page.getByLabel(f.password.label, { exact: true }).fill(accounts.password);
+    await page.getByLabel(f.passwordConfirm.label, { exact: true }).fill(accounts.password);
+    await page.getByLabel(f.lastName.label, { exact: true }).fill("Karimova");
+    await page.getByLabel(f.firstName.label, { exact: true }).fill("Aziza");
+    await page.getByLabel(f.patronymic.label, { exact: true }).fill("Anvar qizi");
+    await page.getByLabel(f.phone.label, { exact: true }).fill(accounts.phone());
+    await page.getByLabel(f.institution.label, { exact: true }).selectOption({ label: "Namangan davlat universiteti" });
+    await page.getByLabel(f.facultyName.label, { exact: true }).fill("Pedagogika fakulteti");
+    await page.getByLabel(f.specializationName.label, { exact: true }).fill("Boshlangʻich taʼlim");
+    await page.getByLabel(f.studyForm.label, { exact: true }).selectOption("full_time");
+    await page.getByLabel(f.courseYear.label, { exact: true }).selectOption("2");
+    await page.getByLabel(f.groupName.label, { exact: true }).fill("BT-21");
+    await page.getByRole("button", { name: uz.Auth.register.submit }).click();
+    await expect(page.getByRole("alert").filter({ hasText: uz.Auth.errors.EMAIL_NOT_VERIFIED })).toBeVisible();
+    await expect(page.getByLabel(f.email.label, { exact: true })).toBeVisible();
+    expect(await accounts.status(username)).toBeUndefined();
+  });
 });

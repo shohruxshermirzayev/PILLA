@@ -1335,6 +1335,8 @@ describe("ro'yxatdan o'tish va hisoblarni boshqarish", () => {
       expect(after.map((row) => row.signature.split('(')[0])).toEqual(['create_registration', 'normalize_study_form', 'resubmit_registration']);
       expect(await hasColumn()).toBe(true);
 
+      // Yangiroq migratsiya (email kodi, create_registration ning 18 argumentli ko'rinishi) avval qaytariladi: tartib teskari.
+      for (const statement of statements('../rollback/20261208100000_signup_email_codes.down.sql')) await db.query(statement);
       for (const statement of statements('../rollback/20261207110000_profile_study_form.down.sql')) await db.query(statement);
       expect(await hasColumn()).toBe(false);
       expect((await signatures()).map((row) => row.signature)).toEqual([
@@ -1350,6 +1352,7 @@ describe("ro'yxatdan o'tish va hisoblarni boshqarish", () => {
       expect(await statusOf(id)).toBe('pending');
 
       for (const statement of statements('../migrations/20261207110000_profile_study_form.sql')) await db.query(statement);
+      for (const statement of statements('../migrations/20261208100000_signup_email_codes.sql')) await db.query(statement);
       expect(await hasColumn()).toBe(true);
       expect(await signatures()).toEqual(after);
     });

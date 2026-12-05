@@ -50,6 +50,24 @@ const serverEnvSchema = z.object({
    */
   AI_SERVICE_URL: optional(z.url({ protocol: /^https?$/ })),
   AI_INTERNAL_SECRET: optional(z.string().min(32)),
+  /**
+   * Pochta serveri (SMTP): ro'yxatdan o'tishda emailga bir martalik kod. `SMTP_HOST` berilmasa email tasdiqlash
+   * o'chiq — ro'yxatdan o'tish avvalgidek ishlaydi, email tasdiqlanmagan holda saqlanadi. Lokal va sinovda — Supabase
+   * yonidagi Mailpit (`127.0.0.1:54325`, xatlar tashqariga chiqmaydi). Parol faqat serverda.
+   * `SMTP_SECURE`: `tls` — 465-port (to'liq TLS), `starttls` — STARTTLS majburiy (standart), `off` — shifrsiz (faqat lokal).
+   */
+  SMTP_HOST: optional(z.string().min(1).max(253)),
+  SMTP_PORT: optional(z.coerce.number().int().min(1).max(65535)),
+  SMTP_SECURE: optional(z.enum(["tls", "starttls", "off"])),
+  SMTP_USER: optional(z.string().min(1).max(320)),
+  SMTP_PASSWORD: optional(z.string().min(1).max(1024)),
+  /** Yuboruvchi, masalan `PILLA <no-reply@pilla.uz>`. `SMTP_HOST` berilsa majburiy. */
+  SMTP_FROM: optional(z.string().min(3).max(320)),
+  /**
+   * Saytning ommaviy manzili (`https://pilla.uz`): xatlardagi havolalar faqat shundan yasaladi. Berilmasa xatda havola
+   * bo'lmaydi — so'rovning `Host` sarlavhasiga ishonilmaydi (aks holda begona domenga havolali «haqiqiy» xat yuborish mumkin).
+   */
+  SITE_URL: optional(z.url({ protocol: /^https?$/ })),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

@@ -258,6 +258,12 @@
       },
       "currentPassword": {
         "invalid_current": "The current password is incorrect"
+      },
+      "code": {
+        "required": "Enter the code from the email.",
+        "invalid": "The code has 6 digits.",
+        "expired": "The code has expired. Request a new code.",
+        "locked": "No attempts left. Request a new code."
       }
     },
     "errors": {
@@ -266,7 +272,8 @@
       "RATE_LIMITED": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
       "UNAVAILABLE": "The service is temporarily unavailable. Try again a little later.",
       "INTERNAL": "Something unexpected went wrong. Try again.",
-      "INVALID_RECOVERY": "The username or recovery code is wrong, or the code has expired. Ask an administrator for a new code."
+      "INVALID_RECOVERY": "The username or recovery code is wrong, or the code has expired. Ask an administrator for a new code.",
+      "EMAIL_NOT_VERIFIED": "The email confirmation has expired (30 minutes). Confirm your email again; you will need to fill in the form again."
     },
     "recover": {
       "metaTitle": "Password recovery",
@@ -280,6 +287,38 @@
     "shell": {
       "title": "From silkworm to butterfly",
       "body": "A silkworm spins its cocoon, and a butterfly emerges. PILLA is the path from student to primary school teacher: observation, integration, linguistics, projects and practice."
+    },
+    "signup": {
+      "steps": {
+        "label": "Registration steps",
+        "email": "Email",
+        "code": "Confirmation",
+        "details": "Details",
+        "done": "done"
+      },
+      "email": {
+        "title": "Your email",
+        "body": "We will send a 6-digit confirmation code to your email. The email is linked to your account for notifications and account recovery.",
+        "submit": "Continue",
+        "pending": "Sending…"
+      },
+      "code": {
+        "title": "Enter the code",
+        "body": "We sent a 6-digit code to {email}. The code is valid for 10 minutes.",
+        "label": "Confirmation code",
+        "hint": "If the email hasn't arrived, check your spam folder or send the code again.",
+        "submit": "Confirm",
+        "pending": "Checking…",
+        "resend": "Send the code again",
+        "resent": "A new code has been sent. The previous code no longer works.",
+        "change": "Use a different email",
+        "wrong": "Incorrect code. {attempts, plural, one {# attempt} other {# attempts}} left."
+      },
+      "details": {
+        "verified": "Email confirmed",
+        "unverified": "Email (to be confirmed later)",
+        "change": "Change"
+      }
     }
   },
   "Account": {
@@ -3368,6 +3407,19 @@
       "title": "AI mentor",
       "body": "Specialist agents answer your question and an auditor checks it. Not an official grade.",
       "link": "Open mentor"
+    }
+  },
+  "Email": {
+    "signup": {
+      "code": {
+        "subject": "PILLA: email confirmation code",
+        "body": "Hello!\n\nYour confirmation code for registering on PILLA:\n\n{code}\n\nThe code is valid for 10 minutes. Do not share it with anyone: PILLA staff will never ask for this code.\n\nIf you are not registering, you can ignore this email."
+      },
+      "taken": {
+        "subject": "PILLA: an account with this email already exists",
+        "body": "Hello!\n\nSomeone (possibly you) tried to register on PILLA with this email. An account with this email already exists, so no confirmation code was sent.\n\nSign in with your username. If you have forgotten your password, ask an administrator for a recovery code.\n\nIf this wasn't you, ignore this email: nothing has changed in your account.",
+        "link": "Sign-in page: {url}"
+      }
     }
   }
 }

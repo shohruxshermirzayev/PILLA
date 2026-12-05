@@ -309,7 +309,7 @@ const EXPECTED_FUNCTION_GRANTS = [
   'service_role: confirm_email(text)',
   'service_role: consume_email_recovery(text)',
   'service_role: consume_recovery_code(text, text)',
-  'service_role: create_registration(uuid, text, text, text, text, text, uuid, text, text, text, smallint, text, date, text, text, text, text)',
+  'service_role: create_registration(uuid, text, text, text, text, text, uuid, text, text, text, smallint, text, date, text, text, text, text, text)',
   'service_role: email_token_valid(text, text)',
   'service_role: health()',
   'service_role: issue_email_recovery(text)',
@@ -329,6 +329,10 @@ const EXPECTED_FUNCTION_GRANTS = [
   'service_role: record_security_event(uuid, text, text, text, text, jsonb)',
   'service_role: register_device(uuid, text, text, text)',
   'service_role: revoke_user_sessions(uuid)',
+  // Ro'yxatdan o'tishda email kodi va chiptasi — faqat server.
+  'service_role: signup_email_issue(text)',
+  'service_role: signup_email_verify(text, text)',
+  'service_role: signup_ticket_email(text)',
   'service_role: username_available(text)',
 ];
 
@@ -602,6 +606,7 @@ describe('standart himoya: RLS va ruxsatlar', () => {
       { table_name: 'practice_document_settings', rls: true },
       { table_name: 'rate_limits', rls: true },
       { table_name: 'recovery_codes', rls: true },
+      { table_name: 'signup_email_codes', rls: true },
       { table_name: 'video_upload_settings', rls: true },
     ]);
   });

@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import uz from "../../messages/uz.json";
 import { TestAccounts } from "./support/accounts";
+import { confirmEmail, signupCode } from "./support/signup";
 import { expectNoAxeViolations as audit } from "./support/axe";
 
 /**
@@ -20,8 +21,22 @@ for (const scheme of ["light", "dark"] as const) {
   test.describe(`${scheme === "light" ? "yorug'" : "qorong'i"} mavzu`, () => {
     test.use({ colorScheme: scheme });
 
-    test("ro'yxatdan o'tish sahifasi — bo'sh va xatolar ko'rsatilgan holatda", async ({ page }) => {
+    test("ro'yxatdan o'tish: email, kod va ma'lumotlar bosqichlari — bo'sh va xatolar ko'rsatilgan holatda", async ({ page }) => {
       await page.goto("/uz/register");
+      await audit(page);
+      await page.getByRole("button", { name: uz.Auth.signup.email.submit }).click();
+      await expect(page.locator("form [role=alert]")).toBeVisible();
+      await audit(page);
+      const email = accounts.email(`a11y-${scheme}`);
+      await page.getByLabel(uz.Auth.fields.email.label, { exact: true }).fill(email);
+      await page.getByRole("button", { name: uz.Auth.signup.email.submit }).click();
+      await expect(page.getByRole("heading", { name: uz.Auth.signup.code.title })).toBeVisible();
+      await page.getByRole("button", { name: uz.Auth.signup.code.submit }).click();
+      await expect(page.getByLabel(uz.Auth.signup.code.label, { exact: true })).toHaveAttribute("aria-invalid", "true");
+      await audit(page);
+      await page.getByLabel(uz.Auth.signup.code.label, { exact: true }).fill(await signupCode(email));
+      await page.getByRole("button", { name: uz.Auth.signup.code.submit }).click();
+      await expect(page.getByText(uz.Auth.signup.details.verified)).toBeVisible();
       await audit(page);
       await page.getByRole("button", { name: uz.Auth.register.submit }).click();
       await expect(page.locator("form [role=alert]")).toBeVisible();
@@ -68,6 +83,7 @@ for (const scheme of ["light", "dark"] as const) {
 test("hisob sahifasi — ariza ko'rib chiqilmoqda", async ({ page }) => {
   const username = accounts.username("a11y");
   await page.goto("/uz/register");
+  await confirmEmail(page, accounts.email("a11y-pending"));
   const f = uz.Auth.fields;
   await page.getByLabel(f.username.label, { exact: true }).fill(username);
   await page.getByLabel(f.password.label, { exact: true }).fill(accounts.password);

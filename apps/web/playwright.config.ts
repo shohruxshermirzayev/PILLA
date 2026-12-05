@@ -54,6 +54,11 @@ export default defineConfig({
       SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY ?? "",
       // L-2 sinov to'lovi (pul yechilmaydi): ilova uni faqat lokal Supabase bilan yoqadi; bazadagi qulfni test boshqaradi.
       PAYMENTS_TEST_MODE: process.env.PAYMENTS_TEST_MODE ?? "on",
+      // Ro'yxatdan o'tish email kodi lokal Mailpit'ga (xat tashqariga chiqmaydi); testlar kodni `MAILPIT_URL` API'sidan o'qiydi.
+      SMTP_HOST: process.env.SMTP_HOST ?? "",
+      SMTP_PORT: process.env.SMTP_PORT ?? "",
+      SMTP_SECURE: process.env.SMTP_SECURE ?? "",
+      SMTP_FROM: process.env.SMTP_FROM ?? "",
     },
   },
 });

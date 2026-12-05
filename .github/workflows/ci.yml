@@ -367,6 +367,8 @@ jobs:
           export SUPABASE_DB_URL="$DB_URL" SUPABASE_API_URL="$API_URL"
           export SUPABASE_PUBLISHABLE_KEY="${PUBLISHABLE_KEY:-$ANON_KEY}" SUPABASE_SECRET_KEY="${SECRET_KEY:-$SERVICE_ROLE_KEY}"
           export PLAYWRIGHT_JSON_OUTPUT_NAME="$RUNNER_TEMP/browser-report.json"
+          # Email kodi: lokal Mailpit (supabase/config.jsonc → local_smtp), xat tashqariga chiqmaydi.
+          export SMTP_HOST=127.0.0.1 SMTP_PORT=54325 SMTP_SECURE=off SMTP_FROM="PILLA <no-reply@pilla.test>" MAILPIT_URL=http://127.0.0.1:54324
           pnpm --filter @pilla/web test:browser
           node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/browser-report.json" 101 "brauzer testlari"
 

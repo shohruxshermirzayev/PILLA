@@ -148,6 +148,20 @@ export class TestAccounts {
     return rows[0]?.status;
   }
 
+  /** Shu ishga tushirishga xos email (ro'yxatdan o'tish email kodi uchun): `br-<nom>-<qo'shimcha>@pilla.test`. */
+  email(label: string): string {
+    return `br-${label}-${this.suffix}@pilla.test`;
+  }
+
+  /** Profildagi email va u tasdiqlanganmi. */
+  async profileEmail(username: string): Promise<{ email: string | null; verified: boolean } | undefined> {
+    const rows = await this.query<{ email: string | null; verified: boolean }>(
+      "select p.email, p.email_verified_at is not null as verified from public.profiles p join auth.users u on u.id = p.id where u.email = $1",
+      [authIdentifier(username)],
+    );
+    return rows[0];
+  }
+
   /** Testlar yaratgan barcha hisoblarni izsiz o'chiradi. */
   async cleanup(): Promise<void> {
     try {
@@ -158,6 +172,8 @@ export class TestAccounts {
       // Tiklash kodlari hisoblarga tashqi kalit bilan bog'langan: avval ular (faqat shu testlar yaratganlari).
       await this.database.query("delete from private.recovery_codes where user_id = any($1::uuid[]) or created_by = any($1::uuid[])", [ids]);
       await removeTestAccounts(this.database, this.api, ids);
+      // Shu ishga tushirishning email kodlari (`email()` manzillari).
+      await this.database.query("delete from private.signup_email_codes where email like $1", [`%-${this.suffix}@pilla.test`]);
     } finally {
       try {
         // Urinishlar hisoblagichi: shu testlar davomida ochilgan oynalar (eng uzun oyna — bir soat).
