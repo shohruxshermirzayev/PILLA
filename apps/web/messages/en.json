@@ -3101,5 +3101,64 @@
       "practice_portfolio": "Teaching practice",
       "other": "PILLA"
     }
+  },
+  "Mentor": {
+    "title": "AI mentor",
+    "loading": "Loading AI mentor",
+    "intro": "Ask about the Uzbek language, teaching methods, lesson plans, tests, research or your portfolio. Specialist agents answer and an auditor agent checks the answer.",
+    "disclaimer": "AI answers are advice: they are not an official grade and do not replace a teacher or expert. Check important decisions with a specialist.",
+    "notConfigured": {
+      "title": "AI mentor is not connected yet",
+      "body": "The AI service is not configured in this environment. The rest of the platform works as usual."
+    },
+    "fields": {
+      "question": "Question",
+      "questionHint": "Do not include personal data (phone, address, other people's names).",
+      "level": "Explanation level"
+    },
+    "levels": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
+    "submit": "Ask",
+    "pending": "Preparing the answer…",
+    "pendingHint": "The agents are writing and checking the answer. This can take a few minutes — keep the page open.",
+    "errors": {
+      "question": "The question must be 3 to {max} characters long.",
+      "not_configured": "AI mentor is not connected yet.",
+      "not_approved": "The AI mentor instructions are waiting for expert approval. You can ask questions once they are approved.",
+      "limited": "Too many questions. Try again in a moment.",
+      "unavailable": "AI mentor could not answer right now. Try again later.",
+      "invalid": "The AI service returned an unreadable answer. Try again later."
+    },
+    "result": {
+      "title": "Answer",
+      "testMode": "Test mode.",
+      "testModeBody": "The AI instructions are not yet approved by an expert — treat this answer as a draft.",
+      "needsReview": "The auditor agent did not resolve every issue: check this answer with a specialist.",
+      "noGrades": "AI does not give grades or scores — a teacher or expert does the grading.",
+      "unsourced": "This answer is not based on a verified source.",
+      "claims": "Unsourced claims: {count}",
+      "openQuestions": "Questions to clarify",
+      "agents": "Answered by: {agents}",
+      "cycles": "Correction cycles: {count}"
+    },
+    "agents": {
+      "orchestrator": "orchestrator",
+      "linguistics": "linguistics",
+      "methodology": "methodology",
+      "lesson_plan": "lesson plan",
+      "test_exam": "tests and exams",
+      "video_analysis": "video analysis",
+      "research": "research",
+      "portfolio_project": "portfolio and project",
+      "auditor": "auditor"
+    },
+    "dashboard": {
+      "title": "AI mentor",
+      "body": "Specialist agents answer your question and an auditor checks it. Not an official grade.",
+      "link": "Open mentor"
+    }
   }
 }

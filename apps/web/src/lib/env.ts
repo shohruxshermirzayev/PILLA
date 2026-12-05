@@ -44,6 +44,12 @@ const serverEnvSchema = z.object({
    * (`src/lib/projects/payments.ts`). Uchalasi bo'lmasa sinov to'lovi ishlamaydi.
    */
   PAYMENTS_TEST_MODE: optional(z.enum(["on", "off"])),
+  /**
+   * AI xizmati (`apps/ai`) manzili, masalan `http://127.0.0.1:8000`. Berilmasa AI mentor sahifasi «ulanmagan» holatini
+   * ko'rsatadi. Sir — xizmat bilan umumiy HMAC kaliti (kamida 32 belgi): faqat serverda, brauzerga chiqmaydi.
+   */
+  AI_SERVICE_URL: optional(z.url({ protocol: /^https?$/ })),
+  AI_INTERNAL_SECRET: optional(z.string().min(32)),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

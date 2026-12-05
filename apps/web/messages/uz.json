@@ -3101,5 +3101,64 @@
       "practice_portfolio": "Pedagogik amaliyot",
       "other": "PILLA"
     }
+  },
+  "Mentor": {
+    "title": "AI mentor",
+    "loading": "AI mentor yuklanmoqda",
+    "intro": "Ona tili, metodika, dars rejasi, test, tadqiqot yoki portfolio boʻyicha savol bering. Savolni mos mutaxassis agent(lar) koʻradi, auditor agent javobni tekshiradi.",
+    "disclaimer": "AI javobi maslahat: rasmiy baho emas va oʻqituvchi yoki mutaxassisni almashtirmaydi. Muhim qarorni mutaxassis bilan tekshiring.",
+    "notConfigured": {
+      "title": "AI mentor hozircha ulanmagan",
+      "body": "AI xizmati bu muhitda sozlanmagan. Platformaning boshqa boʻlimlari odatdagidek ishlaydi."
+    },
+    "fields": {
+      "question": "Savol",
+      "questionHint": "Shaxsiy maʼlumot (telefon, manzil, boshqa odamlarning ismi) yozmang.",
+      "level": "Tushuntirish darajasi"
+    },
+    "levels": {
+      "beginner": "Boshlangʻich",
+      "intermediate": "Oʻrta",
+      "advanced": "Yuqori"
+    },
+    "submit": "Savol berish",
+    "pending": "Javob tayyorlanmoqda…",
+    "pendingHint": "Agentlar javobni yozib, tekshirmoqda. Bu bir necha daqiqa olishi mumkin — sahifani yopmang.",
+    "errors": {
+      "question": "Savol 3 dan {max} gacha belgidan iborat boʻlsin.",
+      "not_configured": "AI mentor hozircha ulanmagan.",
+      "not_approved": "AI mentor koʻrsatmalari ekspert tasdigʻini kutmoqda. Tasdiqlangach savol berish mumkin boʻladi.",
+      "limited": "Juda koʻp savol berildi. Birozdan keyin qayta urinib koʻring.",
+      "unavailable": "AI mentor hozir javob bera olmadi. Keyinroq qayta urinib koʻring.",
+      "invalid": "AI xizmatidan tushunarsiz javob keldi. Keyinroq qayta urinib koʻring."
+    },
+    "result": {
+      "title": "Javob",
+      "testMode": "Sinov rejimi.",
+      "testModeBody": "AI koʻrsatmalari hali ekspert tomonidan tasdiqlanmagan — javobni qoralama deb qabul qiling.",
+      "needsReview": "Auditor agent barcha kamchiliklarni hal qilmadi: javobni mutaxassis bilan tekshiring.",
+      "noGrades": "AI baho yoki ball qoʻymaydi — baholashni oʻqituvchi yoki ekspert bajaradi.",
+      "unsourced": "Javob tasdiqlangan manbaga tayanmaydi.",
+      "claims": "Manbasiz daʼvolar: {count}",
+      "openQuestions": "Aniqlashtirish kerak boʻlgan savollar",
+      "agents": "Javob berdi: {agents}",
+      "cycles": "Tuzatish sikllari: {count}"
+    },
+    "agents": {
+      "orchestrator": "orkestrator",
+      "linguistics": "lingvistika",
+      "methodology": "metodika",
+      "lesson_plan": "dars rejasi",
+      "test_exam": "test va imtihon",
+      "video_analysis": "video tahlil",
+      "research": "tadqiqot",
+      "portfolio_project": "portfolio va loyiha",
+      "auditor": "auditor"
+    },
+    "dashboard": {
+      "title": "AI mentor",
+      "body": "Savolingizga mutaxassis agentlar javob beradi, auditor tekshiradi. Rasmiy baho emas.",
+      "link": "Mentorni ochish"
+    }
   }
 }

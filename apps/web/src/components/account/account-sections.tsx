@@ -81,6 +81,7 @@ export function ApplicationSummary({ profile, institutionLabel }: { profile: Acc
 export function StudentHome({ firstName, roles, staff = false }: { firstName: string; roles: string[]; staff?: boolean }) {
   const t = useTranslations("Account.home");
   const tm = useTranslations("Home.modules");
+  const tmentor = useTranslations("Mentor.dashboard");
   const knownRoles = roles.filter((role): role is "student" | "expert" | "tech_admin" | "admin" =>
     ["student", "expert", "tech_admin", "admin"].includes(role),
   );
@@ -139,6 +140,21 @@ export function StudentHome({ firstName, roles, staff = false }: { firstName: st
             </li>
           ))}
         </ul>
+      </section>
+
+      <section aria-labelledby="account-mentor" className="mt-8 flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 id="account-mentor" className="font-semibold">
+            {tmentor("title")}
+          </h2>
+          <p className="mt-1 max-w-[62ch] text-[0.95rem] text-muted">{tmentor("body")}</p>
+        </div>
+        <Link
+          href="/mentor"
+          className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border border-line px-5 font-medium transition-colors duration-150 hover:border-muted/60"
+        >
+          {tmentor("link")}
+        </Link>
       </section>
     </>
   );
