@@ -534,7 +534,8 @@ create index pp_ai_feedback_target_idx on public.pp_ai_feedback (target_type, ta
 -- ---------------------------------------------------------------------------------------------
 -- 4. Ruxsat yordamchilari (jadvallarga tayanadi).
 -- ---------------------------------------------------------------------------------------------
--- Biriktirish egasi: faol talaba (TOTP yoqilgan bo'lsa — aal2, D-67).
+-- Biriktirish egasi: faol talaba (TOTP yoqilgan bo'lsa — aal2, D-67). Qoralama davr (Admin hali tayyorlayapti) talabaga
+-- umuman ko'rinmaydi — shu sabab davr holati shu yerda tekshiriladi va hamma siyosat va funksiyaga birdek tegadi.
 create function private.pp_is_owner(p_enrollment uuid) returns boolean
 language sql
 stable
@@ -542,7 +543,8 @@ security definer
 set search_path = ''
 as $$
   select private.is_active() and private.mfa_satisfied() and exists (
-    select 1 from public.pp_enrollments e where e.id = p_enrollment and e.student_id = (select auth.uid())
+    select 1 from public.pp_enrollments e join public.pp_periods p on p.id = e.period_id
+    where e.id = p_enrollment and e.student_id = (select auth.uid()) and p.status <> 'draft'
   );
 $$;
 
@@ -555,9 +557,9 @@ security definer
 set search_path = ''
 as $$
   select exists (
-    select 1 from public.pp_enrollments e
+    select 1 from public.pp_enrollments e join public.pp_periods p on p.id = e.period_id
     where e.id = p_enrollment and e.supervisor_id = (select auth.uid()) and e.student_id <> (select auth.uid())
-      and private.is_assigned_expert(e.student_id, 'practice_portfolio')
+      and p.status <> 'draft' and private.is_assigned_expert(e.student_id, 'practice_portfolio')
   );
 $$;
 

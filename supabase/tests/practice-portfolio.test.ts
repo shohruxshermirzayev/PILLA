@@ -1033,6 +1033,10 @@ describe('A: amaliyot va portfolio', () => {
       const hidden = await enroll(s.admin, draftPeriod.id, s.student2, s.expert);
       expect((await expectFailure(db, () => as(s.student2, () => db.query('select public.pp_enrollment_card($1)', [hidden])))).code).toBe(NOT_FOUND);
       expect(await as(s.student2, () => db.query('select id from public.pp_enrollments')).then((r) => r.length)).toBe(0);
+      // Tarix, rivojlanish va rahbar ham — qoralama davr hech qaysi yo'l bilan ko'rinmaydi.
+      expect(await as(s.student2, () => db.query('select id from public.pp_events where enrollment_id = $1', [hidden])).then((r) => r.length)).toBe(0);
+      expect((await expectFailure(db, () => as(s.student2, () => db.query('select public.pp_progress($1)', [hidden])))).code).toBe(NOT_FOUND);
+      expect((await expectFailure(db, () => as(s.expert, () => db.query('select public.pp_enrollment_card($1)', [hidden])))).code).toBe(NOT_FOUND);
       expect(await as(s.admin, () => db.query('select public.pp_enrollment_card($1)', [hidden])).then((r) => r.length)).toBe(1);
     });
 
