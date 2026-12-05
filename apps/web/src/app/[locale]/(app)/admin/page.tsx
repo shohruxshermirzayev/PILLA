@@ -78,13 +78,13 @@ async function Registrations({ params }: { params: PageProps<"/[locale]/admin">[
                       </time>
                     </p>
                   </header>
-                  <dl className="mt-4 grid gap-x-8 gap-y-2 text-[0.95rem] sm:grid-cols-2">
+                  <dl className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-2 text-[0.95rem] sm:grid-cols-2">
                     {rows
                       .filter((row): row is [string, string] => Boolean(row[1]))
                       .map(([label, value]) => (
-                        <div key={label} className="grid grid-cols-[9rem_1fr] gap-3">
+                        <div key={label} className="grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)] gap-3 sm:grid-cols-[9rem_minmax(0,1fr)]">
                           <dt className="text-muted">{label}</dt>
-                          <dd className="break-words">{value}</dd>
+                          <dd className="[overflow-wrap:anywhere]">{value}</dd>
                         </div>
                       ))}
                   </dl>
