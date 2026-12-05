@@ -62,7 +62,7 @@ async function Achievement({ params }: { params: PageProps<"/[locale]/portfolio/
   const result = await publishedAchievements();
   if (!result.ok) {
     return (
-      <div className="mt-8 rounded-2xl border border-line bg-surface px-6 py-8" role="alert">
+      <div className="mt-8 card px-6 py-8" role="alert">
         <p>{t("public.unavailable")}</p>
       </div>
     );

@@ -82,7 +82,7 @@ async function Result({ attempt }: { attempt: AttemptView }) {
 
   return (
     <>
-      <section aria-labelledby="lg-score" className="mt-8 rounded-2xl border border-line bg-surface p-5 sm:p-6">
+      <section aria-labelledby="lg-score" className="mt-8 card p-5 sm:p-6">
         <h2 id="lg-score" className="text-sm font-semibold text-muted">
           {t("tests.resultTitle")}
         </h2>
@@ -193,7 +193,7 @@ async function HiddenResult({ attempt }: { attempt: AttemptView }) {
   const t = await getTranslations("Linguistics");
   return (
     <>
-      <section aria-labelledby="lg-score" className="mt-8 rounded-2xl border border-line bg-surface p-5 sm:p-6">
+      <section aria-labelledby="lg-score" className="mt-8 card p-5 sm:p-6">
         <h2 id="lg-score" className="text-sm font-semibold text-muted">
           {t("tests.resultTitle")}
         </h2>
@@ -211,7 +211,7 @@ async function HiddenResult({ attempt }: { attempt: AttemptView }) {
             const given = item.answer === null ? "" : answerText(item, item.answer);
             return (
               <li key={item.exerciseId}>
-                <article aria-labelledby={`lg-review-${index}`} className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
+                <article aria-labelledby={`lg-review-${index}`} className="card p-5 sm:p-6">
                   <p className="text-sm text-muted">
                     {t("tests.question", { number: index + 1, total: attempt.items.length })} · {t(`sections.${item.section}`)}
                   </p>

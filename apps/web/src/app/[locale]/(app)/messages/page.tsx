@@ -100,7 +100,7 @@ async function Messages({
               <ChatEmpty>{access.isAdmin ? t("emptyAdmin") : t("empty")}</ChatEmpty>
             </div>
           ) : (
-            <ul className="mt-5 divide-y divide-line rounded-2xl border border-line bg-surface">
+            <ul className="mt-5 divide-y divide-line card">
               {items.map((thread) => (
                 <li key={thread.id}>
                   <Link href={`/messages/${thread.id}`} className="grid gap-1 px-5 py-4 transition-colors duration-150 hover:bg-surface-2 sm:px-6">
@@ -142,7 +142,7 @@ async function Messages({
           )}
         </section>
 
-        <section aria-labelledby="new-thread-title" className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
+        <section aria-labelledby="new-thread-title" className="card p-5 sm:p-6">
           <h2 id="new-thread-title" className={sectionTitleClass}>
             {t("newThread")}
           </h2>

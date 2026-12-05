@@ -68,7 +68,7 @@ async function Home({ params, searchParams }: { params: PageProps<"/[locale]/pro
           </h2>
           <ul className="mt-4 grid gap-4">
             {invitations.map((project) => (
-              <li key={project.id} className="rounded-2xl border border-line bg-surface p-5">
+              <li key={project.id} className="card p-5">
                 <p className="break-words">{t("home.invitationText", { title: project.title })}</p>
                 <div className="mt-4 flex flex-wrap gap-3">
                   <ActionForm action={respondInvitationAction} hidden={{ projectId: project.id, accept: "yes" }} label={t("home.accept")} />
@@ -84,7 +84,7 @@ async function Home({ params, searchParams }: { params: PageProps<"/[locale]/pro
       ) : (
         <ul className="mt-10 grid gap-4">
           {projects.map((project) => (
-            <li key={project.id} className="rounded-2xl border border-line bg-surface p-5">
+            <li key={project.id} className="card p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <h2 className="min-w-0 text-lg font-semibold break-words">
                   <Link href={`/projects/${project.id}`} aria-label={t("home.open", { title: project.title })} className="underline-offset-4 hover:underline">
@@ -110,7 +110,7 @@ async function Home({ params, searchParams }: { params: PageProps<"/[locale]/pro
           <p className="mt-2 text-sm text-muted">{t("home.reviewHint")}</p>
           <ul className="mt-4 grid gap-4">
             {review.value.map((project) => (
-              <li key={project.id} className="rounded-2xl border border-line bg-surface p-5">
+              <li key={project.id} className="card p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <h3 className="min-w-0 text-lg font-semibold break-words">
                     <Link href={`/projects/manage/${project.id}`} className="underline-offset-4 hover:underline">

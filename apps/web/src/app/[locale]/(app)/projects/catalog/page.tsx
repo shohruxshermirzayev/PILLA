@@ -48,7 +48,7 @@ async function Catalog({ params, searchParams }: { params: PageProps<"/[locale]/
         {price !== null && <p className="mt-3 max-w-[64ch] text-[1.05rem] leading-relaxed text-muted">{t("catalog.intro", { price: formatUzs(price, locale) })}</p>}
       </header>
 
-      <form method="get" action={getPathname({ href: "/projects/catalog", locale })} role="search" className="mt-8 grid gap-4 rounded-2xl border border-line bg-surface p-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,16rem)_auto] sm:items-end">
+      <form method="get" action={getPathname({ href: "/projects/catalog", locale })} role="search" className="mt-8 grid gap-4 card p-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,16rem)_auto] sm:items-end">
         <div className="min-w-0">
           <label htmlFor="pj-catalog-q" className="mb-2 block font-medium">
             {t("catalog.searchLabel")}
@@ -78,7 +78,7 @@ async function Catalog({ params, searchParams }: { params: PageProps<"/[locale]/
       ) : (
         <ul className="mt-8 grid gap-4 md:grid-cols-2">
           {loaded.value.map((item) => (
-            <li key={item.id} className="flex min-w-0 flex-col rounded-2xl border border-line bg-surface p-5">
+            <li key={item.id} className="flex min-w-0 flex-col card p-5">
               <h2 className="text-lg font-semibold break-words">
                 <Link href={`/projects/catalog/${item.id}`} className="underline-offset-4 hover:underline">
                   {item.title}

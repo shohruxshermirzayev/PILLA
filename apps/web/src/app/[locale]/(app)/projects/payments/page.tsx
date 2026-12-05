@@ -68,7 +68,7 @@ async function Payments({
       ) : (
         <ul className="mt-8 grid gap-3">
           {loaded.value.map((order) => (
-            <li key={order.id} className="rounded-2xl border border-line bg-surface p-5">
+            <li key={order.id} className="card p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <p className="min-w-0 font-semibold break-words">
                   <Link href={order.status === "pending" ? `/projects/checkout/${order.id}` : `/projects/catalog/${order.projectId}`} className="underline-offset-4 hover:underline">

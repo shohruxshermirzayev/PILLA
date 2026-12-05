@@ -54,7 +54,7 @@ export function LessonView({ lesson, idPrefix = "il" }: { lesson: IntegrationLes
         {lesson.stages.length > 0 ? (
           <ol className="mt-4 grid gap-4">
             {lesson.stages.map((stage, index) => (
-              <li key={index} className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
+              <li key={index} className="card p-4 sm:p-5">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h3 className="font-semibold">
                     {index + 1}. {stage.title}
@@ -143,7 +143,7 @@ export function VersionHistory({ lesson, versions }: { lesson: IntegrationLesson
       <p className="mt-1 text-sm text-muted">{tv("versionsHint")}</p>
       <ol className="mt-4 grid gap-3">
         {versions.map((item) => (
-          <li key={item.version} className="rounded-2xl border border-line bg-surface">
+          <li key={item.version} className="card">
             <details>
               <summary className="flex min-h-11 cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3">
                 <span className="font-medium">{tv("version", { version: item.version })}</span>

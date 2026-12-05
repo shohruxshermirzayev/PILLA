@@ -38,3 +38,25 @@ export function parseMyProgress(raw: unknown): MyProgress | null {
     practice: a.enrolled === true ? { key: a.completed === true ? "practiceCompleted" : "practice", values: practice, bar: null } : { key: "practiceNone", values: {}, bar: null },
   };
 }
+
+/**
+ * Rivojlanish yo'li (qurt → pilla → kapalak): talaba nechta modulda faol ekaniga qarab. Shaffof qoida, baho emas:
+ * faol modul — kamida bitta topshirilgan/o'zlashtirilgan/qabul qilingan ish. 0–1 → qurt, 2–3 → pilla, 4–5 yoki
+ * amaliyot yakunlangan → kapalak.
+ */
+export type GrowthStage = "qurt" | "pilla" | "kapalak";
+export const GROWTH_STAGES: readonly GrowthStage[] = ["qurt", "pilla", "kapalak"];
+
+export function growthOf(progress: MyProgress): { stage: GrowthStage; active: number } {
+  const v = (module: ProgressModule, key: string) => progress[module].values[key] ?? 0;
+  const flags = [
+    v("pedagogy", "submitted") > 0,
+    v("integration", "submitted") > 0 || v("integration", "approved") > 0,
+    v("linguistics", "mastered") > 0 || v("linguistics", "lecturesDone") > 0,
+    v("projects", "projects") > 0,
+    v("practice", "entries") > 0 || v("practice", "tasks") > 0,
+  ];
+  const active = flags.filter(Boolean).length;
+  const stage: GrowthStage = progress.practice.key === "practiceCompleted" || active >= 4 ? "kapalak" : active >= 2 ? "pilla" : "qurt";
+  return { stage, active };
+}

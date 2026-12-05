@@ -39,7 +39,7 @@ async function Queue({ params, searchParams }: { params: PageProps<"/[locale]/ob
       <>
         <ObservationNav current="review" canReview={access.caps.canReview} canEdit={access.caps.canEdit} />
         <h1 className={titleClass}>{t("review.title")}</h1>
-        <section aria-labelledby="po-not-assigned" className="mt-6 max-w-[68ch] rounded-2xl border border-line bg-surface px-5 py-4">
+        <section aria-labelledby="po-not-assigned" className="mt-6 max-w-[68ch] card px-5 py-4">
           <h2 id="po-not-assigned" className="font-medium">
             {t("review.notAssignedTitle")}
           </h2>
@@ -77,7 +77,7 @@ async function Queue({ params, searchParams }: { params: PageProps<"/[locale]/ob
     );
 
   const list = (items: typeof waiting) => (
-    <ul className="mt-3 divide-y divide-line rounded-2xl border border-line bg-surface">
+    <ul className="mt-3 divide-y divide-line card">
       {items.map((item) => (
         <li key={item.submissionId} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
           <div className="min-w-0">

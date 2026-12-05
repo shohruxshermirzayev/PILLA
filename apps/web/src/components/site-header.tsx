@@ -3,6 +3,7 @@ import { ChatNavLink } from "./chat/chat";
 import { LOCALE_SHORT_NAMES } from "@/i18n/locale-names";
 import { Link } from "@/i18n/navigation";
 import { LocaleSwitcher } from "./locale-switcher";
+import { ModuleNav } from "./module-nav";
 import { Logo } from "./logo";
 import { NotificationsNavLink } from "./notifications/notifications";
 import { ThemeToggle } from "./theme-toggle";
@@ -26,7 +27,7 @@ export function SiteHeader({ variant = "site" }: { variant?: "site" | "auth" | "
       <input type="hidden" name="locale" value={locale} />
       <button
         type="submit"
-        className="inline-flex h-11 items-center rounded-full border border-line px-4 text-[0.95rem] transition-colors duration-150 hover:border-muted/60"
+        className="btn btn-quiet"
       >
         {t("Account.signOut")}
       </button>
@@ -34,7 +35,7 @@ export function SiteHeader({ variant = "site" }: { variant?: "site" | "auth" | "
   );
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur-md">
+    <header className={`sticky top-0 z-40 bg-bg/85 backdrop-blur-md ${variant === "app" ? "app-header" : ""}`}>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-surface focus:px-4 focus:py-2"
@@ -83,7 +84,7 @@ export function SiteHeader({ variant = "site" }: { variant?: "site" | "auth" | "
               </Link>
               <Link
                 href="/register"
-                className="hidden h-11 items-center rounded-full bg-primary px-5 text-[0.95rem] font-medium text-primary-fg transition-colors duration-150 hover:bg-primary-hover sm:inline-flex"
+                className="btn btn-primary hidden text-[0.95rem] sm:inline-flex"
               >
                 {t("Nav.register")}
               </Link>
@@ -115,7 +116,7 @@ export function SiteHeader({ variant = "site" }: { variant?: "site" | "auth" | "
                 <path d="m6 9 6 6 6-6" />
               </svg>
             </summary>
-            <div className="absolute top-[calc(100%+0.625rem)] right-0 w-64 rounded-2xl border border-line bg-surface p-3 shadow-[0_12px_32px_-12px_rgb(42_27_46/0.35)]">
+            <div className="absolute top-[calc(100%+0.625rem)] right-0 w-64 card p-3 shadow-[0_12px_32px_-12px_rgb(42_27_46/0.35)]">
               {variant === "site" && (
                 <Link href="/portfolio" className="mb-3 flex min-h-11 items-center rounded-xl border-b border-line px-3 pb-3 font-medium lg:hidden">
                   {t("Nav.portfolio")}
@@ -130,6 +131,8 @@ export function SiteHeader({ variant = "site" }: { variant?: "site" | "auth" | "
           </details>
         </div>
       </div>
+      {variant === "app" && <ModuleNav placement="top" />}
+      <span aria-hidden="true" className="silk-rule block" />
     </header>
   );
 }

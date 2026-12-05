@@ -49,7 +49,7 @@ async function Queue({ params }: { params: PageProps<"/[locale]/practice/review"
             const anchor = item.targetType === "entry" || item.targetType === "lesson" || item.targetType === "portfolio" ? `#${item.targetType}-${item.targetId}` : "";
             const href = `/practice/${item.enrollmentId}?tab=${TAB[item.targetType]}${anchor}`;
             return (
-              <li key={`${item.targetType}-${item.targetId}`} className="rounded-2xl border border-line bg-surface p-4">
+              <li key={`${item.targetType}-${item.targetId}`} className="card p-4">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <Link href={href} className="min-w-0 font-semibold break-words underline-offset-4 hover:underline">
                     {item.studentName}

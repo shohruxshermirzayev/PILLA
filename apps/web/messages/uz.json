@@ -17,7 +17,17 @@
     "signIn": "Kirish",
     "register": "Roʻyxatdan oʻtish",
     "account": "Mening hisobim",
-    "portfolio": "Portfolio"
+    "portfolio": "Portfolio",
+    "home": "Bosh sahifa",
+    "modulesLabel": "Modullar",
+    "short": {
+      "pedagogy": "Kuzatuv",
+      "integration": "Integratsiya",
+      "linguistics": "Lingvistika",
+      "projects": "Loyihalar",
+      "practice": "Amaliyot"
+    },
+    "mentor": "AI mentor"
   },
   "Locale": {
     "label": "Til",
@@ -266,6 +276,10 @@
       "submit": "Parolni yangilash",
       "pending": "Yangilanmoqda…",
       "backToLogin": "Kirish sahifasiga qaytish"
+    },
+    "shell": {
+      "title": "Qurtdan kapalakkacha",
+      "body": "Ipak qurti pilla oʻraydi, pilladan kapalak uchadi. PILLA — talabadan boshlangʻich taʼlim pedagogigacha boʻlgan yoʻl: kuzatuv, integratsiya, lingvistika, loyihalar va amaliyot."
     }
   },
   "Account": {
@@ -309,7 +323,7 @@
     },
     "home": {
       "greeting": "Xush kelibsiz, {name}!",
-      "intro": "Hisobingiz tasdiqlangan. Platforma ishlab chiqilmoqda: oʻquv modullari navbatma-navbat ochiladi.",
+      "intro": "Besh modul — P, I, L, L, A — boshlangʻich taʼlim pedagogi boʻlish yoʻlingiz. Har birida oʻz surʼatingizda ishlang; natijalarni ekspertlar koʻrib chiqadi.",
       "modulesTitle": "Modullar",
       "soon": "Tez orada",
       "roles": {
@@ -320,7 +334,7 @@
       },
       "staffIntro": "Hisobingiz tasdiqlangan va ikki bosqichli kirish yoqilgan.",
       "adminLink": "Arizalar va foydalanuvchilar",
-      "expertPending": "Ekspert boʻlimi keyingi bosqichlarda ochiladi.",
+      "expertPending": "Sizga biriktirilgan talabalar ishlari modullar ichidagi «Koʻrib chiqish» boʻlimlarida.",
       "openModule": "Ochish",
       "progress": {
         "pedagogy": "Topshirilgan kuzatuvlar: {submitted} / {available} · baholangan: {graded}",
@@ -330,6 +344,35 @@
         "practice": "Kundalik yozuvlari: {entries} (qabul qilingan: {accepted}) · qabul qilingan vazifalar: {tasks}",
         "practiceCompleted": "Amaliyot yakunlangan · qabul qilingan yozuvlar: {accepted} · vazifalar: {tasks}",
         "practiceNone": "Amaliyotga hali biriktirilmagansiz."
+      },
+      "growth": {
+        "title": "Rivojlanish yoʻli",
+        "current": "Hozirgi bosqich",
+        "rule": "Bosqich faol modullar soniga qarab belgilanadi: {active} / 5. Bu baho emas — yoʻlingizni koʻrsatadi.",
+        "stages": {
+          "qurt": {
+            "name": "Qurt",
+            "body": "Bilim yigʻish: birinchi modullarni boshlang."
+          },
+          "pilla": {
+            "name": "Pilla",
+            "body": "Koʻnikma oʻrash: bir nechta modulda ishlayapsiz."
+          },
+          "kapalak": {
+            "name": "Kapalak",
+            "body": "Pedagog sifatida parvoz: deyarli barcha modullarda faolsiz."
+          }
+        }
+      },
+      "quick": {
+        "title": "Tezkor amallar",
+        "notifications": "Bildirishnomalar",
+        "messages": "Xabar yozish",
+        "essays": "Yozma topshiriqlar",
+        "portfolio": "Amaliyot kundaligi"
+      },
+      "security": {
+        "title": "Xavfsizlik"
       }
     },
     "missingProfile": {

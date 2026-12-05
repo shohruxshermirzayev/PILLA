@@ -72,7 +72,7 @@ async function Home({ params }: { params: PageProps<"/[locale]/observation">["pa
         <p className="mt-3 max-w-[68ch] text-[1.05rem] leading-relaxed text-muted">{t("home.intro")}</p>
         <ol className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {(["watch", "note", "map", "feedback"] as const).map((step, index) => (
-            <li key={step} className="flex gap-3 rounded-2xl border border-line bg-surface p-4">
+            <li key={step} className="flex gap-3 card p-4">
               <span aria-hidden="true" className="font-serif text-2xl leading-none text-thread">
                 {index + 1}
               </span>
@@ -107,7 +107,7 @@ async function Home({ params }: { params: PageProps<"/[locale]/observation">["pa
           {active.length === 0 ? (
             <p className="mt-3 text-muted">{t("home.activeEmpty")}</p>
           ) : (
-            <ul className="mt-3 divide-y divide-line rounded-2xl border border-line bg-surface">
+            <ul className="mt-3 divide-y divide-line card">
               {active.map((observation) => (
                 <li key={observation.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
                   <div className="min-w-0">
@@ -129,7 +129,7 @@ async function Home({ params }: { params: PageProps<"/[locale]/observation">["pa
           {recent.length === 0 ? (
             <p className="mt-3 text-muted">{t("home.recentEmpty")}</p>
           ) : (
-            <ul className="mt-3 divide-y divide-line rounded-2xl border border-line bg-surface">
+            <ul className="mt-3 divide-y divide-line card">
               {recent.map((observation) => (
                 <li key={observation.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
                   <div className="min-w-0">

@@ -53,14 +53,14 @@ async function Home({ params }: { params: PageProps<"/[locale]/practice">["param
           <h2 id="pp-reviewer" className="sr-only">
             {t("home.reviewerTitle")}
           </h2>
-          <div className="rounded-2xl border border-line bg-surface p-5">
+          <div className="card p-5">
             <p className="text-sm text-muted">{t("home.queue")}</p>
             <p className="mt-1 text-3xl font-medium tabular-nums">{queue.value.length}</p>
             <Link href="/practice/review" className={`mt-4 ${smallButton}`}>
               {t("home.openQueue")}
             </Link>
           </div>
-          <div className="rounded-2xl border border-line bg-surface p-5">
+          <div className="card p-5">
             <p className="text-sm text-muted">{access.canManage ? t("home.manageText") : t("home.statsText")}</p>
             <div className="mt-4 flex flex-wrap gap-3">
               {access.canManage && (
@@ -88,7 +88,7 @@ async function Home({ params }: { params: PageProps<"/[locale]/practice">["param
           ) : (
             <ul className="mt-4 grid gap-4">
               {mine.value.map((item) => (
-                <li key={item.id} className="rounded-2xl border border-line bg-surface p-5">
+                <li key={item.id} className="card p-5">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <h3 className="min-w-0 text-lg font-semibold break-words">
                       <Link href={`/practice/${item.id}`} aria-label={t("home.open", { title: item.period.title })} className="underline-offset-4 hover:underline">

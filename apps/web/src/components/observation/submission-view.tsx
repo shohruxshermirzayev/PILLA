@@ -18,7 +18,7 @@ export async function AnswersView({ map, answers, notes, expanded = false }: { m
         const answer = answers[section.code] ?? {};
         const evidence = notes.filter((note) => note.section_code === section.code);
         return (
-          <details key={section.code} open={expanded || undefined} className="group rounded-2xl border border-line bg-surface">
+          <details key={section.code} open={expanded || undefined} className="group card">
             <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 font-medium sm:px-5 [&::-webkit-details-marker]:hidden">
               {pickText(section.title, locale)}
               <Chevron />
@@ -62,7 +62,7 @@ export async function AnswersView({ map, answers, notes, expanded = false }: { m
         );
       })}
       {notes.some((note) => note.section_code === null) && (
-        <details open={expanded || undefined} className="group rounded-2xl border border-line bg-surface">
+        <details open={expanded || undefined} className="group card">
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 font-medium sm:px-5 [&::-webkit-details-marker]:hidden">
             {t("results.otherNotes")}
             <Chevron />
@@ -93,7 +93,7 @@ export async function ReviewView({ review, rubric }: { review: Review; rubric: R
     return level ? pickText(level.label, locale) : String(value);
   };
   return (
-    <section aria-labelledby={`po-review-${review.id}`} className="rounded-2xl border border-line bg-surface p-4 sm:p-6">
+    <section aria-labelledby={`po-review-${review.id}`} className="card p-4 sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           {/* Ekran o'quvchisida sarlavhalar bo'yicha o'tish uchun: baho bloki o'z sarlavhasiga ega. */}

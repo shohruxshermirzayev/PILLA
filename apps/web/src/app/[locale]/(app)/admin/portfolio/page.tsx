@@ -77,7 +77,7 @@ async function Portfolio({
                   {t(`fields.sections.${group.section}`)}
                   <span className="font-sans text-sm font-normal text-muted">{t("public.count", { count: group.items.length })}</span>
                 </h2>
-                <ul className="mt-3 divide-y divide-line rounded-2xl border border-line bg-surface">
+                <ul className="mt-3 divide-y divide-line card">
                   {group.items.map((item) => (
                     <li key={item.id} className="flex flex-wrap items-center gap-4 px-4 py-3 sm:px-5">
                       <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-lg bg-surface-2" aria-hidden="true">
@@ -123,7 +123,7 @@ async function Portfolio({
         )}
       </section>
 
-      <section id="owner-photo" aria-labelledby="owner-photo-title" className="rounded-2xl border border-line bg-surface px-5 py-6 sm:px-7">
+      <section id="owner-photo" aria-labelledby="owner-photo-title" className="card px-5 py-6 sm:px-7">
         <h2 id="owner-photo-title" className="text-xl font-semibold">
           {t("admin.photoTitle")}
         </h2>
@@ -173,7 +173,7 @@ async function Portfolio({
         </div>
       </section>
 
-      <section aria-labelledby="portfolio-new" className="rounded-2xl border border-line bg-surface px-5 py-6 sm:px-7">
+      <section aria-labelledby="portfolio-new" className="card px-5 py-6 sm:px-7">
         <h2 id="portfolio-new" className="text-xl font-semibold">
           {t("admin.newTitle")}
         </h2>

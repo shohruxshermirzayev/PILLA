@@ -57,7 +57,7 @@ async function Monitor({ params }: { params: PageProps<"/[locale]/linguistics/ma
           { label: t("monitor.testsSubmitted"), value: String(totals.testsSubmitted) },
           { label: t("monitor.averageTest"), value: percent(totals.averageTestPercent) },
         ].map((item) => (
-          <div key={item.label} className="rounded-2xl border border-line bg-surface p-4">
+          <div key={item.label} className="card p-4">
             <dt className="text-sm text-muted">{item.label}</dt>
             <dd className="mt-1 text-2xl font-semibold tabular-nums">{item.value}</dd>
           </div>

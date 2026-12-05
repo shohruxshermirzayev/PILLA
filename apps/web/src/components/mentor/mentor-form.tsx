@@ -69,7 +69,7 @@ export function MentorForm({ locale }: { locale: string }) {
 function MentorResult({ value }: { value: Extract<MentorState, { status: "done" }>["value"] }) {
   const t = useTranslations("Mentor");
   return (
-    <section aria-labelledby="mentor-answer" className="rounded-2xl border border-line bg-surface p-6 sm:p-8">
+    <section aria-labelledby="mentor-answer" className="card p-6 sm:p-8">
       <h2 id="mentor-answer" className="font-serif text-xl font-medium sm:text-2xl">
         {t("result.title")}
       </h2>

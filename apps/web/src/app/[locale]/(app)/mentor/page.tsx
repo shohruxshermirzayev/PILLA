@@ -43,7 +43,7 @@ async function Mentor({ params }: { params: PageProps<"/[locale]/mentor">["param
       {configured ? (
         <MentorForm locale={access.locale} />
       ) : (
-        <section aria-labelledby="mentor-off" className="relative mt-8 overflow-hidden rounded-2xl border border-line bg-surface p-6 sm:p-8">
+        <section aria-labelledby="mentor-off" className="relative mt-8 overflow-hidden card p-6 sm:p-8">
           <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1 bg-thread" />
           <h2 id="mentor-off" className="font-serif text-xl font-medium sm:text-2xl">
             {t("notConfigured.title")}

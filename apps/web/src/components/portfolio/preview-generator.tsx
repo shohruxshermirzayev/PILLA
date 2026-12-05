@@ -143,7 +143,7 @@ export function PreviewGenerator({
   if (status === "ready" && phase.kind !== "working") return null;
 
   return (
-    <div className="rounded-2xl border border-line bg-surface px-5 py-4" aria-live="polite">
+    <div className="card px-5 py-4" aria-live="polite">
       {phase.kind === "working" && (
         <p role="status" className="flex items-center gap-3">
           <svg viewBox="0 0 24 24" className="h-4 w-4 animate-spin motion-reduce:animate-none" fill="none" aria-hidden="true" focusable="false">

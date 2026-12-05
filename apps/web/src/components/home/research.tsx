@@ -6,7 +6,7 @@ export function Research() {
   const t = useTranslations("Home.research");
 
   return (
-    <section id="research" className="scroll-mt-16 border-t border-line">
+    <section id="research" className="border-t border-line">
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-20 sm:px-8 lg:grid-cols-[1fr_1.7fr] lg:gap-16 lg:py-28">
         <div>
           <h2 className="font-serif text-3xl leading-tight font-medium tracking-[-0.01em]">{t("title")}</h2>

@@ -97,7 +97,7 @@ async function Stats({ params, searchParams }: { params: PageProps<"/[locale]/pr
                     </h2>
                     <ul className="mt-3 grid gap-3">
                       {members.map((row) => (
-                        <li key={row.enrollmentId} className="rounded-2xl border border-line bg-surface p-4">
+                        <li key={row.enrollmentId} className="card p-4">
                           <div className="flex flex-wrap items-baseline justify-between gap-2">
                             <Link href={`/practice/${row.enrollmentId}`} className="min-w-0 font-semibold break-words underline-offset-4 hover:underline">
                               {row.studentName}

@@ -52,7 +52,7 @@ async function Competitions({ params }: { params: PageProps<"/[locale]/projects/
           ) : (
             <ul className="grid gap-4">
               {competitions.map((competition) => (
-                <li key={competition.id} className="rounded-2xl border border-line bg-surface p-5">
+                <li key={competition.id} className="card p-5">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <h2 className="min-w-0 text-lg font-semibold break-words">
                       <Link href={`/projects/competitions/${competition.id}`} className="underline-offset-4 hover:underline">

@@ -91,7 +91,7 @@ async function Notifications({
             <ChatEmpty>{before ? t("emptyPage") : t("empty")}</ChatEmpty>
           </div>
         ) : (
-          <ul className="mt-5 divide-y divide-line rounded-2xl border border-line bg-surface">
+          <ul className="mt-5 divide-y divide-line card">
             {items.map((item) => {
               const body = (
                 <>

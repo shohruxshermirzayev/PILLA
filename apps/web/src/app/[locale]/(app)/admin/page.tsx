@@ -65,7 +65,7 @@ async function Registrations({ params }: { params: PageProps<"/[locale]/admin">[
               [tc("birthPlace.label"), application.birthPlace],
             ];
             return (
-              <li key={application.id} className="rounded-2xl border border-line bg-surface p-5 sm:p-7">
+              <li key={application.id} className="card p-5 sm:p-7">
                 <article aria-labelledby={`application-${application.id}`}>
                   <header className="flex flex-wrap items-baseline justify-between gap-2">
                     <h2 id={`application-${application.id}`} className="text-lg font-semibold">

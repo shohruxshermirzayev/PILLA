@@ -98,7 +98,7 @@ function AchievementsSkeleton({ label }: { label: string }) {
       </div>
       <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
         {Array.from({ length: 6 }, (_, index) => (
-          <li key={index} className="overflow-hidden rounded-2xl border border-line bg-surface">
+          <li key={index} className="overflow-hidden card">
             <div className="aspect-[4/3] animate-pulse bg-surface-2 motion-reduce:animate-none" />
             <div className="grid gap-2 px-5 py-4">
               <div className="h-4 w-24 rounded bg-surface-2" />
@@ -119,7 +119,7 @@ async function Achievements() {
   const result = await publishedAchievements();
   if (!result.ok) {
     return (
-      <div className="mt-6 rounded-2xl border border-line bg-surface px-6 py-8" role="alert">
+      <div className="mt-6 card px-6 py-8" role="alert">
         <p>{t("public.unavailable")}</p>
         <Link href="/portfolio" className="mt-4 inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4">
           {t("public.retry")}
@@ -178,7 +178,7 @@ async function AchievementCard({ item }: { item: PublicAchievement }) {
   return (
     <Link
       href={`/portfolio/${item.id}`}
-      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface transition-[box-shadow,translate] duration-200 hover:shadow-[0_14px_36px_-18px_rgb(42_27_46/0.5)] motion-safe:hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      className="group flex h-full flex-col overflow-hidden card transition-[box-shadow,translate] duration-200 hover:shadow-[0_14px_36px_-18px_rgb(42_27_46/0.5)] motion-safe:hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
     >
       <div className="relative aspect-[4/3] bg-surface-2">
         <Image

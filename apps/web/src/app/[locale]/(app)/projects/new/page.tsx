@@ -37,7 +37,7 @@ async function NewProject({ params }: { params: PageProps<"/[locale]/projects/ne
       </Link>
       <h1 className={`mt-2 ${titleClass}`}>{t("form.newTitle")}</h1>
       <p className="mt-3 max-w-[64ch] text-muted">{t("form.newIntro")}</p>
-      <div className="mt-8 max-w-3xl rounded-2xl border border-line bg-surface p-5 sm:p-6">
+      <div className="mt-8 max-w-3xl card p-5 sm:p-6">
         <ProjectForm locale={access.locale} isOwner values={{ id: null, revision: 0, kind: "methodical_guide", title: "", summary: "", body: "", allowDownload: false }} />
       </div>
     </>

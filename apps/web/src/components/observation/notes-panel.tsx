@@ -198,7 +198,7 @@ export function NotesPanel({
   const visible = filter ? notes.filter((note) => (filter === "none" ? note.sectionCode === null : note.sectionCode === filter)) : notes;
 
   return (
-    <section aria-labelledby={`${id}-title`} className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
+    <section aria-labelledby={`${id}-title`} className="card p-4 sm:p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id={`${id}-title`} className="font-serif text-xl font-medium">
           {t("title")}

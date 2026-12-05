@@ -126,7 +126,7 @@ async function Thread({ params }: { params: PageProps<"/[locale]/messages/[id]">
         })}
       </ol>
 
-      <section aria-label={t("composer")} className="mt-8 rounded-2xl border border-line bg-surface p-5 sm:p-6">
+      <section aria-label={t("composer")} className="mt-8 card p-5 sm:p-6">
         {canWrite ? (
           <>
             {closed && <p className="mb-3 text-sm text-muted">{t("adminReopensHint")}</p>}

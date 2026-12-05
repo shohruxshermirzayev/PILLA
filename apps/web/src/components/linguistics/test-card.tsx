@@ -11,7 +11,7 @@ export async function TestCardView({ test, locale, headingLevel = 2, showScope =
   const once = ONCE_PURPOSES.includes(test.purpose);
   const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
-    <li className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
+    <li className="card p-5 sm:p-6">
       <Heading className="text-lg font-semibold break-words">{test.title}</Heading>
       <p className="mt-1 text-sm text-muted">
         {showScope && (

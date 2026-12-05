@@ -17,7 +17,17 @@
     "signIn": "Sign in",
     "register": "Register",
     "account": "My account",
-    "portfolio": "Portfolio"
+    "portfolio": "Portfolio",
+    "home": "Home",
+    "modulesLabel": "Modules",
+    "short": {
+      "pedagogy": "Observation",
+      "integration": "Integration",
+      "linguistics": "Linguistics",
+      "projects": "Projects",
+      "practice": "Practice"
+    },
+    "mentor": "AI mentor"
   },
   "Locale": {
     "label": "Language",
@@ -266,6 +276,10 @@
       "submit": "Update password",
       "pending": "Updating…",
       "backToLogin": "Back to sign in"
+    },
+    "shell": {
+      "title": "From silkworm to butterfly",
+      "body": "A silkworm spins its cocoon, and a butterfly emerges. PILLA is the path from student to primary school teacher: observation, integration, linguistics, projects and practice."
     }
   },
   "Account": {
@@ -309,7 +323,7 @@
     },
     "home": {
       "greeting": "Welcome, {name}!",
-      "intro": "Your account is approved. The platform is still being built: the learning modules will open one after another.",
+      "intro": "Five modules — P, I, L, L, A — are your path to becoming a primary school teacher. Work at your own pace; experts review your results.",
       "modulesTitle": "Modules",
       "soon": "Coming soon",
       "roles": {
@@ -320,7 +334,7 @@
       },
       "staffIntro": "Your account is approved and two-step sign-in is on.",
       "adminLink": "Applications and users",
-      "expertPending": "The expert section opens in later stages.",
+      "expertPending": "Work from students assigned to you is in the review sections inside each module.",
       "openModule": "Open",
       "progress": {
         "pedagogy": "Observations submitted: {submitted} / {available} · graded: {graded}",
@@ -330,6 +344,35 @@
         "practice": "Diary entries: {entries} (accepted: {accepted}) · tasks accepted: {tasks}",
         "practiceCompleted": "Practice completed · entries accepted: {accepted} · tasks: {tasks}",
         "practiceNone": "You are not assigned to a practice yet."
+      },
+      "growth": {
+        "title": "Growth path",
+        "current": "Current stage",
+        "rule": "Your stage reflects how many modules you are active in: {active} of 5. It is not a grade — it shows your path.",
+        "stages": {
+          "qurt": {
+            "name": "Silkworm",
+            "body": "Gathering knowledge: start your first modules."
+          },
+          "pilla": {
+            "name": "Cocoon",
+            "body": "Spinning skills: you are working in several modules."
+          },
+          "kapalak": {
+            "name": "Butterfly",
+            "body": "Taking flight as an educator: you are active in almost every module."
+          }
+        }
+      },
+      "quick": {
+        "title": "Quick actions",
+        "notifications": "Notifications",
+        "messages": "Write a message",
+        "essays": "Written tasks",
+        "portfolio": "Practice diary"
+      },
+      "security": {
+        "title": "Security"
       }
     },
     "missingProfile": {

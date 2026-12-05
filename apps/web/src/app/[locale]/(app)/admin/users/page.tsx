@@ -171,7 +171,7 @@ async function Users({
       {result.items.length === 0 ? (
         <p className="mt-6 rounded-2xl border border-dashed border-line px-6 py-10 text-center text-muted">{t("users.empty")}</p>
       ) : (
-        <ul className="mt-4 divide-y divide-line rounded-2xl border border-line bg-surface">
+        <ul className="mt-4 divide-y divide-line card">
           {result.items.map((user) => {
             const self = user.id === guard.access.userId;
             const label = `${user.fullName} (${user.username})`;

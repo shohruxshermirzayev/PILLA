@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseMyProgress } from "@/lib/progress-shared";
+import { growthOf, parseMyProgress } from "@/lib/progress-shared";
 
 /** Bosh sahifa progressi: `public.my_progress()` javobi → modul kartochkasi. Buzilgan qiymat 0, hech narsa uydirilmaydi. */
 const raw = {
@@ -38,5 +38,30 @@ describe("parseMyProgress", () => {
     expect(parseMyProgress("x")).toBeNull();
     expect(parseMyProgress([1, 2])).toBeNull();
     expect(parseMyProgress({})!.projects.values).toEqual({ projects: 0, approved: 0 });
+  });
+});
+
+describe("rivojlanish yo'li (qurt → pilla → kapalak)", () => {
+  const raw = (over: Record<string, unknown> = {}) => ({
+    observation: { available: 3, submitted: 0, graded: 0 },
+    integration: { lessons: 2, submitted: 0, approved: 0 },
+    linguistics: { exercises: 10, mastered: 0, lectures: 4, lectures_done: 0 },
+    projects: { projects: 0, approved: 0 },
+    practice: { enrolled: false },
+    ...over,
+  });
+
+  it("faol modullar soniga qarab; ochiq, lekin boshlanmagan modul hisoblanmaydi", () => {
+    expect(growthOf(parseMyProgress(raw())!)).toEqual({ stage: "qurt", active: 0 });
+    expect(growthOf(parseMyProgress(raw({ observation: { available: 3, submitted: 1 } }))!)).toEqual({ stage: "qurt", active: 1 });
+    expect(growthOf(parseMyProgress(raw({ observation: { submitted: 1 }, linguistics: { lectures_done: 2 } }))!)).toEqual({ stage: "pilla", active: 2 });
+    expect(
+      growthOf(parseMyProgress(raw({ observation: { submitted: 1 }, linguistics: { mastered: 1 }, projects: { projects: 1 }, integration: { approved: 1 } }))!),
+    ).toEqual({ stage: "kapalak", active: 4 });
+  });
+
+  it("amaliyot yakunlangan bo'lsa — kapalak", () => {
+    expect(growthOf(parseMyProgress(raw({ practice: { enrolled: true, completed: true, entries: 0 } }))!).stage).toBe("kapalak");
+    expect(growthOf(parseMyProgress(raw({ practice: { enrolled: true, entries: 3 } }))!)).toEqual({ stage: "qurt", active: 1 });
   });
 });

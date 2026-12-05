@@ -48,7 +48,7 @@ export function MapForm({
             key={section.code}
             id={`section-${section.code}`}
             open={index === 0 || undefined}
-            className="group scroll-mt-24 rounded-2xl border border-line bg-surface open:shadow-[0_1px_0_rgb(var(--shadow)/0.04)]"
+            className="group scroll-mt-24 card open:shadow-[0_1px_0_rgb(var(--shadow)/0.04)]"
           >
             <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3 sm:px-5 [&::-webkit-details-marker]:hidden">
               <span

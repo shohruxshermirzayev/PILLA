@@ -31,7 +31,7 @@ export function ChangePasswordForm() {
   const autoComplete: Record<(typeof FIELDS)[number], string> = { currentPassword: "current-password", password: "new-password", passwordConfirm: "new-password" };
 
   return (
-    <section aria-labelledby="change-password-title" className="mt-12 rounded-2xl border border-line bg-surface p-5 sm:p-8">
+    <section aria-labelledby="change-password-title" className="mt-12 card p-5 sm:p-8">
       <h2 id="change-password-title" className="text-xl font-semibold">
         {t("title")}
       </h2>

@@ -36,7 +36,7 @@ async function Versions({ params }: { params: PageProps<"/[locale]/observation/m
   if (!maps.ok || !rubrics.ok) return <ObservationUnavailable reason={unavailableReason(maps, rubrics)} />;
 
   const list = <T,>(kind: "map" | "rubric", items: Version<T>[], size: (item: Version<T>) => string) => (
-    <ul className="mt-3 divide-y divide-line rounded-2xl border border-line bg-surface">
+    <ul className="mt-3 divide-y divide-line card">
       {items.map((item) => (
         <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
           <div className="min-w-0">

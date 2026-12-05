@@ -144,7 +144,7 @@ export function LessonLibrary({ lessons }: { lessons: LibraryLesson[] }) {
       ) : (
         <ul className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((lesson) => (
-            <li key={lesson.id} className="group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-surface transition-colors duration-150 hover:border-muted/60">
+            <li key={lesson.id} className="group relative flex flex-col overflow-hidden card transition-colors duration-150 hover:border-muted/60">
               <div className="relative aspect-video bg-surface-2">
                 {lesson.hasPoster ? (
                   <Image src={posterUrl(lesson.id, lesson.version)} alt="" fill sizes="(min-width: 1024px) 22rem, (min-width: 640px) 45vw, 100vw" unoptimized className="object-cover" />
