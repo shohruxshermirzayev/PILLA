@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { growthOf, parseMyProgress } from "@/lib/progress-shared";
+import { growthOf, nextStepsOf, parseMyProgress } from "@/lib/progress-shared";
 
 /** Bosh sahifa progressi: `public.my_progress()` javobi → modul kartochkasi. Buzilgan qiymat 0, hech narsa uydirilmaydi. */
 const raw = {
@@ -63,5 +63,52 @@ describe("rivojlanish yo'li (qurt → pilla → kapalak)", () => {
   it("amaliyot yakunlangan bo'lsa — kapalak", () => {
     expect(growthOf(parseMyProgress(raw({ practice: { enrolled: true, completed: true, entries: 0 } }))!).stage).toBe("kapalak");
     expect(growthOf(parseMyProgress(raw({ practice: { enrolled: true, entries: 3 } }))!)).toEqual({ stage: "qurt", active: 1 });
+  });
+});
+
+describe("nextStepsOf — keyingi qadamlar faqat haqiqiy sonlardan", () => {
+  it("tugallanmagan ishlar birinchi, keyin yangi materiallar; ko'pi bilan 4 ta", () => {
+    expect(nextStepsOf(raw)).toEqual([
+      { key: "observationDraft", count: 1, href: "/observation" },
+      { key: "integrationDraft", count: 1, href: "/integration" },
+      { key: "practiceDiary", count: 1, href: "/practice" },
+      { key: "lectures", count: 3, href: "/linguistics" },
+    ]);
+    expect(nextStepsOf(raw, 10).map((step) => step.key)).toEqual([
+      "observationDraft",
+      "integrationDraft",
+      "practiceDiary",
+      "lectures",
+      "observationNew",
+    ]);
+  });
+
+  it("ma'ruzalar o'qilgach — mashqlar; loyiha yo'q — «loyiha boshlang»; amaliyot yakunlangan — qadam yo'q", () => {
+    const steps = nextStepsOf({
+      ...raw,
+      observation: { available: 2, started: 2, submitted: 2 },
+      integration: { lessons: 1, submitted: 1 },
+      linguistics: { exercises: 10, mastered: 7, lectures: 5, lectures_done: 5 },
+      projects: { projects: 0 },
+      practice: { enrolled: true, completed: true },
+    });
+    expect(steps).toEqual([
+      { key: "exercises", count: 3, href: "/linguistics" },
+      { key: "projectsStart", count: 1, href: "/projects" },
+    ]);
+  });
+
+  it("hammasi bajarilgan yoki javob yo'q/buzilgan — bo'sh ro'yxat (uydirilgan vazifa yo'q)", () => {
+    const done = {
+      observation: { available: 1, started: 1, submitted: 1 },
+      integration: { lessons: 0, submitted: 0 },
+      linguistics: { exercises: 2, mastered: 2, lectures: 1, lectures_done: 1 },
+      projects: { projects: 1 },
+      practice: { enrolled: false },
+    };
+    expect(nextStepsOf(done)).toEqual([]);
+    expect(nextStepsOf(null)).toEqual([]);
+    expect(nextStepsOf("x")).toEqual([]);
+    expect(nextStepsOf({ observation: { started: -5, submitted: "x" }, projects: { projects: 3 } })).toEqual([]);
   });
 });

@@ -4,7 +4,9 @@ import type { ReactNode } from "react";
 import { formatUzPhone } from "@pilla/shared";
 import { Link } from "@/i18n/navigation";
 import type { AccountProfile } from "@/lib/account";
-import { growthOf, type MyProgress } from "@/lib/progress-shared";
+import type { RecentActivity } from "@/lib/progress";
+import { growthOf, type MyProgress, type NextStep } from "@/lib/progress-shared";
+import { DashboardToday } from "./dashboard-today";
 import { GrowthPath } from "./growth-path";
 
 /** Ishlaydigan modullarning bo'limi (qolganlari «tez orada»): P — Pedagogik kuzatuv, I — Fanlararo integratsiya, L — Lingvistika, L — Loyihalar. */
@@ -85,12 +87,18 @@ export function StudentHome({
   roles,
   staff = false,
   progress = null,
+  steps = null,
+  activity = null,
 }: {
   firstName: string;
   roles: string[];
   staff?: boolean;
   /** Talaba uchun modullar bo'yicha progress (`my_progress`); null — ko'rsatilmaydi. */
   progress?: MyProgress | null;
+  /** Talaba uchun keyingi qadamlar (`my_progress` sonlaridan); null — bo'lim ko'rsatilmaydi. */
+  steps?: NextStep[] | null;
+  /** So'nggi bildirishnomalar va o'qilmaganlar; null — bo'lim ko'rsatilmaydi. */
+  activity?: RecentActivity | null;
 }) {
   const t = useTranslations("Account.home");
   const tm = useTranslations("Home.modules");
@@ -100,15 +108,15 @@ export function StudentHome({
   );
   const growth = progress ? growthOf(progress) : null;
   const student = knownRoles.includes("student");
+  // Bildirishnomalar va xabarlar — «So'nggi faollik» bo'limida; bu yerda faqat talabaning tez-tez ochadigan ishlari.
   const quick: { href: string; label: string }[] = [
-    { href: "/notifications", label: t("quick.notifications") },
-    { href: "/messages", label: t("quick.messages") },
     ...(student
       ? [
           { href: "/linguistics/essays", label: t("quick.essays") },
           { href: "/practice", label: t("quick.portfolio") },
         ]
       : []),
+    ...(activity ? [] : [{ href: "/notifications", label: t("quick.notifications") }, { href: "/messages", label: t("quick.messages") }]),
   ];
   return (
     <>
@@ -139,6 +147,8 @@ export function StudentHome({
           {growth && <GrowthPath stage={growth.stage} active={growth.active} />}
         </div>
       </section>
+
+      {activity && <DashboardToday steps={student ? steps : null} activity={activity} />}
 
       <section aria-labelledby="account-modules" className="mt-12">
         <h2 id="account-modules" className="font-serif text-2xl font-medium">
@@ -174,20 +184,22 @@ export function StudentHome({
         </ul>
       </section>
 
-      <section aria-labelledby="account-quick" className="mt-10">
-        <h2 id="account-quick" className="font-serif text-xl font-medium">
-          {t("quick.title")}
-        </h2>
-        <ul className="mt-4 flex flex-wrap gap-3">
-          {quick.map((item) => (
-            <li key={item.href}>
-              <Link href={item.href} className="btn btn-secondary">
-                {item.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {quick.length > 0 && (
+        <section aria-labelledby="account-quick" className="mt-10">
+          <h2 id="account-quick" className="font-serif text-xl font-medium">
+            {t("quick.title")}
+          </h2>
+          <ul className="mt-4 flex flex-wrap gap-3">
+            {quick.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className="btn btn-secondary">
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section aria-labelledby="account-mentor" className="card relative mt-8 flex flex-col gap-4 overflow-hidden p-5 sm:flex-row sm:items-center sm:justify-between">
         <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1 bg-[linear-gradient(180deg,var(--firuza),var(--accent))]" />

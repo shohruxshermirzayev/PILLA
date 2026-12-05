@@ -68,3 +68,14 @@ export const isNotificationId = (value: unknown): value is string => typeof valu
 
 /** Belgidagi son: 99 dan ko'pi «99+». */
 export const badgeCount = (count: number) => (count > 99 ? "99+" : String(count));
+
+/** Tarjimachi (`Notifications` nomlar maydoni): sahifa va bosh sahifa bir xil matnni ko'rsatadi. */
+type NotificationTranslator = (key: string, values?: Record<string, string>) => string;
+
+/** Bildirishnoma matni: tur → `kinds.<kalit>`, o'zgaruvchilar faqat ma'lumotnomadagi kalitlardan (`pickKey`). */
+export function notificationText(t: NotificationTranslator, kind: string, metadata: Record<string, unknown>): string {
+  const key = notificationMessageKey(kind);
+  if (key === "practice_accepted" || key === "practice_returned") return t(`kinds.${key}`, { item: t(`items.${pickKey(PRACTICE_ITEMS, metadata.item)}`) });
+  if (key === "experts_assigned") return t(`kinds.${key}`, { module: t(`modules.${pickKey(EXPERT_MODULES, metadata.module)}`) });
+  return t(`kinds.${key}`);
+}

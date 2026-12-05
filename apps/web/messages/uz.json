@@ -412,6 +412,27 @@
       },
       "security": {
         "title": "Xavfsizlik"
+      },
+      "today": {
+        "steps": {
+          "title": "Keyingi qadamlar",
+          "empty": "Ochiq ish qolmagan. Pastdagi modullardan birini tanlang.",
+          "observationDraft": "Topshirilmagan kuzatuvlar: {count} ta",
+          "integrationDraft": "Qoralamadagi dars ishlanmalari: {count} ta",
+          "practiceDiary": "Amaliyot davom etmoqda: kundalikni toʻldiring",
+          "lectures": "Oʻqilmagan maʼruzalar: {count} ta",
+          "exercises": "Hali oʻzlashtirilmagan mashqlar: {count} ta",
+          "observationNew": "Hali ochilmagan kuzatuv darslari: {count} ta",
+          "projectsStart": "Birinchi loyihangizni boshlang"
+        },
+        "activity": {
+          "title": "Soʻnggi faollik",
+          "empty": "Hozircha bildirishnoma yoʻq. Ishingiz koʻrib chiqilganda shu yerda koʻrinadi.",
+          "unavailable": "Bildirishnomalarni hozir yuklab boʻlmadi. Sahifani keyinroq yangilang.",
+          "all": "Barcha bildirishnomalar",
+          "messages": "Xabarlar",
+          "messagesUnread": "Oʻqilmagan xabarlar: {count} ta"
+        }
       }
     },
     "missingProfile": {

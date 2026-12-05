@@ -412,6 +412,27 @@
       },
       "security": {
         "title": "Security"
+      },
+      "today": {
+        "steps": {
+          "title": "Next steps",
+          "empty": "Nothing left open. Pick one of the modules below.",
+          "observationDraft": "{count, plural, one {# observation not submitted} other {# observations not submitted}}",
+          "integrationDraft": "{count, plural, one {# lesson plan in draft} other {# lesson plans in draft}}",
+          "practiceDiary": "Your practicum is under way: fill in the diary",
+          "lectures": "{count, plural, one {# lecture not read yet} other {# lectures not read yet}}",
+          "exercises": "{count, plural, one {# exercise not mastered yet} other {# exercises not mastered yet}}",
+          "observationNew": "{count, plural, one {# observation lesson not opened yet} other {# observation lessons not opened yet}}",
+          "projectsStart": "Start your first project"
+        },
+        "activity": {
+          "title": "Recent activity",
+          "empty": "No notifications yet. When your work is reviewed, it shows up here.",
+          "unavailable": "Couldn't load notifications right now. Refresh the page later.",
+          "all": "All notifications",
+          "messages": "Messages",
+          "messagesUnread": "{count, plural, one {# unread message} other {# unread messages}}"
+        }
       }
     },
     "missingProfile": {
