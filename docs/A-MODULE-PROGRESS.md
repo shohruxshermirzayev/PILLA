@@ -136,3 +136,14 @@ Qabul qilingan (ma'lumot uchun): yuklab olishlar auditga yozilmaydi (L-2 dan far
 tekshiriladi (ilova sifatida `nosniff` bilan beriladi); mp4 uchun Range so'rovi yo'q (Safari'da video o'ynashi mumkin emas).
 Asosiy lokal bazaga o'zgargan ta'riflar nuqtali yangilash bilan qo'llandi (`pp/patch-web-review.sql`, migratsiya fayli bilan bir xil).
 CI chegarasi: veb unit 419.
+
+## 9. Yakuniy tekshiruv (2026-12-05)
+
+- iso stekida migratsiya veb ko'rigi tuzatishlari bilan qayta qo'llandi (`pp_can_upload(uuid, boolean, bigint)`).
+  Brauzer: `practice.spec.ts`, `projects.spec.ts` (L-2), `auth.spec.ts` — 15/15 o'tdi.
+- CI run 200 dagi axe `document-title` beqarorligi: sarlavha `refresh()` dan keyin oqim bilan keladi; axe tekshiruvi
+  sarlavhani 5 soniyagacha kutadi (`42f420c`). Sarlavha haqiqatan yo'q bo'lsa test baribir yiqiladi.
+- `preview/p-i-local` ga LOKAL merge: `3495991`. Asosiy lokal baza migratsiya fayliga mos (`p_size`, `pp_stats` volatile).
+  `localhost:3000` da `pp/verify-main.mjs` qayta o'tdi: Admin → talaba (kundalik, PDF, hisobot) → rahbar → talaba;
+  P, I, L-1, L-2, A sahifalari; begona saytdan eksport → 403; 360 px × 4 til.
+- CI run 201 ✅ (`42f420c`): barcha joblar, jumladan haqiqiy Supabase va brauzer testlari.

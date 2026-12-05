@@ -10,7 +10,9 @@
 - Branch `feat/a-practice-portfolio` (P + I + L-1 + L-2 + umumiy Textarea ustida). Batafsil: [../A-MODULE-PROGRESS.md](../A-MODULE-PROGRESS.md),
   modul hujjati: [../modules/practice-portfolio/README.md](../modules/practice-portfolio/README.md).
 - Migratsiya `20261206100000_practice_portfolio`: PGlite, iso, asosiy lokal baza (zaxira `~/Dev/PILLA-backups/2026-12-05-1638-before-a-merge`). Production — yo'q.
-- `preview/p-i-local` ga LOKAL merge (`357f0fb`, `b8516fd`); GitHub'ga push — egasi ruxsati bilan. `localhost:3000` da brauzerda tekshirilgan.
+- `preview/p-i-local` ga LOKAL merge (`357f0fb`, `b8516fd`, `3495991`); GitHub'ga push — egasi ruxsati bilan. `localhost:3000` da brauzerda tekshirilgan (veb ko'rigi tuzatishlaridan keyin qayta).
+- CI: run 201 ✅ (`42f420c`). Run 199/200 ❌ — auth testidagi «Tez orada» kutuvi va axe sarlavha beqarorligi, ikkalasi tuzatilgan.
+- Mustaqil xavfsizlik ko'riklari (baza va veb qatlam): Critical/High/Medium yo'q, Low topilmalar tuzatilgan.
 - Boshlang'ich 9 mezonli to'plam — AI qoralamasi, kafedra tasdig'igacha ishlatilmaydi (Claude tasdiqlamaydi).
 - Quyidagi bo'limlar 2026-12-04 holati (tarix uchun).
 
