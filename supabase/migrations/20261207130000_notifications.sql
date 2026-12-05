@@ -66,7 +66,7 @@ alter table public.notifications enable row level security;
 -- 2. RLS: faqat o'qish, faqat o'zinikini (faol hisob). Yozish, o'qildi belgisi — funksiyalar.
 -- ---------------------------------------------------------------------------------------------
 create policy notifications_select_own on public.notifications for select to authenticated
-  using (recipient_id = (select auth.uid()) and (select private.is_active()));
+  using (recipient_id = (select auth.uid()) and (select private.is_active_mfa()));
 
 grant select on public.notifications to authenticated;
 
@@ -226,7 +226,7 @@ declare
   v_me uuid := (select auth.uid());
   v_cursor public.notifications;
 begin
-  if v_me is null or not private.is_active() then
+  if v_me is null or not private.is_active_mfa() then
     raise exception 'not found' using errcode = 'PL001';
   end if;
   if p_before is not null then
@@ -254,7 +254,7 @@ set search_path = ''
 as $$
   select count(*)::integer
   from public.notifications n
-  where n.recipient_id = (select auth.uid()) and n.read_at is null and private.is_active();
+  where n.recipient_id = (select auth.uid()) and n.read_at is null and private.is_active_mfa();
 $$;
 
 -- O'qildi belgisi: bittasi (`p_id`) yoki hammasi (null). Belgilangan yozuvlar sonini qaytaradi; avval o'qilgani — 0.
@@ -267,7 +267,7 @@ declare
   v_me uuid := (select auth.uid());
   v_count integer;
 begin
-  if v_me is null or not private.is_active() then
+  if v_me is null or not private.is_active_mfa() then
     raise exception 'not found' using errcode = 'PL001';
   end if;
   if p_id is not null and not exists (select 1 from public.notifications n where n.id = p_id and n.recipient_id = v_me) then

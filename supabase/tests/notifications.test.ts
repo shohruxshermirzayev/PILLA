@@ -37,7 +37,7 @@ describe('bildirishnomalar', () => {
     if (role) await db.query('insert into public.user_roles (user_id, role_code) values ($1, $2)', [id, role]);
     return id;
   };
-  const as = <T>(userId: string, action: () => Promise<T>) => asRole(db, { role: 'authenticated', userId, claims: { aal: 'aal2' } }, action);
+  const as = <T>(userId: string, action: () => Promise<T>, aal = 'aal2') => asRole(db, { role: 'authenticated', userId, claims: { aal } }, action);
   const one = <T extends Record<string, unknown>>(sql: string, params: unknown[] = []) => db.query<T>(sql, params).then((r) => r[0]!);
   const fails = async (action: () => Promise<unknown>, code: string) => {
     const failure = await expectFailure(db, action);
@@ -220,6 +220,21 @@ describe('bildirishnomalar', () => {
     expect(await unread(student)).toBe(0);
     expect(await markRead(student)).toBe(0);
     await fails(() => markRead(student, '0190f2a0-1234-7abc-8def-0123456789ab'), NOT_FOUND);
+  });
+
+  it("TOTP yoqilgan hisob kod kiritilmagan (aal1) seansda o'z bildirishnomalarini ko'rmaydi va belgilay olmaydi", async () => {
+    const admin = await member('admin');
+    const student = await member('student');
+    await auditRow(admin, 'registrations.approved', 'profile', student);
+    await db.query(
+      "insert into auth.mfa_factors (id, user_id, factor_type, status, created_at, updated_at) values (gen_random_uuid(), $1, 'totp', 'verified', now(), now())",
+      [student],
+    );
+    expect(await as(student, () => db.query('select id from public.notifications'), 'aal1')).toEqual([]);
+    expect(await as(student, () => one<{ n: number }>('select public.notifications_unread_count() as n').then((r) => r.n), 'aal1')).toBe(0);
+    await fails(() => as(student, () => db.query('select * from public.notifications_list(30, null)'), 'aal1'), NOT_FOUND);
+    await fails(() => as(student, () => db.query('select public.notifications_mark_read(null)'), 'aal1'), NOT_FOUND);
+    expect(await unread(student)).toBe(1);
   });
 
   it("ro'yxat kursor bilan sahifalanadi (eng yangisi birinchi); begona kursor rad etiladi", async () => {

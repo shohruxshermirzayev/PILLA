@@ -41,6 +41,7 @@ drop table if exists public.ch_files;
 drop table if exists private.ch_uploads;
 drop table if exists public.ch_threads;
 drop function if exists private.ch_file_hidden(uuid);
+drop function if exists private.is_active_mfa();
 
 drop function if exists private.ch_can_read(uuid);
 drop function if exists private.ch_is_admin();

@@ -511,6 +511,7 @@ describe('standart himoya: RLS va ruxsatlar', () => {
       // I moduli: ko'rib chiquvchi tekshiruvi RLS siyosatida so'rov egasi nomidan bajariladi.
       'authenticated: il_can_review(uuid)',
       'authenticated: is_active()',
+      'authenticated: is_active_mfa()',
       'authenticated: is_assigned_expert(uuid, text)',
       // L moduli: tahrirlovchi tekshiruvi RLS siyosatida so'rov egasi nomidan bajariladi.
       'authenticated: lg_can_edit()',

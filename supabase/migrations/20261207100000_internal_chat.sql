@@ -112,6 +112,19 @@ as $$
   select private.has_permission('messages.admin', 'all');
 $$;
 
+-- Foydalanuvchining o'z ma'lumoti (chat, bildirishnomalar): hisob faol VA ikki bosqichli kirish sharti bajarilgan
+-- (TOTP yoqilgan bo'lsa seans aal2). Parol o'g'irlangan, kod kiritilmagan seans o'z xabarlarini ham o'qiy olmaydi.
+create function private.is_active_mfa() returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select private.is_active() and private.mfa_satisfied();
+$$;
+revoke all on function private.is_active_mfa() from public, anon;
+grant execute on function private.is_active_mfa() to authenticated;
+
 -- Suhbatni ko'rish: egasi (faol) yoki Admin.
 create function private.ch_can_read(p_thread uuid) returns boolean
 language sql
@@ -122,7 +135,7 @@ as $$
   select exists (
     select 1 from public.ch_threads t
     where t.id = p_thread
-      and ((t.owner_id = (select auth.uid()) and private.is_active()) or private.ch_is_admin())
+      and ((t.owner_id = (select auth.uid()) and private.is_active_mfa()) or private.ch_is_admin())
   );
 $$;
 
@@ -161,7 +174,7 @@ $$;
 -- 3. RLS (faqat o'qish; yozish — funksiyalar).
 -- ---------------------------------------------------------------------------------------------
 create policy ch_threads_select on public.ch_threads for select to authenticated
-  using ((owner_id = (select auth.uid()) and (select private.is_active())) or (select private.ch_is_admin()));
+  using ((owner_id = (select auth.uid()) and (select private.is_active_mfa())) or (select private.ch_is_admin()));
 -- Yashirilgan (moderatsiya) xabar va uning fayli faqat Admin'ga ko'rinadi: egasi uni API orqali ham o'qiy olmaydi.
 -- Egasi o'z suhbatida «xabar yashirildi» belgisini `ch_hidden_messages` orqali ko'radi (matnsiz).
 create function private.ch_file_hidden(p_file uuid) returns boolean
@@ -231,7 +244,7 @@ declare
   v_owner uuid := coalesce(p_owner, (select auth.uid()));
   v_thread uuid;
 begin
-  if v_me is null or not private.is_active() then raise exception 'not found' using errcode = 'PL001'; end if;
+  if v_me is null or not private.is_active_mfa() then raise exception 'not found' using errcode = 'PL001'; end if;
   if v_owner <> v_me and not private.ch_is_admin() then raise exception 'not found' using errcode = 'PL001'; end if;
   if v_owner <> v_me and not exists (select 1 from public.profiles p where p.id = v_owner and p.status = 'active') then
     raise exception 'invalid' using errcode = '22023', hint = 'owner';
@@ -350,7 +363,7 @@ as $$
   select count(*)::integer
   from public.ch_threads t
   left join public.ch_reads r on r.thread_id = t.id and r.user_id = (select auth.uid())
-  where ((t.owner_id = (select auth.uid()) and private.is_active()) or private.ch_is_admin())
+  where ((t.owner_id = (select auth.uid()) and private.is_active_mfa()) or private.ch_is_admin())
     and exists (
       select 1 from public.ch_messages m
       where m.thread_id = t.id and m.author_id <> (select auth.uid()) and m.hidden_at is null
@@ -462,7 +475,7 @@ set search_path = ''
 as $$
   with visible as (
     select t.* from public.ch_threads t
-    where ((t.owner_id = (select auth.uid()) and private.is_active()) or private.ch_is_admin())
+    where ((t.owner_id = (select auth.uid()) and private.is_active_mfa()) or private.ch_is_admin())
       and (p_status is null or t.status = p_status)
   )
   select v.id, v.subject, v.status, v.owner_id,

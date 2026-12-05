@@ -166,6 +166,22 @@ describe('ichki chat', () => {
     expect(await as(student2, () => db.query('select id from public.ch_hidden_messages($1)', [thread]))).toEqual([]);
   });
 
+  it("TOTP yoqilgan hisob kod kiritilmagan (aal1) seansda o'z suhbatini ham ko'rmaydi", async () => {
+    const { student } = await world();
+    const thread = await start(student);
+    await db.query(
+      "insert into auth.mfa_factors (id, user_id, factor_type, status, created_at, updated_at) values (gen_random_uuid(), $1, 'totp', 'verified', now(), now())",
+      [student],
+    );
+    expect(await as(student, () => db.query('select id from public.ch_threads'), 'aal1')).toEqual([]);
+    expect(await as(student, () => db.query('select id from public.ch_messages where thread_id = $1', [thread]), 'aal1')).toEqual([]);
+    expect(await as(student, () => one<{ n: number }>('select public.ch_unread_count() as n').then((r) => r.n), 'aal1')).toBe(0);
+    expect(await as(student, () => db.query('select id from public.ch_threads_list(null, 30, 0)'), 'aal1')).toEqual([]);
+    await fails(() => as(student, () => db.query("select public.ch_send($1, 'salom', gen_random_uuid())", [thread]), 'aal1'), NOT_FOUND);
+    // Kod kiritilgan seans (aal2) — odatdagidek.
+    expect((await visibleThreads(student)).map((t) => t.id)).toEqual([thread]);
+  });
+
   it('nofaol (bloklangan) foydalanuvchi o\'z suhbatini ham ko\'rmaydi', async () => {
     const { student } = await world();
     await start(student);

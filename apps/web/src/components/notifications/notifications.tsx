@@ -75,17 +75,17 @@ export function NotificationsNavLink({ className = "" }: { className?: string })
     };
   }, []);
   // Nom ko'rinadigan matndan yig'iladi (WCAG 2.5.3): «Bildirishnomalar», son va ekran o'quvchi uchun «o'qilmagan».
-  // Telefon ekranida faqat belgi va son ko'rinadi: sarlavha 360 px dan kengaymasin.
+  // 1024 px dan tor ekranda faqat belgi va son (chat havolasi bilan bir xil), sarlavha 360–1023 px da sig'sin.
   return (
     <Link
       href="/notifications"
-      className={`inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border border-line px-2.5 text-[0.95rem] sm:gap-2 transition-colors duration-150 hover:border-muted/60 sm:px-4 ${className}`}
+      className={`inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border border-line px-2.5 text-[0.95rem] transition-colors duration-150 hover:border-muted/60 lg:gap-2 lg:px-4 ${className}`}
     >
-      <svg viewBox="0 0 24 24" className="h-5 w-5 sm:hidden" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <svg viewBox="0 0 24 24" className="h-5 w-5 lg:hidden" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
         <path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z" />
         <path d="M10 20a2 2 0 0 0 4 0" />
       </svg>
-      <span className="sr-only sm:not-sr-only">{t("nav")}</span>
+      <span className="sr-only lg:not-sr-only">{t("nav")}</span>
       {count > 0 && (
         <>
           <span className="inline-flex min-w-6 items-center justify-center rounded-full bg-primary px-1.5 text-sm font-semibold text-primary-fg">{badgeCount(count)}</span>
