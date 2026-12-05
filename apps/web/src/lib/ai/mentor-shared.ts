@@ -75,3 +75,25 @@ export function parseMentorReply(status: number, body: unknown): MentorOutcome {
     },
   };
 }
+
+/** AI xizmati holati Admin uchun (`GET /ai/health`: provayderga so'rov yubormaydi, kalit va model nomi qaytarmaydi). */
+export type AiHealth =
+  | { state: "not_configured" }
+  | { state: "down" }
+  | { state: "ready" | "not_ready"; primary: string | null; fallback: string | null; draftPrompts: boolean; internalAuth: boolean };
+
+const PROVIDER_NAMES = ["claude", "openai", "gemini", "ollama", "fake"] as const;
+const providerName = (value: unknown): string | null => (typeof value === "string" && (PROVIDER_NAMES as readonly string[]).includes(value) ? value : null);
+
+export function parseAiHealth(status: number, body: unknown): AiHealth {
+  if (status !== 200 || body === null || typeof body !== "object") return { state: "down" };
+  const data = body as Record<string, unknown>;
+  if (data.service !== "pilla-ai") return { state: "down" };
+  return {
+    state: data.ready === true ? "ready" : "not_ready",
+    primary: providerName(data.primary),
+    fallback: providerName(data.fallback),
+    draftPrompts: data.draft_prompts_allowed === true,
+    internalAuth: data.internal_auth === "configured",
+  };
+}

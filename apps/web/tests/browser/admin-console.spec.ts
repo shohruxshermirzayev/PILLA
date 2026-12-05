@@ -54,6 +54,9 @@ test("Admin: umumiy ko'rinish, muassasalar va audit jurnali", async ({ browser }
   await expect(admin.getByText(A.overview.activeUsers, { exact: true })).toBeVisible();
   await expect(admin.getByRole("heading", { level: 3, name: A.overview.modules.practice })).toBeVisible();
   await expect(admin.getByRole("heading", { level: 3, name: A.overview.modules.chat })).toBeVisible();
+  // AI xizmati holati: sinov muhitida ulanmagan — buni ochiq aytadi.
+  await expect(admin.getByRole("heading", { level: 2, name: A.overview.ai.title })).toBeVisible();
+  await expect(admin.getByText(A.overview.ai.states.not_configured)).toBeVisible();
   await admin.getByText(A.overview.activityTable).click();
   await expect(admin.getByRole("columnheader", { name: A.overview.events })).toBeVisible();
   await expect(admin.getByRole("navigation", { name: A.nav.label }).getByRole("link", { name: A.nav.overview })).toHaveAttribute("aria-current", "page");

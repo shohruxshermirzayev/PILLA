@@ -50,7 +50,7 @@
 | Foydalanuvchilar bilan muloqot | COMPLETE | `/messages` (3.8 ga qarang), Admin foydalanuvchiga o'zi yoza oladi | — | — |
 | Amaliyot jarayonini boshqarish | COMPLETE | `/practice/manage` | — | — |
 | Kontentni boshqarish | PARTIAL | P, L-1 boshqaruvi; L-1 Expert qoralama → Admin nashr | ekspert tasdig'i jarayoni L-1 da alohida belgisiz | U2 |
-| AI funksiyalarini boshqarish va monitoring | PARTIAL | AI xizmati jurnali (har qadam: agent, model, kechikish, tokenlar — matnsiz), budjet/tezlik chegarasi | Admin uchun AI holati sahifasi | U2 |
+| AI funksiyalarini boshqarish va monitoring | PARTIAL | `/admin/overview` → «AI xizmati»: ulanmagan / ishlamayapti / ishlayapti, provayder, qoralama promptlar yoqilganmi (`/ai/health`, pul sarflanmaydi); xizmat jurnali (har qadam: agent, model, kechikish, tokenlar — matnsiz), budjet/tezlik chegarasi | promptlarni Admin panelidan tasdiqlash oqimi (ekspert jarayoni bilan) | U2 |
 | Audit va tizim jurnallari | COMPLETE | `/admin/audit` (`audit_logs_masked`, amal bo'yicha filtr, keyset sahifalash) | tizim (server) jurnallari — hosting bilan | U3 |
 
 ## 3.3–3.7. Modullar
@@ -98,7 +98,7 @@ server orqali qisqa so'rov (polling, faqat sahifa ko'rinib turganda). 2000 foyda
 | Shaxsiy dashboard va umumiy progress | COMPLETE | `f49ca58`: `my_progress()` (faqat o'z sonlari, faol + MFA) → `/app` da har modul kartochkasida progress satri va chiziq; asosiy lokal bazada tekshirildi (zaxira `pilla-20261205T152455Z`) |
 | Yagona portfolio | COMPLETE | A portfoliosi P/I/L-1/L-2 ishlarini yig'adi |
 | Bildirishnomalar | COMPLETE | `/notifications` + sarlavhada qo'ng'iroq; `notifications.spec.ts` (360 px × 4 til, axe) |
-| 4 til | COMPLETE | `i18n:check` — 2642 kalit × 4 til |
+| 4 til | COMPLETE | `i18n:check` — 2652 kalit × 4 til |
 | 360 px, axe | COMPLETE | brauzer testlari (har modul) |
 
 ## 7. 2000 foydalanuvchi

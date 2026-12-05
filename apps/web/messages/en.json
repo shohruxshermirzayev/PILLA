@@ -530,7 +530,21 @@
       "institutionsTitle": "Institutions by number of students (top 10)",
       "institutionsEmpty": "No active students are linked to an institution yet.",
       "institution": "Institution",
-      "students": "Active students"
+      "students": "Active students",
+      "ai": {
+        "title": "AI service",
+        "states": {
+          "not_configured": "Not connected: the web app has no AI service address or secret.",
+          "down": "Not responding: the AI service is down or the address is wrong.",
+          "ready": "Running.",
+          "not_ready": "Running, but no provider is configured."
+        },
+        "provider": "Primary provider: {primary} · fallback: {fallback}",
+        "draftOn": "Prompts not approved by an expert are enabled — answers are marked as test mode.",
+        "draftOff": "Only expert-approved prompts are used.",
+        "authMissing": "The internal signing secret is not set in the service — mentor requests are closed.",
+        "note": "The status check sends nothing to the provider and costs nothing. Keys are never shown."
+      }
     },
     "audit": {
       "title": "Audit log",

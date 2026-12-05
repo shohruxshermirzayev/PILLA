@@ -530,7 +530,21 @@
       "institutionsTitle": "Talabalar soni boʻyicha muassasalar (top 10)",
       "institutionsEmpty": "Muassasaga biriktirilgan faol talaba hali yoʻq.",
       "institution": "Muassasa",
-      "students": "Faol talabalar"
+      "students": "Faol talabalar",
+      "ai": {
+        "title": "AI xizmati",
+        "states": {
+          "not_configured": "Ulanmagan: veb-ilovada AI xizmati manzili yoki siri berilmagan.",
+          "down": "Javob bermayapti: AI xizmati ishlamayapti yoki manzil notoʻgʻri.",
+          "ready": "Ishlayapti.",
+          "not_ready": "Ishga tushgan, lekin provayder sozlanmagan."
+        },
+        "provider": "Asosiy provayder: {primary} · zaxira: {fallback}",
+        "draftOn": "Ekspert tasdiqlamagan promptlar yoqilgan — javoblar «sinov rejimi» deb belgilanadi.",
+        "draftOff": "Faqat ekspert tasdiqlagan promptlar ishlatiladi.",
+        "authMissing": "Ichki imzo siri xizmatda sozlanmagan — mentor soʻrovlari yopiq.",
+        "note": "Holat tekshiruvi provayderga soʻrov yubormaydi va pul sarflamaydi. Kalitlar koʻrsatilmaydi."
+      }
     },
     "audit": {
       "title": "Audit jurnali",

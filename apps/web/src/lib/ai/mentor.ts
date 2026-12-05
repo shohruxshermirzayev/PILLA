@@ -1,7 +1,7 @@
 import "server-only";
 import { serverEnv } from "@/lib/env";
 import { type LimitRule, SlidingWindowLimiter } from "@/lib/observation/rate-limit";
-import { type MentorLevel, type MentorOutcome, parseMentorReply } from "./mentor-shared";
+import { type AiHealth, type MentorLevel, type MentorOutcome, parseAiHealth, parseMentorReply } from "./mentor-shared";
 import { aiRequestHeaders } from "./signing";
 
 const PATH = "/ai/mentor";
@@ -51,4 +51,16 @@ export async function askMentor(userId: string, question: string, level: MentorL
   const outcome = parseMentorReply(response.status, json);
   if (!outcome.ok) console.error(`[pilla-web] ai.mentor: status=${response.status} reason=${outcome.reason}`);
   return outcome;
+}
+
+/** Admin umumiy ko'rinishi uchun: xizmat ishlayaptimi (3 s ichida). Provayderga so'rov ketmaydi — pul sarflanmaydi. */
+export async function aiHealth(): Promise<AiHealth> {
+  const env = serverEnv();
+  if (!env.AI_SERVICE_URL || !env.AI_INTERNAL_SECRET) return { state: "not_configured" };
+  try {
+    const response = await fetch(new URL("/ai/health", env.AI_SERVICE_URL), { cache: "no-store", signal: AbortSignal.timeout(3000) });
+    return parseAiHealth(response.status, await response.json().catch(() => null));
+  } catch {
+    return { state: "down" };
+  }
 }
