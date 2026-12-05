@@ -42,7 +42,7 @@
 
 | Talab | Holat | Dalil | Yetishmaydi | U |
 |---|---|---|---|---|
-| Talabalarni ko'rish va boshqarish | PARTIAL | `/admin/users` (qidiruv, holat, rollar, sahifalash, «Xabar yozish») | guruh/kurs bo'yicha filtr | U2 |
+| Talabalarni ko'rish va boshqarish | COMPLETE | `/admin/users`: qidiruv, holat, muassasa, kurs, ta'lim shakli va guruh filtrlari (sahifalash filtrni saqlaydi), rollar, «Xabar yozish»; `admin-console.spec.ts` | — | — |
 | OTM, fakultet, yo'nalish, kurs, guruhlarni boshqarish | PARTIAL | `/admin/institutions`: qo'shish (4 til), tahrirlash, arxivlash/qaytarish, takroriy nom rad etiladi; `admin-console.spec.ts` | fakultet/guruh hozircha erkin matn (ma'lumotnoma yo'q) | U2 |
 | Faollik va yutuqlar statistikasi | COMPLETE | `/admin/overview` (`admin_overview()`): foydalanuvchilar holat/rol bo'yicha, 7 kunlik yangi/faol, 14 kunlik faollik (jadval bilan), top-10 muassasa; modul sahifalari alohida | — | — |
 | P, I, L-1, L-2, A natijalari | COMPLETE | `/admin/overview` — beshala modul + chat bitta sahifada; haqiqiy va sinov buyurtmalari alohida | — | — |
@@ -98,7 +98,7 @@ server orqali qisqa so'rov (polling, faqat sahifa ko'rinib turganda). 2000 foyda
 | Shaxsiy dashboard va umumiy progress | COMPLETE | `f49ca58`: `my_progress()` (faqat o'z sonlari, faol + MFA) → `/app` da har modul kartochkasida progress satri va chiziq; asosiy lokal bazada tekshirildi (zaxira `pilla-20261205T152455Z`) |
 | Yagona portfolio | COMPLETE | A portfoliosi P/I/L-1/L-2 ishlarini yig'adi |
 | Bildirishnomalar | COMPLETE | `/notifications` + sarlavhada qo'ng'iroq; `notifications.spec.ts` (360 px × 4 til, axe) |
-| 4 til | COMPLETE | `i18n:check` — 2635 kalit × 4 til |
+| 4 til | COMPLETE | `i18n:check` — 2642 kalit × 4 til |
 | 360 px, axe | COMPLETE | brauzer testlari (har modul) |
 
 ## 7. 2000 foydalanuvchi

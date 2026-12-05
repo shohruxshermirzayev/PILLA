@@ -447,7 +447,14 @@
       "next": "Next page",
       "first": "Back to the first page",
       "message": "Message {name}",
-      "messageShort": "Message"
+      "messageShort": "Message",
+      "institution": "Institution",
+      "allInstitutions": "All institutions",
+      "course": "Year",
+      "allCourses": "All years",
+      "studyForm": "Study mode",
+      "allStudyForms": "All modes",
+      "group": "Group"
     },
     "statuses": {
       "pending": "Under review",

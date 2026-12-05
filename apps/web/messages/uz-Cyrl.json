@@ -447,7 +447,14 @@
       "next": "Кейинги саҳифа",
       "first": "Биринчи саҳифага",
       "message": "{name} га хабар ёзиш",
-      "messageShort": "Хабар ёзиш"
+      "messageShort": "Хабар ёзиш",
+      "institution": "Муассаса",
+      "allInstitutions": "Барча муассасалар",
+      "course": "Курс",
+      "allCourses": "Барча курслар",
+      "studyForm": "Таълим шакли",
+      "allStudyForms": "Барча шакллар",
+      "group": "Гуруҳ"
     },
     "statuses": {
       "pending": "Кўриб чиқилмоқда",

@@ -447,7 +447,14 @@
       "next": "Следующая страница",
       "first": "На первую страницу",
       "message": "Написать: {name}",
-      "messageShort": "Написать"
+      "messageShort": "Написать",
+      "institution": "Учреждение",
+      "allInstitutions": "Все учреждения",
+      "course": "Курс",
+      "allCourses": "Все курсы",
+      "studyForm": "Форма обучения",
+      "allStudyForms": "Все формы",
+      "group": "Группа"
     },
     "statuses": {
       "pending": "На рассмотрении",

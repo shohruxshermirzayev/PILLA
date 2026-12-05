@@ -137,7 +137,16 @@ export function parsePage(value: unknown): number {
 
 export async function loadUsers(
   session: SupabaseClient,
-  filters: { query: string; status: UserStatus | null; page?: number },
+  filters: {
+    query: string;
+    status: UserStatus | null;
+    page?: number;
+    /** Qo'shimcha filtrlar (talabalar ro'yxati): muassasa, kurs, ta'lim shakli, guruh (aniq nom, katta-kichik harfsiz). */
+    institution?: string | null;
+    course?: number | null;
+    studyForm?: string | null;
+    group?: string | null;
+  },
 ): Promise<{ ok: true; items: UserRow[]; total: number; page: number; pageSize: number } | { ok: false }> {
   const page = filters.page ?? 1;
   const from = (page - 1) * USERS_PAGE_SIZE;
@@ -150,6 +159,11 @@ export async function loadUsers(
     .order("id", { ascending: false })
     .range(from, from + USERS_PAGE_SIZE - 1);
   if (filters.status) request = request.eq("status", filters.status);
+  if (filters.institution) request = request.eq("institution_id", filters.institution);
+  if (filters.course) request = request.eq("course_year", filters.course);
+  if (filters.studyForm) request = request.eq("study_form", filters.studyForm);
+  const group = sanitizeSearch(filters.group ?? "");
+  if (group) request = request.ilike("group_name", group.replaceAll("%", "").replaceAll("_", "\\_"));
   const query = sanitizeSearch(filters.query);
   if (query) {
     const pattern = `%${query.replaceAll("%", "").replaceAll("_", "\\_")}%`;

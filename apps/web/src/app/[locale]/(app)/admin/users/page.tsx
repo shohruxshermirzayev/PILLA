@@ -8,7 +8,10 @@ import { FormSkeleton } from "@/components/auth/auth-page";
 import { inputClass } from "@/components/forms/fields";
 import { Link } from "@/i18n/navigation";
 import { loadExpertAssignments, loadInstitutionOptions, loadUsers, parsePage, USER_STATUSES, type UserStatus } from "@/lib/admin";
+import { isStudyForm, STUDY_FORMS } from "@/lib/study-forms";
 import { AdminUnavailable, requireAdmin } from "../guard";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Baza modul kodi → interfeys kodi (`Home.modules` matnlari): kodlar ikki joyda belgilangan va o'zgarmaydi. */
 const MODULE_UI_CODE = {
@@ -54,16 +57,32 @@ async function Users({
   const query = typeof search.q === "string" ? search.q : "";
   const status = typeof search.status === "string" && (USER_STATUSES as readonly string[]).includes(search.status) ? (search.status as UserStatus) : null;
   const page = parsePage(search.page);
-  const result = await loadUsers(guard.access.session, { query, status, page });
+  const institution = typeof search.institution === "string" && UUID.test(search.institution) ? search.institution.toLowerCase() : null;
+  const courseValue = typeof search.course === "string" ? Number(search.course) : NaN;
+  const course = Number.isInteger(courseValue) && courseValue >= 1 && courseValue <= 6 ? courseValue : null;
+  const studyForm = isStudyForm(search.studyForm) ? search.studyForm : null;
+  const group = typeof search.group === "string" ? search.group.slice(0, 60) : "";
+  const result = await loadUsers(guard.access.session, { query, status, page, institution, course, studyForm, group });
   if (!result.ok) return <AdminUnavailable />;
   // Expert'larning modul biriktirishlari (D-64) va biriktirish formasi uchun muassasalar.
   const experts = result.items.filter((user) => user.status === "active" && user.roles.includes("expert")).map((user) => user.id);
   const [assignments, institutions] = await Promise.all([
     loadExpertAssignments(guard.access.session, experts, guard.locale),
-    experts.length > 0 ? loadInstitutionOptions(guard.access.session, guard.locale) : Promise.resolve({ ok: true as const, items: [] }),
+    // Muassasalar ro'yxati: filtr uchun ham, Expert biriktirish formasi uchun ham.
+    loadInstitutionOptions(guard.access.session, guard.locale),
   ]);
   if (!assignments.ok || !institutions.ok) return <AdminUnavailable />;
   const tm = await getTranslations("Home.modules");
+  const tf = await getTranslations("Auth.fields");
+  // Sahifalash havolalari joriy filtrlarni saqlaydi.
+  const filterQuery: Record<string, string> = {
+    ...(query ? { q: query } : {}),
+    ...(status ? { status } : {}),
+    ...(institution ? { institution } : {}),
+    ...(course ? { course: String(course) } : {}),
+    ...(studyForm ? { studyForm } : {}),
+    ...(group ? { group } : {}),
+  };
   const moduleLabel = (code: string) => tm(`${MODULE_UI_CODE[code as keyof typeof MODULE_UI_CODE] ?? "pedagogy"}.name`);
   const modules = accessV2.MODULES.map((code) => ({ code, label: moduleLabel(code) }));
 
@@ -92,6 +111,51 @@ async function Users({
               </option>
             ))}
           </select>
+        </div>
+        <div>
+          <label htmlFor="users-institution" className="text-[0.95rem] font-medium">
+            {t("users.institution")}
+          </label>
+          <select id="users-institution" name="institution" defaultValue={institution ?? ""} className={`${inputClass} mt-2 w-auto max-w-full pr-8`}>
+            <option value="">{t("users.allInstitutions")}</option>
+            {institutions.items.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="users-course" className="text-[0.95rem] font-medium">
+            {t("users.course")}
+          </label>
+          <select id="users-course" name="course" defaultValue={course ? String(course) : ""} className={`${inputClass} mt-2 w-auto max-w-full pr-8`}>
+            <option value="">{t("users.allCourses")}</option>
+            {[1, 2, 3, 4, 5, 6].map((year) => (
+              <option key={year} value={year}>
+                {tf("courseYear.option", { year })}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="users-study-form" className="text-[0.95rem] font-medium">
+            {t("users.studyForm")}
+          </label>
+          <select id="users-study-form" name="studyForm" defaultValue={studyForm ?? ""} className={`${inputClass} mt-2 w-auto max-w-full pr-8`}>
+            <option value="">{t("users.allStudyForms")}</option>
+            {STUDY_FORMS.map((form) => (
+              <option key={form} value={form}>
+                {tf(`studyForm.options.${form}`)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="users-group" className="text-[0.95rem] font-medium">
+            {t("users.group")}
+          </label>
+          <input id="users-group" name="group" type="search" defaultValue={group} className={`${inputClass} mt-2 w-40`} maxLength={60} />
         </div>
         <button type="submit" className="inline-flex h-12 items-center rounded-full border border-line px-5 font-medium transition-colors duration-150 hover:border-muted/60">
           {t("users.apply")}
@@ -160,7 +224,7 @@ async function Users({
         </ul>
       )}
 
-      <UsersPager page={page} pages={Math.ceil(result.total / result.pageSize)} query={query} status={status} labels={{ nav: t("users.pages"), previous: t("users.previous"), next: t("users.next"), first: t("users.first") }} />
+      <UsersPager page={page} pages={Math.ceil(result.total / result.pageSize)} filterQuery={filterQuery} labels={{ nav: t("users.pages"), previous: t("users.previous"), next: t("users.next"), first: t("users.first") }} />
     </section>
   );
 }
@@ -169,20 +233,18 @@ async function Users({
 function UsersPager({
   page,
   pages,
-  query,
-  status,
+  filterQuery,
   labels,
 }: {
   page: number;
   pages: number;
-  query: string;
-  status: UserStatus | null;
+  filterQuery: Record<string, string>;
   labels: { nav: string; previous: string; next: string; first: string };
 }) {
   if (pages <= 1 && page <= 1) return null;
   const href = (target: number) => ({
     pathname: "/admin/users" as const,
-    query: { ...(query ? { q: query } : {}), ...(status ? { status } : {}), ...(target > 1 ? { page: String(target) } : {}) },
+    query: { ...filterQuery, ...(target > 1 ? { page: String(target) } : {}) },
   });
   const button = "inline-flex h-11 items-center rounded-full border border-line px-5 font-medium transition-colors duration-150 hover:border-muted/60";
   return (
