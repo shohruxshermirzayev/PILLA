@@ -52,6 +52,8 @@ export default defineConfig({
       SUPABASE_URL: process.env.SUPABASE_API_URL ?? "",
       SUPABASE_PUBLISHABLE_KEY: process.env.SUPABASE_PUBLISHABLE_KEY ?? "",
       SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY ?? "",
+      // L-2 sinov to'lovi (pul yechilmaydi): ilova uni faqat lokal Supabase bilan yoqadi; bazadagi qulfni test boshqaradi.
+      PAYMENTS_TEST_MODE: process.env.PAYMENTS_TEST_MODE ?? "on",
     },
   },
 });

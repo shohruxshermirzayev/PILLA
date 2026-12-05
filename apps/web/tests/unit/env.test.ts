@@ -44,6 +44,14 @@ describe("Server muhit o'zgaruvchilari", () => {
     }
   });
 
+  it("sinov to'lovi rejimi ixtiyoriy: faqat on yoki off", () => {
+    expect(parseServerEnv({ ...valid, PAYMENTS_TEST_MODE: "on" })).toMatchObject({ PAYMENTS_TEST_MODE: "on" });
+    expect(parseServerEnv({ ...valid, PAYMENTS_TEST_MODE: "" })).toEqual(valid);
+    for (const mode of ["ON", "yes", "true", "1"]) {
+      expect(() => parseServerEnv({ ...valid, PAYMENTS_TEST_MODE: mode })).toThrowError(EnvironmentError);
+    }
+  });
+
   it("juda qisqa kalit rad etiladi", () => {
     expect(() => parseServerEnv({ ...valid, SUPABASE_PUBLISHABLE_KEY: "qisqa" })).toThrowError(EnvironmentError);
     expect(() => parseServerEnv({ ...valid, SUPABASE_SECRET_KEY: "qisqa" })).toThrowError(EnvironmentError);

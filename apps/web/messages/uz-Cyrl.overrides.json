@@ -21,5 +21,10 @@
   "Observation.errors.videoType": "Видео MP4 форматида бўлсин.",
   "Observation.errors.posterType": "Муқова JPEG, PNG ёки WebP бўлсин.",
   "Observation.player.shortcuts": "Клавиатура (плеер ичида): Пробел ёки K — ижро/пауза, ← → — 5 сония, J L — 10 сония, M — овоз, F — тўлиқ экран.",
-  "Linguistics.form.codeHint": "Масалан, L-01-03 ёки L-01-03-Q05: лотин бош ҳарфлари, рақам, «-» ва «_». Такрорланмаслиги керак."
+  "Linguistics.form.codeHint": "Масалан, L-01-03 ёки L-01-03-Q05: лотин бош ҳарфлари, рақам, «-» ва «_». Такрорланмаслиги керак.",
+  "Projects.files.hint": "PDF, DOCX, PPTX, XLSX, PNG ёки JPEG; ҳар бири {size} гача, жами {max} та файл.",
+  "Projects.project.providerMissing": "Онлайн тўлов (Click, Payme) ҳали уланмаган. Юклаб олиш тўлов тизими улангандан кейин очилади.",
+  "Projects.stats.noRealProvider": "Ҳақиқий тўлов тизими (Click, Payme) ҳали уланмаган: ҳақиқий даромад йўқ.",
+  "Projects.payments.providers.click": "Click",
+  "Projects.payments.providers.payme": "Payme"
 }

@@ -38,6 +38,12 @@ const serverEnvSchema = z.object({
    * bir muhitning seansi ikkinchisiga o'tmaydi. Ishchi serverda berilmaydi.
    */
   SESSION_COOKIE_SCOPE: optional(z.string().regex(/^[a-z0-9]{1,16}$/)),
+  /**
+   * L-2 sinov to'lovi (pul yechilmaydi): `on` — faqat lokal va sinov muhitida. Ishchi serverda berilmaydi.
+   * Ikkinchi qulf — bazadagi `payments_test_mode` (standart o'chiq); uchinchisi — Supabase manzili lokal bo'lishi
+   * (`src/lib/projects/payments.ts`). Uchalasi bo'lmasa sinov to'lovi ishlamaydi.
+   */
+  PAYMENTS_TEST_MODE: optional(z.enum(["on", "off"])),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
