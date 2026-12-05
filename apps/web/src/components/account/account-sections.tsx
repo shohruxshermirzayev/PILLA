@@ -5,8 +5,8 @@ import { formatUzPhone } from "@pilla/shared";
 import { Link } from "@/i18n/navigation";
 import type { AccountProfile } from "@/lib/account";
 
-/** Ishlaydigan modullarning bo'limi (qolganlari «tez orada»): P — Pedagogik kuzatuv, I — Fanlararo integratsiya, L — Lingvistika. */
-const MODULE_ROUTES = { pedagogy: "/observation", integration: "/integration", linguistics: "/linguistics" } as const;
+/** Ishlaydigan modullarning bo'limi (qolganlari «tez orada»): P — Pedagogik kuzatuv, I — Fanlararo integratsiya, L — Lingvistika, L — Loyihalar. */
+const MODULE_ROUTES = { pedagogy: "/observation", integration: "/integration", linguistics: "/linguistics", projects: "/projects" } as const;
 
 /** Hisob sahifasining bo'limlari (server komponentlari). */
 
