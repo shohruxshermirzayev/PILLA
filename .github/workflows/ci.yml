@@ -368,7 +368,7 @@ jobs:
           export SUPABASE_PUBLISHABLE_KEY="${PUBLISHABLE_KEY:-$ANON_KEY}" SUPABASE_SECRET_KEY="${SECRET_KEY:-$SERVICE_ROLE_KEY}"
           export PLAYWRIGHT_JSON_OUTPUT_NAME="$RUNNER_TEMP/browser-report.json"
           pnpm --filter @pilla/web test:browser
-          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/browser-report.json" 95 "brauzer testlari"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/browser-report.json" 96 "brauzer testlari"
 
       - name: Brauzer testlari natijasi (xato bo'lsa)
         if: failure()

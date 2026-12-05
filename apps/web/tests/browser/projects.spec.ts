@@ -269,3 +269,30 @@ test("talaba → Admin → katalog → sinov to'lovi → yuklab olish; statistik
   }
   await expectNoAxeViolations(owner);
 });
+
+// Sekin qurilma (protsessor 8 marta sekinlashtirilgan): sahifa ochilishi bilan yozilgan matn React gidratatsiyasida
+// yo'qolmaydi va eski matn bilan qo'shilib ketmaydi — maydon gidratatsiya tugaguncha faqat o'qiladi. Bu himoyasiz
+// holatda «yangi + eski» yoki «faqat eski» qiymat 5 urinishdan 5 tasida takrorlangan.
+test("sekin qurilmada sahifa ochilishi bilan yozilgan matn buzilmaydi", async ({ browser }) => {
+  const owner = await signedIn(browser, await student("pj_slow"));
+  await owner.goto("/uz/projects/new");
+  await owner.getByLabel(P.form.title, { exact: true }).fill(`Sekin qurilma ${accounts.suffix}`);
+  await owner.getByLabel(P.form.kind, { exact: true }).selectOption("e_module");
+  await owner.getByLabel(P.form.summary, { exact: true }).fill("Eski qisqacha mazmun.");
+  await owner.getByRole("button", { name: P.form.create }).click();
+  await expect(owner).toHaveURL(/\/uz\/projects\/[0-9a-f-]{36}\?created=1$/);
+  const workspace = path(owner);
+  const cdp = await owner.context().newCDPSession(owner);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 8 });
+  try {
+    for (const attempt of [1, 2, 3]) {
+      await owner.goto(workspace, { waitUntil: "commit" });
+      const summary = owner.getByLabel(P.form.summary, { exact: true });
+      await summary.fill(`Yangi qisqacha mazmun ${attempt}.`);
+      await owner.waitForTimeout(1_500);
+      await expect(summary).toHaveValue(`Yangi qisqacha mazmun ${attempt}.`);
+    }
+  } finally {
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+  }
+});

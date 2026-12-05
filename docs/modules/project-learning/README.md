@@ -90,6 +90,12 @@ Tanlovlar (`pj_competitions`, `pj_competition_entries`) va Expert baholashi (`pj
 | Brauzer, butun to'plam | `apps/web/tests/browser/*` | lokal va CI (run 189): 95 o'tdi, 1 o'tkazildi (oldindan bor katta video testi); CI chegarasi 95 |
 | Migratsiya repetitsiyasi | asosiy baza nusxasida | qo'llash, rollback (sxema va qatorlar farqi 0), qayta qo'llash — xatosiz |
 
+### Matn maydonlari va gidratatsiya (2026-12-05)
+
+Sahifa ochilishi bilan (React gidratatsiyasi tugamasdan) `textarea` ga yozilgan matn yo'qolardi yoki eski matn bilan qo'shilib ketardi: React gidratatsiyada `textarea` qiymatini qayta o'rnatadi. Protsessor 8 marta sekinlashtirilganda 5 urinishdan 5 tasida takrorlandi. `input` maydonlarida bu muammo yo'q (10 dan 0). Tuzatish: L-2 ning hamma matn maydonlari gidratatsiya tugaguncha faqat o'qiladi (`components/projects/forms.tsx`, `Textarea`). Brauzer testi «sekin qurilmada sahifa ochilishi bilan yozilgan matn buzilmaydi» tuzatishsiz yiqiladi (CI dagi belgining aynan o'zi), tuzatish bilan o'tadi.
+
+Xuddi shu muammo P, I, L-1, Admin va portfolio formalaridagi `textarea` larda ham bor. CI dagi `observation.spec.ts:994` yiqilishi (run 188 va 192) shundan. Ular boshqa modullar kodi — egasining ruxsatisiz tuzatilmagan.
+
 ## Ochiq masalalar
 
 Egasining qarori yoki tashqi ma'lumot kerak:
