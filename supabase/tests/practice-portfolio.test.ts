@@ -571,6 +571,13 @@ describe('A: amaliyot va portfolio', () => {
       await as(s.admin, () => db.query('select public.pp_set_settings(true, true, 20971520, 52428800, 100)'));
       expect(await canUpload(s.student, true)).toBe(true);
       await addFile(s.student, s.enrollment, videoId, videoPath, 'dars.mp4', 'video');
+      // E'lon qilingan o'lcham chegaradan katta bo'lsa — Storage'ga yozilmasdan oldin rad etiladi.
+      const sized = (video: boolean, size: number) => as(s.student, () => one<{ ok: boolean }>('select public.pp_can_upload($1, $2, $3) as ok', [s.enrollment, video, size]).then((r) => r.ok));
+      expect([await sized(false, 20971520), await sized(false, 20971521), await sized(true, 52428800), await sized(true, 52428801)]).toEqual([true, false, true, false]);
+      // Sozlama bucket chegarasidan (50 MiB) oshmaydi.
+      for (const args of [[104857600, 52428800], [20971520, 2147483648]]) {
+        expect((await expectFailure(db, () => as(s.admin, () => db.query('select public.pp_set_settings(true, true, $1, $2, 100)', args))))).toMatchObject({ code: '22023' });
+      }
       await setStatus(s.admin, s.period, 'closed');
       expect(await canUpload(s.student, false)).toBe(false);
     });
@@ -1040,6 +1047,10 @@ describe('A: amaliyot va portfolio', () => {
       expect((await expectFailure(db, () => as(s.student2, () => db.query('select public.pp_progress($1)', [hidden])))).code).toBe(NOT_FOUND);
       expect((await expectFailure(db, () => as(s.expert, () => db.query('select public.pp_enrollment_card($1)', [hidden])))).code).toBe(NOT_FOUND);
       expect(await as(s.admin, () => db.query('select public.pp_enrollment_card($1)', [hidden])).then((r) => r.length)).toBe(1);
+      // Shaxsiy eksport ham (veb qatlam ko'rigi): qoralama davr nomi, joyi, murabbiyi chiqmaydi.
+      const exported = await as(s.student2, () => one<{ d: { practice: unknown[] } }>('select public.pp_my_export() as d').then((r) => r.d));
+      expect(exported.practice).toEqual([]);
+      expect(JSON.stringify(exported)).not.toContain('Kelgusi amaliyot davri');
     });
 
     it('AI fikri faqat shu amaliyotdagi ishga yoziladi; mezonlar qoralamasini faqat amaliyot Expert‘i va Admin ko‘radi', async () => {

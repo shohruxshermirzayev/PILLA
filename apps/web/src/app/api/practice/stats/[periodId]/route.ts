@@ -4,7 +4,7 @@ import { EnvironmentError } from "@/lib/env";
 import { json, NO_STORE } from "@/lib/observation/http";
 import { allowPracticeRequest, PRACTICE_LIMITS } from "@/lib/practice/rate-limit";
 import { loadStats } from "@/lib/practice/server";
-import { csvCell, isUuid } from "@/lib/practice/shared";
+import { csvCell, isCrossSiteRequest, isUuid } from "@/lib/practice/shared";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
 type Context = { params: Promise<{ periodId: string }> };
@@ -35,7 +35,8 @@ const COLUMNS = [
  * GET /api/practice/stats/{periodId} — davr statistikasi CSV (Excel uchun UTF-8 BOM). Ruxsat bazada (`pp_stats`): Admin —
  * hamma talaba va login; rahbar — faqat o'z talabalari, loginsiz. Har bir eksport audit jurnaliga yoziladi.
  */
-export async function GET(_request: NextRequest, { params }: Context): Promise<Response> {
+export async function GET(request: NextRequest, { params }: Context): Promise<Response> {
+  if (isCrossSiteRequest(request.headers)) return new Response(null, { status: 403, headers: NO_STORE });
   await connection();
   const { periodId } = await params;
   if (!isUuid(periodId)) return new Response(null, { status: 404, headers: NO_STORE });

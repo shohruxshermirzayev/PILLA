@@ -17,7 +17,7 @@ baza nusxasida repetitsiya → (egasi ruxsati bilan) asosiy lokal baza. Pulli AI
 | 5. Rahbar / Admin interfeysi | ✅ | `/practice/review`, `/practice/manage`, `/practice/manage/periods/[id]`, `/practice/stats` + CSV |
 | 6. Tarjimalar (4 til) | ✅ | `Practice` bo'limi, 614 kalit × 4 til, `i18n:check` o'tdi |
 | 7. Brauzer testlari, 360 px, axe | ✅ lokal (iso) | `tests/browser/practice.spec.ts` — 1 to'liq oqim, 42 s |
-| 8. Lokal preview integratsiyasi | ⏳ | — |
+| 8. Lokal preview integratsiyasi | ✅ lokal (push kutilmoqda) | asosiy lokal baza + `preview/p-i-local` (lokal), `localhost:3000` brauzerda |
 | 9. CI | ⏳ | — |
 
 ## 2. Baza (2026-12-05)
@@ -102,3 +102,37 @@ Rahbar «voyaga yetmaganlar yo'q» deb belgilangan biriktirilmagan faylni ko'rad
 | Brauzer `practice.spec.ts` (iso) | 1/1 — Admin → talaba → rahbar → Admin, begona, CSV, axe, 360 px × 4 til |
 
 CI chegaralari: veb unit 398 → 418, brauzer 96 → 97.
+
+## 8. Lokal preview (2026-12-05)
+
+- Zaxira: `~/Dev/PILLA-backups/2026-12-05-1638-before-a-merge/pilla.dump` (109 jadval ma'lumoti, o'qiladigan arxiv).
+- Repetitsiya (asosiy baza nusxasi iso stekida, `pp/rehearse.sh`): qo'llash xatosiz; RLS 17/17, 17 siyosat; API yozish
+  huquqi 0; `anon` funksiyasi 0; bucket yopiq; mezonlar `draft`; video o'chiq; `pp_` dan tashqari qatorlar o'zgarmagan;
+  rollback → sxema va qatorlar boshlang'ich bilan bir xil; qayta qo'llash xatosiz.
+- Asosiy lokal bazaga (`pilla`, 54322) qo'llandi: 0 xato, `schema_migrations` ga `20261206100000` yozildi. Production — yo'q.
+- `preview/p-i-local` ga LOKAL merge: `357f0fb` (+ `b8516fd` auth testi). GitHub'ga push — egasi ruxsati bilan.
+- `localhost:3000` brauzer tekshiruvi (`pp/verify-main.mjs`, faqat «FAQAT SINOV» hisoblari va ma'lumotlari): Admin davr
+  yaratdi, topshiriq qo'shdi, talabani rahbar bilan biriktirdi, davrni ochdi; talaba kundalik, PDF, hisobot yubordi;
+  rahbar navbatda ko'rdi va tasdiqladi; baho bo'limi mezonlar tasdiqlanmagani uchun yopiq (to'g'ri — AI qoralamani
+  kafedra tasdiqlaydi); rahbar Admin sahifasiga kira olmaydi; hisob, P, I, L-1, L-2, A sahifalari va Admin paneli
+  ochiladi; 360 px × 4 til — gorizontal aylanish yo'q; brauzer konsolida xato yo'q. Skrinshotlar: `pp/main-shots/`.
+- CI run 199: bitta mavjud test (`auth.spec.ts`) «Tez orada» belgisini kutgan — A qo'shilgach hamma modul ochiq.
+  Test yangilandi (`ee41a80`): beshala modulning «Ochish» havolasi va belgi yo'qligi tekshiriladi.
+
+## Veb qatlam mustaqil xavfsizlik ko'rigi (2026-12-05)
+
+Alohida agent API yo'llari, server amallari va Storage oqimini hujumchi ko'zi bilan tekshirdi. Critical/High/Medium yo'q.
+Low topilmalar tuzatildi (`da545ab`):
+
+| Topilma | Yechim |
+|---|---|
+| `pp_my_export` qoralama davrdagi biriktirishni (nom, joy, murabbiy) talabaga berardi | `p.status <> 'draft'`; PGlite testi |
+| Audit yozadigan GET (`/api/practice/export`, CSV) begona saytdan ochilsa soxta «eksport» yozuvi | `Sec-Fetch-Site: cross-site` → 403; unit test |
+| Hujjat chegarasi (20 MiB) fayl Storage'ga yozilgandan keyin tekshirilardi; sozlama 50 MiB bucket chegarasidan oshardi | `pp_can_upload(p_size)` yozishdan oldin; sozlama ≤ 50 MiB (jadval va `pp_set_settings`); testlar |
+| Katta harfli UUID yo'li yetim obyekt qoldirardi | yo'l kichik harfda |
+| Har qanday 22023 «juda katta» deb ko'rsatilardi | hint bo'yicha (`fileName`, `file`) |
+
+Qabul qilingan (ma'lumot uchun): yuklab olishlar auditga yozilmaydi (L-2 dan farqli); Office fayllari faqat ZIP imzosi bilan
+tekshiriladi (ilova sifatida `nosniff` bilan beriladi); mp4 uchun Range so'rovi yo'q (Safari'da video o'ynashi mumkin emas).
+Asosiy lokal bazaga o'zgargan ta'riflar nuqtali yangilash bilan qo'llandi (`pp/patch-web-review.sql`, migratsiya fayli bilan bir xil).
+CI chegarasi: veb unit 419.

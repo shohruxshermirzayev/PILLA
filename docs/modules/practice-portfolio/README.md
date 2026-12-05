@@ -74,7 +74,7 @@ UI holatlari: qoralama, yuborilgan (tekshirilmoqda), qaytarilgan (sababi bilan),
 | To'plam | Soni |
 |---|---|
 | `supabase/tests/practice-portfolio.test.ts` (PGlite va haqiqiy Supabase) | 54 |
-| `apps/web/tests/unit/practice.test.ts` | 20 |
+| `apps/web/tests/unit/practice.test.ts` | 21 |
 | `apps/web/tests/browser/practice.spec.ts` | 1 to'liq oqim: Admin → talaba → rahbar → Admin, begona foydalanuvchi, CSV, axe, 360 px × 4 til |
 
 ## Kutilayotgan (egasi qarori yoki tashqi)

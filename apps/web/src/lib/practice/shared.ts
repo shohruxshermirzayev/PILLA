@@ -243,3 +243,11 @@ export function csvCell(value: unknown): string {
 
 /** Talabaning o'z ma'lumotlarini JSON ko'rinishida yuklab olish manzili (API yo'li, sahifa emas). */
 export const EXPORT_URL = "/api/practice/export";
+
+/**
+ * Audit yozadigan GET (eksport, CSV) boshqa saytdan ochilmaydi: brauzer `Sec-Fetch-Site: cross-site` yuboradi. Bu
+ * ma'lumot o'qishga emas, begona sahifa nomidan soxta «eksport qilindi» yozuvlariga qarshi.
+ */
+export function isCrossSiteRequest(headers: Headers): boolean {
+  return headers.get("sec-fetch-site") === "cross-site";
+}

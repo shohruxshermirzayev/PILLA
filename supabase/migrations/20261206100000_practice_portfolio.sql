@@ -112,14 +112,14 @@ create table private.pp_settings (
   -- Video (B-05, D-66): voyaga yetmaganlar huquqiy masalasi hal bo'lguncha o'chiq.
   video_enabled boolean not null default false,
   max_file_bytes bigint not null default 20971520,
-  -- Lokal Storage chegarasi 50 MiB (supabase/config.jsonc); kattaroq video uchun u ham oshiriladi.
+  -- Bucket, veb yo'l va Storage chegarasi 50 MiB: sozlama undan oshmaydi (kattaroq video uchun uchalasi birga oshiriladi).
   max_video_bytes bigint not null default 52428800,
   max_files_per_enrollment integer not null default 100,
   updated_at timestamptz not null default now(),
   constraint pp_settings_singleton check (id),
   constraint pp_settings_positive check (
-    max_file_bytes between 1048576 and 104857600
-    and max_video_bytes between 1048576 and 2147483648
+    max_file_bytes between 1048576 and 52428800
+    and max_video_bytes between 1048576 and 52428800
     and max_files_per_enrollment between 1 and 500
   )
 );
@@ -980,7 +980,8 @@ $$;
 
 -- Yuklash mumkinmi (server faylni qabul qilishdan OLDIN so'raydi): talaba yoza oladi, yuklash yoqilgan, chegara ichida.
 -- Video — alohida yoqilganda. Bucket'dagi obyektlar soni ham cheklangan (bog'lanmagan obyektlar bilan to'ldirib bo'lmaydi).
-create function public.pp_can_upload(p_enrollment uuid, p_video boolean default false) returns boolean
+-- `p_size` — e'lon qilingan o'lcham: chegaradan katta fayl Storage'ga yozilmasdan oldin rad etiladi.
+create function public.pp_can_upload(p_enrollment uuid, p_video boolean default false, p_size bigint default null) returns boolean
 language sql
 stable
 security definer
@@ -988,6 +989,7 @@ set search_path = ''
 as $$
   select coalesce((
     select private.pp_student_can_write(p_enrollment) and s.uploads_enabled and (not coalesce(p_video, false) or s.video_enabled)
+      and (p_size is null or p_size <= case when coalesce(p_video, false) then s.max_video_bytes else s.max_file_bytes end)
       and (select count(*) from public.pp_files f where f.enrollment_id = p_enrollment and f.removed_at is null) < s.max_files_per_enrollment
       and (select count(*) from storage.objects o where o.bucket_id = 'practice-files' and split_part(o.name, '/', 1) = p_enrollment::text)
         < s.max_files_per_enrollment * 3
@@ -1429,8 +1431,8 @@ set search_path = ''
 as $$
 begin
   if not private.has_permission('settings.manage', 'all') then raise exception 'not found' using errcode = 'PL001'; end if;
-  if p_max_file is null or p_max_file not between 1048576 and 104857600 then raise exception 'invalid' using errcode = '22023', hint = 'maxFile'; end if;
-  if p_max_video is null or p_max_video not between 1048576 and 2147483648 then raise exception 'invalid' using errcode = '22023', hint = 'maxVideo'; end if;
+  if p_max_file is null or p_max_file not between 1048576 and 52428800 then raise exception 'invalid' using errcode = '22023', hint = 'maxFile'; end if;
+  if p_max_video is null or p_max_video not between 1048576 and 52428800 then raise exception 'invalid' using errcode = '22023', hint = 'maxVideo'; end if;
   if p_max_files is null or p_max_files not between 1 and 500 then raise exception 'invalid' using errcode = '22023', hint = 'maxFiles'; end if;
   update private.pp_settings s set uploads_enabled = coalesce(p_uploads, s.uploads_enabled), video_enabled = coalesce(p_video, s.video_enabled),
     max_file_bytes = p_max_file, max_video_bytes = p_max_video, max_files_per_enrollment = p_max_files, updated_at = now();
@@ -2670,7 +2672,8 @@ begin
   ) order by p.starts_on), '[]'::jsonb)
   into v_result
   from public.pp_enrollments e join public.pp_periods p on p.id = e.period_id left join public.pp_places pl on pl.id = e.place_id
-  where e.student_id = v_uid;
+  -- Tayyorlanayotgan (qoralama) davr talabaga ko'rinmaydi — RLS bilan bir xil.
+  where e.student_id = v_uid and p.status <> 'draft';
   perform private.audit('practice.self_exported', 'profile', v_uid::text, '{}'::jsonb);
   return jsonb_build_object('exported_at', now(), 'practice', v_result);
 end;
@@ -2815,7 +2818,7 @@ revoke all on function
   public.pp_save_task(uuid, uuid, text, text, text, date, boolean, text),
   public.pp_settings(),
   public.pp_set_settings(boolean, boolean, bigint, bigint, integer),
-  public.pp_can_upload(uuid, boolean),
+  public.pp_can_upload(uuid, boolean, bigint),
   public.pp_save_entry(uuid, uuid, integer, date, text, text, text, text, text),
   public.pp_save_lesson(uuid, uuid, integer, text, date, text, text, text, text, text, text, text, uuid),
   public.pp_save_submission(uuid, integer, text),
@@ -2859,7 +2862,7 @@ grant execute on function
   public.pp_save_task(uuid, uuid, text, text, text, date, boolean, text),
   public.pp_settings(),
   public.pp_set_settings(boolean, boolean, bigint, bigint, integer),
-  public.pp_can_upload(uuid, boolean),
+  public.pp_can_upload(uuid, boolean, bigint),
   public.pp_save_entry(uuid, uuid, integer, date, text, text, text, text, text),
   public.pp_save_lesson(uuid, uuid, integer, text, date, text, text, text, text, text, text, text, uuid),
   public.pp_save_submission(uuid, integer, text),
@@ -2894,7 +2897,7 @@ to authenticated;
 grant execute on function
   public.pp_register_upload(uuid, text, text, text, bigint),
   public.pp_record_ai_feedback(uuid, uuid, text, uuid, text, text, text, text, jsonb),
-  public.pp_can_upload(uuid, boolean)
+  public.pp_can_upload(uuid, boolean, bigint)
 to service_role;
 
 -- ---------------------------------------------------------------------------------------------

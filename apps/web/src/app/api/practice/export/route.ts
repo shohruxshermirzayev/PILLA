@@ -2,14 +2,16 @@ import { connection } from "next/server";
 import { EnvironmentError } from "@/lib/env";
 import { json, NO_STORE } from "@/lib/observation/http";
 import { allowPracticeRequest, PRACTICE_LIMITS } from "@/lib/practice/rate-limit";
+import { isCrossSiteRequest } from "@/lib/practice/shared";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
 /**
  * GET /api/practice/export — talabaning o'z amaliyot ma'lumotlari (JSON): kundaliklar, darslar, javoblar, portfolio,
  * hisobot versiyalari, izohlar, fayllar ro'yxati, tasdiqlangan baho. Faqat o'ziniki (`pp_my_export`); audit yoziladi.
  */
-export async function GET(): Promise<Response> {
+export async function GET(request: Request): Promise<Response> {
   await connection();
+  if (isCrossSiteRequest(request.headers)) return json({ error: "forbidden" }, 403);
   try {
     const session = await getSupabaseServerClient();
     const { data: claims } = await session.auth.getClaims();

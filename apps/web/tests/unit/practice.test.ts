@@ -8,6 +8,7 @@ import {
   csvCell,
   extensionForMime,
   FILE_TYPES,
+  isCrossSiteRequest,
   isIsoDate,
   isModuleSource,
   isUuid,
@@ -213,6 +214,12 @@ describe("A: CSV va yordamchilar", () => {
     expect(pickText({ uz: "Reja" }, "en")).toBe("Reja");
     expect(pickText({ uz: "Reja" }, "uz-Cyrl")).toBe("Режа");
     expect(pickText(null, "uz")).toBe("");
+  });
+
+  it("audit yozadigan GET boshqa saytdan ochilmaydi (Sec-Fetch-Site)", () => {
+    expect(isCrossSiteRequest(new Headers({ "sec-fetch-site": "cross-site" }))).toBe(true);
+    for (const value of ["same-origin", "same-site", "none"]) expect(isCrossSiteRequest(new Headers({ "sec-fetch-site": value }))).toBe(false);
+    expect(isCrossSiteRequest(new Headers())).toBe(false);
   });
 
   it("UUID va sana tekshiruvi", () => {
