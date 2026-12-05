@@ -18,8 +18,9 @@ from pilla_ai.internal_auth import sign_request
 from pilla_ai.limits import Limits, UsageGuard
 from pilla_ai.main import create_app
 from pilla_ai.mentor.guards import asks_for_grade, extract_json_object, grade_language
-from pilla_ai.mentor.orchestrator import IMAGE_NOTE, SAFE_GRADE_TEXT, parse_answer, parse_audit
+from pilla_ai.mentor.orchestrator import IMAGE_NOTE, SAFE_GRADE_TEXT, Mentor, parse_answer, parse_audit
 from pilla_ai.mentor.routing import keyword_route
+from pilla_ai.mentor.schema import MentorBody
 from pilla_ai.mentor.steps import GRADE_REQUEST_NOTE, LEVEL_INSTRUCTIONS
 from pilla_ai.providers.base import ErrorKind
 from pilla_ai.providers.fake import FakeProvider, Reply
@@ -483,3 +484,58 @@ def test_satr_ichida_haqiqiy_yangi_qator_bolsa_ham_javob_oqiladi() -> None:
     parsed = parse_answer(raw)
     assert parsed.parsed is True and parsed.text == "1-qator.\n\n**Reja**\n- bosqich"
     assert parsed.confidence == "manbasiz"
+
+
+# ------------------------------------------------------------------------------- xavfsizlik tuzatishlari
+
+
+def test_shaxsiy_malumot_hamma_foydalanuvchi_maydonidan_olib_tashlanadi() -> None:
+    """Savol, ilova nomi va matni, manba sarlavhasi va parchasi — hech biri modelga asl holida bormaydi."""
+    email = "madina.qodirova@example.com"
+    body = {
+        "question": f"{QUESTION} Javobni {email} ga ham yozing.",
+        "known_names": ["Madina Qodirova"],
+        "attachments": [
+            {"kind": "text", "name": f"Madina Qodirova {email}.txt", "text": "Insho: Madina Qodirova"}
+        ],
+        "sources": [
+            {"id": "s1", "title": f"Madina Qodirova ({email}) konspekti", "excerpt": "Ot — predmet nomi."}
+        ],
+    }
+    result, fake = ask(
+        [route("linguistics"), answer("Ot predmet nomini bildiradi [s1].", "s1"), ACCEPT],
+        body,
+        extra_env={"AI_PII_SCRUB_ENABLED": "true"},
+    )
+    sent = "\n".join((call.system or "") + "\n" + call.messages[0].content for call in fake.calls)
+    assert email not in sent and "Madina" not in sent and "Qodirova" not in sent
+    assert "⟦NAME_1⟧" in sent and "⟦EMAIL_1⟧" in sent
+    assert result["pii_scrub"] == "enabled"
+
+
+def test_budjet_katta_ilovaning_kirish_tokenlarini_ham_band_qiladi() -> None:
+    """Kichik chiqish chegarasi bilan katta ilova yuborib budjetni chetlab o'tib bo'lmaydi: har qadam ilovani
+    qayta yuboradi, band qilish buni hisobga oladi."""
+    big = {
+        "question": QUESTION,
+        "max_output_tokens": 16,
+        "attachments": [{"kind": "text", "name": f"ilova{i}.txt", "text": "so'z " * 4_000} for i in range(5)],
+    }
+    small = {"question": QUESTION, "max_output_tokens": 16}
+
+    def reserve(body: dict) -> int:
+        app = make(FakeProvider(replies=[])).app
+        runner = Mentor(app.state.gateway, app.state.prompt_registry, allow_draft=True, request_id="t")  # type: ignore[attr-defined]
+        return runner.reserve_tokens(MentorBody.model_validate(body), runner.resolve_prompts())
+
+    big_reserved, small_reserved = reserve(big), reserve(small)
+    # 100 000 belgi ilova, ~11 qadam: kamida yuz minglab token band qilinadi.
+    assert big_reserved > small_reserved + 500_000
+
+    # Kunlik token budjeti bunday so'rovni provayderga yetmasdan rad etadi.
+    fake = FakeProvider(replies=[route("linguistics"), answer("J."), ACCEPT])
+    http = make(fake, extra_env={"AI_DAILY_TOKEN_BUDGET": "200000"})
+    response = post(http, big)
+    assert response.status_code == 429 and response.json() == {"detail": "budget_exceeded"}
+    assert fake.calls == []
+    assert post(http, small).status_code == 200
