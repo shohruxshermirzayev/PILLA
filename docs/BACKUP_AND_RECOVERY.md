@@ -1,6 +1,6 @@
 # Zaxira va tiklash
 
-Holat: **rejalashtirilgan.** Server tanlangach (Q-01) sozlanadi va birinchi tiklash sinovi bajariladi. Dissertatsiya ma'lumoti qayta to'planmaydi, shuning uchun bu qism ishga tushirishdan oldin majburiy.
+Holat: **skript tayyor va sinov stekida tekshirilgan (2026-12-05); serverda avtomatik ishga tushirish — server tanlangach (Q-01).** Dissertatsiya ma'lumoti qayta to'planmaydi, shuning uchun bu qism ishga tushirishdan oldin majburiy.
 
 ## 1. Maqsadlar
 
@@ -21,6 +21,20 @@ Holat: **rejalashtirilgan.** Server tanlangach (Q-01) sozlanadi va birinchi tikl
 Saqlash: 7 kunlik, 4 haftalik, 12 oylik. Shifrlash kaliti serverda emas.
 
 Alohida joy O'zbekiston hududida bo'lishi kerak (D-26).
+
+## 2a. Skriptlar (`tools/backup/`)
+
+| Skript | Nima qiladi |
+|---|---|
+| `backup.sh <db> <storage yoki -> <papka>` | `pg_dump` (custom format; `public`, `private`, `auth`, `storage`, `supabase_migrations`, `extensions`), Storage fayllari (`storage.tar`), jadvallardagi aniq qatorlar soni (`rows.tsv`), `SHA256SUMS`. Faqat o'qiydi. `PILLA_BACKUP_GPG_RECIPIENT` berilsa — gpg bilan shifrlaydi va shifrlanmagan nusxani o'chiradi. Papka `umask 077`. |
+| `restore-drill.sh <db> <zaxira papkasi>` | Nazorat yig'indisini tekshiradi, nusxani o'sha klasterdagi **vaqtinchalik** bazaga tiklaydi (ruxsatlar bilan, superuser orqali), qatorlar sonini solishtiradi, vaqtinchalik bazani o'chiradi. Ishlayotgan bazaga tegmaydi; `…_iso` bo'lmagan konteynerda faqat `PILLA_DRILL_ALLOW=1` bilan. |
+
+Birinchi sinov (2026-12-05, sinov steki `supabase_db_pilla_iso`): nusxa 3,5 MB + Storage 2 fayl; tiklash **7 s**,
+**78 jadval, 28 403 qator mos**. Storage arxivi tiklanishi (fayllarni yangi Storage'ga qaytarish) hali mashq qilinmagan —
+server bilan birga.
+
+Serverda: `cron` (har kecha) → `backup.sh` → shifrlangan arxivni alohida joyga nusxalash; oylik `restore-drill.sh`.
+WAL arxivi (≤ 1 soat RPO) — server/hosting sozlamasi, skriptda yo'q.
 
 ## 3. Tiklash sinovi
 
