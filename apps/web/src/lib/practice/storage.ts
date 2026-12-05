@@ -88,20 +88,24 @@ export function inspectUpload(ext: FileExtension, expectedLength: number): { str
 
 export type UploadResult = "ok" | "signature" | "failed" | "aborted" | "tooLarge" | "duplicate";
 
-/** Obyektni server nomidan yozadi (maxfiy kalit). Chaqiruvchi ruxsatni oldindan tekshirgan bo'lishi shart. */
+/**
+ * Obyektni server nomidan yozadi (maxfiy kalit). Chaqiruvchi ruxsatni oldindan tekshirgan bo'lishi shart.
+ * `bucket` — boshqa modul (masalan, ichki chat) xuddi shu tekshirilgan yo'ldan foydalanishi uchun.
+ */
 export async function uploadObject(
   path: string,
   body: ReadableStream<Uint8Array>,
   contentType: string,
   contentLength: number,
   signal?: AbortSignal,
+  bucket: string = PRACTICE_BUCKET,
 ): Promise<UploadResult> {
   if (signal?.aborted) return "aborted";
   const env = serverEnv();
   const key = requireSecretKey();
   let response: Response;
   try {
-    response = await fetch(`${env.SUPABASE_URL}/storage/v1/object/${PRACTICE_BUCKET}/${encodePath(path)}`, {
+    response = await fetch(`${env.SUPABASE_URL}/storage/v1/object/${bucket}/${encodePath(path)}`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${key}`,
@@ -133,10 +137,10 @@ export async function uploadObject(
 }
 
 /** Server yozgan, lekin bazaga biriktirilmagan obyektni o'chirish (maxfiy kalit bilan). */
-export async function removeUnattached(paths: string[]): Promise<void> {
+export async function removeUnattached(paths: string[], bucket: string = PRACTICE_BUCKET): Promise<void> {
   if (paths.length === 0) return;
   try {
-    const { error } = await createSupabaseAdminClient().storage.from(PRACTICE_BUCKET).remove(paths);
+    const { error } = await createSupabaseAdminClient().storage.from(bucket).remove(paths);
     if (error) console.error("[pilla-web] practice.remove-unattached: failed");
   } catch {
     console.error("[pilla-web] practice.remove-unattached: failed");
@@ -152,6 +156,30 @@ export async function streamObject(session: SupabaseClient, path: string, signal
   try {
     upstream = await fetch(`${env.SUPABASE_URL}/storage/v1/object/authenticated/${PRACTICE_BUCKET}/${encodePath(path)}`, {
       headers: { Authorization: `Bearer ${token}`, apikey: env.SUPABASE_PUBLISHABLE_KEY },
+      cache: "no-store",
+      signal,
+    });
+  } catch {
+    return null;
+  }
+  if (upstream.status !== 200) {
+    await upstream.body?.cancel();
+    return null;
+  }
+  return upstream;
+}
+
+/**
+ * Obyektni server nomidan o'qish (maxfiy kalit). Faqat ruxsat bazada (foydalanuvchi seansi bilan) tasdiqlangandan
+ * keyin chaqiriladi — masalan, ichki chat fayli (`ch_file_for_download`), uning bucket'ida o'qish siyosati yo'q.
+ */
+export async function streamObjectAsServer(path: string, bucket: string, signal?: AbortSignal): Promise<Response | null> {
+  const env = serverEnv();
+  const key = requireSecretKey();
+  let upstream: Response;
+  try {
+    upstream = await fetch(`${env.SUPABASE_URL}/storage/v1/object/authenticated/${bucket}/${encodePath(path)}`, {
+      headers: { Authorization: `Bearer ${key}`, apikey: key },
       cache: "no-store",
       signal,
     });

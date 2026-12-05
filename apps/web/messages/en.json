@@ -418,7 +418,9 @@
       "pages": "User list pages",
       "previous": "Previous page",
       "next": "Next page",
-      "first": "Back to the first page"
+      "first": "Back to the first page",
+      "message": "Message {name}",
+      "messageShort": "Message"
     },
     "statuses": {
       "pending": "Under review",
@@ -2709,5 +2711,85 @@
       "unnamed": "Unnamed student",
       "editEnrollment": "Edit enrollment"
     }
+  },
+  "Chat": {
+    "title": "Messages",
+    "thread": "Conversation",
+    "nav": "Messages",
+    "intro": "Write to the platform's admin team about registration, modules, practice or a technical problem. The reply appears here. This is an internal messaging system, not connected to any external messenger.",
+    "introAdmin": "All conversations with users. Start a new conversation from the Users page.",
+    "threads": "Conversations",
+    "filter": "By status",
+    "all": "All",
+    "statuses": {
+      "open": "Open",
+      "closed": "Closed"
+    },
+    "empty": "No conversations yet. If you have a question, start one.",
+    "emptyAdmin": "No conversations with this status.",
+    "you": "You",
+    "fileOnly": "File",
+    "unread": "{count, plural, other {# new}}",
+    "pages": "Pages",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} of {pages}",
+    "newThread": "New conversation",
+    "toAdmins": "Your message goes to the platform's admin team.",
+    "toUser": "Recipient: {name}",
+    "adminStartHint": "To write to a user, find them in the list and choose “Message”:",
+    "adminUsersLink": "Users",
+    "start": "Start conversation",
+    "send": "Send",
+    "sending": "Sending…",
+    "working": "Working…",
+    "attach": "Attach file",
+    "uploading": "Uploading “{name}”…",
+    "placeholder": "Write your message",
+    "composer": "Write a message",
+    "composerHint": "Ctrl+Enter sends. File: PDF, DOCX, PPTX, XLSX, PNG or JPG up to {size} MB; any text you typed is sent with the file.",
+    "back": "All conversations",
+    "started": "Started {date}",
+    "close": "Close conversation",
+    "closeConfirm": "Close this conversation? Only an admin can reopen it.",
+    "reopen": "Reopen",
+    "closedHint": "This conversation is closed. For a new question, start a new conversation.",
+    "adminReopensHint": "This conversation is closed. Writing to it reopens it.",
+    "messages": "Message history",
+    "truncated": "Only the latest 200 messages are shown.",
+    "hidden": "This message was hidden by a moderator.",
+    "download": "Download",
+    "moderate": "Moderation",
+    "hide": "Hide",
+    "newMessage": "New message received.",
+    "student": "User",
+    "adminTeam": "Admin team",
+    "fields": {
+      "subject": "Conversation subject",
+      "body": "Message",
+      "reason": "Reason for hiding",
+      "owner": "Recipient"
+    },
+    "errors": {
+      "notFound": "Conversation not found or not available to you.",
+      "closed": "This conversation is closed, so new messages can't be sent.",
+      "rateLimited": "Too many messages. Try again in a minute.",
+      "invalid": "Check the fields.",
+      "invalidField": "Check the “{field}” field.",
+      "signedOut": "Your session has ended. Sign in again.",
+      "duplicate": "This message was already sent.",
+      "failed": "Couldn't send. Try again shortly.",
+      "unavailable": "Messages couldn't be loaded right now. Try again shortly."
+    },
+    "uploadErrors": {
+      "type": "This file type isn't accepted: choose PDF, DOCX, PPTX, XLSX, PNG or JPG.",
+      "tooLarge": "The file is larger than 10 MB.",
+      "denied": "Files can't be uploaded to this conversation (it's closed or the limit is reached).",
+      "fileName": "The file name is invalid or its extension doesn't match its type.",
+      "rateLimited": "Too many files uploaded. Try again shortly.",
+      "closed": "This conversation is closed.",
+      "failed": "Couldn't upload the file. Try again."
+    },
+    "unreadSr": "unread"
   }
 }

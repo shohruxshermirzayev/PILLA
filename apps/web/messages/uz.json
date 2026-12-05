@@ -418,7 +418,9 @@
       "pages": "Foydalanuvchilar sahifalari",
       "previous": "Oldingi sahifa",
       "next": "Keyingi sahifa",
-      "first": "Birinchi sahifaga"
+      "first": "Birinchi sahifaga",
+      "message": "{name} ga xabar yozish",
+      "messageShort": "Xabar yozish"
     },
     "statuses": {
       "pending": "Koʻrib chiqilmoqda",
@@ -2709,5 +2711,85 @@
       "unnamed": "Ismsiz talaba",
       "editEnrollment": "Biriktirishni tahrirlash"
     }
+  },
+  "Chat": {
+    "title": "Xabarlar",
+    "thread": "Suhbat",
+    "nav": "Xabarlar",
+    "intro": "Platforma Admin jamoasiga savol yozing: roʻyxatdan oʻtish, modullar, amaliyot yoki texnik muammo. Javob shu yerda chiqadi. Bu ichki xabar tizimi — tashqi messenjer bilan bogʻlanmagan.",
+    "introAdmin": "Foydalanuvchilar bilan barcha suhbatlar. Yangi suhbatni «Foydalanuvchilar» sahifasidan boshlang.",
+    "threads": "Suhbatlar",
+    "filter": "Holat boʻyicha",
+    "all": "Hammasi",
+    "statuses": {
+      "open": "Ochiq",
+      "closed": "Yopilgan"
+    },
+    "empty": "Hali suhbat yoʻq. Savolingiz boʻlsa, yangi suhbat boshlang.",
+    "emptyAdmin": "Bu holatda suhbat yoʻq.",
+    "you": "Siz",
+    "fileOnly": "Fayl",
+    "unread": "{count, plural, other {# yangi}}",
+    "pages": "Sahifalar",
+    "previous": "Oldingi",
+    "next": "Keyingi",
+    "pageOf": "{page}-sahifa, jami {pages}",
+    "newThread": "Yangi suhbat",
+    "toAdmins": "Xabar platforma Admin jamoasiga boradi.",
+    "toUser": "Qabul qiluvchi: {name}",
+    "adminStartHint": "Foydalanuvchiga yozish uchun uni roʻyxatdan toping va «Xabar yozish» tugmasini bosing:",
+    "adminUsersLink": "Foydalanuvchilar",
+    "start": "Suhbatni boshlash",
+    "send": "Yuborish",
+    "sending": "Yuborilmoqda…",
+    "working": "Bajarilmoqda…",
+    "attach": "Fayl biriktirish",
+    "uploading": "«{name}» yuklanmoqda…",
+    "placeholder": "Xabaringizni yozing",
+    "composer": "Xabar yozish",
+    "composerHint": "Ctrl+Enter — yuborish. Fayl: PDF, DOCX, PPTX, XLSX, PNG yoki JPG, {size} MB gacha; yozilgan matn fayl bilan birga yuboriladi.",
+    "back": "Barcha suhbatlar",
+    "started": "Boshlangan: {date}",
+    "close": "Suhbatni yopish",
+    "closeConfirm": "Suhbat yopilsinmi? Uni faqat Admin qayta ochadi.",
+    "reopen": "Qayta ochish",
+    "closedHint": "Suhbat yopilgan. Yangi savol boʻlsa, yangi suhbat boshlang.",
+    "adminReopensHint": "Suhbat yopilgan. Siz yozsangiz, u qayta ochiladi.",
+    "messages": "Xabarlar tarixi",
+    "truncated": "Faqat oxirgi 200 ta xabar koʻrsatilgan.",
+    "hidden": "Xabar moderator tomonidan yashirilgan.",
+    "download": "Yuklab olish",
+    "moderate": "Moderatsiya",
+    "hide": "Yashirish",
+    "newMessage": "Yangi xabar keldi.",
+    "student": "Foydalanuvchi",
+    "adminTeam": "Admin jamoasi",
+    "fields": {
+      "subject": "Suhbat mavzusi",
+      "body": "Xabar",
+      "reason": "Yashirish sababi",
+      "owner": "Qabul qiluvchi"
+    },
+    "errors": {
+      "notFound": "Suhbat topilmadi yoki sizga ochiq emas.",
+      "closed": "Suhbat yopilgan — yangi xabar yozib boʻlmaydi.",
+      "rateLimited": "Juda tez yozilyapti. Bir daqiqadan keyin qayta urinib koʻring.",
+      "invalid": "Maydonlarni tekshiring.",
+      "invalidField": "«{field}» maydonini tekshiring.",
+      "signedOut": "Seans tugagan. Qayta kiring.",
+      "duplicate": "Bu xabar allaqachon yuborilgan.",
+      "failed": "Yuborib boʻlmadi. Birozdan keyin qayta urinib koʻring.",
+      "unavailable": "Xabarlar hozir ochilmadi. Birozdan keyin qayta urinib koʻring."
+    },
+    "uploadErrors": {
+      "type": "Bu fayl turi qabul qilinmaydi: PDF, DOCX, PPTX, XLSX, PNG yoki JPG tanlang.",
+      "tooLarge": "Fayl 10 MB dan katta.",
+      "denied": "Bu suhbatga fayl yuklab boʻlmaydi (yopilgan yoki chegara tugagan).",
+      "fileName": "Fayl nomi yaroqsiz yoki kengaytmasi turiga mos emas.",
+      "rateLimited": "Juda koʻp fayl yuklandi. Birozdan keyin qayta urinib koʻring.",
+      "closed": "Suhbat yopilgan.",
+      "failed": "Faylni yuklab boʻlmadi. Qayta urinib koʻring."
+    },
+    "unreadSr": "ta oʻqilmagan"
   }
 }

@@ -1,4 +1,5 @@
 import { useLocale, useTranslations } from "next-intl";
+import { ChatNavLink } from "./chat/chat";
 import { LOCALE_SHORT_NAMES } from "@/i18n/locale-names";
 import { Link } from "@/i18n/navigation";
 import { LocaleSwitcher } from "./locale-switcher";
@@ -11,7 +12,7 @@ const SECTIONS = ["modules", "research"] as const;
  * Sarlavha uch ko'rinishda:
  * - `site` — ochiq sayt: bo'limlar, kirish va ro'yxatdan o'tish;
  * - `auth` — kirish va ro'yxatdan o'tish sahifalari: faqat brend, til va mavzu;
- * - `app` — hisob sahifalari: brend, til, mavzu va chiqish.
+ * - `app` — hisob sahifalari: brend, xabarlar (o'qilmaganlar soni mijozda so'raladi), til, mavzu va chiqish.
  * Sarlavha seansni o'qimaydi (sahifa oldindan tayyorlanadi): kim kirganini sahifaning o'zi biladi.
  */
 export function SiteHeader({ variant = "site" }: { variant?: "site" | "auth" | "app" }) {
@@ -87,6 +88,7 @@ export function SiteHeader({ variant = "site" }: { variant?: "site" | "auth" | "
               </Link>
             </>
           )}
+          {variant === "app" && <ChatNavLink />}
           {variant === "app" && <div className="hidden md:block">{signOut}</div>}
 
           {/* Telefon: til, mavzu (va hisob sahifasida chiqish) bitta panelda; bosiladigan maydonlar 44 px dan kichik emas. */}

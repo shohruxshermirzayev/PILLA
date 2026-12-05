@@ -137,6 +137,15 @@ async function Users({
                 </div>
                 {!self && (
                   <div className="grid gap-3">
+                    {user.status === "active" && (
+                      <Link
+                        href={{ pathname: "/messages", query: { to: user.id } }}
+                        aria-label={t("users.message", { name: label })}
+                        className="inline-flex min-h-11 items-center justify-center rounded-full border border-line px-4 text-[0.95rem] transition-colors duration-150 hover:border-muted/60"
+                      >
+                        {t("users.messageShort")}
+                      </Link>
+                    )}
                     {(user.status === "active" || user.status === "blocked") && (
                       <BlockForm profileId={user.id} blocked={user.status === "blocked"} label={label} />
                     )}
