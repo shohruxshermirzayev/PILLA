@@ -1,6 +1,16 @@
 # NEXT-TASK
 
-**Yangilangan:** 2026-12-04 (+0500), CP-19.
+**Yangilangan:** 2026-12-06 (+0500).
+
+## 2026-12-06 — egasi qarori kutilmoqda
+
+1. `feat/ai-mentor-audit` (tungi direktivaning barcha ishlari) ni ko'rib chiqish; `preview/p-i-local` ga merge va push —
+   faqat egasi ruxsati bilan. Undan oldin asosiy lokal bazaga 4 yangi migratsiya — zaxiradan keyin
+   (`bash tools/backup/backup.sh supabase_db_pilla - ~/pilla-backups/pilla-<vaqt>`).
+2. Ishchi SMTP (B-06) — email kodi va email orqali tiklash shundan keyin haqiqiy foydalanuvchilarga ishlaydi.
+3. L-1 AI qoralamalarini ekspert ko'rigi ([../L1-EXPERT-REVIEW.md](../L1-EXPERT-REVIEW.md)); AI mentor promptlari tasdig'i.
+
+## Tarix (2026-12-04)
 
 ## Claude uchun faol vazifa yo'q — egasining qarorlari kutilmoqda
 

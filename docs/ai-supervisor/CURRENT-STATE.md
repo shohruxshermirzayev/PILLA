@@ -3,7 +3,18 @@
 > Bu fayl ChatGPT nazoratchisi va keyingi Claude Code sessiyasi uchun. Maxfiy qiymatlar yozilmaydi.
 > Ziddiyat bo'lsa Git, kod va testlarning haqiqiy holati asosiy hisoblanadi.
 
-**Yangilangan:** 2026-12-04 (+0500), CP-19.
+**Yangilangan:** 2026-12-06 (+0500).
+
+## 2026-12-06 — Tungi direktiva (eng so'nggi holat)
+
+- Ketma-ket feature branchlar (har biri oldingisi ustida; eng uchi `feat/ai-mentor-audit` hammasini o'z ichiga oladi):
+  `feat/design-system` (CI 226 ✅) → `feat/auth-email-otp` (CI 228 ✅) → `feat/admin-accounts` (CI 229 ✅) →
+  `feat/dashboard-activity` (CI 230 ✅) → `feat/chat-upgrades` (`54f7553`) → `feat/l1-revisions` (`ccc95a3`) →
+  `feat/ai-mentor-audit` (`56c912c`). Batafsil: [../PILLA-FINAL-READINESS.md](../PILLA-FINAL-READINESS.md) (15–21-ishlar).
+- Yangi qarorlar: D-71 (email kodi), D-72 (Admin emailsiz hisob), D-73 (chat: Realtime emas, 5 s so'rov), D-74 (L-1 tarixi).
+- Yangi migratsiyalar (`20261208100000`, `…110000`, `…120000`, `…130000`) faqat PGlite va izolyatsiyalangan sinov
+  bazasida. Asosiy lokal baza, `preview/p-i-local`, `main`/`develop`, production — tegilmagan (egasi ruxsati kerak).
+- AI: pullik provayder yoqilmagan; promptlar AI qoralama (tasdiqlanmagan); soxta provayder javobi endi ochiq belgilanadi.
 
 ## 2026-12-05 — Umumiy yakuniy audit
 
