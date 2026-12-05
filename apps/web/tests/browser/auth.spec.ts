@@ -181,7 +181,11 @@ test("Admin tasdiqlagach talaba bosh sahifasini ko'radi", async ({ page }) => {
   await page.reload();
   await expect(page.getByRole("heading", { level: 1, name: "Xush kelibsiz, Aziza!" })).toBeVisible();
   await expect(page.getByText(uz.Account.home.roles.student, { exact: true })).toBeVisible();
-  await expect(page.getByText(uz.Account.home.soon).first()).toBeVisible();
+  // Beshala modul ham ochiq (A qo'shilgach «Tez orada» belgisi qolmadi): har birida «Ochish» havolasi.
+  for (const code of ["pedagogy", "integration", "linguistics", "projects", "practice"] as const) {
+    await expect(page.getByRole("link", { name: `${uz.Account.home.openModule}: ${uz.Home.modules[code].name}` })).toBeVisible();
+  }
+  await expect(page.getByText(uz.Account.home.soon)).toHaveCount(0);
 });
 
 test("qo'shimcha ma'lumot so'ralsa: Admin izohi ko'rinadi, ariza to'ldirib qayta yuboriladi", async ({ page }) => {
