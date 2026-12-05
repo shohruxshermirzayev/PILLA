@@ -98,12 +98,12 @@ Bosh sahifa ushbu tokenlarga o'tkazildi (2026-11-30, D-34): to'q ko'k, indigo, o
 | `--hero-firuza` | `#5ED0C9` | `#5ED0C9` | Lojuvard (girih) yuzasi ustida |
 | `--radius-field` / `--radius-card` / `--radius-panel` | 10 / 16 / 24 px | | Iyerarxiya bo'yicha radius |
 | `--ease-silk` | `cubic-bezier(0.22, 0.61, 0.36, 1)` | | Yagona harakat egri chizig'i |
-| `--header-h` | 4rem; ilovada ≥ 768 px — 7rem + 1px | | Yopishqoq sarlavha: `scroll-padding-top`, ichki yopishqoq panellar `top-(--header-h)` |
+| `--header-h` | 0 | | Sarlavha yopishqoq emas (kattalashtirilgan ekranda joy egallamaydi, maydonlarni yopmaydi — WCAG 1.4.10, 2.4.11); ichki yopishqoq panellar `top-(--header-h)` |
 | `--bottom-nav-h` | telefonda ilova: 3.5rem + safe-area | | `scroll-padding-bottom` (fokus pastki panel ostida qolmaydi) |
 
 **Komponent sinflari** (`@layer components`): `.btn` + `.btn-primary` / `.btn-secondary` / `.btn-quiet` / `.btn-danger`, `.btn-lg` (48 px); `.card`, `.card-raised`; `.field`; `.badge`, `.badge-firuza`, `.badge-gold`; `.page-title`; `.silk-track` / `.silk-fill` (ipak tolasi progress chizig'i); `.silk-rule` (sarlavha ostidagi oltin→firuza tola); `.girih-surface` (lojuvard fon + sakkiz qirrali yulduz naqshi, to'liq `background-color` — axe kontrastni to'g'ri o'lchaydi); `.stage-reveal` (yagona kirish harakati, «harakatni kamaytirish»da o'chadi). Modullardagi tugma konstantalari (`primaryButton`, `quietButton`, …) shu sinflarga o'tkazildi; 62 faylda kartochka `.card` ga.
 
-**Navigatsiya:** `ModuleNav` — P · I · L · L · A harflari navigatsiyaning o'zi. ≥ 768 px: sarlavha ostidagi qator (Bosh sahifa, 5 modul, AI mentor), faol bo'lim ostida oltin→firuza tola va `aria-current="page"`. Telefonda: pastki 5 ustunli panel (har tugma ≥ 44 × 56 px), sahifa pastida panel balandligicha bo'sh joy.
+**Navigatsiya:** `ModuleNav` — P · I · L · L · A harflari navigatsiyaning o'zi. ≥ 768 px: sarlavha ostidagi qator (sarlavha ham, bu qator ham yopishqoq emas — yopishqoq blok aylantirilgan maydonlarni yopib qo'yardi, axe target-size; telefonda modullar pastki panelda) (Bosh sahifa, 5 modul, AI mentor), faol bo'lim ostida oltin→firuza tola va `aria-current="page"`. Telefonda: pastki 5 ustunli panel (har tugma ≥ 44 × 56 px), sahifa pastida panel balandligicha bo'sh joy.
 
 **Sahifalar:** Student paneli (girih hero, rivojlanish yo'li, 5 modul kartasi, tezkor amallar, mentor kartasi, xavfsizlik formalari 2 ustunda), kirish/ro'yxatdan o'tish/tiklash (≥ 1024 px da chap tomonda girih hikoya paneli), barcha modul sahifalari (tugma va kartochka sinflari orqali).
 

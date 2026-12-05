@@ -3,7 +3,6 @@ import { ChatNavLink } from "./chat/chat";
 import { LOCALE_SHORT_NAMES } from "@/i18n/locale-names";
 import { Link } from "@/i18n/navigation";
 import { LocaleSwitcher } from "./locale-switcher";
-import { ModuleNav } from "./module-nav";
 import { Logo } from "./logo";
 import { NotificationsNavLink } from "./notifications/notifications";
 import { ThemeToggle } from "./theme-toggle";
@@ -35,7 +34,9 @@ export function SiteHeader({ variant = "site" }: { variant?: "site" | "auth" | "
   );
 
   return (
-    <header className={`sticky top-0 z-40 bg-bg/85 backdrop-blur-md ${variant === "app" ? "app-header" : ""}`}>
+    // Sarlavha yopishqoq emas: kattalashtirilgan ekranda (200–400 %) yopishqoq blok ko'rinadigan joyning katta qismini
+    // egallaydi va aylantirilgan maydonlarni yopadi (WCAG 1.4.10, 2.4.11). Telefonda modullar pastki panelda doim qo'l ostida.
+    <header className={`relative z-40 bg-bg ${variant === "app" ? "app-header" : ""}`}>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-surface focus:px-4 focus:py-2"
@@ -131,7 +132,6 @@ export function SiteHeader({ variant = "site" }: { variant?: "site" | "auth" | "
           </details>
         </div>
       </div>
-      {variant === "app" && <ModuleNav placement="top" />}
       <span aria-hidden="true" className="silk-rule block" />
     </header>
   );
