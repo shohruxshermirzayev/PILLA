@@ -255,8 +255,6 @@ export interface ExerciseValues {
   code: string | null;
 }
 
-let nextKey = 1;
-
 export function ExerciseEditor({ locale, values, readOnly, lectures }: { locale: string; values: ExerciseValues; readOnly: boolean; lectures: LectureOption[] }) {
   const t = useTranslations("Linguistics");
   const id = useId();
@@ -268,15 +266,19 @@ export function ExerciseEditor({ locale, values, readOnly, lectures }: { locale:
   const initialCorrect = new Set<number>(
     typeof values.answer === "number" ? [values.answer] : Array.isArray(values.answer) && (values.kind === "single" || values.kind === "multiple") ? values.answer.map(Number) : [],
   );
+  // Qator kalitlari: boshlang'ichlari — tartib raqami (server va brauzerda bir xil, aks holda `id`/`htmlFor` gidratatsiyada
+  // mos kelmasdi), yangi qo'shilganlari — shu komponent hisoblagichidan (faqat bosilganda, boshlang'ichlardan katta).
+  const addedKeys = useRef(1000);
+  const newKey = () => ++addedKeys.current;
   const [options, setOptions] = useState(() =>
-    (listOptions.length > 0 ? listOptions : ["", ""]).map((text, index) => ({ key: nextKey++, text, correct: initialCorrect.has(index) })),
+    (listOptions.length > 0 ? listOptions : ["", ""]).map((text, index) => ({ key: index, text, correct: initialCorrect.has(index) })),
   );
   const initialMatch = values.kind === "matching" && isMatchOptions(values.options) ? splitMatching(values.options, values.answer) : null;
   const [pairs, setPairs] = useState(() =>
     (initialMatch?.pairs.length ? initialMatch.pairs : [
       { left: "", right: "" },
       { left: "", right: "" },
-    ]).map((pair) => ({ key: nextKey++, ...pair })),
+    ]).map((pair, index) => ({ key: index, ...pair })),
   );
   const distractors = initialMatch?.distractors.join("\n") ?? "";
   const accepted = values.kind === "text" && Array.isArray(values.answer) ? values.answer.map(String).join("\n") : "";
@@ -405,7 +407,7 @@ export function ExerciseEditor({ locale, values, readOnly, lectures }: { locale:
             </ul>
             {pairs.length < LIMITS.pairs.max && (
               <div>
-                <button type="button" className={quietButton} onClick={() => setPairs((items) => [...items, { key: nextKey++, left: "", right: "" }])}>
+                <button type="button" className={quietButton} onClick={() => setPairs((items) => [...items, { key: newKey(), left: "", right: "" }])}>
                   {t("form.addPair")}
                 </button>
               </div>
@@ -502,7 +504,7 @@ export function ExerciseEditor({ locale, values, readOnly, lectures }: { locale:
               ))}
             </ul>
             {options.length < LIMITS.options.max && (
-              <button type="button" className={`${quietButton} mt-3`} onClick={() => setOptions((items) => [...items, { key: nextKey++, text: "", correct: false }])}>
+              <button type="button" className={`${quietButton} mt-3`} onClick={() => setOptions((items) => [...items, { key: newKey(), text: "", correct: false }])}>
                 {t("form.addOption")}
               </button>
             )}
