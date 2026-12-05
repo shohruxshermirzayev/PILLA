@@ -27,7 +27,7 @@ export function ModuleNav({ placement }: { placement: "top" | "bottom" }) {
 
   if (placement === "top") {
     return (
-      <nav aria-label={t("modulesLabel")} className="hidden border-t border-line md:block">
+      <nav aria-label={t("modulesLabel")} className="hidden border-b border-line md:block">
         <ul className="mx-auto flex max-w-6xl items-stretch gap-1 overflow-x-auto px-4 sm:px-8">
           <li>
             <Link

@@ -14,6 +14,8 @@ export default function AppLayout({ children }: LayoutProps<"/[locale]">) {
   return (
     <>
       <SiteHeader variant="app" />
+      {/* Modullar qatori yopishqoq emas: faqat 64 px sarlavha ekranda qoladi (mazmun uchun joy, maydonlar sarlavha ostida qolmaydi). */}
+      <ModuleNav placement="top" />
       <main id="main" className="flex-1">
         {children}
       </main>

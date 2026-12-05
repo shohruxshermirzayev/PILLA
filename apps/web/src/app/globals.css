@@ -148,22 +148,17 @@
 
 @layer base {
   /*
-   * Yopishqoq sarlavha balandligi: sahifa 4rem; ilovada ≥ 768 px da modullar qatori (+3rem va 1px chiziq).
-   * Fokus va langarga aylantirish shu qadar pastda to'xtaydi — element sarlavha ostida qolmaydi (WCAG 2.4.11);
-   * ichki yopishqoq panellar ham shu o'zgaruvchi bilan sarlavha ostiga joylashadi.
+   * Ekranning yuqori va pastki chetini yopib turadigan qatlamlar balandligi. Sarlavha yopishqoq emas (`--header-h: 0`);
+   * ichki yopishqoq panellar (test ijrochisi, kuzatuv ish joyi) shu qiymat bilan joylashadi. Telefonda ilova sahifalarining
+   * pastki modullar paneli bor — fokus va langarga aylantirish uning ostida to'xtamaydi (WCAG 2.4.11).
    */
   :root {
-    --header-h: 4rem;
+    --header-h: 0px;
     --bottom-nav-h: 0px;
   }
   @media (width < 48rem) {
     :root:has(.app-header) {
       --bottom-nav-h: calc(3.5rem + env(safe-area-inset-bottom));
-    }
-  }
-  @media (width >= 48rem) {
-    :root:has(.app-header) {
-      --header-h: calc(7rem + 1px);
     }
   }
 
