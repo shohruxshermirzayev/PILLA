@@ -85,7 +85,9 @@ Tanlovlar (`pj_competitions`, `pj_competition_entries`) va Expert baholashi (`pj
 | RLS va huquqlar | `supabase/tests/rls-defaults.test.ts` | aniq ro'yxat bilan solishtirish (yangi funksiya va jadvallar kiritilgan) |
 | Veb birlik | `apps/web/tests/unit/projects.test.ts` (28), `env.test.ts` | butun to'plam: 398 o'tdi |
 | Veb e2e (yig'ilgan server) | `apps/web/tests/e2e/projects-files.e2e.test.ts` (5) | butun to'plam: 61 o'tdi |
-| Brauzer (haqiqiy Supabase, Chrome) | `apps/web/tests/browser/projects.spec.ts` | o'tdi. Qamrov: talaba → hammuallif → Admin (qaytarish, tasdiqlash) → katalog → muvaffaqiyatsiz va muvaffaqiyatli sinov to'lovi → yuklab olish (402/401/200, baytma-bayt mos) → to'lovlar tarixi → statistika; begona foydalanuvchiga «topilmadi»; axe; 360 px × 4 til |
+| Brauzer (haqiqiy Supabase, Chrome) | `apps/web/tests/browser/projects.spec.ts` | o'tdi (lokal va CI). Qamrov: talaba → hammuallif → Admin (qaytarish, tasdiqlash) → katalog → muvaffaqiyatsiz va muvaffaqiyatli sinov to'lovi → yuklab olish (402/401/200, baytma-bayt mos) → to'lovlar tarixi → statistika; begona foydalanuvchiga «topilmadi»; axe; 360 px × 4 til |
+| Haqiqiy Supabase (CI) | baza testlari butun to'plam | 708 o'tdi (CI run 188); CI chegarasi 708 |
+| Brauzer, butun to'plam | `apps/web/tests/browser/*` | lokal: 95 o'tdi, 1 o'tkazildi (oldindan bor katta video testi); CI chegarasi 95 |
 | Migratsiya repetitsiyasi | asosiy baza nusxasida | qo'llash, rollback (sxema va qatorlar farqi 0), qayta qo'llash — xatosiz |
 
 ## Ochiq masalalar
