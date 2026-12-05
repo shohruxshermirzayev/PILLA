@@ -536,7 +536,37 @@
       "allCourses": "All years",
       "studyForm": "Study mode",
       "allStudyForms": "All modes",
-      "group": "Group"
+      "group": "Group",
+      "create": {
+        "link": "New account",
+        "back": "Back to users",
+        "title": "New account (no email)",
+        "intro": "For a user who has no email or won't sign up themselves. The account is active right away. You never see or set the password: the user sets it with a one-time code.",
+        "usernameHint": "Leave blank to build it from the last and first name (a number is added if it's taken).",
+        "role": "Role",
+        "roleHint": "The administrator role can't be given here.",
+        "locale": "Interface language",
+        "submit": "Create account",
+        "pending": "Creating…",
+        "errors": {
+          "USERNAME_TAKEN": "This username is taken. Enter another or leave the field blank.",
+          "PHONE_TAKEN": "This phone number belongs to another account.",
+          "NOT_PERMITTED": "You don't have permission to create accounts. Sign in again and enter your two-step code.",
+          "UNAVAILABLE": "The service isn't responding. No account was created — try again shortly.",
+          "INTERNAL": "Unexpected error. No account was created."
+        },
+        "done": {
+          "title": "Account created",
+          "username": "Username",
+          "code": "One-time code (valid for 7 days)",
+          "step1": "The user opens Sign in → \"Forgot your password?\" in PILLA.",
+          "step2": "They enter the username and this code.",
+          "step3": "They choose their own password — then they can sign in.",
+          "note": "The code is shown only now. Hand it over safely (in person). If it's lost or expires, issue a new one with \"Recovery code\" in the list.",
+          "recoverLink": "Password setup page",
+          "another": "Create another"
+        }
+      }
     },
     "statuses": {
       "pending": "Under review",

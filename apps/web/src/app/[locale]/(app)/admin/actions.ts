@@ -4,8 +4,10 @@ import { accessV2, DATABASE_ERRORS } from "@pilla/shared";
 import { cookies } from "next/headers";
 import { refresh } from "next/cache";
 import { formText } from "@/lib/auth/form-state";
+import { ADMIN_ACCOUNT_FIELDS, type AdminAccountError, type AdminAccountField, createAdminAccount } from "@/lib/auth/admin-accounts";
 import { logAuthError } from "@/lib/auth/result";
 import { EnvironmentError } from "@/lib/env";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 /**
@@ -148,4 +150,35 @@ export async function revokeExpertAssignmentAction(previous: AdminActionState, f
   const assignmentId = formText(formData, "assignmentId");
   if (!UUID.test(assignmentId)) return { attempt: previous.attempt + 1, error: "failed" };
   return callAdminFunction(previous, "revoke_expert_assignment", { p_id: assignmentId });
+}
+
+export interface CreateAccountState {
+  attempt: number;
+  error?: Exclude<AdminAccountError, "INVALID_INPUT">;
+  fields?: Partial<Record<AdminAccountField, string>>;
+  /** Xatodan keyin forma qiymatlari saqlanadi. */
+  values?: Partial<Record<AdminAccountField, string>>;
+  /** Natija: username va bir martalik faollashtirish kodi — faqat shu javobda (bazada xesh). */
+  created?: { username: string; code: string };
+}
+
+/**
+ * Admin emailsiz hisob ochadi (`src/lib/auth/admin-accounts.ts`). Maxfiy kalit faqat Auth hisobini yaratish uchun, serverda;
+ * profil, rol, kod va audit — Adminning o'z seansi bilan bazada. Kod ro'yxat yangilanganda yo'qolmasligi uchun `refresh()` yo'q.
+ */
+export async function createAccountAction(previous: CreateAccountState, formData: FormData): Promise<CreateAccountState> {
+  const values = Object.fromEntries(ADMIN_ACCOUNT_FIELDS.map((field) => [field, formText(formData, field)])) as Record<AdminAccountField, string>;
+  const next = (extra: Omit<CreateAccountState, "attempt">): CreateAccountState => ({ attempt: previous.attempt + 1, ...extra });
+  try {
+    const result = await createAdminAccount(
+      { session: createSupabaseServerClient(await cookies()), admin: createSupabaseAdminClient() },
+      values,
+    );
+    if (result.ok) return next({ created: result.value });
+    return next({ error: result.code === "INVALID_INPUT" ? undefined : result.code, fields: result.fields, values });
+  } catch (error) {
+    if (!(error instanceof EnvironmentError)) throw error;
+    console.error(`[pilla-web] ${error.message}`);
+    return next({ error: "UNAVAILABLE", values });
+  }
 }

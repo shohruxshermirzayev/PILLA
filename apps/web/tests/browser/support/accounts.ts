@@ -43,6 +43,11 @@ export class TestAccounts {
     return username;
   }
 
+  /** Ilova o'zi yaratgan foydalanuvchi nomi (masalan, Admin ochgan hisob): tozalashga qo'shiladi. */
+  track(username: string): void {
+    this.usernames.add(username);
+  }
+
   /** Takrorlanmaydigan telefon raqami. */
   phone(): string {
     this.counter += 1;

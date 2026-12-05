@@ -112,10 +112,12 @@ const EXPECTED_FUNCTION_GRANTS = [
   'anon: health()',
   // Admin portfoliosining ochiq sahifasi: faqat e'lon qilingan yutuqlar, xavfsiz ustunlar.
   'anon: published_portfolio_achievements()',
+  'authenticated: admin_create_account(uuid, text, text, text, text, text, text, text)',
   'authenticated: admin_end_user_sessions(uuid)',
   'authenticated: admin_overview()',
   'authenticated: anonymize_profile(uuid)',
   'authenticated: assign_expert(uuid, uuid, text, text)',
+  'authenticated: can_manage_users()',
   'authenticated: ch_can_upload(uuid, bigint)',
   'authenticated: ch_file_for_download(uuid)',
   'authenticated: ch_hidden_messages(uuid, integer)',

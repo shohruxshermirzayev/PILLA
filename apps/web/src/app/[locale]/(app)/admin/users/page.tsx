@@ -88,9 +88,14 @@ async function Users({
 
   return (
     <section aria-labelledby="users-title" className="mt-8">
-      <h1 id="users-title" className="font-serif text-[clamp(1.75rem,4vw,2.25rem)] leading-tight font-medium">
-        {t("users.title")}
-      </h1>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <h1 id="users-title" className="font-serif text-[clamp(1.75rem,4vw,2.25rem)] leading-tight font-medium">
+          {t("users.title")}
+        </h1>
+        <Link href="/admin/users/new" className="btn btn-primary text-[0.95rem]">
+          {t("users.create.link")}
+        </Link>
+      </div>
 
       <form method="get" className="mt-6 flex flex-wrap items-end gap-3" role="search">
         <div className="min-w-60 flex-1">

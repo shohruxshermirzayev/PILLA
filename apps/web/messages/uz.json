@@ -536,7 +536,37 @@
       "allCourses": "Barcha kurslar",
       "studyForm": "Taʼlim shakli",
       "allStudyForms": "Barcha shakllar",
-      "group": "Guruh"
+      "group": "Guruh",
+      "create": {
+        "link": "Yangi hisob",
+        "back": "Foydalanuvchilar roʻyxatiga",
+        "title": "Yangi hisob (emailsiz)",
+        "intro": "Emaili yoʻq yoki oʻzi roʻyxatdan oʻtmaydigan foydalanuvchi uchun. Hisob darhol faol boʻladi. Siz parolni koʻrmaysiz va oʻrnatmaysiz: foydalanuvchi uni bir martalik kod bilan oʻzi oʻrnatadi.",
+        "usernameHint": "Boʻsh qoldirilsa, familiya va ismdan hosil qilinadi (band boʻlsa oxiriga raqam qoʻshiladi).",
+        "role": "Rol",
+        "roleHint": "Administrator roli bu yerda berilmaydi.",
+        "locale": "Interfeys tili",
+        "submit": "Hisob ochish",
+        "pending": "Ochilmoqda…",
+        "errors": {
+          "USERNAME_TAKEN": "Bu foydalanuvchi nomi band. Boshqasini yozing yoki maydonni boʻsh qoldiring.",
+          "PHONE_TAKEN": "Bu telefon raqami boshqa hisobga biriktirilgan.",
+          "NOT_PERMITTED": "Hisob ochish uchun ruxsat yoʻq. Qayta kiring va ikki bosqichli kodni kiriting.",
+          "UNAVAILABLE": "Xizmat hozir javob bermayapti. Hisob ochilmadi — birozdan keyin qayta urining.",
+          "INTERNAL": "Kutilmagan xato. Hisob ochilmadi."
+        },
+        "done": {
+          "title": "Hisob ochildi",
+          "username": "Foydalanuvchi nomi",
+          "code": "Bir martalik kod (7 kun amal qiladi)",
+          "step1": "Foydalanuvchi PILLAʼda «Kirish» → «Parolni unutdingizmi?» sahifasini ochadi.",
+          "step2": "Foydalanuvchi nomi va shu kodni kiritadi.",
+          "step3": "Yangi parolni oʻzi oʻylab topadi — shundan keyin kira oladi.",
+          "note": "Kod faqat hozir koʻrinadi. Uni xavfsiz yoʻl bilan (shaxsan) bering. Yoʻqolsa yoki eskirsa, roʻyxatdagi «Tiklash kodi» bilan yangisini bering.",
+          "recoverLink": "Parol oʻrnatish sahifasi",
+          "another": "Yana hisob ochish"
+        }
+      }
     },
     "statuses": {
       "pending": "Koʻrib chiqilmoqda",
