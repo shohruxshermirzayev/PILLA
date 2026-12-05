@@ -1,0 +1,67 @@
+{
+  "section": "word_formation",
+  "number": "06",
+  "note": "AI qoralama (source_type: ai). Ekspert tekshiruvi va Admin tasdigʻisiz nashr qilinmaydi; importer faqat qoralama yaratadi.",
+  "topics": [
+    {
+      "code": "L-06-01",
+      "position": 1,
+      "title": "Soʻz yasalish usullari",
+      "objective": "Talaba qoʻshimcha qoʻshish, soʻz qoʻshish va juftlash orqali yasalgan soʻzlarni farqlaydi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nYangi soʻzlar tilga turli yoʻllar bilan kiradi. Boshlangʻich sinfda oʻquvchilar koʻproq qoʻshimcha bilan va soʻz qoʻshish bilan yasalgan soʻzlarni uchratadi.\n\n## Nazariya\n\nQoʻshimcha qoʻshish usulida oʻzakka soʻz yasovchi qoʻshimcha qoʻshiladi: paxta — paxtazor, ish — ishchi.\n\nSoʻz qoʻshish usulida ikki soʻz qoʻshilib, bitta qoʻshma soʻz hosil boʻladi: kungaboqar.\n\nJuftlash usulida ikki soʻz juft holda bitta tushunchani bildiradi va chiziqcha bilan yoziladi: ota-ona.\n\n## Qoidalar va misollar\n\n| Usul | Misol |\n|---|---|\n| Qoʻshimcha qoʻshish | paxtazor, ishchi |\n| Soʻz qoʻshish | kungaboqar |\n| Juftlash | ota-ona |\n\n> «Paxtazor» — paxta ekiladigan joy: paxta + -zor.\n\n## Tekshiruv savollari\n\n- Soʻz yasashning qaysi usullarini bilasiz?\n- Juft soʻzlar qanday yoziladi?\n\n## Amaliy topshiriq\n\n-zor, -chi qoʻshimchalari bilan yasalgan uchtadan soʻz yozing va har biri uchun rasmli kartochka tayyorlang.\n\n## Koʻp uchraydigan xatolar\n\n- Juft soʻzni chiziqchasiz yozish: «ota ona».\n- Shakl yasovchi qoʻshimcha qoʻshilgan soʻzni yasalgan soʻz deb hisoblash.\n\n## Keyingi mavzu\n\nKeyingi boʻlimda soʻz turkumlari oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-06-01-Q01",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Soʻzni yasalish usuliga moslang.",
+          "pairs": [
+            [
+              "paxtazor",
+              "qoʻshimcha qoʻshish"
+            ],
+            [
+              "kungaboqar",
+              "soʻz qoʻshish"
+            ],
+            [
+              "ota-ona",
+              "juftlash"
+            ]
+          ],
+          "distractors": [],
+          "difficulty": 2,
+          "explanation": "Paxtazor — paxta + -zor; kungaboqar — qoʻshma soʻz; ota-ona — juft soʻz."
+        },
+        {
+          "code": "L-06-01-Q02",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "Paxta___ — paxta ekiladigan joy. Ish___ — ish bajaruvchi kishi.",
+          "blanks": [
+            [
+              "zor"
+            ],
+            [
+              "chi"
+            ]
+          ],
+          "difficulty": 1,
+          "explanation": "Paxtazor (-zor), ishchi (-chi)."
+        }
+      ],
+      "test": {
+        "code": "L-06-01-T01",
+        "title": "Mavzu testi: Soʻz yasalish usullari",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-06-01-Q01",
+          "L-06-01-Q02"
+        ]
+      }
+    }
+  ]
+}

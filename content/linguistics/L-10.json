@@ -1,0 +1,58 @@
+{
+  "section": "text",
+  "number": "10",
+  "note": "AI qoralama (source_type: ai). Ekspert tekshiruvi va Admin tasdigʻisiz nashr qilinmaydi; importer faqat qoralama yaratadi.",
+  "topics": [
+    {
+      "code": "L-10-01",
+      "position": 1,
+      "title": "Matn va uning belgilari",
+      "objective": "Talaba matnning mavzusi va asosiy fikrini aniqlaydi, gaplarni mantiqiy ketma-ketlikda joylashtira oladi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nMatn — bir mavzu va asosiy fikr atrofida birlashgan, mantiqiy bogʻlangan gaplar. Oʻquvchi bogʻlanishli matn tuzishni boshlangʻich sinfdan oʻrganadi.\n\n## Nazariya\n\nMatnning mavzusi — unda nima haqida gap borayotgani. Asosiy fikr — muallif aytmoqchi boʻlgan asosiy gʻoya. Sarlavha koʻpincha mavzuni yoki asosiy fikrni qisqa ifodalaydi.\n\nMatndagi gaplar mantiqiy ketma-ketlikda keladi: voqea boshlanishi, rivoji, yakuni.\n\n## Qoidalar va misollar\n\n1. Matnni oʻqing va «Nima haqida?» savoliga javob bering — bu mavzu.\n2. «Muallif nima demoqchi?» savoliga javob bering — bu asosiy fikr.\n3. Gaplar tartibini voqea ketma-ketligiga qarab tekshiring.\n\n> Erta tongda Anvar uygʻondi. U yuzini yuvib, nonushta qildi. Soʻng maktabga yoʻl oldi.\n\n## Tekshiruv savollari\n\n- Matnning mavzusi va asosiy fikri qanday farqlanadi?\n- Sarlavha qanday tanlanadi?\n\n## Amaliy topshiriq\n\nAralashtirilgan gaplardan iborat toʻrt gapli matn tuzing; oʻquvchilar uni tiklab, sarlavha qoʻyishsin.\n\n## Koʻp uchraydigan xatolar\n\n- Mavzu va asosiy fikrni bir xil deb hisoblash.\n- Bir-biriga bogʻlanmagan gaplarni matn deb atash.\n\n## Keyingi mavzu\n\nKeyingi boʻlimda boshlangʻich taʼlimda savod oʻrgatish metodikasi koʻrib chiqiladi.",
+      "exercises": [
+        {
+          "code": "L-10-01-Q01",
+          "audience": "practice",
+          "kind": "ordering",
+          "prompt": "Gaplarni mantiqiy ketma-ketlikda joylashtiring.",
+          "items": [
+            "Erta tongda Anvar uygʻondi.",
+            "U yuzini yuvib, nonushta qildi.",
+            "Soʻng maktabga yoʻl oldi."
+          ],
+          "difficulty": 1,
+          "explanation": "Voqea ketma-ketligi: uygʻonish — nonushta — maktabga borish."
+        },
+        {
+          "code": "L-10-01-Q02",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Matnda nima haqida gap borayotgani qanday ataladi?",
+          "options": [
+            "matnning mavzusi",
+            "matnning asosiy fikri",
+            "xatboshi",
+            "gap boʻlagi"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 1,
+          "explanation": "Mavzu — matn nima haqida ekani; asosiy fikr — muallifning asosiy gʻoyasi."
+        }
+      ],
+      "test": {
+        "code": "L-10-01-T01",
+        "title": "Mavzu testi: Matn va uning belgilari",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-10-01-Q01",
+          "L-10-01-Q02"
+        ]
+      }
+    }
+  ]
+}

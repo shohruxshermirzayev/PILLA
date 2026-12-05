@@ -1,0 +1,65 @@
+{
+  "section": "orthography",
+  "number": "03",
+  "note": "AI qoralama (source_type: ai). Ekspert tekshiruvi va Admin tasdigʻisiz nashr qilinmaydi; importer faqat qoralama yaratadi.",
+  "topics": [
+    {
+      "code": "L-03-01",
+      "position": 1,
+      "title": "Talaffuz va yozuv: soʻz oxiridagi undoshlar, tutuq belgisi",
+      "objective": "Talaba talaffuz bilan yozuv farq qiladigan holatlarni aniqlaydi va soʻz oxiridagi jarangli undoshlarni hamda tutuq belgisini toʻgʻri yozadi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nOrfoepiya — toʻgʻri talaffuz meʼyorlari, imlo (orfografiya) — toʻgʻri yozish qoidalari. Ular har doim ham bir xil emas: soʻz bir xil talaffuz qilinadi, lekin boshqacha yoziladi.\n\n## Nazariya\n\nAyrim soʻzlar oxiridagi jarangli undosh jarangsiz talaffuz qilinadi, lekin yozuvda jarangli harf saqlanadi: kitob [kitop], ozod [ozot].\n\nTutuq belgisi asosan arab tilidan oʻzlashgan soʻzlarda yoziladi: maʼno, taʼlim, sanʼat, eʼtibor.\n\n## Qoidalar va misollar\n\n| Soʻz | Talaffuz | Yozilishi |\n|---|---|---|\n| kitob | [kitop] | kitob |\n| ozod | [ozot] | ozod |\n| maʼlum | [ma:lum] | maʼlum |\n\n1. Soʻzga unli bilan boshlanadigan qoʻshimcha qoʻshing: kitob — kitobi.\n2. Qoʻshimcha qoʻshilganda eshitiladigan undoshni yozing.\n\n> «Ozo_» soʻzini tekshirish: ozodlik — d eshitiladi, demak «ozod» deb yoziladi.\n\n## Tekshiruv savollari\n\n- Orfoepiya va imlo qanday farqlanadi?\n- Soʻz oxiridagi undoshni qanday tekshirish mumkin?\n- Tutuq belgisi qaysi soʻzlarda uchraydi?\n\n## Amaliy topshiriq\n\nOʻquvchilar daftaridan talaffuzga qarab notoʻgʻri yozilgan beshta soʻz toping va toʻgʻri shaklini tekshirish usuli bilan izohlang.\n\n## Koʻp uchraydigan xatolar\n\n- «kitop», «ozot» deb yozish.\n- Tutuq belgisini tushirib qoldirish yoki notoʻgʻri joyga qoʻyish: «malʼum».\n\n## Keyingi mavzu\n\nKeyingi boʻlimda soʻz maʼnosi bilan bogʻliq hodisalar — leksikologiya va frazeologiya oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-03-01-Q01",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "Talaffuzi [kitop] boʻlgan soʻzni toʻgʻri yozing: kito___. Talaffuzi [ozot] boʻlgan soʻz: ozo___.",
+          "blanks": [
+            [
+              "b"
+            ],
+            [
+              "d"
+            ]
+          ],
+          "difficulty": 1,
+          "explanation": "Qoʻshimcha qoʻshib tekshiramiz: kitobi, ozodlik. Demak, kitob, ozod."
+        },
+        {
+          "code": "L-03-01-Q02",
+          "audience": "practice",
+          "kind": "text",
+          "prompt": "Talaffuzi [ozot] boʻlgan soʻzni toʻgʻri yozing.",
+          "accepted": [
+            "ozod"
+          ],
+          "difficulty": 1,
+          "explanation": "Ozodlik soʻzida d eshitiladi, shuning uchun «ozod» deb yoziladi."
+        },
+        {
+          "code": "L-03-01-Q03",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Tutuq belgisi toʻgʻri yozilgan soʻzlarni belgilang.",
+          "markup": "*maʼno* malʼum *sanʼat* taʼlimʼ",
+          "difficulty": 2,
+          "explanation": "Toʻgʻri: maʼno, sanʼat. «Malʼum» emas — maʼlum; «taʼlimʼ» emas — taʼlim."
+        }
+      ],
+      "test": {
+        "code": "L-03-01-T01",
+        "title": "Mavzu testi: Talaffuz va yozuv: soʻz oxiridagi undoshlar, tutuq belgisi",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-03-01-Q01",
+          "L-03-01-Q02",
+          "L-03-01-Q03"
+        ]
+      }
+    }
+  ]
+}

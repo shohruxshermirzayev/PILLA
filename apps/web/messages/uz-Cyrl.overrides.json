@@ -20,5 +20,6 @@
   "Observation.errors.code": "Код лотин кичик ҳарфи билан бошлансин ва 3–41 белги бўлсин (a–z, 0–9, _).",
   "Observation.errors.videoType": "Видео MP4 форматида бўлсин.",
   "Observation.errors.posterType": "Муқова JPEG, PNG ёки WebP бўлсин.",
-  "Observation.player.shortcuts": "Клавиатура (плеер ичида): Пробел ёки K — ижро/пауза, ← → — 5 сония, J L — 10 сония, M — овоз, F — тўлиқ экран."
+  "Observation.player.shortcuts": "Клавиатура (плеер ичида): Пробел ёки K — ижро/пауза, ← → — 5 сония, J L — 10 сония, M — овоз, F — тўлиқ экран.",
+  "Linguistics.form.codeHint": "Масалан, L-01-03 ёки L-01-03-Q05: лотин бош ҳарфлари, рақам, «-» ва «_». Такрорланмаслиги керак."
 }

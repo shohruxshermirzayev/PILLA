@@ -1,0 +1,59 @@
+{
+  "section": "methodology",
+  "number": "11",
+  "note": "AI qoralama (source_type: ai). Ekspert tekshiruvi va Admin tasdigʻisiz nashr qilinmaydi; importer faqat qoralama yaratadi.",
+  "topics": [
+    {
+      "code": "L-11-01",
+      "position": 1,
+      "title": "Savod oʻrgatishda tovush tahlili",
+      "objective": "Talaba savod oʻrgatishda soʻzdan tovushga va tovushdan harfga oʻtish bosqichlarini tushuntira oladi va qisqa tovush tahlili mashqini tuza oladi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nSavod oʻrgatish — boshlangʻich taʼlimning asosiy vazifalaridan biri. Koʻpchilik metodik qoʻllanmalarda oʻqish va yozishga oʻrgatish tovush tahlili va sintezi orqali olib boriladi.\n\n## Nazariya\n\nTahlil — butunni qismlarga ajratish: gapni soʻzlarga, soʻzni boʻgʻinlarga, boʻgʻinni tovushlarga. Sintez — qismlardan butunni tuzish: tovushlardan boʻgʻin, boʻgʻinlardan soʻz.\n\nOʻquvchi avval tovushni eshitib ajratadi, keyin uni harf bilan bogʻlaydi. Shuning uchun tovush tahlili harf oʻrgatishdan oldin keladi.\n\n## Qoidalar va misollar\n\n1. Oʻqituvchi soʻzni aniq aytadi.\n2. Oʻquvchilar soʻzni boʻgʻinlarga ajratadi.\n3. Har bir boʻgʻindagi tovushlar ajratiladi.\n4. Tovush harf bilan belgilanadi.\n\n> «Ona»: o-na — ikki boʻgʻin; tovushlar: o, n, a; harflar: O, n, a.\n\n## Tekshiruv savollari\n\n- Tovush tahlili nima uchun harf oʻrgatishdan oldin keladi?\n- Tahlil va sintezning farqi nimada?\n\n## Amaliy topshiriq\n\n«Olma» soʻzi asosida 1-sinf uchun 5 daqiqalik tovush tahlili mashqi rejasini yozing.\n\n## Koʻp uchraydigan xatolar\n\n- Tovush oʻrniga harf nomini aytish.\n- Boʻgʻinga ajratmasdan darhol harflarni sanash.\n\n## Keyingi mavzu\n\nBoʻlimlar boʻyicha bilimingizni umumiy nazorat testlari bilan tekshiring.",
+      "exercises": [
+        {
+          "code": "L-11-01-Q01",
+          "audience": "practice",
+          "kind": "ordering",
+          "prompt": "Tovush tahlili bosqichlarini tartib bilan joylashtiring.",
+          "items": [
+            "Soʻzni aniq aytish",
+            "Soʻzni boʻgʻinlarga ajratish",
+            "Boʻgʻindagi tovushlarni ajratish",
+            "Tovushni harf bilan belgilash"
+          ],
+          "difficulty": 2,
+          "explanation": "Tahlil butundan qismga boradi: soʻz — boʻgʻin — tovush, soʻng tovush harf bilan belgilanadi."
+        },
+        {
+          "code": "L-11-01-Q02",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Tovushlardan boʻgʻin, boʻgʻinlardan soʻz tuzish qanday ataladi?",
+          "options": [
+            "tahlil",
+            "sintez",
+            "tasnif",
+            "imlo"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 1,
+          "explanation": "Qismlardan butunni tuzish — sintez; butunni qismlarga ajratish — tahlil."
+        }
+      ],
+      "test": {
+        "code": "L-11-01-T01",
+        "title": "Mavzu testi: Savod oʻrgatishda tovush tahlili",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-11-01-Q01",
+          "L-11-01-Q02"
+        ]
+      }
+    }
+  ]
+}
