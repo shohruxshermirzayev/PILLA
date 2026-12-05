@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { Note } from "@/lib/observation/server";
 import { type Answers, formatTimestamp, type MapStructure, pickText, type Rating, RATINGS, type SectionAnswer, type SectionGap, ANALYSIS_MAX, SKIP_REASON_MIN } from "@/lib/observation/shared";
 import { Chevron, textareaClass } from "./ui";
+import { Textarea } from "@/components/forms/textarea";
 
 /**
  * Diagnostik kuzatuv xaritasi: har bir bo'limda ko'rsatkichlar (4 baho), tahlil matni va dalil — shu bo'limga
@@ -129,7 +130,7 @@ export function MapForm({
                   <span>{skipped ? t("skipPrompt") : pickText(section.analysis.prompt, locale)}</span>
                   {!skipped && !section.analysis.required && <span className="text-sm font-normal text-muted">{t("optional")}</span>}
                 </label>
-                <textarea
+                <Textarea
                   id={`${section.code}-analysis`}
                   rows={5}
                   maxLength={ANALYSIS_MAX}

@@ -6,6 +6,7 @@ import { saveLessonAction, type IntegrationActionState } from "@/app/[locale]/(a
 import { FormMessage, inputClass } from "@/components/forms/fields";
 import { type LessonFields, LIMITS, METHODS, type Method, SUBJECTS, totalMinutes } from "@/lib/integration/shared";
 import { Notice, primaryButton, quietButton, sectionTitleClass, smallButton } from "./ui";
+import { Textarea } from "@/components/forms/textarea";
 
 /**
  * Integratsiyalashgan dars rejasi muharriri (yangi yoki qoralama/qaytarilgan reja). Bosqichlar va materiallar
@@ -195,7 +196,7 @@ export function LessonEditor({
           <p id={`${id}-objective-hint`} className="mb-2 text-sm text-muted">
             {tf("objectiveHint")}
           </p>
-          <textarea
+          <Textarea
             id={`${id}-objective`}
             name="objective"
             rows={4}
@@ -213,7 +214,7 @@ export function LessonEditor({
           <p id={`${id}-competencies-hint`} className="mb-2 text-sm text-muted">
             {tf("competenciesHint")}
           </p>
-          <textarea
+          <Textarea
             id={`${id}-competencies`}
             name="competencies"
             rows={3}
@@ -274,7 +275,7 @@ export function LessonEditor({
                     <label htmlFor={`${base}-activities`} className="mb-2 block text-sm font-medium">
                       {tf("stageActivities")}
                     </label>
-                    <textarea
+                    <Textarea
                       id={`${base}-activities`}
                       rows={3}
                       maxLength={LIMITS.activities}
@@ -390,7 +391,7 @@ export function LessonEditor({
                     <label htmlFor={`${base}-note`} className="mb-2 block text-sm font-medium">
                       {tf("materialNote")} <span className="font-normal text-muted">({tf("optional")})</span>
                     </label>
-                    <textarea
+                    <Textarea
                       id={`${base}-note`}
                       rows={2}
                       maxLength={LIMITS.note}

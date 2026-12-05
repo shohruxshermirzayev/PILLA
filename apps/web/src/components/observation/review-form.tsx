@@ -7,6 +7,7 @@ import { type ReviewState, reviewSubmissionAction } from "@/app/[locale]/(app)/o
 import { FormMessage } from "@/components/forms/fields";
 import { bandIndex, pickText, type RubricStructure, scorePercent } from "@/lib/observation/shared";
 import { primaryButton, quietButton, textareaClass } from "./ui";
+import { Textarea } from "@/components/forms/textarea";
 
 /**
  * Rubrika bo'yicha baholash: har bir mezonga 1–4 daraja (deskriptor ko'rinadi), foiz va natija darajasi jonli
@@ -128,7 +129,7 @@ export function ReviewForm({ submissionId, rubric }: { submissionId: string; rub
           <p id={`review-${key}-hint`} className="mt-0.5 text-sm text-muted">
             {t(`${key}Hint`)}
           </p>
-          <textarea
+          <Textarea
             id={`review-${key}`}
             name={key}
             rows={4}

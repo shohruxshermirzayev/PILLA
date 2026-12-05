@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import { inputClass } from "@/components/forms/fields";
 import { DESCRIPTION_MAX, ISSUER_MAX, PORTFOLIO_CATEGORIES, PORTFOLIO_SECTIONS, TITLE_MAX } from "@/lib/portfolio/shared";
+import { Textarea } from "@/components/forms/textarea";
 
 export interface AchievementValues {
   category: string;
@@ -72,7 +73,7 @@ export function AchievementFieldset({ idPrefix, values, invalid }: { idPrefix: s
       </div>
       <div className="sm:col-span-2">
         {label("description", t("description"), true)}
-        <textarea
+        <Textarea
           {...field("description")}
           rows={3}
           maxLength={DESCRIPTION_MAX}
