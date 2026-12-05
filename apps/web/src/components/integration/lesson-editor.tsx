@@ -29,9 +29,6 @@ interface MaterialDraft {
 const textareaClass =
   "block w-full rounded-[10px] border border-line bg-surface px-4 py-3 text-base text-ink transition-colors duration-150 placeholder:text-muted/70 hover:border-muted/60 aria-[invalid=true]:border-danger";
 
-let nextKey = 1;
-const key = () => nextKey++;
-
 export function LessonEditor({
   locale,
   lesson,
@@ -44,11 +41,15 @@ export function LessonEditor({
   const id = useId();
   const fields = lesson?.fields;
   const [state, action, pending] = useActionState<IntegrationActionState, FormData>(saveLessonAction, { attempt: 0 });
+  // Qator kalitlari: boshlang'ichlari — tartib raqami (server va brauzerda bir xil, aks holda `id`/`htmlFor` gidratatsiyada
+  // mos kelmasdi), yangi qo'shilganlari — shu komponent hisoblagichidan (faqat bosilganda, boshlang'ichlardan katta).
+  const addedKeys = useRef(1000);
+  const key = () => ++addedKeys.current;
   const [stages, setStagesRaw] = useState<StageDraft[]>(() =>
-    (fields?.stages ?? []).map((stage) => ({ key: key(), title: stage.title, minutes: String(stage.minutes), activities: stage.activities, methods: stage.methods })),
+    (fields?.stages ?? []).map((stage, index) => ({ key: index, title: stage.title, minutes: String(stage.minutes), activities: stage.activities, methods: stage.methods })),
   );
   const [materials, setMaterialsRaw] = useState<MaterialDraft[]>(() =>
-    (fields?.materials ?? []).map((material) => ({ key: key(), title: material.title, url: material.url ?? "", note: material.note })),
+    (fields?.materials ?? []).map((material, index) => ({ key: index, title: material.title, url: material.url ?? "", note: material.note })),
   );
   const message = useRef<HTMLDivElement>(null);
   useEffect(() => {
