@@ -9,8 +9,13 @@
 --   * baholash va himoya: biriktirilgan Expert (D-64) yoki Admin — xulosa (o'tdi / qayta ishlash), yozma izoh, himoya sanasi.
 --     Ball va rubrika mezonlari mijoz yoki vakolatli mutaxassis tasdiqlamaguncha yo'q (D-63, I moduli bilan bir xil);
 --   * katalog: tasdiqlangan versiyalar faol foydalanuvchilarga ko'rinadi (ko'rish bepul, BR-20). Yuklab olish katalogdan
---     10 000 so'm (BR-21) — to'lov tizimi (Click/Payme, B-09) ulanmaguncha katalogdan yuklab olish YOPIQ (BR-26: soxta
---     muvaffaqiyatli to'lov yo'q). Mualliflar, Admin va biriktirilgan Expert fayllarni bepul yuklab oladi;
+--     10 000 so'm (BR-21; narx sozlamada, buyurtmaga yozib qo'yiladi). Mualliflar, Admin va biriktirilgan Expert fayllarni
+--     bepul yuklab oladi;
+--   * to'lov (18-bo'lim, docs/PAYMENT_ARCHITECTURE.md): buyurtma → tranzaksiya hodisalari (faqat qo'shiladi) → yuklab olish
+--     huquqi. To'lovni faqat server tasdiqlaydi (service_role funksiyalari; brauzer va foydalanuvchi tokeni bilan emas, BR-27).
+--     Click/Payme kalitlari hali yo'q (B-09): ular uchun buyurtma ochilmaydi (BR-26: soxta muvaffaqiyatli to'lov yo'q).
+--     Sinov provayderi (`test`) faqat bazada sinov rejimi yoqilganda ishlaydi (standart — o'chiq), har bir buyurtma va huquq
+--     `is_test` bilan belgilanadi, sinov huquqi sinov rejimi o'chirilgach kuchini yo'qotadi, statistikada alohida;
 --   * tanlovlar: Admin yaratadi va natijani e'lon qiladi; loyiha egasi nashr qilingan loyihasini qatnashtiradi.
 -- Kontent o'ylab topilmaydi (B-11): migratsiyada seed yo'q (tanlovlar ham Admin yaratguncha yo'q).
 --
@@ -94,8 +99,13 @@ create table private.pj_settings (
   max_files_per_project integer not null default 20,
   -- Litsenziya shartlari versiyasi: o'zgarsa, mualliflar keyingi topshirishdan oldin qayta rozilik beradi.
   terms_version text not null default 'draft-1',
+  -- Katalogdan bitta loyihani yuklab olish narxi, so'm (BR-21). Buyurtma ochilganda unga yozib qo'yiladi.
+  download_price_uzs integer not null default 10000,
+  -- Sinov to'lovi rejimi: faqat lokal va sinov muhitida, service_role orqali yoqiladi. Ishchi muhitda doim o'chiq.
+  payments_test_mode boolean not null default false,
   updated_at timestamptz not null default now(),
   constraint pj_settings_singleton check (id),
+  constraint pj_settings_price check (download_price_uzs between 1000 and 10000000),
   constraint pj_settings_positive check (max_file_bytes > 0 and max_files_per_project between 1 and 100),
   constraint pj_settings_terms check (terms_version ~ '^[a-z0-9][a-z0-9.-]{0,31}$')
 );
@@ -288,7 +298,12 @@ create table public.pj_downloads (
   project_id uuid not null references public.pj_projects (id),
   file_id uuid not null references public.pj_files (id),
   user_id uuid not null references public.profiles (id),
-  created_at timestamptz not null default now()
+  -- Qaysi huquq bilan: muallif, Admin, biriktirilgan Expert yoki sotib olingan huquq (entitlement_id bilan).
+  access text not null,
+  entitlement_id uuid,
+  created_at timestamptz not null default now(),
+  constraint pj_downloads_access_known check (access in ('author', 'moderator', 'reviewer', 'purchase')),
+  constraint pj_downloads_purchase_has_entitlement check ((access = 'purchase') = (entitlement_id is not null))
 );
 
 comment on table public.pj_downloads is 'Har bir yuklab olish (PAYMENT_ARCHITECTURE: downloads). Faqat qo''shiladi.';
@@ -338,14 +353,15 @@ create index pj_competition_entries_project_idx on public.pj_competition_entries
 -- ---------------------------------------------------------------------------------------------
 -- 4. Ruxsat yordamchilari (jadvallarga tayanadi).
 -- ---------------------------------------------------------------------------------------------
--- Faol muallif (egasi yoki hammuallif).
+-- Faol muallif (egasi yoki hammuallif). Yuklash huquqi bilan bir xil shart: faol hisob, Student/Expert/Admin roli va
+-- TOTP yoqilgan bo'lsa aal2 (D-67) — rol olib qo'yilgan yoki seans kod bilan tasdiqlanmagan a'zo hech narsa qila olmaydi.
 create function private.pj_is_member(p_project uuid) returns boolean
 language sql
 stable
 security definer
 set search_path = ''
 as $$
-  select private.is_active() and exists (
+  select private.pj_can_author() and exists (
     select 1 from public.pj_members m
     join public.pj_projects p on p.id = m.project_id and p.deleted_at is null
     where m.project_id = p_project and m.user_id = (select auth.uid()) and m.status = 'active'
@@ -376,7 +392,7 @@ as $$
   select exists (select 1 from public.pj_projects p where p.id = p_project and p.deleted_at is null)
     and (
       private.pj_is_member(p_project)
-      or (private.is_active() and exists (
+      or (private.pj_can_author() and exists (
         select 1 from public.pj_members m where m.project_id = p_project and m.user_id = (select auth.uid()) and m.status = 'invited'
       ))
       or private.pj_can_moderate()
@@ -391,6 +407,24 @@ security definer
 set search_path = ''
 as $$
   select coalesce((select private.pj_can_see(v.project_id) from public.pj_versions v where v.id = p_version), false);
+$$;
+
+-- Loyihaga aloqador (moderatsiya va baholashda o'z-o'zini tekshirish uchun): egasi, har qanday holatdagi a'zo
+-- (taklif qilingan, chiqib ketgan, chiqarilgan ham) yoki shu versiyaning muallifi. Faol a'zolik yetarli emas:
+-- muallif loyihadan chiqib, o'z versiyasini tasdiqlay olmasligi kerak.
+create function private.pj_is_involved(p_project uuid, p_version uuid) returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (select 1 from public.pj_projects p where p.id = p_project and p.owner_id = (select auth.uid()))
+    or exists (select 1 from public.pj_members m where m.project_id = p_project and m.user_id = (select auth.uid()))
+    or exists (select 1 from public.pj_version_authors a where a.version_id = p_version and a.user_id = (select auth.uid()))
+    or exists (
+      select 1 from public.pj_version_authors a join public.pj_versions v on v.id = a.version_id
+      where v.project_id = p_project and a.user_id = (select auth.uid())
+    );
 $$;
 
 -- Ishchi nusxani tahrirlash mumkin bo'lgan holatlar.
@@ -518,6 +552,169 @@ create trigger pj_projects_forbid_delete before delete on public.pj_projects for
 create trigger pj_members_forbid_delete before delete on public.pj_members for each row execute function private.forbid_mutation();
 
 -- ---------------------------------------------------------------------------------------------
+-- 6a. To'lov jadvallari (BR-21, BR-26, BR-27; docs/PAYMENT_ARCHITECTURE.md). Funksiyalar — 18-bo'lim.
+--     Karta ma'lumoti saqlanmaydi. Holat faqat funksiyalar orqali o'zgaradi; hodisalar faqat qo'shiladi.
+-- ---------------------------------------------------------------------------------------------
+create table public.pj_orders (
+  id uuid primary key default private.uuidv7(),
+  user_id uuid not null references public.profiles (id),
+  project_id uuid not null references public.pj_projects (id),
+  amount_uzs integer not null,
+  currency text not null default 'UZS',
+  provider text not null,
+  is_test boolean not null,
+  status text not null default 'pending',
+  idempotency_key text not null,
+  provider_invoice_id text,
+  provider_txn_id text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  paid_at timestamptz,
+  closed_at timestamptz,
+  constraint pj_orders_provider_known check (provider in ('test', 'click', 'payme')),
+  constraint pj_orders_test_flag check (is_test = (provider = 'test')),
+  constraint pj_orders_status_known check (status in ('pending', 'paid', 'failed', 'cancelled', 'refunded')),
+  constraint pj_orders_amount_positive check (amount_uzs > 0),
+  constraint pj_orders_currency check (currency = 'UZS'),
+  constraint pj_orders_idempotency_format check (idempotency_key ~ '^[A-Za-z0-9_-]{16,64}$'),
+  constraint pj_orders_paid_consistent check ((status in ('paid', 'refunded')) = (paid_at is not null and provider_txn_id is not null)),
+  constraint pj_orders_closed_consistent check ((status = 'pending') = (closed_at is null)),
+  constraint pj_orders_idempotency unique (user_id, idempotency_key)
+);
+
+comment on table public.pj_orders is 'Yuklab olish buyurtmasi. Holatni faqat server (service_role) to''lov tasdig''i bilan paid qiladi.';
+
+-- Bir foydalanuvchida bir loyiha uchun bittadan ochiq buyurtma; bitta provayder tranzaksiyasi bitta buyurtmaga.
+create unique index pj_orders_one_pending on public.pj_orders (user_id, project_id) where status = 'pending';
+create unique index pj_orders_txn_once on public.pj_orders (provider, provider_txn_id) where provider_txn_id is not null;
+create index pj_orders_user_idx on public.pj_orders (user_id, created_at desc);
+create index pj_orders_status_idx on public.pj_orders (status, created_at desc);
+
+create table public.pj_payment_events (
+  id uuid primary key default private.uuidv7(),
+  order_id uuid not null references public.pj_orders (id),
+  provider text not null,
+  event text not null,
+  provider_txn_id text,
+  amount_uzs integer not null,
+  actor_id uuid references public.profiles (id),
+  created_at timestamptz not null default now(),
+  constraint pj_payment_events_event_known check (event in ('pending', 'paid', 'failed', 'cancelled', 'refunded', 'rejected')),
+  constraint pj_payment_events_txn_format check (provider_txn_id is null or provider_txn_id ~ '^[A-Za-z0-9_.:-]{1,100}$')
+);
+
+comment on table public.pj_payment_events is 'To''lov tranzaksiyalari tarixi (payment_transactions). Faqat qo''shiladi; rad etilgan urinishlar ham yoziladi.';
+
+create index pj_payment_events_order_idx on public.pj_payment_events (order_id, created_at);
+
+create table public.pj_entitlements (
+  id uuid primary key default private.uuidv7(),
+  user_id uuid not null references public.profiles (id),
+  project_id uuid not null references public.pj_projects (id),
+  order_id uuid not null references public.pj_orders (id),
+  is_test boolean not null,
+  granted_at timestamptz not null default now(),
+  revoked_at timestamptz,
+  constraint pj_entitlements_order_once unique (order_id)
+);
+
+comment on table public.pj_entitlements is 'Yuklab olish huquqi: faqat tasdiqlangan (paid) buyurtmadan. Bitta to''lov — bitta huquq.';
+
+create unique index pj_entitlements_active on public.pj_entitlements (user_id, project_id) where revoked_at is null;
+
+alter table public.pj_orders enable row level security;
+alter table public.pj_payment_events enable row level security;
+alter table public.pj_entitlements enable row level security;
+
+-- O'z buyurtmalari va huquqlari; hammasi — to'lov hisobotlarini ko'radigan Admin (`payments.read`).
+create policy pj_orders_select on public.pj_orders for select to authenticated
+  using ((user_id = (select auth.uid()) and (select private.is_active())) or (select private.has_permission('payments.read', 'all')));
+create policy pj_payment_events_select on public.pj_payment_events for select to authenticated
+  using ((select private.has_permission('payments.read', 'all')));
+create policy pj_entitlements_select on public.pj_entitlements for select to authenticated
+  using ((user_id = (select auth.uid()) and (select private.is_active())) or (select private.has_permission('payments.read', 'all')));
+
+grant select on public.pj_orders, public.pj_payment_events, public.pj_entitlements to authenticated;
+
+create trigger pj_orders_updated_at before update on public.pj_orders for each row execute function private.set_updated_at();
+create trigger pj_orders_forbid_delete before delete on public.pj_orders for each row execute function private.forbid_mutation();
+create trigger pj_payment_events_forbid_update before update on public.pj_payment_events for each row execute function private.forbid_mutation();
+create trigger pj_payment_events_forbid_delete before delete on public.pj_payment_events for each row execute function private.forbid_mutation();
+create trigger pj_entitlements_forbid_delete before delete on public.pj_entitlements for each row execute function private.forbid_mutation();
+
+-- Buyurtmaning o'zgarmas qismi: summa, provayder, egasi, loyiha. Yakunlangan buyurtma qayta ochilmaydi.
+create function private.pj_orders_guard() returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.user_id <> old.user_id or new.project_id <> old.project_id or new.amount_uzs <> old.amount_uzs
+     or new.currency <> old.currency or new.provider <> old.provider or new.is_test <> old.is_test
+     or new.idempotency_key <> old.idempotency_key or new.created_at <> old.created_at then
+    raise exception 'immutable' using errcode = 'PL002', hint = 'immutable';
+  end if;
+  if old.provider_txn_id is not null and new.provider_txn_id is distinct from old.provider_txn_id then
+    raise exception 'immutable' using errcode = 'PL002', hint = 'immutable';
+  end if;
+  if not (
+    new.status = old.status
+    or (old.status = 'pending' and new.status in ('paid', 'failed', 'cancelled'))
+    or (old.status = 'paid' and new.status = 'refunded')
+  ) then
+    raise exception 'transition' using errcode = 'PL002', hint = 'transition';
+  end if;
+  return new;
+end;
+$$;
+
+create function private.pj_entitlements_guard() returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.user_id <> old.user_id or new.project_id <> old.project_id or new.order_id <> old.order_id
+     or new.is_test <> old.is_test or new.granted_at <> old.granted_at
+     or (old.revoked_at is not null and new.revoked_at is distinct from old.revoked_at) then
+    raise exception 'immutable' using errcode = 'PL002', hint = 'immutable';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger pj_orders_guard before update on public.pj_orders for each row execute function private.pj_orders_guard();
+create trigger pj_entitlements_guard before update on public.pj_entitlements for each row execute function private.pj_entitlements_guard();
+
+-- Katalogdan yuklab olinadigan fayl: nashr qilingan versiyada, loyiha katalogda, muallif yuklab olishga ruxsat bergan.
+create function private.pj_downloadable_file(p_file uuid) returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.pj_files f
+    join public.pj_projects p on p.id = f.project_id and p.deleted_at is null and p.listed
+    join public.pj_versions v on v.project_id = p.id and v.version_no = p.published_version and v.allow_download
+    join public.pj_version_files vf on vf.version_id = v.id and vf.file_id = f.id
+    where f.id = p_file
+  );
+$$;
+
+-- So'rov egasining amaldagi yuklab olish huquqi (id) yoki null. Sinov huquqi faqat sinov rejimi yoqilganda amal qiladi.
+create function private.pj_entitlement(p_project uuid) returns uuid
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select e.id from public.pj_entitlements e
+  where private.is_active() and private.mfa_satisfied()
+    and e.user_id = (select auth.uid()) and e.project_id = p_project and e.revoked_at is null
+    and (not e.is_test or (select s.payments_test_mode from private.pj_settings s))
+  limit 1;
+$$;
+
+-- ---------------------------------------------------------------------------------------------
 -- 7. Storage: yopiq bucket `project-files`, yo'l <loyiha id>/<fayl id>.<kengaytma>. Yangilash yo'q (xesh buziladi).
 -- ---------------------------------------------------------------------------------------------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -562,8 +759,9 @@ as $$
   ), false);
 $$;
 
--- O'qish: faol muallif (loyihaning har qanday fayli); Admin; biriktirilgan Expert (topshirilgan versiyadagi fayl).
--- Katalog foydalanuvchisiga yo'q: katalogdan yuklab olish to'lovdan keyin (BR-27), to'lov hali ulanmagan.
+-- O'qish: faol muallif (loyihaning har qanday fayli); Admin; biriktirilgan Expert (topshirilgan versiyadagi fayl);
+-- katalog foydalanuvchisi — faqat tasdiqlangan to'lovdan keyin (BR-27) va faqat nashr qilingan, yuklab olishga ruxsat
+-- etilgan versiyadagi fayl.
 create function private.pj_can_read_object(p_name text) returns boolean
 language sql
 stable
@@ -574,6 +772,7 @@ as $$
     select private.pj_is_member(f.project_id)
       or private.pj_can_moderate()
       or (private.pj_is_reviewer(f.project_id) and exists (select 1 from public.pj_version_files vf where vf.file_id = f.id))
+      or (private.pj_downloadable_file(f.id) and private.pj_entitlement(f.project_id) is not null)
     from public.pj_files f
     where f.object_path = p_name
   ), false);
@@ -765,8 +964,8 @@ begin
   end;
 
   -- Tasdiqlangan ishchi nusxa o'zgardi — yana qoralama.
-  update public.pj_projects p set status = 'draft', revision = p.revision + 1 where p.id = p_project and p.status = 'approved';
-  update public.pj_projects p set revision = p.revision + 1 where p.id = p_project and p.status <> 'draft';
+  update public.pj_projects p set status = case when p.status = 'approved' then 'draft' else p.status end, revision = p.revision + 1
+  where p.id = p_project;
   perform private.pj_log(p_project, 'file_added', jsonb_build_object('file_id', p_id, 'name', v_name, 'size', p_size));
   perform private.audit('projects.file_added', 'project', p_project::text, jsonb_build_object('file_id', p_id, 'sha256', v_sha));
   return p_id;
@@ -1042,7 +1241,7 @@ begin
   if not found or not exists (select 1 from public.pj_projects p where p.id = v_version.project_id and p.deleted_at is null) then
     raise exception 'not found' using errcode = 'PL001';
   end if;
-  if exists (select 1 from public.pj_members m where m.project_id = v_version.project_id and m.user_id = (select auth.uid()) and m.status = 'active') then
+  if private.pj_is_involved(v_version.project_id, v_version.id) then
     raise exception 'own project' using errcode = 'PL003';
   end if;
   if p_decision is null or p_decision not in ('approved', 'changes_requested', 'rejected') then
@@ -1112,7 +1311,7 @@ begin
      or not exists (select 1 from public.pj_projects p where p.id = v_version.project_id and p.deleted_at is null) then
     raise exception 'not found' using errcode = 'PL001';
   end if;
-  if exists (select 1 from public.pj_members m where m.project_id = v_version.project_id and m.user_id = (select auth.uid()) and m.status = 'active') then
+  if private.pj_is_involved(v_version.project_id, v_version.id) then
     raise exception 'own project' using errcode = 'PL003';
   end if;
   if v_version.decision in ('withdrawn', 'rejected') then raise exception 'closed' using errcode = 'PL002', hint = 'status'; end if;
@@ -1205,6 +1404,20 @@ as $$
     'published_at', p.published_at,
     'listed', p.listed,
     'allow_download', v.allow_download,
+    'price_uzs', (select s.download_price_uzs from private.pj_settings s),
+    -- Yuklab olish: author / moderator / reviewer — bepul; purchased — to'langan; payment — to'lov kerak; none — ruxsat yo'q.
+    'access', case
+      when private.pj_is_member(p.id) then 'author'
+      when private.pj_can_moderate() then 'moderator'
+      when private.pj_is_reviewer(p.id) then 'reviewer'
+      when not (p.listed and v.allow_download) then 'none'
+      when private.pj_entitlement(p.id) is not null then 'purchased'
+      else 'payment'
+    end,
+    'pending_order', (
+      select o.id from public.pj_orders o
+      where o.user_id = (select auth.uid()) and o.project_id = p.id and o.status = 'pending' limit 1
+    ),
     'authors', coalesce((
       select jsonb_agg(jsonb_build_object('name', btrim(pr.first_name || ' ' || pr.last_name), 'role', a.role, 'contribution', a.contribution)
         order by a.role = 'owner' desc, pr.last_name)
@@ -1226,8 +1439,8 @@ as $$
     and (p.listed or private.pj_can_see(p.id));
 $$;
 
--- Yuklab olish: huquq tekshiruvi va yozuv. Huquq — faol muallif, Admin yoki biriktirilgan Expert (versiyadagi fayl).
--- Katalog foydalanuvchisi uchun to'lov kerak (BR-21, BR-27): to'lov ulanmaguncha PL002 'payment'.
+-- Yuklab olish: huquq tekshiruvi va yozuv. Huquq — faol muallif, Admin, biriktirilgan Expert (versiyadagi fayl) yoki
+-- tasdiqlangan to'lov bilan olingan huquq (BR-21, BR-27). Katalogdagi ruxsat etilgan fayl, huquq yo'q — PL002 'payment'.
 create function public.pj_file_for_download(p_file uuid)
 returns table (object_path text, file_name text, mime_type text, size_bytes bigint)
 language plpgsql
@@ -1236,29 +1449,31 @@ set search_path = ''
 as $$
 declare
   v_file public.pj_files;
-  v_listed_file boolean;
+  v_access text;
+  v_entitlement uuid;
 begin
   select * into v_file from public.pj_files f where f.id = p_file;
   if not found or not exists (select 1 from public.pj_projects p where p.id = v_file.project_id and p.deleted_at is null) then
     raise exception 'not found' using errcode = 'PL001';
   end if;
-  if not (
-    (private.pj_is_member(v_file.project_id) and (v_file.removed_at is null or exists (select 1 from public.pj_version_files vf where vf.file_id = v_file.id)))
-    or private.pj_can_moderate()
-    or (private.pj_is_reviewer(v_file.project_id) and exists (select 1 from public.pj_version_files vf where vf.file_id = v_file.id))
-  ) then
-    select exists (
-      select 1 from public.pj_projects p
-      join public.pj_versions v on v.project_id = p.id and v.version_no = p.published_version
-      join public.pj_version_files vf on vf.version_id = v.id and vf.file_id = v_file.id
-      where p.id = v_file.project_id and p.listed and v.allow_download
-    ) into v_listed_file;
-    if private.is_active() and v_listed_file then
+  if private.pj_is_member(v_file.project_id)
+     and (v_file.removed_at is null or exists (select 1 from public.pj_version_files vf where vf.file_id = v_file.id)) then
+    v_access := 'author';
+  elsif private.pj_can_moderate() then
+    v_access := 'moderator';
+  elsif private.pj_is_reviewer(v_file.project_id) and exists (select 1 from public.pj_version_files vf where vf.file_id = v_file.id) then
+    v_access := 'reviewer';
+  elsif private.is_active() and private.pj_downloadable_file(v_file.id) then
+    v_entitlement := private.pj_entitlement(v_file.project_id);
+    if v_entitlement is null then
       raise exception 'payment required' using errcode = 'PL002', hint = 'payment';
     end if;
+    v_access := 'purchase';
+  else
     raise exception 'not found' using errcode = 'PL001';
   end if;
-  insert into public.pj_downloads (project_id, file_id, user_id) values (v_file.project_id, v_file.id, (select auth.uid()));
+  insert into public.pj_downloads (project_id, file_id, user_id, access, entitlement_id)
+  values (v_file.project_id, v_file.id, (select auth.uid()), v_access, v_entitlement);
   return query select v_file.object_path, v_file.file_name, v_file.mime_type, v_file.size_bytes;
 end;
 $$;
@@ -1461,6 +1676,8 @@ as $$
   join public.pj_projects p on p.id = e.project_id and p.deleted_at is null
   join public.pj_versions v on v.project_id = e.project_id and v.version_no = e.version_no
   where c.id = p_competition and private.is_active() and (c.status <> 'draft' or private.pj_can_moderate())
+    -- Katalogdan olib qo'yilgan loyiha faqat uni ko'ra oladiganlarga (muallif, Admin, biriktirilgan Expert) ko'rinadi.
+    and (p.listed or private.pj_can_see(p.id))
   order by (case when c.status = 'finished' or private.pj_can_moderate() then e.place end) nulls last, e.entered_at;
 $$;
 
@@ -1468,13 +1685,16 @@ $$;
 -- 16. Sozlama va Admin ko'rinishi.
 -- ---------------------------------------------------------------------------------------------
 create function public.pj_settings()
-returns table (uploads_enabled boolean, max_file_bytes bigint, max_files_per_project integer, terms_version text)
+returns table (
+  uploads_enabled boolean, max_file_bytes bigint, max_files_per_project integer, terms_version text,
+  download_price_uzs integer, payments_test_mode boolean
+)
 language sql
 stable
 security definer
 set search_path = ''
 as $$
-  select s.uploads_enabled, s.max_file_bytes, s.max_files_per_project, s.terms_version
+  select s.uploads_enabled, s.max_file_bytes, s.max_files_per_project, s.terms_version, s.download_price_uzs, s.payments_test_mode
   from private.pj_settings s
   where private.is_active();
 $$;
@@ -1517,7 +1737,7 @@ begin
 end;
 $$;
 
--- Admin monitoringi: holatlar, turlar, navbat, katalog, yuklab olishlar va tanlovlar soni.
+-- Admin monitoringi: loyihalar (holat, tur, navbat, katalog), foydalanuvchilar (mualliflar), yuklab olishlar, tanlovlar.
 create function public.pj_admin_overview() returns jsonb
 language sql
 stable
@@ -1525,17 +1745,405 @@ security definer
 set search_path = ''
 as $$
   select case when private.pj_can_moderate() then jsonb_build_object(
+    'projects', (select count(*) from public.pj_projects p where p.deleted_at is null),
     'by_status', coalesce((select jsonb_object_agg(s.status, s.n) from (
       select p.status, count(*) as n from public.pj_projects p where p.deleted_at is null group by p.status) s), '{}'::jsonb),
     'by_kind', coalesce((select jsonb_object_agg(k.kind, k.n) from (
       select p.kind, count(*) as n from public.pj_projects p where p.deleted_at is null group by p.kind) k), '{}'::jsonb),
     'pending', (select count(*) from public.pj_versions v join public.pj_projects p on p.id = v.project_id and p.deleted_at is null where v.decision = 'pending'),
     'listed', (select count(*) from public.pj_projects p where p.listed and p.deleted_at is null),
+    'versions', (select count(*) from public.pj_versions v where v.decision <> 'withdrawn'),
+    'decisions', coalesce((select jsonb_object_agg(d.decision, d.n) from (
+      select v.decision, count(*) as n from public.pj_versions v where v.decision not in ('pending', 'withdrawn') group by v.decision) d), '{}'::jsonb),
+    'authors', (select count(distinct m.user_id) from public.pj_members m join public.pj_projects p on p.id = m.project_id and p.deleted_at is null where m.status = 'active'),
+    'published_authors', (select count(distinct a.user_id) from public.pj_version_authors a join public.pj_versions v on v.id = a.version_id
+      join public.pj_projects p on p.id = v.project_id and p.deleted_at is null and p.published_version = v.version_no),
     'evaluations', (select count(*) from public.pj_evaluations),
     'downloads', (select count(*) from public.pj_downloads),
+    'downloads_by_access', coalesce((select jsonb_object_agg(d.access, d.n) from (
+      select access, count(*) as n from public.pj_downloads group by access) d), '{}'::jsonb),
     'competitions', coalesce((select jsonb_object_agg(c.status, c.n) from (
       select status, count(*) as n from public.pj_competitions group by status) c), '{}'::jsonb)
   ) end;
+$$;
+
+-- Admin navbati: barcha loyihalar (qoralamalarsiz — ular muallifniki), qidirish (nom, muallif), holat bo'yicha saralash.
+create function public.pj_admin_projects(p_query text default null, p_status text default null, p_sort text default 'queue')
+returns table (
+  id uuid, kind text, title text, status text, owner_name text, authors integer, versions integer,
+  pending_version uuid, pending_version_no integer, published_version integer, listed boolean,
+  submitted_at timestamptz, updated_at timestamptz, downloads integer
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_query text := nullif(btrim(coalesce(p_query, '')), '');
+  v_pattern text;
+begin
+  if not private.pj_can_moderate() then return; end if;
+  if p_status is not null and p_status not in ('submitted', 'changes_requested', 'approved', 'rejected', 'draft') then
+    raise exception 'invalid' using errcode = '22023', hint = 'status';
+  end if;
+  if coalesce(p_sort, 'queue') not in ('queue', 'recent', 'updated', 'title') then raise exception 'invalid' using errcode = '22023', hint = 'sort'; end if;
+  if char_length(v_query) > 100 then raise exception 'invalid' using errcode = '22023', hint = 'query'; end if;
+  v_pattern := '%' || replace(replace(replace(coalesce(v_query, ''), '\', '\\'), '%', '\%'), '_', '\_') || '%';
+  return query
+  select p.id, p.kind, p.title, p.status,
+    btrim(pr.first_name || ' ' || pr.last_name),
+    (select count(*)::integer from public.pj_members m where m.project_id = p.id and m.status = 'active'),
+    (select count(*)::integer from public.pj_versions v where v.project_id = p.id),
+    pv.id, pv.version_no, p.published_version, p.listed, p.submitted_at, p.updated_at,
+    (select count(*)::integer from public.pj_downloads d where d.project_id = p.id)
+  from public.pj_projects p
+  join public.profiles pr on pr.id = p.owner_id
+  left join public.pj_versions pv on pv.project_id = p.id and pv.decision = 'pending'
+  where p.deleted_at is null
+    -- Hech qachon topshirilmagan qoralama — muallifning shaxsiy ishi, navbatda ko'rinmaydi.
+    and p.first_submitted_at is not null
+    and (p_status is null or p.status = p_status)
+    and (v_query is null or p.title ilike v_pattern or (pr.first_name || ' ' || pr.last_name) ilike v_pattern)
+  order by
+    case when coalesce(p_sort, 'queue') = 'queue' then (p.status <> 'submitted') end,
+    case when coalesce(p_sort, 'queue') = 'queue' then p.submitted_at end asc,
+    case when p_sort = 'recent' then p.submitted_at end desc nulls last,
+    case when p_sort = 'updated' then p.updated_at end desc,
+    case when p_sort = 'title' then lower(p.title) end asc,
+    p.id
+  limit 500;
+end;
+$$;
+
+-- Loyiha tarixi ism bilan. Muallif ko'radi: mualliflar ismi, Admin/Expert amali — rol nomi bilan (ismi yashirin).
+create function public.pj_history(p_project uuid)
+returns table (id uuid, event text, details jsonb, created_at timestamptz, actor_kind text, actor_name text)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select e.id, e.event,
+    -- Fayl nomi va hissa tafsilotlari mualliflarga kerak; boshqa ichki identifikatorlar chiqmaydi.
+    e.details - 'user_id',
+    e.created_at,
+    case
+      when e.actor_id is null then 'system'
+      when exists (select 1 from public.pj_members m where m.project_id = e.project_id and m.user_id = e.actor_id) then 'author'
+      else 'staff'
+    end,
+    case
+      when e.actor_id is not null and (
+        private.pj_can_moderate()
+        or exists (select 1 from public.pj_members m where m.project_id = e.project_id and m.user_id = e.actor_id)
+      ) then (select btrim(pr.first_name || ' ' || pr.last_name) from public.profiles pr where pr.id = e.actor_id)
+    end
+  from public.pj_events e
+  where e.project_id = p_project and private.pj_can_see(p_project)
+  order by e.created_at desc, e.id desc
+  limit 300;
+$$;
+
+-- ---------------------------------------------------------------------------------------------
+-- 18. To'lov funksiyalari (docs/PAYMENT_ARCHITECTURE.md). Buyurtmani foydalanuvchi ochadi va bekor qiladi;
+--     tasdiqlash, rad etish va qaytarish — faqat server (service_role): provayder javobi tekshirilgandan keyin.
+-- ---------------------------------------------------------------------------------------------
+create function public.pj_create_order(p_project uuid, p_provider text, p_idempotency_key text)
+returns table (id uuid, status text, amount_uzs integer, is_test boolean)
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_user uuid := (select auth.uid());
+  v_settings private.pj_settings;
+  v_order public.pj_orders;
+begin
+  if not (private.is_active() and private.mfa_satisfied()) then raise exception 'not found' using errcode = 'PL001'; end if;
+  if p_idempotency_key is null or p_idempotency_key !~ '^[A-Za-z0-9_-]{16,64}$' then
+    raise exception 'invalid' using errcode = '22023', hint = 'idempotencyKey';
+  end if;
+  if p_provider is null or p_provider not in ('test', 'click', 'payme') then raise exception 'invalid' using errcode = '22023', hint = 'provider'; end if;
+
+  -- Takroriy so'rov (tarmoq uzilib qayta yuborilgan): o'sha buyurtma qaytadi, yangisi ochilmaydi.
+  select * into v_order from public.pj_orders o where o.user_id = v_user and o.idempotency_key = p_idempotency_key;
+  if found then
+    if v_order.project_id <> p_project or v_order.provider <> p_provider then
+      raise exception 'invalid' using errcode = '22023', hint = 'idempotencyKey';
+    end if;
+    return query select v_order.id, v_order.status, v_order.amount_uzs, v_order.is_test;
+    return;
+  end if;
+
+  -- Loyiha katalogda, nashr qilingan versiya yuklab olishga ruxsat etilgan. Ko'rinmasa — topilmadi.
+  perform 1 from public.pj_projects p
+    join public.pj_versions v on v.project_id = p.id and v.version_no = p.published_version
+    where p.id = p_project and p.deleted_at is null and p.listed and v.allow_download
+    for share of p;
+  if not found then raise exception 'not found' using errcode = 'PL001'; end if;
+  if private.pj_is_member(p_project) or private.pj_can_moderate() or private.pj_is_reviewer(p_project) then
+    raise exception 'free' using errcode = 'PL002', hint = 'free';
+  end if;
+  if private.pj_entitlement(p_project) is not null then raise exception 'owned' using errcode = 'PL002', hint = 'owned'; end if;
+
+  select * into v_settings from private.pj_settings;
+  -- Click va Payme hali ulanmagan (B-09): buyurtma ochilmaydi, soxta to'lov yo'q (BR-26).
+  if p_provider <> 'test' or not v_settings.payments_test_mode then
+    raise exception 'provider unavailable' using errcode = 'PL002', hint = 'provider';
+  end if;
+
+  -- Ochiq buyurtma bo'lsa — o'sha (ikki oynadan bosilganda ikki to'lov bo'lmaydi).
+  select * into v_order from public.pj_orders o where o.user_id = v_user and o.project_id = p_project and o.status = 'pending';
+  if found then
+    return query select v_order.id, v_order.status, v_order.amount_uzs, v_order.is_test;
+    return;
+  end if;
+
+  begin
+    insert into public.pj_orders (user_id, project_id, amount_uzs, provider, is_test, idempotency_key)
+    values (v_user, p_project, v_settings.download_price_uzs, p_provider, p_provider = 'test', p_idempotency_key)
+    returning * into v_order;
+  exception
+    when unique_violation then
+      -- Parallel so'rov xuddi shu paytda buyurtma ochdi.
+      select * into v_order from public.pj_orders o
+      where o.user_id = v_user and (o.idempotency_key = p_idempotency_key or (o.project_id = p_project and o.status = 'pending'))
+      limit 1;
+      if not found then raise; end if;
+      return query select v_order.id, v_order.status, v_order.amount_uzs, v_order.is_test;
+      return;
+  end;
+  update public.pj_orders o set provider_invoice_id = o.provider || '-' || o.id::text where o.id = v_order.id;
+  insert into public.pj_payment_events (order_id, provider, event, amount_uzs, actor_id)
+  values (v_order.id, v_order.provider, 'pending', v_order.amount_uzs, v_user);
+  perform private.audit('payments.order_created', 'order', v_order.id::text,
+    jsonb_build_object('project_id', p_project, 'amount_uzs', v_order.amount_uzs, 'provider', p_provider, 'is_test', v_order.is_test));
+  return query select v_order.id, v_order.status, v_order.amount_uzs, v_order.is_test;
+end;
+$$;
+
+create function public.pj_cancel_order(p_order uuid) returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_order public.pj_orders;
+begin
+  select * into v_order from public.pj_orders o where o.id = p_order for update;
+  if not found or v_order.user_id <> (select auth.uid()) or not private.is_active() then
+    raise exception 'not found' using errcode = 'PL001';
+  end if;
+  if v_order.status <> 'pending' then raise exception 'closed' using errcode = 'PL002', hint = 'status'; end if;
+  update public.pj_orders o set status = 'cancelled', closed_at = now() where o.id = p_order;
+  insert into public.pj_payment_events (order_id, provider, event, amount_uzs, actor_id)
+  values (p_order, v_order.provider, 'cancelled', v_order.amount_uzs, (select auth.uid()));
+  perform private.audit('payments.order_cancelled', 'order', p_order::text, '{}'::jsonb);
+end;
+$$;
+
+-- Provayder javobini qo'llash (ichki). Tekshiruvlar: buyurtma ochiq, provayder mos, summa aynan buyurtmadagi,
+-- tranzaksiya raqami boshqa buyurtmada ishlatilmagan. Bir xil tranzaksiya qayta kelsa — natija o'zgarmaydi (idempotent).
+-- Rad etilgan urinish ham tarixga yoziladi ('rejected').
+create function private.pj_apply_payment(p_order uuid, p_provider text, p_txn text, p_amount integer, p_outcome text)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_order public.pj_orders;
+  v_reason text;
+begin
+  if p_outcome is null or p_outcome not in ('paid', 'failed') then raise exception 'invalid' using errcode = '22023', hint = 'outcome'; end if;
+  if p_txn is null or p_txn !~ '^[A-Za-z0-9_.:-]{1,100}$' then raise exception 'invalid' using errcode = '22023', hint = 'transaction'; end if;
+  select * into v_order from public.pj_orders o where o.id = p_order for update;
+  if not found then raise exception 'not found' using errcode = 'PL001'; end if;
+
+  -- Xuddi shu tranzaksiya qayta keldi (provayder qayta yubordi): natija o'zgarmaydi.
+  if v_order.provider_txn_id = p_txn and v_order.provider = p_provider then
+    return v_order.status;
+  end if;
+
+  if v_order.provider <> p_provider then v_reason := 'provider';
+  elsif p_amount is distinct from v_order.amount_uzs then v_reason := 'amount';
+  elsif v_order.status <> 'pending' then v_reason := 'status';
+  elsif exists (select 1 from public.pj_orders o where o.provider = p_provider and o.provider_txn_id = p_txn) then v_reason := 'reused';
+  end if;
+  if v_reason is not null then
+    insert into public.pj_payment_events (order_id, provider, event, provider_txn_id, amount_uzs)
+    values (p_order, p_provider, 'rejected', p_txn, coalesce(p_amount, 0));
+    perform private.audit('payments.rejected', 'order', p_order::text, jsonb_build_object('reason', v_reason));
+    return 'rejected:' || v_reason;
+  end if;
+
+  if p_outcome = 'paid' then
+    update public.pj_orders o set status = 'paid', paid_at = now(), closed_at = now(), provider_txn_id = p_txn where o.id = p_order;
+    -- Avvalgi (masalan, sinov) huquq bo'lsa ham, yangi to'lov alohida huquq bermaydi — bittasi faol.
+    insert into public.pj_entitlements (user_id, project_id, order_id, is_test)
+    select v_order.user_id, v_order.project_id, p_order, v_order.is_test
+    where not exists (
+      select 1 from public.pj_entitlements e where e.user_id = v_order.user_id and e.project_id = v_order.project_id and e.revoked_at is null
+    );
+  else
+    update public.pj_orders o set status = 'failed', closed_at = now() where o.id = p_order;
+  end if;
+  insert into public.pj_payment_events (order_id, provider, event, provider_txn_id, amount_uzs)
+  values (p_order, p_provider, p_outcome, p_txn, p_amount);
+  perform private.audit(case when p_outcome = 'paid' then 'payments.paid' else 'payments.failed' end, 'order', p_order::text,
+    jsonb_build_object('provider', p_provider, 'amount_uzs', p_amount, 'is_test', v_order.is_test));
+  return p_outcome;
+end;
+$$;
+
+-- Haqiqiy provayder javobi (Click/Payme webhook): server imzoni tekshirgandan keyin chaqiradi. Faqat service_role.
+create function public.pj_payment_confirm(p_order uuid, p_provider text, p_provider_txn_id text, p_amount_uzs integer, p_outcome text)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if p_provider is null or p_provider not in ('click', 'payme') then raise exception 'invalid' using errcode = '22023', hint = 'provider'; end if;
+  return private.pj_apply_payment(p_order, p_provider, p_provider_txn_id, p_amount_uzs, p_outcome);
+end;
+$$;
+
+-- Sinov to'lovi (pul yechilmaydi): faqat sinov rejimi yoqilgan bo'lsa, faqat buyurtma egasi uchun. Faqat service_role —
+-- server foydalanuvchini o'z seansidan aniqlaydi va muhit sinov muhiti ekanini tekshiradi.
+create function public.pj_test_payment_complete(p_order uuid, p_user uuid, p_outcome text)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_order public.pj_orders;
+begin
+  if not (select s.payments_test_mode from private.pj_settings s) then
+    raise exception 'test mode off' using errcode = 'PL002', hint = 'provider';
+  end if;
+  select * into v_order from public.pj_orders o where o.id = p_order;
+  if not found or v_order.user_id is distinct from p_user or v_order.provider <> 'test' then
+    raise exception 'not found' using errcode = 'PL001';
+  end if;
+  return private.pj_apply_payment(p_order, 'test', 'test-' || replace(gen_random_uuid()::text, '-', ''), v_order.amount_uzs, p_outcome);
+end;
+$$;
+
+-- Pulni qaytarish (provayder qaytarganini tasdiqlagach): huquq bekor qilinadi. Faqat service_role.
+create function public.pj_payment_refund(p_order uuid) returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_order public.pj_orders;
+begin
+  select * into v_order from public.pj_orders o where o.id = p_order for update;
+  if not found then raise exception 'not found' using errcode = 'PL001'; end if;
+  if v_order.status <> 'paid' then raise exception 'not paid' using errcode = 'PL002', hint = 'status'; end if;
+  update public.pj_orders o set status = 'refunded' where o.id = p_order;
+  update public.pj_entitlements e set revoked_at = now() where e.order_id = p_order and e.revoked_at is null;
+  insert into public.pj_payment_events (order_id, provider, event, provider_txn_id, amount_uzs)
+  values (p_order, v_order.provider, 'refunded', v_order.provider_txn_id, v_order.amount_uzs);
+  perform private.audit('payments.refunded', 'order', p_order::text, jsonb_build_object('is_test', v_order.is_test));
+end;
+$$;
+
+-- Sinov rejimini yoqish/o'chirish: faqat service_role (lokal skript yoki sinov muhiti sozlamasi). Admin interfeysida yo'q.
+create function public.pj_set_payment_test_mode(p_enabled boolean) returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if p_enabled is null then raise exception 'invalid' using errcode = '22023', hint = 'enabled'; end if;
+  update private.pj_settings s set payments_test_mode = p_enabled, updated_at = now();
+  perform private.audit('settings.payments_test_mode', 'settings', 'project_files', jsonb_build_object('enabled', p_enabled));
+end;
+$$;
+
+-- Foydalanuvchining to'lov tarixi (o'z buyurtmalari) loyiha nomi bilan.
+create function public.pj_my_orders()
+returns table (
+  id uuid, project_id uuid, project_title text, amount_uzs integer, currency text, provider text, is_test boolean,
+  status text, created_at timestamptz, paid_at timestamptz, entitled boolean
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select o.id, o.project_id,
+    coalesce((select v.title from public.pj_versions v where v.project_id = o.project_id and v.version_no = p.published_version), p.title),
+    o.amount_uzs, o.currency, o.provider, o.is_test, o.status, o.created_at, o.paid_at,
+    exists (
+      select 1 from public.pj_entitlements e where e.order_id = o.id and e.revoked_at is null
+        and (not e.is_test or (select s.payments_test_mode from private.pj_settings s))
+    )
+  from public.pj_orders o
+  join public.pj_projects p on p.id = o.project_id
+  where o.user_id = (select auth.uid()) and private.is_active()
+  order by o.created_at desc
+  limit 200;
+$$;
+
+-- Admin to'lov statistikasi (`payments.read`): haqiqiy va sinov alohida; daromad faqat haqiqiy to'lovlardan.
+create function public.pj_payment_overview() returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select case when private.has_permission('payments.read', 'all') then jsonb_build_object(
+    'price_uzs', (select s.download_price_uzs from private.pj_settings s),
+    'test_mode', (select s.payments_test_mode from private.pj_settings s),
+    'real', jsonb_build_object(
+      'by_status', coalesce((select jsonb_object_agg(x.status, x.n) from (
+        select o.status, count(*) as n from public.pj_orders o where not o.is_test group by o.status) x), '{}'::jsonb),
+      'revenue_uzs', (select coalesce(sum(o.amount_uzs), 0) from public.pj_orders o where not o.is_test and o.status = 'paid'),
+      'refunded_uzs', (select coalesce(sum(o.amount_uzs), 0) from public.pj_orders o where not o.is_test and o.status = 'refunded'),
+      'buyers', (select count(distinct o.user_id) from public.pj_orders o where not o.is_test and o.status = 'paid'),
+      'entitlements', (select count(*) from public.pj_entitlements e where not e.is_test and e.revoked_at is null)
+    ),
+    'test', jsonb_build_object(
+      'by_status', coalesce((select jsonb_object_agg(x.status, x.n) from (
+        select o.status, count(*) as n from public.pj_orders o where o.is_test group by o.status) x), '{}'::jsonb),
+      'amount_uzs', (select coalesce(sum(o.amount_uzs), 0) from public.pj_orders o where o.is_test and o.status = 'paid'),
+      'entitlements', (select count(*) from public.pj_entitlements e where e.is_test and e.revoked_at is null)
+    ),
+    'rejected_attempts', (select count(*) from public.pj_payment_events ev where ev.event = 'rejected'),
+    'purchase_downloads', (select count(*) from public.pj_downloads d where d.access = 'purchase'),
+    'top_projects', coalesce((select jsonb_agg(t order by t.purchases desc, t.title) from (
+      select o.project_id as id, max(p.title) as title, count(*) as purchases
+      from public.pj_orders o join public.pj_projects p on p.id = o.project_id
+      where not o.is_test and o.status = 'paid' group by o.project_id order by count(*) desc limit 10) t), '[]'::jsonb)
+  ) end;
+$$;
+
+-- Admin uchun so'nggi buyurtmalar ro'yxati (`payments.read`): xaridor ismi va loyiha nomi bilan.
+create function public.pj_payment_orders(p_status text default null, p_test boolean default null)
+returns table (
+  id uuid, user_name text, project_id uuid, project_title text, amount_uzs integer, provider text, is_test boolean,
+  status text, created_at timestamptz, paid_at timestamptz
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select o.id, btrim(pr.first_name || ' ' || pr.last_name), o.project_id, p.title, o.amount_uzs, o.provider, o.is_test,
+    o.status, o.created_at, o.paid_at
+  from public.pj_orders o
+  join public.profiles pr on pr.id = o.user_id
+  join public.pj_projects p on p.id = o.project_id
+  where private.has_permission('payments.read', 'all')
+    and (p_status is null or o.status = p_status)
+    and (p_test is null or o.is_test = p_test)
+  order by o.created_at desc
+  limit 200;
 $$;
 
 -- ---------------------------------------------------------------------------------------------
@@ -1556,6 +2164,12 @@ revoke all on function private.pj_project_of_object(text) from public;
 revoke all on function private.pj_can_upload_object(text) from public;
 revoke all on function private.pj_can_read_object(text) from public;
 revoke all on function private.pj_object_deletable(text) from public;
+revoke all on function private.pj_is_involved(uuid, uuid) from public;
+revoke all on function private.pj_downloadable_file(uuid) from public;
+revoke all on function private.pj_entitlement(uuid) from public;
+revoke all on function private.pj_apply_payment(uuid, text, text, integer, text) from public;
+revoke all on function private.pj_orders_guard() from public;
+revoke all on function private.pj_entitlements_guard() from public;
 
 -- Siyosatlar ichida so'rov egasi nomidan bajariladiganlar.
 grant execute on function private.pj_can_moderate() to authenticated;
@@ -1594,6 +2208,17 @@ revoke all on function public.pj_competition_entries_list(uuid) from public;
 revoke all on function public.pj_settings() from public;
 revoke all on function public.pj_set_settings(boolean, bigint, integer, text) from public;
 revoke all on function public.pj_admin_overview() from public;
+revoke all on function public.pj_admin_projects(text, text, text) from public;
+revoke all on function public.pj_history(uuid) from public;
+revoke all on function public.pj_create_order(uuid, text, text) from public;
+revoke all on function public.pj_cancel_order(uuid) from public;
+revoke all on function public.pj_payment_confirm(uuid, text, text, integer, text) from public;
+revoke all on function public.pj_test_payment_complete(uuid, uuid, text) from public;
+revoke all on function public.pj_payment_refund(uuid) from public;
+revoke all on function public.pj_set_payment_test_mode(boolean) from public;
+revoke all on function public.pj_my_orders() from public;
+revoke all on function public.pj_payment_overview() from public;
+revoke all on function public.pj_payment_orders(text, boolean) from public;
 
 grant execute on function public.pj_save_project(uuid, integer, text, text, text, text, boolean) to authenticated;
 grant execute on function public.pj_delete_project(uuid) to authenticated;
@@ -1623,3 +2248,15 @@ grant execute on function public.pj_competition_entries_list(uuid) to authentica
 grant execute on function public.pj_settings() to authenticated;
 grant execute on function public.pj_set_settings(boolean, bigint, integer, text) to authenticated;
 grant execute on function public.pj_admin_overview() to authenticated;
+grant execute on function public.pj_admin_projects(text, text, text) to authenticated;
+grant execute on function public.pj_history(uuid) to authenticated;
+grant execute on function public.pj_create_order(uuid, text, text) to authenticated;
+grant execute on function public.pj_cancel_order(uuid) to authenticated;
+grant execute on function public.pj_my_orders() to authenticated;
+grant execute on function public.pj_payment_overview() to authenticated;
+grant execute on function public.pj_payment_orders(text, boolean) to authenticated;
+-- To'lovni tasdiqlash, sinov to'lovi, qaytarish va sinov rejimi — faqat server (maxfiy kalit), foydalanuvchi tokeni bilan emas.
+grant execute on function public.pj_payment_confirm(uuid, text, text, integer, text) to service_role;
+grant execute on function public.pj_test_payment_complete(uuid, uuid, text) to service_role;
+grant execute on function public.pj_payment_refund(uuid) to service_role;
+grant execute on function public.pj_set_payment_test_mode(boolean) to service_role;
