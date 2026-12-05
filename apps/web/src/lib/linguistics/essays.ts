@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { type EssayStatus, isEssayStatus } from "./essays-shared";
+import { type ExpertReview, toExpertReview } from "./server";
 import { CONTENT_STATUSES, type ContentStatus, isSection, type Section, SECTIONS } from "./shared";
 
 /**
@@ -31,6 +32,7 @@ export interface EssayTask {
   revision: number;
   publishedAt: string | null;
   updatedAt: string;
+  expertReview: ExpertReview | null;
 }
 
 export interface EssayAttempt {
@@ -44,7 +46,7 @@ export interface EssayAttempt {
   feedback: string | null;
 }
 
-const TASK_COLUMNS = "id, section, lecture_id, title, prompt, criteria, min_words, max_words, status, revision, published_at, updated_at";
+const TASK_COLUMNS = "id, section, lecture_id, title, prompt, criteria, min_words, max_words, status, revision, published_at, updated_at, expert_reviewed_by, expert_reviewed_at";
 const ESSAY_COLUMNS = "id, attempt, body, word_count, status, submitted_at, reviewed_at, feedback";
 
 function toTask(row: Record<string, unknown>): EssayTask {
@@ -61,6 +63,7 @@ function toTask(row: Record<string, unknown>): EssayTask {
     revision: Number(row.revision ?? 0),
     publishedAt: str(row.published_at),
     updatedAt: String(row.updated_at ?? ""),
+    expertReview: toExpertReview(row),
   };
 }
 

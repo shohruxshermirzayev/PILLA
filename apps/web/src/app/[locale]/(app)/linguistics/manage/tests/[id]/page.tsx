@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/auth/auth-page";
+import { ExpertReviewPanel } from "@/components/linguistics/expert-review";
 import { ContentActions } from "@/components/linguistics/editors";
 import { TestEditor } from "@/components/linguistics/tests";
 import { LinguisticsNav, Notice, pageClass, sectionTitleClass, StatusBadge, titleClass } from "@/components/linguistics/ui";
@@ -94,7 +95,8 @@ async function Editor({ params, searchParams }: { params: PageProps<"/[locale]/l
         />
       </div>
       {test && (
-        <div className="mt-10 border-t border-line pt-6">
+        <div className="mt-10 grid gap-6 border-t border-line pt-6">
+          <ExpertReviewPanel kind="test" id={test.id} status={test.status} review={test.expertReview} userId={access.userId} isExpert={access.isExpert} />
           <ContentActions locale={access.locale} kind="test" id={test.id} status={test.status} canManage={access.canManage} canDelete={test.status === "draft" && test.firstPublishedAt === null} />
         </div>
       )}

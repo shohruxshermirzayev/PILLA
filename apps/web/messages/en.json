@@ -1903,6 +1903,23 @@
         "prompt": "The task must be 10–4000 characters.",
         "criteria": "Requirements must not exceed 4000 characters."
       }
+    },
+    "expertReview": {
+      "title": "Expert review",
+      "done": "Reviewed by an expert: {date}",
+      "doneByYou": "You reviewed this: {date}",
+      "notYet": "No expert has reviewed this yet.",
+      "adminHint": "Before publishing, review by an expert assigned to module L is recommended. Publishing is your decision.",
+      "expertHint": "Mark this once you've checked the rule, examples, answers, explanations and source. If the text is edited later, the mark is removed.",
+      "mark": "I've reviewed this",
+      "remove": "Remove mark",
+      "short": "Expert reviewed",
+      "summary": "Drafts without expert review: {count}",
+      "errors": {
+        "notFound": "Not found, or you don't have access.",
+        "invalidState": "Archived content can't be marked.",
+        "failed": "Not saved. Try again in a moment."
+      }
     }
   },
   "Projects": {

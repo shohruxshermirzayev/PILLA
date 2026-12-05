@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { CLEANUP_STEPS, plannedCleanup } from './support/api.js';
+import { CLEANUP_STEPS, CLEANUP_TARGET_EXISTS_SQL, plannedCleanup } from './support/api.js';
 import { createProfile, createTestDatabase, type TestDatabase } from './support/database.js';
 
 /** Sinov hisoblarini tozalash (support/api.ts): yangi jadvallar ixtiyoriy — migratsiyasi qo'llanmagan bazada ham yiqilmaydi. */
@@ -18,7 +18,7 @@ describe('sinov hisoblarini tozalash', () => {
   const existingTables = async () => {
     const found = new Set<string>();
     for (const step of CLEANUP_STEPS) {
-      const [row] = await db.query<{ found: boolean }>('select to_regclass($1) is not null as found', [step.table]);
+      const [row] = await db.query<{ found: boolean }>(CLEANUP_TARGET_EXISTS_SQL, [step.table]);
       if (row!.found) found.add(step.table);
     }
     return found;
@@ -123,6 +123,24 @@ describe('sinov hisoblarini tozalash', () => {
     expect(await db.query('select title from public.lg_essay_tasks where id = any($1::uuid[])', [[ours, theirs]])).toEqual([{ title: 'Qoladigan topshiriq' }]);
     expect(await db.query('select 1 from public.lg_essays')).toEqual([]);
     expect(await profileCount(keeper)).toBe(1);
+  });
+
+  it("L-1 ekspert belgisi: sinov Experti boshqaning kontentiga qo'ygan belgi olinadi, kontent qoladi; ustun yo'q bo'lsa qadam o'tkaziladi", async () => {
+    const expert = await createProfile(db, { status: 'active' });
+    const keeper = await createProfile(db, { status: 'active' });
+    const [lecture] = await db.query<{ id: string }>(
+      "insert into public.lg_lectures (section, title, body, created_by, updated_by, expert_reviewed_by, expert_reviewed_at) values ('alphabet', 'Alifbo', 'Matn', $1, $1, $2, now()) returning id",
+      [keeper, expert],
+    );
+    await run([expert]);
+    expect(await profileCount(expert)).toBe(0);
+    expect(await db.query('select expert_reviewed_by, expert_reviewed_at from public.lg_lectures where id = $1', [lecture!.id])).toEqual([
+      { expert_reviewed_by: null, expert_reviewed_at: null },
+    ]);
+    const exists = (target: string) => db.query<{ found: boolean }>(CLEANUP_TARGET_EXISTS_SQL, [target]).then((r) => r[0]!.found);
+    expect(await exists('public.lg_lectures.expert_reviewed_by')).toBe(true);
+    expect(await exists('public.lg_lectures.yoq_ustun')).toBe(false);
+    expect(await exists('public.yoq_jadval')).toBe(false);
   });
 
   it("ixtiyoriy jadval yo'q bo'lsa (migratsiyasi qo'llanmagan) shu qadam o'tkazib yuboriladi, qolganlari ishlaydi", async () => {

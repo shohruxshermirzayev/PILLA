@@ -25,6 +25,7 @@
 | 10 | Zaxira va tiklash skripti + sinov | **bajarildi** (`5a786da`): sinov stekida 78 jadval, 28 403 qator mos, tiklash 7 s |
 | 11 | Push `feat/scale-readiness`, CI, lokal preview'ga qo'shish, asosiy lokal bazaga migratsiyalar (zaxiradan keyin), brauzerda rollar bo'yicha tekshiruv | **bajarildi lokalda**: CI 207 yashil; zaxira `pilla-20261205T144506Z`; 6 migratsiya asosiy lokal bazada; L-1 qoralamalari (528 yozuv, nashr qilinmagan) import; 3000-portda talaba/Expert/Admin tekshiruvi (topilgan 360 px toshishi `4c7b0af` da tuzatildi). `preview/p-i-local` push — **egasi tasdig'i kutilmoqda** |
 | 12 | L-1 yozma javob (insho): topshiriq (Expert qoralama, Admin nashr), talaba javobi (so'z hisoblagichi, chegara), Expert/Admin ko'rib chiqishi (qabul / izoh bilan qaytarish — ball yo'q, AI baholamaydi), talabaga bildirishnoma, 4 til | **bajarildi** (`9ceaaef` baza, shu commit — veb): baza 7 + tozalash 1, unit 5, brauzer 4 (axe, 360 px × 4 til); sinov stekida tekshirildi. Topshiriq matnlarini ekspert tayyorlaydi — hozircha topshiriq yo'q |
+| 13 | L-1 ekspert ko'rigi belgisi (ma'ruza, mashq, sinov, yozma topshiriq): faqat L ga biriktirilgan Expert qo'yadi/olib tashlaydi, matn tahrirlansa avtomatik o'chadi, nashr/arxivda saqlanadi; Admin muharrirda va ro'yxatda ko'radi, «ekspert ko'rmagan qoralamalar» soni; nashr bloklanmaydi (Admin qarori) | **bajarildi** (shu commit): baza 4 + tozalash 1, brauzer 1; sinov stekida tekshirildi |
 
 ## 3.1. Foydalanuvchilar va ro'yxatdan o'tish
 
@@ -50,7 +51,7 @@
 | Portfolio va loyihalar moderatsiyasi | COMPLETE | `/admin/portfolio`, `/projects/manage` | — | — |
 | Foydalanuvchilar bilan muloqot | COMPLETE | `/messages` (3.8 ga qarang), Admin foydalanuvchiga o'zi yoza oladi | — | — |
 | Amaliyot jarayonini boshqarish | COMPLETE | `/practice/manage` | — | — |
-| Kontentni boshqarish | PARTIAL | P, L-1 boshqaruvi; L-1 Expert qoralama → Admin nashr | ekspert tasdig'i jarayoni L-1 da alohida belgisiz | U2 |
+| Kontentni boshqarish | PARTIAL | P, L-1 boshqaruvi; L-1 Expert qoralama → Admin nashr | L-1 «ekspert ko'rigi» belgisi qo'shildi (13-ish): biriktirilgan Expert belgilaydi, tahrirda o'chadi, Admin ko'radi; P/I/A da ekspert tasdig'i — rubrikalar bilan (BLOCKED) | U2 |
 | AI funksiyalarini boshqarish va monitoring | PARTIAL | `/admin/overview` → «AI xizmati»: ulanmagan / ishlamayapti / ishlayapti, provayder, qoralama promptlar yoqilganmi (`/ai/health`, pul sarflanmaydi); xizmat jurnali (har qadam: agent, model, kechikish, tokenlar — matnsiz), budjet/tezlik chegarasi | promptlarni Admin panelidan tasdiqlash oqimi (ekspert jarayoni bilan) | U2 |
 | Audit va tizim jurnallari | COMPLETE | `/admin/audit` (`audit_logs_masked`, amal bo'yicha filtr, keyset sahifalash) | tizim (server) jurnallari — hosting bilan | U3 |
 
@@ -154,3 +155,5 @@ Ochiq: CSP `unsafe-inline` (PPR inline skriptlari uchun ongli qaror, hujjatlanga
 - 2026-12-05 (tun, 4): egasi tanlovi bo'yicha L-1 yozma javob (insho): `9ceaaef` baza (2 jadval, 5 funksiya, RLS, audit,
   bildirishnoma), veb — `/linguistics/essays`, `/linguistics/review`, `/linguistics/manage/essays`. Qarorni faqat inson
   qiladi; ball yo'q; AI baholamaydi. Sinov hisoblarini tozalash yangi jadvallarni ham o'chiradi.
+- 2026-12-05 (tun, 5): `bd277bd` yozma javob veb qatlami (CI kutilmoqda), L-1 ekspert ko'rigi belgisi — AI qoralamalarini ekspert
+  tekshiruvi jarayoni uchun (kim, qachon); AI materiali ekspert tasdiqlagan deb ko'rsatilmaydi — belgini faqat Expert qo'yadi.

@@ -1903,6 +1903,23 @@
         "prompt": "Topshiriq sharti 10–4000 belgi boʻlsin.",
         "criteria": "Talablar 4000 belgidan oshmasin."
       }
+    },
+    "expertReview": {
+      "title": "Ekspert koʻrigi",
+      "done": "Ekspert koʻrib chiqqan: {date}",
+      "doneByYou": "Siz koʻrib chiqqansiz: {date}",
+      "notYet": "Ekspert hali koʻrib chiqmagan.",
+      "adminHint": "Nashrdan oldin L moduliga biriktirilgan ekspert koʻrib chiqishi tavsiya etiladi. Nashr qarori sizniki.",
+      "expertHint": "Qoida, misollar, javoblar, izohlar va manbani tekshirib boʻlgach belgilang. Matn keyin tahrirlansa, belgi oʻchadi.",
+      "mark": "Koʻrib chiqdim",
+      "remove": "Belgini olib tashlash",
+      "short": "Ekspert koʻrgan",
+      "summary": "Ekspert koʻrmagan qoralamalar: {count}",
+      "errors": {
+        "notFound": "Topilmadi yoki ruxsat yoʻq.",
+        "invalidState": "Arxivdagi kontentga belgi qoʻyilmaydi.",
+        "failed": "Saqlanmadi. Birozdan keyin qayta urinib koʻring."
+      }
     }
   },
   "Projects": {

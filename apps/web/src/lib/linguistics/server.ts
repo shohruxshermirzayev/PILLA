@@ -41,6 +41,8 @@ export interface LinguisticsAccess {
   canEdit: boolean;
   /** Nashr va holat: faqat Admin. */
   canManage: boolean;
+  /** L moduliga biriktirilgan Expert: ekspert ko'rigi belgisini qo'yadi (bazada yana tekshiriladi). */
+  isExpert: boolean;
 }
 
 export type LinguisticsGuard = LinguisticsAccess | { unavailable: true; locale: Locale };
@@ -77,9 +79,10 @@ export async function requireLinguisticsUser(requested: string, need: "member" |
   if (!mfaSatisfied(mfa)) redirect(getPathname({ href: "/app", locale }));
 
   const canManage = codes.includes("admin");
-  const canEdit = canManage || (codes.includes("expert") && (assignments.data ?? []).length > 0);
+  const isExpert = codes.includes("expert") && (assignments.data ?? []).length > 0;
+  const canEdit = canManage || isExpert;
   if (need === "editor" && !canEdit) notFound();
-  return { locale, session, userId: String(userId), canEdit, canManage };
+  return { locale, session, userId: String(userId), canEdit, canManage, isExpert };
 }
 
 type Loaded<T> = { ok: true; value: T } | { ok: false };
@@ -91,6 +94,13 @@ function failed(scope: string, error: { code?: string | null } | null): { ok: fa
 
 const str = (value: unknown) => (typeof value === "string" ? value : null);
 const status = (value: unknown): ContentStatus => (CONTENT_STATUSES.includes(value as ContentStatus) ? (value as ContentStatus) : "draft");
+
+export interface ExpertReview {
+  by: string;
+  at: string;
+}
+export const toExpertReview = (row: Record<string, unknown>): ExpertReview | null =>
+  typeof row.expert_reviewed_by === "string" && typeof row.expert_reviewed_at === "string" ? { by: row.expert_reviewed_by, at: row.expert_reviewed_at } : null;
 
 export interface Lecture {
   id: string;
@@ -105,6 +115,8 @@ export interface Lecture {
   status: ContentStatus;
   revision: number;
   firstPublishedAt: string | null;
+  /** Ekspert ko'rigi belgisi (biriktirilgan Expert; tahrirdan keyin o'chadi). */
+  expertReview: ExpertReview | null;
   updatedAt: string;
 }
 
@@ -127,13 +139,15 @@ export interface Exercise {
   status: ContentStatus;
   revision: number;
   firstPublishedAt: string | null;
+  /** Ekspert ko'rigi belgisi (biriktirilgan Expert; tahrirdan keyin o'chadi). */
+  expertReview: ExpertReview | null;
   updatedAt: string;
 }
 
-const LECTURE_COLUMNS = "id, section, title, body, position, objective, source_type, source_ref, code, status, revision, first_published_at, updated_at";
+const LECTURE_COLUMNS = "id, section, title, body, position, objective, source_type, source_ref, code, status, revision, first_published_at, updated_at, expert_reviewed_by, expert_reviewed_at";
 // Izoh (`explanation`) jadvaldan o'qilmaydi (bazada ustun huquqi yo'q): talabaga — javobdan keyin `lg_answer` va
 // sinov natijasida, muharrirga — `lg_exercise_explanation` orqali.
-const PRACTICE_COLUMNS = "id, section, kind, prompt, options, difficulty, source_type, source_ref, audience, lecture_id, code, status, revision, first_published_at, updated_at";
+const PRACTICE_COLUMNS = "id, section, kind, prompt, options, difficulty, source_type, source_ref, audience, lecture_id, code, status, revision, first_published_at, updated_at, expert_reviewed_by, expert_reviewed_at";
 const EXERCISE_COLUMNS = PRACTICE_COLUMNS;
 
 function toLecture(row: Record<string, unknown>): Lecture {
@@ -150,6 +164,7 @@ function toLecture(row: Record<string, unknown>): Lecture {
     status: status(row.status),
     revision: Number(row.revision ?? 0),
     firstPublishedAt: str(row.first_published_at),
+    expertReview: toExpertReview(row),
     updatedAt: String(row.updated_at ?? ""),
   };
 }
@@ -178,6 +193,7 @@ function toExercise(row: Record<string, unknown>): Exercise {
     status: status(row.status),
     revision: Number(row.revision ?? 0),
     firstPublishedAt: str(row.first_published_at),
+    expertReview: toExpertReview(row),
     updatedAt: String(row.updated_at ?? ""),
   };
 }
@@ -373,12 +389,14 @@ export interface TestSummary {
   status: ContentStatus;
   revision: number;
   firstPublishedAt: string | null;
+  /** Ekspert ko'rigi belgisi (biriktirilgan Expert; tahrirdan keyin o'chadi). */
+  expertReview: ExpertReview | null;
   section: Section | null;
   lectureId: string | null;
   code: string | null;
 }
 
-const TEST_COLUMNS = "id, title, description, purpose, time_limit_minutes, status, revision, first_published_at, section, lecture_id, code";
+const TEST_COLUMNS = "id, title, description, purpose, time_limit_minutes, status, revision, first_published_at, section, lecture_id, code, expert_reviewed_by, expert_reviewed_at";
 const toPurpose = (value: unknown): TestPurpose => (TEST_PURPOSES.includes(value as TestPurpose) ? (value as TestPurpose) : "practice");
 const toLimit = (value: unknown): number | null => (typeof value === "number" && Number.isInteger(value) ? value : null);
 
@@ -392,6 +410,7 @@ function toTest(row: Record<string, unknown>): TestSummary {
     status: status(row.status),
     revision: Number(row.revision ?? 0),
     firstPublishedAt: str(row.first_published_at),
+    expertReview: toExpertReview(row),
     section: isSection(row.section) ? row.section : null,
     lectureId: str(row.lecture_id),
     code: str(row.code),
