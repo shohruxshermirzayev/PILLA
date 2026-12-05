@@ -382,7 +382,8 @@ as $$
   );
 $$;
 
--- Loyihani (ishchi nusxa, versiyalar, tarix) ko'rish: faol muallif, taklif qilingan, Admin yoki biriktirilgan Expert.
+-- Loyihani (ishchi nusxa, versiyalar, tarix) ko'rish: faol muallif, taklif qilingan; Admin yoki biriktirilgan Expert —
+-- faqat kamida bir marta topshirilgan loyihani (hech qachon topshirilmagan qoralama — muallifning shaxsiy ishi).
 create function private.pj_can_see(p_project uuid) returns boolean
 language sql
 stable
@@ -395,7 +396,9 @@ as $$
       or (private.pj_can_author() and exists (
         select 1 from public.pj_members m where m.project_id = p_project and m.user_id = (select auth.uid()) and m.status = 'invited'
       ))
-      or private.pj_can_moderate()
+      or (private.pj_can_moderate() and exists (
+        select 1 from public.pj_projects p where p.id = p_project and p.first_submitted_at is not null
+      ))
       or private.pj_is_reviewer(p_project)
     );
 $$;
@@ -759,7 +762,7 @@ as $$
   ), false);
 $$;
 
--- O'qish: faol muallif (loyihaning har qanday fayli); Admin; biriktirilgan Expert (topshirilgan versiyadagi fayl);
+-- O'qish: faol muallif (loyihaning har qanday fayli); Admin va biriktirilgan Expert (topshirilgan versiyadagi fayl);
 -- katalog foydalanuvchisi — faqat tasdiqlangan to'lovdan keyin (BR-27) va faqat nashr qilingan, yuklab olishga ruxsat
 -- etilgan versiyadagi fayl.
 create function private.pj_can_read_object(p_name text) returns boolean
@@ -770,7 +773,7 @@ set search_path = ''
 as $$
   select coalesce((
     select private.pj_is_member(f.project_id)
-      or private.pj_can_moderate()
+      or (private.pj_can_moderate() and exists (select 1 from public.pj_version_files vf where vf.file_id = f.id))
       or (private.pj_is_reviewer(f.project_id) and exists (select 1 from public.pj_version_files vf where vf.file_id = f.id))
       or (private.pj_downloadable_file(f.id) and private.pj_entitlement(f.project_id) is not null)
     from public.pj_files f
@@ -1439,7 +1442,7 @@ as $$
     and (p.listed or private.pj_can_see(p.id));
 $$;
 
--- Yuklab olish: huquq tekshiruvi va yozuv. Huquq — faol muallif, Admin, biriktirilgan Expert (versiyadagi fayl) yoki
+-- Yuklab olish: huquq tekshiruvi va yozuv. Huquq — faol muallif, Admin yoki biriktirilgan Expert (versiyadagi fayl) yoki
 -- tasdiqlangan to'lov bilan olingan huquq (BR-21, BR-27). Katalogdagi ruxsat etilgan fayl, huquq yo'q — PL002 'payment'.
 create function public.pj_file_for_download(p_file uuid)
 returns table (object_path text, file_name text, mime_type text, size_bytes bigint)
@@ -1459,7 +1462,7 @@ begin
   if private.pj_is_member(v_file.project_id)
      and (v_file.removed_at is null or exists (select 1 from public.pj_version_files vf where vf.file_id = v_file.id)) then
     v_access := 'author';
-  elsif private.pj_can_moderate() then
+  elsif private.pj_can_moderate() and exists (select 1 from public.pj_version_files vf where vf.file_id = v_file.id) then
     v_access := 'moderator';
   elsif private.pj_is_reviewer(v_file.project_id) and exists (select 1 from public.pj_version_files vf where vf.file_id = v_file.id) then
     v_access := 'reviewer';

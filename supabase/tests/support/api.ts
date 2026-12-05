@@ -203,6 +203,23 @@ export const CLEANUP_STEPS: readonly CleanupStep[] = [
   { table: 'public.lg_attempts', optional: true, guarded: false, sql: 'delete from public.lg_attempts where student_id = any($1::uuid[]) or exercise_id in (select id from public.lg_exercises where created_by = any($1::uuid[]) or updated_by = any($1::uuid[]) or published_by = any($1::uuid[]))' },
   { table: 'public.lg_exercises', optional: true, guarded: false, sql: 'delete from public.lg_exercises where created_by = any($1::uuid[]) or updated_by = any($1::uuid[]) or published_by = any($1::uuid[])' },
   { table: 'public.lg_lectures', optional: true, guarded: false, sql: 'delete from public.lg_lectures where created_by = any($1::uuid[]) or updated_by = any($1::uuid[]) or published_by = any($1::uuid[])' },
+  // L-2 (Loyihalar): sinov hisoblarining loyihalari va ularga bog'liq hamma narsa (tashqi kalitlar tartibida).
+  // Tarix va to'lov jadvallarida faqat qo'shiladigan himoya triggerlari bor — tozalash paytida o'chiriladi (guarded).
+  { table: 'public.pj_downloads', optional: true, guarded: true, sql: 'delete from public.pj_downloads where user_id = any($1::uuid[]) or project_id in (select id from public.pj_projects where owner_id = any($1::uuid[]))' },
+  { table: 'public.pj_entitlements', optional: true, guarded: true, sql: 'delete from public.pj_entitlements where user_id = any($1::uuid[]) or project_id in (select id from public.pj_projects where owner_id = any($1::uuid[]))' },
+  { table: 'public.pj_payment_events', optional: true, guarded: true, sql: 'delete from public.pj_payment_events where actor_id = any($1::uuid[]) or order_id in (select id from public.pj_orders where user_id = any($1::uuid[]) or project_id in (select id from public.pj_projects where owner_id = any($1::uuid[])))' },
+  { table: 'public.pj_orders', optional: true, guarded: true, sql: 'delete from public.pj_orders where user_id = any($1::uuid[]) or project_id in (select id from public.pj_projects where owner_id = any($1::uuid[]))' },
+  { table: 'public.pj_competition_entries', optional: true, guarded: true, sql: 'delete from public.pj_competition_entries where entered_by = any($1::uuid[]) or project_id in (select id from public.pj_projects where owner_id = any($1::uuid[])) or competition_id in (select id from public.pj_competitions where created_by = any($1::uuid[]))' },
+  { table: 'public.pj_competitions', optional: true, guarded: true, sql: 'delete from public.pj_competitions where created_by = any($1::uuid[])' },
+  { table: 'public.pj_evaluations', optional: true, guarded: true, sql: 'delete from public.pj_evaluations where reviewer_id = any($1::uuid[]) or project_id in (select id from public.pj_projects where owner_id = any($1::uuid[]))' },
+  { table: 'public.pj_version_files', optional: true, guarded: true, sql: 'delete from public.pj_version_files where version_id in (select id from public.pj_versions where project_id in (select id from public.pj_projects where owner_id = any($1::uuid[])))' },
+  { table: 'public.pj_version_authors', optional: true, guarded: true, sql: 'delete from public.pj_version_authors where user_id = any($1::uuid[]) or version_id in (select id from public.pj_versions where project_id in (select id from public.pj_projects where owner_id = any($1::uuid[])))' },
+  { table: 'public.pj_events', optional: true, guarded: true, sql: 'delete from public.pj_events where actor_id = any($1::uuid[]) or project_id in (select id from public.pj_projects where owner_id = any($1::uuid[]))' },
+  { table: 'public.pj_versions', optional: true, guarded: true, sql: 'delete from public.pj_versions where project_id in (select id from public.pj_projects where owner_id = any($1::uuid[]))' },
+  { table: 'public.pj_files', optional: true, guarded: true, sql: 'delete from public.pj_files where uploaded_by = any($1::uuid[]) or project_id in (select id from public.pj_projects where owner_id = any($1::uuid[]))' },
+  { table: 'public.pj_license_consents', optional: true, guarded: true, sql: 'delete from public.pj_license_consents where user_id = any($1::uuid[]) or project_id in (select id from public.pj_projects where owner_id = any($1::uuid[]))' },
+  { table: 'public.pj_members', optional: true, guarded: true, sql: 'delete from public.pj_members where user_id = any($1::uuid[]) or invited_by = any($1::uuid[]) or project_id in (select id from public.pj_projects where owner_id = any($1::uuid[]))' },
+  { table: 'public.pj_projects', optional: true, guarded: true, sql: 'delete from public.pj_projects where owner_id = any($1::uuid[])' },
   {
     table: 'public.school_evaluations',
     optional: true,
