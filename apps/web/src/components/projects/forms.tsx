@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type ChangeEvent, type FormEvent, type ReactNode, startTransition, useActionState, useEffect, useId, useRef, useState } from "react";
+import { type ChangeEvent, type ComponentProps, type FormEvent, type ReactNode, startTransition, useActionState, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { type ProjectActionState, saveProjectAction } from "@/app/[locale]/(app)/projects/actions";
 import { FormMessage, inputClass } from "@/components/forms/fields";
 import { useRouter } from "@/i18n/navigation";
@@ -14,6 +14,21 @@ const quiet = "inline-flex min-h-11 items-center justify-center gap-2 rounded-fu
 const textareaClass = "block w-full rounded-[10px] border border-line bg-surface px-4 py-3 text-base text-ink hover:border-muted/60 aria-[invalid=true]:border-danger";
 
 type Action = (previous: ProjectActionState, formData: FormData) => Promise<ProjectActionState>;
+
+const noSubscribe = () => () => {};
+/** Serverda va gidratatsiya paytida `false`, gidratatsiyadan keyin `true`. */
+function useHydrated() {
+  return useSyncExternalStore(noSubscribe, () => true, () => false);
+}
+
+/**
+ * Matn maydoni gidratatsiya tugaguncha faqat o'qiladi. React gidratatsiyada `textarea` qiymatini qayta o'rnatadi:
+ * undan oldin yozilgan matn yo'qoladi yoki eski matn bilan qo'shilib ketadi (sekin qurilmada va CI'da takrorlangan).
+ */
+function Textarea({ readOnly, ...props }: Omit<ComponentProps<"textarea">, "className">) {
+  const hydrated = useHydrated();
+  return <textarea {...props} readOnly={readOnly || !hydrated} className={textareaClass} />;
+}
 
 /**
  * Umumiy amal formasi: yashirin maydonlar, ixtiyoriy tasdiq, xato va muvaffaqiyat xabari. Forma `onSubmit` bilan
@@ -92,7 +107,7 @@ export function TextArea({ name, label, hint, rows = 4, maxLength, defaultValue,
           {hint}
         </p>
       )}
-      <textarea id={id} name={name} rows={rows} maxLength={maxLength} defaultValue={defaultValue} required={required} aria-describedby={hint ? `${id}-hint` : undefined} className={textareaClass} />
+      <Textarea id={id} name={name} rows={rows} maxLength={maxLength} defaultValue={defaultValue} required={required} aria-describedby={hint ? `${id}-hint` : undefined} />
     </div>
   );
 }
@@ -202,7 +217,7 @@ export function ProjectForm({ values, locale, isOwner }: { values: ProjectFormVa
         <p id={`${uid}-summary-hint`} className="mb-2 text-sm text-muted">
           {f("summaryHint")}
         </p>
-        <textarea
+        <Textarea
           id={`${uid}-summary`}
           name="summary"
           rows={3}
@@ -210,7 +225,6 @@ export function ProjectForm({ values, locale, isOwner }: { values: ProjectFormVa
           defaultValue={values.summary}
           aria-describedby={`${uid}-summary-hint`}
           aria-invalid={invalid("summary")}
-          className={textareaClass}
         />
       </div>
       <div>
@@ -220,7 +234,7 @@ export function ProjectForm({ values, locale, isOwner }: { values: ProjectFormVa
         <p id={`${uid}-body-hint`} className="mb-2 text-sm text-muted">
           {f("bodyHint")}
         </p>
-        <textarea
+        <Textarea
           id={`${uid}-body`}
           name="body"
           rows={8}
@@ -228,7 +242,6 @@ export function ProjectForm({ values, locale, isOwner }: { values: ProjectFormVa
           defaultValue={values.body}
           aria-describedby={`${uid}-body-hint`}
           aria-invalid={invalid("body")}
-          className={textareaClass}
         />
       </div>
       {isOwner && (
@@ -379,14 +392,13 @@ export function DecisionForm({ versionId, projectId, locale, action }: { version
         <p id={`${uid}-note-hint`} className="mb-2 text-sm text-muted">
           {m("noteHint")}
         </p>
-        <textarea
+        <Textarea
           id={`${uid}-note`}
           name="note"
           rows={5}
           maxLength={LIMITS.decisionNote}
           aria-describedby={`${uid}-note-hint`}
           aria-invalid={state.error === "note" ? true : undefined}
-          className={textareaClass}
         />
       </div>
       <div>
