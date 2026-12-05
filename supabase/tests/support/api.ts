@@ -202,6 +202,14 @@ export const CLEANUP_STEPS: readonly CleanupStep[] = [
   },
   { table: 'public.lg_tests', optional: true, guarded: false, sql: 'delete from public.lg_tests where created_by = any($1::uuid[]) or updated_by = any($1::uuid[]) or published_by = any($1::uuid[])' },
   // L-3: o'qish progressi (talaba yoki ma'ruza muallifi bo'yicha).
+  // L-1 yozma javoblar: javoblar (talaba yoki ko'rib chiquvchi sinov hisobi, yoki sinov hisobi yaratgan topshiriqqa) → topshiriqlar.
+  {
+    table: 'public.lg_essays',
+    optional: true,
+    guarded: false,
+    sql: 'delete from public.lg_essays where student_id = any($1::uuid[]) or reviewer_id = any($1::uuid[]) or task_id in (select t.id from public.lg_essay_tasks t where t.created_by = any($1::uuid[]) or t.updated_by = any($1::uuid[]) or t.published_by = any($1::uuid[]))',
+  },
+  { table: 'public.lg_essay_tasks', optional: true, guarded: false, sql: 'delete from public.lg_essay_tasks where created_by = any($1::uuid[]) or updated_by = any($1::uuid[]) or published_by = any($1::uuid[])' },
   { table: 'public.lg_lecture_progress', optional: true, guarded: false, sql: 'delete from public.lg_lecture_progress where student_id = any($1::uuid[]) or lecture_id in (select id from public.lg_lectures where created_by = any($1::uuid[]) or updated_by = any($1::uuid[]) or published_by = any($1::uuid[]))' },
   // L moduli: talaba javoblari, so'ng muallif/nashr qilgan profilga bog'langan ma'ruza va mashqlar (kalitlar cascade).
   { table: 'public.lg_attempts', optional: true, guarded: false, sql: 'delete from public.lg_attempts where student_id = any($1::uuid[]) or exercise_id in (select id from public.lg_exercises where created_by = any($1::uuid[]) or updated_by = any($1::uuid[]) or published_by = any($1::uuid[]))' },

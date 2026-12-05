@@ -1422,7 +1422,9 @@
       "home": "Boʻlimlar",
       "mistakes": "Xatolar daftari",
       "manage": "Kontent",
-      "tests": "Sinovlar"
+      "tests": "Sinovlar",
+      "essays": "Yozma ishlar",
+      "review": "Koʻrib chiqish"
     },
     "sections": {
       "alphabet": "Alifbo va yozuv",
@@ -1786,6 +1788,121 @@
       "testAverage": "Oʻrtacha test",
       "lastActive": "Oxirgi faollik",
       "testAccount": "sinov hisobi"
+    },
+    "essays": {
+      "title": "Yozma ishlar",
+      "intro": "Topshiriq shartini oʻqing va oʻz fikringizni yozing. Ishingizni ekspert oʻqib, qabul qiladi yoki izoh bilan qaytaradi. Ball qoʻyilmaydi, AI baholamaydi.",
+      "reviewLink": "Talabalarning yozma ishlarini koʻrib chiqish",
+      "empty": "Hozircha yozma topshiriq yoʻq. Ekspert tayyorlab, administrator eʼlon qilgach, shu yerda paydo boʻladi.",
+      "words": "{min}–{max} soʻz",
+      "notStarted": "Yozilmagan",
+      "back": "Yozma ishlar",
+      "draftPreview": "Bu topshiriq eʼlon qilinmagan — siz uni muharrir sifatida koʻryapsiz. Talabalarga koʻrinmaydi.",
+      "criteria": "Nimaga eʼtibor beriladi",
+      "attempts": "Sizning javoblaringiz",
+      "pending": "Javobingiz ekspertga yuborildi. Koʻrib chiqilgach, bildirishnoma keladi.",
+      "acceptedFinal": "Ishingiz qabul qilindi. Bu topshiriq yakunlandi.",
+      "write": "Javob yozish",
+      "rewrite": "Qayta yozish",
+      "attempt": "{attempt}-urinish",
+      "wordCount": "{count} soʻz",
+      "showText": "Matnni koʻrsatish",
+      "feedback": "Ekspert izohi",
+      "status": {
+        "submitted": "Koʻrib chiqilmoqda",
+        "accepted": "Qabul qilindi",
+        "returned": "Qaytarildi"
+      },
+      "compose": {
+        "label": "Javobingiz",
+        "labelAgain": "Javobingiz ({attempt}-urinish)",
+        "hint": "{min} tadan {max} tagacha soʻz. Ekspert izohini hisobga olib yozing.",
+        "count": "{count} soʻz ({min}–{max})",
+        "humanOnly": "Ishingizni faqat ekspert koʻrib chiqadi. Yuborilgan matnni oʻzgartirib boʻlmaydi.",
+        "sending": "Yuborilmoqda…",
+        "submit": "Ekspertga yuborish"
+      },
+      "review": {
+        "title": "Qaror",
+        "text": "Talaba matni",
+        "history": "Oldingi urinishlar",
+        "humanOnly": "Qarorni siz qabul qilasiz. Ball qoʻyilmaydi; izoh talabaga koʻrinadi.",
+        "decision": "Qaror",
+        "decisions": {
+          "accepted": "Qabul qilish",
+          "returned": "Qayta ishlashga qaytarish"
+        },
+        "decisionHints": {
+          "accepted": "Ish talablarga javob beradi. Talaba bu topshiriqni qayta yozmaydi.",
+          "returned": "Talaba izohingizni oʻqib, yangi urinish yuboradi."
+        },
+        "feedback": "Izoh talabaga",
+        "feedbackHint": "Nima yaxshi chiqdi va nimani tuzatish kerak — aniq yozing (kamida 3 belgi).",
+        "saving": "Saqlanmoqda…",
+        "submit": "Qarorni saqlash"
+      },
+      "queue": {
+        "title": "Yozma ishlarni koʻrib chiqish",
+        "intro": "Sizga biriktirilgan talabalarning yozma ishlari (administrator — barchasi). Eng eski yuborilgan ish birinchi turadi.",
+        "filter": "Holat boʻyicha",
+        "tabs": {
+          "submitted": "Kutilmoqda",
+          "accepted": "Qabul qilingan",
+          "returned": "Qaytarilgan"
+        },
+        "empty": {
+          "submitted": "Koʻrib chiqilishi kerak boʻlgan ish yoʻq.",
+          "accepted": "Qabul qilingan ish hali yoʻq.",
+          "returned": "Qaytarilgan ish hali yoʻq."
+        },
+        "done": {
+          "accepted": "Ish qabul qilindi. Talabaga bildirishnoma yuborildi.",
+          "returned": "Ish izoh bilan qaytarildi. Talabaga bildirishnoma yuborildi."
+        },
+        "unnamed": "Ismi koʻrsatilmagan talaba",
+        "back": "Navbatga qaytish"
+      },
+      "form": {
+        "new": "Yangi yozma topshiriq",
+        "edit": "Yozma topshiriq",
+        "intro": "Qoralamani administrator eʼlon qiladi. Talaba javobini ekspert oʻqib, qabul qiladi yoki izoh bilan qaytaradi — ball qoʻyilmaydi.",
+        "readonly": "Eʼlon qilingan topshiriqni tahrirlab boʻlmaydi. Oʻzgartirish uchun administrator uni qoralamaga qaytarishi kerak (javob kelmagan boʻlsa).",
+        "studentView": "Talaba koʻradigan sahifa",
+        "lectureHint": "Ixtiyoriy: topshiriq qaysi mavzuga tegishli.",
+        "prompt": "Topshiriq sharti",
+        "promptHint": "Talaba nima haqida yozishi kerak. 10–4000 belgi.",
+        "criteria": "Nimaga eʼtibor beriladi",
+        "criteriaHint": "Talabaga koʻrinadi: masalan, fikr izchilligi, imlo, misollar. Rasmiy rubrika emas.",
+        "words": "Soʻzlar soni",
+        "wordsHint": "Eng kami 0–2000, eng koʻpi 20–5000; eng kami eng koʻpidan kichik boʻlsin.",
+        "minWords": "Eng kami",
+        "maxWords": "Eng koʻpi"
+      },
+      "manage": {
+        "title": "Yozma topshiriqlar",
+        "new": "Yangi yozma topshiriq",
+        "empty": "Hozircha yozma topshiriq yoʻq."
+      },
+      "errors": {
+        "notFound": "Topilmadi yoki ruxsat yoʻq.",
+        "invalidState": "Bu amal hozirgi holatda bajarilmaydi.",
+        "stale": "Bu topshiriq boshqa oynada oʻzgartirilgan. Sahifani yangilang.",
+        "invalid": "Maʼlumotlar notoʻgʻri. Maydonlarni tekshiring.",
+        "failed": "Saqlanmadi. Birozdan keyin qayta urinib koʻring.",
+        "pending": "Oldingi javobingiz hali koʻrib chiqilmagan. Qaror chiqqach, qayta yozishingiz mumkin.",
+        "accepted": "Bu topshiriq boʻyicha ishingiz allaqachon qabul qilingan.",
+        "reviewed": "Bu ish allaqachon koʻrib chiqilgan.",
+        "hasAnswers": "Talabalar javob yuborgan — topshiriqni qoralamaga qaytarib boʻlmaydi. Arxivga oʻtkazing.",
+        "body": "Javob matnini yozing.",
+        "words": "Soʻzlar soni chegaradan tashqarida.",
+        "feedback": "Izoh 3–4000 belgi boʻlsin.",
+        "decision": "Qarorni tanlang.",
+        "section": "Boʻlimni tanlang.",
+        "lecture": "Mavzu shu boʻlimga tegishli emas.",
+        "title": "Nomi 3–200 belgi boʻlsin.",
+        "prompt": "Topshiriq sharti 10–4000 belgi boʻlsin.",
+        "criteria": "Talablar 4000 belgidan oshmasin."
+      }
     }
   },
   "Projects": {
@@ -3113,6 +3230,8 @@
       "practice_assessment_confirmed": "Amaliyot boʻyicha yakuniy bahoingiz tasdiqlandi.",
       "practice_assessment_returned": "Siz qoʻygan amaliyot bahosi qayta koʻrib chiqish uchun qaytarildi.",
       "experts_assigned": "Sizga «{module}» boʻyicha ishlarni tekshirish biriktirildi.",
+      "linguistics_essay_accepted": "Yozma ishingiz qabul qilindi.",
+      "linguistics_essay_returned": "Yozma ishingiz izoh bilan qaytarildi. Izohni oʻqib, qayta yozing.",
       "other": "Sizga taalluqli yangi oʻzgarish bor."
     },
     "items": {

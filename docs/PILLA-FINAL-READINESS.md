@@ -24,6 +24,7 @@
 | 9 | L-2: tanlov va baholash interfeysi; sinov buyurtmasini qaytarish | **bajarildi** (`35e2e5f`) |
 | 10 | Zaxira va tiklash skripti + sinov | **bajarildi** (`5a786da`): sinov stekida 78 jadval, 28 403 qator mos, tiklash 7 s |
 | 11 | Push `feat/scale-readiness`, CI, lokal preview'ga qo'shish, asosiy lokal bazaga migratsiyalar (zaxiradan keyin), brauzerda rollar bo'yicha tekshiruv | **bajarildi lokalda**: CI 207 yashil; zaxira `pilla-20261205T144506Z`; 6 migratsiya asosiy lokal bazada; L-1 qoralamalari (528 yozuv, nashr qilinmagan) import; 3000-portda talaba/Expert/Admin tekshiruvi (topilgan 360 px toshishi `4c7b0af` da tuzatildi). `preview/p-i-local` push — **egasi tasdig'i kutilmoqda** |
+| 12 | L-1 yozma javob (insho): topshiriq (Expert qoralama, Admin nashr), talaba javobi (so'z hisoblagichi, chegara), Expert/Admin ko'rib chiqishi (qabul / izoh bilan qaytarish — ball yo'q, AI baholamaydi), talabaga bildirishnoma, 4 til | **bajarildi** (`9ceaaef` baza, shu commit — veb): baza 7 + tozalash 1, unit 5, brauzer 4 (axe, 360 px × 4 til); sinov stekida tekshirildi. Topshiriq matnlarini ekspert tayyorlaydi — hozircha topshiriq yo'q |
 
 ## 3.1. Foydalanuvchilar va ro'yxatdan o'tish
 
@@ -59,7 +60,7 @@
 |---|---|---|---|---|
 | P — Pedagogik kuzatuv | COMPLETE (kontent BLOCKED) | baza 30, unit 37, e2e 7, brauzer 17 test | videoga savollar, talabaning o'z videosi; xarita/rubrika ekspert tasdig'i (BLOCKED) | U2 |
 | I — Fanlararo integratsiya | PARTIAL | baza 10, unit 5, brauzer 8 | rubrika (D-63, BLOCKED), fayl ilovalari, AI yordam | U2 |
-| L-1 — Lingvistika | PARTIAL (kontent ekspertda BLOCKED) | baza 26, unit 40, brauzer 12; 11 bo'lim × 5 mavzu, 417 mashq (`bade59a`; 2–5-mavzular AI qoralama, faqat qoralama sifatida import qilinadi); umumiy takrorlash testi L-GEN-01 (22 savol, `fc1c664`); asosiy lokal bazada qoralama sifatida, talaba ko'rmaydi | ekspert tasdig'i ([L1-EXPERT-REVIEW.md](L1-EXPERT-REVIEW.md)), pre/post test savollari (tadqiqotchi), Milliy sertifikat simulyatori (BLOCKED: rasmiy format va BMBA ruxsati), yozma javob | U1 |
+| L-1 — Lingvistika | PARTIAL (kontent ekspertda BLOCKED) | baza 26, unit 40, brauzer 12; 11 bo'lim × 5 mavzu, 417 mashq (`bade59a`; 2–5-mavzular AI qoralama, faqat qoralama sifatida import qilinadi); umumiy takrorlash testi L-GEN-01 (22 savol, `fc1c664`); asosiy lokal bazada qoralama sifatida, talaba ko'rmaydi | ekspert tasdig'i ([L1-EXPERT-REVIEW.md](L1-EXPERT-REVIEW.md)), pre/post test savollari (tadqiqotchi), Milliy sertifikat simulyatori (BLOCKED: rasmiy format va BMBA ruxsati); yozma javob (insho) — **qo'shildi** (pastda, 12-ish), topshiriq matnlari ekspertdan | U1 |
 | L-2 — Loyihalar | COMPLETE (to'lov BLOCKED) | `35e2e5f`: tanlovlar sahifalari, himoya bahosi (sana Toshkent vaqti bo'yicha tekshiriladi), faqat sinov buyurtmasini qaytarish (`pj_refund_test_order`, haqiqiy buyurtma rad etiladi); `projects-competition.spec.ts` | Click/Payme (BLOCKED, B-09) | — |
 | A — Amaliyot va portfolio | COMPLETE (mezonlar BLOCKED) | baza 54, unit 21, brauzer 1 to'liq oqim; CI 201–204 | 9 mezonni kafedra tasdiqlashi (BLOCKED) | — |
 
@@ -108,7 +109,7 @@ server orqali qisqa so'rov (polling, faqat sahifa ko'rinib turganda). 2000 foyda
 | Yuklama sinovi | **o'lchandi: 1 nusxa 150 VU — p95 207–295 ms; 3 nusxa 300 VU — p95 232 ms, 133 so'rov/s, 0 % xato. 2000 bir vaqtdagi foydalanuvchiga tayyor deb aytilmaydi (production'da qayta o'lchash)** | [LOAD-TEST.md](LOAD-TEST.md) |
 | Indekslar | COMPLETE (issiq yo'llar) | audit; `20261207090000_practice_review_perf.sql` (A ko'rib chiqish navbati) |
 | Pagination | PARTIAL | Admin foydalanuvchilar, audit jurnali, chat ro'yxati — tayyor; boshqa ro'yxatlar bitta talaba doirasida |
-| Rate limit | PARTIAL | kirish — bazada; modullar — jarayon xotirasida; chat — bazada |
+| Rate limit | PARTIAL (ongli qaror) | bazada (barcha nusxalar uchun umumiy): kirish, ro'yxatdan o'tish, tiklash, MFA, parol, chat xabar/suhbat/fayl. Jarayon xotirasida (har nusxa alohida — N nusxada chegara N barobar): modul saqlash/yuklash, bildirishnoma, AI mentor (AI xizmatining o'z budjeti bor). Bular ikkinchi to'siq; bazaga ko'chirish har so'rovga yozuv qo'shadi (2000 foydalanuvchida qimmat). Ishchi serverda nusxalar soni aniq bo'lgach qayta ko'riladi |
 | Kesh, background jobs, AI navbati, xatolar kuzatuvi | MISSING | U2 |
 | Zaxira va tiklash | PARTIAL | `tools/backup/` skriptlari + tiklash mashqi (sinov steki, 7 s); serverda cron va WAL arxivi — server bilan (BLOCKED) |
 
@@ -120,6 +121,8 @@ bildirishnomalarda baza MFA shartini tekshirmasdi (`d4a9eee`). Bog'liqliklar: `p
 2 moderate faqat ishlab chiqish vositasida; Dependabot sozlandi (`1b67c5f`, `main`ga tushgach ishlaydi).
 Mentor xizmati ko'rigi (2 MEDIUM: ilova nomi/manba sarlavhasi tozalanmasdi; budjet kirish tokenlarini hisobga olmasdi) — `72b59c9` da
 tuzatildi va test bilan yopildi.
+Saqlash muddati tozalashi: mexanizm bor (`purge_security_events`, anonimlashtirish), muddatni egasi belgilaydi (B-05) — shundan keyin
+serverda rejalashtiriladi.
 Ochiq: CSP `unsafe-inline` (PPR inline skriptlari uchun ongli qaror, hujjatlangan), antivirus/EXIF yo'q, rozilik matni (yurist), saqlash muddati tozalashi rejalashtirilmagan.
 
 ## Tashqi to'siqlar (BLOCKED) — egasi yoki tashqi tomon
@@ -148,3 +151,6 @@ Ochiq: CSP `unsafe-inline` (PPR inline skriptlari uchun ongli qaror, hujjatlanga
 - 2026-12-05 (tun, 3): `9cad95a` AI mentor veb sahifasi (`/mentor`; jonli sinov: sinov steki + Ollama, 112 s, «Sinov
   rejimi» belgisi bilan; tasdiqlanmagan promptda modelga so'rov ketmaydi), `f49ca58` bosh sahifa progressi (7-migratsiya
   asosiy lokal bazaga zaxiradan keyin). Lokal preview: `9d07c4d` (push — egasi tasdig'i kutilmoqda).
+- 2026-12-05 (tun, 4): egasi tanlovi bo'yicha L-1 yozma javob (insho): `9ceaaef` baza (2 jadval, 5 funksiya, RLS, audit,
+  bildirishnoma), veb — `/linguistics/essays`, `/linguistics/review`, `/linguistics/manage/essays`. Qarorni faqat inson
+  qiladi; ball yo'q; AI baholamaydi. Sinov hisoblarini tozalash yangi jadvallarni ham o'chiradi.

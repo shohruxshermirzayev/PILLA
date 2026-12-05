@@ -12,6 +12,8 @@ import {
 } from "@/lib/notifications/shared";
 
 const MIGRATION = readFileSync(new URL("../../../../supabase/migrations/20261207130000_notifications.sql", import.meta.url), "utf8");
+// L-1 yozma javob qarori bildirishnomasini funksiyaning o'zi yozadi: tur = 'linguistics.essay_' || qaror.
+const ESSAYS = readFileSync(new URL("../../../../supabase/migrations/20261207160000_linguistic_essays.sql", import.meta.url), "utf8");
 
 describe("bildirishnomalar: umumiy yordamchilar", () => {
   it("havola faqat ilova ichidagi nisbiy manzil (bazadagi cheklov bilan bir xil)", () => {
@@ -39,6 +41,10 @@ describe("bildirishnomalar: umumiy yordamchilar", () => {
     }
     const fromSql = new Set([...MIGRATION.matchAll(/'((?:registration|observation|integration|projects|practice|experts)\.[a-z_]+)'/g)].map((m) => m[1]));
     // Xaritadagi audit amallari (`v_kind := new.action` — tur = amal) ham turlar qatorida.
+    if (ESSAYS.includes("'linguistics.essay_' || p_decision") && /p_decision not in \('accepted', 'returned'\)/.test(ESSAYS)) {
+      fromSql.add("linguistics.essay_accepted");
+      fromSql.add("linguistics.essay_returned");
+    }
     for (const kind of NOTIFICATION_KINDS) expect(fromSql.has(kind), kind).toBe(true);
   });
 

@@ -60,16 +60,22 @@ export function Notice({ tone = "success", children }: { tone?: "success" | "inf
   );
 }
 
-export type LinguisticsNavKey = "home" | "tests" | "mistakes" | "manage";
+export type LinguisticsNavKey = "home" | "tests" | "essays" | "mistakes" | "review" | "manage";
 
-/** Bo'lim navigatsiyasi: bo'limlar, sinovlar, xatolar daftari va (tahrirlovchiga) kontent boshqaruvi. */
+/** Bo'lim navigatsiyasi: bo'limlar, sinovlar, yozma ishlar, xatolar daftari va (tahrirlovchiga) ko'rib chiqish va kontent boshqaruvi. */
 export function LinguisticsNav({ current, canEdit }: { current: LinguisticsNavKey | null; canEdit: boolean }) {
   const t = useTranslations("Linguistics.nav");
   const items: { key: LinguisticsNavKey; href: string }[] = [
     { key: "home", href: "/linguistics" },
     { key: "tests", href: "/linguistics/tests" },
+    { key: "essays", href: "/linguistics/essays" },
     { key: "mistakes", href: "/linguistics/mistakes" },
-    ...(canEdit ? [{ key: "manage" as const, href: "/linguistics/manage" }] : []),
+    ...(canEdit
+      ? [
+          { key: "review" as const, href: "/linguistics/review" },
+          { key: "manage" as const, href: "/linguistics/manage" },
+        ]
+      : []),
   ];
   return (
     <nav aria-label={t("label")} className="mb-8 border-b border-line">
