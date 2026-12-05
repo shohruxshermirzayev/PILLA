@@ -3471,7 +3471,9 @@
       "claims": "Unsourced claims: {count}",
       "openQuestions": "Questions to clarify",
       "agents": "Answered by: {agents}",
-      "cycles": "Correction cycles: {count}"
+      "cycles": "Correction cycles: {count}",
+      "simulated": "Test answer.",
+      "simulatedBody": "This text came from a test provider used in development, not from a real AI. Don't rely on its content."
     },
     "agents": {
       "orchestrator": "orchestrator",

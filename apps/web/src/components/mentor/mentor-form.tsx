@@ -74,6 +74,11 @@ function MentorResult({ value }: { value: Extract<MentorState, { status: "done" 
         {t("result.title")}
       </h2>
       <ul className="mt-4 grid gap-2 text-[0.95rem]">
+        {value.simulated && (
+          <li className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_60%,transparent)] bg-[color-mix(in_srgb,var(--danger)_8%,transparent)] px-4 py-3">
+            <strong className="font-semibold">{t("result.simulated")}</strong> {t("result.simulatedBody")}
+          </li>
+        )}
         {!value.approved && (
           <li className="rounded-xl border border-[color-mix(in_srgb,var(--warning)_60%,transparent)] bg-[color-mix(in_srgb,var(--warning)_10%,transparent)] px-4 py-3">
             <strong className="font-semibold">{t("result.testMode")}</strong> {t("result.testModeBody")}

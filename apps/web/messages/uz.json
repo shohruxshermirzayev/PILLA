@@ -3471,7 +3471,9 @@
       "claims": "Manbasiz daʼvolar: {count}",
       "openQuestions": "Aniqlashtirish kerak boʻlgan savollar",
       "agents": "Javob berdi: {agents}",
-      "cycles": "Tuzatish sikllari: {count}"
+      "cycles": "Tuzatish sikllari: {count}",
+      "simulated": "Sinov javobi.",
+      "simulatedBody": "Bu matnni haqiqiy AI emas, ishlab chiqish uchun sinov provayderi qaytardi. Mazmuniga tayanmang."
     },
     "agents": {
       "orchestrator": "orkestrator",
