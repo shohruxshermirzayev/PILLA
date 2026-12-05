@@ -27,8 +27,10 @@ const ATTACH_TYPES = new Set(["entry", "lesson", "submission"]);
 export async function POST(request: NextRequest, { params }: Context): Promise<Response> {
   await connection();
   if (!isSameOrigin(request)) return new Response(null, { status: 403, headers: NO_STORE });
-  const { id } = await params;
-  if (!isUuid(id)) return json({ error: "invalid" }, 400);
+  const { id: rawId } = await params;
+  if (!isUuid(rawId)) return json({ error: "invalid" }, 400);
+  // Storage yo'li va bazadagi tekshiruv kichik harfli UUID kutadi.
+  const id = rawId.toLowerCase();
 
   const contentType = (request.headers.get("content-type") ?? "").split(";")[0]!.trim().toLowerCase();
   const length = Number(request.headers.get("content-length"));
@@ -61,7 +63,7 @@ export async function POST(request: NextRequest, { params }: Context): Promise<R
     if (!allowed.ok) return Response.json({ error: "rateLimited" }, { status: 429, headers: { ...NO_STORE, "Retry-After": String(Math.ceil(allowed.retryAfterMs / 1000)) } });
 
     // Ruxsat tanani o'qishdan OLDIN (foydalanuvchi tokeni bilan — service_role'da bu funksiya har doim false).
-    const permitted = await session.rpc("pp_can_upload", { p_enrollment: id, p_video: ext === "mp4" });
+    const permitted = await session.rpc("pp_can_upload", { p_enrollment: id, p_video: ext === "mp4", p_size: length });
     if (permitted.error) {
       console.error(`[pilla-web] practice.can_upload: ${String(permitted.error.code).slice(0, 40)}`);
       return json({ error: "uploadFailed" }, 503);
@@ -103,7 +105,9 @@ export async function POST(request: NextRequest, { params }: Context): Promise<R
       await removeUnattached([path]);
       const mapped = mapDatabaseError(added.error.code, added.error.hint);
       if (mapped === "failed") console.error(`[pilla-web] practice.add_file: ${String(added.error.code).slice(0, 40)}`);
-      return json({ error: mapped === "invalid" ? "tooLarge" : mapped }, mapped === "notFound" ? 404 : 409);
+      const hint = typeof added.error.hint === "string" ? added.error.hint : "";
+      const code = mapped === "invalid" ? (hint === "fileName" ? "fileName" : hint === "file" ? "tooLarge" : "uploadFailed") : mapped;
+      return json({ error: code }, mapped === "notFound" ? 404 : 409);
     }
     if (attachType && attachId) {
       const attached = await session.rpc("pp_attach", { p_target_type: attachType, p_target_id: attachId, p_file: fileId });
