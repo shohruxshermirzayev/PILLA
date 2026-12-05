@@ -10,7 +10,7 @@
       "objective": "Talaba gapdagi bosh boʻlaklar (ega, kesim) va ikkinchi darajali boʻlaklarni (toʻldiruvchi, aniqlovchi, hol) aniqlay oladi.",
       "source_type": "ai",
       "source_ref": "",
-      "body": "## Kirish\n\nGap boʻlaklarini bilish oʻquvchining fikrni toʻliq va tartibli ifodalashiga yordam beradi.\n\n## Nazariya\n\nBosh boʻlaklar: ega va kesim. Ega — gapda kim yoki nima haqida gap borayotganini bildiradi. Kesim — ega haqida nima deyilayotganini bildiradi.\n\nIkkinchi darajali boʻlaklar: toʻldiruvchi, aniqlovchi, hol.\n\nOʻzbek tilida odatiy soʻz tartibida ega gap boshida, kesim gap oxirida keladi.\n\n## Qoidalar va misollar\n\n| Gap boʻlagi | «Bolalar bogʻda oʻynashdi» |\n|---|---|\n| Ega | Bolalar |\n| Hol | bogʻda |\n| Kesim | oʻynashdi |\n\n1. Avval kesimni toping: nima qildi?\n2. Keyin egani toping: kim?\n3. Qolgan soʻzlarga soʻroq bering.\n\n> «Men kitob oʻqidim»: men — ega, kitob — toʻldiruvchi, oʻqidim — kesim.\n\n## Tekshiruv savollari\n\n- Bosh boʻlaklar qaysilar?\n- Gap tahlilini nimadan boshlash qulay?\n\n## Amaliy topshiriq\n\n2-sinf matnidan uchta gapni tanlab, gap boʻlaklarini soʻroq berish usuli bilan tahlil qiling.\n\n## Koʻp uchraydigan xatolar\n\n- Gap boshidagi har qanday soʻzni ega deb hisoblash.\n- Kesimni topmasdan tahlilni boshlash.\n\n## Keyingi mavzu\n\nKeyingi boʻlimda tinish belgilari oʻrganiladi.",
+      "body": "## Kirish\n\nGap boʻlaklarini bilish oʻquvchining fikrni toʻliq va tartibli ifodalashiga yordam beradi.\n\n## Nazariya\n\nBosh boʻlaklar: ega va kesim. Ega — gapda kim yoki nima haqida gap borayotganini bildiradi. Kesim — ega haqida nima deyilayotganini bildiradi.\n\nIkkinchi darajali boʻlaklar: toʻldiruvchi, aniqlovchi, hol.\n\nOʻzbek tilida odatiy soʻz tartibida ega gap boshida, kesim gap oxirida keladi.\n\n## Qoidalar va misollar\n\n| Gap boʻlagi | «Bolalar bogʻda oʻynashdi» |\n|---|---|\n| Ega | Bolalar |\n| Hol | bogʻda |\n| Kesim | oʻynashdi |\n\n1. Avval kesimni toping: nima qildi?\n2. Keyin egani toping: kim?\n3. Qolgan soʻzlarga soʻroq bering.\n\n> «Men kitob oʻqidim»: men — ega, kitob — toʻldiruvchi, oʻqidim — kesim.\n\n## Tekshiruv savollari\n\n- Bosh boʻlaklar qaysilar?\n- Gap tahlilini nimadan boshlash qulay?\n\n## Amaliy topshiriq\n\n2-sinf matnidan uchta gapni tanlab, gap boʻlaklarini soʻroq berish usuli bilan tahlil qiling.\n\n## Koʻp uchraydigan xatolar\n\n- Gap boshidagi har qanday soʻzni ega deb hisoblash.\n- Kesimni topmasdan tahlilni boshlash.\n\n## Keyingi mavzu\n\nKeyingi mavzuda «Soʻz birikmasi: hokim va tobe soʻz» oʻrganiladi.",
       "exercises": [
         {
           "code": "L-08-01-Q01",
@@ -76,6 +76,732 @@
           "L-08-01-Q01",
           "L-08-01-Q02",
           "L-08-01-Q03"
+        ]
+      }
+    },
+    {
+      "code": "L-08-02",
+      "position": 2,
+      "title": "Soʻz birikmasi: hokim va tobe soʻz",
+      "objective": "Talaba soʻz birikmasida hokim va tobe soʻzni aniqlaydi, birikmani gapdan farqlaydi va tobe soʻzning hokim soʻzga bogʻlanish usullarini (moslashuv, boshqaruv, bitishuv) aniqlaydi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nGap soʻz birikmalaridan quriladi. Oʻquvchi «qanday gul?», «nimani oʻqidi?» kabi soʻroqlarni bera olsa, gapni kengaytirishni va soʻzlarni toʻgʻri bogʻlashni oʻrganadi.\n\n## Nazariya\n\nSoʻz birikmasi — kamida ikki mustaqil soʻzning tobelik asosida birikishi: chiroyli gul, kitobni oʻqimoq. Birikmada bosh soʻz — hokim soʻz, unga ergashgan soʻz — tobe soʻz. Soʻroq hokim soʻzdan tobe soʻzga beriladi: gul (qanday?) — chiroyli.\n\nEga va kesimning birikuvi soʻz birikmasi emas, u gapning grammatik asosini tashkil etadi: Qushlar sayradi. Teng bogʻlangan soʻzlar (ota va ona), qoʻshma va juft soʻzlar ham soʻz birikmasi hisoblanmaydi.\n\nTobe soʻz hokim soʻzga uch usul bilan bogʻlanadi. Moslashuvda tobe soʻz qaratqich kelishigida, hokim soʻz esa unga mos egalik qoʻshimchasida keladi: mening kitobim. Boshqaruvda hokim soʻz tobe soʻzni maʼlum kelishikda yoki koʻmakchi bilan kelishini talab qiladi: kitobni oʻqimoq, qalam bilan yozmoq. Bitishuvda tobe soʻz qoʻshimchasiz, tartib va ohang orqali bogʻlanadi: chiroyli gul, tez yugurmoq.\n\n## Qoidalar va misollar\n\n| Birikma | Hokim soʻz | Tobe soʻz | Bogʻlanish usuli |\n|---|---|---|---|\n| mening kitobim | kitobim | mening | moslashuv |\n| kitobni oʻqimoq | oʻqimoq | kitobni | boshqaruv |\n| qalam bilan yozmoq | yozmoq | qalam bilan | boshqaruv |\n| chiroyli gul | gul | chiroyli | bitishuv |\n| tez yugurmoq | yugurmoq | tez | bitishuv |\n\n1. Hokim soʻzni toping.\n2. Hokim soʻzdan tobe soʻzga soʻroq bering.\n3. Tobe soʻzning shakliga qarab bogʻlanish usulini aniqlang.\n\n> «Ukam qiziqarli kitobni oʻqidi»: qiziqarli kitob — bitishuv, kitobni oʻqidi — boshqaruv. «Ukam oʻqidi» — ega va kesim, soʻz birikmasi emas.\n\n## Tekshiruv savollari\n\n- Hokim va tobe soʻz qanday aniqlanadi?\n- Nega ega va kesim soʻz birikmasi hisoblanmaydi?\n- Moslashuvda qaysi qoʻshimchalar qatnashadi?\n\n## Amaliy topshiriq\n\n2-sinf oʻquvchilari uchun «Gapni kengaytir» oʻyinini tuzing: «Qush sayradi» gapiga qanday? qayerda? soʻroqlari yordamida soʻz birikmalari qoʻshib boriladi. Har bir bosqichda hosil boʻlgan birikmaning bogʻlanish usulini kalitda koʻrsating.\n\n## Koʻp uchraydigan xatolar\n\n- Ega va kesimni soʻz birikmasi deb hisoblash.\n- Soʻroqni tobe soʻzdan hokim soʻzga berish.\n- «Ota va ona» kabi teng bogʻlangan soʻzlarni soʻz birikmasi deb hisoblash.\n\n## Keyingi mavzu\n\nKeyingi mavzuda gapning maqsadga va tuzilishiga koʻra turlari oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-08-02-Q01",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "«Chiroyli gul» birikmasida hokim soʻz qaysi?",
+          "options": [
+            "chiroyli",
+            "gul",
+            "ikkalasi teng"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 1,
+          "explanation": "Soʻroq hokim soʻzdan beriladi: gul (qanday?) — chiroyli. Demak, hokim soʻz — gul."
+        },
+        {
+          "code": "L-08-02-Q02",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Birikmani bogʻlanish usuliga moslang.",
+          "pairs": [
+            [
+              "mening kitobim",
+              "moslashuv"
+            ],
+            [
+              "kitobni oʻqimoq",
+              "boshqaruv"
+            ],
+            [
+              "chiroyli gul",
+              "bitishuv"
+            ],
+            [
+              "maktabga bormoq",
+              "boshqaruv"
+            ],
+            [
+              "tez yugurmoq",
+              "bitishuv"
+            ]
+          ],
+          "distractors": [],
+          "difficulty": 2,
+          "explanation": "Mening kitobim — qaratqich va egalik (moslashuv); kitobni oʻqimoq, maktabga bormoq — hokim feʼl kelishikni talab qiladi (boshqaruv); chiroyli gul, tez yugurmoq — qoʻshimchasiz (bitishuv)."
+        },
+        {
+          "code": "L-08-02-Q03",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Soʻz birikmalarini belgilang.",
+          "options": [
+            "qiziqarli kitob",
+            "ota va ona",
+            "bola yugurdi",
+            "maktabga bormoq",
+            "kungaboqar"
+          ],
+          "correct": [
+            0,
+            3
+          ],
+          "difficulty": 2,
+          "explanation": "Qiziqarli kitob va maktabga bormoq — tobe aloqadagi birikmalar. Ota va ona — teng bogʻlanish, bola yugurdi — ega va kesim, kungaboqar — qoʻshma soʻz."
+        },
+        {
+          "code": "L-08-02-Q04",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "Moslashuv yoʻli bilan bogʻlangan birikmalarni toʻldiring: maktab___ hovlisi, sening uy___.",
+          "blanks": [
+            [
+              "ning",
+              "-ning"
+            ],
+            [
+              "ing",
+              "-ing"
+            ]
+          ],
+          "difficulty": 2,
+          "explanation": "Moslashuvda tobe soʻz qaratqich kelishigida (maktabning, sening), hokim soʻz egalik qoʻshimchasida (hovlisi, uying) keladi."
+        },
+        {
+          "code": "L-08-02-Q05",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi birikmada tobe soʻz boshqaruv yoʻli bilan bogʻlangan?",
+          "options": [
+            "yashil barg",
+            "qalam bilan yozmoq",
+            "besh daftar",
+            "Anvarning ukasi"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 2,
+          "explanation": "Qalam bilan yozmoq — hokim feʼl tobe soʻzning koʻmakchi bilan kelishini talab qiladi (boshqaruv). Yashil barg, besh daftar — bitishuv; Anvarning ukasi — moslashuv."
+        },
+        {
+          "code": "L-08-02-Q06",
+          "audience": "practice",
+          "kind": "ordering",
+          "prompt": "Soʻz birikmasini tahlil qilish bosqichlarini tartib bilan joylashtiring.",
+          "items": [
+            "Hokim soʻzni topish",
+            "Hokim soʻzdan tobe soʻzga soʻroq berish",
+            "Tobe soʻzning shaklini aniqlash",
+            "Bogʻlanish usulini aniqlash"
+          ],
+          "difficulty": 1,
+          "explanation": "Avval hokim soʻz topiladi, undan tobe soʻzga soʻroq beriladi, keyin tobe soʻz shakli va shunga koʻra bogʻlanish usuli aniqlanadi."
+        },
+        {
+          "code": "L-08-02-Q07",
+          "audience": "practice",
+          "kind": "text",
+          "prompt": "«Ukam qiziqarli kitobni oʻqidi» gapidan bitishuv yoʻli bilan bogʻlangan soʻz birikmasini yozing.",
+          "accepted": [
+            "qiziqarli kitob",
+            "qiziqarli kitobni"
+          ],
+          "difficulty": 3,
+          "explanation": "Qiziqarli kitob: tobe soʻz (qiziqarli) qoʻshimchasiz bogʻlangan — bitishuv. Kitobni oʻqidi — boshqaruv."
+        },
+        {
+          "code": "L-08-02-Q08",
+          "audience": "test",
+          "kind": "single",
+          "prompt": "Qaysi qatorda soʻz birikmasi berilmagan?",
+          "options": [
+            "Qushlar sayradi",
+            "toza havo",
+            "daryoda suzmoq",
+            "ukamning daftari"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 2,
+          "explanation": "Qushlar sayradi — ega va kesim, yaʼni gap. Qolganlari — soʻz birikmalari."
+        },
+        {
+          "code": "L-08-02-Q09",
+          "audience": "test",
+          "kind": "words",
+          "prompt": "Gapdagi boshqaruv yoʻli bilan hokim soʻzga bogʻlangan tobe soʻzlarni belgilang.",
+          "markup": "Ukam *maktabdan* tez *kutubxonaga* bordi",
+          "difficulty": 3,
+          "explanation": "Maktabdan bordi va kutubxonaga bordi — hokim feʼl kelishik shaklini talab qiladi (boshqaruv). Tez bordi — bitishuv, ukam — ega."
+        }
+      ],
+      "test": {
+        "code": "L-08-02-T01",
+        "title": "Mavzu testi: Soʻz birikmasi: hokim va tobe soʻz",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-08-02-Q01",
+          "L-08-02-Q02",
+          "L-08-02-Q03",
+          "L-08-02-Q04",
+          "L-08-02-Q05",
+          "L-08-02-Q06",
+          "L-08-02-Q07",
+          "L-08-02-Q08",
+          "L-08-02-Q09"
+        ]
+      }
+    },
+    {
+      "code": "L-08-03",
+      "position": 3,
+      "title": "Gapning maqsadga va tuzilishiga koʻra turlari",
+      "objective": "Talaba gaplarni ifoda maqsadiga koʻra (darak, soʻroq, buyruq) va his-hayajonga koʻra, tuzilishiga koʻra (sodda va qoʻshma, yigʻiq va yoyiq) farqlaydi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nBoshlangʻich sinfda oʻquvchi darak, soʻroq va buyruq gaplarni ohang bilan oʻqishni va oxiriga mos tinish belgisini qoʻyishni oʻrganadi. Oʻqituvchi gap turlarini ham maqsad, ham tuzilish jihatidan farqlay olishi kerak.\n\n## Nazariya\n\nIfoda maqsadiga koʻra gaplar uch turga boʻlinadi. Darak gap biror voqea haqida xabar beradi, oxiriga nuqta qoʻyiladi. Soʻroq gap savolni bildiradi: -mi yuklamasi, soʻroq olmoshlari yoki ohang yordamida tuziladi, oxiriga soʻroq belgisi qoʻyiladi. Buyruq gap buyruq, iltimos, maslahatni bildiradi, oxiriga nuqta yoki undov belgisi qoʻyiladi.\n\nHar qanday gap kuchli his bilan aytilsa, his-hayajon gapga aylanadi va oxiriga undov belgisi qoʻyiladi: Qanday goʻzal kun!\n\nTuzilishiga koʻra gap sodda va qoʻshma boʻladi. Sodda gapda bitta grammatik asos (ega va kesim) bor: Qushlar sayradi. Qoʻshma gap ikki va undan ortiq sodda gapdan tuziladi: Quyosh chiqdi, qushlar sayradi. Faqat bosh boʻlaklardan iborat sodda gap — yigʻiq gap, ikkinchi darajali boʻlaklari ham bor gap — yoyiq gap.\n\n## Qoidalar va misollar\n\n| Gap | Maqsadga koʻra turi | Oxiridagi belgi |\n|---|---|---|\n| Bolalar bogʻda oʻynashdi. | darak | nuqta |\n| Kitobni oʻqidingmi? | soʻroq | soʻroq belgisi |\n| Darsga kechikma. | buyruq | nuqta |\n| Qanday goʻzal kun! | his-hayajon gap | undov belgisi |\n\n- Yigʻiq gap: Qushlar sayradi. Yoyiq gap: Qushlar bogʻda sayradi.\n- Sodda gap: Quyosh chiqdi. Qoʻshma gap: Quyosh chiqdi, havo isidi.\n\n> «Qushlar sayradi» — sodda yigʻiq gap; «Qushlar bogʻda sayradi» — sodda yoyiq gap.\n\n## Tekshiruv savollari\n\n- Gaplar ifoda maqsadiga koʻra qanday turlarga boʻlinadi?\n- Yigʻiq va yoyiq gap qanday farqlanadi?\n- Sodda gapni qoʻshma gapdan qanday ajratasiz?\n\n## Amaliy topshiriq\n\nBitta rasm asosida oʻquvchilar uchun toʻrtta gap tuzing: darak, soʻroq, buyruq va his-hayajon gap. Keyin yigʻiq gapni ikkinchi darajali boʻlaklar qoʻshib yoyiq gapga aylantirish topshirigʻini tayyorlang.\n\n## Koʻp uchraydigan xatolar\n\n- Tarkibida «qanday» soʻzi bor har bir gapni soʻroq gap deb hisoblash: «Qanday goʻzal kun!» — his-hayajon gap.\n- Buyruq gapning oxiriga har doim undov belgisi qoʻyish shart deb hisoblash.\n- Yoyiq sodda gapni qoʻshma gap deb hisoblash.\n\n## Keyingi mavzu\n\nKeyingi mavzuda ikkinchi darajali boʻlaklar — toʻldiruvchi, aniqlovchi va hol batafsil oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-08-03-Q01",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Gapni maqsadga koʻra turiga moslang.",
+          "pairs": [
+            [
+              "Bugun havo issiq.",
+              "darak gap"
+            ],
+            [
+              "Siz qayerga ketyapsiz?",
+              "soʻroq gap"
+            ],
+            [
+              "Derazani yoping.",
+              "buyruq gap"
+            ]
+          ],
+          "distractors": [],
+          "difficulty": 1,
+          "explanation": "Xabar — darak gap, savol — soʻroq gap, buyruq yoki iltimos — buyruq gap."
+        },
+        {
+          "code": "L-08-03-Q02",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "«Qushlar sayradi» gapi tuzilishiga koʻra qanday gap?",
+          "options": [
+            "sodda yigʻiq gap",
+            "sodda yoyiq gap",
+            "qoʻshma gap"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 1,
+          "explanation": "Gapda bitta grammatik asos bor va faqat bosh boʻlaklar (ega va kesim) qatnashgan — sodda yigʻiq gap."
+        },
+        {
+          "code": "L-08-03-Q03",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi gap yoyiq gap?",
+          "options": [
+            "Bolalar oʻynashdi.",
+            "Qor yogʻdi.",
+            "Bolalar hovlida oʻynashdi.",
+            "Gullar ochildi."
+          ],
+          "correct": [
+            2
+          ],
+          "difficulty": 2,
+          "explanation": "«Hovlida» — ikkinchi darajali boʻlak (oʻrin holi), shuning uchun gap yoyiq. Qolganlari faqat ega va kesimdan iborat."
+        },
+        {
+          "code": "L-08-03-Q04",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Qoʻshma gaplarni belgilang.",
+          "options": [
+            "Quyosh chiqdi, qushlar sayradi.",
+            "Bolalar bogʻda oʻynashdi.",
+            "Qor yogʻdi va hamma yoq oqardi.",
+            "Ukam kitob oʻqidi.",
+            "Men keldim, lekin u ketgan edi."
+          ],
+          "correct": [
+            0,
+            2,
+            4
+          ],
+          "difficulty": 2,
+          "explanation": "Qoʻshma gapda ikki va undan ortiq grammatik asos bor: quyosh chiqdi + qushlar sayradi; qor yogʻdi + hamma yoq oqardi; men keldim + u ketgan edi."
+        },
+        {
+          "code": "L-08-03-Q05",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "Gap oxiriga mos tinish belgisini qoʻying: Siz ertaga kelasizmi___ Qanday goʻzal manzara___",
+          "blanks": [
+            [
+              "?"
+            ],
+            [
+              "!"
+            ]
+          ],
+          "difficulty": 1,
+          "explanation": "-mi yuklamali soʻroq gap oxiriga soʻroq belgisi, his-hayajon gap oxiriga undov belgisi qoʻyiladi."
+        },
+        {
+          "code": "L-08-03-Q06",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Yigʻiq gapni yoyiq qilgan ikkinchi darajali boʻlaklarni belgilang.",
+          "markup": "Bolalar *hovlida* *qiziqarli* *oʻyin* oʻynashdi",
+          "difficulty": 2,
+          "explanation": "Hovlida (oʻrin holi), qiziqarli (aniqlovchi), oʻyin (toʻldiruvchi) — ikkinchi darajali boʻlaklar. Bolalar — ega, oʻynashdi — kesim."
+        },
+        {
+          "code": "L-08-03-Q07",
+          "audience": "practice",
+          "kind": "text",
+          "prompt": "«Ukam kitob oʻqidi.» darak gapini kesimga -mi yuklamasini qoʻshib soʻroq gapga aylantiring.",
+          "accepted": [
+            "Ukam kitob oʻqidimi?",
+            "Ukam kitob oʻqidimi"
+          ],
+          "difficulty": 3,
+          "explanation": "-mi yuklamasi kesimga qoʻshib yoziladi, gap oxiriga soʻroq belgisi qoʻyiladi: Ukam kitob oʻqidimi?"
+        },
+        {
+          "code": "L-08-03-Q08",
+          "audience": "test",
+          "kind": "single",
+          "prompt": "«Qanday goʻzal kun!» gapi haqida qaysi fikr toʻgʻri?",
+          "options": [
+            "Soʻroq gap, chunki «qanday» soʻzi bor",
+            "His-hayajon gap, oxiriga undov belgisi qoʻyiladi",
+            "Buyruq gap",
+            "Qoʻshma gap"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 3,
+          "explanation": "Gap savolni emas, kuchli hisni ifodalaydi; «qanday» bu yerda his-hayajonni kuchaytiradi. Oxiriga undov belgisi qoʻyiladi."
+        },
+        {
+          "code": "L-08-03-Q09",
+          "audience": "test",
+          "kind": "single",
+          "prompt": "«Quyosh chiqdi, qushlar sayradi» gapida nechta grammatik asos bor?",
+          "options": [
+            "bitta",
+            "ikkita",
+            "uchta",
+            "toʻrtta"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 2,
+          "explanation": "Ikki grammatik asos: quyosh chiqdi va qushlar sayradi. Shuning uchun bu — qoʻshma gap."
+        }
+      ],
+      "test": {
+        "code": "L-08-03-T01",
+        "title": "Mavzu testi: Gapning maqsadga va tuzilishiga koʻra turlari",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-08-03-Q01",
+          "L-08-03-Q02",
+          "L-08-03-Q03",
+          "L-08-03-Q04",
+          "L-08-03-Q05",
+          "L-08-03-Q06",
+          "L-08-03-Q07",
+          "L-08-03-Q08",
+          "L-08-03-Q09"
+        ]
+      }
+    },
+    {
+      "code": "L-08-04",
+      "position": 4,
+      "title": "Ikkinchi darajali boʻlaklar: toʻldiruvchi, aniqlovchi, hol",
+      "objective": "Talaba toʻldiruvchi, aniqlovchi va holni soʻroqlari va ifodalanishiga koʻra aniqlaydi, vositali va vositasiz toʻldiruvchini, holning asosiy maʼno turlarini farqlaydi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nIkkinchi darajali boʻlaklar gapni kengaytiradi va fikrni aniqlashtiradi. Oʻquvchi «qayerga?» va «nimaga?» soʻroqlarini aralashtirsa, hol bilan toʻldiruvchini adashtiradi — oʻqituvchi bu farqni aniq koʻrsatishi kerak.\n\n## Nazariya\n\nEga koʻpincha bosh kelishikdagi ot yoki olmosh bilan ifodalanadi; kesim feʼl, shuningdek ot, sifat yoki son bilan ifodalanishi mumkin: Akam — oʻqituvchi. Ega va kesim bosh kelishikdagi ot bilan ifodalansa, ular orasiga tire qoʻyiladi.\n\nToʻldiruvchi harakat yoʻnalgan predmetni bildiradi va kimni? nimani? kimga? nimaga? kimdan? nimadan? kim bilan? nima bilan? soʻroqlariga javob beradi. Tushum kelishigidagi toʻldiruvchi vositasiz toʻldiruvchi (kitobni oʻqidi), boshqa kelishikdagi yoki koʻmakchili toʻldiruvchi vositali toʻldiruvchi (ukamga berdi, qalam bilan yozdi) deyiladi.\n\nAniqlovchi predmetning belgisini bildiradi va qanday? qaysi? kimning? nimaning? necha? soʻroqlariga javob beradi. Belgini bildiruvchi aniqlovchi sifatlovchi aniqlovchi (chiroyli gul), qaratqich kelishigidagi aniqlovchi qaratuvchi aniqlovchi (ukamning kitobi) deyiladi.\n\nHol harakatning qachon, qayerda, qanday, nima sababdan, nima maqsadda, qancha bajarilganini bildiradi.\n\n## Qoidalar va misollar\n\n| Hol turi | Soʻroqlari | Misollar |\n|---|---|---|\n| Payt holi | qachon? | Ertalab keldi. |\n| Oʻrin holi | qayerda? qayerga? qayerdan? | Bogʻda oʻynadi. Maktabga bordi. |\n| Holat holi | qanday? qay tarzda? | Tez yugurdi. |\n| Sabab holi | nega? nima sababdan? | Charchaganidan uxlab qoldi. |\n| Maqsad holi | nima maqsadda? | Dam olish uchun bogʻga bordi. |\n| Miqdor-daraja holi | qancha? necha marta? | Koʻp gapirdi. Ikki marta keldi. |\n\n- Bir soʻz gapda turli boʻlak boʻlishi mumkin: «tez poyezd» — aniqlovchi, «tez yurdi» — hol.\n- Qayerga? soʻrogʻiga javob boʻlgan soʻz oʻrin holi, kimga? nimaga? soʻrogʻiga javob boʻlgani toʻldiruvchi.\n\n> «Ertalab Anvarning ukasi bogʻda chiroyli gullarni terdi»: ertalab — payt holi, Anvarning — qaratuvchi aniqlovchi, bogʻda — oʻrin holi, chiroyli — sifatlovchi aniqlovchi, gullarni — vositasiz toʻldiruvchi.\n\n## Tekshiruv savollari\n\n- Vositali va vositasiz toʻldiruvchi qanday farqlanadi?\n- Aniqlovchi qaysi soʻroqlarga javob beradi?\n- Holning qaysi turlarini bilasiz?\n\n## Amaliy topshiriq\n\n3-sinf oʻqish kitobidagi bitta matndan beshta gap tanlang va har bir gapda ikkinchi darajali boʻlaklarni soʻroq berish usuli bilan aniqlang. Oʻquvchilar uchun boʻlaklarni shartli chiziqlar bilan belgilash namunasini tuzing.\n\n## Koʻp uchraydigan xatolar\n\n- Qayerga? soʻrogʻiga javob beruvchi soʻzni toʻldiruvchi deb hisoblash: «maktabga bordi» — oʻrin holi.\n- Qaratqich kelishigidagi soʻzni toʻldiruvchi deb hisoblash: «ukamning» — aniqlovchi.\n- «Tez» soʻzini har doim hol deb hisoblash: «tez poyezd» — aniqlovchi.\n\n## Keyingi mavzu\n\nKeyingi mavzuda qoʻshma gaplar va ularning turlari oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-08-04-Q01",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "«Ukam kitobni oʻqidi» gapida «kitobni» qaysi gap boʻlagi?",
+          "options": [
+            "ega",
+            "toʻldiruvchi",
+            "aniqlovchi",
+            "hol"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 1,
+          "explanation": "Nimani oʻqidi? — kitobni. Tushum kelishigidagi bu soʻz — vositasiz toʻldiruvchi."
+        },
+        {
+          "code": "L-08-04-Q02",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "«Ertalab Anvarning ukasi bogʻda chiroyli gullarni terdi» gapidagi soʻzni gap boʻlagiga moslang.",
+          "pairs": [
+            [
+              "Ertalab",
+              "payt holi"
+            ],
+            [
+              "Anvarning",
+              "qaratuvchi aniqlovchi"
+            ],
+            [
+              "ukasi",
+              "ega"
+            ],
+            [
+              "bogʻda",
+              "oʻrin holi"
+            ],
+            [
+              "chiroyli",
+              "sifatlovchi aniqlovchi"
+            ],
+            [
+              "gullarni",
+              "vositasiz toʻldiruvchi"
+            ],
+            [
+              "terdi",
+              "kesim"
+            ]
+          ],
+          "distractors": [],
+          "difficulty": 3,
+          "explanation": "Qachon? — ertalab (payt holi); kimning? — Anvarning; kim? — ukasi (ega); qayerda? — bogʻda (oʻrin holi); qanday? — chiroyli; nimani? — gullarni; nima qildi? — terdi (kesim)."
+        },
+        {
+          "code": "L-08-04-Q03",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "«Bolalar tez yugurishdi» gapida «tez» qaysi gap boʻlagi?",
+          "options": [
+            "aniqlovchi",
+            "holat holi",
+            "toʻldiruvchi",
+            "kesim"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 2,
+          "explanation": "Qanday yugurishdi? — tez. Soʻz harakatning belgisini bildiradi — holat holi."
+        },
+        {
+          "code": "L-08-04-Q04",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Vositali toʻldiruvchilarni belgilang.",
+          "options": [
+            "ukamga (berdi)",
+            "qalam bilan (yozdi)",
+            "kitobni (oʻqidi)",
+            "doʻstimdan (oldim)",
+            "bogʻda (oʻynadi)"
+          ],
+          "correct": [
+            0,
+            1,
+            3
+          ],
+          "difficulty": 3,
+          "explanation": "Kimga? nima bilan? kimdan? soʻroqlariga javob bergan ukamga, qalam bilan, doʻstimdan — vositali toʻldiruvchilar. Kitobni — vositasiz toʻldiruvchi, bogʻda — oʻrin holi."
+        },
+        {
+          "code": "L-08-04-Q05",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "«Bogʻda» soʻzi ___? soʻrogʻiga javob beradi va ___ holi boʻladi.",
+          "blanks": [
+            [
+              "qayerda"
+            ],
+            [
+              "oʻrin"
+            ]
+          ],
+          "difficulty": 1,
+          "explanation": "Bogʻda — qayerda? soʻrogʻiga javob beradi, oʻrin holi."
+        },
+        {
+          "code": "L-08-04-Q06",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Gapdagi hollarni belgilang.",
+          "markup": "*Kecha* bolalar *stadionda* *yaxshi* oʻynashdi",
+          "difficulty": 2,
+          "explanation": "Kecha — payt holi (qachon?), stadionda — oʻrin holi (qayerda?), yaxshi — holat holi (qanday?). Bolalar — ega, oʻynashdi — kesim."
+        },
+        {
+          "code": "L-08-04-Q07",
+          "audience": "practice",
+          "kind": "text",
+          "prompt": "«Men ukamning daftarini oldim» gapidagi qaratuvchi aniqlovchini yozing.",
+          "accepted": [
+            "ukamning"
+          ],
+          "difficulty": 2,
+          "explanation": "Kimning daftari? — ukamning. Qaratqich kelishigidagi soʻz — qaratuvchi aniqlovchi."
+        },
+        {
+          "code": "L-08-04-Q08",
+          "audience": "test",
+          "kind": "single",
+          "prompt": "Qaysi gapda «tez» soʻzi aniqlovchi vazifasida kelgan?",
+          "options": [
+            "Tez poyezd bekatga yetib keldi.",
+            "U tez yugurdi.",
+            "Bolalar tez ulgʻayadi.",
+            "Ukam darsni tez tugatdi."
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 3,
+          "explanation": "Tez poyezd — qanday poyezd? Soʻz predmetning belgisini bildiradi — aniqlovchi. Qolgan gaplarda «tez» harakatning belgisi — hol."
+        },
+        {
+          "code": "L-08-04-Q09",
+          "audience": "test",
+          "kind": "single",
+          "prompt": "«Biz maktabga bordik» gapidagi «maktabga» qaysi gap boʻlagi?",
+          "options": [
+            "vositali toʻldiruvchi",
+            "oʻrin holi",
+            "aniqlovchi",
+            "ega"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 2,
+          "explanation": "Qayerga bordik? — maktabga. Qayerga? soʻrogʻiga javob beruvchi soʻz — oʻrin holi."
+        }
+      ],
+      "test": {
+        "code": "L-08-04-T01",
+        "title": "Mavzu testi: Ikkinchi darajali boʻlaklar: toʻldiruvchi, aniqlovchi, hol",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-08-04-Q01",
+          "L-08-04-Q02",
+          "L-08-04-Q03",
+          "L-08-04-Q04",
+          "L-08-04-Q05",
+          "L-08-04-Q06",
+          "L-08-04-Q07",
+          "L-08-04-Q08",
+          "L-08-04-Q09"
+        ]
+      }
+    },
+    {
+      "code": "L-08-05",
+      "position": 5,
+      "title": "Qoʻshma gaplar: bogʻlangan, ergashgan va bogʻlovchisiz",
+      "objective": "Talaba sodda gapni qoʻshma gapdan farqlaydi, qoʻshma gapning bogʻlangan, ergashgan va bogʻlovchisiz turlarini aniqlaydi, ergashgan qoʻshma gapda bosh va ergash gapni topa oladi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nBoshlangʻich sinf oʻquvchisi nutqida «chunki», «lekin», «agar» bilan qurilgan gaplar erta paydo boʻladi. Oʻqituvchi bunday gaplarning tuzilishini tushunsa, oʻquvchining yozma ishidagi tinish belgisi xatolarini toʻgʻri izohlay oladi.\n\n## Nazariya\n\nQoʻshma gap ikki va undan ortiq sodda gapning mazmun va grammatik jihatdan birikuvidan hosil boʻladi. Uning har bir qismida oʻz grammatik asosi (ega va kesimi) bor.\n\nBogʻlangan qoʻshma gap qismlari teng huquqli boʻlib, teng bogʻlovchilar (va, ham, lekin, ammo, biroq, yoki) yordamida bogʻlanadi: Men chaqirdim, lekin u kelmadi.\n\nErgashgan qoʻshma gapda bir qism (ergash gap) ikkinchisiga (bosh gapga) tobe boʻlib, uni izohlaydi. Ergash gap bosh gapga ergashtiruvchi bogʻlovchilar (chunki, agar) yoki feʼl shakllari (-sa) yordamida bogʻlanadi: Agar yomgʻir yogʻsa, sayrga bormaymiz.\n\nBogʻlovchisiz qoʻshma gap qismlari bogʻlovchisiz, ohang yordamida bogʻlanadi: Quyosh chiqdi, qushlar sayradi.\n\n## Qoidalar va misollar\n\n| Turi | Bogʻlovchi vosita | Misol |\n|---|---|---|\n| Bogʻlangan | teng bogʻlovchilar | Qor yogʻdi va hamma yoq oqardi. |\n| Ergashgan | ergashtiruvchi bogʻlovchilar, -sa shakli | Men kela olmadim, chunki kasal edim. |\n| Bogʻlovchisiz | ohang | Quyosh chiqdi, qushlar sayradi. |\n\n- «Va» bogʻlovchisi bilan bogʻlangan qoʻshma gap qismlari orasiga vergul qoʻyilmaydi, «lekin», «ammo», «biroq» oldidan vergul qoʻyiladi.\n- Uyushiq kesimli gap sodda gapdir: «Bolalar oʻynadi va kuldi» gapida ega bitta.\n\n> «Agar yomgʻir yogʻsa, sayrga bormaymiz»: ergash gap — «Agar yomgʻir yogʻsa» (shart), bosh gap — «sayrga bormaymiz».\n\n## Tekshiruv savollari\n\n- Qoʻshma gap sodda gapdan nimasi bilan farq qiladi?\n- Bogʻlangan va ergashgan qoʻshma gap qanday farqlanadi?\n- Bogʻlovchisiz qoʻshma gap qismlari nima yordamida bogʻlanadi?\n\n## Amaliy topshiriq\n\nOʻquvchilar uchun «Gaplarni bogʻla» kartochkalarini tuzing: ikkita sodda gapni va, lekin, chunki, agar soʻzlari yordamida qoʻshma gapga aylantirish topshirigʻi boʻlsin. Har bir javobda tinish belgisini koʻrsating.\n\n## Koʻp uchraydigan xatolar\n\n- Yoyiq sodda gapni qoʻshma gap deb hisoblash.\n- Uyushiq kesimli sodda gapni qoʻshma gap deb hisoblash.\n- «Va» bogʻlovchisidan oldin vergul qoʻyish: «Qor yogʻdi, va hamma yoq oqardi» — xato.\n\n## Keyingi mavzu\n\nKeyingi boʻlimda tinish belgilari oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-08-05-Q01",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi gap qoʻshma gap?",
+          "options": [
+            "Bolalar bogʻda oʻynashdi.",
+            "Quyosh chiqdi, qushlar sayradi.",
+            "Ukam kitob oʻqidi.",
+            "Qushlar daraxtda sayradi."
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 1,
+          "explanation": "«Quyosh chiqdi, qushlar sayradi» gapida ikki grammatik asos bor. Qolganlari — sodda gaplar."
+        },
+        {
+          "code": "L-08-05-Q02",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Qoʻshma gapni turiga moslang.",
+          "pairs": [
+            [
+              "Qor yogʻdi va hamma yoq oqardi.",
+              "bogʻlangan qoʻshma gap"
+            ],
+            [
+              "Agar yomgʻir yogʻsa, sayrga bormaymiz.",
+              "ergashgan qoʻshma gap"
+            ],
+            [
+              "Quyosh chiqdi, qushlar sayradi.",
+              "bogʻlovchisiz qoʻshma gap"
+            ],
+            [
+              "Men chaqirdim, lekin u kelmadi.",
+              "bogʻlangan qoʻshma gap"
+            ]
+          ],
+          "distractors": [],
+          "difficulty": 2,
+          "explanation": "Va, lekin — teng bogʻlovchilar (bogʻlangan); agar ... -sa — ergash gapni bosh gapga bogʻlaydi (ergashgan); bogʻlovchisiz, ohang bilan bogʻlangan gap — bogʻlovchisiz qoʻshma gap."
+        },
+        {
+          "code": "L-08-05-Q03",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "«Men kela olmadim, chunki kasal edim» gapida ergash gap qaysi?",
+          "options": [
+            "Men kela olmadim",
+            "chunki kasal edim",
+            "butun gap",
+            "ergash gap yoʻq"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 2,
+          "explanation": "«Chunki kasal edim» bosh gapdagi harakatning sababini izohlaydi — ergash gap. «Men kela olmadim» — bosh gap."
+        },
+        {
+          "code": "L-08-05-Q04",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Teng bogʻlovchilarni belgilang.",
+          "options": [
+            "va",
+            "lekin",
+            "chunki",
+            "ammo",
+            "agar"
+          ],
+          "correct": [
+            0,
+            1,
+            3
+          ],
+          "difficulty": 2,
+          "explanation": "Va, lekin, ammo — teng bogʻlovchilar. Chunki va agar — ergashtiruvchi bogʻlovchilar."
+        },
+        {
+          "code": "L-08-05-Q05",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "Mos bogʻlovchini yozing: Men uni chaqirdim, ___ u eshitmadi. ___ vaqtim boʻlsa, sizga yordam beraman.",
+          "blanks": [
+            [
+              "lekin",
+              "ammo",
+              "biroq"
+            ],
+            [
+              "agar"
+            ]
+          ],
+          "difficulty": 1,
+          "explanation": "Zidlik maʼnosi lekin (ammo, biroq), shart maʼnosi agar ... -sa bilan ifodalanadi."
+        },
+        {
+          "code": "L-08-05-Q06",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Ergashgan qoʻshma gapdagi ergash gap soʻzlarini belgilang.",
+          "markup": "Men kela olmadim, *chunki* *kasal* *edim*",
+          "difficulty": 2,
+          "explanation": "Ergash gap — «chunki kasal edim»: u bosh gapdagi harakatning sababini bildiradi."
+        },
+        {
+          "code": "L-08-05-Q07",
+          "audience": "practice",
+          "kind": "ordering",
+          "prompt": "Qoʻshma gapni tahlil qilish bosqichlarini tartib bilan joylashtiring.",
+          "items": [
+            "Gapdagi kesimlarni topish",
+            "Har bir kesimning egasini topib, qismlarni ajratish",
+            "Qismlarni bogʻlovchi vositani aniqlash",
+            "Qoʻshma gap turini aniqlash"
+          ],
+          "difficulty": 2,
+          "explanation": "Avval kesimlar va ularning egalari topiladi (grammatik asoslar soni aniqlanadi), keyin bogʻlovchi vosita va shunga koʻra qoʻshma gap turi aniqlanadi."
+        },
+        {
+          "code": "L-08-05-Q08",
+          "audience": "test",
+          "kind": "single",
+          "prompt": "Qaysi gap uyushiq kesimli sodda gap?",
+          "options": [
+            "Bolalar oʻynadi va kuldi.",
+            "Bolalar oʻynadi va onalar kuldi.",
+            "Quyosh chiqdi, havo isidi.",
+            "Agar sen kelsang, men xursand boʻlaman."
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 3,
+          "explanation": "«Bolalar oʻynadi va kuldi» gapida ega bitta (bolalar), kesimlar uyushgan — sodda gap. Qolganlarida ikkitadan grammatik asos bor."
+        },
+        {
+          "code": "L-08-05-Q09",
+          "audience": "test",
+          "kind": "text",
+          "prompt": "«Agar yomgʻir yogʻsa, sayrga bormaymiz» gapidagi bosh gapni yozing.",
+          "accepted": [
+            "sayrga bormaymiz",
+            "sayrga bormaymiz."
+          ],
+          "difficulty": 2,
+          "explanation": "Ergash gap — «Agar yomgʻir yogʻsa» (shart); u izohlayotgan bosh gap — «sayrga bormaymiz»."
+        }
+      ],
+      "test": {
+        "code": "L-08-05-T01",
+        "title": "Mavzu testi: Qoʻshma gaplar: bogʻlangan, ergashgan va bogʻlovchisiz",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-08-05-Q01",
+          "L-08-05-Q02",
+          "L-08-05-Q03",
+          "L-08-05-Q04",
+          "L-08-05-Q05",
+          "L-08-05-Q06",
+          "L-08-05-Q07",
+          "L-08-05-Q08",
+          "L-08-05-Q09"
         ]
       }
     }

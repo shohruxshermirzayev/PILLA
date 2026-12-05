@@ -10,7 +10,7 @@
       "objective": "Talaba oʻzbek lotin alifbosidagi harflarni tartib bilan ayta oladi, harf birikmalari (sh, ch, ng) va tutuq belgisi qayerda ishlatilishini tushuntira oladi.",
       "source_type": "ai",
       "source_ref": "",
-      "body": "## Kirish\n\nBoshlangʻich sinf oʻqituvchisi alifboni nafaqat bilishi, balki oʻquvchiga harf va tovush farqini aniq tushuntira olishi kerak. Bu mavzuda lotin yozuviga asoslangan oʻzbek alifbosining tarkibi va tartibi koʻrib chiqiladi.\n\n## Nazariya\n\nHarf — tovushning yozuvdagi belgisi. Tovushni eshitamiz va aytamiz, harfni koʻramiz va yozamiz. Baʼzan bitta tovush ikki harf bilan yoziladi: sh, ch, ng.\n\nOʻzbek lotin alifbosida C va W harflari yoʻq. Oʻ va Gʻ harflari alohida harf hisoblanadi va alifbo oxirida, Z dan keyin keladi; ulardan soʻng Sh va Ch keladi.\n\n## Qoidalar va misollar\n\n| Guruh | Harflar |\n|---|---|\n| Asosiy lotin harflari | A B D E F G H I J K L M N O P Q R S T U V X Y Z |\n| Alifbo oxiridagi harflar | Oʻ Gʻ Sh Ch |\n| Tutuq belgisi | ʼ (maʼno, sanʼat) |\n\n- Oʻ va Gʻ dagi belgi teskari vergul shaklida yoziladi: oʻ, gʻ.\n- Tutuq belgisi tovushning choʻzilishi yoki uzilib talaffuz qilinishini bildiradi: maʼno, taʼlim, sanʼat.\n- Ng harf birikmasi bitta tovushni bildiradi: tong, ming.\n\n> «Shahar» soʻzida sh — ikki harf, lekin bitta tovush: sh-a-h-a-r.\n\n## Tekshiruv savollari\n\n- Harf va tovushning farqi nimada?\n- Qaysi harf birikmalari bitta tovushni bildiradi?\n- Oʻ va Gʻ harflari alifboda qayerda turadi?\n\n## Amaliy topshiriq\n\nSinfingiz oʻquvchilari ismlarini alifbo tartibida yozing. Ism Sh yoki Ch bilan boshlansa, u qayerga tushishini izohlang.\n\n## Koʻp uchraydigan xatolar\n\n- Oʻ va Gʻ dagi belgini oddiy apostrof yoki vergul bilan almashtirish.\n- Sh va Ch bilan boshlangan soʻzlarni S va C harflari orasiga joylashtirish.\n- Tutuq belgisini tushirib qoldirish: «malum» emas, «maʼlum».\n\n## Keyingi mavzu\n\nKeyingi boʻlimda unli va undosh tovushlar tasnifi oʻrganiladi.",
+      "body": "## Kirish\n\nBoshlangʻich sinf oʻqituvchisi alifboni nafaqat bilishi, balki oʻquvchiga harf va tovush farqini aniq tushuntira olishi kerak. Bu mavzuda lotin yozuviga asoslangan oʻzbek alifbosining tarkibi va tartibi koʻrib chiqiladi.\n\n## Nazariya\n\nHarf — tovushning yozuvdagi belgisi. Tovushni eshitamiz va aytamiz, harfni koʻramiz va yozamiz. Baʼzan bitta tovush ikki harf bilan yoziladi: sh, ch, ng.\n\nOʻzbek lotin alifbosida C va W harflari yoʻq. Oʻ va Gʻ harflari alohida harf hisoblanadi va alifbo oxirida, Z dan keyin keladi; ulardan soʻng Sh va Ch keladi.\n\n## Qoidalar va misollar\n\n| Guruh | Harflar |\n|---|---|\n| Asosiy lotin harflari | A B D E F G H I J K L M N O P Q R S T U V X Y Z |\n| Alifbo oxiridagi harflar | Oʻ Gʻ Sh Ch |\n| Tutuq belgisi | ʼ (maʼno, sanʼat) |\n\n- Oʻ va Gʻ dagi belgi teskari vergul shaklida yoziladi: oʻ, gʻ.\n- Tutuq belgisi tovushning choʻzilishi yoki uzilib talaffuz qilinishini bildiradi: maʼno, taʼlim, sanʼat.\n- Ng harf birikmasi bitta tovushni bildiradi: tong, ming.\n\n> «Shahar» soʻzida sh — ikki harf, lekin bitta tovush: sh-a-h-a-r.\n\n## Tekshiruv savollari\n\n- Harf va tovushning farqi nimada?\n- Qaysi harf birikmalari bitta tovushni bildiradi?\n- Oʻ va Gʻ harflari alifboda qayerda turadi?\n\n## Amaliy topshiriq\n\nSinfingiz oʻquvchilari ismlarini alifbo tartibida yozing. Ism Sh yoki Ch bilan boshlansa, u qayerga tushishini izohlang.\n\n## Koʻp uchraydigan xatolar\n\n- Oʻ va Gʻ dagi belgini oddiy apostrof yoki vergul bilan almashtirish.\n- Sh va Ch bilan boshlangan soʻzlarni S va C harflari orasiga joylashtirish.\n- Tutuq belgisini tushirib qoldirish: «malum» emas, «maʼlum».\n\n## Keyingi mavzu\n\nKeyingi mavzuda «Harf va tovush: harf birikmalari va tovushlarni sanash» oʻrganiladi.",
       "exercises": [
         {
           "code": "L-01-01-Q01",
@@ -81,6 +81,738 @@
           "L-01-01-Q02",
           "L-01-01-Q03",
           "L-01-01-Q04"
+        ]
+      }
+    },
+    {
+      "code": "L-01-02",
+      "position": 2,
+      "title": "Harf va tovush: harf birikmalari va tovushlarni sanash",
+      "objective": "Talaba soʻzdagi harflar va tovushlar sonini toʻgʻri aniqlaydi, sh, ch, ng harf birikmalari hamda oʻ, gʻ harflarining yozuvdagi va talaffuzdagi oʻrnini tushuntira oladi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nSavod oʻrgatish davrida oʻquvchi koʻpincha harf va tovushni aralashtiradi: «shahar» soʻzida nechta harf va nechta tovush bor degan savolga xato javob beradi. Oʻqituvchi bu farqni aniq misollar bilan koʻrsata olishi kerak.\n\n## Nazariya\n\nTovush — nutqning eng kichik boʻlagi: uni aytamiz va eshitamiz. Harf — tovushning yozuvdagi shartli belgisi: uni yozamiz va koʻramiz.\n\nKoʻp hollarda bitta tovush bitta harf bilan ifodalanadi: non — 3 harf, 3 tovush. Ammo sh, ch, ng harf birikmalari ikki harf bilan yoziladi, lekin bitta tovushni bildiradi. Oʻ va gʻ esa yozuvda harf va belgidan tuzilgan boʻlsa ham, bitta harf hisoblanadi va bitta tovushni bildiradi.\n\nSoʻzda n va g yonma-yon kelsa, ular har doim ham bitta tovush boʻlavermaydi: «kunga» soʻzida n oʻzakka (kun), g esa qoʻshimchaga (-ga) tegishli, ular ikki alohida tovush.\n\n## Qoidalar va misollar\n\n| Soʻz | Harflar soni | Tovushlar soni | Izoh |\n|---|---|---|---|\n| non | 3 | 3 | har bir harf — bitta tovush |\n| shahar | 6 | 5 | sh — ikki harf, bitta tovush |\n| choynak | 7 | 6 | ch — ikki harf, bitta tovush |\n| tong | 4 | 3 | ng — ikki harf, bitta tovush |\n| oʻgʻil | 4 | 4 | oʻ va gʻ — bittadan harf |\n\n- Harflarni sanashda sh, ch, ng ni ikki harf, oʻ va gʻ ni bittadan harf deb hisoblang.\n- Tovushlarni sanashda sh, ch, ng — bittadan tovush.\n- Tutuq belgisi harf emas: u alohida tovushni bildirmaydi, oldingi tovushning choʻzilishi yoki uzilib talaffuz qilinishini koʻrsatadi.\n\n> «Choʻntak» soʻzi: yozuvda 7 harf (c, h, oʻ, n, t, a, k), talaffuzda 6 tovush (ch, oʻ, n, t, a, k).\n\n## Tekshiruv savollari\n\n- Harf va tovushning farqini oʻquvchiga qanday tushuntirasiz?\n- Qaysi harf birikmalari bitta tovushni bildiradi?\n- Nima uchun oʻ harfi yozuvda o va ʻ belgisidan tuzilgan boʻlsa ham bitta harf hisoblanadi?\n\n## Amaliy topshiriq\n\n1-sinf uchun «Harfni sana, tovushni ayt» oʻyinini tuzing: 6 ta soʻz tanlang (kamida uchtasida sh, ch yoki ng boʻlsin) va har biri uchun harf va tovush sonini jadvalga yozing.\n\n## Koʻp uchraydigan xatolar\n\n- Sh, ch, ng ni ikki tovush deb sanash.\n- Oʻ va gʻ ni ikki harf deb sanash.\n- «Kunga» kabi soʻzlardagi n va g ni bitta tovush deb hisoblash.\n\n## Keyingi mavzu\n\nKeyingi mavzuda talaffuzi yaqin harflar (o–oʻ, k–q, x–h, g–gʻ) va ularning soʻz maʼnosini farqlashdagi oʻrni oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-01-02-Q01",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "«Shahar» soʻzida nechta tovush bor?",
+          "options": [
+            "4",
+            "5",
+            "6",
+            "7"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 1,
+          "explanation": "Sh-a-h-a-r: sh bitta tovush, shuning uchun tovushlar 5 ta. Harflar esa 6 ta (s, h, a, h, a, r)."
+        },
+        {
+          "code": "L-01-02-Q02",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Ikki harf bilan yoziladigan, lekin bitta tovushni bildiradigan harf birikmalarini belgilang.",
+          "options": [
+            "sh",
+            "ch",
+            "ng",
+            "oʻ",
+            "nk"
+          ],
+          "correct": [
+            0,
+            1,
+            2
+          ],
+          "difficulty": 1,
+          "explanation": "Sh, ch, ng — harf birikmalari, har biri bitta tovushni bildiradi. Oʻ — bitta harf (harf birikmasi emas), nk — ikki alohida tovush."
+        },
+        {
+          "code": "L-01-02-Q03",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Sh, ch yoki ng harf birikmasi bor soʻzlarni belgilang.",
+          "markup": "Erta *tongda* *Shoira* opa bilan *Chorvoq* tomon yoʻlga *chiqdik*",
+          "difficulty": 1,
+          "explanation": "Tongda — ng, Shoira — sh, Chorvoq va chiqdik — ch. Erta, opa, bilan, tomon, yoʻlga soʻzlarida harf birikmasi yoʻq."
+        },
+        {
+          "code": "L-01-02-Q04",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Soʻzni undagi tovushlar soniga moslang.",
+          "pairs": [
+            [
+              "non",
+              "3 tovush"
+            ],
+            [
+              "oʻgʻil",
+              "4 tovush"
+            ],
+            [
+              "shahar",
+              "5 tovush"
+            ],
+            [
+              "choynak",
+              "6 tovush"
+            ]
+          ],
+          "distractors": [
+            "7 tovush"
+          ],
+          "difficulty": 2,
+          "explanation": "Non: n-o-n (3). Oʻgʻil: oʻ-gʻ-i-l (4). Shahar: sh-a-h-a-r (5). Choynak: ch-o-y-n-a-k (6)."
+        },
+        {
+          "code": "L-01-02-Q05",
+          "audience": "practice",
+          "kind": "text",
+          "prompt": "«Choʻntak» soʻzida nechta harf bor? Javobni raqam bilan yozing.",
+          "accepted": [
+            "7",
+            "yetti"
+          ],
+          "difficulty": 2,
+          "explanation": "C, h, oʻ, n, t, a, k — 7 harf: ch ikki harf bilan yoziladi, oʻ esa bitta harf. Tovushlar 6 ta."
+        },
+        {
+          "code": "L-01-02-Q06",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi soʻzda n va g ikki alohida tovushni bildiradi?",
+          "options": [
+            "tong",
+            "ming",
+            "kunga",
+            "dengiz"
+          ],
+          "correct": [
+            2
+          ],
+          "difficulty": 3,
+          "explanation": "Kunga = kun + -ga: n oʻzakka, g qoʻshimchaga tegishli, ular ikki tovush. Tong, ming, dengiz soʻzlarida ng bitta tovush."
+        },
+        {
+          "code": "L-01-02-Q07",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "«Shoshilinch» soʻzida ___ ta harf va ___ ta tovush bor. Javobni raqam bilan yozing.",
+          "blanks": [
+            [
+              "11",
+              "oʻn bir"
+            ],
+            [
+              "8",
+              "sakkiz"
+            ]
+          ],
+          "difficulty": 3,
+          "explanation": "Harflar: s, h, o, s, h, i, l, i, n, c, h — 11 ta. Tovushlar: sh, o, sh, i, l, i, n, ch — 8 ta (uchta harf birikmasi bittadan tovush)."
+        },
+        {
+          "code": "L-01-02-Q08",
+          "audience": "test",
+          "kind": "single",
+          "prompt": "Qaysi soʻzda harflar soni tovushlar soniga teng?",
+          "options": [
+            "choy",
+            "shamol",
+            "oʻrik",
+            "tong"
+          ],
+          "correct": [
+            2
+          ],
+          "difficulty": 2,
+          "explanation": "Oʻrik: oʻ, r, i, k — 4 harf va 4 tovush. Choy (4 harf, 3 tovush), shamol (6 harf, 5 tovush), tong (4 harf, 3 tovush) soʻzlarida harf birikmasi bor."
+        },
+        {
+          "code": "L-01-02-Q09",
+          "audience": "test",
+          "kind": "multiple",
+          "prompt": "Tovushlar soni harflar sonidan kam boʻlgan soʻzlarni belgilang.",
+          "options": [
+            "kitob",
+            "qishloq",
+            "bogʻ",
+            "ming",
+            "daftar",
+            "gʻisht"
+          ],
+          "correct": [
+            1,
+            3,
+            5
+          ],
+          "difficulty": 3,
+          "explanation": "Qishloq (sh), ming (ng), gʻisht (sh) soʻzlarida harf birikmasi bor, shuning uchun tovush kam. Kitob, bogʻ, daftar soʻzlarida harf va tovush soni teng (gʻ — bitta harf)."
+        }
+      ],
+      "test": {
+        "code": "L-01-02-T01",
+        "title": "Mavzu testi: Harf va tovush: harf birikmalari va tovushlarni sanash",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-01-02-Q01",
+          "L-01-02-Q02",
+          "L-01-02-Q03",
+          "L-01-02-Q04",
+          "L-01-02-Q05",
+          "L-01-02-Q06",
+          "L-01-02-Q07",
+          "L-01-02-Q08",
+          "L-01-02-Q09"
+        ]
+      }
+    },
+    {
+      "code": "L-01-03",
+      "position": 3,
+      "title": "Maʼno farqlovchi harflar: o–oʻ, k–q, x–h, g–gʻ",
+      "objective": "Talaba talaffuzi yaqin harflarni farqlaydi, ularni almashtirish soʻz maʼnosini oʻzgartirishini misollar bilan koʻrsatadi va oʻquvchi yozuvidagi shunday xatolarni aniqlay oladi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nBoshlangʻich sinf oʻquvchilarining yozuvida eng koʻp uchraydigan xatolardan biri — talaffuzi yaqin harflarni almashtirish: «qoʻl» oʻrniga «koʻl», «hol» oʻrniga «xol». Bunday xato soʻzning maʼnosini butunlay oʻzgartiradi.\n\n## Nazariya\n\nTilda faqat bitta tovush bilan farq qiladigan soʻz juftlari bor. Ular tovushlarning maʼno farqlash vazifasini yaqqol koʻrsatadi: tor — toʻr, koʻl — qoʻl, xol — hol.\n\n- O va oʻ — ikki xil unli: tor (ensiz) — toʻr (baliq toʻri), bosh (tana aʼzosi) — boʻsh (ichi toʻlmagan).\n- K va q — ikki xil undosh: q tilning k ga qaraganda orqaroq qismi bilan hosil boʻladi. Koʻl (suv havzasi) — qoʻl (tana aʼzosi), kir (iflos) — qir (tepalik).\n- X va h — ikki xil undosh: xol (yuzdagi dogʻ) — hol (ahvol), xush (yoqimli) — hush (es).\n- G va gʻ — ikki xil undosh: gʻ belgisi tushib qolsa, soʻz buziladi: «tog» emas, «togʻ»; «bog» emas, «bogʻ».\n\n## Qoidalar va misollar\n\n| Juft | 1-soʻz | 2-soʻz |\n|---|---|---|\n| o – oʻ | tor (ensiz) | toʻr (baliq toʻri) |\n| o – oʻ | bosh (tana aʼzosi) | boʻsh (ichi toʻlmagan) |\n| k – q | koʻl (suv havzasi) | qoʻl (tana aʼzosi) |\n| k – q | kir (iflos) | qir (tepalik) |\n| x – h | xol (yuzdagi dogʻ) | hol (ahvol) |\n| x – h | xush (yoqimli) | hush (es) |\n\n- Talaffuzdagi farqni oʻquvchiga avval eshittiring, soʻng yozdiring.\n- Juft soʻzlarni rasm bilan koʻrsatish (koʻl va qoʻl) farqni tez oʻzlashtirishga yordam beradi.\n\n> «Qoʻlimni yuvdim» va «Koʻlda suzdim» — bitta harf butun gap maʼnosini oʻzgartiradi.\n\n## Tekshiruv savollari\n\n- Bitta tovush bilan farq qiladigan uchta soʻz jufti ayting.\n- K va q tovushlarini oʻquvchiga qanday farqlatasiz?\n- Nima uchun «tog» deb yozish xato?\n\n## Amaliy topshiriq\n\n2-sinf uchun «Bitta harfni almashtir» kartochkalarini tuzing: har kartada bitta soʻz va unga mos rasm boʻlsin (tor–toʻr, koʻl–qoʻl, bosh–boʻsh). Oʻquvchi harfni almashtirib, yangi soʻz va uning rasmini topadi.\n\n## Koʻp uchraydigan xatolar\n\n- Oʻ va gʻ dagi belgini tushirib qoldirish: «toʻr» oʻrniga «tor», «togʻ» oʻrniga «tog».\n- K va q ni almashtirish: «kishloq» emas, «qishloq».\n- X va h ni almashtirish: «xayvon» emas, «hayvon»; «hat» emas, «xat».\n\n## Keyingi mavzu\n\nKeyingi mavzuda bosh harfning ishlatilishi oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-01-03-Q01",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "«Baliq tutish uchun ishlatiladigan toʻr» maʼnosidagi soʻzni tanlang.",
+          "options": [
+            "tor",
+            "toʻr",
+            "tur",
+            "tir"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 1,
+          "explanation": "Toʻr — baliq toʻri. Tor — ensiz; o va oʻ harflari soʻz maʼnosini farqlaydi."
+        },
+        {
+          "code": "L-01-03-Q02",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Soʻzni uning maʼnosiga moslang.",
+          "pairs": [
+            [
+              "koʻl",
+              "suv havzasi"
+            ],
+            [
+              "qoʻl",
+              "tana aʼzosi"
+            ],
+            [
+              "kir",
+              "iflos"
+            ],
+            [
+              "qir",
+              "tepalik"
+            ]
+          ],
+          "distractors": [
+            "kiyim"
+          ],
+          "difficulty": 1,
+          "explanation": "K va q maʼno farqlaydi: koʻl — suv havzasi, qoʻl — tana aʼzosi; kir — iflos, qir — tepalik."
+        },
+        {
+          "code": "L-01-03-Q03",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "Gaplarni «qoʻl» yoki «koʻl» soʻzi bilan toʻldiring: Ovqatdan oldin ___ yuviladi. Yozda ___ boʻyida dam oldik.",
+          "blanks": [
+            [
+              "qoʻl"
+            ],
+            [
+              "koʻl"
+            ]
+          ],
+          "difficulty": 1,
+          "explanation": "Yuviladigan tana aʼzosi — qoʻl. Boʻyida dam olinadigan suv havzasi — koʻl."
+        },
+        {
+          "code": "L-01-03-Q04",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Toʻgʻri yozilgan soʻzlarni belgilang.",
+          "markup": "*qishloq* kishloq *hayvon* xayvon *xat* hat",
+          "difficulty": 2,
+          "explanation": "Toʻgʻri: qishloq, hayvon, xat. «Kishloq», «xayvon», «hat» — k–q va x–h harflari almashtirilgan."
+        },
+        {
+          "code": "L-01-03-Q05",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi juftlikdagi ikkala soʻz ham maʼnoli va ular faqat bitta tovush bilan farq qiladi?",
+          "options": [
+            "bosh – boʻsh",
+            "kitob – kitop",
+            "maktab – maktap",
+            "toʻgʻri – togʻri"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 2,
+          "explanation": "Bosh (tana aʼzosi) va boʻsh (ichi toʻlmagan) — ikkalasi ham maʼnoli soʻz. Kitop, maktap, togʻri — xato yozilgan shakllar."
+        },
+        {
+          "code": "L-01-03-Q06",
+          "audience": "practice",
+          "kind": "text",
+          "prompt": "«Yuzdagi kichik qora dogʻ» maʼnosidagi soʻzni yozing (x yoki h harfiga eʼtibor bering).",
+          "accepted": [
+            "xol"
+          ],
+          "difficulty": 2,
+          "explanation": "Xol — yuzdagi dogʻ. Hol — ahvol maʼnosidagi boshqa soʻz."
+        },
+        {
+          "code": "L-01-03-Q07",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Talaffuzi yaqin harflardan biri xato yozilgan soʻzlarni belgilang.",
+          "options": [
+            "hush",
+            "xayvon",
+            "tog",
+            "koʻl",
+            "qishloq",
+            "hol"
+          ],
+          "correct": [
+            1,
+            2
+          ],
+          "difficulty": 3,
+          "explanation": "Xato: «xayvon» (toʻgʻrisi — hayvon), «tog» (toʻgʻrisi — togʻ). Hush (es), koʻl, qishloq, hol toʻgʻri yozilgan."
+        },
+        {
+          "code": "L-01-03-Q08",
+          "audience": "test",
+          "kind": "single",
+          "prompt": "«Soʻl» soʻzining maʼnosi qaysi?",
+          "options": [
+            "chap",
+            "suvda suzadigan vosita",
+            "oʻng",
+            "baland"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 2,
+          "explanation": "Soʻl — chap. Suvda suzadigan vosita — sol: o va oʻ harflari maʼno farqlaydi."
+        },
+        {
+          "code": "L-01-03-Q09",
+          "audience": "test",
+          "kind": "matching",
+          "prompt": "Soʻzni uning maʼnosiga moslang.",
+          "pairs": [
+            [
+              "xol",
+              "yuzdagi dogʻ"
+            ],
+            [
+              "hol",
+              "ahvol"
+            ],
+            [
+              "xush",
+              "yoqimli"
+            ],
+            [
+              "hush",
+              "es"
+            ]
+          ],
+          "distractors": [
+            "havo"
+          ],
+          "difficulty": 3,
+          "explanation": "X va h maʼno farqlaydi: xol — yuzdagi dogʻ, hol — ahvol; xush — yoqimli, hush — es."
+        }
+      ],
+      "test": {
+        "code": "L-01-03-T01",
+        "title": "Mavzu testi: Maʼno farqlovchi harflar: o–oʻ, k–q, x–h, g–gʻ",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-01-03-Q01",
+          "L-01-03-Q02",
+          "L-01-03-Q03",
+          "L-01-03-Q04",
+          "L-01-03-Q05",
+          "L-01-03-Q06",
+          "L-01-03-Q07",
+          "L-01-03-Q08",
+          "L-01-03-Q09"
+        ]
+      }
+    },
+    {
+      "code": "L-01-04",
+      "position": 4,
+      "title": "Bosh harf va kichik harf: bosh harf qayerda yoziladi",
+      "objective": "Talaba gap boshida va atoqli otlarda bosh harf yozish qoidalarini qoʻllaydi, Oʻ, Gʻ, Sh, Ch harflarining bosh harf shaklini toʻgʻri yozadi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nBosh harf yozuvda gap boshlanganini va soʻz atoqli ot ekanini koʻrsatadi. Boshlangʻich sinfda bu qoida 1-sinfdanoq oʻrgatiladi, shuning uchun oʻqituvchi uni xatosiz qoʻllashi kerak.\n\n## Nazariya\n\nHar bir harfning bosh (katta) va kichik shakli bor: A — a, Oʻ — oʻ, Gʻ — gʻ. Harf birikmalarida soʻz boshida faqat birinchi harf bosh harf bilan yoziladi: Shahnoza, Chorvoq. Butun soʻz bosh harflar bilan yozilganda ikkala harf ham katta boʻladi: SHAHAR.\n\nBosh harf bilan yoziladi:\n\n1. Gapning birinchi soʻzi.\n2. Kishilarning ismi va familiyasi: Alisher Navoiy, Zulfiya.\n3. Hayvonlarga qoʻyilgan nomlar (laqablar): Olapar.\n4. Joy nomlari: Toshkent, Samarqand, Amudaryo, Oʻzbekiston.\n5. Bayram nomlari: Navroʻz.\n\nKichik harf bilan yoziladi (gap boshida kelmasa): oy va hafta kunlarining nomlari (sentabr, dushanba), turdosh otlar (shahar, daryo, it).\n\n## Qoidalar va misollar\n\n| Qoida | Toʻgʻri | Xato |\n|---|---|---|\n| Gap boshi | Bugun havo issiq. | bugun havo issiq. |\n| Ism, familiya | Alisher Navoiy | alisher navoiy |\n| Joy nomi | Samarqand, Amudaryo | samarqand, amudaryo |\n| Oy, hafta kuni | 1-sentabr, dushanba | 1-Sentabr, Dushanba |\n| Oʻ, Gʻ bosh shakli | Oʻzbekiston, Gʻafur | Ozbekiston, Gafur |\n| Sh, Ch bosh shakli | Shahnoza, Chorvoq | SHahnoza, CHorvoq |\n\n> «Olapar» — itga qoʻyilgan nom, shuning uchun bosh harf bilan yoziladi; «it» — turdosh ot, kichik harf bilan yoziladi.\n\n## Tekshiruv savollari\n\n- Atoqli ot va turdosh ot qanday farqlanadi?\n- Oy va hafta kunlarining nomlari qanday harf bilan yoziladi?\n- «Shahnoza» ismi soʻz boshida qanday yoziladi va nima uchun «SHahnoza» xato?\n\n## Amaliy topshiriq\n\nOʻquvchilar daftaridan (yoki oʻzingiz tuzgan matndan) bosh harf qoidasi buzilgan 5 ta gap toping, ularni toʻgʻri yozing va har birida qaysi qoida buzilganini koʻrsating.\n\n## Koʻp uchraydigan xatolar\n\n- Oy va hafta kunlarini bosh harf bilan yozish: «Dushanba» emas, «dushanba» (gap boshida boʻlmasa).\n- «SHahnoza», «CHorvoq» deb yozish: soʻz boshida harf birikmasining faqat birinchi harfi katta boʻladi.\n- Hayvonlarga qoʻyilgan nomlarni kichik harf bilan yozish.\n\n## Keyingi mavzu\n\nKeyingi mavzuda soʻzlarni alifbo tartibida joylashtirish va lugʻat bilan ishlash oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-01-04-Q01",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Gap oʻrtasida qaysi soʻz bosh harf bilan yozilishi kerak?",
+          "options": [
+            "shahar",
+            "daryo",
+            "toshkent",
+            "maktab"
+          ],
+          "correct": [
+            2
+          ],
+          "difficulty": 1,
+          "explanation": "Toshkent — joy nomi (atoqli ot), bosh harf bilan yoziladi. Shahar, daryo, maktab — turdosh otlar."
+        },
+        {
+          "code": "L-01-04-Q02",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Bosh harf bilan yozilishi kerak boʻlgan, lekin kichik harf bilan yozilgan soʻzlarni belgilang.",
+          "markup": "Kecha *anvar* va *dilnoza* *samarqand* shahriga borishdi",
+          "difficulty": 1,
+          "explanation": "Anvar, Dilnoza — kishi ismlari, Samarqand — joy nomi. «Shahriga» — turdosh ot, kichik harf bilan yoziladi."
+        },
+        {
+          "code": "L-01-04-Q03",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Ism qaysi qatorda toʻgʻri yozilgan?",
+          "options": [
+            "SHahnoza",
+            "Shahnoza",
+            "ShahNoza",
+            "shahnoza"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 1,
+          "explanation": "Soʻz boshidagi harf birikmasida faqat birinchi harf katta boʻladi: Shahnoza."
+        },
+        {
+          "code": "L-01-04-Q04",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Gap oʻrtasida kichik harf bilan yoziladigan soʻzlarni belgilang.",
+          "options": [
+            "dushanba",
+            "navroʻz (bayram nomi)",
+            "sentabr",
+            "olapar (itning nomi)",
+            "daryo",
+            "amudaryo (daryo nomi)"
+          ],
+          "correct": [
+            0,
+            2,
+            4
+          ],
+          "difficulty": 2,
+          "explanation": "Hafta kuni (dushanba), oy nomi (sentabr) va turdosh ot (daryo) kichik harf bilan yoziladi. Navroʻz, Olapar, Amudaryo — atoqli otlar."
+        },
+        {
+          "code": "L-01-04-Q05",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Soʻzni u bosh harf bilan yozilishiga sabab boʻlgan qoidaga moslang.",
+          "pairs": [
+            [
+              "Navroʻz",
+              "bayram nomi"
+            ],
+            [
+              "Olapar",
+              "hayvonga qoʻyilgan nom"
+            ],
+            [
+              "Amudaryo",
+              "joy nomi"
+            ],
+            [
+              "Zulfiya",
+              "kishi ismi"
+            ]
+          ],
+          "distractors": [
+            "oy nomi"
+          ],
+          "difficulty": 2,
+          "explanation": "Navroʻz — bayram, Olapar — itning nomi, Amudaryo — joy nomi, Zulfiya — kishi ismi. Oy nomlari esa kichik harf bilan yoziladi."
+        },
+        {
+          "code": "L-01-04-Q06",
+          "audience": "practice",
+          "kind": "text",
+          "prompt": "Gapda bosh harf bilan yozilishi kerak boʻlgan soʻzni toping va yozing: «Bizning itimizning nomi olapar.»",
+          "accepted": [
+            "Olapar"
+          ],
+          "difficulty": 2,
+          "explanation": "Olapar — hayvonga qoʻyilgan nom, atoqli ot sifatida bosh harf bilan yoziladi: «Bizning itimizning nomi Olapar.»"
+        },
+        {
+          "code": "L-01-04-Q07",
+          "audience": "practice",
+          "kind": "ordering",
+          "prompt": "Soʻzlardan gap tuzing: soʻzlarni toʻgʻri tartibda joylashtiring.",
+          "items": [
+            "Navroʻz",
+            "bayrami",
+            "21-martda",
+            "nishonlanadi."
+          ],
+          "difficulty": 2,
+          "explanation": "Gap bosh harf bilan yozilgan «Navroʻz» soʻzidan boshlanadi va nuqta qoʻyilgan soʻz bilan tugaydi. Bayram nomi bosh harf bilan, oy nomi kichik harf bilan yoziladi."
+        },
+        {
+          "code": "L-01-04-Q08",
+          "audience": "test",
+          "kind": "single",
+          "prompt": "Qaysi gapda bosh harf qoidalari toʻliq toʻgʻri qoʻllangan?",
+          "options": [
+            "Biz Sentabr oyida Samarqandga bordik.",
+            "Biz sentabr oyida Samarqandga bordik.",
+            "biz sentabr oyida Samarqandga bordik.",
+            "Biz sentabr oyida samarqandga bordik."
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 3,
+          "explanation": "Gap boshi — bosh harf, oy nomi — kichik harf, joy nomi — bosh harf: «Biz sentabr oyida Samarqandga bordik.»"
+        },
+        {
+          "code": "L-01-04-Q09",
+          "audience": "test",
+          "kind": "multiple",
+          "prompt": "Bosh harf bilan toʻgʻri yozilgan soʻzlarni belgilang.",
+          "options": [
+            "Oʻzbekiston",
+            "SHoira",
+            "Gʻafur",
+            "Chilonzor",
+            "CHorvoq"
+          ],
+          "correct": [
+            0,
+            2,
+            3
+          ],
+          "difficulty": 3,
+          "explanation": "Oʻzbekiston, Gʻafur, Chilonzor — toʻgʻri. «SHoira» va «CHorvoq» xato: soʻz boshida faqat birinchi harf katta boʻladi (Shoira, Chorvoq)."
+        }
+      ],
+      "test": {
+        "code": "L-01-04-T01",
+        "title": "Mavzu testi: Bosh harf va kichik harf: bosh harf qayerda yoziladi",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-01-04-Q01",
+          "L-01-04-Q02",
+          "L-01-04-Q03",
+          "L-01-04-Q04",
+          "L-01-04-Q05",
+          "L-01-04-Q06",
+          "L-01-04-Q07",
+          "L-01-04-Q08",
+          "L-01-04-Q09"
+        ]
+      }
+    },
+    {
+      "code": "L-01-05",
+      "position": 5,
+      "title": "Alifbo tartibida joylashtirish va lugʻat bilan ishlash",
+      "objective": "Talaba soʻzlarni birinchi va keyingi harflariga qarab alifbo tartibida joylashtiradi, Oʻ, Gʻ, Sh, Ch bilan boshlanadigan soʻzlarning lugʻatdagi oʻrnini aniqlaydi va oʻquvchilarni lugʻatdan foydalanishga oʻrgata oladi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nLugʻat, sinf jurnali, kutubxona katalogi — barchasi alifbo tartibiga asoslanadi. Oʻquvchi lugʻatdan soʻz topa olishi uchun alifbo tartibini yaxshi bilishi kerak.\n\n## Nazariya\n\nSoʻzlar avval birinchi harfiga qarab tartiblanadi. Birinchi harflar bir xil boʻlsa, ikkinchi harf solishtiriladi, u ham bir xil boʻlsa — uchinchi harf va hokazo.\n\nOʻzbek lotin alifbosida Oʻ, Gʻ, Sh, Ch alohida harf sifatida Z dan keyin keladi. Shuning uchun:\n\n- «oʻrik» soʻzi O harfidagi soʻzlar orasida emas, Z bilan boshlanadigan soʻzlardan keyin turadi;\n- «shaftoli» S harfidagi soʻzlar orasida emas, Gʻ dan keyin turadi;\n- «choy» Sh dan keyin turadi (alifboda C harfi yoʻq).\n\nBu qoida soʻz ichida ham amal qiladi: «bola» va «boʻri» soʻzlarida ikkinchi harflar o va oʻ; alifboda o oldin turadi, demak, «bola» birinchi keladi.\n\n## Qoidalar va misollar\n\n| Tartib | Soʻz | Birinchi harf |\n|---|---|---|\n| 1 | daftar | D |\n| 2 | kitob | K |\n| 3 | zarang | Z |\n| 4 | oʻrik | Oʻ — Z dan keyin |\n| 5 | gʻisht | Gʻ — Oʻ dan keyin |\n| 6 | shaftoli | Sh — Gʻ dan keyin |\n| 7 | choy | Ch — Sh dan keyin |\n\n1. Soʻzlarning birinchi harflarini yozib chiqing.\n2. Alifboda oldin turgan harf bilan boshlangan soʻzni birinchi qoʻying.\n3. Birinchi harflar bir xil boʻlsa, ikkinchi harfni solishtiring: bahor — bedana — bola — bulut.\n\n> Lugʻatda «shamol» soʻzini qidirayotgan oʻquvchi uni S harfi boʻlimidan emas, Sh boʻlimidan topadi.\n\n## Tekshiruv savollari\n\n- Soʻzlarni alifbo tartibida joylashtirishda ikkinchi harf qachon hisobga olinadi?\n- Nima uchun «choy» soʻzi «shakar» soʻzidan keyin turadi?\n- Lugʻatda «oʻrdak» soʻzini qaysi harf boʻlimidan qidirish kerak?\n\n## Amaliy topshiriq\n\n3-sinf uchun 10 ta soʻzdan iborat «Mening kichik lugʻatim» topshirigʻini tuzing: soʻzlar orasida kamida bittadan Oʻ, Gʻ, Sh, Ch bilan boshlanadigan soʻz boʻlsin. Toʻgʻri tartibni javoblar varagʻiga yozing.\n\n## Koʻp uchraydigan xatolar\n\n- Sh va Ch bilan boshlanadigan soʻzlarni S harfidagi soʻzlar orasiga joylashtirish.\n- Oʻ bilan boshlanadigan soʻzlarni O harfidagi soʻzlar orasiga qoʻyish.\n- Faqat birinchi harfga qarab, ikkinchi harfni hisobga olmaslik.\n\n## Keyingi mavzu\n\nKeyingi boʻlimda (fonetika) unli va undosh tovushlar tasnifi oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-01-05-Q01",
+          "audience": "practice",
+          "kind": "ordering",
+          "prompt": "Soʻzlarni alifbo tartibida joylashtiring.",
+          "items": [
+            "anor",
+            "bodom",
+            "olma",
+            "uzum"
+          ],
+          "difficulty": 1,
+          "explanation": "Birinchi harflar: a, b, o, u — alifboda shu tartibda keladi."
+        },
+        {
+          "code": "L-01-05-Q02",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Lugʻatda «shamol» soʻzi qaysi harf boʻlimida turadi?",
+          "options": [
+            "S",
+            "Sh",
+            "H",
+            "Ch"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 1,
+          "explanation": "Sh — alohida harf (harf birikmasi), u Gʻ dan keyin keladi. «Shamol» Sh boʻlimida turadi."
+        },
+        {
+          "code": "L-01-05-Q03",
+          "audience": "practice",
+          "kind": "ordering",
+          "prompt": "Soʻzlarni alifbo tartibida joylashtiring.",
+          "items": [
+            "zarang",
+            "oʻrik",
+            "gʻisht",
+            "shaftoli",
+            "choy"
+          ],
+          "difficulty": 2,
+          "explanation": "Alifbo oxiridagi tartib: Z, Oʻ, Gʻ, Sh, Ch. Shuning uchun zarang, oʻrik, gʻisht, shaftoli, choy."
+        },
+        {
+          "code": "L-01-05-Q04",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Alifbo tartibida qaysi soʻz eng oxirida turadi?",
+          "options": [
+            "shakar",
+            "choynak",
+            "zebra",
+            "sabzi"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 2,
+          "explanation": "Ch alifboda Sh dan keyin keladi: sabzi (S), zebra (Z), shakar (Sh), choynak (Ch)."
+        },
+        {
+          "code": "L-01-05-Q05",
+          "audience": "practice",
+          "kind": "ordering",
+          "prompt": "Birinchi harfi bir xil soʻzlarni alifbo tartibida joylashtiring.",
+          "items": [
+            "bahor",
+            "bedana",
+            "bola",
+            "bulut"
+          ],
+          "difficulty": 2,
+          "explanation": "Birinchi harf hammasida b, shuning uchun ikkinchi harf solishtiriladi: a, e, o, u."
+        },
+        {
+          "code": "L-01-05-Q06",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Lugʻatning S harfi boʻlimida turadigan soʻzlarni belgilang.",
+          "options": [
+            "sabzi",
+            "shaftoli",
+            "suv",
+            "choy",
+            "sariq",
+            "shamol"
+          ],
+          "correct": [
+            0,
+            2,
+            4
+          ],
+          "difficulty": 2,
+          "explanation": "Sabzi, suv, sariq — S boʻlimida. Shaftoli va shamol — Sh boʻlimida, choy — Ch boʻlimida."
+        },
+        {
+          "code": "L-01-05-Q07",
+          "audience": "practice",
+          "kind": "ordering",
+          "prompt": "Soʻzlarni alifbo tartibida joylashtiring (ikkinchi va uchinchi harfga eʼtibor bering).",
+          "items": [
+            "bahor",
+            "bola",
+            "bozor",
+            "boʻri"
+          ],
+          "difficulty": 3,
+          "explanation": "Bahor — ikkinchi harfi a. Bola va bozor — ikkinchi harfi o, uchinchi harflari l va z (l oldin). Boʻri — ikkinchi harfi oʻ, u Z dan keyin keladi, shuning uchun oxirida."
+        },
+        {
+          "code": "L-01-05-Q08",
+          "audience": "test",
+          "kind": "single",
+          "prompt": "Alifbo tartibida qaysi soʻz birinchi turadi?",
+          "options": [
+            "oʻrdak",
+            "olma",
+            "gʻoz",
+            "shox"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 2,
+          "explanation": "O harfi alifboning oʻrtasida, Oʻ, Gʻ, Sh esa Z dan keyin keladi. Shuning uchun «olma» birinchi."
+        },
+        {
+          "code": "L-01-05-Q09",
+          "audience": "test",
+          "kind": "text",
+          "prompt": "Soʻzlar alifbo tartibida joylashtirilganda qaysi soʻz uchinchi oʻrinda turadi: choy, oʻrik, anor, shaftoli, gʻisht?",
+          "accepted": [
+            "gʻisht"
+          ],
+          "difficulty": 3,
+          "explanation": "Tartib: anor (A), oʻrik (Oʻ), gʻisht (Gʻ), shaftoli (Sh), choy (Ch). Uchinchi — gʻisht."
+        }
+      ],
+      "test": {
+        "code": "L-01-05-T01",
+        "title": "Mavzu testi: Alifbo tartibida joylashtirish va lugʻat bilan ishlash",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-01-05-Q01",
+          "L-01-05-Q02",
+          "L-01-05-Q03",
+          "L-01-05-Q04",
+          "L-01-05-Q05",
+          "L-01-05-Q06",
+          "L-01-05-Q07",
+          "L-01-05-Q08",
+          "L-01-05-Q09"
         ]
       }
     }

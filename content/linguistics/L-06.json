@@ -10,7 +10,7 @@
       "objective": "Talaba qoʻshimcha qoʻshish, soʻz qoʻshish va juftlash orqali yasalgan soʻzlarni farqlaydi.",
       "source_type": "ai",
       "source_ref": "",
-      "body": "## Kirish\n\nYangi soʻzlar tilga turli yoʻllar bilan kiradi. Boshlangʻich sinfda oʻquvchilar koʻproq qoʻshimcha bilan va soʻz qoʻshish bilan yasalgan soʻzlarni uchratadi.\n\n## Nazariya\n\nQoʻshimcha qoʻshish usulida oʻzakka soʻz yasovchi qoʻshimcha qoʻshiladi: paxta — paxtazor, ish — ishchi.\n\nSoʻz qoʻshish usulida ikki soʻz qoʻshilib, bitta qoʻshma soʻz hosil boʻladi: kungaboqar.\n\nJuftlash usulida ikki soʻz juft holda bitta tushunchani bildiradi va chiziqcha bilan yoziladi: ota-ona.\n\n## Qoidalar va misollar\n\n| Usul | Misol |\n|---|---|\n| Qoʻshimcha qoʻshish | paxtazor, ishchi |\n| Soʻz qoʻshish | kungaboqar |\n| Juftlash | ota-ona |\n\n> «Paxtazor» — paxta ekiladigan joy: paxta + -zor.\n\n## Tekshiruv savollari\n\n- Soʻz yasashning qaysi usullarini bilasiz?\n- Juft soʻzlar qanday yoziladi?\n\n## Amaliy topshiriq\n\n-zor, -chi qoʻshimchalari bilan yasalgan uchtadan soʻz yozing va har biri uchun rasmli kartochka tayyorlang.\n\n## Koʻp uchraydigan xatolar\n\n- Juft soʻzni chiziqchasiz yozish: «ota ona».\n- Shakl yasovchi qoʻshimcha qoʻshilgan soʻzni yasalgan soʻz deb hisoblash.\n\n## Keyingi mavzu\n\nKeyingi boʻlimda soʻz turkumlari oʻrganiladi.",
+      "body": "## Kirish\n\nYangi soʻzlar tilga turli yoʻllar bilan kiradi. Boshlangʻich sinfda oʻquvchilar koʻproq qoʻshimcha bilan va soʻz qoʻshish bilan yasalgan soʻzlarni uchratadi.\n\n## Nazariya\n\nQoʻshimcha qoʻshish usulida oʻzakka soʻz yasovchi qoʻshimcha qoʻshiladi: paxta — paxtazor, ish — ishchi.\n\nSoʻz qoʻshish usulida ikki soʻz qoʻshilib, bitta qoʻshma soʻz hosil boʻladi: kungaboqar.\n\nJuftlash usulida ikki soʻz juft holda bitta tushunchani bildiradi va chiziqcha bilan yoziladi: ota-ona.\n\n## Qoidalar va misollar\n\n| Usul | Misol |\n|---|---|\n| Qoʻshimcha qoʻshish | paxtazor, ishchi |\n| Soʻz qoʻshish | kungaboqar |\n| Juftlash | ota-ona |\n\n> «Paxtazor» — paxta ekiladigan joy: paxta + -zor.\n\n## Tekshiruv savollari\n\n- Soʻz yasashning qaysi usullarini bilasiz?\n- Juft soʻzlar qanday yoziladi?\n\n## Amaliy topshiriq\n\n-zor, -chi qoʻshimchalari bilan yasalgan uchtadan soʻz yozing va har biri uchun rasmli kartochka tayyorlang.\n\n## Koʻp uchraydigan xatolar\n\n- Juft soʻzni chiziqchasiz yozish: «ota ona».\n- Shakl yasovchi qoʻshimcha qoʻshilgan soʻzni yasalgan soʻz deb hisoblash.\n\n## Keyingi mavzu\n\nKeyingi mavzuda «Ot yasovchi qoʻshimchalar» oʻrganiladi.",
       "exercises": [
         {
           "code": "L-06-01-Q01",
@@ -60,6 +60,741 @@
         "items": [
           "L-06-01-Q01",
           "L-06-01-Q02"
+        ]
+      }
+    },
+    {
+      "code": "L-06-02",
+      "position": 2,
+      "title": "Ot yasovchi qoʻshimchalar",
+      "objective": "Talaba eng koʻp qoʻllanadigan ot yasovchi qoʻshimchalarni (-chi, -kor, -dosh, -bon, -zor, -xona, -lik, -chilik, -im) va ular hosil qiladigan maʼnolarni aniqlaydi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nBoshlangʻich sinf darsliklarida «baliqchi», «paxtakor», «gulzor», «sinfdosh» kabi yasama otlar koʻp uchraydi. Oʻqituvchi qoʻshimchaning maʼnosini tushuntirsa, oʻquvchi notanish yasama soʻzning maʼnosini ham oʻzi topa oladi.\n\n## Nazariya\n\nOt yasovchi qoʻshimchalar boshqa soʻzga qoʻshilib, yangi ot hosil qiladi. Yasalgan ot kim? nima? qayer? soʻroqlariga javob beradi.\n\nOt yasovchi qoʻshimchalar turli maʼnolarni bildiradi: shaxs (kasb, mashgʻulot egasi), joy, mavhum tushuncha, soha. Ayrim qoʻshimchalar feʼldan ot yasaydi: bil- → bilim, yoz- → yozuv.\n\n## Qoidalar va misollar\n\n| Qoʻshimcha | Maʼnosi | Misollar |\n|---|---|---|\n| -chi | kasb, mashgʻulot egasi | ishchi, baliqchi |\n| -kor | kasb, mashgʻulot egasi | paxtakor, ijodkor |\n| -dosh | sheriklik, umumiylik | sinfdosh, vatandosh |\n| -bon | qoʻriqlovchi, parvarishlovchi | bogʻbon, darvozabon |\n| -zor | oʻsimlik koʻp oʻsadigan joy | gulzor, olmazor |\n| -xona | joy, xona | oshxona, ustaxona |\n| -lik | mavhum tushuncha | doʻstlik, yaxshilik |\n| -chilik | soha, mashgʻulot | paxtachilik, dehqonchilik |\n| -im, -uv | feʼldan ot yasaydi | bilim, terim, yozuv |\n\n- Yasalgan ot ham koʻplik, egalik va kelishik qoʻshimchalarini oladi: gulzorlarimizga.\n- -chi va -chilik ni farqlang: paxtachi — shaxs, paxtachilik — soha.\n\n> «Paxtakorlar paxtazorda ishlashdi»: paxtakor (-kor, shaxs), paxtazor (-zor, joy).\n\n## Tekshiruv savollari\n\n- Qaysi qoʻshimchalar shaxs maʼnosini bildiruvchi ot yasaydi?\n- -zor va -xona qoʻshimchalari qanday maʼno beradi?\n- Feʼldan ot yasovchi qoʻshimchalarga misol keltiring.\n\n## Amaliy topshiriq\n\n«Kasblar» mavzusidagi dars uchun -chi, -kor, -bon qoʻshimchalari bilan yasalgan oltita ot tanlang va har biriga bitta topishmoq yoki rasmli kartochka tayyorlang.\n\n## Koʻp uchraydigan xatolar\n\n- -chi va -chilik qoʻshimchalarini aralashtirish: «paxtachilik» — kishi emas, soha.\n- Koʻplik qoʻshimchasi -lar ni ot yasovchi deb hisoblash: «gullar» — yangi soʻz emas.\n- Yasama otning oʻzagini notoʻgʻri ajratish: «bilim» — bil- + -im.\n\n## Keyingi mavzu\n\nKeyingi mavzuda sifat yasovchi qoʻshimchalar oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-06-02-Q01",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Qoʻshimchani u yordamida yasalgan otga moslang.",
+          "pairs": [
+            [
+              "-zor",
+              "olmazor"
+            ],
+            [
+              "-kor",
+              "paxtakor"
+            ],
+            [
+              "-dosh",
+              "sinfdosh"
+            ],
+            [
+              "-xona",
+              "oshxona"
+            ],
+            [
+              "-bon",
+              "bogʻbon"
+            ]
+          ],
+          "distractors": [
+            "kitoblar"
+          ],
+          "difficulty": 1,
+          "explanation": "Olmazor (olma + -zor), paxtakor (paxta + -kor), sinfdosh (sinf + -dosh), oshxona (osh + -xona), bogʻbon (bogʻ + -bon). Kitoblar — yasama soʻz emas, -lar shakl yasovchi."
+        },
+        {
+          "code": "L-06-02-Q02",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi soʻz joy maʼnosini bildiruvchi qoʻshimcha bilan yasalgan?",
+          "options": [
+            "baliqchi",
+            "gulzor",
+            "doʻstlik",
+            "sinfdosh"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 1,
+          "explanation": "-zor oʻsimlik koʻp oʻsadigan joyni bildiradi: gulzor. -chi — shaxs, -lik — mavhum tushuncha, -dosh — sheriklik."
+        },
+        {
+          "code": "L-06-02-Q03",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "Boʻsh joylarga mos ot yasovchi qoʻshimchani yozing: Sport___ — sport bilan shugʻullanuvchi kishi. Doʻst___ — doʻstlar orasidagi munosabat.",
+          "blanks": [
+            [
+              "chi",
+              "-chi"
+            ],
+            [
+              "lik",
+              "-lik"
+            ]
+          ],
+          "difficulty": 1,
+          "explanation": "Sportchi (-chi, shaxs), doʻstlik (-lik, mavhum tushuncha)."
+        },
+        {
+          "code": "L-06-02-Q04",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Shaxsni bildiruvchi yasama otlarni belgilang.",
+          "options": [
+            "ijodkor",
+            "ustaxona",
+            "vatandosh",
+            "darvozabon",
+            "yaxshilik"
+          ],
+          "correct": [
+            0,
+            2,
+            3
+          ],
+          "difficulty": 2,
+          "explanation": "Ijodkor (-kor), vatandosh (-dosh), darvozabon (-bon) — shaxs. Ustaxona — joy, yaxshilik — mavhum tushuncha."
+        },
+        {
+          "code": "L-06-02-Q05",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Yasama otlarni belgilang.",
+          "markup": "*Bogʻbon* erta tongda *gulzorga* suv quydi",
+          "difficulty": 2,
+          "explanation": "Bogʻbon (bogʻ + -bon) va gulzorga (gul + -zor + -ga) — yasama otlar. Tong, suv — tub otlar."
+        },
+        {
+          "code": "L-06-02-Q06",
+          "audience": "practice",
+          "kind": "text",
+          "prompt": "«Bilmoq» feʼlidan -im qoʻshimchasi bilan yasalgan otni yozing.",
+          "accepted": [
+            "bilim"
+          ],
+          "difficulty": 2,
+          "explanation": "Bil- + -im = bilim. -im qoʻshimchasi feʼldan ot yasaydi."
+        },
+        {
+          "code": "L-06-02-Q07",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi qatorda faqat ot yasovchi qoʻshimchalar berilgan?",
+          "options": [
+            "-chi, -zor, -xona",
+            "-roq, -zor, -kor",
+            "-chi, -lar, -dosh",
+            "-ga, -bon, -kor"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 3,
+          "explanation": "-roq (qiyosiy daraja), -lar (koʻplik), -ga (kelishik) — shakl yasovchi qoʻshimchalar. -chi, -zor, -xona — ot yasovchilar."
+        },
+        {
+          "code": "L-06-02-Q08",
+          "audience": "test",
+          "kind": "single",
+          "prompt": "«Paxtachilik» soʻzi qaysi maʼnoni bildiradi?",
+          "options": [
+            "paxta yetishtiruvchi kishi",
+            "paxta ekiladigan joy",
+            "paxta yetishtirish sohasi",
+            "paxtadan tayyorlangan buyum"
+          ],
+          "correct": [
+            2
+          ],
+          "difficulty": 2,
+          "explanation": "-chilik soha, mashgʻulot nomini yasaydi: paxtachilik — paxta yetishtirish sohasi. Kishi — paxtakor, joy — paxtazor."
+        },
+        {
+          "code": "L-06-02-Q09",
+          "audience": "test",
+          "kind": "text",
+          "prompt": "«Darvoza» soʻzidan darvozani qoʻriqlovchi kishini bildiruvchi yasama otni yozing.",
+          "accepted": [
+            "darvozabon"
+          ],
+          "difficulty": 3,
+          "explanation": "Darvoza + -bon = darvozabon. -bon qoʻshimchasi qoʻriqlovchi, parvarishlovchi shaxsni bildiradi."
+        }
+      ],
+      "test": {
+        "code": "L-06-02-T01",
+        "title": "Mavzu testi: Ot yasovchi qoʻshimchalar",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-06-02-Q01",
+          "L-06-02-Q02",
+          "L-06-02-Q03",
+          "L-06-02-Q04",
+          "L-06-02-Q05",
+          "L-06-02-Q06",
+          "L-06-02-Q07",
+          "L-06-02-Q08",
+          "L-06-02-Q09"
+        ]
+      }
+    },
+    {
+      "code": "L-06-03",
+      "position": 3,
+      "title": "Sifat yasovchi qoʻshimchalar",
+      "objective": "Talaba sifat yasovchi qoʻshimchalar (-li, -siz, -chan, -gi/-ki, -iy/-viy) va old qoʻshimchalar (ser-, be-, no-, ba-) bilan yasalgan sifatlarni aniqlaydi, ularning maʼnosini izohlaydi va toʻgʻri yozadi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nSifatlar nutqni boʻyoqdor qiladi. Oʻquvchi «tuzli — tuzsiz», «aqlli — aqlsiz» kabi juftliklarni tuzish orqali qoʻshimchaning maʼnosini tez oʻzlashtiradi.\n\n## Nazariya\n\nSifat yasovchi qoʻshimchalar ot va boshqa soʻzlardan sifat hosil qiladi. Yasalgan sifat qanday? qanaqa? soʻroqlariga javob beradi.\n\nSifat ikki xil qoʻshimcha bilan yasaladi: soʻz oxiriga qoʻshiladigan qoʻshimchalar (-li, -siz, -chan, -gi, -iy) va soʻz oldiga qoʻshiladigan old qoʻshimchalar (ser-, be-, no-, ba-). Old qoʻshimchali sifatlar qoʻshib yoziladi: beodob, noaniq.\n\n## Qoidalar va misollar\n\n| Qoʻshimcha | Maʼnosi | Misollar |\n|---|---|---|\n| -li | belgiga egalik | aqlli, kuchli, tuzli |\n| -siz | belgining yoʻqligi | aqlsiz, tuzsiz, suvsiz |\n| -chan | belgiga moyillik | ishchan, uyatchan |\n| -gi, -ki | payt yoki oʻrin belgisi | kuzgi, kechki, ichki |\n| -iy, -viy | sohaga oidlik | ilmiy, tarixiy, kimyoviy |\n| ser- | belgining koʻpligi | serhosil, sersuv |\n| be- | belgining yoʻqligi | beodob, bemaza |\n| no- | inkor | noaniq, nomaʼlum |\n| ba- | belgiga egalik | badavlat, baquvvat |\n\n- -li va -siz koʻpincha zid maʼnoli juftlik hosil qiladi: tuzli — tuzsiz, kuchli — kuchsiz.\n- «Aql» soʻziga -li qoʻshilganda ikkita l yoziladi: aqlli.\n\n> «Ishchan dehqon serhosil dalada ishladi»: ishchan (ish + -chan), serhosil (ser- + hosil).\n\n## Tekshiruv savollari\n\n- Qaysi qoʻshimchalar belgining yoʻqligini bildiradi?\n- Old qoʻshimchalarga misol keltiring.\n- «Aqlli» soʻzi nega ikkita l bilan yoziladi?\n\n## Amaliy topshiriq\n\n«Kuz» mavzusidagi matn uchun -li, -siz, -gi qoʻshimchalari va ser- old qoʻshimchasi bilan yasalgan sakkizta sifat tanlang. Ular ishtirokida oʻquvchilar uchun 4–5 gapli namunaviy matn tuzing.\n\n## Koʻp uchraydigan xatolar\n\n- «Aqli», «aql li» deb yozish: toʻgʻrisi aqlli.\n- Old qoʻshimchali soʻzni ajratib yozish: «be odob» emas, beodob.\n- Yasama sifatni oʻzakdagi soʻz bilan aralashtirish: «aql» — ot, «aqlli» — sifat.\n\n## Keyingi mavzu\n\nKeyingi mavzuda feʼl va ravish yasovchi qoʻshimchalar oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-06-03-Q01",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi soʻz -li qoʻshimchasi bilan yasalgan sifat?",
+          "options": [
+            "kuchli",
+            "kuchsiz",
+            "kuchaymoq",
+            "kuch"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 1,
+          "explanation": "Kuch + -li = kuchli. Kuchsiz -siz bilan yasalgan, kuchaymoq — feʼl, kuch — ot."
+        },
+        {
+          "code": "L-06-03-Q02",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Sifatni uning yasovchi qoʻshimchasiga moslang.",
+          "pairs": [
+            [
+              "serhosil",
+              "ser-"
+            ],
+            [
+              "beodob",
+              "be-"
+            ],
+            [
+              "noaniq",
+              "no-"
+            ],
+            [
+              "ishchan",
+              "-chan"
+            ],
+            [
+              "ilmiy",
+              "-iy"
+            ],
+            [
+              "kuzgi",
+              "-gi"
+            ]
+          ],
+          "distractors": [
+            "-zor"
+          ],
+          "difficulty": 2,
+          "explanation": "Serhosil (ser-), beodob (be-), noaniq (no-), ishchan (-chan), ilmiy (-iy), kuzgi (-gi). -zor — ot yasovchi."
+        },
+        {
+          "code": "L-06-03-Q03",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "Zid maʼnoli sifat hosil qiling: tuzli — tuz___, aqlsiz — aql___.",
+          "blanks": [
+            [
+              "siz",
+              "-siz"
+            ],
+            [
+              "li",
+              "-li"
+            ]
+          ],
+          "difficulty": 1,
+          "explanation": "Tuzli — tuzsiz, aqlsiz — aqlli: -li belgiga egalikni, -siz belgining yoʻqligini bildiradi."
+        },
+        {
+          "code": "L-06-03-Q04",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Belgining yoʻqligini bildiruvchi sifatlarni belgilang.",
+          "options": [
+            "suvsiz",
+            "beodob",
+            "serhosil",
+            "badavlat",
+            "bemaza"
+          ],
+          "correct": [
+            0,
+            1,
+            4
+          ],
+          "difficulty": 2,
+          "explanation": "-siz va be- belgining yoʻqligini bildiradi: suvsiz, beodob, bemaza. Ser- va ba- esa belgining borligini bildiradi."
+        },
+        {
+          "code": "L-06-03-Q05",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi soʻz toʻgʻri yozilgan?",
+          "options": [
+            "aqli",
+            "aqlli",
+            "aql li",
+            "aqllli"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 2,
+          "explanation": "Aql + -li = aqlli: oʻzakdagi l va qoʻshimchadagi l saqlanadi."
+        },
+        {
+          "code": "L-06-03-Q06",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Yasama sifatlarni belgilang.",
+          "markup": "*Ishchan* dehqon *serhosil* dalada *kuzgi* ishlarni tugatdi",
+          "difficulty": 2,
+          "explanation": "Ishchan (-chan), serhosil (ser-), kuzgi (-gi) — yasama sifatlar. Dehqon, dala — otlar, tugatdi — feʼl."
+        },
+        {
+          "code": "L-06-03-Q07",
+          "audience": "practice",
+          "kind": "text",
+          "prompt": "«Kimyo» soʻzidan -viy qoʻshimchasi bilan yasalgan sifatni yozing.",
+          "accepted": [
+            "kimyoviy"
+          ],
+          "difficulty": 3,
+          "explanation": "Unli bilan tugagan soʻzga -viy shakli qoʻshiladi: kimyo + -viy = kimyoviy."
+        },
+        {
+          "code": "L-06-03-Q08",
+          "audience": "test",
+          "kind": "single",
+          "prompt": "Qaysi qatorda faqat old qoʻshimcha bilan yasalgan sifatlar berilgan?",
+          "options": [
+            "beodob, noaniq, serhosil",
+            "beodob, aqlli, kuzgi",
+            "ilmiy, noaniq, sersuv",
+            "badavlat, ishchan, bemaza"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 3,
+          "explanation": "Be-, no-, ser- — old qoʻshimchalar. Aqlli, kuzgi, ilmiy, ishchan soʻzlari esa soʻz oxiriga qoʻshiladigan qoʻshimchalar bilan yasalgan."
+        },
+        {
+          "code": "L-06-03-Q09",
+          "audience": "test",
+          "kind": "text",
+          "prompt": "«Hosil» soʻziga «hosili koʻp» maʼnosini beruvchi old qoʻshimchani qoʻshib sifat yasang.",
+          "accepted": [
+            "serhosil"
+          ],
+          "difficulty": 2,
+          "explanation": "Ser- old qoʻshimchasi belgining koʻpligini bildiradi: serhosil."
+        }
+      ],
+      "test": {
+        "code": "L-06-03-T01",
+        "title": "Mavzu testi: Sifat yasovchi qoʻshimchalar",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-06-03-Q01",
+          "L-06-03-Q02",
+          "L-06-03-Q03",
+          "L-06-03-Q04",
+          "L-06-03-Q05",
+          "L-06-03-Q06",
+          "L-06-03-Q07",
+          "L-06-03-Q08",
+          "L-06-03-Q09"
+        ]
+      }
+    },
+    {
+      "code": "L-06-04",
+      "position": 4,
+      "title": "Feʼl va ravish yasovchi qoʻshimchalar",
+      "objective": "Talaba ot va sifatdan feʼl yasovchi (-la, -lash, -ay, -ar, -sira) va ravish yasovchi (-cha, -larcha, -lab) qoʻshimchalarni aniqlaydi va soʻzning yasalish yoʻlini tushuntira oladi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\n«Ishla», «tozala», «koʻpaydi» kabi feʼllar boshlangʻich sinf matnlarida tez-tez uchraydi. Ularning qaysi soʻzdan yasalganini koʻrsatish oʻquvchining lugʻatini boyitadi va imloni mustahkamlaydi.\n\n## Nazariya\n\nFeʼl yasovchi qoʻshimchalar ot, sifat va boshqa soʻzlardan feʼl hosil qiladi: ish → ishla(moq), toza → tozala(moq), koʻp → koʻpay(moq). Yasalgan feʼl lugʻatda -moq qoʻshimchasi bilan beriladi: ishlamoq.\n\nRavish yasovchi qoʻshimchalar harakatning belgisini bildiruvchi soʻz hosil qiladi: oʻzbek → oʻzbekcha (gapirmoq), qahramon → qahramonlarcha (kurashmoq), kun → kunlab (kutmoq). Yasalgan ravish qanday? qay tarzda? qancha vaqt? soʻroqlariga javob beradi.\n\n## Qoidalar va misollar\n\n| Qoʻshimcha | Turkum | Misollar |\n|---|---|---|\n| -la | feʼl | ishlamoq, tuzlamoq, tozalamoq |\n| -lash | feʼl | doʻstlashmoq, yaqinlashmoq |\n| -ay | feʼl | koʻpaymoq, kuchaymoq |\n| -ar | feʼl | koʻkarmoq, oqarmoq |\n| -sira | feʼl | suvsiramoq |\n| -cha | ravish | oʻzbekcha, yangicha |\n| -larcha | ravish | qahramonlarcha, doʻstlarcha |\n| -lab | ravish | kunlab, oylab |\n\n- Feʼl yasovchi qoʻshimcha oʻzakdan keyin, -moq dan oldin keladi: ish + -la + -moq.\n- -cha qoʻshimchasi ravish yasaganda harakatning tarzini bildiradi: oʻzbekcha gapirmoq.\n\n> «Bahorda dalalar koʻkardi»: koʻkar- = koʻk (sifat) + -ar (feʼl yasovchi).\n\n## Tekshiruv savollari\n\n- Qaysi qoʻshimchalar otdan feʼl yasaydi?\n- -lab qoʻshimchasi bilan yasalgan ravishlarga misol keltiring.\n- Yasama feʼlning tarkibi qanday ajratiladi?\n\n## Amaliy topshiriq\n\n«Bahor» mavzusidagi matndan yasama feʼl va ravishlarni toping. Har birining qaysi soʻzdan va qaysi qoʻshimcha bilan yasalganini jadvalga yozing.\n\n## Koʻp uchraydigan xatolar\n\n- «Ishlamoq» feʼlini tub feʼl deb hisoblash: u ish + -la dan yasalgan.\n- -moq qoʻshimchasini feʼl yasovchi deb hisoblash: -moq feʼlning lugʻatdagi shaklini koʻrsatadi.\n- -cha qoʻshimchali har bir soʻzni ravish deb hisoblash: «qushcha» — ot.\n\n## Keyingi mavzu\n\nKeyingi mavzuda qoʻshma, juft va takroriy soʻzlar hamda ularning imlosi oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-06-04-Q01",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "«Ishlamoq» feʼli qaysi qoʻshimcha yordamida yasalgan?",
+          "options": [
+            "-moq",
+            "-la",
+            "-ish",
+            "-lam"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 1,
+          "explanation": "Ish (ot) + -la (feʼl yasovchi) = ishla-. -moq feʼlning lugʻatdagi shaklini koʻrsatadi, u feʼl yasamaydi."
+        },
+        {
+          "code": "L-06-04-Q02",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Yasama feʼlni u yasalgan soʻzga moslang.",
+          "pairs": [
+            [
+              "koʻkarmoq",
+              "koʻk"
+            ],
+            [
+              "koʻpaymoq",
+              "koʻp"
+            ],
+            [
+              "doʻstlashmoq",
+              "doʻst"
+            ],
+            [
+              "tozalamoq",
+              "toza"
+            ],
+            [
+              "suvsiramoq",
+              "suv"
+            ]
+          ],
+          "distractors": [
+            "koʻz"
+          ],
+          "difficulty": 2,
+          "explanation": "Koʻk + -ar, koʻp + -ay, doʻst + -lash, toza + -la, suv + -sira."
+        },
+        {
+          "code": "L-06-04-Q03",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "Boʻsh joylarga feʼl yasovchi qoʻshimchani yozing: Bahorda daraxtlar koʻk___di. Bolalar tez doʻst___ib ketishdi.",
+          "blanks": [
+            [
+              "ar",
+              "-ar"
+            ],
+            [
+              "lash",
+              "-lash"
+            ]
+          ],
+          "difficulty": 2,
+          "explanation": "Koʻk + -ar + -di = koʻkardi; doʻst + -lash + -ib = doʻstlashib."
+        },
+        {
+          "code": "L-06-04-Q04",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Yasama ravishlarni belgilang.",
+          "options": [
+            "oʻzbekcha",
+            "qahramonlarcha",
+            "kunlab",
+            "kitoblar",
+            "tez"
+          ],
+          "correct": [
+            0,
+            1,
+            2
+          ],
+          "difficulty": 2,
+          "explanation": "Oʻzbekcha (-cha), qahramonlarcha (-larcha), kunlab (-lab) — yasama ravishlar. Tez — tub ravish, kitoblar — ot."
+        },
+        {
+          "code": "L-06-04-Q05",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Yasama feʼllarni belgilang.",
+          "markup": "Bahorda dalalar *koʻkardi* qushlar *koʻpaydi* bogʻbonlar koʻp *ishladi*",
+          "difficulty": 2,
+          "explanation": "Koʻkardi (koʻk + -ar), koʻpaydi (koʻp + -ay), ishladi (ish + -la) — yasama feʼllar. Bogʻbonlar — yasama ot, feʼl emas."
+        },
+        {
+          "code": "L-06-04-Q06",
+          "audience": "practice",
+          "kind": "text",
+          "prompt": "«Oq» sifatidan -ar qoʻshimchasi bilan yasalgan feʼlni -moq shaklida yozing.",
+          "accepted": [
+            "oqarmoq"
+          ],
+          "difficulty": 2,
+          "explanation": "Oq + -ar + -moq = oqarmoq."
+        },
+        {
+          "code": "L-06-04-Q07",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi soʻzda -cha ravish yasovchi qoʻshimcha?",
+          "options": [
+            "oʻzbekcha",
+            "qushcha",
+            "uycha",
+            "gulcha"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 2,
+          "explanation": "Oʻzbekcha (oʻzbekcha gapirmoq) harakatning tarzini bildiradi — ravish. Qushcha, uycha, gulcha — kichraytirish maʼnosidagi otlar."
+        },
+        {
+          "code": "L-06-04-Q08",
+          "audience": "test",
+          "kind": "single",
+          "prompt": "Qaysi feʼl otdan yasalgan?",
+          "options": [
+            "ishlamoq",
+            "oqarmoq",
+            "tozalamoq",
+            "koʻpaymoq"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 2,
+          "explanation": "Ishlamoq — ish (ot) + -la. Oqarmoq — oq, tozalamoq — toza (sifatlar); koʻpaymoq — koʻp soʻzidan yasalgan."
+        },
+        {
+          "code": "L-06-04-Q09",
+          "audience": "test",
+          "kind": "single",
+          "prompt": "«Qahramonlarcha» soʻzi haqida qaysi fikr toʻgʻri?",
+          "options": [
+            "Ot, unda -lar koʻplik qoʻshimchasi bor",
+            "Ravish, -larcha ravish yasovchi qoʻshimchasi bilan yasalgan",
+            "Sifat, -cha sifat yasovchi qoʻshimchasi bilan yasalgan",
+            "Feʼl, -la feʼl yasovchi qoʻshimchasi bilan yasalgan"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 3,
+          "explanation": "Qahramonlarcha (qahramonlarcha kurashmoq) harakatning tarzini bildiradi; -larcha — bir butun ravish yasovchi qoʻshimcha."
+        }
+      ],
+      "test": {
+        "code": "L-06-04-T01",
+        "title": "Mavzu testi: Feʼl va ravish yasovchi qoʻshimchalar",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-06-04-Q01",
+          "L-06-04-Q02",
+          "L-06-04-Q03",
+          "L-06-04-Q04",
+          "L-06-04-Q05",
+          "L-06-04-Q06",
+          "L-06-04-Q07",
+          "L-06-04-Q08",
+          "L-06-04-Q09"
+        ]
+      }
+    },
+    {
+      "code": "L-06-05",
+      "position": 5,
+      "title": "Qoʻshma, juft va takroriy soʻzlar: tuzilishi va imlosi",
+      "objective": "Talaba soʻzlarni tuzilishiga koʻra (sodda, qoʻshma, juft, takroriy) farqlaydi va qoʻshma, juft hamda takroriy soʻzlarni imlo qoidalariga muvofiq yozadi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\n«Kungaboqar» qoʻshib, «sotib olmoq» ajratib, «ota-ona» chiziqcha bilan yoziladi. Boshlangʻich sinf oʻquvchisi uchun bu farqlar qiyin, shuning uchun oʻqituvchi soʻzning tuzilishini va unga bogʻliq imlo qoidasini birga tushuntiradi.\n\n## Nazariya\n\nSoʻzlar tuzilishiga koʻra toʻrt turga boʻlinadi.\n\nSodda soʻz bitta oʻzakdan iborat (tub yoki yasama boʻlishi mumkin): gul, gulzor. Qoʻshma soʻz ikki va undan ortiq oʻzakning qoʻshilishidan hosil boʻlib, bitta tushunchani bildiradi: kungaboqar, toshbaqa. Juft soʻz ikki soʻzning juftlashib umumlashgan maʼno bildirishidan hosil boʻladi: ota-ona, katta-kichik. Takroriy soʻz bir soʻzning takrorlanishidan hosil boʻladi: katta-katta, koʻp-koʻp.\n\nJuft soʻzning qismlari maʼnodosh (or-nomus), zid maʼnoli (katta-kichik) yoki bir-biriga yaqin maʼnoli (ota-ona) boʻladi. Ayrim juft soʻzlarning bir qismi alohida qoʻllanmaydi: kiyim-kechak.\n\n## Qoidalar va misollar\n\n| Tur | Imlosi | Misollar |\n|---|---|---|\n| Qoʻshma ot va sifat | qoʻshib yoziladi | kungaboqar, toshbaqa, ochkoʻz, kamgap |\n| Qoʻshma feʼl | ajratib yoziladi | sotib olmoq, yordam bermoq |\n| Qoʻshma son | ajratib yoziladi | oʻn besh, yigirma ikki |\n| Juft soʻz | chiziqcha bilan yoziladi | ota-ona, aka-uka, katta-kichik |\n| Takroriy soʻz | chiziqcha bilan yoziladi | katta-katta, koʻp-koʻp |\n\n- Juft soʻzni soʻz birikmasidan farqlang: juft soʻz qismlari teng huquqli va umumlashgan maʼno beradi.\n- Takroriy soʻzda bir soʻz takrorlanadi, juft soʻzda esa ikki xil soʻz qatnashadi.\n\n> «Ota-onam bozordan katta-katta olmalar sotib olishdi»: ota-ona — juft soʻz, katta-katta — takroriy soʻz, sotib olishdi — qoʻshma feʼl.\n\n## Tekshiruv savollari\n\n- Qoʻshma soʻz bilan juft soʻzning farqi nimada?\n- Qaysi qoʻshma soʻzlar ajratib yoziladi?\n- Takroriy soʻzlar qanday yoziladi?\n\n## Amaliy topshiriq\n\nUchta ertakdan qoʻshma, juft va takroriy soʻzlarni yigʻib, «Qoʻshib — ajratib — chiziqcha bilan» jadvalini tuzing. Jadval asosida oʻquvchilar uchun 10 soʻzli imlo diktanti tayyorlang.\n\n## Koʻp uchraydigan xatolar\n\n- Juft soʻzni chiziqchasiz yozish: «ota ona» emas, ota-ona.\n- Qoʻshma otni ajratib yozish: «kunga boqar» emas, kungaboqar.\n- Qoʻshma feʼl va qoʻshma sonni qoʻshib yozish: «sotibolmoq», «oʻnbesh» emas — sotib olmoq, oʻn besh.\n\n## Keyingi mavzu\n\nKeyingi boʻlimda soʻz turkumlari — morfologiya oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-06-05-Q01",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Soʻzni tuzilishiga koʻra turiga moslang.",
+          "pairs": [
+            [
+              "kungaboqar",
+              "qoʻshma soʻz"
+            ],
+            [
+              "ota-ona",
+              "juft soʻz"
+            ],
+            [
+              "katta-katta",
+              "takroriy soʻz"
+            ],
+            [
+              "gulzor",
+              "sodda soʻz"
+            ]
+          ],
+          "distractors": [],
+          "difficulty": 1,
+          "explanation": "Kungaboqar — ikki oʻzakdan bir tushuncha; ota-ona — ikki soʻz juftlashgan; katta-katta — bir soʻz takrorlangan; gulzor — bitta oʻzakli yasama soʻz, yaʼni sodda soʻz."
+        },
+        {
+          "code": "L-06-05-Q02",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi soʻz toʻgʻri yozilgan?",
+          "options": [
+            "kunga boqar",
+            "kungaboqar",
+            "kunga-boqar",
+            "kun-gaboqar"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 1,
+          "explanation": "Qoʻshma ot qoʻshib yoziladi: kungaboqar."
+        },
+        {
+          "code": "L-06-05-Q03",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Toʻgʻri yozilgan soʻzlarni belgilang.",
+          "options": [
+            "aka-uka",
+            "katta-kichik",
+            "sotib-olmoq",
+            "oʻn-besh",
+            "koʻp-koʻp"
+          ],
+          "correct": [
+            0,
+            1,
+            4
+          ],
+          "difficulty": 2,
+          "explanation": "Juft (aka-uka, katta-kichik) va takroriy (koʻp-koʻp) soʻzlar chiziqcha bilan yoziladi. Qoʻshma feʼl va qoʻshma son ajratib yoziladi: sotib olmoq, oʻn besh."
+        },
+        {
+          "code": "L-06-05-Q04",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "Juft soʻzning ikkinchi qismini yozing: kiyim-___, katta-___ (zid maʼnoli).",
+          "blanks": [
+            [
+              "kechak"
+            ],
+            [
+              "kichik"
+            ]
+          ],
+          "difficulty": 1,
+          "explanation": "Kiyim-kechak (ikkinchi qism alohida qoʻllanmaydi), katta-kichik (zid maʼnoli qismlar)."
+        },
+        {
+          "code": "L-06-05-Q05",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Juft soʻzlarni belgilang.",
+          "markup": "*Aka-uka* bogʻda katta-katta olmalarni *ota-onasiga* terib berishdi",
+          "difficulty": 2,
+          "explanation": "Aka-uka va ota-onasiga — juft soʻzlar (ikki xil soʻz). Katta-katta — takroriy soʻz, terib berishdi — qoʻshma feʼl."
+        },
+        {
+          "code": "L-06-05-Q06",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi qatorda qoʻshma feʼl berilgan?",
+          "options": [
+            "kungaboqar",
+            "sotib olmoq",
+            "ota-ona",
+            "koʻp-koʻp"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 2,
+          "explanation": "Sotib olmoq — ikki feʼldan tuzilgan qoʻshma feʼl, ajratib yoziladi."
+        },
+        {
+          "code": "L-06-05-Q07",
+          "audience": "practice",
+          "kind": "text",
+          "prompt": "«Yigirma» va «ikki» soʻzlaridan tuzilgan qoʻshma sonni toʻgʻri yozing.",
+          "accepted": [
+            "yigirma ikki"
+          ],
+          "difficulty": 2,
+          "explanation": "Qoʻshma sonlar ajratib yoziladi: yigirma ikki."
+        },
+        {
+          "code": "L-06-05-Q08",
+          "audience": "test",
+          "kind": "single",
+          "prompt": "Qaysi qatorda barcha soʻzlar toʻgʻri yozilgan?",
+          "options": [
+            "toshbaqa, ota-ona, sotib olmoq",
+            "tosh baqa, ota-ona, sotib olmoq",
+            "toshbaqa, ota ona, sotibolmoq",
+            "toshbaqa, otaona, sotib olmoq"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 3,
+          "explanation": "Qoʻshma ot qoʻshib (toshbaqa), juft soʻz chiziqcha bilan (ota-ona), qoʻshma feʼl ajratib (sotib olmoq) yoziladi."
+        },
+        {
+          "code": "L-06-05-Q09",
+          "audience": "test",
+          "kind": "multiple",
+          "prompt": "Takroriy soʻzlarni belgilang.",
+          "options": [
+            "katta-katta",
+            "koʻp-koʻp",
+            "katta-kichik",
+            "oʻqib-oʻqib",
+            "aka-uka"
+          ],
+          "correct": [
+            0,
+            1,
+            3
+          ],
+          "difficulty": 2,
+          "explanation": "Takroriy soʻzda bir soʻz takrorlanadi: katta-katta, koʻp-koʻp, oʻqib-oʻqib. Katta-kichik va aka-uka — juft soʻzlar."
+        }
+      ],
+      "test": {
+        "code": "L-06-05-T01",
+        "title": "Mavzu testi: Qoʻshma, juft va takroriy soʻzlar: tuzilishi va imlosi",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-06-05-Q01",
+          "L-06-05-Q02",
+          "L-06-05-Q03",
+          "L-06-05-Q04",
+          "L-06-05-Q05",
+          "L-06-05-Q06",
+          "L-06-05-Q07",
+          "L-06-05-Q08",
+          "L-06-05-Q09"
         ]
       }
     }

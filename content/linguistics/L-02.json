@@ -10,7 +10,7 @@
       "objective": "Talaba unli va undosh tovushlarni farqlaydi, unlilarni lablanishiga koʻra, undoshlarni jarangli–jarangsizligiga koʻra guruhlay oladi.",
       "source_type": "ai",
       "source_ref": "",
-      "body": "## Kirish\n\nSavod oʻrgatish tovushdan boshlanadi. Oʻqituvchi tovushlarni toʻgʻri tasniflay olsa, oʻquvchining talaffuz va imlo xatolarini tez aniqlaydi.\n\n## Nazariya\n\nUnli tovush hosil boʻlganda havo ogʻiz boʻshligʻida toʻsiqqa uchramaydi. Oʻzbek adabiy tilida oltita unli tovush bor: i, e, a, o, u, oʻ.\n\nUndosh tovush hosil boʻlganda havo yoʻlida toʻsiq boʻladi. Undoshlar ovoz ishtirokiga koʻra jarangli va jarangsizga boʻlinadi.\n\n## Qoidalar va misollar\n\n| Belgi | Unlilar |\n|---|---|\n| Lablanmagan | i, e, a |\n| Lablangan | u, oʻ, o |\n\n| Jarangli | Jarangsiz juft |\n|---|---|\n| b | p |\n| d | t |\n| z | s |\n| g | k |\n\n> «Bola» soʻzi: b — undosh, o — unli, l — undosh, a — unli. Ikki unli — ikki boʻgʻin: bo-la.\n\n## Tekshiruv savollari\n\n- Unli va undosh tovush hosil boʻlishida qanday farq bor?\n- Lablangan unlilarni ayting.\n- Jarangli va jarangsiz undoshlarga juft misollar keltiring.\n\n## Amaliy topshiriq\n\n1-sinf oʻquvchisi uchun «bobo» va «popo» kabi soʻzlar orqali b–p tovushlarini farqlashga 3 daqiqalik mashq tuzing.\n\n## Koʻp uchraydigan xatolar\n\n- Harf va tovushni aralashtirish: sh — ikki harf, lekin bitta tovush.\n- Soʻz oxirida jarangsiz talaffuz qilingan undoshni shunday yozish (bu imlo mavzusida koʻriladi).\n\n## Keyingi mavzu\n\nKeyingi boʻlimda talaffuz va yozuv oʻrtasidagi farqlar — orfoepiya va imlo oʻrganiladi.",
+      "body": "## Kirish\n\nSavod oʻrgatish tovushdan boshlanadi. Oʻqituvchi tovushlarni toʻgʻri tasniflay olsa, oʻquvchining talaffuz va imlo xatolarini tez aniqlaydi.\n\n## Nazariya\n\nUnli tovush hosil boʻlganda havo ogʻiz boʻshligʻida toʻsiqqa uchramaydi. Oʻzbek adabiy tilida oltita unli tovush bor: i, e, a, o, u, oʻ.\n\nUndosh tovush hosil boʻlganda havo yoʻlida toʻsiq boʻladi. Undoshlar ovoz ishtirokiga koʻra jarangli va jarangsizga boʻlinadi.\n\n## Qoidalar va misollar\n\n| Belgi | Unlilar |\n|---|---|\n| Lablanmagan | i, e, a |\n| Lablangan | u, oʻ, o |\n\n| Jarangli | Jarangsiz juft |\n|---|---|\n| b | p |\n| d | t |\n| z | s |\n| g | k |\n\n> «Bola» soʻzi: b — undosh, o — unli, l — undosh, a — unli. Ikki unli — ikki boʻgʻin: bo-la.\n\n## Tekshiruv savollari\n\n- Unli va undosh tovush hosil boʻlishida qanday farq bor?\n- Lablangan unlilarni ayting.\n- Jarangli va jarangsiz undoshlarga juft misollar keltiring.\n\n## Amaliy topshiriq\n\n1-sinf oʻquvchisi uchun «bobo» va «popo» kabi soʻzlar orqali b–p tovushlarini farqlashga 3 daqiqalik mashq tuzing.\n\n## Koʻp uchraydigan xatolar\n\n- Harf va tovushni aralashtirish: sh — ikki harf, lekin bitta tovush.\n- Soʻz oxirida jarangsiz talaffuz qilingan undoshni shunday yozish (bu imlo mavzusida koʻriladi).\n\n## Keyingi mavzu\n\nKeyingi mavzuda «Boʻgʻin: boʻgʻinga ajratish va boʻgʻin turlari» oʻrganiladi.",
       "exercises": [
         {
           "code": "L-02-01-Q01",
@@ -85,6 +85,729 @@
           "L-02-01-Q01",
           "L-02-01-Q02",
           "L-02-01-Q03"
+        ]
+      }
+    },
+    {
+      "code": "L-02-02",
+      "position": 2,
+      "title": "Boʻgʻin: boʻgʻinga ajratish va boʻgʻin turlari",
+      "objective": "Talaba soʻzlarni boʻgʻinlarga toʻgʻri ajratadi, boʻgʻinlar sonini unlilar soni orqali aniqlaydi, ochiq va yopiq boʻgʻinlarni farqlay oladi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nBoʻgʻinlab oʻqish savod oʻrgatishning asosiy bosqichi. Oʻquvchi soʻzni boʻgʻinlarga ajrata olsa, uni tez va toʻgʻri oʻqiydi, keyinchalik satrdan satrga toʻgʻri koʻchiradi.\n\n## Nazariya\n\nBoʻgʻin — bir havo zarbi bilan aytiladigan tovush yoki tovushlar birikmasi. Har bir boʻgʻinda bitta unli boʻladi, shuning uchun soʻzda nechta unli boʻlsa, shuncha boʻgʻin boʻladi: bo-la (2), ki-tob (2), oʻ-quv-chi (3).\n\nUnli bilan tugagan boʻgʻin — ochiq boʻgʻin: «bo-la» soʻzida ikkala boʻgʻin ochiq. Undosh bilan tugagan boʻgʻin — yopiq boʻgʻin: «non», «ki-tob» soʻzidagi «tob».\n\nBoʻgʻin bitta unlidan ham iborat boʻlishi mumkin: o-na, a-ka.\n\n## Qoidalar va misollar\n\n| Soʻz | Boʻgʻinlar | Soni | Boʻgʻin turi |\n|---|---|---|---|\n| ona | o-na | 2 | ikkalasi ochiq |\n| maktab | mak-tab | 2 | ikkalasi yopiq |\n| kitob | ki-tob | 2 | ochiq + yopiq |\n| oʻquvchi | oʻ-quv-chi | 3 | ochiq + yopiq + ochiq |\n| oila | o-i-la | 3 | uchalasi ochiq |\n\n- Ikki unli orasidagi bitta undosh keyingi boʻgʻinga oʻtadi: ki-tob, bo-la.\n- Ikki unli orasida ikki undosh kelsa, biri oldingi, biri keyingi boʻgʻinga oʻtadi: mak-tab, daf-tar.\n- Sh va ch bitta tovushni bildiradi, shuning uchun boʻlinmaydi: ki-chik, pi-shiq.\n\n> «Oʻquvchi» soʻzida uchta unli bor: oʻ, u, i. Demak, uch boʻgʻin: oʻ-quv-chi.\n\n## Tekshiruv savollari\n\n- Soʻzdagi boʻgʻinlar sonini qanday tez aniqlash mumkin?\n- Ochiq va yopiq boʻgʻinga misol keltiring.\n- Nima uchun «ki-chik» deb ajratiladi, «kic-hik» emas?\n\n## Amaliy topshiriq\n\n1-sinf uchun qarsak bilan boʻgʻin sanash mashqini tuzing: 8 ta soʻz tanlang (bir, ikki va uch boʻgʻinli), har bir soʻz uchun boʻgʻinlarni va ularning turini (ochiq yoki yopiq) jadvalga yozing.\n\n## Koʻp uchraydigan xatolar\n\n- Boʻgʻinlarni unlilarga qarab emas, harflar soniga qarab ajratish.\n- Sh va ch harf birikmalarini boʻlib yuborish: «kic-hik».\n- Boʻgʻin turini uning boshidagi tovushga qarab aniqlash (boʻgʻin turi oxirgi tovushga qarab aniqlanadi).\n\n## Keyingi mavzu\n\nKeyingi mavzuda urgʻu va uning soʻzdagi oʻrni oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-02-02-Q01",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "«Daftar» soʻzi nechta boʻgʻindan iborat?",
+          "options": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 1,
+          "explanation": "Daftar soʻzida ikkita unli bor (a, a), demak, ikki boʻgʻin: daf-tar."
+        },
+        {
+          "code": "L-02-02-Q02",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi soʻz boʻgʻinlarga toʻgʻri ajratilgan?",
+          "options": [
+            "ki-tob",
+            "kit-ob",
+            "k-itob",
+            "kito-b"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 1,
+          "explanation": "Ikki unli orasidagi bitta undosh keyingi boʻgʻinga oʻtadi: ki-tob."
+        },
+        {
+          "code": "L-02-02-Q03",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Soʻzni boʻgʻinlar soniga moslang.",
+          "pairs": [
+            [
+              "non",
+              "1 boʻgʻin"
+            ],
+            [
+              "qalam",
+              "2 boʻgʻin"
+            ],
+            [
+              "oʻquvchi",
+              "3 boʻgʻin"
+            ],
+            [
+              "kutubxona",
+              "4 boʻgʻin"
+            ]
+          ],
+          "distractors": [
+            "5 boʻgʻin"
+          ],
+          "difficulty": 2,
+          "explanation": "Boʻgʻinlar soni unlilar soniga teng: non (1), qa-lam (2), oʻ-quv-chi (3), ku-tub-xo-na (4)."
+        },
+        {
+          "code": "L-02-02-Q04",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "«Maktab» soʻzini boʻgʻinlarga ajrating: ___-___.",
+          "blanks": [
+            [
+              "mak"
+            ],
+            [
+              "tab"
+            ]
+          ],
+          "difficulty": 2,
+          "explanation": "Ikki unli orasida ikki undosh (k, t) bor: biri oldingi, biri keyingi boʻgʻinga oʻtadi — mak-tab."
+        },
+        {
+          "code": "L-02-02-Q05",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Faqat ochiq boʻgʻinlardan tuzilgan soʻzlarni belgilang.",
+          "markup": "*bola* kitob *ona* maktab *oila* daftar *bobo* qalam",
+          "difficulty": 2,
+          "explanation": "Bo-la, o-na, o-i-la, bo-bo — barcha boʻgʻinlar unli bilan tugaydi. Ki-tob, mak-tab, daf-tar, qa-lam soʻzlarida yopiq boʻgʻin bor."
+        },
+        {
+          "code": "L-02-02-Q06",
+          "audience": "practice",
+          "kind": "text",
+          "prompt": "«Kutubxonachi» soʻzida nechta boʻgʻin bor? Javobni raqam bilan yozing.",
+          "accepted": [
+            "5",
+            "besh"
+          ],
+          "difficulty": 3,
+          "explanation": "Unlilar: u, u, o, a, i — beshta. Boʻgʻinlar: ku-tub-xo-na-chi."
+        },
+        {
+          "code": "L-02-02-Q07",
+          "audience": "practice",
+          "kind": "ordering",
+          "prompt": "«Oʻquvchilar» soʻzining boʻgʻinlarini toʻgʻri tartibda joylashtiring.",
+          "items": [
+            "oʻ",
+            "quv",
+            "chi",
+            "lar"
+          ],
+          "difficulty": 2,
+          "explanation": "Oʻquvchilar: oʻ-quv-chi-lar — toʻrtta unli, toʻrtta boʻgʻin."
+        },
+        {
+          "code": "L-02-02-Q08",
+          "audience": "test",
+          "kind": "single",
+          "prompt": "Qaysi soʻzdagi barcha boʻgʻinlar yopiq?",
+          "options": [
+            "maktab",
+            "kitob",
+            "ona",
+            "oʻquvchi"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 2,
+          "explanation": "Mak-tab: ikkala boʻgʻin undosh bilan tugaydi. Ki-tob, o-na, oʻ-quv-chi soʻzlarida ochiq boʻgʻin bor."
+        },
+        {
+          "code": "L-02-02-Q09",
+          "audience": "test",
+          "kind": "multiple",
+          "prompt": "Ikkinchi boʻgʻini yopiq boʻlgan soʻzlarni belgilang.",
+          "options": [
+            "kitob",
+            "bola",
+            "oʻquvchi",
+            "oila",
+            "kutubxona",
+            "daraxt"
+          ],
+          "correct": [
+            0,
+            2,
+            4,
+            5
+          ],
+          "difficulty": 3,
+          "explanation": "Ki-tob (tob), oʻ-quv-chi (quv), ku-tub-xo-na (tub), da-raxt (raxt) — ikkinchi boʻgʻin undosh bilan tugaydi. Bo-la (la) va o-i-la (i) — ochiq."
+        }
+      ],
+      "test": {
+        "code": "L-02-02-T01",
+        "title": "Mavzu testi: Boʻgʻin: boʻgʻinga ajratish va boʻgʻin turlari",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-02-02-Q01",
+          "L-02-02-Q02",
+          "L-02-02-Q03",
+          "L-02-02-Q04",
+          "L-02-02-Q05",
+          "L-02-02-Q06",
+          "L-02-02-Q07",
+          "L-02-02-Q08",
+          "L-02-02-Q09"
+        ]
+      }
+    },
+    {
+      "code": "L-02-03",
+      "position": 3,
+      "title": "Urgʻu va uning soʻzdagi oʻrni",
+      "objective": "Talaba urgʻuli boʻgʻinni aniqlaydi, oʻzbek tilida urgʻu koʻpincha soʻzning oxirgi boʻgʻiniga tushishini va urgʻu olmaydigan qoʻshimchalarni misollar bilan tushuntira oladi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nToʻgʻri urgʻu bilan oʻqish ifodali oʻqishning shartlaridan biri. Urgʻu notoʻgʻri qoʻyilsa, soʻz gʻalati eshitiladi, baʼzan esa uning maʼnosi oʻzgaradi.\n\n## Nazariya\n\nUrgʻu — soʻzdagi bir boʻgʻinning boshqalariga nisbatan kuchliroq aytilishi. Oʻzbek tilida urgʻu koʻpincha soʻzning oxirgi boʻgʻiniga tushadi: ki-**tob**, mak-**tab**.\n\nSoʻzga qoʻshimcha qoʻshilganda urgʻu odatda yana oxirgi boʻgʻinga koʻchadi: ki-**tob** — ki-tob-**lar** — ki-tob-lar-**da**.\n\nAyrim qoʻshimchalar urgʻu olmaydi. Ular qoʻshilganda urgʻu oʻzidan oldingi boʻgʻinda qoladi:\n\n- inkor qoʻshimchasi -ma: **kel**-ma, **yoz**-ma («yozmang» maʼnosida);\n- soʻroq yuklamasi -mi: ki-**tob**-mi?\n- kesimdagi shaxs-son qoʻshimchalari -man, -san: ta-la-**ba**-man.\n\nUrgʻu baʼzan soʻzlarni farqlaydi: ol-**ma** (meva) — **ol**-ma («olmang» maʼnosida).\n\n## Qoidalar va misollar\n\n| Soʻz | Urgʻuli boʻgʻin | Izoh |\n|---|---|---|\n| kitob | ki-**tob** | oxirgi boʻgʻin |\n| kitoblarda | ki-tob-lar-**da** | urgʻu qoʻshimchaga koʻchgan |\n| kelma | **kel**-ma | -ma urgʻu olmaydi |\n| talabaman | ta-la-**ba**-man | -man urgʻu olmaydi |\n| olma (meva) | ol-**ma** | oxirgi boʻgʻin |\n| olma («olmang») | **ol**-ma | inkor -ma |\n\n> «Ol**ma** yedim» va «**Ol**ma, bu meniki!» — ikki soʻz bir xil yoziladi, ammo urgʻu ularni farqlaydi.\n\n## Tekshiruv savollari\n\n- Oʻzbek tilida urgʻu koʻpincha qaysi boʻgʻinga tushadi?\n- Urgʻu olmaydigan qoʻshimchalarga misol keltiring.\n- Urgʻu soʻz maʼnosini farqlashiga misol keltiring.\n\n## Amaliy topshiriq\n\n2-sinf uchun «Urgʻuli boʻgʻinni qarsak bilan ajrat» mashqini tuzing: 6 ta soʻz tanlang, ulardan ikkitasi -ma inkor qoʻshimchali feʼl boʻlsin. Urgʻuli boʻgʻinni belgilab, javob kalitini yozing.\n\n## Koʻp uchraydigan xatolar\n\n- Urgʻuni har doim birinchi boʻgʻinga qoʻyib oʻqish.\n- Inkor -ma qoʻshimchasini urgʻu bilan aytish: kel-**ma** emas, **kel**-ma.\n- Urgʻuni yozuvda belgilash shart deb oʻylash: oddiy yozuvda urgʻu belgisi qoʻyilmaydi, u lugʻat va darsliklarda koʻrsatilishi mumkin.\n\n## Keyingi mavzu\n\nKeyingi mavzuda tovush hodisalari — tovush tushishi va tovush almashishi oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-02-03-Q01",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Oʻzbek tilida urgʻu koʻpincha soʻzning qaysi boʻgʻiniga tushadi?",
+          "options": [
+            "birinchi",
+            "ikkinchi",
+            "oxirgi",
+            "oxiridan oldingi"
+          ],
+          "correct": [
+            2
+          ],
+          "difficulty": 1,
+          "explanation": "Oʻzbek tilida urgʻu koʻpincha oxirgi boʻgʻinga tushadi: ki-tob, mak-tab."
+        },
+        {
+          "code": "L-02-03-Q02",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "«Maktab» soʻzida urgʻu qaysi boʻgʻinga tushadi?",
+          "options": [
+            "mak",
+            "tab"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 1,
+          "explanation": "Mak-tab: urgʻu oxirgi boʻgʻinga — «tab» ga tushadi."
+        },
+        {
+          "code": "L-02-03-Q03",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi soʻzda urgʻu birinchi boʻgʻinga tushadi?",
+          "options": [
+            "kitob",
+            "daftar",
+            "kelma",
+            "maktablar"
+          ],
+          "correct": [
+            2
+          ],
+          "difficulty": 2,
+          "explanation": "Kelma: inkor -ma urgʻu olmaydi, urgʻu «kel» boʻgʻinida qoladi. Qolgan soʻzlarda urgʻu oxirgi boʻgʻinda."
+        },
+        {
+          "code": "L-02-03-Q04",
+          "audience": "practice",
+          "kind": "text",
+          "prompt": "«Kitoblarda» soʻzida urgʻu tushadigan boʻgʻinni yozing.",
+          "accepted": [
+            "da"
+          ],
+          "difficulty": 2,
+          "explanation": "Qoʻshimcha qoʻshilganda urgʻu oxirgi boʻgʻinga koʻchadi: ki-tob-lar-da."
+        },
+        {
+          "code": "L-02-03-Q05",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "«Olma» soʻzining maʼnosini urgʻuli boʻgʻinga moslang (katta harflar bilan urgʻuli boʻgʻin koʻrsatilgan).",
+          "pairs": [
+            [
+              "olma (meva)",
+              "ol-MA"
+            ],
+            [
+              "olma («olmang» maʼnosida)",
+              "OL-ma"
+            ]
+          ],
+          "distractors": [
+            "urgʻu yoʻq"
+          ],
+          "difficulty": 2,
+          "explanation": "Meva nomida urgʻu oxirgi boʻgʻinda: ol-MA. Inkor -ma urgʻu olmaydi: OL-ma."
+        },
+        {
+          "code": "L-02-03-Q06",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Urgʻu olmaydigan qoʻshimchalarni belgilang.",
+          "options": [
+            "-lar (koʻplik)",
+            "-ma (inkor)",
+            "-mi (soʻroq yuklamasi)",
+            "-da (oʻrin-payt kelishigi)",
+            "-man (kesimdagi shaxs-son)"
+          ],
+          "correct": [
+            1,
+            2,
+            4
+          ],
+          "difficulty": 3,
+          "explanation": "Inkor -ma, soʻroq -mi va kesimdagi -man urgʻu olmaydi. -lar va -da qoʻshilganda urgʻu ularga koʻchadi: kitoblar, kitobda."
+        },
+        {
+          "code": "L-02-03-Q07",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Urgʻu oxirgi boʻgʻinga tushmaydigan soʻzlarni belgilang.",
+          "markup": "kitob *kelma* daftar *borma* oʻquvchilar *talabaman* maktabda",
+          "difficulty": 3,
+          "explanation": "Kelma, borma — inkor -ma urgʻu olmaydi; talabaman — -man urgʻu olmaydi (ta-la-ba-man). Qolgan soʻzlarda urgʻu oxirgi boʻgʻinda."
+        },
+        {
+          "code": "L-02-03-Q08",
+          "audience": "test",
+          "kind": "single",
+          "prompt": "«Yozma» soʻzi «yozmang» maʼnosida ishlatilganda urgʻu qaysi boʻgʻinga tushadi?",
+          "options": [
+            "yoz",
+            "ma"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 2,
+          "explanation": "Inkor -ma urgʻu olmaydi, urgʻu oʻzak boʻgʻinida qoladi: YOZ-ma."
+        },
+        {
+          "code": "L-02-03-Q09",
+          "audience": "test",
+          "kind": "single",
+          "prompt": "Qaysi qatorda urgʻuli boʻgʻin toʻgʻri koʻrsatilgan (katta harflar bilan)?",
+          "options": [
+            "ki-TOB-lar",
+            "ta-la-ba-MAN",
+            "KEL-ma",
+            "MAK-tab"
+          ],
+          "correct": [
+            2
+          ],
+          "difficulty": 3,
+          "explanation": "KEL-ma — toʻgʻri: inkor -ma urgʻu olmaydi. Toʻgʻri shakllar: ki-tob-LAR, ta-la-BA-man, mak-TAB."
+        }
+      ],
+      "test": {
+        "code": "L-02-03-T01",
+        "title": "Mavzu testi: Urgʻu va uning soʻzdagi oʻrni",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-02-03-Q01",
+          "L-02-03-Q02",
+          "L-02-03-Q03",
+          "L-02-03-Q04",
+          "L-02-03-Q05",
+          "L-02-03-Q06",
+          "L-02-03-Q07",
+          "L-02-03-Q08",
+          "L-02-03-Q09"
+        ]
+      }
+    },
+    {
+      "code": "L-02-04",
+      "position": 4,
+      "title": "Tovush hodisalari: tovush tushishi va tovush almashishi",
+      "objective": "Talaba qoʻshimcha qoʻshilganda yuz beradigan tovush tushishi hamda k–g, q–gʻ almashinuvini aniqlaydi va ularning yozuvda qanday aks etishini misollar bilan tushuntira oladi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\n«Burun» soʻziga -i qoʻshilsa, «buruni» emas, «burni» boʻladi; «yurak» soʻziga -i qoʻshilsa — «yuragi». Oʻquvchi bunday oʻzgarishlarni bilmasa, «buruni», «yuraki» deb yozadi. Bu mavzu shunday hodisalarni tushuntiradi.\n\n## Nazariya\n\nTovush tushishi. Ayrim ikki boʻgʻinli soʻzlarga unli bilan boshlanadigan qoʻshimcha qoʻshilganda ikkinchi boʻgʻindagi unli tushib qoladi: burun — burni, ogʻiz — ogʻzi, oʻgʻil — oʻgʻli, shahar — shahri, singil — singlim, koʻngil — koʻngli. Bu oʻzgarish yozuvda ham aks etadi.\n\nTovush almashishi. Koʻp boʻgʻinli soʻzlar oxiridagi k va q unli bilan boshlanadigan qoʻshimcha oldidan g va gʻ ga almashadi: yurak — yuragi, tilak — tilagim, qishloq — qishlogʻi, tuproq — tuprogʻi.\n\nBir boʻgʻinli soʻzlarda bu almashish odatda boʻlmaydi: tok — toki, xalq — xalqi. Arab tilidan oʻzlashgan ayrim soʻzlarda ham k, q saqlanadi: huquq — huquqi, ishtirok — ishtiroki.\n\nUndosh bilan boshlanadigan qoʻshimcha (-lar, -da, -dan) qoʻshilganda bu hodisalar yuz bermaydi: burunlar, yurakda, qishloqdan.\n\n## Qoidalar va misollar\n\n| Hodisa | Asos | Qoʻshimcha qoʻshilgandan keyin |\n|---|---|---|\n| Tovush tushishi | burun | burni |\n| Tovush tushishi | ogʻiz | ogʻzi |\n| Tovush tushishi | oʻgʻil | oʻgʻli |\n| Tovush almashishi (k → g) | yurak | yuragi |\n| Tovush almashishi (q → gʻ) | qishloq | qishlogʻi |\n| Almashmaydi (bir boʻgʻinli) | xalq | xalqi |\n\n> «Ogʻiz» → «ogʻzim»: ikkinchi boʻgʻindagi i tushdi. «Tilak» → «tilagim»: k tovushi g ga almashdi.\n\n## Tekshiruv savollari\n\n- Tovush tushishi qachon yuz beradi? Misol keltiring.\n- Qaysi soʻzlarda k va q tovushlari g va gʻ ga almashadi?\n- Nima uchun «qishloqlar» soʻzida q almashmaydi?\n\n## Amaliy topshiriq\n\n3-sinf uchun «Soʻzni oʻzgartir» kartochkalarini tuzing: 6 ta soʻz (burun, ogʻiz, oʻgʻil, yurak, tilak, qishloq) va ularga -im qoʻshib yozish topshirigʻi. Toʻgʻri javoblarni kalit sifatida yozing.\n\n## Koʻp uchraydigan xatolar\n\n- «Buruni», «ogʻizi», «oʻgʻili» deb yozish.\n- «Yuraki», «qishloqi» deb yozish.\n- Bir boʻgʻinli soʻzlarda ham almashtirish: «xalgʻi» emas, «xalqi».\n\n## Keyingi mavzu\n\nKeyingi mavzuda soʻzning toʻliq fonetik tahlili oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-02-04-Q01",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "«Burun» soʻziga -i qoʻshimchasi qoʻshilganda qanday yoziladi?",
+          "options": [
+            "buruni",
+            "burni",
+            "burunni",
+            "burini"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 1,
+          "explanation": "Unli bilan boshlanadigan qoʻshimcha qoʻshilganda ikkinchi boʻgʻindagi u tushadi: burni."
+        },
+        {
+          "code": "L-02-04-Q02",
+          "audience": "practice",
+          "kind": "text",
+          "prompt": "«Yurak» soʻziga -im qoʻshimchasini qoʻshib yozing.",
+          "accepted": [
+            "yuragim"
+          ],
+          "difficulty": 1,
+          "explanation": "Koʻp boʻgʻinli soʻz oxiridagi k unli bilan boshlanadigan qoʻshimcha oldidan g ga almashadi: yuragim."
+        },
+        {
+          "code": "L-02-04-Q03",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Oʻzgarishni tovush hodisasiga moslang.",
+          "pairs": [
+            [
+              "ogʻiz → ogʻzi",
+              "tovush tushishi"
+            ],
+            [
+              "tilak → tilagi",
+              "tovush almashishi"
+            ],
+            [
+              "shahar → shahri",
+              "tovush tushishi"
+            ],
+            [
+              "tuproq → tuprogʻi",
+              "tovush almashishi"
+            ],
+            [
+              "xalq → xalqi",
+              "oʻzgarish yoʻq"
+            ]
+          ],
+          "distractors": [],
+          "difficulty": 2,
+          "explanation": "Ogʻzi, shahri — unli tushgan. Tilagi, tuprogʻi — k, q almashgan. Xalq — bir boʻgʻinli, oʻzgarmaydi."
+        },
+        {
+          "code": "L-02-04-Q04",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "Qoʻshimchani qoʻshib yozing: qishloq + -i = ___, singil + -im = ___.",
+          "blanks": [
+            [
+              "qishlogʻi"
+            ],
+            [
+              "singlim"
+            ]
+          ],
+          "difficulty": 2,
+          "explanation": "Qishloq — q gʻ ga almashadi: qishlogʻi. Singil — ikkinchi boʻgʻindagi i tushadi: singlim."
+        },
+        {
+          "code": "L-02-04-Q05",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Unli bilan boshlanadigan qoʻshimcha qoʻshilganda ikkinchi boʻgʻindagi unlisi tushib qoladigan soʻzlarni belgilang.",
+          "options": [
+            "burun",
+            "kitob",
+            "oʻgʻil",
+            "daftar",
+            "koʻngil",
+            "qalam"
+          ],
+          "correct": [
+            0,
+            2,
+            4
+          ],
+          "difficulty": 2,
+          "explanation": "Burni, oʻgʻli, koʻngli — unli tushadi. Kitobi, daftari, qalami — oʻzgarmaydi."
+        },
+        {
+          "code": "L-02-04-Q06",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Imlosi xato boʻlgan soʻzlarni belgilang.",
+          "markup": "*buruni* *yuraki* oʻgʻli qishlogʻi *ogʻizi* xalqi",
+          "difficulty": 2,
+          "explanation": "Toʻgʻri shakllar: burni, yuragi, ogʻzi. Oʻgʻli, qishlogʻi, xalqi toʻgʻri yozilgan."
+        },
+        {
+          "code": "L-02-04-Q07",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi soʻzga -i qoʻshimchasi qoʻshilganda oxirgi undosh almashmaydi?",
+          "options": [
+            "tilak",
+            "tuproq",
+            "huquq",
+            "yurak"
+          ],
+          "correct": [
+            2
+          ],
+          "difficulty": 3,
+          "explanation": "Huquq — arab tilidan oʻzlashgan soʻz: huquqi. Tilak — tilagi, tuproq — tuprogʻi, yurak — yuragi."
+        },
+        {
+          "code": "L-02-04-Q08",
+          "audience": "test",
+          "kind": "text",
+          "prompt": "«Oʻgʻil» soʻziga -im qoʻshimchasini qoʻshib yozing.",
+          "accepted": [
+            "oʻgʻlim"
+          ],
+          "difficulty": 2,
+          "explanation": "Ikkinchi boʻgʻindagi i tushadi: oʻgʻlim."
+        },
+        {
+          "code": "L-02-04-Q09",
+          "audience": "test",
+          "kind": "multiple",
+          "prompt": "Toʻgʻri yozilgan shakllarni belgilang.",
+          "options": [
+            "tilagi",
+            "qishloqi",
+            "ogʻzim",
+            "xalgʻi",
+            "shahri",
+            "yurakda"
+          ],
+          "correct": [
+            0,
+            2,
+            4,
+            5
+          ],
+          "difficulty": 3,
+          "explanation": "Tilagi (k → g), ogʻzim va shahri (unli tushgan), yurakda (undosh bilan boshlanadigan qoʻshimcha — oʻzgarish yoʻq). Toʻgʻrisi: qishlogʻi, xalqi."
+        }
+      ],
+      "test": {
+        "code": "L-02-04-T01",
+        "title": "Mavzu testi: Tovush hodisalari: tovush tushishi va tovush almashishi",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-02-04-Q01",
+          "L-02-04-Q02",
+          "L-02-04-Q03",
+          "L-02-04-Q04",
+          "L-02-04-Q05",
+          "L-02-04-Q06",
+          "L-02-04-Q07",
+          "L-02-04-Q08",
+          "L-02-04-Q09"
+        ]
+      }
+    },
+    {
+      "code": "L-02-05",
+      "position": 5,
+      "title": "Soʻzning fonetik tahlili",
+      "objective": "Talaba soʻzni fonetik jihatdan toʻliq tahlil qiladi: boʻgʻinlar, urgʻu, unli va undoshlar, jarangli va jarangsiz undoshlar, harf va tovushlar sonini aniqlaydi hamda tahlilni oʻquvchiga namuna sifatida koʻrsata oladi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nFonetik tahlil fonetika boʻlimida oʻrganilganlarni birlashtiradi. Boshlangʻich sinfda tovush-harf tahlili deyarli har kuni bajariladi, shuning uchun oʻqituvchi uni tartib bilan va xatosiz koʻrsata olishi kerak.\n\n## Nazariya\n\nFonetik tahlil tartibi:\n\n1. Soʻzni boʻgʻinlarga ajratish va boʻgʻinlar turini aytish.\n2. Urgʻuli boʻgʻinni aniqlash.\n3. Har bir tovushni tavsiflash: unli yoki undosh; undosh boʻlsa — jarangli yoki jarangsiz.\n4. Harf va tovushlarni sanash.\n5. Talaffuz va yozuv farqini koʻrsatish.\n\nJarangsiz undoshlar: p, f, k, q, s, t, sh, ch, x, h. Jarangli undoshlar: b, v, g, gʻ, d, j, z, shuningdek sonor undoshlar m, n, ng, l, r, y.\n\n## Qoidalar va misollar\n\nNamuna: «maktab»\n\n| Bosqich | Natija |\n|---|---|\n| Boʻgʻinlar | mak-tab (2 ta, ikkalasi yopiq) |\n| Urgʻu | oxirgi boʻgʻinda: mak-**tab** |\n| Unlilar | a, a |\n| Undoshlar | m (jarangli), k (jarangsiz), t (jarangsiz), b (jarangli) |\n| Harf va tovush | 6 harf, 6 tovush |\n| Talaffuz va yozuv | oxirgi b [p] kabi talaffuz qilinadi, yozuvda b saqlanadi |\n\nNamuna: «shoir» — sho-ir (2 boʻgʻin: birinchisi ochiq, ikkinchisi yopiq); 5 harf, 4 tovush; unlilar: o, i; undoshlar: sh (jarangsiz), r (jarangli).\n\n> Tahlilni doskada jadval shaklida bajarish oʻquvchilarga bosqichlarni eslab qolishga yordam beradi.\n\n## Tekshiruv savollari\n\n- Fonetik tahlil qanday bosqichlardan iborat?\n- Jarangsiz undoshlarni sanab bering.\n- «Shoir» soʻzida nima uchun harflar soni tovushlar sonidan koʻp?\n\n## Amaliy topshiriq\n\n4-sinf uchun ikki soʻzning («choʻntak» va «daraxt») fonetik tahlil namunasini jadval shaklida tayyorlang. Oʻquvchilar mustaqil tahlil qilishi uchun yana uchta soʻz tanlang va javob kalitini yozing.\n\n## Koʻp uchraydigan xatolar\n\n- Harf va tovush sonini aralashtirish (sh, ch, ng).\n- Sonor undoshlarni (m, n, l, r, y) jarangsiz deb hisoblash.\n- Soʻz oxiridagi jarangli undoshning [p], [t] kabi talaffuz qilinishini izohlamaslik yoki uni yozuvda ham oʻzgartirish.\n\n## Keyingi mavzu\n\nKeyingi boʻlimda talaffuz va yozuv oʻrtasidagi farqlar — orfoepiya va imlo oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-02-05-Q01",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi undosh jarangsiz?",
+          "options": [
+            "b",
+            "d",
+            "sh",
+            "m"
+          ],
+          "correct": [
+            2
+          ],
+          "difficulty": 1,
+          "explanation": "Sh — jarangsiz undosh. B, d — jarangli, m — sonor (jarangli) undosh."
+        },
+        {
+          "code": "L-02-05-Q02",
+          "audience": "practice",
+          "kind": "ordering",
+          "prompt": "Fonetik tahlil bosqichlarini mavzuda berilgan tartibda joylashtiring.",
+          "items": [
+            "Soʻzni boʻgʻinlarga ajratish",
+            "Urgʻuli boʻgʻinni aniqlash",
+            "Har bir tovushni tavsiflash",
+            "Harf va tovushlarni sanash",
+            "Talaffuz va yozuv farqini koʻrsatish"
+          ],
+          "difficulty": 1,
+          "explanation": "Tahlil boʻgʻindan boshlanadi, soʻng urgʻu, tovushlar tavsifi, sanash va talaffuz–yozuv farqi keladi."
+        },
+        {
+          "code": "L-02-05-Q03",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Jarangsiz undoshlarni belgilang.",
+          "options": [
+            "p",
+            "z",
+            "x",
+            "l",
+            "ch",
+            "g",
+            "h"
+          ],
+          "correct": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "difficulty": 2,
+          "explanation": "P, x, ch, h — jarangsiz. Z, g — jarangli, l — sonor (jarangli) undosh."
+        },
+        {
+          "code": "L-02-05-Q04",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "«Shoir» soʻzida ___ ta harf, ___ ta tovush va ___ ta boʻgʻin bor. Javobni raqam bilan yozing.",
+          "blanks": [
+            [
+              "5",
+              "besh"
+            ],
+            [
+              "4",
+              "toʻrt"
+            ],
+            [
+              "2",
+              "ikki"
+            ]
+          ],
+          "difficulty": 2,
+          "explanation": "Harflar: s, h, o, i, r (5). Tovushlar: sh, o, i, r (4). Boʻgʻinlar: sho-ir (2)."
+        },
+        {
+          "code": "L-02-05-Q05",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "«Daraxt» soʻzidagi tovushni uning tavsifiga moslang.",
+          "pairs": [
+            [
+              "d",
+              "jarangli undosh"
+            ],
+            [
+              "a",
+              "unli"
+            ],
+            [
+              "x",
+              "jarangsiz undosh"
+            ],
+            [
+              "t",
+              "jarangsiz undosh"
+            ]
+          ],
+          "distractors": [
+            "harf birikmasi"
+          ],
+          "difficulty": 2,
+          "explanation": "D — jarangli undosh, a — unli, x va t — jarangsiz undoshlar."
+        },
+        {
+          "code": "L-02-05-Q06",
+          "audience": "practice",
+          "kind": "text",
+          "prompt": "«Choʻntak» soʻzida nechta jarangsiz undosh tovush bor? Javobni raqam bilan yozing.",
+          "accepted": [
+            "3",
+            "uch"
+          ],
+          "difficulty": 3,
+          "explanation": "Choʻntak: ch (jarangsiz), oʻ (unli), n (sonor, jarangli), t (jarangsiz), a (unli), k (jarangsiz) — 3 ta jarangsiz undosh."
+        },
+        {
+          "code": "L-02-05-Q07",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Faqat unlilar va jarangli undoshlardan tuzilgan soʻzlarni belgilang.",
+          "markup": "*bola* kitob *ona* daftar *olma* tosh *yomgʻir*",
+          "difficulty": 3,
+          "explanation": "Bola, ona, olma, yomgʻir — jarangsiz undosh yoʻq. Kitob (k, t), daftar (f, t), tosh (t, sh) soʻzlarida jarangsiz undosh bor."
+        },
+        {
+          "code": "L-02-05-Q08",
+          "audience": "test",
+          "kind": "single",
+          "prompt": "Qaysi soʻzda harflar soni tovushlar sonidan koʻp?",
+          "options": [
+            "daraxt",
+            "shoir",
+            "kitob",
+            "bola"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 2,
+          "explanation": "Shoir: 5 harf, 4 tovush (sh — ikki harf, bitta tovush). Qolgan soʻzlarda harf va tovush soni teng."
+        },
+        {
+          "code": "L-02-05-Q09",
+          "audience": "test",
+          "kind": "single",
+          "prompt": "«Oʻquvchi» soʻzi haqidagi qaysi hukm toʻgʻri?",
+          "options": [
+            "4 boʻgʻin, 7 tovush",
+            "3 boʻgʻin, 6 tovush",
+            "3 boʻgʻin, 7 tovush",
+            "2 boʻgʻin, 6 tovush"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 3,
+          "explanation": "Oʻ-quv-chi — 3 boʻgʻin. Tovushlar: oʻ, q, u, v, ch, i — 6 ta (harflar 7 ta, chunki ch ikki harf bilan yoziladi)."
+        }
+      ],
+      "test": {
+        "code": "L-02-05-T01",
+        "title": "Mavzu testi: Soʻzning fonetik tahlili",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-02-05-Q01",
+          "L-02-05-Q02",
+          "L-02-05-Q03",
+          "L-02-05-Q04",
+          "L-02-05-Q05",
+          "L-02-05-Q06",
+          "L-02-05-Q07",
+          "L-02-05-Q08",
+          "L-02-05-Q09"
         ]
       }
     }
