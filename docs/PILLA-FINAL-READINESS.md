@@ -95,10 +95,10 @@ server orqali qisqa so'rov (polling, faqat sahifa ko'rinib turganda). 2000 foyda
 | Talab | Holat | Izoh |
 |---|---|---|
 | Bitta hisob bilan barcha modullar | COMPLETE | `/app` bosh sahifasi, beshala modul ochiq |
-| Shaxsiy dashboard va umumiy progress | PARTIAL | modul kartochkalari bor; modullar bo'yicha progress yo'q (U1) |
+| Shaxsiy dashboard va umumiy progress | COMPLETE | `f49ca58`: `my_progress()` (faqat o'z sonlari, faol + MFA) → `/app` da har modul kartochkasida progress satri va chiziq; asosiy lokal bazada tekshirildi (zaxira `pilla-20261205T152455Z`) |
 | Yagona portfolio | COMPLETE | A portfoliosi P/I/L-1/L-2 ishlarini yig'adi |
 | Bildirishnomalar | COMPLETE | `/notifications` + sarlavhada qo'ng'iroq; `notifications.spec.ts` (360 px × 4 til, axe) |
-| 4 til | COMPLETE | `i18n:check` — 2585 kalit × 4 til |
+| 4 til | COMPLETE | `i18n:check` — 2635 kalit × 4 til |
 | 360 px, axe | COMPLETE | brauzer testlari (har modul) |
 
 ## 7. 2000 foydalanuvchi
@@ -145,3 +145,6 @@ Ochiq: CSP `unsafe-inline` (PPR inline skriptlari uchun ongli qaror, hujjatlanga
   qo'llandi, L-1 qoralamalari import qilindi (nashrsiz). 3000-portda rollar bo'yicha brauzer tekshiruvi: chat (talaba ↔ Admin,
   jonli javob, yopish), bildirishnomalar, Admin sahifalari, L-2 to'lovlar (faqat sinov qaytarish), ro'yxatdan o'tishda ta'lim
   shakli — ishlaydi; Admin arizalar kartochkasi 360 px da 80 px toshardi — `4c7b0af`. Mentor xavfsizlik ko'rigi — `72b59c9`.
+- 2026-12-05 (tun, 3): `9cad95a` AI mentor veb sahifasi (`/mentor`; jonli sinov: sinov steki + Ollama, 112 s, «Sinov
+  rejimi» belgisi bilan; tasdiqlanmagan promptda modelga so'rov ketmaydi), `f49ca58` bosh sahifa progressi (7-migratsiya
+  asosiy lokal bazaga zaxiradan keyin). Lokal preview: `9d07c4d` (push — egasi tasdig'i kutilmoqda).
