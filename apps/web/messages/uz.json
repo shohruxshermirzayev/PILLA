@@ -3340,7 +3340,19 @@
       "closed": "Suhbat yopilgan.",
       "failed": "Faylni yuklab boʻlmadi. Qayta urinib koʻring."
     },
-    "unreadSr": "ta oʻqilmagan"
+    "unreadSr": "ta oʻqilmagan",
+    "search": "Suhbatlardan qidirish",
+    "searchPlaceholder": "Mavzu yoki xabar matnidan soʻz",
+    "searchSubmit": "Qidirish",
+    "searchClear": "Qidiruvni tozalash",
+    "searchResults": "«{query}» boʻyicha topildi: {count} ta suhbat",
+    "searchEmpty": "Bu soʻz bilan suhbat topilmadi. Boshqa soʻzni sinab koʻring.",
+    "delivery": {
+      "sent": "Yuborildi",
+      "read": "Oʻqildi"
+    },
+    "offline": "Aloqa yoʻq. Qayta ulanish kutilmoqda — yozganingiz saqlanib turadi.",
+    "reconnected": "Aloqa tiklandi."
   },
   "Notifications": {
     "title": "Bildirishnomalar",

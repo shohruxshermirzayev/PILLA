@@ -3,6 +3,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { StatusPanel } from "@/components/account/account-sections";
 import { FormSkeleton } from "@/components/auth/auth-page";
+import { inputClass } from "@/components/forms/fields";
 import { ChatEmpty, NewThreadForm } from "@/components/chat/chat";
 import { pageClass, sectionTitleClass, smallButton, titleClass } from "@/components/integration/ui";
 import { Link } from "@/i18n/navigation";
@@ -47,9 +48,11 @@ async function Messages({
   const status: ChatStatus | null = access.isAdmin ? (isChatStatus(search.status) ? search.status : null) : null;
   const page = parsePage(search.page);
   const to = access.isAdmin && isChatId(search.to) ? search.to.toLowerCase() : null;
+  const q = typeof search.q === "string" ? search.q.trim().slice(0, CHAT_LIMITS.searchMax) : "";
+  const searching = q.length >= CHAT_LIMITS.searchMin;
 
   const [threads, recipient] = await Promise.all([
-    loadThreads(access.session, access.userId, { status, page }),
+    loadThreads(access.session, access.userId, { status, page, query: searching ? q : null }),
     to ? access.session.from("profiles").select("id, first_name, last_name, username").eq("id", to).maybeSingle() : Promise.resolve(null),
   ]);
   if (!threads.ok) return <StatusPanel tone="stopped" title={t("title")} body={t("errors.unavailable")} />;
@@ -61,6 +64,7 @@ async function Messages({
   const query = (next: Record<string, string | number | null>) => {
     const merged: Record<string, string> = {};
     if (status) merged.status = status;
+    if (searching) merged.q = q;
     for (const [key, value] of Object.entries(next)) {
       if (value === null) delete merged[key];
       else merged[key] = String(value);
@@ -84,7 +88,7 @@ async function Messages({
                 {([null, "open", "closed"] as const).map((value) => (
                   <Link
                     key={value ?? "all"}
-                    href={{ pathname: "/messages", query: value ? { status: value } : {} }}
+                    href={{ pathname: "/messages", query: { ...(value ? { status: value } : {}), ...(searching ? { q } : {}) } }}
                     aria-current={status === value ? "page" : undefined}
                     className={`${smallButton} aria-[current=page]:border-ink aria-[current=page]:font-semibold`}
                   >
@@ -95,9 +99,41 @@ async function Messages({
             )}
           </div>
 
+          <form method="get" role="search" className="mt-5 flex flex-wrap items-end gap-3">
+            {status && <input type="hidden" name="status" value={status} />}
+            <div className="min-w-0 flex-1 basis-56">
+              <label htmlFor="threads-q" className="text-[0.95rem] font-medium">
+                {t("search")}
+              </label>
+              <input
+                id="threads-q"
+                name="q"
+                type="search"
+                defaultValue={q}
+                minLength={CHAT_LIMITS.searchMin}
+                maxLength={CHAT_LIMITS.searchMax}
+                placeholder={t("searchPlaceholder")}
+                className={`${inputClass} mt-2`}
+              />
+            </div>
+            <button type="submit" className={smallButton}>
+              {t("searchSubmit")}
+            </button>
+            {searching && (
+              <Link href={{ pathname: "/messages", query: status ? { status } : {} }} className={smallButton}>
+                {t("searchClear")}
+              </Link>
+            )}
+          </form>
+          {searching && (
+            <p role="status" className="mt-3 text-[0.95rem] text-muted">
+              {t("searchResults", { count: total, query: q })}
+            </p>
+          )}
+
           {items.length === 0 ? (
             <div className="mt-5">
-              <ChatEmpty>{access.isAdmin ? t("emptyAdmin") : t("empty")}</ChatEmpty>
+              <ChatEmpty>{searching ? t("searchEmpty") : access.isAdmin ? t("emptyAdmin") : t("empty")}</ChatEmpty>
             </div>
           ) : (
             <ul className="mt-5 divide-y divide-line card">

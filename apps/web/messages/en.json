@@ -3340,7 +3340,19 @@
       "closed": "This conversation is closed.",
       "failed": "Couldn't upload the file. Try again."
     },
-    "unreadSr": "unread"
+    "unreadSr": "unread",
+    "search": "Search conversations",
+    "searchPlaceholder": "A word from the subject or a message",
+    "searchSubmit": "Search",
+    "searchClear": "Clear search",
+    "searchResults": "{count, plural, one {# conversation found for “{query}”} other {# conversations found for “{query}”}}",
+    "searchEmpty": "No conversations contain this word. Try another one.",
+    "delivery": {
+      "sent": "Sent",
+      "read": "Read"
+    },
+    "offline": "You're offline. Waiting to reconnect — what you've typed is kept.",
+    "reconnected": "Back online."
   },
   "Notifications": {
     "title": "Notifications",

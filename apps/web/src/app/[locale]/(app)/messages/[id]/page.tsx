@@ -8,7 +8,7 @@ import { ChatButtonForm, Composer, ThreadWatcher } from "@/components/chat/chat"
 import { pageClass, titleClass } from "@/components/integration/ui";
 import { Link } from "@/i18n/navigation";
 import { loadThread, requireChatUser } from "@/lib/chat/server";
-import { isChatId } from "@/lib/chat/shared";
+import { deliveryState, isChatId } from "@/lib/chat/shared";
 import { PLACEHOLDER_ID } from "@/lib/practice/shared";
 import { hideMessage, sendMessage, setThreadStatus } from "../actions";
 
@@ -53,6 +53,8 @@ async function Thread({ params }: { params: PageProps<"/[locale]/messages/[id]">
   const closed = thread.status === "closed";
   // Talaba yopiq suhbatga yoza olmaydi (Admin yozsa, suhbat qayta ochiladi — baza qoidasi).
   const canWrite = !closed || access.isAdmin;
+  // «Yuborildi / O'qildi» — faqat o'z oxirgi xabari ostida (har xabarda takrorlanmaydi).
+  const lastMine = [...thread.messages].reverse().find((message) => message.authorId === access.userId && !message.hidden)?.id ?? null;
   const authorLabel = (authorId: string) => (authorId === access.userId ? t("you") : authorId === thread.ownerId ? thread.ownerName || t("student") : t("adminTeam"));
 
   return (
@@ -112,6 +114,11 @@ async function Thread({ params }: { params: PageProps<"/[locale]/messages/[id]">
                     )}
                   </>
                 )}
+                {message.id === lastMine && (
+                  <p className="text-right text-sm text-muted" data-testid="delivery">
+                    {t(`delivery.${deliveryState(message.createdAt, thread.readUpTo)}`)}
+                  </p>
+                )}
                 {access.isAdmin && !message.hidden && !mine && (
                   <details className="text-sm">
                     <summary className="cursor-pointer text-muted">{t("moderate")}</summary>
@@ -136,7 +143,7 @@ async function Thread({ params }: { params: PageProps<"/[locale]/messages/[id]">
           <p className="text-muted">{t("closedHint")}</p>
         )}
       </section>
-      <ThreadWatcher threadId={thread.id} lastMessageAt={thread.lastMessageAt} />
+      <ThreadWatcher threadId={thread.id} lastMessageAt={thread.lastMessageAt} readUpTo={thread.readUpTo} />
     </>
   );
 }

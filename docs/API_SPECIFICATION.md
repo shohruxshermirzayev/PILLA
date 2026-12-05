@@ -54,6 +54,11 @@ Holat: rejalashtirilgan. Har bir manzil amalga oshirilganda shu hujjat yangilana
 | POST | `/api/admin/portfolio/photo` | Loyiha boshqaruvchisi surati (JPEG, PNG, WebP; tur fayl imzosidan) yoki `action=delete`. **Amalga oshirilgan** | — |
 | GET | `/api/portfolio/{id}/{revision}/{page}` | Sahifa rasmi: so'rov egasi seansi bilan (kirmagan — anon); e'lon qilingan yutuqning joriy sahifalari hammaga, qoralama faqat Admin'ga (Storage siyosati). Yo'q va ruxsat yo'q — 404. **Amalga oshirilgan** (`/{til}/portfolio`) | — |
 | GET | `/api/portfolio/photo` | Loyiha boshqaruvchisi surati (hammaga). **Amalga oshirilgan** | — |
+| GET | `/api/chat/unread` | O'qilmagan suhbatlar soni (sarlavhadagi belgi). **Amalga oshirilgan** | — |
+| GET, POST | `/api/chat/{id}/state` | GET — `{ status, lastMessageAt, readUpTo }` (matnsiz; ochiq sahifa har 5 s so'raydi, D-73); POST — `ch_mark_read`. Ko'ra olmaydiganga 404, chegara 429. **Amalga oshirilgan** | — |
+| POST | `/api/chat/{id}/files` | Chat fayli (≤ 10 MiB; tur fayl imzosidan), `ch_attach_file` faqat server tekshiruvidan keyin. **Amalga oshirilgan** | — |
+| GET | `/api/chat/files/{fileId}` | Faylni yuklab olish — so'rov egasi seansi bilan (RLS; yashirilgan xabar fayli faqat Admin'ga). **Amalga oshirilgan** | — |
+| GET | `/{til}/messages?q=` | Suhbatlar qidiruvi (mavzu va xabar matni, 2–100 belgi; D-73). **Amalga oshirilgan** | — |
 | POST | `/api/admin/access-grants` | Tech Admin uchun vaqtinchalik kirish | 1 |
 | POST | `/api/files/upload-url`, `/api/files/:id/url` | Imzolangan havolalar | 2 |
 | POST | `/api/projects/:id/orders` | Buyurtma | 6 |

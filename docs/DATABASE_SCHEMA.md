@@ -167,6 +167,11 @@ o'z suhbatini, Admin (`messages.admin`) hammasini; **yashirilgan xabar va uning 
 keyin; `ch_file_for_download`; `ch_threads_list`, `ch_unread_count`. Spam chegarasi bazada (daqiqasiga 20 xabar, soatiga 10
 suhbat). Har amal audit (`chat.*`).
 
+**Chat: o'qilganlik va qidiruv (20261208120000, D-73).** `ch_read_receipt(p_thread) → timestamptz` — egasiga boshqa o'quvchilarning
+eng so'nggi `last_read_at`, Admin'ga egasiniki (`ch_can_read` talab qilinadi). `ch_threads_list` ga `p_query text default null`
+qo'shildi: 2 belgidan qisqa — e'tiborsiz, 100 gacha qirqiladi, `% _ \` ekranlanadi; mavzu yoki ko'rinadigan xabar matni
+(yashirilgani faqat Admin uchun). Yangi jadval yo'q, RLS o'zgarmaydi.
+
 **Bildirishnomalar (20261207130000).** `notifications` (`recipient_id`, `kind`, `entity_type`/`entity_id`, `link` — ilova
 ichidagi nisbiy manzil, `actor_id`, `metadata`, `read_at`, `seq`). Yozuvchi — `audit_logs` dagi `AFTER INSERT` trigger
 (`private.notify_from_audit`): faqat xaritadagi amallar (`registrations.approved`, `po.submission_reviewed`,

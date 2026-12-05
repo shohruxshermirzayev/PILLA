@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CHAT_LIMITS, cleanBody, isChatId, isChatStatus, mapChatError } from "@/lib/chat/shared";
+import { CHAT_LIMITS, cleanBody, deliveryState, isChatId, isChatStatus, mapChatError } from "@/lib/chat/shared";
 
 describe("ichki chat: umumiy yordamchilar", () => {
   it("baza xato kodlarini interfeys xatosiga aylantiradi", () => {
@@ -34,5 +34,15 @@ describe("ichki chat: umumiy yordamchilar", () => {
 
   it("chegaralar bazadagi bilan bir xil", () => {
     expect(CHAT_LIMITS).toMatchObject({ subjectMin: 2, subjectMax: 120, bodyMax: 4000, fileBytes: 10_485_760 });
+  });
+});
+
+describe("deliveryState — o'z xabari: yuborildi yoki o'qildi", () => {
+  it("qarshi tomon xabar vaqtigacha yoki keyin o'qigan — o'qildi; avval yoki hech qachon — yuborildi", () => {
+    const at = "2026-12-06T10:00:00.000Z";
+    expect(deliveryState(at, null)).toBe("sent");
+    expect(deliveryState(at, "2026-12-06T09:59:59.999Z")).toBe("sent");
+    expect(deliveryState(at, at)).toBe("read");
+    expect(deliveryState(at, "2026-12-06T10:00:00.5+00:00")).toBe("read");
   });
 });
