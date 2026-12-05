@@ -321,7 +321,16 @@
       "staffIntro": "Ҳисобингиз тасдиқланган ва икки босқичли кириш ёқилган.",
       "adminLink": "Аризалар ва фойдаланувчилар",
       "expertPending": "Эксперт бўлими кейинги босқичларда очилади.",
-      "openModule": "Очиш"
+      "openModule": "Очиш",
+      "progress": {
+        "pedagogy": "Топширилган кузатувлар: {submitted} / {available} · баҳоланган: {graded}",
+        "integration": "Дарс ишланмалари: {lessons} · топширилган: {submitted} · тасдиқланган: {approved}",
+        "linguistics": "Ўзлаштирилган машқлар: {mastered} / {exercises} · ўқилган маърузалар: {lecturesDone} / {lectures}",
+        "projects": "Лойиҳалар: {projects} · тасдиқланган: {approved}",
+        "practice": "Кундалик ёзувлари: {entries} (қабул қилинган: {accepted}) · қабул қилинган вазифалар: {tasks}",
+        "practiceCompleted": "Амалиёт якунланган · қабул қилинган ёзувлар: {accepted} · вазифалар: {tasks}",
+        "practiceNone": "Амалиётга ҳали бириктирилмагансиз."
+      }
     },
     "missingProfile": {
       "title": "Ҳисоб маълумотлари топилмади",
