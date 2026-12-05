@@ -26,7 +26,11 @@ from .internal_auth import MIN_SECRET_LENGTH
 from .limits import Limits, Pricing
 from .providers.claude import DEFAULT_MODEL as DEFAULT_CLAUDE_MODEL
 
-ProviderName = Literal["claude", "openai", "gemini", "fake"]
+ProviderName = Literal["claude", "openai", "gemini", "ollama", "fake"]
+
+#: Lokal yoki sinov provayderlari: ma'lumot tashqariga chiqmaydi va pul sarflanmaydi. Tasdiqlanmagan
+#: (qoralama) promptlarga faqat shular bilan ruxsat beriladi (`AI_ALLOW_DRAFT_PROMPTS`).
+LOCAL_PROVIDERS: frozenset[str] = frozenset({"ollama", "fake"})
 
 #: Muhit o'zgaruvchisi nomi → sozlama maydoni.
 ENV_NAMES = {
@@ -38,6 +42,10 @@ ENV_NAMES = {
     "AI_CLAUDE_MODEL": "claude_model",
     "AI_OPENAI_MODEL": "openai_model",
     "AI_GEMINI_MODEL": "gemini_model",
+    "AI_OLLAMA_URL": "ollama_url",
+    "AI_OLLAMA_MODEL": "ollama_model",
+    "AI_OLLAMA_THINK": "ollama_think",
+    "AI_ALLOW_DRAFT_PROMPTS": "allow_draft_prompts",
     "AI_TIMEOUT_SECONDS": "timeout_seconds",
     "AI_MAX_RETRIES": "max_retries",
     "AI_ALLOW_FAKE_PROVIDER": "allow_fake_provider",
@@ -79,11 +87,29 @@ class Settings(BaseModel):
     openai_model: str | None = None
     gemini_model: str | None = None
 
+    # Ollama: lokal, bepul, kalitsiz. Model nomi majburiy (standart yo'q): qaysi model yuklab olinganini
+    # faqat shu kompyuter egasi biladi. `think`: "off" (standart, toza javob), "on" yoki "auto"
+    # (maydon yuborilmaydi).
+    ollama_url: str = "http://127.0.0.1:11434"
+    ollama_model: str | None = None
+    ollama_think: Literal["off", "on", "auto"] = "off"
+
     timeout_seconds: float = Field(default=60.0, gt=0, le=600)
     max_retries: int = Field(default=2, ge=0, le=5)
 
     # Soxta provayder faqat test va lokal ishlab chiqish uchun.
     allow_fake_provider: bool = False
+
+    # Mentor (`/ai/mentor`) uchun Expert tasdiqlamagan QORALAMA promptlarga ruxsat. Standart o'chiq;
+    # faqat lokal yoki sinov provayderi (ollama, fake) bilan yoqiladi. Javobda `prompt_status: "draft"`.
+    allow_draft_prompts: bool = False
+
+    @field_validator("ollama_url")
+    @classmethod
+    def _ollama_url_is_http(cls, value: str) -> str:
+        if not value.startswith(("http://", "https://")):
+            raise ValueError("ollama_url: http(s) manzil bo'lishi kerak")
+        return value
 
     # Next.js serveri bilan umumiy sir (ichki autentifikatsiya). Berilmasa himoyalangan manzillar yopiq.
     internal_secret: SecretStr | None = None
@@ -123,6 +149,8 @@ class Settings(BaseModel):
             return self.openai_api_key is not None and bool(self.openai_model)
         if name == "gemini":
             return self.gemini_api_key is not None and bool(self.gemini_model)
+        if name == "ollama":
+            return bool(self.ollama_model)
         return self.allow_fake_provider
 
     @model_validator(mode="after")
@@ -143,6 +171,16 @@ class Settings(BaseModel):
             name = getattr(self, field)
             if name is not None and not self.configured(name):
                 raise ValueError(f"{field}: tanlangan provayder uchun kalit yoki model berilmagan")
+        return self
+
+    @model_validator(mode="after")
+    def _draft_prompts_only_locally(self) -> Settings:
+        """Qoralama promptlar to'lovli/tashqi provayderga yuborilmaydi: faqat lokal yoki sinov rejimida."""
+        if not self.allow_draft_prompts:
+            return self
+        selected = {self.primary_provider, self.fallback_provider} - {None}
+        if not selected or not selected <= LOCAL_PROVIDERS:
+            raise ValueError("allow_draft_prompts: faqat lokal provayder (ollama, fake) bilan ruxsat etiladi")
         return self
 
 

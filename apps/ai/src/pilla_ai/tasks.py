@@ -7,7 +7,9 @@ uchun aniq so'ralganda olinadi. Tasdiqlangan versiya qo'shilganda eskilari o'zga
 
 AI-07: har vazifada `DRAFT` qoralama ham bor (prompt_drafts.py): agent roli, chegaralari va chiqish formati.
 `DRAFT` ham ishchi chaqiruvda ishlatilmaydi — faqat `APPROVED`; Expert qoralamani ko'rib chiqib tasdiqlaydi
-(yangi `APPROVED` versiya sifatida, qoralama o'zgarmaydi).
+(yangi `APPROVED` versiya sifatida, qoralama o'zgarmaydi). Yagona istisno: mentor lokal/sinov rejimida
+`AI_ALLOW_DRAFT_PROMPTS=true` bo'lsa qoralamani oladi (`for_call(..., allow_draft=True)`) va javobda buni
+`prompt_status: "draft"` bilan ochiq ko'rsatadi.
 """
 
 from __future__ import annotations
@@ -25,6 +27,8 @@ class TaskKind(StrEnum):
     RESEARCH = "research"
     PORTFOLIO_PROJECT = "portfolio_project"
     AUDITOR = "auditor"
+    ORCHESTRATOR = "orchestrator"
+    """Savolni mutaxassis agent(lar)ga yo'naltiradi (§3); o'zi mazmunli javob bermaydi."""
 
 
 class PromptStatus(StrEnum):
@@ -113,6 +117,21 @@ class PromptRegistry:
         """Ishchi chaqiruv uchun: oxirgi *tasdiqlangan* versiya. Yo'q bo'lsa `PromptNotApproved`."""
         for prompt in reversed(self._versions.get(task, [])):
             if prompt.status is PromptStatus.APPROVED:
+                return prompt
+        raise PromptNotApproved(task)
+
+    def for_call(self, task: TaskKind, *, allow_draft: bool = False) -> PromptVersion:
+        """Chaqiruv uchun prompt: tasdiqlangani; u yo'q bo'lsa — faqat ruxsat berilganda — oxirgi qoralama.
+
+        Joy egallovchi hech qachon qaytmaydi. Ruxsat yo'q yoki qoralama ham yo'q bo'lsa `PromptNotApproved`.
+        """
+        try:
+            return self.latest_approved(task)
+        except PromptNotApproved:
+            if not allow_draft:
+                raise
+        for prompt in reversed(self._versions.get(task, [])):
+            if prompt.status is PromptStatus.DRAFT:
                 return prompt
         raise PromptNotApproved(task)
 

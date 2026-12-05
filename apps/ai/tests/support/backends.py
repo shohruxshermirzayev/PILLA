@@ -20,6 +20,7 @@ from pilla_ai.providers.base import Provider
 from pilla_ai.providers.claude import ClaudeProvider
 from pilla_ai.providers.fake import FakeProvider, Reply
 from pilla_ai.providers.gemini import GeminiProvider
+from pilla_ai.providers.ollama import OllamaProvider
 from pilla_ai.providers.openai import OpenAIProvider
 
 Mode = Literal["ok", "refusal", "length", "rate_limited", "server_error", "auth", "bad_request", "slow"]
@@ -44,6 +45,8 @@ class Seen:
     messages: list[tuple[str, str]] = field(default_factory=list)
     max_output_tokens: int | None = None
     stream: bool = False
+    # Faqat Ollama: `think` maydoni (yuborilmagan bo'lsa "yuborilmagan").
+    think: Any = None
 
 
 @dataclass
@@ -53,6 +56,10 @@ class Backend:
     seen: Seen
     _set_mode: Any
     _close: Any = None
+    # Kalitsiz provayder (lokal Ollama): kalit sarlavhasi umuman yuborilmasligi tekshiriladi.
+    keyless: bool = False
+    # Provayderda "rad javobi" tugash sababi yo'q (Ollama): rad etish oddiy matn bo'lib keladi.
+    has_refusal: bool = True
 
     def set_mode(self, mode: Mode) -> None:
         self._set_mode(mode)
@@ -310,6 +317,99 @@ def gemini_backend() -> Backend:
     return Backend("gemini", provider, seen, lambda mode: state.update(mode=mode))
 
 
+# ----------------------------------------------------------------------------------------- Ollama
+
+
+def ollama_backend() -> Backend:
+    """Lokal HTTP server Ollama'ning `/api/chat` shaklida (hujjat: docs/api.md): NDJSON oqim, xato qatori."""
+    state = {"mode": "ok"}
+    seen = Seen()
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *args: Any) -> None:  # jim
+            pass
+
+        def do_POST(self) -> None:
+            assert self.path == "/api/chat"
+            body = json.loads(self.rfile.read(int(self.headers.get("content-length", "0"))) or b"{}")
+            seen.api_key = self.headers.get("authorization")
+            seen.model = body.get("model")
+            messages = body.get("messages", [])
+            seen.system = next((m["content"] for m in messages if m["role"] == "system"), None)
+            seen.messages = [(m["role"], m["content"]) for m in messages if m["role"] != "system"]
+            seen.max_output_tokens = (body.get("options") or {}).get("num_predict")
+            seen.stream = bool(body.get("stream"))
+            seen.think = body.get("think", "yuborilmagan")
+            mode = state["mode"]
+
+            if mode in STATUS:
+                self._send(STATUS[mode], "application/json", json.dumps({"error": "ichki tafsilot"}).encode())
+                return
+            if mode == "slow":
+                time.sleep(SLOW_DELAY)
+            done_reason = "length" if mode == "length" else "stop"
+            counts = {"prompt_eval_count": 11, "eval_count": 4}
+            base = {"model": body.get("model"), "created_at": "2026-12-05T00:00:00Z"}
+            if not seen.stream:
+                payload = {
+                    **base,
+                    "message": {"role": "assistant", "content": TEXT, "thinking": "ICHKI FIKR"},
+                    "done": True,
+                    "done_reason": done_reason,
+                    **counts,
+                }
+                self._send(200, "application/json", json.dumps(payload).encode())
+                return
+            lines = [
+                {**base, "message": {"role": "assistant", "content": chunk}, "done": False}
+                for chunk in CHUNKS
+            ]
+            lines.append(
+                {
+                    **base,
+                    "message": {"role": "assistant", "content": ""},
+                    "done": True,
+                    "done_reason": done_reason,
+                    **counts,
+                }
+            )
+            payload = "".join(json.dumps(line) + "\n" for line in lines).encode()
+            self._send(200, "application/x-ndjson", payload)
+
+        def _send(self, status: int, content_type: str, payload: bytes) -> None:
+            try:
+                self.send_response(status)
+                self.send_header("content-type", content_type)
+                self.send_header("content-length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    server.daemon_threads = True
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    provider = OllamaProvider(
+        model="ollama-sinov-modeli",
+        timeout=TIMEOUT,
+        base_url=f"http://127.0.0.1:{server.server_address[1]}",
+    )
+
+    def close() -> None:
+        server.shutdown()
+        server.server_close()
+
+    return Backend(
+        "ollama",
+        provider,
+        seen,
+        lambda mode: state.update(mode=mode),
+        close,
+        keyless=True,
+        has_refusal=False,
+    )
+
+
 # ----------------------------------------------------------------------------------------- Soxta
 
 
@@ -341,4 +441,5 @@ BACKENDS = {
     "claude": claude_backend,
     "openai": openai_backend,
     "gemini": gemini_backend,
+    "ollama": ollama_backend,
 }

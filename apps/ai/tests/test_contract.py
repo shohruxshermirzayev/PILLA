@@ -75,6 +75,8 @@ async def test_stream_bolaklar_yigindisi_yakuniy_matnga_teng(backend: Backend) -
 
 
 async def test_rad_javobi_xato_emas_alohida_tugash_sababi(backend: Backend) -> None:
+    if not backend.has_refusal:
+        pytest.skip("provayder API'sida rad javobi tugash sababi yo'q (Ollama)")
     backend.set_mode("refusal")
     result = await backend.provider.generate(REQUEST)
     assert result.finish_reason is FinishReason.REFUSAL
@@ -156,7 +158,8 @@ async def test_sorovda_korsatilgan_model_sozlamadagidan_ustun(real: Backend) -> 
 
 async def test_kalit_faqat_sarlavhada_ketadi_va_xato_matniga_chiqmaydi(real: Backend) -> None:
     await real.provider.generate(REQUEST)
-    assert real.seen.api_key == API_KEY
+    # Kalitsiz (lokal) provayder hech qanday kalit sarlavhasi yubormaydi.
+    assert real.seen.api_key == (None if real.keyless else API_KEY)
 
     real.set_mode("auth")
     with pytest.raises(ProviderError) as error:

@@ -1,6 +1,5 @@
-"""FastAPI ilovasi. Hozircha bitta manzil: `/ai/health` (docs/API_SPECIFICATION.md).
-
-Matn yaratish manzillari, orkestrator va agentlar Phase 4 da qo'shiladi; ular `ProviderGateway` ga tayanadi.
+"""FastAPI ilovasi: `/ai/health` (docs/API_SPECIFICATION.md), matn yaratish (`/ai/generate`, generate.py) va
+ko'p agentli mentor (`/ai/mentor`, mentor/). Model chaqiruvlari `ProviderGateway` orqali.
 """
 
 from __future__ import annotations
@@ -14,7 +13,9 @@ from .config import Settings, load_settings
 from .generate import register as register_generate
 from .internal_auth import make_dependency
 from .limits import UsageGuard
+from .mentor.endpoint import register as register_mentor
 from .registry import build_gateway, provider_states
+from .tasks import default_registry
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -28,7 +29,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     secret = settings.internal_secret.get_secret_value() if settings.internal_secret else None
     app.state.require_caller = make_dependency(secret)
     app.state.usage_guard = UsageGuard(settings.limits(), pricing=settings.pricing())
+    # Promptlar ro'yxati (versiyali). Hozir joy egallovchi va qoralamalar; tasdiqlanganini Expert beradi.
+    app.state.prompt_registry = default_registry()
     register_generate(app)
+    register_mentor(app)
 
     @app.get("/ai/health")
     def health() -> dict:
@@ -47,6 +51,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "providers": provider_states(settings),
             "primary": settings.primary_provider,
             "fallback": settings.fallback_provider,
+            # Mentor qoralama (Expert tasdiqlamagan) promptlar bilan ishlayaptimi: UI "sinov rejimi" deydi.
+            "draft_prompts_allowed": settings.allow_draft_prompts,
         }
 
     return app

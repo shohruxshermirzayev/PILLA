@@ -21,7 +21,8 @@ from pydantic import BaseModel, ConfigDict, Field
 MAX_SOURCES = 20
 MAX_EXCERPT_CHARS = 4_000
 _ID_PATTERN = r"^[A-Za-z0-9_.:-]{1,64}$"
-_MARKER = re.compile(r"\[manba:([^\]\s]{1,64})\]")
+# ":" dan keyin va "]" dan oldin bo'sh joy ham qabul qilinadi ("[manba: m1]" — lokal modelda kuzatilgan).
+_MARKER = re.compile(r"\[manba:\s*([^\]\s]{1,64})\s*\]")
 
 
 class Source(BaseModel):
