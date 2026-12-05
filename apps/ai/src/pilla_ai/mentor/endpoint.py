@@ -23,15 +23,22 @@ from .schema import MentorBody
 
 
 def _scrub(body: MentorBody) -> tuple[MentorBody, Scrubbed]:
-    """Savol, ilova matni va manba parchalaridagi shaxsiy ma'lumot almashtiriladi (yoqilgan bo'lsa)."""
+    """Modelga boradigan har bir foydalanuvchi maydoni (savol, ilova nomi va matni, manba sarlavhasi va
+    parchasi) dagi shaxsiy ma'lumot almashtiriladi (yoqilgan bo'lsa). Javobda belgilar asliga qaytariladi."""
     state = Scrubbed()
     names = tuple(body.known_names)
+
+    def clean(text: str) -> str:
+        return scrub_text(text, state, names)
+
     attachments = [
-        a.model_copy(update={"text": scrub_text(a.text, state, names)}) if a.text else a
+        a.model_copy(update={"name": clean(a.name), "text": clean(a.text) if a.text else a.text})
         for a in body.attachments
     ]
-    sources = [s.model_copy(update={"excerpt": scrub_text(s.excerpt, state, names)}) for s in body.sources]
-    question = scrub_text(body.question, state, names)
+    sources = [
+        s.model_copy(update={"title": clean(s.title), "excerpt": clean(s.excerpt)}) for s in body.sources
+    ]
+    question = clean(body.question)
     return body.model_copy(
         update={"question": question, "attachments": attachments, "sources": sources}
     ), state
@@ -61,7 +68,7 @@ def register(app: FastAPI) -> None:
 
         guard: UsageGuard = app.state.usage_guard
         try:
-            reservation = guard.check(caller.user_id, reserve_tokens=runner.reserve_tokens(body))
+            reservation = guard.check(caller.user_id, reserve_tokens=runner.reserve_tokens(body, prompts))
         except LimitExceeded as error:
             headers = {"Retry-After": str(error.retry_after)} if error.retry_after else None
             raise HTTPException(status_code=429, detail=error.kind, headers=headers) from None

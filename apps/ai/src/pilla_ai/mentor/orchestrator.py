@@ -43,6 +43,10 @@ log = logging.getLogger("pilla_ai.mentor")
 MAX_CORRECTION_CYCLES = 2
 ROUTE_MAX_TOKENS = 256
 AUDIT_MAX_TOKENS = 1024
+# Budjet band qilishda kirish tokenlarini ehtiyotkor baholash: o'zbek/kirill matni token bo'yicha qimmat.
+CHARS_PER_TOKEN = 2
+# Ko'rsatmalar, manba qoidalari va JSON shakli uchun qadam boshiga qo'shimcha.
+PROMPT_OVERHEAD_TOKENS = 1024
 
 #: Mentor ishlatadigan barcha agentlar (9 ta).
 MENTOR_AGENTS: tuple[TaskKind, ...] = (TaskKind.ORCHESTRATOR, *SPECIALISTS, TaskKind.AUDITOR)
@@ -328,10 +332,30 @@ class Mentor:
             agent: self._registry.for_call(agent, allow_draft=self._allow_draft) for agent in MENTOR_AGENTS
         }
 
-    def reserve_tokens(self, body: MentorBody) -> int:
-        """Eng ko'p sarf: yo'naltirish, 2 mutaxassis, tuzatishlar, har tsikl auditi va qayta so'rovi."""
-        answers = body.max_output_tokens * (MAX_AGENTS + self._max_cycles)
-        return ROUTE_MAX_TOKENS + answers + 2 * AUDIT_MAX_TOKENS * (self._max_cycles + 1)
+    def reserve_tokens(self, body: MentorBody, prompts: dict[TaskKind, PromptVersion] | None = None) -> int:
+        """Eng ko'p sarf: yo'naltirish, 2 mutaxassis, tuzatishlar, har tsikl auditi va qayta so'rovi — chiqish
+        VA kirish. Har qadam savol, ilova va manbalarni (hamda oldingi qoralamalarni) qayta yuboradi, shuning
+        uchun kirish hajmi qadamlar soniga ko'paytiriladi; aks holda katta ilova budjetni chetlab o'tadi."""
+        audits = 2 * (self._max_cycles + 1)
+        output = (
+            ROUTE_MAX_TOKENS
+            + body.max_output_tokens * (MAX_AGENTS + self._max_cycles)
+            + AUDIT_MAX_TOKENS * audits
+        )
+        calls = 1 + MAX_AGENTS + self._max_cycles + audits
+        body_chars = (
+            len(body.question)
+            + sum(len(a.name) + len(a.text or "") for a in body.attachments)
+            + sum(len(s.title) + len(s.excerpt) for s in body.sources)
+        )
+        system_chars = max((len(p.text) for p in prompts.values()), default=0) if prompts else 0
+        per_call = (
+            (body_chars + system_chars) // CHARS_PER_TOKEN
+            + PROMPT_OVERHEAD_TOKENS
+            # Tuzatish va audit qadamlari oldingi qoralamalarni ham ko'radi.
+            + body.max_output_tokens * MAX_AGENTS
+        )
+        return output + per_call * calls
 
     # -- bitta model chaqiruvi
 
