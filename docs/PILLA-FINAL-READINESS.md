@@ -19,7 +19,7 @@
 | 4 | L-1 kontenti: 11 bo'lim × 5 mavzu (AI qoralama) | **bajarildi** (`bade59a`): 55 mavzu, 417 mashq; ekspert ro'yxati — [L1-EXPERT-REVIEW.md](L1-EXPERT-REVIEW.md) |
 | 5 | Ta'lim shakli (kunduzgi/kechki/sirtqi) | **bajarildi** (`ab35b55`) |
 | 6 | Admin: umumiy ko'rinish, audit jurnali, muassasalar | **bajarildi** (`93320b2`) |
-| 7 | AI mentor: lokal Ollama provayderi, orchestrator + auditor | **xizmatda bajarildi** (`7eb2214`; xavfsizlik `72b59c9`); veb sahifa — navbatda |
+| 7 | AI mentor: lokal Ollama provayderi, orchestrator + auditor, veb sahifa | **bajarildi** (`7eb2214`; xavfsizlik `72b59c9`; `/mentor` sahifasi — shu commit) |
 | 8 | Bildirishnomalar markazi | **bajarildi** (`44716f1`, `d4a9eee`) |
 | 9 | L-2: tanlov va baholash interfeysi; sinov buyurtmasini qaytarish | **bajarildi** (`35e2e5f`) |
 | 10 | Zaxira va tiklash skripti + sinov | **bajarildi** (`5a786da`): sinov stekida 78 jadval, 28 403 qator mos, tiklash 7 s |
@@ -50,7 +50,7 @@
 | Foydalanuvchilar bilan muloqot | COMPLETE | `/messages` (3.8 ga qarang), Admin foydalanuvchiga o'zi yoza oladi | — | — |
 | Amaliyot jarayonini boshqarish | COMPLETE | `/practice/manage` | — | — |
 | Kontentni boshqarish | PARTIAL | P, L-1 boshqaruvi; L-1 Expert qoralama → Admin nashr | ekspert tasdig'i jarayoni L-1 da alohida belgisiz | U2 |
-| AI funksiyalarini boshqarish va monitoring | MISSING | AI ulanmagan | AI holati sahifasi | U2 |
+| AI funksiyalarini boshqarish va monitoring | PARTIAL | AI xizmati jurnali (har qadam: agent, model, kechikish, tokenlar — matnsiz), budjet/tezlik chegarasi | Admin uchun AI holati sahifasi | U2 |
 | Audit va tizim jurnallari | COMPLETE | `/admin/audit` (`audit_logs_masked`, amal bo'yicha filtr, keyset sahifalash) | tizim (server) jurnallari — hosting bilan | U3 |
 
 ## 3.3–3.7. Modullar
@@ -85,7 +85,7 @@ server orqali qisqa so'rov (polling, faqat sahifa ko'rinib turganda). 2000 foyda
 | Provayder adapteri, timeout, retry, fallback, log, byudjet | COMPLETE (xizmatda) | `apps/ai` (FastAPI), 351 pytest; mentor budjeti kirish tokenlarini ham band qiladi, shaxsiy ma'lumot barcha maydonlardan olinadi (`72b59c9`) | — |
 | Real provayder bilan funksional sinov | PARTIAL | bepul lokal Ollama adapteri; [MENTOR-LIVE-CHECK.md](../apps/ai/docs/MENTOR-LIVE-CHECK.md): hamma so'rov 200, lekin sifat past va 40–220 s | ekspert tasdiqlagan promptlar, kuchliroq model (egasi), RAG |
 | 9 agent, orchestrator, auditor, 2 tuzatish sikli | COMPLETE (xizmatda; promptlar AI qoralama — BLOCKED) | `7eb2214`: `mentor/` (orchestrator 7 mutaxassisdan ≤2 tasini tanlaydi, auditor, ≤2 tuzatish, manbasiz da'vo belgilanadi, baho so'rovi rad etiladi); tasdiqlanmagan promptda `503 prompt_not_approved` | promptlarni ekspert tasdig'i |
-| Veb interfeys (AI mentor sahifasi) | MISSING | `lib/ai/signing.ts` faqat imzo | sahifa, AI mavjud bo'lmasa ham ishlaydi |
+| Veb interfeys (AI mentor sahifasi) | COMPLETE | `/mentor`: imzolangan so'rov (`lib/ai/mentor.ts`), har javobda «rasmiy baho emas»; qoralama promptda «Sinov rejimi», auditor hal qilmasa «mutaxassis bilan tekshiring», manbasiz da'volar ro'yxati; xizmat ulanmagan / prompt tasdiqlanmagan / chegara — ochiq xabar. `ai-mentor.test.ts` (8), `mentor.spec.ts` (360 px × 4 til, axe). Jonli sinov (sinov steki + Ollama): savol → orkestrator → lingvistika → auditor, 2 tuzatish, 112 s; tasdiqlanmagan promptda modelga so'rov ketmaydi | — |
 | Multimodal (rasm, hujjat, audio, video) | MISSING | — | U3: hujjat matni; rasm — model imkoniyatiga qarab |
 | AI rasmiy baho qo'ymaydi | COMPLETE | `official: false` (xizmat), A da CHECK | — |
 | Pulli provayder | BLOCKED | egasi qarori (B-07) | — |
