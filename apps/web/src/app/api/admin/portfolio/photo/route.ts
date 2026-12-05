@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import { adminSession, formLocale, isSameOrigin, NO_STORE, redirect } from "@/lib/portfolio/api";
 import { PROFILE_BUCKET, PROFILE_OBJECT } from "@/lib/portfolio/server";
 import { detectPhotoMime, MAX_PHOTO_BYTES } from "@/lib/portfolio/shared";
+import { stripImageMetadata } from "@/lib/files/image-metadata";
 
 /**
  * POST /api/admin/portfolio/photo — loyiha boshqaruvchisi suratini yuklash yoki almashtirish (`file`), yoki
@@ -37,8 +38,11 @@ export async function POST(request: NextRequest): Promise<Response> {
   const bytes = new Uint8Array(await file.arrayBuffer());
   const mime = detectPhotoMime(bytes);
   if (!mime) return back("photoError=photoType");
+  // Ochiq sahifadagi rasm: GPS joylashuv, qurilma va muallif ma'lumotlari saqlanmaydi.
+  const clean = stripImageMetadata(mime === "image/jpeg" ? "jpg" : mime === "image/png" ? "png" : "webp", bytes);
+  if (!clean) return back("photoError=photoType");
 
-  const { error } = await bucket.upload(PROFILE_OBJECT, bytes, { contentType: mime, upsert: true, cacheControl: "3600" });
+  const { error } = await bucket.upload(PROFILE_OBJECT, clean, { contentType: mime, upsert: true, cacheControl: "3600" });
   if (error) {
     console.error(`[pilla-web] portfolio.photo: ${error.message}`);
     return back("photoError=failed");

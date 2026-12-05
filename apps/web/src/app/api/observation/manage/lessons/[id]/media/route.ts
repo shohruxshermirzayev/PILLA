@@ -7,6 +7,7 @@ import { allowObservationRequest, OBSERVATION_LIMITS } from "@/lib/observation/r
 import { loadCapabilities, mapDatabaseError } from "@/lib/observation/server";
 import { isUuid, MAX_POSTER_BYTES, MAX_TIME_SECONDS, MAX_VIDEO_BYTES } from "@/lib/observation/shared";
 import { posterExtension, removeObjects, signatureGuard, uploadObject } from "@/lib/observation/storage";
+import { prepareUpload } from "@/lib/files/image-metadata";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
 type Context = { params: Promise<{ id: string }> };
@@ -48,7 +49,10 @@ export async function POST(request: NextRequest, { params }: Context): Promise<R
     if (!caps?.canEdit) return new Response(null, { status: 404, headers: NO_STORE });
 
     const path = `lessons/${id}/${kind}-${randomUUID()}.${extension}`;
-    const uploaded = await uploadObject(session, path, request.body.pipeThrough(signatureGuard(kind, length)), contentType, length, request.signal);
+    // Muqova rasmi: metama'lumot (GPS joylashuv, qurilma, muallif) olib tashlanadi; video — oqim holida.
+    const prepared = await prepareUpload(extension, request.body, length);
+    if (!prepared) return request.signal.aborted ? json({ error: "cancelled" }, 499) : json({ error: "type" }, 415);
+    const uploaded = await uploadObject(session, path, prepared.body.pipeThrough(signatureGuard(kind, prepared.size)), contentType, prepared.size, request.signal);
     // Admin «Bekor qilish» bosdi yoki aloqa uzildi: fayl darsga biriktirilmaydi. Aks holda bekor qilingan, lekin
     // serverga yetib bo'lgan yuklash keyinroq tugab, undan keyin yuklangan yangi videoning o'rnini egallashi mumkin edi.
     if (uploaded === "aborted" || request.signal.aborted) {
@@ -62,7 +66,7 @@ export async function POST(request: NextRequest, { params }: Context): Promise<R
       p_id: id,
       p_kind: kind,
       p_path: path,
-      p_size: length,
+      p_size: prepared.size,
       p_duration: kind === "video" ? duration : null,
     });
     if (error) {
