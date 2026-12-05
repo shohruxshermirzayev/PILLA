@@ -6,7 +6,8 @@ import { BlockForm, ExpertAssignments, RecoveryCodeForm, RoleForms } from "@/com
 import { AdminNav } from "@/components/admin/admin-nav";
 import { FormSkeleton } from "@/components/auth/auth-page";
 import { inputClass } from "@/components/forms/fields";
-import { loadExpertAssignments, loadInstitutionOptions, loadUsers, USER_STATUSES, type UserStatus } from "@/lib/admin";
+import { Link } from "@/i18n/navigation";
+import { loadExpertAssignments, loadInstitutionOptions, loadUsers, parsePage, USER_STATUSES, type UserStatus } from "@/lib/admin";
 import { AdminUnavailable, requireAdmin } from "../guard";
 
 /** Baza modul kodi → interfeys kodi (`Home.modules` matnlari): kodlar ikki joyda belgilangan va o'zgarmaydi. */
@@ -52,7 +53,8 @@ async function Users({
   const search = await searchParams;
   const query = typeof search.q === "string" ? search.q : "";
   const status = typeof search.status === "string" && (USER_STATUSES as readonly string[]).includes(search.status) ? (search.status as UserStatus) : null;
-  const result = await loadUsers(guard.access.session, { query, status });
+  const page = parsePage(search.page);
+  const result = await loadUsers(guard.access.session, { query, status, page });
   if (!result.ok) return <AdminUnavailable />;
   // Expert'larning modul biriktirishlari (D-64) va biriktirish formasi uchun muassasalar.
   const experts = result.items.filter((user) => user.status === "active" && user.roles.includes("expert")).map((user) => user.id);
@@ -97,7 +99,9 @@ async function Users({
       </form>
 
       <p className="mt-4 text-sm text-muted" role="status">
-        {t("users.shown", { count: result.items.length })}
+        {result.items.length > 0
+          ? t("users.range", { from: (page - 1) * result.pageSize + 1, to: (page - 1) * result.pageSize + result.items.length, total: result.total })
+          : t("users.shown", { count: 0 })}
       </p>
 
       {result.items.length === 0 ? (
@@ -146,6 +150,55 @@ async function Users({
           })}
         </ul>
       )}
+
+      <UsersPager page={page} pages={Math.ceil(result.total / result.pageSize)} query={query} status={status} labels={{ nav: t("users.pages"), previous: t("users.previous"), next: t("users.next"), first: t("users.first") }} />
     </section>
+  );
+}
+
+/** Sahifalar orasida o'tish: qidiruv va holat filtri saqlanadi. */
+function UsersPager({
+  page,
+  pages,
+  query,
+  status,
+  labels,
+}: {
+  page: number;
+  pages: number;
+  query: string;
+  status: UserStatus | null;
+  labels: { nav: string; previous: string; next: string; first: string };
+}) {
+  if (pages <= 1 && page <= 1) return null;
+  const href = (target: number) => ({
+    pathname: "/admin/users" as const,
+    query: { ...(query ? { q: query } : {}), ...(status ? { status } : {}), ...(target > 1 ? { page: String(target) } : {}) },
+  });
+  const button = "inline-flex h-11 items-center rounded-full border border-line px-5 font-medium transition-colors duration-150 hover:border-muted/60";
+  return (
+    <nav aria-label={labels.nav} className="mt-6 flex flex-wrap items-center gap-3">
+      {page > pages ? (
+        <Link href={href(1)} className={button}>
+          {labels.first}
+        </Link>
+      ) : (
+        <>
+          {page > 1 && (
+            <Link href={href(page - 1)} className={button} rel="prev">
+              {labels.previous}
+            </Link>
+          )}
+          <span className="text-sm text-muted" aria-current="page">
+            {page} / {pages}
+          </span>
+          {page < pages && (
+            <Link href={href(page + 1)} className={button} rel="next">
+              {labels.next}
+            </Link>
+          )}
+        </>
+      )}
+    </nav>
   );
 }

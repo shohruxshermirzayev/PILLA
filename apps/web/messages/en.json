@@ -413,7 +413,12 @@
         "assign": "Assign",
         "revokeShort": "Revoke",
         "revoke": "Revoke assignment: {assignment}"
-      }
+      },
+      "range": "{from}–{to} of {total}",
+      "pages": "User list pages",
+      "previous": "Previous page",
+      "next": "Next page",
+      "first": "Back to the first page"
     },
     "statuses": {
       "pending": "Under review",

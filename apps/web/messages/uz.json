@@ -413,7 +413,12 @@
         "assign": "Biriktirish",
         "revokeShort": "Bekor qilish",
         "revoke": "Biriktirishni bekor qilish: {assignment}"
-      }
+      },
+      "range": "{total} ta foydalanuvchidan {from}–{to}",
+      "pages": "Foydalanuvchilar sahifalari",
+      "previous": "Oldingi sahifa",
+      "next": "Keyingi sahifa",
+      "first": "Birinchi sahifaga"
     },
     "statuses": {
       "pending": "Koʻrib chiqilmoqda",

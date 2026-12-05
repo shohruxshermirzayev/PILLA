@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sanitizeSearch } from "@/lib/admin";
+import { parsePage, sanitizeSearch, USERS_PAGE_SIZE } from "@/lib/admin";
 import { mfaSatisfied, qrCodeDataUrl, requiresMfa } from "@/lib/auth/mfa";
 
 describe("Admin qidiruvi", () => {
@@ -17,6 +17,23 @@ describe("Admin qidiruvi", () => {
 
   it("60 belgidan uzun qidiruv qisqartiriladi", () => {
     expect(sanitizeSearch("a".repeat(100))).toHaveLength(60);
+  });
+});
+
+describe("Admin foydalanuvchilar sahifalari", () => {
+  it("sahifa raqami: musbat butun son, aks holda 1; juda uzun qiymat bazaga bormaydi", () => {
+    expect(parsePage("3")).toBe(3);
+    expect(parsePage(undefined)).toBe(1);
+    expect(parsePage(["2"])).toBe(1);
+    expect(parsePage("0")).toBe(1);
+    expect(parsePage("-2")).toBe(1);
+    expect(parsePage("2.5")).toBe(1);
+    expect(parsePage("1e3")).toBe(1);
+    expect(parsePage("123456")).toBe(1);
+  });
+
+  it("sahifa hajmi 2000 foydalanuvchida 40 sahifa beradi", () => {
+    expect(Math.ceil(2000 / USERS_PAGE_SIZE)).toBe(40);
   });
 });
 
