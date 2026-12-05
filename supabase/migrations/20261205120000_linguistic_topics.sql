@@ -781,6 +781,11 @@ begin
   if not private.lg_can_manage() then
     raise exception 'not found' using errcode = 'PL001';
   end if;
+  -- Nashrlar ketma-ket: ikki sinov bir vaqtda nashr qilinsa, `shared` tekshiruvi bir-birining qoralamasini ko'rib o'tib ketmasin
+  -- (READ COMMITTED: qulfdan keyingi so'rovlar oldingi tranzaksiya natijasini ko'radi).
+  if p_status = 'published' then
+    perform pg_advisory_xact_lock(hashtext('public.lg_set_test_status:publish'));
+  end if;
   select * into v_row from public.lg_tests t where t.id = p_id for update;
   if not found then
     raise exception 'not found' using errcode = 'PL001';
@@ -1090,6 +1095,59 @@ as $$
 $$;
 
 -- ---------------------------------------------------------------------------------------------
+-- Sinovni topshirish (L-2 dan): qaytariladigan ball yashirin natijada niqoblanadi.
+create or replace function public.lg_submit_test(p_attempt uuid, p_answers jsonb) returns table (score integer, total integer)
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_user uuid := (select auth.uid());
+  v_attempt public.lg_test_attempts;
+  v_entry record;
+  v_ex public.lg_exercises;
+begin
+  if v_user is null or not private.is_active() then
+    raise exception 'not found' using errcode = 'PL001';
+  end if;
+  select * into v_attempt from public.lg_test_attempts a where a.id = p_attempt and a.student_id = v_user for update;
+  if not found then
+    raise exception 'not found' using errcode = 'PL001';
+  end if;
+  if v_attempt.status = 'in_progress' and p_answers is not null and jsonb_typeof(p_answers) <> 'null'
+     and (v_attempt.deadline is null or now() <= v_attempt.deadline + interval '15 seconds') then
+    if jsonb_typeof(p_answers) <> 'object' or octet_length(p_answers::text) > 200000 then
+      raise exception 'invalid' using errcode = '22023', hint = 'answer';
+    end if;
+    for v_entry in select key, value from jsonb_each(p_answers) loop
+      if v_entry.key !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then
+        raise exception 'invalid' using errcode = '22023', hint = 'answer';
+      end if;
+      select e.* into v_ex from public.lg_test_items i join public.lg_exercises e on e.id = i.exercise_id
+       where i.test_id = v_attempt.test_id and i.exercise_id = v_entry.key::uuid;
+      if not found then
+        raise exception 'not found' using errcode = 'PL001';
+      end if;
+      if jsonb_typeof(v_entry.value) = 'null' then
+        delete from public.lg_test_answers ans where ans.attempt_id = p_attempt and ans.exercise_id = v_ex.id;
+      elsif not private.lg_answer_valid(v_ex.kind, v_ex.options, v_entry.value) then
+        raise exception 'invalid' using errcode = '22023', hint = 'answer';
+      else
+        insert into public.lg_test_answers (attempt_id, exercise_id, answer) values (p_attempt, v_ex.id, v_entry.value)
+          on conflict (attempt_id, exercise_id) do update set answer = excluded.answer, correct = null, updated_at = now();
+      end if;
+    end loop;
+  end if;
+  perform private.lg_finalize_attempt(p_attempt);
+  -- Takroriy chaqiruv ham natijani ochmasin: yashirin bo'lsa ball va jami null.
+  return query
+    select case when hide.hidden then null else a.score end, case when hide.hidden then null else a.total end
+      from public.lg_test_attempts a
+      cross join lateral (select private.lg_result_hidden(v_user, a.test_id) as hidden) hide
+     where a.id = p_attempt;
+end;
+$$;
+
 -- 9. Huquqlar.
 -- ---------------------------------------------------------------------------------------------
 -- Natija ustunlari (ball, to'g'ri/noto'g'ri) API'ga yopiq: talaba ularni faqat lg_test_attempt, lg_tests_overview va

@@ -266,6 +266,8 @@ describe('L moduli: mavzular, yangi mashq turlari va monitoring (L-3)', () => {
     const [card] = await as(w.student, () => db.query<{ last_score: number | null; submitted: number }>('select last_score, submitted from public.lg_tests_overview() where id = $1', [pre.id]));
     expect(card).toEqual({ last_score: null, submitted: 1 });
     expect(await as(w.student, () => db.query('select score, total from public.lg_my_attempts()'))).toEqual([{ score: null, total: null }]);
+    // Takroriy topshirish chaqiruvi ham ballni qaytarmaydi.
+    expect(await as(w.student, () => db.query('select * from public.lg_submit_test($1, null)', [preAttempt]))).toEqual([{ score: null, total: null }]);
     // Natija ustunlari jadvaldan to'g'ridan-to'g'ri o'qilmaydi.
     for (const sql of ['select score from public.lg_test_attempts', 'select total from public.lg_test_attempts', 'select * from public.lg_test_attempts', 'select correct from public.lg_test_answers']) {
       expect((await expectFailure(db, () => as(w.student, () => db.query(sql)))).code).toBe('42501');
@@ -277,6 +279,7 @@ describe('L moduli: mavzular, yangi mashq turlari va monitoring (L-3)', () => {
     await as(w.student, async () => submit(await start(post.id), { [shared]: 1 }));
     const open = await attempt(preAttempt);
     expect(open).toMatchObject({ score: 1, total: 1, result_hidden: false });
+    expect(await as(w.student, () => db.query('select * from public.lg_submit_test($1, null)', [preAttempt]))).toEqual([{ score: 1, total: 1 }]);
     expect(open.items[0]).toMatchObject({ correct: true, correct_answer: 0, explanation: 'Izoh.' });
     expect(await as(w.student, () => db.query('select title, score, total from public.lg_my_attempts() order by title'))).toEqual([
       { title: 'Chiqish sinovi', score: 0, total: 1 },
