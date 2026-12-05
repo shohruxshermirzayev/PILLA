@@ -259,7 +259,7 @@
       "currentPassword": {
         "invalid_current": "Joriy parol notoʻgʻri"
       },
-      "code": {
+      "signupCode": {
         "required": "Pochtangizga kelgan kodni kiriting.",
         "invalid": "Kod 6 ta raqamdan iborat.",
         "expired": "Kod muddati oʻtgan. Yangi kod soʻrang.",

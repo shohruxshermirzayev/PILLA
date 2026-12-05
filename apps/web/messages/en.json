@@ -259,7 +259,7 @@
       "currentPassword": {
         "invalid_current": "The current password is incorrect"
       },
-      "code": {
+      "signupCode": {
         "required": "Enter the code from the email.",
         "invalid": "The code has 6 digits.",
         "expired": "The code has expired. Request a new code.",

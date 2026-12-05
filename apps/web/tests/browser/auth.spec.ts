@@ -360,12 +360,12 @@ test.describe("email kodi", () => {
     }
     await page.getByLabel(c.code.label, { exact: true }).fill(wrong);
     await page.getByRole("button", { name: c.code.submit }).click();
-    await expect(page.getByText(uz.Auth.fieldErrors.code.locked)).toBeVisible();
+    await expect(page.getByText(uz.Auth.fieldErrors.signupCode.locked)).toBeVisible();
     await page.getByLabel(c.code.label, { exact: true }).fill(right);
     const answered = page.waitForResponse((response) => response.request().method() === "POST" && response.url().includes("/uz/register"));
     await page.getByRole("button", { name: c.code.submit }).click();
     await answered;
-    await expect(page.getByText(uz.Auth.fieldErrors.code.locked)).toBeVisible();
+    await expect(page.getByText(uz.Auth.fieldErrors.signupCode.locked)).toBeVisible();
     await expect(page.getByText(c.details.verified)).toHaveCount(0);
   });
 

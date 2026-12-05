@@ -25,16 +25,16 @@ const CREATE_REGISTRATION = {
   p_signup_ticket: 'text',
 } as const;
 
-interface Issued {
+type Issued = {
   status: string;
   code: string | null;
   retry_after: number | null;
-}
-interface Verified {
+};
+type Verified = {
   status: string;
   ticket: string | null;
   attempts_left: number | null;
-}
+};
 
 describe("ro'yxatdan o'tish: email kodi", () => {
   let db: TestDatabase;

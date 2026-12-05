@@ -191,7 +191,7 @@ function CodeStep({ state, action, pending, headingRef, alertRef }: StepProps) {
   const email = state.email ?? "";
   const id = `${ID_PREFIX}-signup-code`;
   const codeError = state.fields?.code;
-  const error = codeError === "wrong" ? t("signup.code.wrong", { attempts: state.attemptsLeft ?? 0 }) : fieldError("code", codeError);
+  const error = codeError === "wrong" ? t("signup.code.wrong", { attempts: state.attemptsLeft ?? 0 }) : fieldError("signupCode", codeError);
   const message = formError(state);
   return (
     <div className="grid gap-5">
