@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { loadMfaState, mfaSatisfied } from "@/lib/auth/mfa";
 import { EnvironmentError } from "@/lib/env";
 import { localizedName } from "@/lib/institutions";
+import { isStudyForm, type StudyForm } from "@/lib/study-forms";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
 /**
@@ -59,6 +60,8 @@ export interface Application {
   specializationName: string | null;
   courseYear: number | null;
   groupName: string | null;
+  /** Ta'lim shakli; avvalgi (shakl so'ralmagan) arizalarda yo'q. */
+  studyForm: StudyForm | null;
   birthDate: string | null;
   birthPlace: string | null;
   submittedAt: string;
@@ -66,7 +69,7 @@ export interface Application {
 
 const APPLICATION_COLUMNS =
   "id, username, first_name, last_name, patronymic, phone, email, institution_id, institution_other, faculty_name, " +
-  "specialization_name, course_year, group_name, birth_date, birth_place, updated_at";
+  "specialization_name, course_year, group_name, study_form, birth_date, birth_place, updated_at";
 
 /** Ko'rib chiqilishi kerak bo'lgan arizalar: eng eskisi birinchi. */
 export async function loadApplications(
@@ -94,6 +97,7 @@ export async function loadApplications(
       specializationName: text("specialization_name"),
       courseYear: typeof row.course_year === "number" ? row.course_year : null,
       groupName: text("group_name"),
+      studyForm: isStudyForm(row.study_form) ? row.study_form : null,
       birthDate: text("birth_date"),
       birthPlace: text("birth_place"),
       submittedAt: text("updated_at") ?? "",
@@ -122,25 +126,40 @@ export function sanitizeSearch(value: string): string {
     .slice(0, 60);
 }
 
+/** Admin foydalanuvchilar ro'yxatining bitta sahifasi. 2000–5000 hisobda sahifa raqami (offset) yetarli va tez. */
+export const USERS_PAGE_SIZE = 50;
+
+/** `?page=` qiymati: 1 dan boshlanadi; noto'g'ri qiymat — 1. Juda katta raqam bazaga bormaydi. */
+export function parsePage(value: unknown): number {
+  const page = typeof value === "string" && /^\d{1,5}$/.test(value) ? Number(value) : 1;
+  return page >= 1 ? page : 1;
+}
+
 export async function loadUsers(
   session: SupabaseClient,
-  filters: { query: string; status: UserStatus | null },
-): Promise<{ ok: true; items: UserRow[] } | { ok: false }> {
+  filters: { query: string; status: UserStatus | null; page?: number },
+): Promise<{ ok: true; items: UserRow[]; total: number; page: number; pageSize: number } | { ok: false }> {
+  const page = filters.page ?? 1;
+  const from = (page - 1) * USERS_PAGE_SIZE;
   let request = session
     .from("profiles")
-    .select("id, username, first_name, last_name, patronymic, status")
+    .select("id, username, first_name, last_name, patronymic, status", { count: "exact" })
     .neq("status", "deleted")
+    // `id` — bir vaqtda yaratilgan hisoblar (masalan, guruh bilan import) sahifalar orasida takrorlanmasligi uchun.
     .order("created_at", { ascending: false })
-    .limit(100);
+    .order("id", { ascending: false })
+    .range(from, from + USERS_PAGE_SIZE - 1);
   if (filters.status) request = request.eq("status", filters.status);
   const query = sanitizeSearch(filters.query);
   if (query) {
     const pattern = `%${query.replaceAll("%", "").replaceAll("_", "\\_")}%`;
     request = request.or(`username.ilike.${pattern},first_name.ilike.${pattern},last_name.ilike.${pattern}`);
   }
-  const { data, error } = await request;
-  if (error) return { ok: false };
-  const ids = (data ?? []).map((row) => String(row.id));
+  const { data, error, count } = await request;
+  // Oxirgi sahifadan keyingi raqam: PostgREST 416 (PGRST103) qaytaradi — bo'sh sahifa, xato emas.
+  if (error && error.code !== "PGRST103") return { ok: false };
+  const rows = error ? [] : (data ?? []);
+  const ids = rows.map((row) => String(row.id));
   const roles = ids.length
     ? await session.from("user_roles").select("user_id, role_code").is("revoked_at", null).is("scope_type", null).in("user_id", ids)
     : { data: [], error: null };
@@ -153,7 +172,10 @@ export async function loadUsers(
   }
   return {
     ok: true,
-    items: (data ?? []).map((row) => ({
+    total: count ?? 0,
+    page,
+    pageSize: USERS_PAGE_SIZE,
+    items: rows.map((row) => ({
       id: String(row.id),
       username: String(row.username),
       fullName: [row.last_name, row.first_name, row.patronymic].filter(Boolean).join(" "),

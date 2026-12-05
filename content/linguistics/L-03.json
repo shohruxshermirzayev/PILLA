@@ -10,7 +10,7 @@
       "objective": "Talaba talaffuz bilan yozuv farq qiladigan holatlarni aniqlaydi va soʻz oxiridagi jarangli undoshlarni hamda tutuq belgisini toʻgʻri yozadi.",
       "source_type": "ai",
       "source_ref": "",
-      "body": "## Kirish\n\nOrfoepiya — toʻgʻri talaffuz meʼyorlari, imlo (orfografiya) — toʻgʻri yozish qoidalari. Ular har doim ham bir xil emas: soʻz bir xil talaffuz qilinadi, lekin boshqacha yoziladi.\n\n## Nazariya\n\nAyrim soʻzlar oxiridagi jarangli undosh jarangsiz talaffuz qilinadi, lekin yozuvda jarangli harf saqlanadi: kitob [kitop], ozod [ozot].\n\nTutuq belgisi asosan arab tilidan oʻzlashgan soʻzlarda yoziladi: maʼno, taʼlim, sanʼat, eʼtibor.\n\n## Qoidalar va misollar\n\n| Soʻz | Talaffuz | Yozilishi |\n|---|---|---|\n| kitob | [kitop] | kitob |\n| ozod | [ozot] | ozod |\n| maʼlum | [ma:lum] | maʼlum |\n\n1. Soʻzga unli bilan boshlanadigan qoʻshimcha qoʻshing: kitob — kitobi.\n2. Qoʻshimcha qoʻshilganda eshitiladigan undoshni yozing.\n\n> «Ozo_» soʻzini tekshirish: ozodlik — d eshitiladi, demak «ozod» deb yoziladi.\n\n## Tekshiruv savollari\n\n- Orfoepiya va imlo qanday farqlanadi?\n- Soʻz oxiridagi undoshni qanday tekshirish mumkin?\n- Tutuq belgisi qaysi soʻzlarda uchraydi?\n\n## Amaliy topshiriq\n\nOʻquvchilar daftaridan talaffuzga qarab notoʻgʻri yozilgan beshta soʻz toping va toʻgʻri shaklini tekshirish usuli bilan izohlang.\n\n## Koʻp uchraydigan xatolar\n\n- «kitop», «ozot» deb yozish.\n- Tutuq belgisini tushirib qoldirish yoki notoʻgʻri joyga qoʻyish: «malʼum».\n\n## Keyingi mavzu\n\nKeyingi boʻlimda soʻz maʼnosi bilan bogʻliq hodisalar — leksikologiya va frazeologiya oʻrganiladi.",
+      "body": "## Kirish\n\nOrfoepiya — toʻgʻri talaffuz meʼyorlari, imlo (orfografiya) — toʻgʻri yozish qoidalari. Ular har doim ham bir xil emas: soʻz bir xil talaffuz qilinadi, lekin boshqacha yoziladi.\n\n## Nazariya\n\nAyrim soʻzlar oxiridagi jarangli undosh jarangsiz talaffuz qilinadi, lekin yozuvda jarangli harf saqlanadi: kitob [kitop], ozod [ozot].\n\nTutuq belgisi asosan arab tilidan oʻzlashgan soʻzlarda yoziladi: maʼno, taʼlim, sanʼat, eʼtibor.\n\n## Qoidalar va misollar\n\n| Soʻz | Talaffuz | Yozilishi |\n|---|---|---|\n| kitob | [kitop] | kitob |\n| ozod | [ozot] | ozod |\n| maʼlum | [ma:lum] | maʼlum |\n\n1. Soʻzga unli bilan boshlanadigan qoʻshimcha qoʻshing: kitob — kitobi.\n2. Qoʻshimcha qoʻshilganda eshitiladigan undoshni yozing.\n\n> «Ozo_» soʻzini tekshirish: ozodlik — d eshitiladi, demak «ozod» deb yoziladi.\n\n## Tekshiruv savollari\n\n- Orfoepiya va imlo qanday farqlanadi?\n- Soʻz oxiridagi undoshni qanday tekshirish mumkin?\n- Tutuq belgisi qaysi soʻzlarda uchraydi?\n\n## Amaliy topshiriq\n\nOʻquvchilar daftaridan talaffuzga qarab notoʻgʻri yozilgan beshta soʻz toping va toʻgʻri shaklini tekshirish usuli bilan izohlang.\n\n## Koʻp uchraydigan xatolar\n\n- «kitop», «ozot» deb yozish.\n- Tutuq belgisini tushirib qoldirish yoki notoʻgʻri joyga qoʻyish: «malʼum».\n\n## Keyingi mavzu\n\nKeyingi mavzuda «Soʻzlarni satrdan satrga koʻchirish qoidalari» oʻrganiladi.",
       "exercises": [
         {
           "code": "L-03-01-Q01",
@@ -58,6 +58,730 @@
           "L-03-01-Q01",
           "L-03-01-Q02",
           "L-03-01-Q03"
+        ]
+      }
+    },
+    {
+      "code": "L-03-02",
+      "position": 2,
+      "title": "Soʻzlarni satrdan satrga koʻchirish qoidalari",
+      "objective": "Talaba soʻzlarni boʻgʻin asosida satrdan satrga toʻgʻri koʻchiradi, bir harfli boʻgʻin, harf birikmalari, tutuq belgisi va qisqartirilgan ismlar bilan bogʻliq koʻchirish qoidalarini qoʻllay oladi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nDaftarga yozayotgan oʻquvchi satr oxiriga yetganda soʻzni boʻlib, qolganini keyingi satrga koʻchiradi. Notoʻgʻri koʻchirish (masalan, «ki-chik» oʻrniga «kic-hik») oʻqishni qiyinlashtiradi va imlo xatosi hisoblanadi.\n\n## Nazariya\n\nSoʻzlar satrdan satrga boʻgʻinlab koʻchiriladi: ki-tob, mak-tab, oʻquv-chi. Koʻchirishda quyidagilarga amal qilinadi:\n\n1. Bir harfdan iborat boʻgʻin satr oxirida qoldirilmaydi va yangi satrga koʻchirilmaydi: «aka», «ona» soʻzlari boʻlinmaydi; «abadiy» soʻzi faqat «aba-diy» tarzida koʻchiriladi.\n2. Sh va ch harf birikmalari boʻlinmaydi: pi-shiq, ki-chik.\n3. Oʻ va gʻ harflaridagi belgi harfdan ajratilmaydi.\n4. Tutuq belgisi oʻzidan oldingi harf bilan birga qoladi: maʼ-no.\n5. Ism va otasining ismidan olingan bosh harflar familiyadan ajratilmaydi: A. Qodiriy bir satrda yoziladi.\n\n## Qoidalar va misollar\n\n| Soʻz | Toʻgʻri | Notoʻgʻri |\n|---|---|---|\n| kitob | ki-tob | kit-ob |\n| kichik | ki-chik | kic-hik |\n| aka | koʻchirilmaydi | a-ka |\n| oʻquvchi | oʻquv-chi | oʻ-quvchi |\n| maʼno | maʼ-no | ma-ʼno |\n| A. Qodiriy | bir satrda | A. / Qodiriy |\n\n> Koʻp boʻgʻinli soʻzni turli joydan boʻlish mumkin: ku-tubxona, kutub-xona, kutubxo-na. Muhimi — boʻgʻin chegarasida boʻlish va bir harfli boʻgʻin qoldirmaslik.\n\n## Tekshiruv savollari\n\n- Soʻz satrdan satrga qanday asosda koʻchiriladi?\n- Nima uchun «aka» soʻzini koʻchirib boʻlmaydi?\n- Tutuq belgisi koʻchirishda qaysi satrda qoladi?\n\n## Amaliy topshiriq\n\nOʻquvchilar uchun «Toʻgʻri koʻchir» kartochkasini tuzing: 8 ta soʻz tanlang (kamida bittasida sh yoki ch, bittasida tutuq belgisi boʻlsin, bittasi bir harfli boʻgʻin bilan boshlansin) va har biri uchun barcha toʻgʻri koʻchirish variantlarini yozing.\n\n## Koʻp uchraydigan xatolar\n\n- Harf birikmasini boʻlish: «kic-hik», «pis-hiq».\n- Bir harfli boʻgʻinni satrda qoldirish yoki koʻchirish: «o-na», «oʻ-quvchi».\n- Tutuq belgisini keyingi satrga oʻtkazish: «ma-ʼno».\n\n## Keyingi mavzu\n\nKeyingi mavzuda qoʻshimchalarning yozilishi oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-03-02-Q01",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "«Daftar» soʻzi satrdan satrga qanday koʻchiriladi?",
+          "options": [
+            "da-ftar",
+            "daf-tar",
+            "dafta-r",
+            "d-aftar"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 1,
+          "explanation": "Ikki unli orasidagi ikki undosh boʻlinadi: daf-tar."
+        },
+        {
+          "code": "L-03-02-Q02",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi soʻzni satrdan satrga koʻchirib boʻlmaydi?",
+          "options": [
+            "aka",
+            "bola",
+            "kitob",
+            "daftar"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 1,
+          "explanation": "A-ka: birinchi boʻgʻin bir harfdan iborat, uni satrda qoldirib ham, koʻchirib ham boʻlmaydi. Bo-la, ki-tob, daf-tar koʻchiriladi."
+        },
+        {
+          "code": "L-03-02-Q03",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Toʻgʻri koʻchirilgan variantlarni belgilang.",
+          "options": [
+            "ki-chik",
+            "kic-hik",
+            "pi-shiq",
+            "pis-hiq",
+            "mak-tab",
+            "ma-ktab"
+          ],
+          "correct": [
+            0,
+            2,
+            4
+          ],
+          "difficulty": 2,
+          "explanation": "Sh va ch boʻlinmaydi: ki-chik, pi-shiq. Ikki undosh boʻgʻin chegarasida boʻlinadi: mak-tab."
+        },
+        {
+          "code": "L-03-02-Q04",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Satrdan satrga koʻchirib boʻlmaydigan soʻzlarni belgilang.",
+          "markup": "*ona* kitob *aka* maktab *uka* qalam",
+          "difficulty": 2,
+          "explanation": "O-na, a-ka, u-ka — bir harfli boʻgʻin bor va soʻz ikki boʻgʻinli, shuning uchun koʻchirilmaydi. Ki-tob, mak-tab, qa-lam koʻchiriladi."
+        },
+        {
+          "code": "L-03-02-Q05",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Xato koʻchirishni buzilgan qoidaga moslang.",
+          "pairs": [
+            [
+              "kic-hik",
+              "harf birikmasi boʻlingan"
+            ],
+            [
+              "o-na",
+              "bir harfli boʻgʻin qoldirilgan"
+            ],
+            [
+              "ma-ʼno",
+              "tutuq belgisi oldingi harfdan ajratilgan"
+            ],
+            [
+              "kit-ob",
+              "boʻgʻin chegarasi buzilgan"
+            ]
+          ],
+          "distractors": [
+            "soʻz boʻgʻinga boʻlinmagan"
+          ],
+          "difficulty": 2,
+          "explanation": "Kic-hik — ch boʻlingan; o-na — o bir harfli boʻgʻin; ma-ʼno — tutuq belgisi oldingi harf bilan qolishi kerak; kit-ob — toʻgʻrisi ki-tob."
+        },
+        {
+          "code": "L-03-02-Q06",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "«Oʻquvchi» soʻzini koʻchirishning yagona toʻgʻri variantini yozing: ___-___.",
+          "blanks": [
+            [
+              "oʻquv"
+            ],
+            [
+              "chi"
+            ]
+          ],
+          "difficulty": 3,
+          "explanation": "Boʻgʻinlar: oʻ-quv-chi. Bir harfli «oʻ» boʻgʻini satrda qoldirilmaydi, shuning uchun faqat oʻquv-chi."
+        },
+        {
+          "code": "L-03-02-Q07",
+          "audience": "practice",
+          "kind": "text",
+          "prompt": "«Abadiy» soʻzini koʻchirishning yagona toʻgʻri variantini chiziqcha bilan yozing.",
+          "accepted": [
+            "aba-diy"
+          ],
+          "difficulty": 3,
+          "explanation": "Boʻgʻinlar: a-ba-diy. «A» bir harfli boʻgʻin, uni satrda qoldirib boʻlmaydi, shuning uchun aba-diy."
+        },
+        {
+          "code": "L-03-02-Q08",
+          "audience": "test",
+          "kind": "single",
+          "prompt": "«Maʼno» soʻzi qanday koʻchiriladi?",
+          "options": [
+            "ma-ʼno",
+            "maʼ-no",
+            "m-aʼno",
+            "maʼn-o"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 2,
+          "explanation": "Tutuq belgisi oʻzidan oldingi harf bilan birga qoladi: maʼ-no."
+        },
+        {
+          "code": "L-03-02-Q09",
+          "audience": "test",
+          "kind": "multiple",
+          "prompt": "Koʻchirish qoidasi buzilgan variantlarni belgilang.",
+          "options": [
+            "oʻ-quvchi",
+            "kutub-xona",
+            "A. | Qodiriy (bosh harf bir satrda, familiya keyingi satrda)",
+            "mak-tab",
+            "pis-hiq",
+            "bo-la"
+          ],
+          "correct": [
+            0,
+            2,
+            4
+          ],
+          "difficulty": 3,
+          "explanation": "Oʻ-quvchi — bir harfli boʻgʻin qoldirilgan; bosh harf familiyadan ajratilgan; pis-hiq — sh boʻlingan. Kutub-xona, mak-tab, bo-la — toʻgʻri."
+        }
+      ],
+      "test": {
+        "code": "L-03-02-T01",
+        "title": "Mavzu testi: Soʻzlarni satrdan satrga koʻchirish qoidalari",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-03-02-Q01",
+          "L-03-02-Q02",
+          "L-03-02-Q03",
+          "L-03-02-Q04",
+          "L-03-02-Q05",
+          "L-03-02-Q06",
+          "L-03-02-Q07",
+          "L-03-02-Q08",
+          "L-03-02-Q09"
+        ]
+      }
+    },
+    {
+      "code": "L-03-03",
+      "position": 3,
+      "title": "Qoʻshimchalarning yozilishi: -ga/-ka/-qa, -gan/-kan/-qan, -di",
+      "objective": "Talaba k va q bilan tugagan soʻzlarga qoʻshimchalarni toʻgʻri qoʻshib yozadi, talaffuzda oʻzgarsa ham yozuvda oʻzgarmaydigan qoʻshimchalarni (-di, -ga) farqlaydi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nQoʻshimchalar talaffuzda qoʻshni tovushga moslashadi: «ketdi» soʻzi ogʻzaki nutqda [ketti] kabi eshitiladi. Yozuvda esa baʼzi qoʻshimchalar shaklini oʻzgartiradi, baʼzilari oʻzgartirmaydi. Oʻqituvchi qaysi holatda qanday yozilishini aniq bilishi kerak.\n\n## Nazariya\n\n1. -ga qoʻshimchasi k bilan tugagan soʻzlarga -ka, q bilan tugagan soʻzlarga -qa shaklida qoʻshiladi: tilak — tilakka, qishloq — qishloqqa. Boshqa holatlarda -ga yoziladi: maktabga, ishga, togʻga, otga.\n2. Sifatdosh yasovchi -gan qoʻshimchasi ham shunday: ek — ekkan, chiq — chiqqan, lekin kel — kelgan, yoz — yozgan, ket — ketgan.\n3. Oʻtgan zamon qoʻshimchasi -di har doim -di shaklida yoziladi: ketdi, aytdi, ekdi, chiqdi.\n4. Egalik qoʻshimchasi (III shaxs) unli bilan tugagan soʻzlarga -si, undosh bilan tugaganlarga -i shaklida qoʻshiladi: ona — onasi, kitob — kitobi.\n5. Koʻp boʻgʻinli soʻz oxiridagi k, q unli bilan boshlanadigan qoʻshimcha oldidan g, gʻ ga almashadi (fonetika boʻlimiga qarang): tilak — tilagi, qishloq — qishlogʻi. Undosh bilan boshlanadigan qoʻshimcha oldidan almashmaydi: tilakka, qishloqda.\n\n## Qoidalar va misollar\n\n| Soʻz | -ga qoʻshilganda |\n|---|---|\n| yurak | yurakka |\n| qishloq | qishloqqa |\n| maktab | maktabga |\n| togʻ | togʻga |\n\n| Feʼl | -gan | -di |\n|---|---|---|\n| ek- | ekkan | ekdi |\n| chiq- | chiqqan | chiqdi |\n| ket- | ketgan | ketdi |\n| yoz- | yozgan | yozdi |\n\n> Eslab qoling: oxiri k — -ka, oxiri q — -qa; qolgan holatlarda -ga.\n\n## Tekshiruv savollari\n\n- -ga qoʻshimchasi qachon -ka yoki -qa shaklida yoziladi?\n- «Ketdi» soʻzi talaffuzda va yozuvda qanday farq qiladi?\n- Nima uchun «qishloqqa» deb yoziladi, «qishlogʻga» emas?\n\n## Amaliy topshiriq\n\n3-sinf uchun «Qoʻshimchani toʻgʻri ula» oʻyinini tuzing: 10 ta soʻz (k, q va boshqa tovushlar bilan tugagan) va ularga -ga hamda -gan qoʻshimchalarini qoʻshib yozish topshirigʻi. Javob kalitini tayyorlang.\n\n## Koʻp uchraydigan xatolar\n\n- «Maktabka», «ishka» deb yozish (talaffuzga ergashish).\n- «Ketti», «aytti» deb yozish.\n- «Tilakga», «qishloqga» deb yozish.\n- «Onai» deb yozish: toʻgʻrisi — «onasi».\n\n## Keyingi mavzu\n\nKeyingi mavzuda qoʻshma, juft va takroriy soʻzlarning yozilishi oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-03-03-Q01",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "«Qishloq» soʻziga -ga qoʻshimchasi qanday qoʻshiladi?",
+          "options": [
+            "qishloqga",
+            "qishloqqa",
+            "qishlogʻga",
+            "qishloqka"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 1,
+          "explanation": "Q bilan tugagan soʻzga -qa shakli qoʻshiladi: qishloqqa."
+        },
+        {
+          "code": "L-03-03-Q02",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "Soʻzlarga -ga qoʻshimchasini qoʻshib yozing: maktab + -ga = ___, yurak + -ga = ___.",
+          "blanks": [
+            [
+              "maktabga"
+            ],
+            [
+              "yurakka"
+            ]
+          ],
+          "difficulty": 1,
+          "explanation": "B bilan tugagan soʻzga -ga: maktabga. K bilan tugagan soʻzga -ka: yurakka."
+        },
+        {
+          "code": "L-03-03-Q03",
+          "audience": "practice",
+          "kind": "text",
+          "prompt": "«Chiq-» feʼliga -gan qoʻshimchasini qoʻshib yozing.",
+          "accepted": [
+            "chiqqan"
+          ],
+          "difficulty": 2,
+          "explanation": "Q bilan tugagan feʼlga -qan shakli qoʻshiladi: chiqqan."
+        },
+        {
+          "code": "L-03-03-Q04",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Imlosi toʻgʻri soʻzlarni belgilang.",
+          "markup": "*ketdi* ketti *ishga* ishka *tilakka* tilakga",
+          "difficulty": 2,
+          "explanation": "Toʻgʻri: ketdi (-di oʻzgarmaydi), ishga (sh bilan tugagan soʻzga -ga), tilakka (k bilan tugagan soʻzga -ka)."
+        },
+        {
+          "code": "L-03-03-Q05",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Soʻzni -ga qoʻshimchasining toʻgʻri shakliga moslang.",
+          "pairs": [
+            [
+              "tilak",
+              "-ka"
+            ],
+            [
+              "oʻrtoq",
+              "-qa"
+            ],
+            [
+              "kitob",
+              "-ga"
+            ],
+            [
+              "togʻ",
+              "-ga"
+            ],
+            [
+              "terak",
+              "-ka"
+            ]
+          ],
+          "distractors": [
+            "-gʻa"
+          ],
+          "difficulty": 2,
+          "explanation": "K bilan tugagan soʻzlarga -ka (tilakka, terakka), q bilan tugaganlarga -qa (oʻrtoqqa), boshqalariga -ga (kitobga, togʻga)."
+        },
+        {
+          "code": "L-03-03-Q06",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Toʻgʻri yozilgan shakllarni belgilang.",
+          "options": [
+            "ekkan",
+            "ekgan",
+            "aytdi",
+            "aytti",
+            "onasi",
+            "onai"
+          ],
+          "correct": [
+            0,
+            2,
+            4
+          ],
+          "difficulty": 2,
+          "explanation": "Ek- + -gan = ekkan; ayt- + -di = aytdi; ona + -si = onasi."
+        },
+        {
+          "code": "L-03-03-Q07",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi qatorda barcha soʻzlar toʻgʻri yozilgan?",
+          "options": [
+            "qishloqqa, chiqqan, ketdi",
+            "qishloqga, chiqqan, ketdi",
+            "qishloqqa, chiqgan, ketti",
+            "qishlogʻga, chiqqan, ketdi"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 3,
+          "explanation": "Q bilan tugagan soʻzga -qa, q bilan tugagan feʼlga -qan, oʻtgan zamon -di oʻzgarmaydi: qishloqqa, chiqqan, ketdi."
+        },
+        {
+          "code": "L-03-03-Q08",
+          "audience": "test",
+          "kind": "fill",
+          "prompt": "Feʼllarga -gan qoʻshimchasini qoʻshib yozing: ek- → ___, yoz- → ___.",
+          "blanks": [
+            [
+              "ekkan"
+            ],
+            [
+              "yozgan"
+            ]
+          ],
+          "difficulty": 2,
+          "explanation": "K bilan tugagan feʼlga -kan: ekkan. Boshqa holatda -gan: yozgan."
+        },
+        {
+          "code": "L-03-03-Q09",
+          "audience": "test",
+          "kind": "text",
+          "prompt": "Gapdagi imlo xatosi bor soʻzni toʻgʻri shaklda yozing: «Ukam qishloqga ketdi.»",
+          "accepted": [
+            "qishloqqa"
+          ],
+          "difficulty": 3,
+          "explanation": "Q bilan tugagan soʻzga -qa qoʻshiladi: qishloqqa. «Ketdi» toʻgʻri yozilgan."
+        }
+      ],
+      "test": {
+        "code": "L-03-03-T01",
+        "title": "Mavzu testi: Qoʻshimchalarning yozilishi: -ga/-ka/-qa, -gan/-kan/-qan, -di",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-03-03-Q01",
+          "L-03-03-Q02",
+          "L-03-03-Q03",
+          "L-03-03-Q04",
+          "L-03-03-Q05",
+          "L-03-03-Q06",
+          "L-03-03-Q07",
+          "L-03-03-Q08",
+          "L-03-03-Q09"
+        ]
+      }
+    },
+    {
+      "code": "L-03-04",
+      "position": 4,
+      "title": "Qoʻshma, juft va takroriy soʻzlarning yozilishi",
+      "objective": "Talaba juft va takroriy soʻzlarni chiziqcha bilan, keng tarqalgan qoʻshma otlarni qoʻshib, koʻmakchi feʼlli birikmalar, murakkab sonlar va har, hech soʻzlari bilan kelgan birikmalarni ajratib yoza oladi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\n«Ota-ona», «toshbaqa», «olib keldi» — bu birliklarning har biri ikki qismdan iborat, lekin uch xil yoziladi: chiziqcha bilan, qoʻshib va ajratib. Oʻquvchilar eng koʻp adashadigan imlo qoidalaridan biri shu.\n\n## Nazariya\n\nJuft soʻzlar — maʼnosi yaqin yoki qarama-qarshi ikki soʻzning juftlashuvi: ota-ona, aka-uka, katta-kichik, bola-chaqa. Ular chiziqcha bilan yoziladi.\n\nTakroriy soʻzlar — bir soʻzning takrori: katta-katta, oz-oz, yugura-yugura. Ular ham chiziqcha bilan yoziladi.\n\nQoʻshma soʻzlar — ikki soʻzdan tuzilib, bitta yangi tushunchani bildiradigan soʻzlar. Keng tarqalgan qoʻshma otlar qoʻshib yoziladi: toshbaqa, qoʻlqop, kungaboqar, belbogʻ, oshqozon.\n\nAjratib yoziladi:\n\n- koʻmakchi feʼlli birikmalar: olib keldi, sotib oldi, yozib qoʻydi;\n- murakkab sonlar: oʻn besh, yigirma ikki, ikki yuz;\n- har, hech soʻzlari bilan kelgan birikmalar: har kim, hech narsa, hech qachon.\n\nQoʻshma soʻzlar imlosi murakkab: ikkilanganda imlo lugʻatiga qarash kerak.\n\n## Qoidalar va misollar\n\n| Yozilishi | Turi | Misollar |\n|---|---|---|\n| chiziqcha bilan | juft soʻz | ota-ona, aka-uka, katta-kichik |\n| chiziqcha bilan | takroriy soʻz | katta-katta, oz-oz |\n| qoʻshib | qoʻshma ot | toshbaqa, qoʻlqop, kungaboqar |\n| ajratib | koʻmakchi feʼlli birikma | olib keldi, sotib oldi |\n| ajratib | murakkab son | oʻn besh, yigirma ikki |\n| ajratib | har, hech bilan | har kim, hech narsa |\n\n> «Ota-ona» — ikki teng huquqli soʻz (juft soʻz); «toshbaqa» — tosh ham, baqa ham emas, bitta hayvon nomi (qoʻshma soʻz).\n\n## Tekshiruv savollari\n\n- Juft soʻz bilan qoʻshma soʻz qanday farqlanadi?\n- Murakkab sonlar qanday yoziladi?\n- «Olib keldi» nima uchun ajratib yoziladi?\n\n## Amaliy topshiriq\n\n4-sinf oʻqish kitobidagi matndan juft, takroriy va qoʻshma soʻzlarni topib, uch ustunli jadval tuzing; har bir ustunga kamida 4 ta misol yozing va ularning yozilish qoidasini izohlang.\n\n## Koʻp uchraydigan xatolar\n\n- Juft soʻzlarni chiziqchasiz yozish: «ota ona».\n- Koʻmakchi feʼlli birikmalarni qoʻshib yozish: «olibkeldi».\n- Murakkab sonlarni qoʻshib yozish: «oʻnbesh».\n- «Hechkim» deb qoʻshib yozish.\n\n## Keyingi mavzu\n\nKeyingi mavzuda imlo xatolarini topish va tuzatish boʻyicha umumlashtiruvchi mashqlar bajariladi.",
+      "exercises": [
+        {
+          "code": "L-03-04-Q01",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi soʻz toʻgʻri yozilgan?",
+          "options": [
+            "ota ona",
+            "ota-ona",
+            "otaona"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 1,
+          "explanation": "Juft soʻzlar chiziqcha bilan yoziladi: ota-ona."
+        },
+        {
+          "code": "L-03-04-Q02",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Birikmani yozilish usuliga moslang (qismlar «+» bilan berilgan).",
+          "pairs": [
+            [
+              "aka + uka",
+              "chiziqcha bilan"
+            ],
+            [
+              "tosh + baqa (hayvon nomi)",
+              "qoʻshib"
+            ],
+            [
+              "olib + keldi",
+              "ajratib"
+            ],
+            [
+              "oʻn + besh",
+              "ajratib"
+            ],
+            [
+              "oz + oz",
+              "chiziqcha bilan"
+            ]
+          ],
+          "distractors": [],
+          "difficulty": 1,
+          "explanation": "Aka-uka (juft) va oz-oz (takroriy) — chiziqcha bilan; toshbaqa — qoʻshma ot, qoʻshib; olib keldi va oʻn besh — ajratib."
+        },
+        {
+          "code": "L-03-04-Q03",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Chiziqcha bilan yoziladigan birikmalarni belgilang (qismlar «+» bilan berilgan).",
+          "options": [
+            "katta + kichik",
+            "qoʻl + qop",
+            "bola + chaqa",
+            "yigirma + ikki",
+            "katta + katta",
+            "sotib + oldi"
+          ],
+          "correct": [
+            0,
+            2,
+            4
+          ],
+          "difficulty": 2,
+          "explanation": "Katta-kichik, bola-chaqa — juft soʻzlar, katta-katta — takroriy soʻz. Qoʻlqop qoʻshib, yigirma ikki va sotib oldi ajratib yoziladi."
+        },
+        {
+          "code": "L-03-04-Q04",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Imlosi xato soʻzlarni belgilang.",
+          "markup": "*oʻnbesh* toshbaqa *hechkim* aka-uka *olibkeldi* qoʻlqop",
+          "difficulty": 2,
+          "explanation": "Toʻgʻrisi: oʻn besh, hech kim, olib keldi — ajratib yoziladi. Toshbaqa, aka-uka, qoʻlqop toʻgʻri yozilgan."
+        },
+        {
+          "code": "L-03-04-Q05",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "Sonlarni soʻz bilan yozing: 15 — ___, 22 — ___.",
+          "blanks": [
+            [
+              "oʻn besh"
+            ],
+            [
+              "yigirma ikki"
+            ]
+          ],
+          "difficulty": 2,
+          "explanation": "Murakkab sonlar ajratib yoziladi: oʻn besh, yigirma ikki."
+        },
+        {
+          "code": "L-03-04-Q06",
+          "audience": "practice",
+          "kind": "text",
+          "prompt": "«Hech» va «kim» soʻzlaridan tuzilgan birikmani toʻgʻri yozing.",
+          "accepted": [
+            "hech kim"
+          ],
+          "difficulty": 2,
+          "explanation": "Hech soʻzi bilan kelgan birikmalar ajratib yoziladi: hech kim."
+        },
+        {
+          "code": "L-03-04-Q07",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi qatorda barcha soʻzlar toʻgʻri yozilgan?",
+          "options": [
+            "ota-ona, toshbaqa, olib keldi",
+            "ota ona, toshbaqa, olib keldi",
+            "ota-ona, tosh baqa, olibkeldi",
+            "ota-ona, toshbaqa, oʻnbesh"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 3,
+          "explanation": "Juft soʻz — chiziqcha bilan (ota-ona), qoʻshma ot — qoʻshib (toshbaqa), koʻmakchi feʼlli birikma — ajratib (olib keldi)."
+        },
+        {
+          "code": "L-03-04-Q08",
+          "audience": "test",
+          "kind": "single",
+          "prompt": "«Yugura» soʻzining takroridan hosil boʻlgan soʻz qanday yoziladi?",
+          "options": [
+            "yugura yugura",
+            "yugura-yugura",
+            "yugurayugura"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 2,
+          "explanation": "Takroriy soʻzlar chiziqcha bilan yoziladi: yugura-yugura."
+        },
+        {
+          "code": "L-03-04-Q09",
+          "audience": "test",
+          "kind": "multiple",
+          "prompt": "Ajratib yoziladigan birikmalarni belgilang (qismlar «+» bilan berilgan).",
+          "options": [
+            "sotib + oldi",
+            "kunga + boqar (oʻsimlik nomi)",
+            "har + kim",
+            "bel + bogʻ",
+            "ikki + yuz",
+            "oz + oz"
+          ],
+          "correct": [
+            0,
+            2,
+            4
+          ],
+          "difficulty": 3,
+          "explanation": "Sotib oldi (koʻmakchi feʼlli birikma), har kim (har bilan), ikki yuz (murakkab son) — ajratib. Kungaboqar, belbogʻ — qoʻshib, oz-oz — chiziqcha bilan."
+        }
+      ],
+      "test": {
+        "code": "L-03-04-T01",
+        "title": "Mavzu testi: Qoʻshma, juft va takroriy soʻzlarning yozilishi",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-03-04-Q01",
+          "L-03-04-Q02",
+          "L-03-04-Q03",
+          "L-03-04-Q04",
+          "L-03-04-Q05",
+          "L-03-04-Q06",
+          "L-03-04-Q07",
+          "L-03-04-Q08",
+          "L-03-04-Q09"
+        ]
+      }
+    },
+    {
+      "code": "L-03-05",
+      "position": 5,
+      "title": "Imlo xatolarini topish va tuzatish (umumlashtiruvchi mavzu)",
+      "objective": "Talaba matndagi imlo xatolarini topadi, har bir xatoni tegishli qoida bilan izohlaydi va oʻquvchi yozma ishini tekshirishda xatolarni turlarga ajratib tahlil qila oladi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nBoshlangʻich sinf oʻqituvchisi har kuni oʻquvchi daftarini tekshiradi. Xatoni shunchaki tuzatish yetarli emas: uning sababini — qaysi qoida buzilganini aniqlash va oʻquvchiga tushuntirish kerak.\n\n## Nazariya\n\nBu boʻlimda oʻrganilgan imlo qoidalarini jamlaymiz:\n\n1. Soʻz oxiridagi jarangli undosh: kitob, ozod (tekshirish: kitobi, ozodlik).\n2. Tutuq belgisi: maʼno, sanʼat, taʼlim.\n3. Satrdan satrga koʻchirish: ki-chik, oʻquv-chi.\n4. Qoʻshimchalar: maktabga, qishloqqa, ketdi, onasi.\n5. Tovush tushishi va almashishi: burni, yuragi.\n6. Qoʻshma va juft soʻzlar: ota-ona, toshbaqa, olib keldi.\n\nXatoni tahlil qilish tartibi: xatoni topish → toʻgʻri shaklini yozish → buzilgan qoidani aytish → tekshirish usulini koʻrsatish.\n\n## Qoidalar va misollar\n\n| Xato | Toʻgʻri | Buzilgan qoida |\n|---|---|---|\n| kitop | kitob | soʻz oxiridagi jarangli undosh |\n| malum | maʼlum | tutuq belgisi |\n| maktabka | maktabga | -ga qoʻshimchasining yozilishi |\n| ketti | ketdi | -di qoʻshimchasining yozilishi |\n| buruni | burni | tovush tushishi |\n| yuraki | yuragi | k — g almashishi |\n| ota ona | ota-ona | juft soʻz chiziqcha bilan yoziladi |\n| olibkeldi | olib keldi | koʻmakchi feʼlli birikma ajratib yoziladi |\n\n> Oʻquvchi daftarida xatoning ostiga chizib, chetiga qoida raqamini yozish oʻquvchini oʻz xatosini mustaqil tuzatishga oʻrgatadi.\n\n## Tekshiruv savollari\n\n- Imlo xatosini tahlil qilish qanday bosqichlardan iborat?\n- Talaffuzga ergashish natijasida qanday xatolar paydo boʻladi?\n- Qaysi xatolarni qoʻshimcha qoʻshib tekshirish mumkin?\n\n## Amaliy topshiriq\n\n2–4-sinf oʻquvchisining yozma ishidan (yoki oʻzingiz tuzgan 60–80 soʻzli matndan) imlo xatolarini toping, ularni «xato — toʻgʻri — qoida» jadvaliga yozing va eng koʻp uchragan xato turi boʻyicha qisqa takrorlash mashqini tuzing.\n\n## Koʻp uchraydigan xatolar\n\n- Xatoni tuzatib, sababini izohlamaslik.\n- Bir nechta qoidaga tegishli xatolarni bitta qoida bilan izohlash.\n- Ogʻzaki talaffuzni yozuv namunasi deb oʻrgatish.\n\n## Keyingi mavzu\n\nKeyingi boʻlimda soʻz maʼnosi bilan bogʻliq hodisalar — leksikologiya va frazeologiya oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-03-05-Q01",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Imlo xatosi bor soʻzlarni belgilang.",
+          "markup": "Ukam *kitop* oʻqib *maktabka* bordi",
+          "difficulty": 1,
+          "explanation": "Toʻgʻrisi: kitob (kitobi — b eshitiladi), maktabga (b bilan tugagan soʻzga -ga qoʻshiladi)."
+        },
+        {
+          "code": "L-03-05-Q02",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi soʻz toʻgʻri yozilgan?",
+          "options": [
+            "sanat",
+            "sanʼat",
+            "saʼnat",
+            "sanʼʼat"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 1,
+          "explanation": "Tutuq belgisi n dan keyin bir marta yoziladi: sanʼat."
+        },
+        {
+          "code": "L-03-05-Q03",
+          "audience": "practice",
+          "kind": "ordering",
+          "prompt": "Imlo xatosini tahlil qilish bosqichlarini mavzuda berilgan tartibda joylashtiring.",
+          "items": [
+            "Xatoni topish",
+            "Toʻgʻri shaklini yozish",
+            "Buzilgan qoidani aytish",
+            "Tekshirish usulini koʻrsatish"
+          ],
+          "difficulty": 1,
+          "explanation": "Avval xato topiladi, soʻng toʻgʻri shakli yoziladi, buzilgan qoida aytiladi va tekshirish usuli koʻrsatiladi."
+        },
+        {
+          "code": "L-03-05-Q04",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Xatoni buzilgan qoidaga moslang.",
+          "pairs": [
+            [
+              "ozot",
+              "soʻz oxiridagi jarangli undosh"
+            ],
+            [
+              "ketti",
+              "-di qoʻshimchasining yozilishi"
+            ],
+            [
+              "ogʻizi",
+              "tovush tushishi"
+            ],
+            [
+              "aka uka",
+              "juft soʻz chiziqcha bilan yoziladi"
+            ]
+          ],
+          "distractors": [
+            "bosh harf qoidasi"
+          ],
+          "difficulty": 2,
+          "explanation": "Ozot → ozod, ketti → ketdi, ogʻizi → ogʻzi, aka uka → aka-uka."
+        },
+        {
+          "code": "L-03-05-Q05",
+          "audience": "practice",
+          "kind": "text",
+          "prompt": "«Ogʻizim» soʻzining toʻgʻri shaklini yozing.",
+          "accepted": [
+            "ogʻzim"
+          ],
+          "difficulty": 2,
+          "explanation": "Ogʻiz soʻziga unli bilan boshlanadigan qoʻshimcha qoʻshilganda ikkinchi boʻgʻindagi i tushadi: ogʻzim."
+        },
+        {
+          "code": "L-03-05-Q06",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "Gapdagi xato soʻzlarni toʻgʻri shaklda yozing: «Biz qishloqga borib, ota onamizni koʻrdik.» Toʻgʻri shakllar: ___, ___.",
+          "blanks": [
+            [
+              "qishloqqa"
+            ],
+            [
+              "ota-onamizni"
+            ]
+          ],
+          "difficulty": 2,
+          "explanation": "Q bilan tugagan soʻzga -qa qoʻshiladi: qishloqqa. Juft soʻz chiziqcha bilan yoziladi: ota-onamizni."
+        },
+        {
+          "code": "L-03-05-Q07",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Faqat toʻgʻri yozilgan soʻzlardan tuzilgan qatorlarni belgilang.",
+          "options": [
+            "kitob, maʼno, ketdi",
+            "ozod, taʼlim, olib keldi",
+            "kitop, maʼno, ketdi",
+            "ota-ona, burni, maktabka",
+            "yuragi, sanʼat, oʻn besh"
+          ],
+          "correct": [
+            0,
+            1,
+            4
+          ],
+          "difficulty": 3,
+          "explanation": "Uchinchi qatorda «kitop» (kitob), toʻrtinchi qatorda «maktabka» (maktabga) xato. Qolgan qatorlar toʻgʻri."
+        },
+        {
+          "code": "L-03-05-Q08",
+          "audience": "test",
+          "kind": "single",
+          "prompt": "«Hechkim kelmadi» gapidagi xato qaysi qoidaga tegishli?",
+          "options": [
+            "har, hech bilan kelgan birikmalar ajratib yoziladi",
+            "soʻz oxiridagi jarangli undosh",
+            "tutuq belgisi",
+            "bosh harf qoidasi"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 2,
+          "explanation": "Toʻgʻrisi: «Hech kim kelmadi». Hech soʻzi bilan kelgan birikmalar ajratib yoziladi."
+        },
+        {
+          "code": "L-03-05-Q09",
+          "audience": "test",
+          "kind": "text",
+          "prompt": "Gapda nechta imlo xatosi bor? «Oʻgʻilim ertalab maktabka ketti.» Javobni raqam bilan yozing.",
+          "accepted": [
+            "3",
+            "uch"
+          ],
+          "difficulty": 3,
+          "explanation": "Uchta xato: oʻgʻilim → oʻgʻlim (tovush tushishi), maktabka → maktabga, ketti → ketdi."
+        }
+      ],
+      "test": {
+        "code": "L-03-05-T01",
+        "title": "Mavzu testi: Imlo xatolarini topish va tuzatish (umumlashtiruvchi mavzu)",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-03-05-Q01",
+          "L-03-05-Q02",
+          "L-03-05-Q03",
+          "L-03-05-Q04",
+          "L-03-05-Q05",
+          "L-03-05-Q06",
+          "L-03-05-Q07",
+          "L-03-05-Q08",
+          "L-03-05-Q09"
         ]
       }
     }

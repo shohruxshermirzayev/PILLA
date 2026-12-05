@@ -6,6 +6,7 @@ import { loadMfaState, type MfaState } from "@/lib/auth/mfa";
 import { logAuthError } from "@/lib/auth/result";
 import { EnvironmentError } from "@/lib/env";
 import { localizedName } from "@/lib/institutions";
+import { isStudyForm, type StudyForm } from "@/lib/study-forms";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
 /**
@@ -27,6 +28,8 @@ export interface AccountProfile {
   specializationName: string | null;
   courseYear: number | null;
   groupName: string | null;
+  /** Ta'lim shakli; avvalgi (shakl so'ralmagan) arizalarda yo'q. */
+  studyForm: StudyForm | null;
   birthDate: string | null;
   birthPlace: string | null;
 }
@@ -54,7 +57,7 @@ export type AccountView =
 
 const PROFILE_COLUMNS =
   "username, first_name, last_name, patronymic, phone, status, institution_id, institution_other, " +
-  "faculty_name, specialization_name, course_year, group_name, birth_date, birth_place";
+  "faculty_name, specialization_name, course_year, group_name, study_form, birth_date, birth_place";
 
 export async function loadAccount(locale: Locale): Promise<AccountView> {
   // Faqat so'rov vaqtida: seans va hisob ma'lumoti oldindan tayyorlanmaydi (Auth mijozi joriy vaqtga tayanadi).
@@ -96,6 +99,7 @@ export async function loadAccount(locale: Locale): Promise<AccountView> {
     specializationName: text("specialization_name"),
     courseYear: typeof record.course_year === "number" ? record.course_year : null,
     groupName: text("group_name"),
+    studyForm: isStudyForm(record.study_form) ? record.study_form : null,
     birthDate: text("birth_date"),
     birthPlace: text("birth_place"),
   };

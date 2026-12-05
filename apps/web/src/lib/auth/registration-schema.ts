@@ -8,6 +8,7 @@ import {
 } from "@pilla/shared";
 import { z } from "zod";
 import { todayInTashkent } from "@/lib/dates";
+import { STUDY_FORMS, type StudyForm } from "@/lib/study-forms";
 
 export { todayInTashkent };
 
@@ -84,6 +85,11 @@ const registrationSchema = z.object({
       .max(6, { error: "invalid" }),
   ),
   groupName: text(1, 40),
+  // Ta'lim shakli: ro'yxatdan tanlanadi (kunduzgi, sirtqi, kechki). Bazada ixtiyoriy, formada majburiy.
+  studyForm: z.preprocess(
+    blankToUndefined,
+    z.enum(STUDY_FORMS, { error: (issue) => (issue.input === undefined ? "required" : "invalid") }),
+  ),
   birthDate: z.preprocess(blankToUndefined, z.iso.date({ error: "invalid" }).optional()),
   birthPlace: optionalText(2, 200),
   email: z.preprocess(
@@ -115,6 +121,7 @@ export const REGISTRATION_FIELDS = [
   "specializationName",
   "courseYear",
   "groupName",
+  "studyForm",
   "birthDate",
   "birthPlace",
   "email",
@@ -137,6 +144,7 @@ export interface Registration {
   specializationName: string;
   courseYear: number;
   groupName: string;
+  studyForm: StudyForm;
   birthDate: string | null;
   birthPlace: string | null;
   email: string | null;
@@ -205,6 +213,7 @@ export function parseRegistration(raw: Record<string, unknown>, today: string = 
       specializationName: value.specializationName,
       courseYear: value.courseYear,
       groupName: value.groupName,
+      studyForm: value.studyForm,
       birthDate: value.birthDate ?? null,
       birthPlace: value.birthPlace ?? null,
       email: value.email ?? null,
@@ -232,6 +241,7 @@ export const RESUBMISSION_FIELDS = [
   "specializationName",
   "courseYear",
   "groupName",
+  "studyForm",
   "birthDate",
   "birthPlace",
 ] as const satisfies readonly RegistrationField[];
@@ -250,6 +260,7 @@ const resubmissionSchema = registrationSchema.pick({
   specializationName: true,
   courseYear: true,
   groupName: true,
+  studyForm: true,
   birthDate: true,
   birthPlace: true,
 });
@@ -292,6 +303,7 @@ export function parseResubmission(raw: Record<string, unknown>, today: string = 
       specializationName: value.specializationName,
       courseYear: value.courseYear,
       groupName: value.groupName,
+      studyForm: value.studyForm,
       birthDate: value.birthDate ?? null,
       birthPlace: value.birthPlace ?? null,
     },

@@ -10,7 +10,18 @@ import { routing } from "@/i18n/routing";
 import { EnvironmentError } from "@/lib/env";
 import { testPaymentsAllowed } from "@/lib/projects/payments";
 import { allowProjectsRequest, PROJECT_LIMITS, sessionSubject } from "@/lib/projects/rate-limit";
-import { DECISIONS, isIdempotencyKey, isKind, isUuid, LIMITS, mapDatabaseError, type ProjectsError } from "@/lib/projects/shared";
+import {
+  DECISIONS,
+  EVALUATION_OUTCOMES,
+  isCompetitionStatus,
+  isIdempotencyKey,
+  isKind,
+  isUuid,
+  LIMITS,
+  mapDatabaseError,
+  parseDateField,
+  type ProjectsError,
+} from "@/lib/projects/shared";
 import { removeObjects } from "@/lib/projects/storage";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
@@ -20,9 +31,34 @@ import { getSupabaseServerClient } from "@/lib/supabase/server";
  * audit bazada. Bu yerda forma shakli tekshiriladi. Istisno — sinov to'lovini tasdiqlash: uni faqat server (maxfiy
  * kalit, service_role) bajaradi, foydalanuvchi o'z tokeni bilan to'lovni tasdiqlay olmaydi (BR-27).
  */
+/** Forma maydoni xatosi (brauzerdagi tekshiruv yoki bazadagi 22023 + hint): xabar shu maydon haqida. */
+type FieldError =
+  | "title"
+  | "kind"
+  | "summary"
+  | "body"
+  | "changeNote"
+  | "contribution"
+  | "decision"
+  | "description"
+  | "kinds"
+  | "startsOn"
+  | "endsOn"
+  | "place"
+  | "award"
+  | "outcome"
+  | "comment"
+  | "defendedOn"
+  | "project"
+  | "ownEvaluation";
+
+const FIELD_HINTS: readonly string[] = [
+  "title", "kind", "summary", "body", "changeNote", "contribution", "description", "kinds", "endsOn", "place", "award", "outcome", "comment", "defendedOn",
+];
+
 export interface ProjectActionState {
   attempt: number;
-  error?: ProjectsError | "title" | "kind" | "summary" | "body" | "changeNote" | "contribution" | "decision";
+  error?: ProjectsError | FieldError;
   done?: boolean;
   revision?: number;
 }
@@ -66,9 +102,7 @@ const text = (formData: FormData, name: string) => {
 const next = (previous: ProjectActionState, extra: Omit<ProjectActionState, "attempt"> = {}): ProjectActionState => ({ attempt: previous.attempt + 1, ...extra });
 /** Bazadagi maydon xatosi (22023 + hint) — formada o'sha maydon belgilanadi. */
 const fieldError = (result: Extract<RpcResult, { ok: false }>): ProjectActionState["error"] =>
-  result.error === "invalid" && result.hint && ["title", "kind", "summary", "body", "changeNote", "contribution"].includes(result.hint)
-    ? (result.hint as ProjectActionState["error"])
-    : result.error;
+  result.error === "invalid" && result.hint && FIELD_HINTS.includes(result.hint) ? (result.hint as FieldError) : result.error;
 
 // ---------------------------------------------------------------------------------------------------------------
 // Loyiha
@@ -308,4 +342,115 @@ export async function testPaymentAction(previous: ProjectActionState, formData: 
   }
   if (status.startsWith("rejected")) return next(previous, { error: "status" });
   redirect(getPathname({ href: `/projects/catalog/${projectId}?payment=${status === "paid" ? "paid" : "failed"}`, locale }));
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Baholash va himoya (biriktirilgan Expert yoki Admin; inson xulosasi — sun'iy intellekt baho qo'ymaydi)
+// ---------------------------------------------------------------------------------------------------------------
+
+export async function evaluateAction(previous: ProjectActionState, formData: FormData): Promise<ProjectActionState> {
+  const versionId = formData.get("versionId");
+  const projectId = formData.get("projectId");
+  const outcome = formData.get("outcome");
+  const comment = text(formData, "comment");
+  const defendedOn = parseDateField(text(formData, "defendedOn"));
+  if (!isUuid(versionId) || !isUuid(projectId)) return next(previous, { error: "notFound" });
+  if (typeof outcome !== "string" || !(EVALUATION_OUTCOMES as readonly string[]).includes(outcome)) return next(previous, { error: "outcome" });
+  if (comment.length < 1 || comment.length > LIMITS.evaluationComment) return next(previous, { error: "comment" });
+  if (defendedOn === false) return next(previous, { error: "defendedOn" });
+  const result = await rpc("pj_evaluate", { p_version: versionId, p_outcome: outcome, p_comment: comment, p_defended_on: defendedOn }, PROJECT_LIMITS.workflow);
+  if (!result.ok) return next(previous, { error: result.error === "own" ? "ownEvaluation" : fieldError(result) });
+  // Baholangan versiya formadan chiqadi: tasdiq xabari sahifada ko'rsatiladi.
+  redirect(getPathname({ href: `/projects/manage/${projectId}?evaluated=1`, locale: localeOf(formData) }));
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Tanlovlar (Admin yaratadi va natijani e'lon qiladi; loyiha egasi katalogdagi loyihasini qatnashtiradi)
+// ---------------------------------------------------------------------------------------------------------------
+
+export async function saveCompetitionAction(previous: ProjectActionState, formData: FormData): Promise<ProjectActionState> {
+  const locale = localeOf(formData);
+  const idValue = formData.get("id");
+  const id = isUuid(idValue) ? idValue : null;
+  const revision = id ? Number(formData.get("revision")) : null;
+  if (id && !Number.isInteger(revision)) return next(previous, { error: "invalid" });
+  const title = text(formData, "title");
+  if (title.length < LIMITS.competitionTitle.min || title.length > LIMITS.competitionTitle.max) return next(previous, { error: "title" });
+  const description = text(formData, "description");
+  if (description.length > LIMITS.competitionDescription) return next(previous, { error: "description" });
+  const kinds = formData.getAll("kinds");
+  if (!kinds.every(isKind)) return next(previous, { error: "kinds" });
+  const startsOn = parseDateField(text(formData, "startsOn"));
+  if (startsOn === false) return next(previous, { error: "startsOn" });
+  const endsOn = parseDateField(text(formData, "endsOn"));
+  if (endsOn === false || (startsOn && endsOn && endsOn < startsOn)) return next(previous, { error: "endsOn" });
+
+  const result = await rpc(
+    "pj_save_competition",
+    { p_id: id, p_revision: revision, p_title: title, p_description: description, p_kinds: [...new Set(kinds)], p_starts_on: startsOn, p_ends_on: endsOn },
+    PROJECT_LIMITS.workflow,
+  );
+  if (!result.ok) return next(previous, { error: fieldError(result) });
+  const row = (Array.isArray(result.data) ? result.data[0] : result.data) as { id?: string; revision?: number } | null;
+  if (!row?.id) return next(previous, { error: "failed" });
+  if (!id) redirect(getPathname({ href: `/projects/competitions/${row.id}?created=1`, locale }));
+  refresh();
+  return next(previous, { done: true, revision: row.revision });
+}
+
+export async function setCompetitionStatusAction(previous: ProjectActionState, formData: FormData): Promise<ProjectActionState> {
+  const id = formData.get("id");
+  const status = formData.get("status");
+  if (!isUuid(id) || !isCompetitionStatus(status)) return next(previous, { error: "notFound" });
+  const result = await rpc("pj_set_competition_status", { p_id: id, p_status: status }, PROJECT_LIMITS.workflow);
+  if (!result.ok) return next(previous, { error: result.error });
+  // Holat tugmalari almashadi: tasdiq xabari sahifada ko'rsatiladi.
+  redirect(getPathname({ href: `/projects/competitions/${id}?status=${status}`, locale: localeOf(formData) }));
+}
+
+export async function enterCompetitionAction(previous: ProjectActionState, formData: FormData): Promise<ProjectActionState> {
+  const competitionId = formData.get("competitionId");
+  const projectId = formData.get("projectId");
+  if (!isUuid(competitionId)) return next(previous, { error: "notFound" });
+  if (!isUuid(projectId)) return next(previous, { error: "project" });
+  const result = await rpc("pj_enter_competition", { p_competition: competitionId, p_project: projectId }, PROJECT_LIMITS.workflow);
+  if (!result.ok) return next(previous, { error: result.error });
+  redirect(getPathname({ href: `/projects/competitions/${competitionId}?entered=1`, locale: localeOf(formData) }));
+}
+
+export async function withdrawEntryAction(previous: ProjectActionState, formData: FormData): Promise<ProjectActionState> {
+  const entryId = formData.get("entryId");
+  const competitionId = formData.get("competitionId");
+  if (!isUuid(entryId) || !isUuid(competitionId)) return next(previous, { error: "notFound" });
+  const result = await rpc("pj_withdraw_entry", { p_entry: entryId }, PROJECT_LIMITS.workflow);
+  if (!result.ok) return next(previous, { error: result.error });
+  redirect(getPathname({ href: `/projects/competitions/${competitionId}?withdrawn=1`, locale: localeOf(formData) }));
+}
+
+/** Natija (Admin, tanlov yopilgan): o'rin 1–3 (ixtiyoriy) va mukofot nomi (ixtiyoriy). */
+export async function setEntryResultAction(previous: ProjectActionState, formData: FormData): Promise<ProjectActionState> {
+  const entryId = formData.get("entryId");
+  const placeValue = text(formData, "place");
+  const award = text(formData, "award");
+  if (!isUuid(entryId)) return next(previous, { error: "notFound" });
+  if (placeValue && !["1", "2", "3"].includes(placeValue)) return next(previous, { error: "place" });
+  if (award.length > LIMITS.award) return next(previous, { error: "award" });
+  const result = await rpc("pj_set_entry_result", { p_entry: entryId, p_place: placeValue ? Number(placeValue) : null, p_award: award || null }, PROJECT_LIMITS.workflow);
+  if (!result.ok) return next(previous, { error: fieldError(result) });
+  refresh();
+  return next(previous, { done: true });
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Sinov buyurtmasini qaytarish (Admin). Haqiqiy to'lov — faqat provayder orqali; provayder ulanmagan.
+// ---------------------------------------------------------------------------------------------------------------
+
+export async function refundTestOrderAction(previous: ProjectActionState, formData: FormData): Promise<ProjectActionState> {
+  const orderId = formData.get("orderId");
+  if (!isUuid(orderId)) return next(previous, { error: "notFound" });
+  // Sinov to'lovlari faqat sinov muhitida (server qulfi); bazada esa faqat is_test buyurtma qaytariladi.
+  if (!testPaymentsAllowed()) return next(previous, { error: "provider" });
+  const result = await rpc("pj_refund_test_order", { p_order: orderId }, PROJECT_LIMITS.payment);
+  if (!result.ok) return next(previous, { error: result.error });
+  redirect(getPathname({ href: "/projects/payments?refunded=1", locale: localeOf(formData) }));
 }

@@ -10,7 +10,7 @@
       "objective": "Talaba savod oʻrgatishda soʻzdan tovushga va tovushdan harfga oʻtish bosqichlarini tushuntira oladi va qisqa tovush tahlili mashqini tuza oladi.",
       "source_type": "ai",
       "source_ref": "",
-      "body": "## Kirish\n\nSavod oʻrgatish — boshlangʻich taʼlimning asosiy vazifalaridan biri. Koʻpchilik metodik qoʻllanmalarda oʻqish va yozishga oʻrgatish tovush tahlili va sintezi orqali olib boriladi.\n\n## Nazariya\n\nTahlil — butunni qismlarga ajratish: gapni soʻzlarga, soʻzni boʻgʻinlarga, boʻgʻinni tovushlarga. Sintez — qismlardan butunni tuzish: tovushlardan boʻgʻin, boʻgʻinlardan soʻz.\n\nOʻquvchi avval tovushni eshitib ajratadi, keyin uni harf bilan bogʻlaydi. Shuning uchun tovush tahlili harf oʻrgatishdan oldin keladi.\n\n## Qoidalar va misollar\n\n1. Oʻqituvchi soʻzni aniq aytadi.\n2. Oʻquvchilar soʻzni boʻgʻinlarga ajratadi.\n3. Har bir boʻgʻindagi tovushlar ajratiladi.\n4. Tovush harf bilan belgilanadi.\n\n> «Ona»: o-na — ikki boʻgʻin; tovushlar: o, n, a; harflar: O, n, a.\n\n## Tekshiruv savollari\n\n- Tovush tahlili nima uchun harf oʻrgatishdan oldin keladi?\n- Tahlil va sintezning farqi nimada?\n\n## Amaliy topshiriq\n\n«Olma» soʻzi asosida 1-sinf uchun 5 daqiqalik tovush tahlili mashqi rejasini yozing.\n\n## Koʻp uchraydigan xatolar\n\n- Tovush oʻrniga harf nomini aytish.\n- Boʻgʻinga ajratmasdan darhol harflarni sanash.\n\n## Keyingi mavzu\n\nBoʻlimlar boʻyicha bilimingizni umumiy nazorat testlari bilan tekshiring.",
+      "body": "## Kirish\n\nSavod oʻrgatish — boshlangʻich taʼlimning asosiy vazifalaridan biri. Koʻpchilik metodik qoʻllanmalarda oʻqish va yozishga oʻrgatish tovush tahlili va sintezi orqali olib boriladi.\n\n## Nazariya\n\nTahlil — butunni qismlarga ajratish: gapni soʻzlarga, soʻzni boʻgʻinlarga, boʻgʻinni tovushlarga. Sintez — qismlardan butunni tuzish: tovushlardan boʻgʻin, boʻgʻinlardan soʻz.\n\nOʻquvchi avval tovushni eshitib ajratadi, keyin uni harf bilan bogʻlaydi. Shuning uchun tovush tahlili harf oʻrgatishdan oldin keladi.\n\n## Qoidalar va misollar\n\n1. Oʻqituvchi soʻzni aniq aytadi.\n2. Oʻquvchilar soʻzni boʻgʻinlarga ajratadi.\n3. Har bir boʻgʻindagi tovushlar ajratiladi.\n4. Tovush harf bilan belgilanadi.\n\n> «Ona»: o-na — ikki boʻgʻin; tovushlar: o, n, a; harflar: O, n, a.\n\n## Tekshiruv savollari\n\n- Tovush tahlili nima uchun harf oʻrgatishdan oldin keladi?\n- Tahlil va sintezning farqi nimada?\n\n## Amaliy topshiriq\n\n«Olma» soʻzi asosida 1-sinf uchun 5 daqiqalik tovush tahlili mashqi rejasini yozing.\n\n## Koʻp uchraydigan xatolar\n\n- Tovush oʻrniga harf nomini aytish.\n- Boʻgʻinga ajratmasdan darhol harflarni sanash.\n\n## Keyingi mavzu\n\nKeyingi mavzuda «Savod oʻrgatish davrlari: tayyorgarlik, alifbe va alifbedan keyingi davr» oʻrganiladi.",
       "exercises": [
         {
           "code": "L-11-01-Q01",
@@ -52,6 +52,655 @@
         "items": [
           "L-11-01-Q01",
           "L-11-01-Q02"
+        ]
+      }
+    },
+    {
+      "code": "L-11-02",
+      "position": 2,
+      "title": "Savod oʻrgatish davrlari: tayyorgarlik, alifbe va alifbedan keyingi davr",
+      "objective": "Talaba savod oʻrgatishning uch davri vazifalarini farqlaydi va har bir davr uchun mos mashq tanlay oladi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nOldingi mavzuda tovush tahlili va sintezi koʻrib chiqildi. Savod oʻrgatish 1-sinfda bir necha davrga boʻlib olib boriladi; har bir davrning oʻz vazifasi va mashq turlari bor.\n\n## Nazariya\n\nTayyorgarlik (alifbegacha) davri — oʻquvchilarni nutq, gap, soʻz, boʻgʻin va tovush tushunchalari bilan amaliy tanishtirish, tovush tahliliga oʻrgatish, qoʻlni yozuvga tayyorlash (toʻgʻri oʻtirish, ruchka ushlash, chiziq va harf elementlarini yozish). Bu davrda bolalar nutqi va tayyorgarlik darajasi ham aniqlanadi.\n\nAlifbe (asosiy) davri — tovush va harflar bilan tanishish, boʻgʻinlab va soʻzlab oʻqish, harflarni yozish va ularni boʻgʻin hamda soʻzda ulab yozish.\n\nAlifbedan keyingi davr — oʻqish va yozish malakasini mustahkamlash, kichik matnlar ustida ishlash, oʻquvchilarni ona tili va oʻqish darslariga tayyorlash.\n\n## Qoidalar va misollar\n\n| Davr | Asosiy vazifa | Mashq namunasi |\n|---|---|---|\n| Tayyorgarlik | gap, soʻz, boʻgʻin, tovushni ajratish; qoʻlni yozuvga tayyorlash | gapni soʻzlarga ajratish, harf elementlarini yozish |\n| Alifbe | harflarni oʻrganish, oʻqish va yozish | yangi harf qatnashgan boʻgʻin va soʻzlarni oʻqish |\n| Alifbedan keyingi | oʻqish va yozishni mustahkamlash | kichik matnni oʻqib, savollarga javob berish |\n\n> Tayyorgarlik davri mashqi: «Ona» soʻzini boʻgʻinlarga ajrating (o-na), birinchi tovushni ayting (o). Harf hali yozilmaydi — tovush eshitib ajratiladi.\n\n## Tekshiruv savollari\n\n- Tayyorgarlik davrida nima uchun harf oʻrgatilmaydi?\n- Alifbe davrining asosiy vazifasi nima?\n- Alifbedan keyingi davr keyingi darslarga qanday tayyorlaydi?\n\n## Amaliy topshiriq\n\nHar bir davr uchun bittadan 5 daqiqalik mashq tuzing. Mashq qaysi davrga tegishli ekanini va qanday koʻnikmani rivojlantirishini qisqa izohlang.\n\n## Koʻp uchraydigan xatolar\n\n- Tayyorgarlik davrini qisqartirib, tovush tahliliga tayyor boʻlmagan bolalarga harf oʻrgatishni boshlash.\n- Alifbe davrida faqat oʻqishga eʼtibor berib, yozuvni orqada qoldirish.\n- Alifbedan keyingi davrda yangi harf oʻrgatishni davom ettirish oʻrniga mustahkamlash ishini eʼtiborsiz qoldirish.\n\n## Keyingi mavzu\n\nKeyingi mavzuda oʻqish texnikasi va ifodali oʻqish oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-11-02-Q01",
+          "audience": "practice",
+          "kind": "ordering",
+          "prompt": "Savod oʻrgatish davrlarini tartib bilan joylashtiring.",
+          "items": [
+            "Tayyorgarlik (alifbegacha) davri",
+            "Alifbe davri",
+            "Alifbedan keyingi davr"
+          ],
+          "difficulty": 1,
+          "explanation": "Avval tayyorgarlik (alifbegacha) davri, soʻng alifbe davri, oxirida alifbedan keyingi davr keladi."
+        },
+        {
+          "code": "L-11-02-Q02",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Harf elementlarini (tayoqcha, ilmoq, oval) yozish asosan qaysi davrda boshlanadi?",
+          "options": [
+            "tayyorgarlik davri",
+            "alifbe davri",
+            "alifbedan keyingi davr",
+            "2-sinfda"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 1,
+          "explanation": "Qoʻlni yozuvga tayyorlash, chiziq va harf elementlarini yozish tayyorgarlik davrining vazifasi."
+        },
+        {
+          "code": "L-11-02-Q03",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Mashqni u asosan qoʻllanadigan davrga moslang.",
+          "pairs": [
+            [
+              "Gapni soʻzlarga, soʻzni boʻgʻinlarga ajratish; harf elementlarini yozish",
+              "tayyorgarlik davri"
+            ],
+            [
+              "Yangi harf bilan tanishib, u qatnashgan boʻgʻinlarni oʻqish",
+              "alifbe davri"
+            ],
+            [
+              "Kichik matnni mustaqil oʻqib, mazmuni boʻyicha savollarga javob berish",
+              "alifbedan keyingi davr"
+            ]
+          ],
+          "difficulty": 2,
+          "explanation": "Gapni soʻzga, soʻzni boʻgʻinga ajratish va harf elementlari — tayyorgarlik; yangi harf — alifbe; matn bilan ishlash — alifbedan keyingi davr."
+        },
+        {
+          "code": "L-11-02-Q04",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Alifbe davrining asosiy vazifasi qaysi?",
+          "options": [
+            "Harflarni oʻrganish, boʻgʻinlab oʻqish va yozishga oʻrgatish",
+            "Insho yozishga oʻrgatish",
+            "Soʻz turkumlarini oʻrganish",
+            "Faqat ogʻzaki nutqni oʻstirish"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 2,
+          "explanation": "Alifbe davrida tovush va harflar oʻrganiladi, boʻgʻinlab oʻqish va harflarni yozish shakllantiriladi."
+        },
+        {
+          "code": "L-11-02-Q05",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Tayyorgarlik davri vazifalarini tanlang.",
+          "options": [
+            "Gap, soʻz, boʻgʻin, tovush tushunchalari bilan tanishtirish",
+            "Qoʻlni yozuvga tayyorlash",
+            "Qoʻshma gaplarni tahlil qilish",
+            "Oʻquvchilar nutqi va tayyorgarlik darajasini aniqlash"
+          ],
+          "correct": [
+            0,
+            1,
+            3
+          ],
+          "difficulty": 2,
+          "explanation": "Tayyorgarlik davrida asosiy tushunchalar bilan tanishtirish, qoʻlni yozuvga tayyorlash va bolalar tayyorgarligini aniqlash amalga oshiriladi. Qoʻshma gap tahlili bu davrga xos emas."
+        },
+        {
+          "code": "L-11-02-Q06",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "Boʻsh joylarni toʻldiring: Savod oʻrgatishda butunni qismlarga ajratish ___, qismlardan butun tuzish ___ deyiladi.",
+          "blanks": [
+            [
+              "tahlil",
+              "analiz"
+            ],
+            [
+              "sintez"
+            ]
+          ],
+          "difficulty": 2,
+          "explanation": "Butunni qismlarga ajratish — tahlil (analiz), qismlardan butun tuzish — sintez."
+        },
+        {
+          "code": "L-11-02-Q07",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Boʻgʻin tahlili uchun berilgan soʻzlardan ikki boʻgʻinli soʻzlarni belgilang.",
+          "markup": "*ona* non *olma* kitobxon *bola*",
+          "difficulty": 2,
+          "explanation": "O-na, ol-ma, bo-la — ikki boʻgʻin; non — bir boʻgʻin; ki-tob-xon — uch boʻgʻin. Boʻgʻinlar soni unlilar soniga teng."
+        },
+        {
+          "code": "L-11-02-Q08",
+          "audience": "practice",
+          "kind": "text",
+          "prompt": "Savod oʻrgatishning birinchi davri yana qanday nomlanadi? (bir soʻz, «...gacha» shaklida)",
+          "accepted": [
+            "alifbegacha",
+            "alifbegacha davr",
+            "alifbegacha davri"
+          ],
+          "difficulty": 3,
+          "explanation": "Tayyorgarlik davri harflar oʻrganilishidan oldin keladi, shuning uchun alifbegacha davr deb ham ataladi."
+        }
+      ],
+      "test": {
+        "code": "L-11-02-T01",
+        "title": "Mavzu testi: Savod oʻrgatish davrlari: tayyorgarlik, alifbe va alifbedan keyingi davr",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-11-02-Q01",
+          "L-11-02-Q02",
+          "L-11-02-Q03",
+          "L-11-02-Q04",
+          "L-11-02-Q05",
+          "L-11-02-Q06",
+          "L-11-02-Q07",
+          "L-11-02-Q08"
+        ]
+      }
+    },
+    {
+      "code": "L-11-03",
+      "position": 3,
+      "title": "Oʻqish texnikasi va ifodali oʻqish",
+      "objective": "Talaba oʻqish malakasining toʻrt sifatini (toʻgʻrilik, ravonlik, onglilik, ifodalilik) tushuntiradi va ifodali oʻqish vositalarini darsda qoʻllay oladi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nSavod oʻrgatilgandan keyin oʻqish malakasini rivojlantirish davom etadi. Oʻqituvchi oʻquvchining oʻqishini kuzatib, qaysi sifat yetarli emasligini aniqlay olishi va unga mos mashq tanlashi kerak.\n\n## Nazariya\n\nToʻliq shakllangan oʻqish malakasining sifatlari:\n\n- Toʻgʻrilik — soʻzlarni tovush va boʻgʻin tushirmasdan, almashtirmasdan, qoʻshmasdan oʻqish.\n- Ravonlik — matnni mazmunini tushunishga imkon beradigan surʼatda, toʻxtalmasdan oʻqish.\n- Onglilik — oʻqilgan matn mazmunini va soʻzlar maʼnosini tushunish.\n- Ifodalilik — matn mazmuni va kayfiyatini ovoz vositalari bilan tinglovchiga yetkazish.\n\nOʻqish usuli bosqichma-bosqich rivojlanadi: harflab oʻqishdan boʻgʻinlab oʻqishga, undan butun soʻz bilan oʻqishga oʻtiladi.\n\nIfodali oʻqish vositalari: mantiqiy urgʻu (gapdagi eng muhim soʻzni ovoz bilan ajratish), pauza (toʻxtam), ohang, surʼat, ovoz balandligi. Tinish belgilari pauza va ohangga ishora qiladi.\n\nOʻqish turlari: ovoz chiqarib oʻqish, ichda oʻqish, xorda oʻqish, zanjir (navbatma-navbat) oʻqish, rollarga boʻlib oʻqish.\n\n## Qoidalar va misollar\n\n| Sifat | Kamchilik namunasi | Mos mashq |\n|---|---|---|\n| Toʻgʻrilik | «kitob» oʻrniga «kibot» | boʻgʻin jadvalini oʻqish, soʻzni boʻgʻinlab tekshirish |\n| Ravonlik | har boʻgʻinda toʻxtash | bir matnni takroran oʻqish |\n| Onglilik | oʻqib, mazmunini aytib berolmaslik | matn boʻyicha savollar, reja tuzish |\n| Ifodalilik | bir xil ohangda oʻqish | mantiqiy urgʻuni belgilab, rollarga boʻlib oʻqish |\n\n> «Ukam maktabga bordi.» Savol «Kim maktabga bordi?» boʻlsa, mantiqiy urgʻu «ukam» soʻziga, savol «Ukam qayerga bordi?» boʻlsa, «maktabga» soʻziga tushadi.\n\n## Tekshiruv savollari\n\n- Oʻqish malakasining qaysi sifatlarini bilasiz?\n- Mantiqiy urgʻu soʻz urgʻusidan qanday farq qiladi?\n- Rollarga boʻlib oʻqish qaysi sifatni rivojlantiradi?\n\n## Amaliy topshiriq\n\n2-sinf oʻqish kitobidagi dialogli matnni tanlang. Unda mantiqiy urgʻu va pauzalarni belgilang hamda rollarga boʻlib oʻqish uchun 10 daqiqalik dars qismini rejalashtiring.\n\n## Koʻp uchraydigan xatolar\n\n- Oʻqishni faqat tezlik bilan baholab, onglilik va toʻgʻrilikni tekshirmaslik.\n- Mantiqiy urgʻuni soʻz urgʻusi bilan aralashtirish.\n- Matn mazmunini tushuntirmasdan ifodali oʻqishni talab qilish.\n\n## Keyingi mavzu\n\nKeyingi mavzuda yozuv malakasi, husnixat va diktant turlari oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-11-03-Q01",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Oʻqish malakasining sifatlarini tanlang.",
+          "options": [
+            "toʻgʻrilik",
+            "ravonlik",
+            "onglilik",
+            "ifodalilik",
+            "husnixat"
+          ],
+          "correct": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "difficulty": 1,
+          "explanation": "Oʻqish malakasining toʻrt sifati: toʻgʻrilik, ravonlik, onglilik, ifodalilik. Husnixat — yozuvga oid."
+        },
+        {
+          "code": "L-11-03-Q02",
+          "audience": "practice",
+          "kind": "ordering",
+          "prompt": "Oʻqish usulining rivojlanish bosqichlarini tartiblang.",
+          "items": [
+            "Harflab oʻqish",
+            "Boʻgʻinlab oʻqish",
+            "Butun soʻz bilan oʻqish"
+          ],
+          "difficulty": 1,
+          "explanation": "Oʻqish usuli harflab oʻqishdan boʻgʻinlab oʻqishga, soʻng butun soʻz bilan oʻqishga qarab rivojlanadi."
+        },
+        {
+          "code": "L-11-03-Q03",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Oʻqish sifatini uning tavsifiga moslang.",
+          "pairs": [
+            [
+              "toʻgʻrilik",
+              "Tovush va boʻgʻinlarni tushirmasdan, almashtirmasdan oʻqish"
+            ],
+            [
+              "onglilik",
+              "Oʻqilgan matn mazmunini tushunish"
+            ],
+            [
+              "ifodalilik",
+              "Matn mazmuni va kayfiyatini ovoz vositalari bilan yetkazish"
+            ],
+            [
+              "ravonlik",
+              "Matnni toʻxtalmasdan, mos surʼatda oʻqish"
+            ]
+          ],
+          "difficulty": 2,
+          "explanation": "Toʻgʻrilik — tovushlarni buzmaslik; onglilik — mazmunni tushunish; ifodalilik — kayfiyatni yetkazish; ravonlik — toʻxtalmasdan, mos surʼatda oʻqish."
+        },
+        {
+          "code": "L-11-03-Q04",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Gapdagi maʼno jihatdan eng muhim soʻzni ovoz bilan ajratib aytish qanday ataladi?",
+          "options": [
+            "mantiqiy urgʻu",
+            "soʻz urgʻusi",
+            "pauza",
+            "surʼat"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 1,
+          "explanation": "Gapdagi muhim soʻzni ovoz bilan ajratish — mantiqiy urgʻu. Soʻz urgʻusi esa soʻz ichidagi boʻgʻinga tushadi."
+        },
+        {
+          "code": "L-11-03-Q05",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "«Kim maktabga bordi?» savoliga javob sifatida oʻqilganda mantiqiy urgʻu tushadigan soʻzni belgilang.",
+          "markup": "*Ukam* maktabga bordi.",
+          "difficulty": 2,
+          "explanation": "Savol «kim?» boʻlgani uchun javobdagi muhim soʻz — «ukam», mantiqiy urgʻu shu soʻzga tushadi."
+        },
+        {
+          "code": "L-11-03-Q06",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Oʻquvchi «kitob» soʻzini «kibot» deb oʻqidi. Oʻqishning qaysi sifati buzilgan?",
+          "options": [
+            "toʻgʻrilik",
+            "ravonlik",
+            "onglilik",
+            "ifodalilik"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 2,
+          "explanation": "Boʻgʻin va tovushlarning oʻrnini almashtirish — oʻqish toʻgʻriligining buzilishi."
+        },
+        {
+          "code": "L-11-03-Q07",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Matnni qahramonlar nutqiga koʻra bir necha oʻquvchi boʻlib oʻqish turi qanday ataladi?",
+          "options": [
+            "rollarga boʻlib oʻqish",
+            "xorda oʻqish",
+            "ichda oʻqish",
+            "zanjir oʻqish"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 2,
+          "explanation": "Har bir oʻquvchi bir qahramon nutqini oʻqisa — rollarga boʻlib oʻqish. Bu ifodalilikni rivojlantiradi."
+        },
+        {
+          "code": "L-11-03-Q08",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "Boʻsh joyni toʻldiring: Ifodali oʻqishda tinish belgilari oʻrnida ovozni qisqa toʻxtatish ___ deyiladi.",
+          "blanks": [
+            [
+              "pauza",
+              "toʻxtam"
+            ]
+          ],
+          "difficulty": 3,
+          "explanation": "Ovozni qisqa toʻxtatish — pauza (toʻxtam); tinish belgilari pauza qayerda qilinishiga ishora qiladi."
+        }
+      ],
+      "test": {
+        "code": "L-11-03-T01",
+        "title": "Mavzu testi: Oʻqish texnikasi va ifodali oʻqish",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-11-03-Q01",
+          "L-11-03-Q02",
+          "L-11-03-Q03",
+          "L-11-03-Q04",
+          "L-11-03-Q05",
+          "L-11-03-Q06",
+          "L-11-03-Q07",
+          "L-11-03-Q08"
+        ]
+      }
+    },
+    {
+      "code": "L-11-04",
+      "position": 4,
+      "title": "Yozuv malakasi, husnixat va diktant turlari",
+      "objective": "Talaba yozuvning gigiyenik talablarini va husnixat ishini tushuntiradi, yozma ish turlarini (koʻchirib yozish, diktant) maqsadiga koʻra tanlay oladi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nYozuv malakasining ikki tomoni bor: grafik tomoni (harflarni toʻgʻri va chiroyli yozish) va imlo tomoni (soʻzlarni toʻgʻri yozish). Boshlangʻich sinf oʻqituvchisi ikkalasini birga rivojlantiradi.\n\n## Nazariya\n\nYozishning gigiyenik talablari: gavda tik, koʻkrak stolga tegmaydi, ikki oyoq polga tiraladi; daftar qiya qoʻyiladi; ruchka bosh, koʻrsatkich va oʻrta barmoq bilan ushlanadi (oʻrta barmoq tayanch boʻladi); oʻnaqay oʻquvchi uchun yorugʻlik chap tomondan tushadi.\n\nHusnixat — harflarni toʻgʻri shaklda, bir xil qiyalik va oʻlchamda yozish hamda ularni toʻgʻri ulash. Harflar elementlardan (tayoqcha, ilmoqli tayoqcha, oval) tuziladi.\n\nYozma ish turlari: koʻchirib yozish (yozma yoki bosma matndan) va diktantlar. Diktant turlari:\n\n- Koʻrish diktanti — matn avval koʻrib, tahlil qilinadi, soʻng koʻrsatmasdan yozdiriladi.\n- Ogohlantiruvchi diktant — qiyin soʻzlar imlosi yozishdan oldin tahlil qilinadi.\n- Izohli diktant — yozilgan soʻzlar imlosi qoida asosida tushuntiriladi.\n- Tanlab diktant — matndan faqat maʼlum qoidaga oid soʻzlar yoziladi.\n- Xotira diktanti — yod olingan matn kitobga qaramasdan yoziladi.\n- Nazorat diktanti — bilimni tekshirish uchun mustaqil yoziladi.\n\n## Qoidalar va misollar\n\n1. Harf namunasini koʻrsatish va uning elementlarini tahlil qilish.\n2. Oʻqituvchining doskada harfni yozib koʻrsatishi.\n3. Oʻquvchilarning harfni havoda yoki qoralamada mashq qilishi.\n4. Harfni daftarga yozish va boʻgʻin, soʻz tarkibida ulab yozish.\n\n> Tanlab diktant: «Oʻrik gulladi. Bogʻ koʻm-koʻk boʻldi.» matnidan faqat «oʻ» harfi qatnashgan soʻzlar yoziladi: oʻrik, koʻm-koʻk, boʻldi.\n\n## Tekshiruv savollari\n\n- Yozishning qaysi gigiyenik talablarini bilasiz?\n- Koʻrish diktanti va ogohlantiruvchi diktant qanday farqlanadi?\n- Qaysi diktant oʻquvchi bilimini tekshirish uchun oʻtkaziladi?\n\n## Amaliy topshiriq\n\nBitta imlo qoidasi (masalan, soʻz oxiridagi jarangli undosh) boʻyicha ikki xil diktant matni tuzing: koʻrish diktanti va tanlab diktant. Har biri uchun oʻtkazish bosqichlarini yozing.\n\n## Koʻp uchraydigan xatolar\n\n- Yozishdan oldin oʻtirish va ruchka ushlashni tekshirmaslik.\n- Husnixat ishini faqat koʻchirib yozishga aylantirib, harf elementlari tahlilini tashlab ketish.\n- Qoida hali mustahkamlanmagan boʻlsa ham darhol nazorat diktanti oʻtkazish.\n\n## Keyingi mavzu\n\nKeyingi mavzuda grammatika-imlo oʻrgatish, nutq oʻstirish va oʻquvchi natijalarini baholash oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-11-04-Q01",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Ruchka qaysi barmoqlar bilan ushlanadi?",
+          "options": [
+            "bosh, koʻrsatkich va oʻrta barmoq",
+            "faqat bosh barmoq va kaft",
+            "toʻrt barmoq",
+            "koʻrsatkich va nomsiz barmoq"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 1,
+          "explanation": "Ruchka bosh, koʻrsatkich va oʻrta barmoq bilan ushlanadi; oʻrta barmoq tayanch vazifasini bajaradi."
+        },
+        {
+          "code": "L-11-04-Q02",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Yozishning gigiyenik talablarini tanlang.",
+          "options": [
+            "Gavda tik, koʻkrak stolga tegmaydi",
+            "Ikki oyoq polga tiraladi",
+            "Oʻnaqay oʻquvchi uchun yorugʻlik chap tomondan tushadi",
+            "Daftar koʻzga imkon qadar yaqin tutiladi"
+          ],
+          "correct": [
+            0,
+            1,
+            2
+          ],
+          "difficulty": 2,
+          "explanation": "Gavda tik, oyoqlar polda, yorugʻlik oʻnaqay bola uchun chapdan tushishi kerak. Daftarni koʻzga juda yaqin tutish koʻrishga zarar."
+        },
+        {
+          "code": "L-11-04-Q03",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Harflarni toʻgʻri shaklda, bir xil qiyalik va oʻlchamda chiroyli yozish nima deyiladi?",
+          "options": [
+            "husnixat",
+            "imlo",
+            "diktant",
+            "bayon"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 1,
+          "explanation": "Bu — husnixat. Imlo soʻzni toʻgʻri yozishga, diktant va bayon yozma ish turlariga tegishli."
+        },
+        {
+          "code": "L-11-04-Q04",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Diktant turini uning tavsifiga moslang.",
+          "pairs": [
+            [
+              "koʻrish diktanti",
+              "Matn avval koʻrib, tahlil qilinadi, soʻng koʻrsatmasdan yozdiriladi"
+            ],
+            [
+              "izohli diktant",
+              "Yozilgan soʻzlar imlosi qoida asosida tushuntiriladi"
+            ],
+            [
+              "tanlab diktant",
+              "Matndan faqat maʼlum qoidaga oid soʻzlar yoziladi"
+            ],
+            [
+              "nazorat diktanti",
+              "Oʻquvchilar bilimini tekshirish uchun mustaqil yoziladi"
+            ]
+          ],
+          "distractors": [
+            "Matn namunadan koʻchirib yoziladi"
+          ],
+          "difficulty": 2,
+          "explanation": "Koʻrish diktanti — avval koʻrib tahlil; izohli — imlo tushuntiriladi; tanlab — faqat qoidaga oid soʻzlar; nazorat — bilimni tekshirish."
+        },
+        {
+          "code": "L-11-04-Q05",
+          "audience": "practice",
+          "kind": "ordering",
+          "prompt": "Yangi harfni yozishga oʻrgatish bosqichlarini tartiblang.",
+          "items": [
+            "Harf namunasini koʻrsatish va elementlarini tahlil qilish",
+            "Oʻqituvchining doskada harfni yozib koʻrsatishi",
+            "Oʻquvchilarning harfni havoda yoki qoralamada mashq qilishi",
+            "Harfni daftarga yozish va soʻz tarkibida ulab yozish"
+          ],
+          "difficulty": 2,
+          "explanation": "Avval harf namunasi va elementlari tahlil qilinadi, oʻqituvchi yozib koʻrsatadi, oʻquvchilar havoda yoki qoralamada mashq qiladi, soʻng daftarga yozadi."
+        },
+        {
+          "code": "L-11-04-Q06",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Tanlab diktant: matndan faqat «oʻ» harfi qatnashgan soʻzlarni belgilang.",
+          "markup": "*Oʻrik* gulladi. Bogʻ *koʻm-koʻk* *boʻldi.*",
+          "difficulty": 1,
+          "explanation": "«Oʻrik», «koʻm-koʻk», «boʻldi» soʻzlarida oʻ harfi bor. «Bogʻ» soʻzida gʻ harfi bor, oʻ yoʻq."
+        },
+        {
+          "code": "L-11-04-Q07",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qiyin soʻzlar imlosi yozishdan oldin tahlil qilinadigan diktant qaysi?",
+          "options": [
+            "ogohlantiruvchi diktant",
+            "nazorat diktanti",
+            "xotira diktanti",
+            "tanlab diktant"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 2,
+          "explanation": "Ogohlantiruvchi diktantda xatoning oldini olish uchun qiyin soʻzlar oldindan tahlil qilinadi."
+        },
+        {
+          "code": "L-11-04-Q08",
+          "audience": "practice",
+          "kind": "text",
+          "prompt": "Oʻquvchi yod olgan matnini kitobga qaramasdan yozadi. Bu qanday diktant? (ikki soʻz)",
+          "accepted": [
+            "xotira diktanti",
+            "oʻz-oʻziga diktant"
+          ],
+          "difficulty": 3,
+          "explanation": "Yod olingan matnni xotiradan yozish — xotira diktanti (oʻz-oʻziga diktant deb ham ataladi)."
+        }
+      ],
+      "test": {
+        "code": "L-11-04-T01",
+        "title": "Mavzu testi: Yozuv malakasi, husnixat va diktant turlari",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-11-04-Q01",
+          "L-11-04-Q02",
+          "L-11-04-Q03",
+          "L-11-04-Q04",
+          "L-11-04-Q05",
+          "L-11-04-Q06",
+          "L-11-04-Q07",
+          "L-11-04-Q08"
+        ]
+      }
+    },
+    {
+      "code": "L-11-05",
+      "position": 5,
+      "title": "Grammatika-imlo oʻrgatish, nutq oʻstirish va baholash",
+      "objective": "Talaba grammatik tushunchani kuzatishdan qoidaga olib boruvchi dars bosqichlarini rejalashtiradi, lugʻat ishi usullarini tanlaydi va oʻquvchi ishini shakllantiruvchi baholash asosida baholay oladi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nOna tili darsida grammatika, imlo va nutq oʻstirish bir-biridan ajralmagan holda oʻqitiladi. Oʻqituvchi qoidani tayyor holda berishdan koʻra, oʻquvchini uni oʻzi kashf etishga olib borsa, bilim mustahkam boʻladi. Baholash esa oʻrganishni qoʻllab-quvvatlashi kerak.\n\n## Nazariya\n\nGrammatik tushuncha koʻpincha induktiv yoʻl bilan oʻrgatiladi: misollarni kuzatish va tahlil qilish, tushunchaning muhim belgilarini ajratish, qoida (taʼrif) chiqarish, mashqlar orqali mustahkamlash. Imlo malakasi qoidani bilish va muntazam mashq (koʻchirib yozish, diktantlar, imlo lugʻati bilan ishlash, xatolar ustida ishlash) orqali shakllanadi.\n\nNutq oʻstirish uch yoʻnalishda olib boriladi: soʻz ustida ishlash (lugʻat ishi), soʻz birikmasi va gap ustida ishlash, bogʻlanishli nutq (hikoya qilish, bayon, insho) ustida ishlash.\n\nLugʻat ishining vazifalari: lugʻatni boyitish (yangi soʻzlar), aniqlashtirish (maʼnoni toʻgʻri tushunish), faollashtirish (soʻzni nutqda qoʻllash), adabiy boʻlmagan soʻzlarni nutqdan chiqarish. Soʻz maʼnosi narsa yoki rasmni koʻrsatish, sinonim yoki antonim tanlash, taʼrif berish, kontekst orqali tushuntiriladi.\n\nBaholash: shakllantiruvchi (formativ) baholash oʻquv jarayonida oʻtkaziladi va oʻquvchiga keyingi qadam uchun qayta aloqa beradi; summativ (yakuniy) baholash boʻlim yoki chorak oxirida natijani qayd etadi. Baholash mezonlari oʻquvchiga oldindan tushunarli boʻlishi kerak.\n\n## Qoidalar va misollar\n\n| Yoʻnalish | Usul | Misol |\n|---|---|---|\n| Grammatika | kuzatish — qoida — mashq | ot soʻroqlariga javob boʻladigan soʻzlarni kuzatib, ot taʼrifini chiqarish |\n| Lugʻat ishi | antonim orqali tushuntirish | issiq — sovuq |\n| Bogʻlanishli nutq | rasm asosida hikoya | «Qishki oʻyinlar» rasmi boʻyicha 4–5 gapli hikoya |\n| Baholash | shakllantiruvchi qayta aloqa | xatoni koʻrsatib, qoidani eslatish va qayta mashq berish |\n\n> Oʻquvchi «maktab» soʻzini «maktap» deb yozdi. Shakllantiruvchi qayta aloqa: «Soʻz oxiridagi undoshni tekshirish uchun unli bilan boshlanadigan qoʻshimcha qoʻsh: maktabi. Endi kitob, ozod soʻzlarini tekshirib koʻr.»\n\n## Tekshiruv savollari\n\n- Grammatik tushunchani induktiv yoʻl bilan oʻrgatish qanday bosqichlardan iborat?\n- Lugʻat ishining qaysi vazifalarini bilasiz?\n- Shakllantiruvchi va summativ baholash qanday farqlanadi?\n\n## Amaliy topshiriq\n\n3-sinf uchun «Sifat» mavzusiga 45 daqiqalik dars konspekti tuzing: kuzatish uchun misollar, qoida chiqarish savollari, mustahkamlash mashqi, lugʻat ishi uchun ikkita soʻz va dars oxiridagi shakllantiruvchi baholash topshirigʻini kiriting.\n\n## Koʻp uchraydigan xatolar\n\n- Qoidani tayyor holda yodlatib, misollar ustida kuzatishni tashlab ketish.\n- Yangi soʻz maʼnosini tushuntirib, uni nutqda qoʻllatmaslik (faollashtirishsiz).\n- Baholashni faqat baho qoʻyish bilan cheklash, xato ustida qayta aloqa bermaslik.\n\n## Keyingi mavzu\n\nBoʻlimlar boʻyicha bilimingizni umumiy nazorat testlari bilan tekshiring.",
+      "exercises": [
+        {
+          "code": "L-11-05-Q01",
+          "audience": "practice",
+          "kind": "ordering",
+          "prompt": "Grammatik tushunchani oʻrgatish bosqichlarini tartiblang.",
+          "items": [
+            "Misollarni kuzatish va tahlil qilish",
+            "Tushunchaning muhim belgilarini ajratish",
+            "Qoida (taʼrif) chiqarish",
+            "Mashqlar orqali mustahkamlash"
+          ],
+          "difficulty": 2,
+          "explanation": "Induktiv yoʻl: misollarni kuzatish, muhim belgilarni ajratish, qoida chiqarish, mashq bilan mustahkamlash."
+        },
+        {
+          "code": "L-11-05-Q02",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Lugʻat ishi vazifasini misolga moslang.",
+          "pairs": [
+            [
+              "boyitish",
+              "Oʻquvchilar ilk bor eshitgan soʻz bilan tanishadi"
+            ],
+            [
+              "aniqlashtirish",
+              "Oʻquvchi biladigan, lekin chalkashtiradigan soʻz maʼnosi aniq tushuntiriladi"
+            ],
+            [
+              "faollashtirish",
+              "Oʻquvchi yangi oʻrgangan soʻzi bilan gap tuzadi"
+            ],
+            [
+              "adabiy boʻlmagan soʻzlarni chiqarish",
+              "Sheva soʻzi oʻrniga adabiy soʻz qoʻllashga oʻrgatiladi"
+            ]
+          ],
+          "difficulty": 2,
+          "explanation": "Yangi soʻz bilan tanishish — boyitish; chalkashtiriladigan soʻz maʼnosini aniqlash — aniqlashtirish; soʻzni gapda qoʻllash — faollashtirish; sheva soʻzini adabiy soʻz bilan almashtirish — adabiy boʻlmagan soʻzlarni chiqarish."
+        },
+        {
+          "code": "L-11-05-Q03",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Oʻquv jarayonida qayta aloqa berib, oʻquvchining oʻsishiga yordam beradigan baholash qaysi?",
+          "options": [
+            "shakllantiruvchi (formativ) baholash",
+            "summativ (yakuniy) baholash",
+            "faqat chorak bahosi",
+            "faqat yillik baho"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 1,
+          "explanation": "Shakllantiruvchi (formativ) baholash jarayon davomida oʻtkaziladi va keyingi qadam uchun qayta aloqa beradi; summativ baholash yakuniy natijani qayd etadi."
+        },
+        {
+          "code": "L-11-05-Q04",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Soʻz maʼnosini tushuntirish usullarini tanlang.",
+          "options": [
+            "Narsa yoki rasmni koʻrsatish",
+            "Sinonim tanlash",
+            "Soʻzni gap ichida (kontekstda) koʻrsatish",
+            "Soʻzni izohsiz oʻn marta koʻchirtirish"
+          ],
+          "correct": [
+            0,
+            1,
+            2
+          ],
+          "difficulty": 2,
+          "explanation": "Maʼno narsa yoki rasmni koʻrsatish, sinonim tanlash, kontekst orqali tushuntiriladi. Soʻzni izohsiz koʻp marta koʻchirtirish maʼnoni ochmaydi."
+        },
+        {
+          "code": "L-11-05-Q05",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Bogʻlanishli nutq ustida ishlashga qaysi mashq kiradi?",
+          "options": [
+            "Rasm asosida hikoya tuzish",
+            "Soʻzni boʻgʻinlarga ajratish",
+            "Harf elementlarini yozish",
+            "Unli tovushlarni sanash"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 2,
+          "explanation": "Rasm asosida hikoya tuzish — bogʻlanishli nutq ishi. Qolgan mashqlar savod oʻrgatish va tovush tahliliga oid."
+        },
+        {
+          "code": "L-11-05-Q06",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "Boʻsh joyni toʻldiring: Boʻlim yoki chorak oxirida oʻquvchi natijasini qayd etuvchi baholash ___ baholash deyiladi.",
+          "blanks": [
+            [
+              "summativ",
+              "yakuniy"
+            ]
+          ],
+          "difficulty": 2,
+          "explanation": "Yakuniy natijani qayd etuvchi baholash — summativ (yakuniy) baholash."
+        },
+        {
+          "code": "L-11-05-Q07",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Oʻqituvchi soʻz maʼnosini antonim orqali tushuntirmoqda. Antonim juftini belgilang.",
+          "markup": "Choy *issiq,* muzqaymoq esa *sovuq.*",
+          "difficulty": 1,
+          "explanation": "«Issiq» va «sovuq» — qarama-qarshi maʼnoli soʻzlar (antonimlar)."
+        },
+        {
+          "code": "L-11-05-Q08",
+          "audience": "practice",
+          "kind": "text",
+          "prompt": "Grammatik tushunchani misollarni kuzatishdan boshlab qoidaga olib keluvchi yoʻl qanday ataladi? (bir soʻz)",
+          "accepted": [
+            "induktiv",
+            "induktiv yoʻl"
+          ],
+          "difficulty": 3,
+          "explanation": "Xususiy misollardan umumiy qoidaga borish — induktiv yoʻl. Qoidadan misollarga borish — deduktiv yoʻl."
+        },
+        {
+          "code": "L-11-05-Q09",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Oʻquvchi diktantda «maktab» soʻzini «maktap» deb yozdi. Shakllantiruvchi baholashga eng mos javob qaysi?",
+          "options": [
+            "Xatoni koʻrsatib, soʻz oxiridagi undoshni tekshirish qoidasini eslatish va shunday soʻzlar bilan qayta mashq berish",
+            "Faqat past baho qoʻyish",
+            "Xatoni eʼtiborsiz qoldirish",
+            "Butun diktantni izohsiz qayta yozdirish"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 3,
+          "explanation": "Shakllantiruvchi baholash xatoni koʻrsatadi, qoidani eslatadi va mustahkamlash imkonini beradi. Faqat baho qoʻyish yoki izohsiz qayta yozdirish oʻrganishga yordam bermaydi."
+        }
+      ],
+      "test": {
+        "code": "L-11-05-T01",
+        "title": "Mavzu testi: Grammatika-imlo oʻrgatish, nutq oʻstirish va baholash",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-11-05-Q01",
+          "L-11-05-Q02",
+          "L-11-05-Q03",
+          "L-11-05-Q04",
+          "L-11-05-Q05",
+          "L-11-05-Q06",
+          "L-11-05-Q07",
+          "L-11-05-Q08",
+          "L-11-05-Q09"
         ]
       }
     }

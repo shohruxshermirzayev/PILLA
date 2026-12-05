@@ -34,7 +34,7 @@ Baza: Supabase PostgreSQL (D-26). Manba: `supabase/migrations/` dagi SQL (D-29).
 
 | Jadval | Asosiy ustunlar | Holat |
 |---|---|---|
-| `profiles` | `id` (= auth.users.id), `username`, `phone`, `first_name`, `last_name`, `patronymic`, `institution_id` yoki `institution_other`, `faculty_name`, `specialization_name`, `course_year` (1–6), `group_name`, `birth_date`, `birth_place`, `email`, `email_verified_at`, `status` (pending, active, rejected, info_requested, blocked, deleted), `locale`, `theme`, `is_test_account` | ✅ (M2; ro'yxat maydonlari — Phase 1). Ism va familiya majburiy; o'quv maydonlari formada majburiy, bazada emas (D-47). Fakultet va yo'nalish hozircha matn |
+| `profiles` | `id` (= auth.users.id), `username`, `phone`, `first_name`, `last_name`, `patronymic`, `institution_id` yoki `institution_other`, `faculty_name`, `specialization_name`, `course_year` (1–6), `group_name`, `study_form` (`full_time` kunduzgi, `evening` kechki, `part_time` sirtqi; CHECK, 20261207110000), `birth_date`, `birth_place`, `email`, `email_verified_at`, `status` (pending, active, rejected, info_requested, blocked, deleted), `locale`, `theme`, `is_test_account` | ✅ (M2; ro'yxat maydonlari — Phase 1). Ism va familiya majburiy; o'quv maydonlari formada majburiy, bazada emas (D-47). Fakultet va yo'nalish hozircha matn |
 | `registration_reviews` | `profile_id`, `decision` (approved, rejected, info_requested), `reason`, `decided_by`, `decided_at` | ✅ (Phase 1). Faqat qo'shiladi; rad etish va ma'lumot so'rashda sabab majburiy |
 | `my_registration_reviews` (ko'rinish) | `id`, `decision`, `reason`, `decided_at` — ariza egasi uchun; kim qaror qilgani ko'rsatilmaydi | ✅ (Phase 1) |
 | `institutions` | `name` (ko'p tilli), `status` (active, archived) | ✅ (Phase 1). Faol yozuvlarni kirmagan foydalanuvchi ham o'qiydi (ro'yxatdan o'tish formasi); yozish amallari faqat Admin funksiyalari orqali (DB-03): qo'shish, nomini tahrirlash, arxivlash; o'chirish yo'q; o'zbekcha nom yagona |
@@ -106,8 +106,9 @@ Baza: Supabase PostgreSQL (D-26). Manba: `supabase/migrations/` dagi SQL (D-29).
 |---|---|---|---|
 | `health()` | hamma | Salomatlik tekshiruvi: zanjir bazagacha ishlayotganini bildiradi | ✅ (M5) |
 | `username_available(username)` | faqat server (`service_role`) | Username band emasligi. Urinishlar chegarasi serverda | ✅ (Phase 1) |
-| `create_registration(...)` | faqat server (`service_role`) | Ariza: `pending` profil. Auth hisobi username'ga mos bo'lishi shart (D-45) | ✅ (Phase 1) |
-| `resubmit_registration(...)` | kirgan foydalanuvchi (o'z arizasi) | Qo'shimcha ma'lumot so'ralgan arizani to'ldirib qayta yuborish | ✅ (Phase 1) |
+| `create_registration(...)` (17 argument) | faqat server (`service_role`) | Ariza: `pending` profil, ta'lim shakli bilan (`private.normalize_study_form`). Auth hisobi username'ga mos bo'lishi shart (D-45) | ✅ (Phase 1; ta'lim shakli — 20261207110000) |
+| `resubmit_registration(...)` (13 argument) | kirgan foydalanuvchi (o'z arizasi) | Qo'shimcha ma'lumot so'ralgan arizani to'ldirib qayta yuborish (ta'lim shakli bilan) | ✅ (Phase 1; 20261207110000) |
+| `admin_overview()` | Admin (`users.read`, `all`) | Umumiy ko'rinish: foydalanuvchilar holat/rol bo'yicha, 7 kunlik yangi/faol, top-10 muassasa, beshala modul holati, haqiqiy va sinov buyurtmalari alohida, chat, 14 kunlik faollik (`audit_logs_created_idx`) | ✅ (20261207120000) |
 | `review_registration(profil, qaror, sabab)` | `registrations.review` (Admin, aal2) | Tasdiqlash (Student roli beriladi), rad etish, ma'lumot so'rash | ✅ (Phase 1) |
 | `set_profile_blocked(profil, holat, sabab)` | `users.manage` (Admin, aal2) | Bloklash va blokdan chiqarish | ✅ (Phase 1) |
 | `grant_role(foydalanuvchi, rol)`, `revoke_role(foydalanuvchi, rol)` | `users.manage` (Admin, aal2) | Rol berish va olish (qamrovsiz) | ✅ (Phase 1) |
@@ -154,6 +155,25 @@ Baza: Supabase PostgreSQL (D-26). Manba: `supabase/migrations/` dagi SQL (D-29).
 - Funksiyalar: `create_portfolio_achievement`, `update_portfolio_achievement`, `replace_portfolio_original` (yangi reviziya → qoralama, rasmlar qayta), `complete_portfolio_previews` (hamma sahifa rasmi bucket'da bo'lishi shart), `fail_portfolio_previews`, `restart_portfolio_previews`, `set_portfolio_achievement_status`, `delete_portfolio_achievement`. Ochiq: `published_portfolio_achievements()` (anon ham) — faqat e'lon qilinganlar, yo'l/xesh/muallifsiz.
 - Bucketlar (hammasi yopiq): `portfolio-originals` (PDF, 20 MB; faqat Admin), `portfolio-previews` (JPEG, 5 MB; `<id>/<revision>/<n>.jpg`; e'lon qilingan yutuqning joriy reviziyasi sahifalari hammaga, qolgani Admin'ga — `private.portfolio_preview_public`), `portfolio-profile` (bitta `owner` obyekti — loyiha boshqaruvchisi surati; hammaga o'qiladi, Admin yozadi). Repozitoriy ochiq bo'lgani uchun hujjat va surat kodda emas, Storage'da.
 - Rasmlarni Admin brauzeri pdf.js bilan chizadi; server PDF'ni ochmaydi. Asl PDF o'zgartirilmaydi.
+
+**Ichki chat (20261207100000).** Telegram'ga o'xshash ichki chat (Telegram integratsiyasi emas). Jadvallar: `ch_threads`
+(`owner_id` — talaba, `subject`, `status` open/closed, `last_message_at`), `ch_messages` (`author_id`, `body` ≤ 4000,
+`file_id`, `client_id` — takroriy yuborishdan himoya, `hidden_at`/`hidden_by`/`hidden_reason` — moderatsiya), `ch_files`
+(`chat-files` bucket, ≤ 10 MiB, PDF/rasm/hujjat), `ch_reads` (o'qilganlik), `private.ch_uploads`. RLS faqat SELECT: egasi
+o'z suhbatini, Admin (`messages.admin`) hammasini; **yashirilgan xabar va uning fayli faqat Admin'ga** — egasi
+`ch_hidden_messages()` orqali faqat belgini (matnsiz) ko'radi. Yozish: `ch_start_thread`, `ch_send`, `ch_set_status`,
+`ch_hide_message`, `ch_mark_read`, `ch_can_upload`; `ch_attach_file` — faqat server (`service_role`) faylni tekshirgandan
+keyin; `ch_file_for_download`; `ch_threads_list`, `ch_unread_count`. Spam chegarasi bazada (daqiqasiga 20 xabar, soatiga 10
+suhbat). Har amal audit (`chat.*`).
+
+**Bildirishnomalar (20261207130000).** `notifications` (`recipient_id`, `kind`, `entity_type`/`entity_id`, `link` — ilova
+ichidagi nisbiy manzil, `actor_id`, `metadata`, `read_at`, `seq`). Yozuvchi — `audit_logs` dagi `AFTER INSERT` trigger
+(`private.notify_from_audit`): faqat xaritadagi amallar (`registrations.approved`, `po.submission_reviewed`,
+`integration.lesson_reviewed`, `projects.decided`/`evaluated`/`member_invited`, `practice.enrolled`/`reviewed`/
+`assessment_confirmed`/`assessment_returned`, `experts.assigned`) egasiga aylanadi; bajaruvchi o'ziga olmaydi; xatosi asosiy
+amalni bekor qilmaydi. `users.anonymized` — hisob bildirishnomalari o'chadi. RLS faqat SELECT (o'zinikini, faol hisob);
+funksiyalar: `notifications_list(limit, before)` (kursor), `notifications_unread_count()`, `notifications_mark_read(id|null)`.
+Chat bu yerga kirmaydi.
 
 Xato kodlari (SQLSTATE; manba: `packages/shared` — `DATABASE_ERRORS`): `PL001` topilmadi yoki ruxsat yo'q · `PL002` holat mos emas · `PL003` o'z hisobi ustidan amal · `PL004` oxirgi faol Admin · `PL005` Auth hisobi username'ga mos emas (ichki) · `PL010` username band · `PL011` telefon band · `PL012` email band · `PL013` muassasa nomi band. Matnni interfeys foydalanuvchi tilida ko'rsatadi.
 

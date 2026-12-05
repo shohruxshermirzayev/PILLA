@@ -4,11 +4,12 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/auth/auth-page";
 import { ActionForm, Checkbox, FileUploader, ProjectForm, TextArea, TextInput } from "@/components/projects/forms";
+import { EvaluationList } from "@/components/projects/competitions";
 import { FileList, HistoryList, VersionList } from "@/components/projects/sections";
 import { KindChip, Notice, pageClass, Panel, Paragraphs, ProjectsNav, ProjectStatusBadge, titleClass, Warning } from "@/components/projects/ui";
 import { ProjectsUnavailable } from "@/components/projects/unavailable";
 import { getPathname, Link } from "@/i18n/navigation";
-import { loadWorkspace, requireProjectsUser } from "@/lib/projects/server";
+import { loadEvaluations, loadWorkspace, requireProjectsUser } from "@/lib/projects/server";
 import { formatBytes, isUuid, LIMITS, PLACEHOLDER_ID } from "@/lib/projects/shared";
 import {
   consentAction,
@@ -49,14 +50,15 @@ async function Workspace({ params, searchParams }: { params: PageProps<"/[locale
   if (!isUuid(id)) notFound();
   const access = await requireProjectsUser(requested);
   if ("unavailable" in access) return <ProjectsUnavailable />;
-  const loaded = await loadWorkspace(access.session, id);
-  if (!loaded.ok) return <ProjectsUnavailable />;
+  const [loaded, evaluationsLoaded] = await Promise.all([loadWorkspace(access.session, id), loadEvaluations(access.session, id)]);
+  if (!loaded.ok || !evaluationsLoaded.ok) return <ProjectsUnavailable />;
   if (!loaded.value) notFound();
   const { project, people, files, versions, history, settings } = loaded.value;
+  const evaluations = evaluationsLoaded.value;
   const me = people.find((person) => person.userId === access.userId);
-  // Admin (muallif emas) — moderatsiya sahifasiga.
+  // Admin yoki biriktirilgan Expert (muallif emas) — ko'rib chiqish sahifasiga.
   if (!me || me.status === "declined" || me.status === "left" || me.status === "removed") {
-    if (access.canModerate) redirect(getPathname({ href: `/projects/manage/${id}`, locale: access.locale }));
+    if (access.canModerate || access.isExpert) redirect(getPathname({ href: `/projects/manage/${id}`, locale: access.locale }));
     notFound();
   }
   const t = await getTranslations("Projects");
@@ -164,6 +166,14 @@ async function Workspace({ params, searchParams }: { params: PageProps<"/[locale
             </div>
           </Panel>
 
+          {evaluations.length > 0 && (
+            <Panel id="pj-evaluations" title={t("evaluation.historyTitle")}>
+              <div className="grid gap-3">
+                <p className="text-sm text-muted">{t("evaluation.humanNotice")}</p>
+                <EvaluationList evaluations={evaluations} versions={versions} userId={access.userId} />
+              </div>
+            </Panel>
+          )}
           <VersionList versions={versions} locale={locale} />
           <HistoryList history={history} />
         </div>

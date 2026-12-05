@@ -129,6 +129,7 @@ function resubmissionDefaults(profile: AccountProfile): Record<string, string> {
     specializationName: profile.specializationName ?? "",
     courseYear: profile.courseYear ? String(profile.courseYear) : "",
     groupName: profile.groupName ?? "",
+    studyForm: profile.studyForm ?? "",
     birthDate: profile.birthDate ?? "",
     birthPlace: profile.birthPlace ?? "",
   };

@@ -1,0 +1,131 @@
+import { type Browser, expect, type Page, test } from "@playwright/test";
+import en from "../../messages/en.json";
+import ru from "../../messages/ru.json";
+import uzCyrl from "../../messages/uz-Cyrl.json";
+import uz from "../../messages/uz.json";
+import { expectNoAxeViolations, expectNoHorizontalScroll } from "./support/axe";
+import { TestAccounts } from "./support/accounts";
+
+/**
+ * Admin konsoli, haqiqiy brauzerda: umumiy ko'rinish (sonlar, 14 kunlik faollik), muassasalar ma'lumotnomasi (qo'shish,
+ * takroriy nom rad etiladi, tahrirlash, arxivlash va qaytarish) va audit jurnali (shu amallar filtr bilan ko'rinadi).
+ * Talaba Admin sahifalarini ocha olmaydi. Qulaylik (axe) va telefon ekrani (360 px, 4 til).
+ */
+test.describe.configure({ mode: "serial" });
+
+const A = uz.Admin;
+let accounts: TestAccounts;
+const created: string[] = [];
+
+test.beforeAll(async () => {
+  accounts = await TestAccounts.connect();
+});
+test.afterAll(async () => {
+  // Sinov muassasalari: ma'lumotnomada o'chirish funksiyasi yo'q — sinov bazasidan to'g'ridan-to'g'ri olib tashlanadi.
+  if (created.length > 0) await accounts?.query("delete from public.institutions where name->>'uz' = any($1)", [created]);
+  await accounts?.cleanup();
+});
+
+async function signedIn(browser: Browser, username: string): Promise<Page> {
+  const page = await (await browser.newContext()).newPage();
+  page.on("dialog", (dialog) => void dialog.accept());
+  await page.goto("/uz/login");
+  await page.getByLabel(uz.Auth.fields.username.label, { exact: true }).fill(username);
+  await page.getByLabel(uz.Auth.fields.password.label, { exact: true }).fill(accounts.password);
+  await page.getByRole("button", { name: uz.Auth.login.submit, exact: true }).click();
+  await expect(page).toHaveURL(/\/uz\/app$/);
+  return page;
+}
+
+test("Admin: umumiy ko'rinish, muassasalar va audit jurnali", async ({ browser }) => {
+  test.setTimeout(180_000);
+  const adminName = await accounts.admin();
+  const studentName = await accounts.activeUser("ac_student");
+  await accounts.query("insert into public.user_roles (user_id, role_code) values ($1, 'student')", [await accounts.userId(studentName)]);
+  const name = `Sinov universiteti ${accounts.suffix}`;
+  const renamed = `${name} (yangi nom)`;
+  created.push(name, renamed);
+
+  const admin = await signedIn(browser, adminName);
+
+  // --- Umumiy ko'rinish ---
+  await admin.goto("/uz/admin/overview");
+  await expect(admin.getByRole("heading", { level: 1, name: A.overview.title })).toBeVisible();
+  await expect(admin.getByText(A.overview.activeUsers, { exact: true })).toBeVisible();
+  await expect(admin.getByRole("heading", { level: 3, name: A.overview.modules.practice })).toBeVisible();
+  await expect(admin.getByRole("heading", { level: 3, name: A.overview.modules.chat })).toBeVisible();
+  await admin.getByText(A.overview.activityTable).click();
+  await expect(admin.getByRole("columnheader", { name: A.overview.events })).toBeVisible();
+  await expect(admin.getByRole("navigation", { name: A.nav.label }).getByRole("link", { name: A.nav.overview })).toHaveAttribute("aria-current", "page");
+  await expectNoAxeViolations(admin);
+
+  // --- Muassasalar: qo'shish, takroriy nom, tahrirlash, arxivlash, qaytarish ---
+  await admin.getByRole("navigation", { name: A.nav.label }).getByRole("link", { name: A.nav.institutions }).click();
+  await expect(admin.getByRole("heading", { level: 1, name: A.institutions.title })).toBeVisible();
+  const createForm = admin.getByRole("form", { name: A.institutions.new });
+  await createForm.getByLabel(A.institutions.fields.uz, { exact: true }).fill(name);
+  await createForm.getByLabel(A.institutions.fields.ru, { exact: true }).fill(`Тестовый университет ${accounts.suffix}`);
+  await createForm.getByRole("button", { name: A.institutions.create }).click();
+  await expect(createForm.getByRole("status")).toHaveText(A.institutions.created);
+  const row = admin.getByRole("listitem").filter({ hasText: name });
+  await expect(row).toBeVisible();
+
+  await createForm.getByLabel(A.institutions.fields.uz, { exact: true }).fill(name);
+  await createForm.getByRole("button", { name: A.institutions.create }).click();
+  await expect(createForm.getByRole("alert")).toHaveText(A.institutions.errors.taken);
+
+  await row.getByText(A.institutions.edit, { exact: true }).click();
+  const editForm = admin.getByRole("form", { name: `${A.institutions.edit}: ${name}` });
+  await editForm.getByLabel(A.institutions.fields.uz, { exact: true }).fill(renamed);
+  await editForm.getByRole("button", { name: A.institutions.save }).click();
+  const renamedRow = admin.getByRole("listitem").filter({ hasText: renamed });
+  await expect(renamedRow).toBeVisible();
+
+  await renamedRow.getByRole("button", { name: `${A.institutions.archive}: ${renamed}` }).click();
+  await expect(renamedRow.getByText(A.institutions.archived, { exact: true })).toBeVisible();
+  // Arxivdagi muassasa ro'yxatdan o'tish formasida ko'rinmaydi.
+  const visitor = await (await browser.newContext()).newPage();
+  await visitor.goto("/uz/register");
+  await expect(visitor.getByRole("option", { name: renamed })).toHaveCount(0);
+  await renamedRow.getByRole("button", { name: `${A.institutions.restore}: ${renamed}` }).click();
+  await expect(renamedRow.getByText(A.institutions.archived, { exact: true })).toHaveCount(0);
+  await expectNoAxeViolations(admin);
+
+  // --- Audit jurnali: shu amallar filtr bilan ---
+  await admin.goto("/uz/admin/audit?action=institutions.");
+  await expect(admin.getByRole("heading", { level: 1, name: A.audit.title })).toBeVisible();
+  const entries = admin.getByRole("listitem");
+  await expect(entries.filter({ hasText: "institutions.created" }).first()).toContainText(`(${adminName})`);
+  await expect(entries.filter({ hasText: "institutions.updated" }).first()).toBeVisible();
+  await expect(entries.filter({ hasText: "institutions.archived" }).first()).toBeVisible();
+  await admin.getByLabel(A.audit.filter, { exact: true }).fill("bunday.amal.yoq");
+  await admin.getByRole("button", { name: A.audit.apply }).click();
+  await expect(admin.getByText(A.audit.empty)).toBeVisible();
+  await expectNoAxeViolations(admin);
+
+  // --- Talaba Admin sahifalarini ocha olmaydi ---
+  const student = await signedIn(browser, studentName);
+  for (const path of ["/uz/admin/overview", "/uz/admin/institutions", "/uz/admin/audit"]) {
+    await student.goto(path);
+    await expect(student.getByRole("heading", { level: 1, name: uz.NotFound.title })).toBeVisible();
+  }
+
+  // --- Telefon ekrani: 360 px, 4 til ---
+  await admin.setViewportSize({ width: 360, height: 780 });
+  for (const [locale, messages] of [
+    ["uz", uz.Admin],
+    ["uz-Cyrl", uzCyrl.Admin],
+    ["ru", ru.Admin],
+    ["en", en.Admin],
+  ] as const) {
+    for (const [path, title] of [
+      ["/admin/overview", messages.overview.title],
+      ["/admin/institutions", messages.institutions.title],
+      ["/admin/audit", messages.audit.title],
+    ] as const) {
+      await admin.goto(`/${locale}${path}`);
+      await expect(admin.getByRole("heading", { level: 1, name: title })).toBeVisible();
+      await expectNoHorizontalScroll(admin);
+    }
+  }
+});

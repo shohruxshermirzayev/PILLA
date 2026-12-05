@@ -10,7 +10,7 @@
       "objective": "Talaba mustaqil va yordamchi soʻz turkumlarini farqlaydi, oltita kelishik va ularning qoʻshimchalarini ayta oladi.",
       "source_type": "ai",
       "source_ref": "",
-      "body": "## Kirish\n\nSoʻz turkumi — soʻzlarning maʼnosi, soʻroqlari va grammatik belgilariga koʻra guruhlari. Boshlangʻich sinfda ot, sifat, son va feʼl koʻproq oʻrganiladi.\n\n## Nazariya\n\nMustaqil soʻz turkumlari: ot, sifat, son, olmosh, feʼl, ravish. Yordamchi soʻzlar: koʻmakchi, bogʻlovchi, yuklama. Alohida guruh: modal, undov va taqlid soʻzlar.\n\nOt kelishiklar bilan turlanadi. Oʻzbek tilida oltita kelishik bor.\n\n## Qoidalar va misollar\n\n| Kelishik | Qoʻshimcha | Misol |\n|---|---|---|\n| Bosh | — | kitob |\n| Qaratqich | -ning | kitobning |\n| Tushum | -ni | kitobni |\n| Joʻnalish | -ga | kitobga |\n| Oʻrin-payt | -da | kitobda |\n| Chiqish | -dan | kitobdan |\n\n> «Bola maktabga tez bordi»: bola, maktabga — ot; tez — ravish; bordi — feʼl.\n\n## Tekshiruv savollari\n\n- Mustaqil soʻz turkumlarini sanang.\n- Qaratqich kelishigining qoʻshimchasi qaysi?\n\n## Amaliy topshiriq\n\nBir sahifalik ertakdan har bir mustaqil soʻz turkumiga uchtadan misol toping.\n\n## Koʻp uchraydigan xatolar\n\n- Kelishik qoʻshimchasini olgan otni boshqa turkum deb hisoblash: «maktabga» ham ot.\n- Sifat va ravishni aralashtirish.\n\n## Keyingi mavzu\n\nKeyingi boʻlimda gap va gap boʻlaklari oʻrganiladi.",
+      "body": "## Kirish\n\nSoʻz turkumi — soʻzlarning maʼnosi, soʻroqlari va grammatik belgilariga koʻra guruhlari. Boshlangʻich sinfda ot, sifat, son va feʼl koʻproq oʻrganiladi.\n\n## Nazariya\n\nMustaqil soʻz turkumlari: ot, sifat, son, olmosh, feʼl, ravish. Yordamchi soʻzlar: koʻmakchi, bogʻlovchi, yuklama. Alohida guruh: modal, undov va taqlid soʻzlar.\n\nOt kelishiklar bilan turlanadi. Oʻzbek tilida oltita kelishik bor.\n\n## Qoidalar va misollar\n\n| Kelishik | Qoʻshimcha | Misol |\n|---|---|---|\n| Bosh | — | kitob |\n| Qaratqich | -ning | kitobning |\n| Tushum | -ni | kitobni |\n| Joʻnalish | -ga | kitobga |\n| Oʻrin-payt | -da | kitobda |\n| Chiqish | -dan | kitobdan |\n\n> «Bola maktabga tez bordi»: bola, maktabga — ot; tez — ravish; bordi — feʼl.\n\n## Tekshiruv savollari\n\n- Mustaqil soʻz turkumlarini sanang.\n- Qaratqich kelishigining qoʻshimchasi qaysi?\n\n## Amaliy topshiriq\n\nBir sahifalik ertakdan har bir mustaqil soʻz turkumiga uchtadan misol toping.\n\n## Koʻp uchraydigan xatolar\n\n- Kelishik qoʻshimchasini olgan otni boshqa turkum deb hisoblash: «maktabga» ham ot.\n- Sifat va ravishni aralashtirish.\n\n## Keyingi mavzu\n\nKeyingi mavzuda «Ot: turdosh va atoqli otlar, son va egalik» oʻrganiladi.",
       "exercises": [
         {
           "code": "L-07-01-Q01",
@@ -77,6 +77,751 @@
           "L-07-01-Q01",
           "L-07-01-Q02",
           "L-07-01-Q03"
+        ]
+      }
+    },
+    {
+      "code": "L-07-02",
+      "position": 2,
+      "title": "Ot: turdosh va atoqli otlar, son va egalik",
+      "objective": "Talaba turdosh va atoqli otlarni farqlaydi, otning birlik va koʻplik shaklini, egalik qoʻshimchalarining shaxs-songa koʻra shakllarini toʻgʻri qoʻllaydi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nOt — boshlangʻich sinfda eng koʻp oʻrganiladigan soʻz turkumi. Oʻquvchi atoqli otni bosh harf bilan yozishni, egalik qoʻshimchalarini toʻgʻri qoʻshishni aynan shu bosqichda oʻrganadi.\n\n## Nazariya\n\nOt shaxs, narsa, joy, voqea-hodisani bildiradi va kim? nima? qayer? soʻroqlariga javob beradi.\n\nTurdosh ot bir turdagi narsalarning umumiy nomi: shahar, daryo, bola. Atoqli ot ayrim shaxs, joy yoki narsaning maxsus nomi boʻlib, bosh harf bilan yoziladi: Toshkent, Amudaryo, Anvar. Gazeta, jurnal, korxona nomlari qoʻshtirnoq ichida yoziladi: «Gulxan» jurnali.\n\nOt birlik va koʻplikda keladi; koʻplik -lar qoʻshimchasi bilan ifodalanadi: kitob — kitoblar. Egalik qoʻshimchalari narsaning qaysi shaxsga tegishli ekanini bildiradi.\n\n## Qoidalar va misollar\n\n| Shaxs | Birlik | Koʻplik |\n|---|---|---|\n| I shaxs | -m, -im: otam, kitobim | -miz, -imiz: otamiz, kitobimiz |\n| II shaxs | -ng, -ing: otang, kitobing | -ngiz, -ingiz: otangiz, kitobingiz |\n| III shaxs | -si, -i: otasi, kitobi | -si, -i: otasi, kitobi |\n\n- Unli bilan tugagan soʻzga -m, -ng, -si; undosh bilan tugagan soʻzga -im, -ing, -i qoʻshiladi.\n- Koʻplik qoʻshimchasi egalikdan oldin keladi: kitoblarim.\n- Egalik qoʻshimchasi kelishikdan oldin keladi: kitobimga.\n\n> «Anvar ukasiga kitoblarini berdi»: Anvar — atoqli ot; ukasiga — turdosh ot, III shaxs egalik, joʻnalish kelishigi; kitoblarini — koʻplik, III shaxs egalik, tushum kelishigi.\n\n## Tekshiruv savollari\n\n- Turdosh va atoqli otning farqi nimada?\n- Egalik qoʻshimchalari qanday tartibda qoʻshiladi?\n- Qaysi nomlar qoʻshtirnoq ichida yoziladi?\n\n## Amaliy topshiriq\n\nOʻquvchilar uchun «Mening oilam» mavzusida 5–6 gapli namunaviy matn yozing: unda kamida uchta atoqli ot va egalikning uchala shaxsidagi otlar qatnashsin. Matndagi egalik qoʻshimchalarini rangli qalam bilan ajratish topshirigʻini tuzing.\n\n## Koʻp uchraydigan xatolar\n\n- Atoqli otni kichik harf bilan yozish: «toshkent» emas, Toshkent.\n- Egalikni koʻplikdan oldin qoʻyish: «kitobimlar» emas, kitoblarim.\n- Unli bilan tugagan soʻzga -i qoʻshish: «otai» emas, otasi.\n\n## Keyingi mavzu\n\nKeyingi mavzuda sifat darajalari va son turlari oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-07-02-Q01",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi soʻz atoqli ot?",
+          "options": [
+            "shahar",
+            "Samarqand",
+            "daryo",
+            "bola"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 1,
+          "explanation": "Samarqand — shaharning maxsus nomi, atoqli ot; bosh harf bilan yoziladi."
+        },
+        {
+          "code": "L-07-02-Q02",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Atoqli otlarni belgilang.",
+          "markup": "*Anvar* yozda *Samarqandga* bordi va *Registon* maydonini koʻrdi",
+          "difficulty": 1,
+          "explanation": "Anvar (shaxs nomi), Samarqand (shahar nomi), Registon (maydon nomi) — atoqli otlar. Maydon — turdosh ot."
+        },
+        {
+          "code": "L-07-02-Q03",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Egalik shaklini shaxs va songa moslang.",
+          "pairs": [
+            [
+              "kitobim",
+              "I shaxs birlik"
+            ],
+            [
+              "kitobing",
+              "II shaxs birlik"
+            ],
+            [
+              "kitobimiz",
+              "I shaxs koʻplik"
+            ],
+            [
+              "kitobingiz",
+              "II shaxs koʻplik"
+            ],
+            [
+              "kitobi",
+              "III shaxs"
+            ]
+          ],
+          "distractors": [],
+          "difficulty": 2,
+          "explanation": "-im — I shaxs birlik, -ing — II shaxs birlik, -imiz — I shaxs koʻplik, -ingiz — II shaxs koʻplik, -i — III shaxs (birlik va koʻplikda bir xil)."
+        },
+        {
+          "code": "L-07-02-Q04",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "Egalik qoʻshimchasini yozing: ota___ (III shaxs), daftar___ (I shaxs birlik).",
+          "blanks": [
+            [
+              "si",
+              "-si"
+            ],
+            [
+              "im",
+              "-im"
+            ]
+          ],
+          "difficulty": 1,
+          "explanation": "Unli bilan tugagan soʻzga -si (otasi), undosh bilan tugagan soʻzga -im (daftarim) qoʻshiladi."
+        },
+        {
+          "code": "L-07-02-Q05",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi soʻz toʻgʻri tuzilgan?",
+          "options": [
+            "kitobimlar",
+            "kitoblarim",
+            "kitoblarimlar",
+            "kitobmlar"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 2,
+          "explanation": "Koʻplik qoʻshimchasi egalikdan oldin keladi: kitob + -lar + -im."
+        },
+        {
+          "code": "L-07-02-Q06",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Turdosh otlarni belgilang.",
+          "options": [
+            "daryo",
+            "Amudaryo",
+            "maktab",
+            "Nodira",
+            "kitob"
+          ],
+          "correct": [
+            0,
+            2,
+            4
+          ],
+          "difficulty": 1,
+          "explanation": "Daryo, maktab, kitob — umumiy nomlar. Amudaryo va Nodira — atoqli otlar."
+        },
+        {
+          "code": "L-07-02-Q07",
+          "audience": "practice",
+          "kind": "ordering",
+          "prompt": "«Kitoblarimizni» soʻzining qismlarini tartib bilan joylashtiring.",
+          "items": [
+            "kitob",
+            "lar",
+            "imiz",
+            "ni"
+          ],
+          "difficulty": 2,
+          "explanation": "Oʻzak (kitob) → koʻplik (-lar) → egalik (-imiz) → kelishik (-ni)."
+        },
+        {
+          "code": "L-07-02-Q08",
+          "audience": "test",
+          "kind": "text",
+          "prompt": "«Bogʻ» soʻziga II shaxs koʻplik egalik qoʻshimchasini qoʻshib yozing.",
+          "accepted": [
+            "bogʻingiz"
+          ],
+          "difficulty": 2,
+          "explanation": "Undosh bilan tugagan soʻzga II shaxs koʻplikda -ingiz qoʻshiladi: bogʻingiz."
+        },
+        {
+          "code": "L-07-02-Q09",
+          "audience": "test",
+          "kind": "single",
+          "prompt": "«Ukasiga» soʻzi haqida qaysi fikr toʻgʻri?",
+          "options": [
+            "Atoqli ot, I shaxs egalik, chiqish kelishigi",
+            "Turdosh ot, III shaxs egalik, joʻnalish kelishigi",
+            "Turdosh ot, II shaxs egalik, joʻnalish kelishigi",
+            "Atoqli ot, III shaxs egalik, tushum kelishigi"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 3,
+          "explanation": "Uka — turdosh ot; -si — III shaxs egalik (unli bilan tugagan soʻzda); -ga — joʻnalish kelishigi."
+        }
+      ],
+      "test": {
+        "code": "L-07-02-T01",
+        "title": "Mavzu testi: Ot: turdosh va atoqli otlar, son va egalik",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-07-02-Q01",
+          "L-07-02-Q02",
+          "L-07-02-Q03",
+          "L-07-02-Q04",
+          "L-07-02-Q05",
+          "L-07-02-Q06",
+          "L-07-02-Q07",
+          "L-07-02-Q08",
+          "L-07-02-Q09"
+        ]
+      }
+    },
+    {
+      "code": "L-07-03",
+      "position": 3,
+      "title": "Sifat darajalari va son turlari",
+      "objective": "Talaba sifatning oddiy, qiyosiy va orttirma darajalarini aniqlaydi, sonning maʼno turlarini farqlaydi va tartib sonlarni toʻgʻri yozadi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\n«Baland — balandroq — eng baland» qatori va «besh — beshinchi — beshtadan» qatori oʻquvchiga soʻz shaklining maʼnoni qanday oʻzgartirishini koʻrsatadi. Bu mavzu matematika va oʻqish darslari bilan ham bogʻlanadi.\n\n## Nazariya\n\nSifat predmetning belgisini bildiradi va qanday? qanaqa? qaysi? soʻroqlariga javob beradi. Belgining darajasiga koʻra sifat oddiy, qiyosiy va orttirma darajada keladi. Belgining kuchsizligini bildiruvchi shakllar (oqish, koʻkimtir) darsliklarda ozaytirma daraja deb yuritiladi.\n\nSon predmetning miqdori yoki tartibini bildiradi va necha? nechta? nechanchi? soʻroqlariga javob beradi. Tartib son -inchi (undoshdan keyin) yoki -nchi (unlidan keyin) qoʻshimchasi bilan hosil boʻladi: beshinchi, ikkinchi. Raqam bilan yozilganda chiziqcha qoʻyiladi: 5-sinf.\n\n## Qoidalar va misollar\n\n| Sifat darajasi | Ifodalanishi | Misollar |\n|---|---|---|\n| Oddiy | qoʻshimchasiz | baland, yaxshi |\n| Qiyosiy | -roq | balandroq, yaxshiroq |\n| Orttirma | eng, juda, gʻoyat; qisman takror | eng baland, juda yaxshi, qip-qizil, oppoq |\n\n| Son turi | Koʻrsatkich | Misollar |\n|---|---|---|\n| Sanoq son | — | besh, oʻn |\n| Dona son | -ta | beshta |\n| Chama son | -tacha, -lab | oʻntacha, yuzlab |\n| Taqsim son | -tadan | beshtadan |\n| Jamlovchi son | -ov, -ala | ikkov, beshala |\n| Kasr son | -dan | beshdan bir |\n| Tartib son | -inchi, -nchi | beshinchi, ikkinchi |\n\n- «Eng» va -roq bir soʻzda birga ishlatilmaydi: «eng balandroq» — xato.\n- Qisman takrorli orttirma shakllar chiziqcha bilan yoziladi (qip-qizil, yap-yangi), oppoq esa qoʻshib yoziladi.\n\n> «Sinfimizda yigirma besh oʻquvchi bor, ularning beshtasi aʼlochi»: yigirma besh — sanoq son, beshta — dona son.\n\n## Tekshiruv savollari\n\n- Sifatning qiyosiy darajasi qanday hosil boʻladi?\n- Tartib son qaysi qoʻshimchalar bilan yasaladi?\n- Taqsim son bilan dona sonning farqi nimada?\n\n## Amaliy topshiriq\n\nMatematika darsi uchun masala matnini tuzing: unda dona, taqsim va tartib sonlar qatnashsin. Masala matnidagi sonlarni turiga koʻra belgilash topshirigʻini qoʻshing.\n\n## Koʻp uchraydigan xatolar\n\n- Orttirma va qiyosiy darajani qoʻshib ishlatish: «eng balandroq» emas, eng baland yoki balandroq.\n- Raqam bilan yozilgan tartib sondan keyin chiziqcha qoʻymaslik: «5 sinf» emas, 5-sinf.\n- Qisman takrorli sifatni qoʻshib yozish: «qipqizil» emas, qip-qizil.\n\n## Keyingi mavzu\n\nKeyingi mavzuda feʼlning zamon, mayl va nisbat shakllari oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-07-03-Q01",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "«Balandroq» sifati qaysi darajada?",
+          "options": [
+            "oddiy daraja",
+            "qiyosiy daraja",
+            "orttirma daraja"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 1,
+          "explanation": "-roq qoʻshimchasi belgini boshqa predmet belgisi bilan qiyoslaydi — qiyosiy daraja."
+        },
+        {
+          "code": "L-07-03-Q02",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Sonni maʼno turiga moslang.",
+          "pairs": [
+            [
+              "beshinchi",
+              "tartib son"
+            ],
+            [
+              "beshtadan",
+              "taqsim son"
+            ],
+            [
+              "beshala",
+              "jamlovchi son"
+            ],
+            [
+              "oʻntacha",
+              "chama son"
+            ],
+            [
+              "beshta",
+              "dona son"
+            ]
+          ],
+          "distractors": [
+            "kasr son"
+          ],
+          "difficulty": 2,
+          "explanation": "-inchi — tartib, -tadan — taqsim, -ala — jamlovchi, -tacha — chama, -ta — dona son koʻrsatkichi."
+        },
+        {
+          "code": "L-07-03-Q03",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Orttirma darajadagi sifatlarni belgilang.",
+          "options": [
+            "eng baland",
+            "qip-qizil",
+            "yaxshiroq",
+            "oppoq",
+            "oqish"
+          ],
+          "correct": [
+            0,
+            1,
+            3
+          ],
+          "difficulty": 2,
+          "explanation": "Eng baland (eng soʻzi), qip-qizil va oppoq (qisman takror) — orttirma daraja. Yaxshiroq — qiyosiy, oqish — belgining kuchsizligini bildiradi."
+        },
+        {
+          "code": "L-07-03-Q04",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi birikma toʻgʻri tuzilgan?",
+          "options": [
+            "eng balandroq",
+            "eng baland",
+            "juda balandroq",
+            "eng-baland"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 2,
+          "explanation": "«Eng» orttirma darajani bildiradi va -roq bilan birga qoʻllanmaydi; u sifatdan ajratib yoziladi: eng baland."
+        },
+        {
+          "code": "L-07-03-Q05",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "Tartib son hosil qiling: besh___ sinf, ikki___ qavat.",
+          "blanks": [
+            [
+              "inchi",
+              "-inchi"
+            ],
+            [
+              "nchi",
+              "-nchi"
+            ]
+          ],
+          "difficulty": 1,
+          "explanation": "Undosh bilan tugagan songa -inchi (beshinchi), unli bilan tugagan songa -nchi (ikkinchi) qoʻshiladi."
+        },
+        {
+          "code": "L-07-03-Q06",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Gapdagi sonlarni belgilang.",
+          "markup": "Sinfimizda *yigirma* *besh* oʻquvchi bor, ularning *beshtasi* aʼlochi",
+          "difficulty": 2,
+          "explanation": "Yigirma besh — qoʻshma sanoq son (ikki soʻz), beshtasi — dona son (-ta) egalik qoʻshimchasi bilan."
+        },
+        {
+          "code": "L-07-03-Q07",
+          "audience": "practice",
+          "kind": "text",
+          "prompt": "«Qizil» sifatining orttirma darajasini qisman takror yoʻli bilan yozing.",
+          "accepted": [
+            "qip-qizil"
+          ],
+          "difficulty": 3,
+          "explanation": "Qisman takrorda soʻzning birinchi boʻgʻini (bu soʻzda qi-) p undoshi qoʻshilib takrorlanadi va chiziqcha bilan yoziladi: qip-qizil."
+        },
+        {
+          "code": "L-07-03-Q08",
+          "audience": "test",
+          "kind": "single",
+          "prompt": "Qaysi qatorda tartib son yoʻq?",
+          "options": [
+            "beshta, beshtadan, beshala",
+            "beshinchi, beshta, oʻntacha",
+            "ikkinchi, uchinchi, oʻninchi",
+            "ikkov, ikkinchi, ikkitadan"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 2,
+          "explanation": "Beshta (dona), beshtadan (taqsim), beshala (jamlovchi). Boshqa qatorlarda -inchi/-nchi qoʻshimchali tartib son bor."
+        },
+        {
+          "code": "L-07-03-Q09",
+          "audience": "test",
+          "kind": "text",
+          "prompt": "7 raqami va «sinf» soʻzidan tartib maʼnosidagi birikmani raqam bilan toʻgʻri yozing.",
+          "accepted": [
+            "7-sinf"
+          ],
+          "difficulty": 2,
+          "explanation": "Raqam bilan yozilgan tartib sondan keyin chiziqcha qoʻyiladi: 7-sinf."
+        }
+      ],
+      "test": {
+        "code": "L-07-03-T01",
+        "title": "Mavzu testi: Sifat darajalari va son turlari",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-07-03-Q01",
+          "L-07-03-Q02",
+          "L-07-03-Q03",
+          "L-07-03-Q04",
+          "L-07-03-Q05",
+          "L-07-03-Q06",
+          "L-07-03-Q07",
+          "L-07-03-Q08",
+          "L-07-03-Q09"
+        ]
+      }
+    },
+    {
+      "code": "L-07-04",
+      "position": 4,
+      "title": "Feʼl: zamon, mayl va nisbat",
+      "objective": "Talaba feʼlning zamon shakllarini (oʻtgan, hozirgi, kelasi), mayllarini (xabar, buyruq-istak, shart) va nisbatlarini (aniq, orttirma, majhul, oʻzlik, birgalik) farqlaydi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nFeʼl gapning markazi: kesim koʻpincha feʼl bilan ifodalanadi. Boshlangʻich sinfda feʼlning zamonlari oʻrganiladi, oʻqituvchi esa mayl va nisbatni ham bilishi kerak — ular matn tahlilida va oʻquvchi nutqini tuzatishda kerak boʻladi.\n\n## Nazariya\n\nFeʼl harakat yoki holatni bildiradi va nima qildi? nima qilyapti? nima qiladi? soʻroqlariga javob beradi. Lugʻatda -moq bilan beriladi: yozmoq. Feʼl boʻlishli va boʻlishsiz (-ma) boʻladi: yozdi — yozmadi.\n\nZamon harakatning nutq paytiga munosabatini bildiradi. Mayl harakatning voqelikka munosabatini bildiradi: xabar qilinadi, buyuriladi yoki shart qilib qoʻyiladi. Nisbat harakat bilan uni bajaruvchi oʻrtasidagi munosabatni koʻrsatadi.\n\n## Qoidalar va misollar\n\n| Zamon | Qoʻshimchalar | Misollar |\n|---|---|---|\n| Oʻtgan zamon | -di, -gan | yozdi, yozgan |\n| Hozirgi zamon | -yap, -moqda | yozyapti, yozmoqda |\n| Kelasi zamon | -a, -y; -moqchi | yozadi, oʻqiydi; yozmoqchi |\n\n| Mayl | Misollar |\n|---|---|\n| Xabar mayli | bordi, boryapti, boradi |\n| Buyruq-istak mayli | bor, borsin, boraylik |\n| Shart mayli | borsa, borsam |\n\n| Nisbat | Qoʻshimchalar | Misollar |\n|---|---|---|\n| Aniq | — | yozdi |\n| Orttirma | -dir, -tir, -t, -iz | yozdirdi, oʻqitdi |\n| Majhul | -il, -in, -n | yozildi, olindi |\n| Oʻzlik | -in, -n | yuvindi, kiyindi |\n| Birgalik | -sh, -ish | koʻrishdi, yozishdi |\n\n- -in, -n qoʻshimchasi majhul yoki oʻzlik nisbatni hosil qilishi mumkin; nisbat maʼnoga qarab aniqlanadi: «Kitob olindi» — majhul (bajaruvchi nomaʼlum), «Bola yuvindi» — oʻzlik (harakat bajaruvchining oʻziga qaytadi).\n- -a, -y qoʻshimchali shakl (yozadi) ayrim qoʻllanmalarda hozirgi-kelasi zamon deb ham ataladi.\n\n> «Ukam xatni yozdirdi»: yozdirdi — orttirma nisbat, oʻtgan zamon, xabar mayli.\n\n## Tekshiruv savollari\n\n- Feʼlning zamonlarini va ularning qoʻshimchalarini ayting.\n- Shart mayli qanday qoʻshimcha bilan hosil boʻladi?\n- Majhul va oʻzlik nisbat qanday farqlanadi?\n\n## Amaliy topshiriq\n\nBir feʼlni (masalan, «oʻqimoq») tanlab, uning zamon, mayl va nisbat shakllaridan iborat «feʼl daraxti» chizmasini tuzing. Har bir shakl bilan bittadan gap yozing.\n\n## Koʻp uchraydigan xatolar\n\n- -n qoʻshimchali har bir feʼlni majhul deb hisoblash: «yuvindi» — oʻzlik nisbat.\n- Shart maylidagi feʼlni buyruq bilan aralashtirish: «borsa» — shart, «borsin» — buyruq-istak.\n- Hozirgi zamon shaklini notoʻgʻri yozish: «oʻqiyapdi» emas, oʻqiyapti.\n\n## Keyingi mavzu\n\nKeyingi mavzuda olmosh, ravish va yordamchi soʻzlar oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-07-04-Q01",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "«Bordi» feʼli qaysi zamonda?",
+          "options": [
+            "oʻtgan zamon",
+            "hozirgi zamon",
+            "kelasi zamon"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 1,
+          "explanation": "-di qoʻshimchasi oʻtgan zamonni bildiradi: bordi."
+        },
+        {
+          "code": "L-07-04-Q02",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Feʼlni nisbatiga moslang.",
+          "pairs": [
+            [
+              "yozdi",
+              "aniq nisbat"
+            ],
+            [
+              "yozdirdi",
+              "orttirma nisbat"
+            ],
+            [
+              "yozildi",
+              "majhul nisbat"
+            ],
+            [
+              "yuvindi",
+              "oʻzlik nisbat"
+            ],
+            [
+              "koʻrishdi",
+              "birgalik nisbat"
+            ]
+          ],
+          "distractors": [],
+          "difficulty": 2,
+          "explanation": "Yozdi — qoʻshimchasiz (aniq); -dir — orttirma; -il — majhul; yuvindi — harakat bajaruvchining oʻziga qaytadi (oʻzlik); -ish — birgalik."
+        },
+        {
+          "code": "L-07-04-Q03",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "«Agar vaqtim boʻlsa, sizga yordam beraman» gapidagi «boʻlsa» feʼli qaysi maylda?",
+          "options": [
+            "xabar mayli",
+            "buyruq-istak mayli",
+            "shart mayli"
+          ],
+          "correct": [
+            2
+          ],
+          "difficulty": 2,
+          "explanation": "-sa qoʻshimchasi shart maylini hosil qiladi: boʻlsa."
+        },
+        {
+          "code": "L-07-04-Q04",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Buyruq-istak maylidagi feʼllarni belgilang.",
+          "options": [
+            "oʻqi",
+            "oʻqisin",
+            "oʻqidi",
+            "oʻqiylik",
+            "oʻqisa"
+          ],
+          "correct": [
+            0,
+            1,
+            3
+          ],
+          "difficulty": 2,
+          "explanation": "Oʻqi, oʻqisin, oʻqiylik — buyruq-istak mayli. Oʻqidi — xabar mayli, oʻqisa — shart mayli."
+        },
+        {
+          "code": "L-07-04-Q05",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "Boʻsh joylarni hozirgi zamon qoʻshimchalari bilan toʻldiring: Ukam kitob oʻqi___ti. Bolalar hovlida oʻyna___.",
+          "blanks": [
+            [
+              "yap",
+              "-yap"
+            ],
+            [
+              "moqda",
+              "-moqda",
+              "yapti",
+              "-yapti"
+            ]
+          ],
+          "difficulty": 1,
+          "explanation": "Hozirgi zamon -yap (oʻqiyapti) yoki -moqda (oʻynamoqda) qoʻshimchasi bilan hosil boʻladi."
+        },
+        {
+          "code": "L-07-04-Q06",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Majhul nisbatdagi feʼllarni belgilang.",
+          "markup": "*ochildi* yuvindi *terildi* yozdirdi *yozildi* koʻrishdi",
+          "difficulty": 3,
+          "explanation": "Ochildi, terildi, yozildi — majhul nisbat (bajaruvchi koʻrsatilmaydi). Yuvindi — oʻzlik, yozdirdi — orttirma, koʻrishdi — birgalik."
+        },
+        {
+          "code": "L-07-04-Q07",
+          "audience": "practice",
+          "kind": "text",
+          "prompt": "«Yozmoq» feʼlining orttirma nisbatdagi oʻtgan zamon shaklini III shaxs birlikda yozing.",
+          "accepted": [
+            "yozdirdi"
+          ],
+          "difficulty": 3,
+          "explanation": "Yoz + -dir (orttirma) + -di (oʻtgan zamon) = yozdirdi."
+        },
+        {
+          "code": "L-07-04-Q08",
+          "audience": "test",
+          "kind": "single",
+          "prompt": "Qaysi feʼl oʻzlik nisbatida?",
+          "options": [
+            "kiyindi",
+            "kiydirdi",
+            "kiyildi",
+            "kiyishdi"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 3,
+          "explanation": "Kiyindi — harakat bajaruvchining oʻziga qaytadi (oʻzlik). Kiydirdi — orttirma, kiyildi — majhul, kiyishdi — birgalik."
+        },
+        {
+          "code": "L-07-04-Q09",
+          "audience": "test",
+          "kind": "ordering",
+          "prompt": "«Yozdirmadi» feʼlining qismlarini tartib bilan joylashtiring.",
+          "items": [
+            "yoz",
+            "dir",
+            "ma",
+            "di"
+          ],
+          "difficulty": 2,
+          "explanation": "Oʻzak (yoz) → nisbat (-dir) → boʻlishsizlik (-ma) → zamon (-di)."
+        }
+      ],
+      "test": {
+        "code": "L-07-04-T01",
+        "title": "Mavzu testi: Feʼl: zamon, mayl va nisbat",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-07-04-Q01",
+          "L-07-04-Q02",
+          "L-07-04-Q03",
+          "L-07-04-Q04",
+          "L-07-04-Q05",
+          "L-07-04-Q06",
+          "L-07-04-Q07",
+          "L-07-04-Q08",
+          "L-07-04-Q09"
+        ]
+      }
+    },
+    {
+      "code": "L-07-05",
+      "position": 5,
+      "title": "Olmosh, ravish va yordamchi soʻzlar",
+      "objective": "Talaba olmosh va ravishning maʼno turlarini aniqlaydi, koʻmakchi, bogʻlovchi va yuklamalarni farqlaydi hamda ularning imlosini toʻgʻri qoʻllaydi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nOlmosh, ravish va yordamchi soʻzlar nutqni bogʻlanishli qiladi. Oʻquvchi «hech kim»ni qoʻshib, «-mi»ni ajratib yozsa, bu ham shu soʻzlar tabiatini bilmaslikdan kelib chiqadi.\n\n## Nazariya\n\nOlmosh ot, sifat, son oʻrnida qoʻllanadi va ularga ishora qiladi: men, bu, kim. Ravish harakatning belgisini (tarzi, payti, oʻrni, miqdori) bildiradi: tez, bugun, koʻp.\n\nYordamchi soʻzlar mustaqil maʼnoga ega emas, ular soʻz va gaplarni bogʻlaydi yoki qoʻshimcha maʼno beradi. Koʻmakchi otdan keyin kelib, uni boshqa soʻzga bogʻlaydi: qalam bilan, siz uchun. Bogʻlovchi soʻz yoki gaplarni bogʻlaydi: va, lekin, chunki. Yuklama soʻz yoki gapga qoʻshimcha maʼno (soʻroq, taʼkid, ayiruv) beradi: -mi, -chi, faqat, hatto.\n\n## Qoidalar va misollar\n\n| Olmosh turi | Misollar |\n|---|---|\n| Kishilik | men, sen, u, biz, siz, ular |\n| Koʻrsatish | bu, shu, oʻsha |\n| Soʻroq | kim, nima, qanday, qancha |\n| Oʻzlik | oʻz |\n| Belgilash | hamma, barcha, har kim |\n| Boʻlishsizlik | hech kim, hech narsa |\n| Gumon | allakim, kimdir, nimadir |\n\n- Ravish turlari: holat (tez, sekin), payt (bugun, hozir, ertaga), oʻrin (ichkari, olgʻa), miqdor-daraja (koʻp, oz, juda).\n- «Har» va «hech» bilan kelgan olmoshlar ajratib, «alla-» bilan kelganlari qoʻshib yoziladi: har kim, hech kim, allakim.\n- -mi yuklamasi qoʻshib, -chi va -ku yuklamalari chiziqcha bilan yoziladi: kelasanmi, sen-chi, bilasan-ku.\n- «Bilan» koʻmakchi ham, bogʻlovchi ham boʻlishi mumkin: «qalam bilan yozdi» — koʻmakchi; «Anvar bilan Karim keldi» — bogʻlovchi («va» bilan almashtirish mumkin).\n\n> «Men ukam bilan kutubxonaga bordim, lekin kitob olmadim»: men — kishilik olmoshi, bilan — koʻmakchi, lekin — bogʻlovchi.\n\n## Tekshiruv savollari\n\n- Olmoshning qaysi turlarini bilasiz?\n- Koʻmakchi bogʻlovchidan qanday farq qiladi?\n- -mi va -chi yuklamalari qanday yoziladi?\n\n## Amaliy topshiriq\n\nOʻquvchilar bilan «Kim? Qachon? Qayerda?» oʻyini uchun savol kartochkalari tuzing: har bir kartochkada soʻroq olmoshi va javobida payt yoki oʻrin ravishi qatnashsin.\n\n## Koʻp uchraydigan xatolar\n\n- «Bilan»ni har doim bogʻlovchi deb hisoblash.\n- «Hechkim», «harkim» deb qoʻshib yozish: toʻgʻrisi hech kim, har kim.\n- -mi yuklamasini ajratib yozish: «kelasan mi» emas, kelasanmi.\n\n## Keyingi mavzu\n\nKeyingi boʻlimda sintaksis — soʻz birikmasi va gap oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-07-05-Q01",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Olmoshni turiga moslang.",
+          "pairs": [
+            [
+              "men",
+              "kishilik"
+            ],
+            [
+              "bu",
+              "koʻrsatish"
+            ],
+            [
+              "kim",
+              "soʻroq"
+            ],
+            [
+              "oʻz",
+              "oʻzlik"
+            ],
+            [
+              "hamma",
+              "belgilash"
+            ],
+            [
+              "hech kim",
+              "boʻlishsizlik"
+            ],
+            [
+              "allakim",
+              "gumon"
+            ]
+          ],
+          "distractors": [],
+          "difficulty": 2,
+          "explanation": "Men — kishilik, bu — koʻrsatish, kim — soʻroq, oʻz — oʻzlik, hamma — belgilash, hech kim — boʻlishsizlik, allakim — gumon olmoshi."
+        },
+        {
+          "code": "L-07-05-Q02",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi soʻz ravish?",
+          "options": [
+            "bugun",
+            "kitob",
+            "chiroyli",
+            "yozmoq"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 1,
+          "explanation": "Bugun — payt ravishi (qachon?). Kitob — ot, chiroyli — sifat, yozmoq — feʼl."
+        },
+        {
+          "code": "L-07-05-Q03",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Bogʻlovchilarni belgilang.",
+          "options": [
+            "va",
+            "lekin",
+            "uchun",
+            "chunki",
+            "kabi"
+          ],
+          "correct": [
+            0,
+            1,
+            3
+          ],
+          "difficulty": 2,
+          "explanation": "Va, lekin, chunki — bogʻlovchilar. Uchun va kabi — koʻmakchilar."
+        },
+        {
+          "code": "L-07-05-Q04",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Koʻmakchilarni belgilang.",
+          "markup": "Men ukam *bilan* bogʻga bordim va onam *uchun* gul terdim",
+          "difficulty": 2,
+          "explanation": "Bilan (ukam bilan) va uchun (onam uchun) — koʻmakchilar. Va — bogʻlovchi."
+        },
+        {
+          "code": "L-07-05-Q05",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi soʻz toʻgʻri yozilgan?",
+          "options": [
+            "hechkim",
+            "hech kim",
+            "hech-kim",
+            "xech kim"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 2,
+          "explanation": "«Hech» bilan kelgan boʻlishsizlik olmoshi ajratib yoziladi: hech kim."
+        },
+        {
+          "code": "L-07-05-Q06",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "Mos yordamchi soʻzni yozing: Men darsga kech qoldim, ___ avtobus kelmadi. Ukam qalam ___ yozdi.",
+          "blanks": [
+            [
+              "chunki",
+              "negaki"
+            ],
+            [
+              "bilan"
+            ]
+          ],
+          "difficulty": 2,
+          "explanation": "Sabab maʼnosi chunki (negaki) bogʻlovchisi bilan, qurol maʼnosi bilan koʻmakchisi orqali ifodalanadi."
+        },
+        {
+          "code": "L-07-05-Q07",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi gapda «bilan» bogʻlovchi vazifasida kelgan?",
+          "options": [
+            "Men qalam bilan yozdim.",
+            "Anvar bilan Karim maktabga bordi.",
+            "U doʻsti bilan gaplashdi.",
+            "Bola qoshiq bilan ovqat yedi."
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 3,
+          "explanation": "«Anvar bilan Karim» — ikki teng soʻzni bogʻlaydi, «va» bilan almashtirish mumkin: Anvar va Karim. Qolgan gaplarda «bilan» — koʻmakchi."
+        },
+        {
+          "code": "L-07-05-Q08",
+          "audience": "test",
+          "kind": "single",
+          "prompt": "Qaysi qatorda yuklama toʻgʻri yozilgan?",
+          "options": [
+            "Sen-chi?",
+            "Senchi?",
+            "Sen chi?",
+            "Sen—chi?"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 2,
+          "explanation": "-chi yuklamasi chiziqcha bilan yoziladi: Sen-chi?"
+        },
+        {
+          "code": "L-07-05-Q09",
+          "audience": "test",
+          "kind": "multiple",
+          "prompt": "Payt ravishlarini belgilang.",
+          "options": [
+            "bugun",
+            "ertaga",
+            "sekin",
+            "hozir",
+            "koʻp"
+          ],
+          "correct": [
+            0,
+            1,
+            3
+          ],
+          "difficulty": 2,
+          "explanation": "Bugun, ertaga, hozir — qachon? soʻrogʻiga javob beradi. Sekin — holat, koʻp — miqdor-daraja ravishi."
+        }
+      ],
+      "test": {
+        "code": "L-07-05-T01",
+        "title": "Mavzu testi: Olmosh, ravish va yordamchi soʻzlar",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-07-05-Q01",
+          "L-07-05-Q02",
+          "L-07-05-Q03",
+          "L-07-05-Q04",
+          "L-07-05-Q05",
+          "L-07-05-Q06",
+          "L-07-05-Q07",
+          "L-07-05-Q08",
+          "L-07-05-Q09"
         ]
       }
     }

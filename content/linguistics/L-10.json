@@ -10,7 +10,7 @@
       "objective": "Talaba matnning mavzusi va asosiy fikrini aniqlaydi, gaplarni mantiqiy ketma-ketlikda joylashtira oladi.",
       "source_type": "ai",
       "source_ref": "",
-      "body": "## Kirish\n\nMatn — bir mavzu va asosiy fikr atrofida birlashgan, mantiqiy bogʻlangan gaplar. Oʻquvchi bogʻlanishli matn tuzishni boshlangʻich sinfdan oʻrganadi.\n\n## Nazariya\n\nMatnning mavzusi — unda nima haqida gap borayotgani. Asosiy fikr — muallif aytmoqchi boʻlgan asosiy gʻoya. Sarlavha koʻpincha mavzuni yoki asosiy fikrni qisqa ifodalaydi.\n\nMatndagi gaplar mantiqiy ketma-ketlikda keladi: voqea boshlanishi, rivoji, yakuni.\n\n## Qoidalar va misollar\n\n1. Matnni oʻqing va «Nima haqida?» savoliga javob bering — bu mavzu.\n2. «Muallif nima demoqchi?» savoliga javob bering — bu asosiy fikr.\n3. Gaplar tartibini voqea ketma-ketligiga qarab tekshiring.\n\n> Erta tongda Anvar uygʻondi. U yuzini yuvib, nonushta qildi. Soʻng maktabga yoʻl oldi.\n\n## Tekshiruv savollari\n\n- Matnning mavzusi va asosiy fikri qanday farqlanadi?\n- Sarlavha qanday tanlanadi?\n\n## Amaliy topshiriq\n\nAralashtirilgan gaplardan iborat toʻrt gapli matn tuzing; oʻquvchilar uni tiklab, sarlavha qoʻyishsin.\n\n## Koʻp uchraydigan xatolar\n\n- Mavzu va asosiy fikrni bir xil deb hisoblash.\n- Bir-biriga bogʻlanmagan gaplarni matn deb atash.\n\n## Keyingi mavzu\n\nKeyingi boʻlimda boshlangʻich taʼlimda savod oʻrgatish metodikasi koʻrib chiqiladi.",
+      "body": "## Kirish\n\nMatn — bir mavzu va asosiy fikr atrofida birlashgan, mantiqiy bogʻlangan gaplar. Oʻquvchi bogʻlanishli matn tuzishni boshlangʻich sinfdan oʻrganadi.\n\n## Nazariya\n\nMatnning mavzusi — unda nima haqida gap borayotgani. Asosiy fikr — muallif aytmoqchi boʻlgan asosiy gʻoya. Sarlavha koʻpincha mavzuni yoki asosiy fikrni qisqa ifodalaydi.\n\nMatndagi gaplar mantiqiy ketma-ketlikda keladi: voqea boshlanishi, rivoji, yakuni.\n\n## Qoidalar va misollar\n\n1. Matnni oʻqing va «Nima haqida?» savoliga javob bering — bu mavzu.\n2. «Muallif nima demoqchi?» savoliga javob bering — bu asosiy fikr.\n3. Gaplar tartibini voqea ketma-ketligiga qarab tekshiring.\n\n> Erta tongda Anvar uygʻondi. U yuzini yuvib, nonushta qildi. Soʻng maktabga yoʻl oldi.\n\n## Tekshiruv savollari\n\n- Matnning mavzusi va asosiy fikri qanday farqlanadi?\n- Sarlavha qanday tanlanadi?\n\n## Amaliy topshiriq\n\nAralashtirilgan gaplardan iborat toʻrt gapli matn tuzing; oʻquvchilar uni tiklab, sarlavha qoʻyishsin.\n\n## Koʻp uchraydigan xatolar\n\n- Mavzu va asosiy fikrni bir xil deb hisoblash.\n- Bir-biriga bogʻlanmagan gaplarni matn deb atash.\n\n## Keyingi mavzu\n\nKeyingi mavzuda «Matn turlari: hikoya, tasvir, muhokama» oʻrganiladi.",
       "exercises": [
         {
           "code": "L-10-01-Q01",
@@ -51,6 +51,632 @@
         "items": [
           "L-10-01-Q01",
           "L-10-01-Q02"
+        ]
+      }
+    },
+    {
+      "code": "L-10-02",
+      "position": 2,
+      "title": "Matn turlari: hikoya, tasvir, muhokama",
+      "objective": "Talaba hikoya, tasvir va muhokama matnlarini belgilariga koʻra farqlaydi va har bir tur uchun tayanch savolni aniqlay oladi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nOldingi mavzuda matnning mavzusi va asosiy fikri oʻrganildi. Matnlar maqsadiga koʻra ham farqlanadi: biri voqeani hikoya qiladi, biri narsani tasvirlaydi, yana biri fikrni isbotlaydi. Oʻquvchi matn turini aniqlay olsa, oʻzi ham shu turda matn tuzishni oʻrganadi.\n\n## Nazariya\n\nHikoya matni voqea va hodisalarni vaqt ketma-ketligida bayon qiladi. Tayanch savol: «Nima boʻldi? Keyin nima boʻldi?». Unda feʼllar, ayniqsa oʻtgan zamon feʼllari koʻp qatnashadi.\n\nTasvir matni narsa, joy, odam yoki tabiatning belgilarini koʻrsatadi. Tayanch savol: «Qanday?». Unda sifatlar koʻp ishlatiladi.\n\nMuhokama matni biror fikrni dalillar bilan asoslaydi. Tayanch savol: «Nega? Nima uchun?». Tuzilishi: fikr (tezis), dalillar, xulosa. Unda «chunki», «shuning uchun», «demak» kabi soʻzlar koʻp uchraydi.\n\n## Qoidalar va misollar\n\n| Matn turi | Tayanch savol | Til belgilari |\n|---|---|---|\n| Hikoya | Nima boʻldi? Keyin nima boʻldi? | feʼllar, voqealar ketma-ketligi |\n| Tasvir | Qanday? | sifatlar, belgilar sanalishi |\n| Muhokama | Nega? Nima uchun? | chunki, shuning uchun, demak |\n\n> Muhokama: «Kitob oʻqish foydali. Chunki kitob bilim beradi. Kitob nutqni ham boyitadi. Demak, har kuni kitob oʻqish kerak.» Birinchi gap — fikr, keyingi ikkitasi — dalil, oxirgisi — xulosa.\n\n## Tekshiruv savollari\n\n- Hikoya va tasvir matni qaysi tayanch savol bilan farqlanadi?\n- Muhokama matni qanday qismlardan tuziladi?\n- Qaysi matn turida sifatlar koʻp ishlatiladi?\n\n## Amaliy topshiriq\n\n«Qish» mavzusida uch xil qisqa matn yozing: hikoya (qor oʻyini haqida), tasvir (qishki bogʻ), muhokama (qishda qushlarga nega yordam berish kerak). Har bir matn turini oʻquvchilarga qaysi savol orqali tanitishingizni yozing.\n\n## Koʻp uchraydigan xatolar\n\n- Tasvir matnini hikoya deb hisoblash, chunki unda ham feʼl bor.\n- Muhokama matnida dalil keltirmasdan faqat fikr aytish.\n- Muhokamani xulosasiz qoldirish.\n\n## Keyingi mavzu\n\nKeyingi mavzuda matn rejasi, bayon va insho oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-10-02-Q01",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Voqealarni vaqt ketma-ketligida bayon qiladigan matn turi qaysi?",
+          "options": [
+            "hikoya",
+            "tasvir",
+            "muhokama",
+            "eʼlon"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 1,
+          "explanation": "Hikoya matni voqealarni ketma-ket bayon qiladi; tasvir belgilarni koʻrsatadi, muhokama fikrni isbotlaydi."
+        },
+        {
+          "code": "L-10-02-Q02",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Matn turini uning tayanch savoliga moslang.",
+          "pairs": [
+            [
+              "hikoya",
+              "Nima boʻldi? Keyin nima boʻldi?"
+            ],
+            [
+              "tasvir",
+              "Qanday?"
+            ],
+            [
+              "muhokama",
+              "Nega? Nima uchun?"
+            ]
+          ],
+          "distractors": [
+            "Kim bilan?"
+          ],
+          "difficulty": 1,
+          "explanation": "Hikoya — «Nima boʻldi? Keyin nima boʻldi?»; tasvir — «Qanday?»; muhokama — «Nega? Nima uchun?»."
+        },
+        {
+          "code": "L-10-02-Q03",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Matn: «Bizning bogʻimiz katta va chiroyli. Unda baland teraklar, yashil olma daraxtlari bor. Bahorda bogʻ oppoq gullarga burkanadi.» Bu qaysi turdagi matn?",
+          "options": [
+            "hikoya",
+            "tasvir",
+            "muhokama",
+            "ariza"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 2,
+          "explanation": "Matnda bogʻning belgilari koʻrsatilgan (katta, chiroyli, baland, yashil, oppoq) — bu tasvir matni."
+        },
+        {
+          "code": "L-10-02-Q04",
+          "audience": "practice",
+          "kind": "ordering",
+          "prompt": "Muhokama matnining gaplarini toʻgʻri tartibda joylashtiring.",
+          "items": [
+            "Kitob oʻqish foydali.",
+            "Chunki kitob bilim beradi.",
+            "Kitob nutqni ham boyitadi.",
+            "Demak, har kuni kitob oʻqish kerak."
+          ],
+          "difficulty": 2,
+          "explanation": "Muhokama fikrdan boshlanadi, keyin dalillar keladi («ham» ikkinchi dalilni bildiradi), oxirida xulosa («demak») chiqariladi."
+        },
+        {
+          "code": "L-10-02-Q05",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Muhokama matnida dalil va xulosani bogʻlayotgan soʻzlarni belgilang.",
+          "markup": "Qishda qushlarga yem berish kerak, *chunki* ular och qoladi. *Demak,* qushxona yasaymiz.",
+          "difficulty": 2,
+          "explanation": "«Chunki» dalilni, «demak» xulosani boshlaydi — bu soʻzlar muhokama matniga xos."
+        },
+        {
+          "code": "L-10-02-Q06",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Tasvir matniga xos belgilarni tanlang.",
+          "options": [
+            "Narsa yoki joyning belgilari koʻrsatiladi",
+            "Sifatlar koʻp ishlatiladi",
+            "Voqealar vaqt ketma-ketligida bayon qilinadi",
+            "Fikr dalillar bilan isbotlanadi"
+          ],
+          "correct": [
+            0,
+            1
+          ],
+          "difficulty": 2,
+          "explanation": "Tasvir matni narsa yoki joyning belgilarini koʻrsatadi va unda sifatlar koʻp. Voqealar ketma-ketligi — hikoyaga, dalil bilan isbotlash — muhokamaga xos."
+        },
+        {
+          "code": "L-10-02-Q07",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Muhokama matni qaysi qism bilan yakunlanadi?",
+          "options": [
+            "xulosa",
+            "fikr (tezis)",
+            "dalil",
+            "sarlavha"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 2,
+          "explanation": "Muhokama tuzilishi: fikr (tezis) — dalillar — xulosa. Matn xulosa bilan yakunlanadi."
+        },
+        {
+          "code": "L-10-02-Q08",
+          "audience": "practice",
+          "kind": "text",
+          "prompt": "Hikoya matnida voqea va harakatni bildiruvchi soʻz turkumi koʻp qatnashadi. Bu qaysi soʻz turkumi? (bir soʻz)",
+          "accepted": [
+            "feʼl",
+            "feʼllar"
+          ],
+          "difficulty": 3,
+          "explanation": "Hikoya voqealarni bayon qiladi, harakatni esa feʼl ifodalaydi. Tasvir matnida esa sifatlar koʻp boʻladi."
+        }
+      ],
+      "test": {
+        "code": "L-10-02-T01",
+        "title": "Mavzu testi: Matn turlari: hikoya, tasvir, muhokama",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-10-02-Q01",
+          "L-10-02-Q02",
+          "L-10-02-Q03",
+          "L-10-02-Q04",
+          "L-10-02-Q05",
+          "L-10-02-Q06",
+          "L-10-02-Q07",
+          "L-10-02-Q08"
+        ]
+      }
+    },
+    {
+      "code": "L-10-03",
+      "position": 3,
+      "title": "Matn rejasi, bayon va insho",
+      "objective": "Talaba matnga reja tuzadi, bayon va inshoni farqlaydi hamda insho tuzilishini (kirish, asosiy qism, xulosa) rejalashtira oladi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nBogʻlanishli yozma nutq boshlangʻich sinfda reja tuzish, bayon va insho orqali oʻstiriladi. Oʻqituvchi bu ish turlarining farqini va ularga bosqichma-bosqich tayyorlash yoʻlini bilishi kerak.\n\n## Nazariya\n\nReja — matn qismlarining qisqa nomlari ketma-ketligi. Rejaning har bir bandi matnning bitta mazmuniy qismiga, koʻpincha bitta xatboshiga mos keladi. Reja bandi savol shaklida («Bogʻ qayerda joylashgan?»), darak gap shaklida («Bogʻ shahar chetida joylashgan») yoki atash shaklida («Shahar chetidagi bogʻ») yozilishi mumkin. Bandlari kichik bandlarga boʻlingan reja murakkab reja deyiladi, boʻlinmagani — oddiy reja.\n\nBayon — tayyor matn mazmunini oʻz soʻzlari bilan yozma qayta hikoya qilish. Turlari: toʻliq (batafsil) bayon, qisqa (siqiq) bayon, tanlab bayon.\n\nInsho — berilgan mavzuda oʻz fikr va kuzatishlarini mustaqil yozish. Insho kirish, asosiy qism va xulosadan iborat boʻladi.\n\n## Qoidalar va misollar\n\n1. Matnni oʻqib, mavzu va asosiy fikrni aniqlang.\n2. Matnni xatboshilarga (mazmuniy qismlarga) ajrating.\n3. Har bir qismning asosiy fikrini toping.\n4. Qismlarga qisqa nom qoʻyib, reja bandlarini yozing.\n\n> «Bogʻ» matni rejasi: 1. Bogʻ qayerda joylashgan? 2. Bogʻda qanday daraxtlar bor? 3. Bahorda bogʻ qanday boʻladi? — savol shaklidagi oddiy reja.\n\n## Tekshiruv savollari\n\n- Bayon va insho qanday farqlanadi?\n- Reja bandlari qanday shakllarda yozilishi mumkin?\n- Inshoning qaysi qismida fikr yakunlanadi?\n\n## Amaliy topshiriq\n\n3-sinf oʻqish kitobidan kichik hikoya tanlang. Unga savol shaklidagi reja tuzing, soʻng shu matn asosida qisqa bayon uchun tayanch soʻzlar roʻyxatini tayyorlang.\n\n## Koʻp uchraydigan xatolar\n\n- Reja bandini juda uzun, butun gap bilan takrorlab yozish.\n- Bayonda matnni soʻzma-soʻz koʻchirish yoki asosiy voqeani tushirib qoldirish.\n- Inshoni kirish va xulosasiz, faqat asosiy qismdan iborat qilish.\n\n## Keyingi mavzu\n\nKeyingi mavzuda nutq madaniyatining asosiy mezonlari oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-10-03-Q01",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Tayyor matn mazmunini oʻz soʻzlari bilan yozma qayta hikoya qilish qanday ataladi?",
+          "options": [
+            "bayon",
+            "insho",
+            "diktant",
+            "reja"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 1,
+          "explanation": "Bayon tayyor matnga tayanadi; insho esa oʻquvchining mustaqil fikri asosida yoziladi."
+        },
+        {
+          "code": "L-10-03-Q02",
+          "audience": "practice",
+          "kind": "ordering",
+          "prompt": "Insho qismlarini tartib bilan joylashtiring.",
+          "items": [
+            "Kirish",
+            "Asosiy qism",
+            "Xulosa"
+          ],
+          "difficulty": 1,
+          "explanation": "Insho kirish bilan boshlanadi, asosiy qismda mavzu ochiladi, xulosada fikr yakunlanadi."
+        },
+        {
+          "code": "L-10-03-Q03",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Bayon turini uning tavsifiga moslang.",
+          "pairs": [
+            [
+              "toʻliq bayon",
+              "Matn mazmuni barcha tafsilotlari bilan yoziladi"
+            ],
+            [
+              "qisqa bayon",
+              "Matnning faqat asosiy mazmuni siqib yoziladi"
+            ],
+            [
+              "tanlab bayon",
+              "Matnning bir qismi yoki bir qahramon haqidagi oʻrinlar yoziladi"
+            ]
+          ],
+          "distractors": [
+            "Oʻquvchi berilgan mavzuda oʻz fikrini erkin yozadi"
+          ],
+          "difficulty": 2,
+          "explanation": "Toʻliq bayon — barcha tafsilotlar bilan; qisqa (siqiq) bayon — faqat asosiy mazmun; tanlab bayon — matnning bir qismi."
+        },
+        {
+          "code": "L-10-03-Q04",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi reja bandi savol shaklida tuzilgan?",
+          "options": [
+            "Bogʻ qayerda joylashgan?",
+            "Shahar chetidagi bogʻ",
+            "Bogʻ shahar chetida joylashgan.",
+            "Bogʻdagi daraxtlar"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 2,
+          "explanation": "«Bogʻ qayerda joylashgan?» — savol shaklidagi band. Qolganlari atash va darak gap shaklidagi bandlar."
+        },
+        {
+          "code": "L-10-03-Q05",
+          "audience": "practice",
+          "kind": "ordering",
+          "prompt": "Matnga reja tuzish bosqichlarini tartiblang.",
+          "items": [
+            "Matnni oʻqib, mavzu va asosiy fikrni aniqlash",
+            "Matnni xatboshilarga (mazmuniy qismlarga) ajratish",
+            "Har bir qismning asosiy fikrini topish",
+            "Qismlarga qisqa nom qoʻyib, reja bandlarini yozish"
+          ],
+          "difficulty": 2,
+          "explanation": "Avval matn umumiy tushuniladi, keyin qismlarga ajratiladi, har qismning asosiy fikri topiladi va oxirida bandlar yoziladi."
+        },
+        {
+          "code": "L-10-03-Q06",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Inshoga xos belgilarni tanlang.",
+          "options": [
+            "Oʻquvchi oʻz fikr va kuzatishlarini yozadi",
+            "Kirish, asosiy qism va xulosadan iborat",
+            "Tayyor matn oʻqib beriladi va soʻzma-soʻz yoziladi",
+            "Tayyor matn mazmuni qayta hikoya qilinadi"
+          ],
+          "correct": [
+            0,
+            1
+          ],
+          "difficulty": 2,
+          "explanation": "Insho — oʻquvchining mustaqil fikri, kirish, asosiy qism va xulosadan iborat. Tayyor matnni qayta hikoya qilish — bayon, soʻzma-soʻz yozish — diktant."
+        },
+        {
+          "code": "L-10-03-Q07",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "Boʻsh joyni toʻldiring: Bandlari kichik bandlarga boʻlingan reja ___ reja deyiladi.",
+          "blanks": [
+            [
+              "murakkab"
+            ]
+          ],
+          "difficulty": 2,
+          "explanation": "Bandlari kichik bandlarga boʻlingan reja — murakkab reja; boʻlinmagani — oddiy reja."
+        },
+        {
+          "code": "L-10-03-Q08",
+          "audience": "practice",
+          "kind": "text",
+          "prompt": "Matnning bitta kichik mavzuni ochib beradigan va yangi qatordan boshlanadigan qismi qanday ataladi? (bir soʻz)",
+          "accepted": [
+            "xatboshi",
+            "abzas"
+          ],
+          "difficulty": 3,
+          "explanation": "Bu qism xatboshi (abzas) deyiladi. Rejaning har bir bandi koʻpincha bitta xatboshiga mos keladi."
+        }
+      ],
+      "test": {
+        "code": "L-10-03-T01",
+        "title": "Mavzu testi: Matn rejasi, bayon va insho",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-10-03-Q01",
+          "L-10-03-Q02",
+          "L-10-03-Q03",
+          "L-10-03-Q04",
+          "L-10-03-Q05",
+          "L-10-03-Q06",
+          "L-10-03-Q07",
+          "L-10-03-Q08"
+        ]
+      }
+    },
+    {
+      "code": "L-10-04",
+      "position": 4,
+      "title": "Nutq madaniyati mezonlari: toʻgʻrilik, aniqlik, mantiqiylik, ifodalilik",
+      "objective": "Talaba nutq madaniyatining asosiy mezonlarini tushuntiradi, nutqdagi kamchilikni tegishli mezon bilan bogʻlaydi va uni tuzatadi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nOʻqituvchi nutqi oʻquvchilar uchun namuna. Bola oʻqituvchidan eshitgan soʻz va gap qurilishini takrorlaydi. Shuning uchun boshlangʻich sinf oʻqituvchisi madaniy nutq mezonlarini bilishi va oʻz nutqini ularga moslashi kerak.\n\n## Nazariya\n\nMadaniy nutqning asosiy sifatlari:\n\n- Toʻgʻrilik — adabiy til meʼyorlariga (talaffuz, imlo, grammatika, soʻz qoʻllash) amal qilish.\n- Aniqlik — soʻzni oʻz maʼnosida qoʻllash, fikrni noaniqliksiz ifodalash.\n- Mantiqiylik — fikrlarning izchil, bir-biriga zid kelmaydigan, sabab-natija jihatidan toʻgʻri bogʻlangan boʻlishi.\n- Ifodalilik — tinglovchi diqqatini tortadigan obrazli vositalardan (oʻxshatish, maqol, ibora) oʻrinli foydalanish.\n- Soflik — nutqda sheva, jargon soʻzlar va «haligi», «anaqa» kabi parazit soʻzlarning boʻlmasligi.\n- Oʻrinlilik — nutqning vaziyat va tinglovchiga mos boʻlishi.\n\n## Qoidalar va misollar\n\n| Mezon | Kamchilik | Tuzatilgan |\n|---|---|---|\n| Toʻgʻrilik | «maktap» deb yozish | maktab |\n| Mantiqiylik | Havo juda sovuq edi, shuning uchun biz suzishga bordik. | Havo juda sovuq edi, shuning uchun biz issiq kiyindik. |\n| Soflik | Haligi, men darsga kechikdim. | Men darsga kechikdim. |\n| Ifodalilik | Bahor keldi. | Bahor yashil libosini kiyib keldi. |\n\n> «Havo juda sovuq edi, shuning uchun biz suzishga bordik»: sabab (sovuq havo) va natija (suzishga borish) bir-biriga mos emas — mantiqiylik buzilgan.\n\n## Tekshiruv savollari\n\n- Nutqning toʻgʻriligi va aniqligi qanday farqlanadi?\n- Parazit soʻzlar qaysi mezonni buzadi?\n- Ifodalilikni oshiradigan vositalarga misol keltiring.\n\n## Amaliy topshiriq\n\nOʻzingizning 3 daqiqalik ogʻzaki nutqingizni (masalan, dars kirish qismini) yozib oling. Uni yuqoridagi mezonlar boʻyicha tahlil qiling: har bir mezon uchun bitta kuchli tomon va bitta tuzatish yozing.\n\n## Koʻp uchraydigan xatolar\n\n- Nutqni faqat imlo xatosi yoʻqligi bilan baholash, mantiqiylik va aniqlikni eʼtiborsiz qoldirish.\n- Ifodalilik uchun ibora va maqollarni oʻrinsiz, haddan ortiq ishlatish.\n- Sinfda soflikni buzuvchi soʻzlarni (haligi, anaqa) sezmasdan takrorlash.\n\n## Keyingi mavzu\n\nKeyingi mavzuda rasmiy uslub va ish qogʻozlari (ariza, tushuntirish xati) oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-10-04-Q01",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Nutqning adabiy til meʼyorlariga mos kelishi qaysi mezon?",
+          "options": [
+            "toʻgʻrilik",
+            "ifodalilik",
+            "oʻrinlilik",
+            "soflik"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 1,
+          "explanation": "Adabiy til meʼyorlariga (talaffuz, imlo, grammatika) amal qilish — nutqning toʻgʻriligi."
+        },
+        {
+          "code": "L-10-04-Q02",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Nutqdagi kamchilikni buzilgan mezonga moslang.",
+          "pairs": [
+            [
+              "«Havo juda sovuq edi, shuning uchun biz suzishga bordik.»",
+              "mantiqiylik"
+            ],
+            [
+              "«Haligi, anaqa, men darsga kechikdim.»",
+              "soflik"
+            ],
+            [
+              "«maktab» soʻzini «maktap» deb yozish",
+              "toʻgʻrilik"
+            ]
+          ],
+          "distractors": [
+            "ifodalilik"
+          ],
+          "difficulty": 2,
+          "explanation": "Sabab va natija mos emas — mantiqiylik; parazit soʻzlar — soflik; imlo xatosi — toʻgʻrilik."
+        },
+        {
+          "code": "L-10-04-Q03",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Nutq sofligini buzayotgan parazit soʻzlarni belgilang.",
+          "markup": "*Haligi,* men bugun *anaqa,* kutubxonaga bordim.",
+          "difficulty": 1,
+          "explanation": "«Haligi» va «anaqa» — fikrga hech narsa qoʻshmaydigan parazit soʻzlar, ular nutq sofligini buzadi."
+        },
+        {
+          "code": "L-10-04-Q04",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi gapda mantiqiylik buzilgan?",
+          "options": [
+            "Havo juda sovuq edi, shuning uchun biz suzishga bordik.",
+            "Havo juda sovuq edi, shuning uchun biz issiq kiyindik.",
+            "Yomgʻir yogʻdi, shuning uchun soyabon oldik.",
+            "Dars tugadi, shuning uchun uyga qaytdik."
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 2,
+          "explanation": "Sovuq havo suzishga borishga sabab boʻlmaydi — sabab-natija bogʻlanishi buzilgan. Qolgan gaplarda sabab va natija mos."
+        },
+        {
+          "code": "L-10-04-Q05",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Nutq ifodaliligini oshiradigan vositalarni tanlang.",
+          "options": [
+            "oʻxshatish",
+            "maqol",
+            "parazit soʻzlar",
+            "jargon soʻzlar",
+            "ibora"
+          ],
+          "correct": [
+            0,
+            1,
+            4
+          ],
+          "difficulty": 2,
+          "explanation": "Oʻxshatish, maqol va ibora nutqni obrazli va taʼsirchan qiladi. Parazit va jargon soʻzlar esa nutq sofligini buzadi."
+        },
+        {
+          "code": "L-10-04-Q06",
+          "audience": "practice",
+          "kind": "text",
+          "prompt": "Toʻgʻri yozing: talaffuzda [maktap] deb eshitiladigan soʻz.",
+          "accepted": [
+            "maktab"
+          ],
+          "difficulty": 1,
+          "explanation": "Soʻz oxiridagi jarangli b jarangsiz eshitiladi, lekin yozuvda b saqlanadi: maktab (maktabi)."
+        },
+        {
+          "code": "L-10-04-Q07",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Rasmiy yigʻilishda doʻstona, soʻzlashuv uslubidagi soʻzlarni qoʻllash qaysi mezonga zid?",
+          "options": [
+            "oʻrinlilik",
+            "aniqlik",
+            "toʻgʻrilik",
+            "mantiqiylik"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 2,
+          "explanation": "Nutqning vaziyat va tinglovchiga mos boʻlishi — oʻrinlilik. Rasmiy vaziyatga soʻzlashuv uslubi mos kelmaydi."
+        },
+        {
+          "code": "L-10-04-Q08",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "Boʻsh joyga mezon nomini yozing: Soʻzni oʻz maʼnosida qoʻllash va fikrni noaniqliksiz ifodalash nutqning ___ mezoni.",
+          "blanks": [
+            [
+              "aniqlik",
+              "aniqligi"
+            ]
+          ],
+          "difficulty": 3,
+          "explanation": "Soʻzni oʻz maʼnosida qoʻllash va fikrni noaniqliksiz berish — nutqning aniqligi."
+        }
+      ],
+      "test": {
+        "code": "L-10-04-T01",
+        "title": "Mavzu testi: Nutq madaniyati mezonlari: toʻgʻrilik, aniqlik, mantiqiylik, ifodalilik",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-10-04-Q01",
+          "L-10-04-Q02",
+          "L-10-04-Q03",
+          "L-10-04-Q04",
+          "L-10-04-Q05",
+          "L-10-04-Q06",
+          "L-10-04-Q07",
+          "L-10-04-Q08"
+        ]
+      }
+    },
+    {
+      "code": "L-10-05",
+      "position": 5,
+      "title": "Rasmiy uslub va ish qogʻozlari: ariza, tushuntirish xati",
+      "objective": "Talaba rasmiy uslub belgilarini aytadi, ariza va tushuntirish xatini tarkibiy qismlari boʻyicha toʻgʻri yoza oladi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nOʻqituvchi kundalik ishida ariza, tushuntirish xati kabi ish qogʻozlarini yozadi, ota-onalar va oʻquvchilarga ularni yozishni tushuntiradi. Ish qogʻozi rasmiy uslubda, aniq va qisqa yoziladi.\n\n## Nazariya\n\nNutq uslublari: soʻzlashuv, badiiy, ilmiy, publitsistik va rasmiy uslub. Rasmiy uslubning belgilari: aniqlik va qisqalik, tayyor iboralar («...ni soʻrayman», «...ni maʼlum qilaman»), maʼlumotlarning tartibli joylashuvi. Unda obrazli va his-hayajonli soʻzlar, sheva va soʻzlashuv soʻzlari ishlatilmaydi.\n\nAriza — biror iltimos yoki taklif bilan muassasa yoki masʼul shaxsga yoziladigan hujjat. Tushuntirish xati — biror holat (darsga kechikish, topshiriq bajarilmagani) sababini rahbarga izohlash uchun yoziladi. Tilxat — biror narsani olganini tasdiqlovchi hujjat.\n\n## Qoidalar va misollar\n\nAriza qismlari:\n\n1. Kimga yozilayotgani (yuqori oʻng tomonda, «...ga» qoʻshimchasi bilan).\n2. Kimdan yozilayotgani («...dan» qoʻshimchasi bilan).\n3. Hujjat nomi (oʻrtada): Ariza.\n4. Matn: iltimos va uning asosi.\n5. Sana va imzo.\n\n> Fakultet dekani A. Karimovga / 2-kurs talabasi L. Aliyevadan / ARIZA / Oilaviy sharoitim sababli meni 10–12-dekabr kunlari darslardan ozod qilishingizni soʻrayman. / Sana, imzo.\n\n## Tekshiruv savollari\n\n- Rasmiy uslub soʻzlashuv uslubidan qanday farqlanadi?\n- Ariza qanday qismlardan iborat?\n- Ariza va tushuntirish xati qaysi holatlarda yoziladi?\n\n## Amaliy topshiriq\n\nMaktabda ochiq dars oʻtkazish uchun direktor nomiga ariza yozing. Soʻng darsga kech qolgan oʻquvchi nomidan sinf rahbariga tushuntirish xati namunasini tuzing va ikki hujjat farqini izohlang.\n\n## Koʻp uchraydigan xatolar\n\n- Arizada sana yoki imzoni qoʻymaslik.\n- Rasmiy hujjatda soʻzlashuv va his-hayajonli soʻzlarni ishlatish.\n- Ariza va tushuntirish xatini bir-biri bilan almashtirish.\n\n## Keyingi mavzu\n\nKeyingi boʻlimda boshlangʻich taʼlimda ona tili oʻqitish metodikasi koʻrib chiqiladi.",
+      "exercises": [
+        {
+          "code": "L-10-05-Q01",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Rasmiy uslubga xos belgi qaysi?",
+          "options": [
+            "aniqlik, qisqalik va tayyor iboralar",
+            "obrazli ifoda va oʻxshatishlar",
+            "sheva va soʻzlashuv soʻzlari",
+            "his-hayajonli undovlar"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 1,
+          "explanation": "Rasmiy uslub aniq, qisqa va tayyor iboralarga tayanadi. Obrazli ifoda — badiiy, sheva va his-hayajonli soʻzlar — soʻzlashuv uslubiga xos."
+        },
+        {
+          "code": "L-10-05-Q02",
+          "audience": "practice",
+          "kind": "ordering",
+          "prompt": "Ariza qismlarini yozilish tartibida joylashtiring.",
+          "items": [
+            "Kimga (muassasa rahbari)",
+            "Kimdan (ariza beruvchi)",
+            "Hujjat nomi: Ariza",
+            "Iltimos va uning asosi",
+            "Sana va imzo"
+          ],
+          "difficulty": 2,
+          "explanation": "Arizada avval kimga va kimdan yozilgani, soʻng hujjat nomi, matn, oxirida sana va imzo yoziladi."
+        },
+        {
+          "code": "L-10-05-Q03",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Ish qogʻozini uning vazifasiga moslang.",
+          "pairs": [
+            [
+              "ariza",
+              "Iltimos yoki taklif bilan murojaat qilish"
+            ],
+            [
+              "tushuntirish xati",
+              "Biror holat yoki qoidabuzarlik sababini izohlash"
+            ],
+            [
+              "tilxat",
+              "Biror narsani olganini tasdiqlash"
+            ]
+          ],
+          "distractors": [
+            "Badiiy voqeani hikoya qilish"
+          ],
+          "difficulty": 2,
+          "explanation": "Ariza — iltimos; tushuntirish xati — holat sababini izohlash; tilxat — biror narsa olinganini tasdiqlash."
+        },
+        {
+          "code": "L-10-05-Q04",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Talaba darsga kechikkani sababini dekanatga yozma izohlashi kerak. Qaysi hujjat yoziladi?",
+          "options": [
+            "tushuntirish xati",
+            "ariza",
+            "tilxat",
+            "eʼlon"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 2,
+          "explanation": "Boʻlib oʻtgan holatning sababini izohlash uchun tushuntirish xati yoziladi; ariza esa iltimos uchun."
+        },
+        {
+          "code": "L-10-05-Q05",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Rasmiy uslubga mos kelmaydigan soʻzlashuv soʻzlarini belgilang.",
+          "markup": "*Voy,* direktor *aka,* menga ruxsat bering.",
+          "difficulty": 2,
+          "explanation": "«Voy» — his-hayajon undovi, «aka» — soʻzlashuvdagi murojaat; rasmiy hujjatda ular ishlatilmaydi."
+        },
+        {
+          "code": "L-10-05-Q06",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "Ariza matnidagi tayyor iborani toʻldiring: Meni 10–12-dekabr kunlari darslardan ozod qilishingizni ___.",
+          "blanks": [
+            [
+              "soʻrayman",
+              "iltimos qilaman"
+            ]
+          ],
+          "difficulty": 2,
+          "explanation": "Arizada iltimos «...ni soʻrayman» tayyor iborasi bilan ifodalanadi."
+        },
+        {
+          "code": "L-10-05-Q07",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Arizada boʻlishi shart boʻlgan qismlarni tanlang.",
+          "options": [
+            "Kimga yozilayotgani",
+            "Ariza beruvchining imzosi va sana",
+            "Maqol yoki hikmatli soʻz",
+            "Ariza beruvchining sevimli mashgʻuloti",
+            "Hujjat nomi"
+          ],
+          "correct": [
+            0,
+            1,
+            4
+          ],
+          "difficulty": 3,
+          "explanation": "Arizada kimga yozilgani, hujjat nomi, sana va imzo boʻlishi shart. Maqol va shaxsiy qiziqishlar rasmiy hujjatga kirmaydi."
+        },
+        {
+          "code": "L-10-05-Q08",
+          "audience": "practice",
+          "kind": "text",
+          "prompt": "Arizada kimga yozilayotgani qaysi qoʻshimcha bilan yoziladi? Masalan: «Maktab direktori A. Karimov...»",
+          "accepted": [
+            "ga",
+            "-ga",
+            "Karimovga"
+          ],
+          "difficulty": 2,
+          "explanation": "Kimga — joʻnalish kelishigi qoʻshimchasi -ga bilan (A. Karimovga), kimdan — -dan bilan yoziladi."
+        }
+      ],
+      "test": {
+        "code": "L-10-05-T01",
+        "title": "Mavzu testi: Rasmiy uslub va ish qogʻozlari: ariza, tushuntirish xati",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-10-05-Q01",
+          "L-10-05-Q02",
+          "L-10-05-Q03",
+          "L-10-05-Q04",
+          "L-10-05-Q05",
+          "L-10-05-Q06",
+          "L-10-05-Q07",
+          "L-10-05-Q08"
         ]
       }
     }

@@ -29,7 +29,7 @@ Barcha sahifalar 4 tilda (uz, uz-Cyrl, ru, en; `Projects` bo'limi, kalitlar to'l
 | Yuklab olish | `pj_file_for_download` huquqni tekshiradi (muallif / Admin / biriktirilgan Expert / to'lov) va har bir yuklab olishni yozadi. To'lov kerak bo'lsa javob 402. Fayl foydalanuvchi tokeni bilan Storage'dan oqim sifatida beriladi (Storage RLS — ikkinchi tekshiruv) |
 | Sinov rejimi | **Uch qulf**: (1) muhitda `PAYMENTS_TEST_MODE=on`; (2) `SUPABASE_URL` lokal manzil (`127.0.0.1`/`localhost`); (3) bazada `payments_test_mode` — uni faqat `service_role` yoqadi (`pj_set_payment_test_mode`), standart holatda o'chiq. Sinov buyurtmasi `is_test` deb belgilanadi. Sinov huquqi faqat sinov rejimi yoqilgan paytda kuchda. To'lov sahifasida «SINOV REJIMI — haqiqiy pul yechilmaydi» banneri chiqadi |
 | Click, Payme | Arxitektura tayyor: `src/lib/projects/payments.ts` (provayder ro'yxati, `configured: false`) va bazada `pj_payment_confirm`. Hisob-faktura, imzo tekshiruvi (webhook) va holat so'rash adapterlari **yozilmagan**: kalitlar va hujjatlar yo'q. Baza ular uchun buyurtma ochmaydi (BR-26) |
-| Admin vositalari | To'lov statistikasi va so'nggi buyurtmalar bor. Pulni qaytarish faqat server funksiyasi sifatida mavjud; interfeysi yo'q. Tungi solishtirish yo'q (provayder kerak) |
+| Admin vositalari | To'lov statistikasi va so'nggi buyurtmalar bor. `/projects/payments` da Admin barcha buyurtmalarni ko'radi va **faqat sinov** buyurtmasini qaytaradi: «Qaytarish (sinov)» → `pj_refund_test_order` (migratsiya `20261207140000_project_refund_admin.sql`; `payments.read` + `projects.moderate`; faqat `is_test` va `paid`, aks holda `PL002` `real`/`status`; hodisa va auditda bajaruvchi, `is_test: true`; veb qulfi — `testPaymentsAllowed()`). Haqiqiy to'lovni qaytarish faqat provayder orqali (`pj_payment_refund`, `service_role`); provayder ulanmagan — interfeysda faqat izoh, amal yo'q. Tungi solishtirish yo'q (provayder kerak) |
 
 Haqiqiy to'lovni yoqish uchun egasidan kerak (PAYMENT_ARCHITECTURE §6):
 1. Click va/yoki Payme merchant shartnomasi va kalitlari (B-09).
@@ -71,11 +71,11 @@ Undan keyin adapterlar, webhook manzili, tungi solishtirish va qaytarish interfe
 |---|---|
 | Jadvallar (`public`, RLS) | `pj_projects`, `pj_members`, `pj_license_consents`, `pj_files`, `pj_versions`, `pj_version_files`, `pj_version_authors`, `pj_events`, `pj_downloads`, `pj_evaluations`, `pj_competitions`, `pj_competition_entries`, `pj_orders`, `pj_payment_events`, `pj_entitlements` |
 | `private` | `pj_settings` (bitta qator: yuklash, chegaralar, shartlar versiyasi, narx 10 000, sinov rejimi), `pj_uploads` (server qayd etgan yuklashlar) |
-| Funksiyalar | 42 ta `public.pj_*`, ulardan 5 tasi faqat `service_role` uchun: to'lovni tasdiqlash, sinov to'lovi, qaytarish, sinov rejimi, yuklashni qayd etish. 22 ta `private.pj_*` yordamchi. Xato kodlari: `PL001` (topilmadi yoki ruxsat yo'q), `PL002` + hint (holat), `PL003` (o'z loyihasi), `22023` + hint (maydon) |
+| Funksiyalar | 43 ta `public.pj_*` (shu jumladan `20261207140000` dagi `pj_refund_test_order`), ulardan 5 tasi faqat `service_role` uchun: to'lovni tasdiqlash, sinov to'lovi, qaytarish, sinov rejimi, yuklashni qayd etish. 22 ta `private.pj_*` yordamchi. Xato kodlari: `PL001` (topilmadi yoki ruxsat yo'q), `PL002` + hint (holat), `PL003` (o'z loyihasi), `22023` + hint (maydon) |
 | Storage | `project-files` yopiq bucket. Yo'l: `<loyiha>/<fayl>.<kengaytma>`. Siyosatlar faqat o'qish va o'chirish uchun (foydalanuvchi nomidan) |
-| Veb | `/projects`, `/projects/new`, `/projects/[id]`, `/projects/catalog`, `/projects/catalog/[id]`, `/projects/checkout/[orderId]`, `/projects/payments`, `/projects/manage`, `/projects/manage/[id]`, `/projects/stats`. API: `POST /api/projects/[id]/files`, `GET /api/projects/files/[fileId]`. Kod: `apps/web/src/lib/projects/`, `src/components/projects/`, `src/app/[locale]/(app)/projects/` |
+| Veb | `/projects`, `/projects/new`, `/projects/[id]`, `/projects/catalog`, `/projects/catalog/[id]`, `/projects/checkout/[orderId]`, `/projects/payments`, `/projects/manage`, `/projects/manage/[id]` (Admin va biriktirilgan Expert: baholash va himoya), `/projects/competitions`, `/projects/competitions/[id]`, `/projects/stats`. API: `POST /api/projects/[id]/files`, `GET /api/projects/files/[fileId]`. Kod: `apps/web/src/lib/projects/`, `src/components/projects/`, `src/app/[locale]/(app)/projects/` |
 
-Tanlovlar (`pj_competitions`, `pj_competition_entries`) va Expert baholashi (`pj_evaluations`) bazada bor va testlangan, lekin **veb interfeysi yo'q**. Katalogda tanlov natijasi ko'rinadi, lekin uni kiritish sahifasi keyingi bosqichga qoldirilgan.
+Tanlovlar: Admin `/projects/competitions` da yaratadi, tahrirlaydi, holatini o'zgartiradi (qoralama → qabul ochiq → yopiq → natijalar e'lon qilingan; qatnashchisiz ochiq tanlov qoralamaga qaytadi), yopiq tanlovda o'rin (1–3) va mukofot belgilaydi. Talaba katalogdagi o'z loyihasini qabul ochiq va muddat ichida qatnashtiradi, voz kechadi; natija e'lon qilingach tanlov va katalog sahifasida ko'rinadi. Baholash va himoya: `/projects/manage/[id]` da Admin yoki biriktirilgan Expert (Expert uchun `/projects` da «Ko'rib chiqish uchun» ro'yxati) xulosa (o'tdi / qayta ishlash kerak), izoh va ixtiyoriy himoya sanasini kiritadi; o'z loyihasi — `PL003`. Xulosa inson tomonidan beriladi, sun'iy intellekt baholamaydi; mualliflar xulosani ish maydonida ko'radi.
 
 ## Testlar
 
@@ -104,6 +104,5 @@ Egasining qarori yoki tashqi ma'lumot kerak:
 - Narxni o'zgartirish interfeysi yo'q: narx bazadagi sozlama, standart 10 000.
 
 Keyingi bosqich (PJ-2):
-- tanlovlar va Expert baholashi interfeysi;
-- pulni qaytarish interfeysi;
+- haqiqiy to'lovni qaytarish (provayder adapteri ulangach);
 - tungi solishtirish.

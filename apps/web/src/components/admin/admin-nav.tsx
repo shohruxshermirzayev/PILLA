@@ -1,13 +1,19 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 
-/** Admin bo'limlari orasida o'tish. Joriy bo'lim `aria-current` bilan belgilanadi. */
-export function AdminNav({ current }: { current: "registrations" | "users" | "portfolio" }) {
+export type AdminSection = "overview" | "registrations" | "users" | "institutions" | "portfolio" | "audit";
+
+/** Admin bo'limlari orasida o'tish. Joriy bo'lim `aria-current` bilan belgilanadi; «Xabarlar» — umumiy chat sahifasi. */
+export function AdminNav({ current }: { current: AdminSection }) {
   const t = useTranslations("Admin.nav");
   const items = [
+    { key: "overview", href: "/admin/overview" },
     { key: "registrations", href: "/admin" },
     { key: "users", href: "/admin/users" },
+    { key: "institutions", href: "/admin/institutions" },
     { key: "portfolio", href: "/admin/portfolio" },
+    { key: "audit", href: "/admin/audit" },
+    { key: "messages", href: "/messages" },
   ] as const;
   return (
     <nav aria-label={t("label")} className="border-b border-line">

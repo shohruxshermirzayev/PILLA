@@ -1,0 +1,36 @@
+{
+  "note": "Umumiy takrorlash testlari: bir nechta bo'lim mashqlaridan tuziladi. Faqat qayta topshiriladigan (practice) testlar — dastlabki/yakuniy (pre/post) testlarni tadqiqotchi tuzadi. Savollar AI qoralama mashqlardan: ekspert tekshiruvi va mashqlar nashr qilinmaguncha test savolsiz qoralama bo'lib qoladi.",
+  "exams": [
+    {
+      "code": "L-GEN-01",
+      "title": "Umumiy takrorlash testi: 11 bo'lim",
+      "description": "Alifbodan metodikagacha — har bo'limdan ikki savol. Bilimingizni umumiy tekshirish uchun; natija rasmiy baho emas, qayta topshirish mumkin.",
+      "purpose": "practice",
+      "timeLimit": 40,
+      "items": [
+        "L-01-03-Q09",
+        "L-01-05-Q09",
+        "L-02-03-Q09",
+        "L-02-05-Q09",
+        "L-03-03-Q09",
+        "L-03-05-Q09",
+        "L-04-03-Q09",
+        "L-04-05-Q09",
+        "L-05-03-Q09",
+        "L-05-05-Q09",
+        "L-06-03-Q09",
+        "L-06-05-Q09",
+        "L-07-03-Q09",
+        "L-07-05-Q09",
+        "L-08-03-Q09",
+        "L-08-05-Q09",
+        "L-09-03-Q08",
+        "L-09-05-Q09",
+        "L-10-03-Q08",
+        "L-10-05-Q08",
+        "L-11-03-Q08",
+        "L-11-05-Q09"
+      ]
+    }
+  ]
+}

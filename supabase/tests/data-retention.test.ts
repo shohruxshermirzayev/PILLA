@@ -119,7 +119,7 @@ describe('shaxsiy ma\'lumotni saqlash va anonimlashtirish', () => {
       const id = await createProfile(db, { status: 'active' });
       await db.query(
         `update public.profiles set first_name = 'Ali', last_name = 'Valiyev', patronymic = 'Karim ogli', institution_other = 'Biror institut',
-           faculty_name = 'Filologiya', specialization_name = 'Ona tili', course_year = 3, group_name = '3-A', birth_date = '2003-05-01',
+           faculty_name = 'Filologiya', specialization_name = 'Ona tili', course_year = 3, group_name = '3-A', study_form = 'evening', birth_date = '2003-05-01',
            birth_place = 'Namangan', email = 'ali@example.test', email_verified_at = now() where id = $1`,
         [id],
       );
@@ -128,7 +128,7 @@ describe('shaxsiy ma\'lumotni saqlash va anonimlashtirish', () => {
     const personal = (id: string) =>
       db.query<Record<string, unknown>>(
         `select status, username, phone, first_name, last_name, patronymic, institution_id, institution_other, faculty_name,
-                specialization_name, course_year, group_name, birth_date, birth_place, email, email_verified_at, deleted_at is not null as has_deleted_at
+                specialization_name, course_year, group_name, study_form, birth_date, birth_place, email, email_verified_at, deleted_at is not null as has_deleted_at
          from public.profiles where id = $1`,
         [id],
       ).then((r) => r[0]!);
@@ -142,7 +142,7 @@ describe('shaxsiy ma\'lumotni saqlash va anonimlashtirish', () => {
         status: 'deleted',
         username: `deleted_${user.replaceAll('-', '').slice(0, 20)}`,
         phone: null, first_name: null, last_name: null, patronymic: null, institution_id: null, institution_other: null,
-        faculty_name: null, specialization_name: null, course_year: null, group_name: null, birth_date: null, birth_place: null,
+        faculty_name: null, specialization_name: null, course_year: null, group_name: null, study_form: null, birth_date: null, birth_place: null,
         email: null, email_verified_at: null, has_deleted_at: true,
       });
       expect(await auditOf('users.anonymized')).toEqual([{ actor_id: admin, entity_id: user, metadata: {} }]);

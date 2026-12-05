@@ -1,0 +1,68 @@
+/**
+ * Bildirishnomalar: mijoz va server uchun umumiy qiymatlar (bazadagi bilan bir xil —
+ * supabase/migrations/20261207130000_notifications.sql). Bildirishnomalarni audit triggeri yozadi; ilova faqat o'qiydi
+ * va o'qildi belgisini qo'yadi.
+ */
+export const NOTIFICATION_LIMITS = {
+  pageSize: 30,
+} as const;
+
+/** Sarlavhadagi qo'ng'iroq belgisi shuncha vaqtda bir yangilanadi (faqat sahifa ko'rinib turganda). */
+export const NOTIFICATIONS_POLL_MS = 60_000;
+/** Sahifadan sahifaga o'tganda son shu muddat ichida qayta so'ralmaydi (tab ichidagi kesh). */
+export const NOTIFICATIONS_CACHE_MS = 30_000;
+/** Belgini darhol yangilash hodisasi (bildirishnomalar sahifasi o'qildi belgisidan keyin yuboradi). */
+export const NOTIFICATIONS_REFRESH_EVENT = "pilla:notifications-refresh";
+export const NOTIFICATIONS_CACHE_KEY = "pilla.notifications.unread";
+
+/** Bazadagi xarita yozadigan turlar. Matn `Notifications.kinds.<kalit>` dan olinadi; noma'lum tur — umumiy matn. */
+export const NOTIFICATION_KINDS = [
+  "registration.approved",
+  "observation.graded",
+  "observation.returned",
+  "integration.approved",
+  "integration.returned",
+  "projects.approved",
+  "projects.changes_requested",
+  "projects.rejected",
+  "projects.evaluation_passed",
+  "projects.evaluation_revise",
+  "projects.invited",
+  "practice.enrolled",
+  "practice.accepted",
+  "practice.returned",
+  "practice.assessment_confirmed",
+  "practice.assessment_returned",
+  "experts.assigned",
+] as const;
+export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
+type Underscored<K extends string> = K extends `${infer A}.${infer B}` ? `${A}_${B}` : K;
+export type NotificationMessageKey = Underscored<NotificationKind> | "other";
+
+const isKind = (value: unknown): value is NotificationKind => typeof value === "string" && (NOTIFICATION_KINDS as readonly string[]).includes(value);
+
+/** Tarjima kaliti (`Notifications.kinds` ichida): nuqta next-intl'da yo'l ajratuvchisi, shuning uchun `_` ga almashadi. */
+export function notificationMessageKey(kind: unknown): NotificationMessageKey {
+  return isKind(kind) ? (kind.replace(".", "_") as NotificationMessageKey) : "other";
+}
+
+/** Matndagi o'zgaruvchilar uchun ma'lumotnoma kalitlari (metadata qiymati ro'yxatda bo'lmasa — `other`). */
+export const PRACTICE_ITEMS = ["entry", "lesson", "submission", "portfolio", "report"] as const;
+export const EXPERT_MODULES = ["pedagogical_observation", "innovative_lessons", "linguistic_knowledge", "project_learning", "practice_portfolio"] as const;
+export function pickKey<T extends string>(allowed: readonly T[], value: unknown): T | "other" {
+  return typeof value === "string" && (allowed as readonly string[]).includes(value) ? (value as T) : "other";
+}
+
+/**
+ * Ilova ichidagi nisbiy manzil (bazadagi cheklov bilan bir xil): `/` bilan boshlanadi, `//` yo'q, faqat xavfsiz belgilar.
+ * Boshqa saytga yo'naltirish (`//evil`, `https://…`, `javascript:`) imkonsiz.
+ */
+export function isSafeNotificationLink(link: unknown): link is string {
+  return typeof link === "string" && link.length <= 300 && /^\/[A-Za-z0-9/_?=&#.-]*$/.test(link) && !link.includes("//");
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const isNotificationId = (value: unknown): value is string => typeof value === "string" && UUID.test(value);
+
+/** Belgidagi son: 99 dan ko'pi «99+». */
+export const badgeCount = (count: number) => (count > 99 ? "99+" : String(count));

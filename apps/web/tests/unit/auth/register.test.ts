@@ -21,6 +21,7 @@ const form = (overrides: Record<string, unknown> = {}): Record<string, unknown> 
   specializationName: "Boshlang'ich ta'lim",
   courseYear: "2",
   groupName: "BT-21",
+  studyForm: "evening",
   birthDate: "",
   birthPlace: "",
   email: "Aziza@Example.uz",
@@ -68,6 +69,7 @@ describe("ro'yxatdan o'tkazish", () => {
           p_birth_place: null,
           p_email: "aziza@example.uz",
           p_locale: "ru",
+          p_study_form: "evening",
         },
       },
     ]);
@@ -112,6 +114,13 @@ describe("ro'yxatdan o'tkazish", () => {
       );
       expect(result).toEqual({ ok: false, code: "INVALID_INPUT", fields: { institutionId: "invalid" } });
       expect(admin.calls.at(-1)?.method).toBe("deleteUser");
+    });
+
+    it("baza ta'lim shaklini tanimasa (22023): xato ta'lim shakli maydonida, hisob o'chiriladi", async () => {
+      const admin = fakeAdminClient({ createUser: [{ id: USER_ID }], rpc: { create_registration: { error: { code: "22023" } } } });
+      const result = await registerAccount({ admin: admin.client, limiter: fakeLimiter(), clientIp: IP }, form());
+      expect(result).toEqual({ ok: false, code: "INVALID_INPUT", fields: { studyForm: "invalid" } });
+      expect(admin.calls.at(-1)).toEqual({ method: "deleteUser", args: USER_ID });
     });
 
     it("baza cheklovi buzilsa (server tekshiruvi ortda qolgan): umumiy xato, hisob o'chiriladi", async () => {

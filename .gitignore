@@ -49,3 +49,8 @@ test-results/
 playwright-report/
 # Playwright MCP (Claude Code plagini) brauzer tekshiruvi snapshot va konsol yozuvlari
 .playwright-mcp/
+
+# Zaxira nusxalari (shaxsiy ma'lumot) — hech qachon Git'ga emas
+/backups/
+pilla-20*/
+pilla-20*.tar.gpg

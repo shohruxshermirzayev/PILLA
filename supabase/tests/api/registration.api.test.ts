@@ -54,6 +54,7 @@ describe.skipIf(!config)("ro'yxatdan o'tish: REST API orqali (haqiqiy tokenlar b
     p_specialization_name: "Boshlang'ich ta'lim",
     p_course_year: 2,
     p_group_name: 'BT-21',
+    p_study_form: 'full_time',
     ...overrides,
   });
 

@@ -142,6 +142,7 @@ export interface CleanupStep {
 }
 
 /** A: sinov hisoblariga bog'liq amaliyot biriktirishlari (tozalash va Storage fayllari uchun bitta ta'rif). */
+const CH_TEST_THREADS = `(select t.id from public.ch_threads t where t.owner_id = any($1::uuid[]) or t.created_by = any($1::uuid[]) or t.closed_by = any($1::uuid[]))`;
 const PP_TEST_ENROLLMENTS = `(select e.id from public.pp_enrollments e where e.student_id = any($1::uuid[]) or e.created_by = any($1::uuid[]) or e.supervisor_id = any($1::uuid[]) or e.period_id in (select p.id from public.pp_periods p where p.created_by = any($1::uuid[])) or e.place_id in (select pl.id from public.pp_places pl where pl.created_by = any($1::uuid[])))`;
 
 /**
@@ -288,6 +289,19 @@ export const CLEANUP_STEPS: readonly CleanupStep[] = [
   },
   { table: 'public.po_rubrics', optional: true, guarded: false, sql: 'update public.po_rubrics set created_by = null where created_by = any($1::uuid[])' },
   { table: 'public.po_rubrics', optional: true, guarded: false, sql: 'update public.po_rubrics set approved_by = null where approved_by = any($1::uuid[])' },
+  // Ichki chat: sinov hisoblari egasi/ochuvchisi bo'lgan suhbatlar butunlay; boshqa suhbatlardagi ularning xabarlari va fayllari.
+  { table: 'public.ch_reads', optional: true, guarded: false, sql: `delete from public.ch_reads where user_id = any($1::uuid[]) or thread_id in ${CH_TEST_THREADS}` },
+  {
+    table: 'public.ch_messages',
+    optional: true,
+    guarded: false,
+    sql: `delete from public.ch_messages where thread_id in ${CH_TEST_THREADS} or author_id = any($1::uuid[]) or hidden_by = any($1::uuid[])`,
+  },
+  { table: 'public.ch_files', optional: true, guarded: false, sql: `delete from public.ch_files where thread_id in ${CH_TEST_THREADS} or uploaded_by = any($1::uuid[])` },
+  { table: 'private.ch_uploads', optional: true, guarded: false, sql: 'delete from private.ch_uploads where user_id = any($1::uuid[])' },
+  { table: 'public.ch_threads', optional: true, guarded: false, sql: `delete from public.ch_threads where id in ${CH_TEST_THREADS}` },
+  // Bildirishnomalar: sinov hisobiga kelgan va sinov hisobi amalidan yaratilganlar (profil o'chishidan oldin).
+  { table: 'public.notifications', optional: true, guarded: false, sql: 'delete from public.notifications where recipient_id = any($1::uuid[]) or actor_id = any($1::uuid[])' },
   { table: 'public.profiles', optional: false, guarded: true, sql: 'delete from public.profiles where id = any($1::uuid[])' },
 ];
 
@@ -346,6 +360,21 @@ export async function removeTestAccounts(database: pg.Client, config: ApiConfig,
         body: { prefixes: objects.slice(index, index + 100).map((row) => row.name) },
       });
       if (removed.status !== 200) throw new Error(`practice-files cleanup failed: ${removed.status}`);
+    }
+  }
+  // Ichki chat fayllari (yo'l: <suhbat id>/<fayl id>.<kengaytma>) — Storage API orqali.
+  if (existing.has('public.ch_threads')) {
+    const { rows: objects } = await database.query<{ name: string }>(
+      `select o.name from storage.objects o where o.bucket_id = 'chat-files' and (split_part(o.name, '/', 1) in (select t.id::text from ${CH_TEST_THREADS} t) or o.name in (select u.object_path from private.ch_uploads u where u.user_id = any($1::uuid[])))`,
+      [ids],
+    );
+    for (let index = 0; index < objects.length; index += 100) {
+      const removed = await request(config, '/storage/v1/object/chat-files', {
+        method: 'DELETE',
+        key: config.secretKey,
+        body: { prefixes: objects.slice(index, index + 100).map((row) => row.name) },
+      });
+      if (removed.status !== 200) throw new Error(`chat-files cleanup failed: ${removed.status}`);
     }
   }
   await database.query('begin');

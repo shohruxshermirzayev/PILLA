@@ -10,6 +10,7 @@ from .providers.base import Provider
 from .providers.claude import ClaudeProvider
 from .providers.fake import FakeProvider
 from .providers.gemini import GeminiProvider
+from .providers.ollama import OllamaProvider
 from .providers.openai import OpenAIProvider
 
 #: Haqiqiy provayderlar (soxtasi holat hisobotiga kirmaydi).
@@ -46,6 +47,14 @@ def build_provider(name: ProviderName, settings: Settings) -> Provider:
             settings.gemini_api_key.get_secret_value(),
             model=settings.gemini_model,
             timeout=settings.timeout_seconds,
+        )
+    if name == "ollama":
+        assert settings.ollama_model  # noqa: S101 - configured() tekshirgan
+        return OllamaProvider(
+            model=settings.ollama_model,
+            base_url=settings.ollama_url,
+            timeout=settings.timeout_seconds,
+            think={"off": False, "on": True, "auto": None}[settings.ollama_think],
         )
     return FakeProvider()
 

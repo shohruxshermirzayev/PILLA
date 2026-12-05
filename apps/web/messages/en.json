@@ -177,6 +177,15 @@
       "specializationName": {
         "label": "Programme"
       },
+      "studyForm": {
+        "label": "Mode of study",
+        "placeholder": "Choose",
+        "options": {
+          "full_time": "Full-time",
+          "part_time": "Part-time (distance)",
+          "evening": "Evening"
+        }
+      },
       "courseYear": {
         "label": "Year of study",
         "placeholder": "Choose",
@@ -224,6 +233,10 @@
         "invalid": "Check the date",
         "in_future": "The date cannot be in the future",
         "too_early": "Check the date"
+      },
+      "studyForm": {
+        "required": "Choose the mode of study",
+        "invalid": "Choose the mode of study"
       },
       "courseYear": {
         "required": "Choose the year of study",
@@ -290,6 +303,7 @@
       "institution": "University",
       "faculty": "Faculty",
       "specialization": "Programme",
+      "studyForm": "Mode of study",
       "course": "Year of study",
       "group": "Group"
     },
@@ -367,7 +381,11 @@
       "label": "Administration sections",
       "registrations": "Applications",
       "users": "Users",
-      "portfolio": "Portfolio"
+      "portfolio": "Portfolio",
+      "overview": "Overview",
+      "institutions": "Institutions",
+      "audit": "Audit log",
+      "messages": "Messages"
     },
     "registrations": {
       "title": "Applications",
@@ -413,7 +431,14 @@
         "assign": "Assign",
         "revokeShort": "Revoke",
         "revoke": "Revoke assignment: {assignment}"
-      }
+      },
+      "range": "{from}–{to} of {total}",
+      "pages": "User list pages",
+      "previous": "Previous page",
+      "next": "Next page",
+      "first": "Back to the first page",
+      "message": "Message {name}",
+      "messageShort": "Message"
     },
     "statuses": {
       "pending": "Under review",
@@ -431,6 +456,108 @@
       "lastAdmin": "At least one active administrator must remain.",
       "failed": "The action failed. Try again.",
       "assignmentFailed": "Couldn't assign: the user isn't an active expert, or this assignment already exists."
+    },
+    "overview": {
+      "title": "Overview",
+      "generated": "As of {time}",
+      "usersTitle": "Users",
+      "activeUsers": "Active users",
+      "testAccounts": "Test accounts: {count}",
+      "pending": "Awaiting review",
+      "pendingHint": "Applications and requests for more information",
+      "new7d": "Registered in the last 7 days",
+      "active7d": "Active in the last 7 days",
+      "active7dHint": "Users who performed at least one action",
+      "roles": "Students: {students} · Experts: {experts} · Admins: {admins} · Blocked: {blocked}",
+      "activityTitle": "Activity over the last 14 days",
+      "activityHint": "Actions per day (from the audit log).",
+      "activityTable": "Table by day",
+      "day": "Day",
+      "events": "Actions",
+      "actors": "Users",
+      "modulesTitle": "Modules",
+      "openModule": "Open module",
+      "modules": {
+        "observation": "P — Pedagogical observation",
+        "integration": "I — Integrated lessons",
+        "linguistics": "L-1 — Mother tongue",
+        "projects": "L-2 — Projects",
+        "practice": "A — Practice",
+        "chat": "Messages"
+      },
+      "rows": {
+        "observationsSubmitted": "Submitted observations",
+        "observationsInProgress": "Observations in progress",
+        "submissions": "Answer sheets",
+        "lessonsTotal": "Lesson plans",
+        "lessonsSubmitted": "Under review",
+        "lessonsApproved": "Approved",
+        "learners": "Students who did exercises",
+        "attempts": "Exercise attempts",
+        "attemptsCorrect": "{count} ({share}% correct)",
+        "lectures": "Lectures read",
+        "tests": "Tests submitted",
+        "projectsPublished": "Published projects",
+        "projectsReview": "Under review",
+        "ordersPaid": "Paid downloads",
+        "ordersTest": "Test-mode orders",
+        "competition": "Competition entries",
+        "enrollmentsActive": "Students in practice",
+        "enrollmentsCompleted": "Completed",
+        "submissionsWaiting": "Work awaiting review",
+        "submissionsAccepted": "Accepted work",
+        "threadsOpen": "Open conversations",
+        "threadsClosed": "Closed conversations",
+        "messages7d": "Messages in the last 7 days"
+      },
+      "paymentsNote": "Payments: only orders actually paid are counted; test-mode orders are shown separately.",
+      "institutionsTitle": "Institutions by number of students (top 10)",
+      "institutionsEmpty": "No active students are linked to an institution yet.",
+      "institution": "Institution",
+      "students": "Active students"
+    },
+    "audit": {
+      "title": "Audit log",
+      "intro": "Important actions in the system: who performed them and when. The log can't be changed; details (IP, browser, internal data) aren't shown here.",
+      "filter": "Action type",
+      "filterHint": "Start of the action name, for example registrations. or chat.",
+      "apply": "Show",
+      "presets": "Quick filters",
+      "empty": "No entries match this filter.",
+      "unknownActor": "Deleted user",
+      "system": "System",
+      "pages": "Pages",
+      "newest": "Newest",
+      "older": "Older entries"
+    },
+    "institutions": {
+      "title": "Institutions",
+      "intro": "Higher education institutions offered in the registration form. An archived institution isn't offered in new applications; existing profiles don't change. There is no deletion.",
+      "new": "New institution",
+      "list": "List: {count}",
+      "empty": "No institutions yet.",
+      "archived": "Archived",
+      "edit": "Edit name",
+      "create": "Add",
+      "save": "Save",
+      "saving": "Saving…",
+      "created": "Institution added.",
+      "saved": "Saved.",
+      "archive": "Archive",
+      "restore": "Restore",
+      "archiveConfirm": "Archive “{name}”? It won't be offered in new applications.",
+      "fields": {
+        "uz": "Name (Uzbek, required)",
+        "uz-Cyrl": "Name (Cyrillic)",
+        "ru": "Name (Russian)",
+        "en": "Name (English)"
+      },
+      "errors": {
+        "taken": "An institution with this name already exists (archived ones included).",
+        "invalid": "The Uzbek name is required (2–200 characters); others up to 200.",
+        "notFound": "Institution not found, or you don't have permission.",
+        "failed": "Couldn't save. Try again shortly."
+      }
     }
   },
   "Portfolio": {
@@ -1644,7 +1771,8 @@
       "catalog": "Catalog",
       "payments": "My payments",
       "manage": "Moderation",
-      "stats": "Statistics"
+      "stats": "Statistics",
+      "competitions": "Competitions"
     },
     "kinds": {
       "methodical_guide": "Methodical guide",
@@ -1679,7 +1807,9 @@
       "updated": "Updated: {date}",
       "published": "In catalog: version {version}",
       "deleted": "The project was deleted.",
-      "open": "Open project: {title}"
+      "open": "Open project: {title}",
+      "review": "For review",
+      "reviewHint": "Submitted projects of students assigned to you: review and evaluate them (defence conclusion)."
     },
     "form": {
       "newTitle": "New project",
@@ -1898,7 +2028,8 @@
         "test": "Test (no charge)",
         "click": "Click",
         "payme": "Payme"
-      }
+      },
+      "refundedNote": "Payment refunded: download access revoked."
     },
     "manage": {
       "title": "Moderation",
@@ -2004,7 +2135,136 @@
       "body": "The description is too long.",
       "changeNote": "The note is too long.",
       "contribution": "The contribution text is too long.",
-      "decision": "Choose a decision."
+      "decision": "Choose a decision.",
+      "closed": "Competition entries are closed or outside the entry period.",
+      "kindNotAllowed": "This project's field does not match the competition rules.",
+      "entered": "This project is already entered in the competition.",
+      "transition": "The competition status cannot be changed this way.",
+      "evaluated": "You have already evaluated this version.",
+      "real": "A real payment cannot be refunded here: only through the provider.",
+      "description": "The description is too long (up to 4000 characters).",
+      "kinds": "Please select the fields again.",
+      "startsOn": "Invalid start date.",
+      "endsOn": "Invalid end date, or it is before the start date.",
+      "place": "Place must be 1, 2 or 3.",
+      "award": "The award name is too long (up to 200 characters).",
+      "outcome": "Choose a conclusion: passed or needs revision.",
+      "comment": "Write a comment (1 to 4000 characters).",
+      "defendedOn": "The defence date cannot be in the future or before the day the version was submitted.",
+      "project": "Choose a project.",
+      "ownEvaluation": "You cannot evaluate your own project."
+    },
+    "competitions": {
+      "title": "Competitions",
+      "intro": "Competitions announced by the administrator. While entries are open, enter your project from the catalog (approved); results are published here once the competition ends.",
+      "empty": "No competitions have been announced yet.",
+      "create": "New competition",
+      "createHint": "The competition is created as a draft: users see it once entries are opened.",
+      "back": "Competitions",
+      "created": "Competition created (draft). Check it and open entries.",
+      "statusChanged": "Competition status changed: {status}.",
+      "enteredNotice": "Your project has been entered in the competition.",
+      "withdrawnNotice": "Your project has been withdrawn from the competition.",
+      "draftNotice": "Draft: not yet visible to users.",
+      "closedNotice": "Entries are closed. Please wait for the results.",
+      "finishedNotice": "The competition has ended and results are published.",
+      "results": "Results",
+      "entries": "Entries",
+      "noEntries": "No entries yet.",
+      "mine": "Your project",
+      "saveResult": "Save result",
+      "saveResultLabel": "Save result: {title}",
+      "resultSaved": "Result saved.",
+      "place": "Place",
+      "noPlace": "No place",
+      "award": "Award (optional)",
+      "awardHint": "For example: “Best methodological solution”. Up to 200 characters.",
+      "withdraw": "Withdraw entry",
+      "withdrawLabel": "Withdraw entry: {title}",
+      "withdrawConfirm": "Your project will be withdrawn from the competition. While entries are open you can enter it again. Continue?",
+      "enterTitle": "Enter",
+      "outsidePeriod": "Entries are outside the entry period right now.",
+      "noProjects": "No eligible project: it must be approved, listed in the catalog and match the competition's fields.",
+      "enter": "Enter the competition",
+      "entering": "Sending…",
+      "project": "Project",
+      "projectHint": "The catalog (approved) version of the project is entered.",
+      "manageTitle": "Competition status",
+      "draftLocked": "There are entries: the competition cannot go back to draft.",
+      "closedHint": "Set a place and award for each entry, then publish the results.",
+      "noTransitions": "The competition has ended: its status no longer changes.",
+      "transitions": {
+        "draft": "Back to draft",
+        "open": "Open entries",
+        "closed": "Close entries",
+        "finished": "Publish results"
+      },
+      "finishConfirm": "Results will be published and the competition will end. Results cannot be changed afterwards. Continue?",
+      "closeConfirm": "Entries will be closed: no new entries can be added. Continue?",
+      "edit": "Edit competition",
+      "period": "{start} — {end}",
+      "from": "from {date}",
+      "until": "until {date}",
+      "noPeriod": "No dates set",
+      "allKinds": "All fields",
+      "periodLabel": "Entry period",
+      "kindsLabel": "Fields",
+      "statuses": {
+        "draft": "Draft",
+        "open": "Entries open",
+        "closed": "Entries closed",
+        "finished": "Results published"
+      },
+      "form": {
+        "title": "Competition name",
+        "titleHint": "3–200 characters.",
+        "description": "Rules and description",
+        "descriptionHint": "Purpose, requirements and how entries are judged. Up to 4000 characters.",
+        "kinds": "Eligible fields",
+        "kindsHint": "If none are selected — all fields.",
+        "startsOn": "Entries open on (optional)",
+        "endsOn": "Entries close on (optional)",
+        "create": "Create competition",
+        "save": "Save",
+        "saving": "Saving…",
+        "saved": "Saved."
+      }
+    },
+    "evaluation": {
+      "title": "Evaluation and defence",
+      "historyTitle": "Expert and administrator conclusions",
+      "humanNotice": "The conclusion is given by a person — the assigned expert or an administrator; artificial intelligence does not grade. Scores and rubric criteria are not approved yet: the conclusion is “passed” or “needs revision” with a written comment.",
+      "nothing": "No version to evaluate (all versions are evaluated, withdrawn or rejected).",
+      "submit": "Save conclusion",
+      "submitting": "Saving…",
+      "version": "Version",
+      "outcome": "Conclusion",
+      "outcomes": {
+        "passed": "Passed",
+        "revise": "Needs revision"
+      },
+      "comment": "Comment",
+      "commentHint": "1–4000 characters. The authors will see this comment.",
+      "defendedOn": "Defence date (optional)",
+      "defendedOnHint": "Not in the future and not before the day the version was submitted.",
+      "saved": "Conclusion saved.",
+      "empty": "No conclusions yet.",
+      "versionLabel": "Version {number}",
+      "byYou": "You",
+      "byStaff": "Expert or administrator",
+      "defendedOnValue": "Defence: {date}"
+    },
+    "refund": {
+      "done": "Test payment refunded: the buyer's download access has been revoked.",
+      "adminTitle": "All orders (administrator)",
+      "realBlocked": "A real payment can only be refunded through the payment provider. Click and Payme are not connected yet — real payments cannot be refunded here.",
+      "button": "Refund (test)",
+      "buttonLabel": "Refund test payment: {title}, {name}",
+      "pending": "Refunding…",
+      "confirm": "The test payment will be refunded and the buyer's download access revoked. No real money moves. Continue?",
+      "testModeOff": "Test payments are off in this environment: refund is unavailable.",
+      "realButton": "Refund",
+      "realHint": "Refunding a real payment goes through the provider — the provider is not connected."
     }
   },
   "Practice": {
@@ -2703,6 +2963,143 @@
       "noEnrollments": "No students enrolled yet.",
       "unnamed": "Unnamed student",
       "editEnrollment": "Edit enrollment"
+    }
+  },
+  "Chat": {
+    "title": "Messages",
+    "thread": "Conversation",
+    "nav": "Messages",
+    "intro": "Write to the platform's admin team about registration, modules, practice or a technical problem. The reply appears here. This is an internal messaging system, not connected to any external messenger.",
+    "introAdmin": "All conversations with users. Start a new conversation from the Users page.",
+    "threads": "Conversations",
+    "filter": "By status",
+    "all": "All",
+    "statuses": {
+      "open": "Open",
+      "closed": "Closed"
+    },
+    "empty": "No conversations yet. If you have a question, start one.",
+    "emptyAdmin": "No conversations with this status.",
+    "you": "You",
+    "fileOnly": "File",
+    "unread": "{count, plural, other {# new}}",
+    "pages": "Pages",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} of {pages}",
+    "newThread": "New conversation",
+    "toAdmins": "Your message goes to the platform's admin team.",
+    "toUser": "Recipient: {name}",
+    "adminStartHint": "To write to a user, find them in the list and choose “Message”:",
+    "adminUsersLink": "Users",
+    "start": "Start conversation",
+    "send": "Send",
+    "sending": "Sending…",
+    "working": "Working…",
+    "attach": "Attach file",
+    "uploading": "Uploading “{name}”…",
+    "placeholder": "Write your message",
+    "composer": "Write a message",
+    "composerHint": "Ctrl+Enter sends. File: PDF, DOCX, PPTX, XLSX, PNG or JPG up to {size} MB; any text you typed is sent with the file.",
+    "back": "All conversations",
+    "started": "Started {date}",
+    "close": "Close conversation",
+    "closeConfirm": "Close this conversation? Only an admin can reopen it.",
+    "reopen": "Reopen",
+    "closedHint": "This conversation is closed. For a new question, start a new conversation.",
+    "adminReopensHint": "This conversation is closed. Writing to it reopens it.",
+    "messages": "Message history",
+    "truncated": "Only the latest 200 messages are shown.",
+    "hidden": "This message was hidden by a moderator.",
+    "download": "Download",
+    "moderate": "Moderation",
+    "hide": "Hide",
+    "newMessage": "New message received.",
+    "student": "User",
+    "adminTeam": "Admin team",
+    "fields": {
+      "subject": "Conversation subject",
+      "body": "Message",
+      "reason": "Reason for hiding",
+      "owner": "Recipient"
+    },
+    "errors": {
+      "notFound": "Conversation not found or not available to you.",
+      "closed": "This conversation is closed, so new messages can't be sent.",
+      "rateLimited": "Too many messages. Try again in a minute.",
+      "invalid": "Check the fields.",
+      "invalidField": "Check the “{field}” field.",
+      "signedOut": "Your session has ended. Sign in again.",
+      "duplicate": "This message was already sent.",
+      "failed": "Couldn't send. Try again shortly.",
+      "unavailable": "Messages couldn't be loaded right now. Try again shortly."
+    },
+    "uploadErrors": {
+      "type": "This file type isn't accepted: choose PDF, DOCX, PPTX, XLSX, PNG or JPG.",
+      "tooLarge": "The file is larger than 10 MB.",
+      "denied": "Files can't be uploaded to this conversation (it's closed or the limit is reached).",
+      "fileName": "The file name is invalid or its extension doesn't match its type.",
+      "rateLimited": "Too many files uploaded. Try again shortly.",
+      "closed": "This conversation is closed.",
+      "failed": "Couldn't upload the file. Try again."
+    },
+    "unreadSr": "unread"
+  },
+  "Notifications": {
+    "title": "Notifications",
+    "nav": "Notifications",
+    "unreadSr": "unread",
+    "intro": "Changes that concern you: decisions on your application, your work and your projects, and new review assignments. Chat messages are not shown here — they are in Messages.",
+    "markAll": "Mark all as read",
+    "markedAll": "All notifications are marked as read.",
+    "empty": "No notifications yet. When your work is graded or your application is decided, it will appear here.",
+    "emptyPage": "There are no earlier notifications.",
+    "new": "New",
+    "unreadCount": "Unread: {count}",
+    "list": "Notification list",
+    "pages": "Pages",
+    "more": "Show more",
+    "newest": "Back to the newest",
+    "loading": "Loading notifications",
+    "errors": {
+      "unavailable": "Notifications could not be loaded right now. Please try again shortly.",
+      "failed": "The action failed. Refresh the page and try again."
+    },
+    "kinds": {
+      "registration_approved": "Your application was approved — the platform sections are now open to you.",
+      "observation_graded": "Your pedagogical observation was graded. See the result.",
+      "observation_returned": "Your pedagogical observation was returned for revision.",
+      "integration_approved": "Your integrated lesson plan was approved.",
+      "integration_returned": "Your integrated lesson plan was returned with comments.",
+      "projects_approved": "Your project was approved and published.",
+      "projects_changes_requested": "Changes were requested for your project.",
+      "projects_rejected": "Your project was rejected. See the reason on the project page.",
+      "projects_evaluation_passed": "Your project was evaluated: passed.",
+      "projects_evaluation_revise": "Your project was evaluated: needs revision.",
+      "projects_invited": "You were invited to join a project as a co-author.",
+      "practice_enrolled": "You were enrolled in a teaching practice.",
+      "practice_accepted": "Your practice work was accepted: {item}.",
+      "practice_returned": "Your practice work was returned with comments: {item}.",
+      "practice_assessment_confirmed": "Your final practice grade was confirmed.",
+      "practice_assessment_returned": "The practice grade you gave was returned for review.",
+      "experts_assigned": "You were assigned to review work in «{module}».",
+      "other": "There is a new change that concerns you."
+    },
+    "items": {
+      "entry": "diary entry",
+      "lesson": "lesson plan",
+      "submission": "assignment",
+      "portfolio": "portfolio item",
+      "report": "final report",
+      "other": "work"
+    },
+    "modules": {
+      "pedagogical_observation": "Pedagogical observation",
+      "innovative_lessons": "Innovative lessons",
+      "linguistic_knowledge": "Linguistic knowledge",
+      "project_learning": "Projects",
+      "practice_portfolio": "Teaching practice",
+      "other": "PILLA"
     }
   }
 }

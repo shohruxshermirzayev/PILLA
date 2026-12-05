@@ -177,6 +177,15 @@
       "specializationName": {
         "label": "Taʼlim yoʻnalishi"
       },
+      "studyForm": {
+        "label": "Taʼlim shakli",
+        "placeholder": "Tanlang",
+        "options": {
+          "full_time": "Kunduzgi",
+          "part_time": "Sirtqi",
+          "evening": "Kechki"
+        }
+      },
       "courseYear": {
         "label": "Kurs",
         "placeholder": "Tanlang",
@@ -224,6 +233,10 @@
         "invalid": "Sanani tekshiring",
         "in_future": "Sana kelajakda boʻlishi mumkin emas",
         "too_early": "Sanani tekshiring"
+      },
+      "studyForm": {
+        "required": "Taʼlim shaklini tanlang",
+        "invalid": "Taʼlim shaklini tanlang"
       },
       "courseYear": {
         "required": "Kursni tanlang",
@@ -290,6 +303,7 @@
       "institution": "Muassasa",
       "faculty": "Fakultet",
       "specialization": "Yoʻnalish",
+      "studyForm": "Taʼlim shakli",
       "course": "Kurs",
       "group": "Guruh"
     },
@@ -367,7 +381,11 @@
       "label": "Boshqaruv boʻlimlari",
       "registrations": "Arizalar",
       "users": "Foydalanuvchilar",
-      "portfolio": "Portfolio"
+      "portfolio": "Portfolio",
+      "overview": "Umumiy koʻrinish",
+      "institutions": "Muassasalar",
+      "audit": "Audit jurnali",
+      "messages": "Xabarlar"
     },
     "registrations": {
       "title": "Arizalar",
@@ -413,7 +431,14 @@
         "assign": "Biriktirish",
         "revokeShort": "Bekor qilish",
         "revoke": "Biriktirishni bekor qilish: {assignment}"
-      }
+      },
+      "range": "{total} ta foydalanuvchidan {from}–{to}",
+      "pages": "Foydalanuvchilar sahifalari",
+      "previous": "Oldingi sahifa",
+      "next": "Keyingi sahifa",
+      "first": "Birinchi sahifaga",
+      "message": "{name} ga xabar yozish",
+      "messageShort": "Xabar yozish"
     },
     "statuses": {
       "pending": "Koʻrib chiqilmoqda",
@@ -431,6 +456,108 @@
       "lastAdmin": "Tizimda kamida bitta faol Admin qolishi kerak.",
       "failed": "Amal bajarilmadi. Qayta urinib koʻring.",
       "assignmentFailed": "Biriktirib boʻlmadi: foydalanuvchi faol ekspert emas yoki bu biriktirish allaqachon bor."
+    },
+    "overview": {
+      "title": "Umumiy koʻrinish",
+      "generated": "Holat: {time}",
+      "usersTitle": "Foydalanuvchilar",
+      "activeUsers": "Faol foydalanuvchilar",
+      "testAccounts": "Sinov hisoblari: {count}",
+      "pending": "Koʻrib chiqilishi kerak",
+      "pendingHint": "Arizalar va qoʻshimcha maʼlumot kutilayotganlar",
+      "new7d": "Soʻnggi 7 kunda roʻyxatdan oʻtgan",
+      "active7d": "Soʻnggi 7 kunda faol",
+      "active7dHint": "Kamida bitta amal bajargan foydalanuvchilar",
+      "roles": "Talabalar: {students} · Expert: {experts} · Admin: {admins} · Bloklangan: {blocked}",
+      "activityTitle": "Soʻnggi 14 kun faolligi",
+      "activityHint": "Kunlik amallar soni (audit jurnali boʻyicha).",
+      "activityTable": "Kunlar boʻyicha jadval",
+      "day": "Kun",
+      "events": "Amallar",
+      "actors": "Foydalanuvchilar",
+      "modulesTitle": "Modullar",
+      "openModule": "Modulni ochish",
+      "modules": {
+        "observation": "P — Pedagogik kuzatuv",
+        "integration": "I — Integratsiyalashgan darslar",
+        "linguistics": "L-1 — Ona tili",
+        "projects": "L-2 — Loyihalar",
+        "practice": "A — Amaliyot",
+        "chat": "Xabarlar"
+      },
+      "rows": {
+        "observationsSubmitted": "Topshirilgan kuzatuvlar",
+        "observationsInProgress": "Jarayondagi kuzatuvlar",
+        "submissions": "Javob varaqalari",
+        "lessonsTotal": "Dars ishlanmalari",
+        "lessonsSubmitted": "Koʻrib chiqishda",
+        "lessonsApproved": "Tasdiqlangan",
+        "learners": "Mashq bajargan talabalar",
+        "attempts": "Mashq urinishlari",
+        "attemptsCorrect": "{count} ({share} % toʻgʻri)",
+        "lectures": "Oʻqilgan maʼruzalar",
+        "tests": "Topshirilgan testlar",
+        "projectsPublished": "Eʼlon qilingan loyihalar",
+        "projectsReview": "Koʻrib chiqishda",
+        "ordersPaid": "Toʻlangan yuklab olishlar",
+        "ordersTest": "Sinov rejimidagi buyurtmalar",
+        "competition": "Tanlov ishtirokchilari",
+        "enrollmentsActive": "Amaliyotdagi talabalar",
+        "enrollmentsCompleted": "Yakunlagan",
+        "submissionsWaiting": "Tekshiruv kutayotgan ishlar",
+        "submissionsAccepted": "Qabul qilingan ishlar",
+        "threadsOpen": "Ochiq suhbatlar",
+        "threadsClosed": "Yopilgan suhbatlar",
+        "messages7d": "Soʻnggi 7 kundagi xabarlar"
+      },
+      "paymentsNote": "Toʻlovlar: faqat haqiqiy toʻlangan buyurtmalar hisoblanadi; sinov rejimidagilar alohida koʻrsatiladi.",
+      "institutionsTitle": "Talabalar soni boʻyicha muassasalar (top 10)",
+      "institutionsEmpty": "Muassasaga biriktirilgan faol talaba hali yoʻq.",
+      "institution": "Muassasa",
+      "students": "Faol talabalar"
+    },
+    "audit": {
+      "title": "Audit jurnali",
+      "intro": "Tizimdagi muhim amallar: kim va qachon bajargan. Jurnalni oʻzgartirib boʻlmaydi; tafsilotlar (IP, brauzer, ichki maʼlumot) bu yerda koʻrsatilmaydi.",
+      "filter": "Amal turi",
+      "filterHint": "Amal nomining boshlanishi, masalan registrations. yoki chat.",
+      "apply": "Koʻrsatish",
+      "presets": "Tez tanlash",
+      "empty": "Bu filtr boʻyicha yozuv yoʻq.",
+      "unknownActor": "Oʻchirilgan foydalanuvchi",
+      "system": "Tizim",
+      "pages": "Sahifalar",
+      "newest": "Eng yangilari",
+      "older": "Oldingi yozuvlar"
+    },
+    "institutions": {
+      "title": "Muassasalar",
+      "intro": "Roʻyxatdan oʻtish formasida tanlanadigan oliy taʼlim muassasalari. Arxivlangan muassasa yangi arizalarda koʻrinmaydi, mavjud profillar oʻzgarmaydi. Oʻchirish yoʻq.",
+      "new": "Yangi muassasa",
+      "list": "Roʻyxat: {count}",
+      "empty": "Hali muassasa yoʻq.",
+      "archived": "Arxivda",
+      "edit": "Nomini tahrirlash",
+      "create": "Qoʻshish",
+      "save": "Saqlash",
+      "saving": "Saqlanmoqda…",
+      "created": "Muassasa qoʻshildi.",
+      "saved": "Saqlandi.",
+      "archive": "Arxivlash",
+      "restore": "Qaytarish",
+      "archiveConfirm": "«{name}» arxivlansinmi? U yangi arizalarda koʻrinmaydi.",
+      "fields": {
+        "uz": "Nomi (oʻzbekcha, majburiy)",
+        "uz-Cyrl": "Nomi (kirill)",
+        "ru": "Nomi (ruscha)",
+        "en": "Nomi (inglizcha)"
+      },
+      "errors": {
+        "taken": "Bu nomli muassasa allaqachon bor (arxivdagilar ham hisobga olinadi).",
+        "invalid": "Oʻzbekcha nom majburiy (2–200 belgi), boshqa tillar — 200 belgigacha.",
+        "notFound": "Muassasa topilmadi yoki sizda ruxsat yoʻq.",
+        "failed": "Saqlab boʻlmadi. Birozdan keyin qayta urinib koʻring."
+      }
     }
   },
   "Portfolio": {
@@ -1644,7 +1771,8 @@
       "catalog": "Katalog",
       "payments": "Toʻlovlarim",
       "manage": "Moderatsiya",
-      "stats": "Statistika"
+      "stats": "Statistika",
+      "competitions": "Tanlovlar"
     },
     "kinds": {
       "methodical_guide": "Metodik qoʻllanma",
@@ -1679,7 +1807,9 @@
       "updated": "Oʻzgartirilgan: {date}",
       "published": "Katalogda: {version}-versiya",
       "deleted": "Loyiha oʻchirildi.",
-      "open": "Loyihani ochish: {title}"
+      "open": "Loyihani ochish: {title}",
+      "review": "Koʻrib chiqish uchun",
+      "reviewHint": "Sizga biriktirilgan talabalarning topshirilgan loyihalari: ularni koʻrib chiqing va baholang (himoya xulosasi)."
     },
     "form": {
       "newTitle": "Yangi loyiha",
@@ -1898,7 +2028,8 @@
         "test": "Sinov (pul yechilmaydi)",
         "click": "Click",
         "payme": "Payme"
-      }
+      },
+      "refundedNote": "Toʻlov qaytarilgan: yuklab olish huquqi bekor qilingan."
     },
     "manage": {
       "title": "Moderatsiya",
@@ -2004,7 +2135,136 @@
       "body": "Tavsif juda uzun.",
       "changeNote": "Izoh juda uzun.",
       "contribution": "Hissa matni juda uzun.",
-      "decision": "Qarorni tanlang."
+      "decision": "Qarorni tanlang.",
+      "closed": "Tanlovga qabul hozir yopiq yoki muddat tashqarisida.",
+      "kindNotAllowed": "Bu loyiha yoʻnalishi tanlov shartlariga mos emas.",
+      "entered": "Bu loyiha tanlovda allaqachon qatnashmoqda.",
+      "transition": "Tanlov holatini bu tarzda oʻzgartirib boʻlmaydi.",
+      "evaluated": "Siz bu versiyani allaqachon baholagansiz.",
+      "real": "Haqiqiy toʻlovni bu yerdan qaytarib boʻlmaydi: faqat provayder orqali.",
+      "description": "Tavsif juda uzun (4000 belgigacha).",
+      "kinds": "Yoʻnalishlarni qayta tanlang.",
+      "startsOn": "Boshlanish sanasi notoʻgʻri.",
+      "endsOn": "Tugash sanasi notoʻgʻri yoki boshlanishidan oldin.",
+      "place": "Oʻrin 1, 2 yoki 3 boʻlsin.",
+      "award": "Mukofot nomi juda uzun (200 belgigacha).",
+      "outcome": "Xulosani tanlang: oʻtdi yoki qayta ishlash kerak.",
+      "comment": "Izoh yozing (1 dan 4000 belgigacha).",
+      "defendedOn": "Himoya sanasi kelajakda yoki versiya topshirilgan kundan oldin boʻlmasin.",
+      "project": "Loyihani tanlang.",
+      "ownEvaluation": "Oʻz loyihangizni baholay olmaysiz."
+    },
+    "competitions": {
+      "title": "Tanlovlar",
+      "intro": "Admin eʼlon qilgan tanlovlar. Katalogdagi (tasdiqlangan) loyihangizni qabul ochiq paytda qatnashtiring; natijalar tanlov yakunlangach shu yerda eʼlon qilinadi.",
+      "empty": "Hozircha eʼlon qilingan tanlov yoʻq.",
+      "create": "Yangi tanlov",
+      "createHint": "Tanlov qoralama sifatida yaratiladi: foydalanuvchilar uni qabul ochilgandan keyin koʻradi.",
+      "back": "Tanlovlar",
+      "created": "Tanlov yaratildi (qoralama). Tekshirib, qabulni oching.",
+      "statusChanged": "Tanlov holati oʻzgardi: {status}.",
+      "enteredNotice": "Loyihangiz tanlovga qatnashtirildi.",
+      "withdrawnNotice": "Loyihangiz tanlovdan olib qoʻyildi.",
+      "draftNotice": "Qoralama: foydalanuvchilarga hali koʻrinmaydi.",
+      "closedNotice": "Qabul yopilgan. Natijalar eʼlon qilinishini kuting.",
+      "finishedNotice": "Tanlov yakunlandi, natijalar eʼlon qilindi.",
+      "results": "Natijalar",
+      "entries": "Qatnashchilar",
+      "noEntries": "Hali qatnashchi yoʻq.",
+      "mine": "Sizning loyihangiz",
+      "saveResult": "Natijani saqlash",
+      "saveResultLabel": "Natijani saqlash: {title}",
+      "resultSaved": "Natija saqlandi.",
+      "place": "Oʻrin",
+      "noPlace": "Oʻrinsiz",
+      "award": "Mukofot (ixtiyoriy)",
+      "awardHint": "Masalan: «Eng yaxshi metodik yechim». 200 belgigacha.",
+      "withdraw": "Qatnashishdan voz kechish",
+      "withdrawLabel": "Qatnashishdan voz kechish: {title}",
+      "withdrawConfirm": "Loyihangiz tanlovdan olib qoʻyiladi. Qabul ochiq boʻlsa, qayta qatnashtirishingiz mumkin. Davom etasizmi?",
+      "enterTitle": "Qatnashish",
+      "outsidePeriod": "Hozir qabul muddati tashqarisida.",
+      "noProjects": "Qatnashtirish uchun mos loyiha yoʻq: loyihangiz tasdiqlangan, katalogda va tanlov yoʻnalishiga mos boʻlishi kerak.",
+      "enter": "Tanlovda qatnashish",
+      "entering": "Yuborilmoqda…",
+      "project": "Loyiha",
+      "projectHint": "Tanlovga loyihaning katalogdagi (tasdiqlangan) versiyasi kiradi.",
+      "manageTitle": "Tanlov holati",
+      "draftLocked": "Qatnashchilar bor: tanlovni qoralamaga qaytarib boʻlmaydi.",
+      "closedHint": "Har bir qatnashchiga oʻrin va mukofotni belgilang, soʻng natijalarni eʼlon qiling.",
+      "noTransitions": "Tanlov yakunlangan: holat endi oʻzgarmaydi.",
+      "transitions": {
+        "draft": "Qoralamaga qaytarish",
+        "open": "Qabulni ochish",
+        "closed": "Qabulni yopish",
+        "finished": "Natijalarni eʼlon qilish"
+      },
+      "finishConfirm": "Natijalar eʼlon qilinadi va tanlov yakunlanadi. Keyin natijani oʻzgartirib boʻlmaydi. Davom etasizmi?",
+      "closeConfirm": "Qabul yopiladi: yangi qatnashchi qoʻshilmaydi. Davom etasizmi?",
+      "edit": "Tanlovni tahrirlash",
+      "period": "{start} — {end}",
+      "from": "{date} dan",
+      "until": "{date} gacha",
+      "noPeriod": "Muddat belgilanmagan",
+      "allKinds": "Barcha yoʻnalishlar",
+      "periodLabel": "Qabul muddati",
+      "kindsLabel": "Yoʻnalishlar",
+      "statuses": {
+        "draft": "Qoralama",
+        "open": "Qabul ochiq",
+        "closed": "Qabul yopilgan",
+        "finished": "Natijalar eʼlon qilingan"
+      },
+      "form": {
+        "title": "Tanlov nomi",
+        "titleHint": "3–200 belgi.",
+        "description": "Shartlar va tavsif",
+        "descriptionHint": "Tanlov maqsadi, talablar va baholash tartibi. 4000 belgigacha.",
+        "kinds": "Qatnashishi mumkin boʻlgan yoʻnalishlar",
+        "kindsHint": "Hech biri belgilanmasa — barcha yoʻnalishlar.",
+        "startsOn": "Qabul boshlanishi (ixtiyoriy)",
+        "endsOn": "Qabul tugashi (ixtiyoriy)",
+        "create": "Tanlovni yaratish",
+        "save": "Saqlash",
+        "saving": "Saqlanmoqda…",
+        "saved": "Saqlandi."
+      }
+    },
+    "evaluation": {
+      "title": "Baholash va himoya",
+      "historyTitle": "Ekspert va Admin xulosalari",
+      "humanNotice": "Xulosani inson — biriktirilgan Ekspert yoki Admin — beradi; sunʼiy intellekt baho qoʻymaydi. Ball va rubrika mezonlari hali tasdiqlanmagan: xulosa «oʻtdi» yoki «qayta ishlash kerak» va yozma izoh.",
+      "nothing": "Baholanadigan versiya yoʻq (barcha versiyalar baholangan yoki qaytarib olingan, rad etilgan).",
+      "submit": "Xulosani saqlash",
+      "submitting": "Saqlanmoqda…",
+      "version": "Versiya",
+      "outcome": "Xulosa",
+      "outcomes": {
+        "passed": "Oʻtdi",
+        "revise": "Qayta ishlash kerak"
+      },
+      "comment": "Izoh",
+      "commentHint": "1–4000 belgi. Mualliflar bu izohni koʻradi.",
+      "defendedOn": "Himoya sanasi (ixtiyoriy)",
+      "defendedOnHint": "Kelajakdagi sana emas va versiya topshirilgan kundan oldin emas.",
+      "saved": "Xulosa saqlandi.",
+      "empty": "Hali xulosa yoʻq.",
+      "versionLabel": "{number}-versiya",
+      "byYou": "Siz",
+      "byStaff": "Ekspert yoki Admin",
+      "defendedOnValue": "Himoya: {date}"
+    },
+    "refund": {
+      "done": "Sinov toʻlovi qaytarildi: xaridorning yuklab olish huquqi bekor qilindi.",
+      "adminTitle": "Barcha buyurtmalar (Admin)",
+      "realBlocked": "Haqiqiy toʻlov faqat toʻlov provayderi orqali qaytariladi. Click va Payme hali ulanmagan — haqiqiy toʻlovni bu yerdan qaytarib boʻlmaydi.",
+      "button": "Qaytarish (sinov)",
+      "buttonLabel": "Sinov toʻlovini qaytarish: {title}, {name}",
+      "pending": "Qaytarilmoqda…",
+      "confirm": "Sinov toʻlovi qaytariladi va xaridorning yuklab olish huquqi bekor qilinadi. Haqiqiy pul harakati yoʻq. Davom etasizmi?",
+      "testModeOff": "Sinov toʻlovlari bu muhitda oʻchiq: qaytarish mavjud emas.",
+      "realButton": "Qaytarish",
+      "realHint": "Haqiqiy toʻlovni qaytarish provayder orqali — provayder ulanmagan."
     }
   },
   "Practice": {
@@ -2703,6 +2963,143 @@
       "noEnrollments": "Hali talaba biriktirilmagan.",
       "unnamed": "Ismsiz talaba",
       "editEnrollment": "Biriktirishni tahrirlash"
+    }
+  },
+  "Chat": {
+    "title": "Xabarlar",
+    "thread": "Suhbat",
+    "nav": "Xabarlar",
+    "intro": "Platforma Admin jamoasiga savol yozing: roʻyxatdan oʻtish, modullar, amaliyot yoki texnik muammo. Javob shu yerda chiqadi. Bu ichki xabar tizimi — tashqi messenjer bilan bogʻlanmagan.",
+    "introAdmin": "Foydalanuvchilar bilan barcha suhbatlar. Yangi suhbatni «Foydalanuvchilar» sahifasidan boshlang.",
+    "threads": "Suhbatlar",
+    "filter": "Holat boʻyicha",
+    "all": "Hammasi",
+    "statuses": {
+      "open": "Ochiq",
+      "closed": "Yopilgan"
+    },
+    "empty": "Hali suhbat yoʻq. Savolingiz boʻlsa, yangi suhbat boshlang.",
+    "emptyAdmin": "Bu holatda suhbat yoʻq.",
+    "you": "Siz",
+    "fileOnly": "Fayl",
+    "unread": "{count, plural, other {# yangi}}",
+    "pages": "Sahifalar",
+    "previous": "Oldingi",
+    "next": "Keyingi",
+    "pageOf": "{page}-sahifa, jami {pages}",
+    "newThread": "Yangi suhbat",
+    "toAdmins": "Xabar platforma Admin jamoasiga boradi.",
+    "toUser": "Qabul qiluvchi: {name}",
+    "adminStartHint": "Foydalanuvchiga yozish uchun uni roʻyxatdan toping va «Xabar yozish» tugmasini bosing:",
+    "adminUsersLink": "Foydalanuvchilar",
+    "start": "Suhbatni boshlash",
+    "send": "Yuborish",
+    "sending": "Yuborilmoqda…",
+    "working": "Bajarilmoqda…",
+    "attach": "Fayl biriktirish",
+    "uploading": "«{name}» yuklanmoqda…",
+    "placeholder": "Xabaringizni yozing",
+    "composer": "Xabar yozish",
+    "composerHint": "Ctrl+Enter — yuborish. Fayl: PDF, DOCX, PPTX, XLSX, PNG yoki JPG, {size} MB gacha; yozilgan matn fayl bilan birga yuboriladi.",
+    "back": "Barcha suhbatlar",
+    "started": "Boshlangan: {date}",
+    "close": "Suhbatni yopish",
+    "closeConfirm": "Suhbat yopilsinmi? Uni faqat Admin qayta ochadi.",
+    "reopen": "Qayta ochish",
+    "closedHint": "Suhbat yopilgan. Yangi savol boʻlsa, yangi suhbat boshlang.",
+    "adminReopensHint": "Suhbat yopilgan. Siz yozsangiz, u qayta ochiladi.",
+    "messages": "Xabarlar tarixi",
+    "truncated": "Faqat oxirgi 200 ta xabar koʻrsatilgan.",
+    "hidden": "Xabar moderator tomonidan yashirilgan.",
+    "download": "Yuklab olish",
+    "moderate": "Moderatsiya",
+    "hide": "Yashirish",
+    "newMessage": "Yangi xabar keldi.",
+    "student": "Foydalanuvchi",
+    "adminTeam": "Admin jamoasi",
+    "fields": {
+      "subject": "Suhbat mavzusi",
+      "body": "Xabar",
+      "reason": "Yashirish sababi",
+      "owner": "Qabul qiluvchi"
+    },
+    "errors": {
+      "notFound": "Suhbat topilmadi yoki sizga ochiq emas.",
+      "closed": "Suhbat yopilgan — yangi xabar yozib boʻlmaydi.",
+      "rateLimited": "Juda tez yozilyapti. Bir daqiqadan keyin qayta urinib koʻring.",
+      "invalid": "Maydonlarni tekshiring.",
+      "invalidField": "«{field}» maydonini tekshiring.",
+      "signedOut": "Seans tugagan. Qayta kiring.",
+      "duplicate": "Bu xabar allaqachon yuborilgan.",
+      "failed": "Yuborib boʻlmadi. Birozdan keyin qayta urinib koʻring.",
+      "unavailable": "Xabarlar hozir ochilmadi. Birozdan keyin qayta urinib koʻring."
+    },
+    "uploadErrors": {
+      "type": "Bu fayl turi qabul qilinmaydi: PDF, DOCX, PPTX, XLSX, PNG yoki JPG tanlang.",
+      "tooLarge": "Fayl 10 MB dan katta.",
+      "denied": "Bu suhbatga fayl yuklab boʻlmaydi (yopilgan yoki chegara tugagan).",
+      "fileName": "Fayl nomi yaroqsiz yoki kengaytmasi turiga mos emas.",
+      "rateLimited": "Juda koʻp fayl yuklandi. Birozdan keyin qayta urinib koʻring.",
+      "closed": "Suhbat yopilgan.",
+      "failed": "Faylni yuklab boʻlmadi. Qayta urinib koʻring."
+    },
+    "unreadSr": "ta oʻqilmagan"
+  },
+  "Notifications": {
+    "title": "Bildirishnomalar",
+    "nav": "Bildirishnomalar",
+    "unreadSr": "oʻqilmagan",
+    "intro": "Sizga taalluqli oʻzgarishlar: arizangiz, ishlaringiz va loyihalaringiz boʻyicha qarorlar, yangi topshiriqlar. Chat xabarlari bu yerga kirmaydi — ular «Xabarlar» boʻlimida.",
+    "markAll": "Barchasini oʻqilgan deb belgilash",
+    "markedAll": "Barcha bildirishnomalar oʻqilgan deb belgilandi.",
+    "empty": "Hozircha bildirishnoma yoʻq. Ishingiz baholansa yoki arizangiz boʻyicha qaror chiqsa, shu yerda koʻrinadi.",
+    "emptyPage": "Bundan oldingi bildirishnoma yoʻq.",
+    "new": "Yangi",
+    "unreadCount": "Oʻqilmagan: {count}",
+    "list": "Bildirishnomalar roʻyxati",
+    "pages": "Sahifalar",
+    "more": "Koʻproq",
+    "newest": "Eng yangilariga qaytish",
+    "loading": "Bildirishnomalar yuklanmoqda",
+    "errors": {
+      "unavailable": "Bildirishnomalarni hozir yuklab boʻlmadi. Birozdan keyin qayta urinib koʻring.",
+      "failed": "Amal bajarilmadi. Sahifani yangilab, qayta urinib koʻring."
+    },
+    "kinds": {
+      "registration_approved": "Arizangiz tasdiqlandi — platformaning boʻlimlari siz uchun ochiq.",
+      "observation_graded": "Pedagogik kuzatuv ishingiz baholandi. Natijani koʻring.",
+      "observation_returned": "Pedagogik kuzatuv ishingiz qayta ishlash uchun qaytarildi.",
+      "integration_approved": "Integratsiyalashgan dars rejangiz tasdiqlandi.",
+      "integration_returned": "Integratsiyalashgan dars rejangiz izoh bilan qaytarildi.",
+      "projects_approved": "Loyihangiz tasdiqlandi va eʼlon qilindi.",
+      "projects_changes_requested": "Loyihangizga oʻzgartirish kiritish soʻraldi.",
+      "projects_rejected": "Loyihangiz rad etildi. Sababini loyiha sahifasida koʻring.",
+      "projects_evaluation_passed": "Loyihangiz baholandi: muvaffaqiyatli.",
+      "projects_evaluation_revise": "Loyihangiz baholandi: qayta ishlash kerak.",
+      "projects_invited": "Sizni loyihaga hammuallif sifatida taklif qilishdi.",
+      "practice_enrolled": "Siz pedagogik amaliyotga biriktirildingiz.",
+      "practice_accepted": "Amaliyot ishingiz qabul qilindi: {item}.",
+      "practice_returned": "Amaliyot ishingiz izoh bilan qaytarildi: {item}.",
+      "practice_assessment_confirmed": "Amaliyot boʻyicha yakuniy bahoingiz tasdiqlandi.",
+      "practice_assessment_returned": "Siz qoʻygan amaliyot bahosi qayta koʻrib chiqish uchun qaytarildi.",
+      "experts_assigned": "Sizga «{module}» boʻyicha ishlarni tekshirish biriktirildi.",
+      "other": "Sizga taalluqli yangi oʻzgarish bor."
+    },
+    "items": {
+      "entry": "kundalik yozuvi",
+      "lesson": "dars ishlanmasi",
+      "submission": "topshiriq",
+      "portfolio": "portfolio ishi",
+      "report": "yakuniy hisobot",
+      "other": "ish"
+    },
+    "modules": {
+      "pedagogical_observation": "Pedagogik kuzatuv",
+      "innovative_lessons": "Innovatsion darslar",
+      "linguistic_knowledge": "Lingvistik bilimlar",
+      "project_learning": "Loyiha ishlari",
+      "practice_portfolio": "Pedagogik amaliyot",
+      "other": "PILLA"
     }
   }
 }

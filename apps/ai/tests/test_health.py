@@ -27,8 +27,10 @@ def test_kalitsiz_xizmat_ishlaydi_lekin_ai_sorovlariga_tayyor_emas() -> None:
         "claude": "not_configured",
         "openai": "not_configured",
         "gemini": "not_configured",
+        "ollama": "not_configured",
     }
     assert body["primary"] is None and body["fallback"] is None
+    assert body["draft_prompts_allowed"] is False
     assert datetime.fromisoformat(body["time"].replace("Z", "+00:00")).tzinfo is not None
 
 
@@ -47,7 +49,12 @@ def test_sozlangan_provayderlar_holati_korsatiladi() -> None:
         .json()
     )
     assert body["ready"] is True
-    assert body["providers"] == {"claude": "configured", "openai": "configured", "gemini": "not_configured"}
+    assert body["providers"] == {
+        "claude": "configured",
+        "openai": "configured",
+        "gemini": "not_configured",
+        "ollama": "not_configured",
+    }
     assert (body["primary"], body["fallback"]) == ("claude", "openai")
 
 

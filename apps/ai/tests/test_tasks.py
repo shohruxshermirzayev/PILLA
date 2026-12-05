@@ -17,7 +17,8 @@ from pilla_ai.tasks import (
 )
 
 
-def test_vazifa_turlari_arxitekturadagi_sakkiz_agentga_mos() -> None:
+def test_vazifa_turlari_arxitekturadagi_toqqiz_agentga_mos() -> None:
+    # Arxitektura §1: orkestrator, 7 mutaxassis va Auditor.
     assert {t.value for t in TaskKind} == {
         "linguistics",
         "methodology",
@@ -27,6 +28,7 @@ def test_vazifa_turlari_arxitekturadagi_sakkiz_agentga_mos() -> None:
         "research",
         "portfolio_project",
         "auditor",
+        "orchestrator",
     }
 
 
@@ -156,3 +158,33 @@ def test_auditor_qoralamasi_tekshiruv_mezonlari_va_toifalarni_beradi() -> None:
 def test_test_agenti_qoralamasi_rasmiy_savol_yasashni_taqiqlaydi() -> None:
     text = default_registry().get(TaskKind.TEST_EXAM, 2).text
     assert "AI yaratgan, rasmiy emas" in text and "o'ylab topma" in text
+
+
+# --- mentor: qoralamaga faqat aniq ruxsat bilan ---
+
+
+def test_chaqiruv_uchun_qoralama_faqat_ruxsat_bilan_joy_egallovchi_hech_qachon() -> None:
+    registry = default_registry()
+    for task in TaskKind:
+        with pytest.raises(PromptNotApproved):
+            registry.for_call(task)
+        assert registry.for_call(task, allow_draft=True).status is PromptStatus.DRAFT
+    only_placeholder = PromptRegistry()
+    only_placeholder.add(PromptVersion(TaskKind.AUDITOR, 1, PLACEHOLDER_TEXT, PromptStatus.PLACEHOLDER))
+    with pytest.raises(PromptNotApproved):
+        only_placeholder.for_call(TaskKind.AUDITOR, allow_draft=True)
+
+
+def test_tasdiqlangan_prompt_qoralamadan_ustun() -> None:
+    registry = default_registry()
+    registry.add(PromptVersion(TaskKind.AUDITOR, 3, "matn-A", PromptStatus.APPROVED, approved_by="Expert"))
+    assert registry.for_call(TaskKind.AUDITOR, allow_draft=True).text == "matn-A"
+    assert registry.for_call(TaskKind.AUDITOR).text == "matn-A"
+
+
+def test_orkestrator_qoralamasi_faqat_yonaltiradi_va_agent_royxatini_beradi() -> None:
+    text = default_registry().get(TaskKind.ORCHESTRATOR, 2).text
+    assert '"agentlar"' in text and '"sabab"' in text
+    for name in ("linguistics", "methodology", "lesson_plan", "test_exam", "video_analysis", "research"):
+        assert name in text
+    assert "o'zing mazmunli javob bermaysan" in text

@@ -10,7 +10,7 @@
       "objective": "Talaba gap oxiriga mos tinish belgisini qoʻyadi, uyushiq boʻlaklar va undalmani vergul bilan toʻgʻri ajratadi.",
       "source_type": "ai",
       "source_ref": "",
-      "body": "## Kirish\n\nTinish belgisi yozma nutqda intonatsiyani bildiradi. Notoʻgʻri qoʻyilgan belgi gap maʼnosini oʻzgartirishi mumkin.\n\n## Nazariya\n\nDarak gap oxiriga nuqta, soʻroq gap oxiriga soʻroq belgisi, his-hayajon (undov) gap oxiriga undov belgisi qoʻyiladi.\n\nBogʻlovchisiz bogʻlangan uyushiq boʻlaklar orasiga vergul qoʻyiladi. Undalma gapning boshqa boʻlaklaridan vergul bilan ajratiladi.\n\n## Qoidalar va misollar\n\n| Holat | Misol |\n|---|---|\n| Darak gap | Bugun havo issiq. |\n| Soʻroq gap | Darsga kelasanmi? |\n| Undov gap | Qanday goʻzal kun! |\n| Uyushiq boʻlaklar | Bogʻda olma, nok, uzum pishdi. |\n| Undalma | Aziz, bu yoqqa kel. |\n\n> «Bogʻda olma, nok, uzum pishdi»: olma, nok, uzum — uyushiq egalar, bogʻlovchisiz bogʻlangan.\n\n## Tekshiruv savollari\n\n- Uyushiq boʻlaklar orasiga qachon vergul qoʻyiladi?\n- Undalma nima va u qanday ajratiladi?\n\n## Amaliy topshiriq\n\nTinish belgilari tushirib qoldirilgan besh gapli matn tuzing va oʻquvchilar uchun javoblar kalitini yozing.\n\n## Koʻp uchraydigan xatolar\n\n- Undalmadan keyin vergul qoʻymaslik.\n- Soʻroq gapga nuqta qoʻyish.\n\n## Keyingi mavzu\n\nKeyingi boʻlimda matn va nutq madaniyati oʻrganiladi.",
+      "body": "## Kirish\n\nTinish belgisi yozma nutqda intonatsiyani bildiradi. Notoʻgʻri qoʻyilgan belgi gap maʼnosini oʻzgartirishi mumkin.\n\n## Nazariya\n\nDarak gap oxiriga nuqta, soʻroq gap oxiriga soʻroq belgisi, his-hayajon (undov) gap oxiriga undov belgisi qoʻyiladi.\n\nBogʻlovchisiz bogʻlangan uyushiq boʻlaklar orasiga vergul qoʻyiladi. Undalma gapning boshqa boʻlaklaridan vergul bilan ajratiladi.\n\n## Qoidalar va misollar\n\n| Holat | Misol |\n|---|---|\n| Darak gap | Bugun havo issiq. |\n| Soʻroq gap | Darsga kelasanmi? |\n| Undov gap | Qanday goʻzal kun! |\n| Uyushiq boʻlaklar | Bogʻda olma, nok, uzum pishdi. |\n| Undalma | Aziz, bu yoqqa kel. |\n\n> «Bogʻda olma, nok, uzum pishdi»: olma, nok, uzum — uyushiq egalar, bogʻlovchisiz bogʻlangan.\n\n## Tekshiruv savollari\n\n- Uyushiq boʻlaklar orasiga qachon vergul qoʻyiladi?\n- Undalma nima va u qanday ajratiladi?\n\n## Amaliy topshiriq\n\nTinish belgilari tushirib qoldirilgan besh gapli matn tuzing va oʻquvchilar uchun javoblar kalitini yozing.\n\n## Koʻp uchraydigan xatolar\n\n- Undalmadan keyin vergul qoʻymaslik.\n- Soʻroq gapga nuqta qoʻyish.\n\n## Keyingi mavzu\n\nKeyingi mavzuda «Kirish soʻzlar va bogʻlovchili uyushiq boʻlaklarda vergul» oʻrganiladi.",
       "exercises": [
         {
           "code": "L-09-01-Q01",
@@ -64,6 +64,656 @@
           "L-09-01-Q01",
           "L-09-01-Q02",
           "L-09-01-Q03"
+        ]
+      }
+    },
+    {
+      "code": "L-09-02",
+      "position": 2,
+      "title": "Kirish soʻzlar va bogʻlovchili uyushiq boʻlaklarda vergul",
+      "objective": "Talaba kirish soʻz va birikmalarni gapdan vergul bilan ajratadi, zidlov va takroriy bogʻlovchilar bilan bogʻlangan uyushiq boʻlaklarda vergulni toʻgʻri qoʻyadi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nOldingi mavzuda bogʻlovchisiz bogʻlangan uyushiq boʻlaklar va undalmada vergul oʻrganildi. Endi kirish soʻzlar hamda bogʻlovchi bilan bogʻlangan uyushiq boʻlaklarda vergul qoʻyish qoidalari koʻriladi.\n\n## Nazariya\n\nKirish soʻz — soʻzlovchining aytilayotgan fikrga munosabatini bildiradigan soʻz yoki birikma. U ishonchni (albatta, shubhasiz), achinish yoki quvonchni (afsuski, baxtimizga), fikr kimga tegishli ekanini (menimcha, sizningcha), fikr tartibini (birinchidan, ikkinchidan) yoki xulosani (demak, xullas) bildiradi. Kirish soʻz gap boʻlagi boʻlmaydi va gapning boshqa qismidan vergul bilan ajratiladi. Gap oʻrtasida kelsa, ikki tomondan ajratiladi.\n\nUyushiq boʻlaklar «va», «hamda» bogʻlovchilari bilan bogʻlansa, ular orasiga vergul qoʻyilmaydi. Zidlov bogʻlovchilari («lekin», «ammo», «biroq») oldidan vergul qoʻyiladi. Takroriy bogʻlovchilar («ham... ham», «goh... goh», «yo... yo») bilan bogʻlangan uyushiq boʻlaklarda ikkinchi bogʻlovchi oldidan vergul qoʻyiladi.\n\n## Qoidalar va misollar\n\n| Holat | Misol |\n|---|---|\n| Kirish soʻz gap boshida | Albatta, biz yordam beramiz. |\n| Kirish soʻz gap oʻrtasida | Bu kitob, menimcha, juda qiziqarli. |\n| «va» bilan bogʻlangan uyushiq boʻlaklar | Olma va nok pishdi. |\n| Bogʻlovchisiz va «va» bilan aralash | Bogʻda olma, nok va uzum pishdi. |\n| Zidlov bogʻlovchisi | Kitob kichik, lekin qiziqarli. |\n| Takroriy bogʻlovchi | Ham ukam, ham singlim keldi. |\n\n> «Menimcha, ertaga havo ochiq boʻladi»: menimcha — kirish soʻz, fikr kimga tegishli ekanini bildiradi va gap boʻlagi emas.\n\n## Tekshiruv savollari\n\n- Kirish soʻz gap boʻlagi boʻladimi? Nima uchun u vergul bilan ajratiladi?\n- Qaysi bogʻlovchilar oldidan vergul qoʻyiladi?\n- «va» bilan bogʻlangan uyushiq boʻlaklar orasiga vergul qoʻyiladimi?\n\n## Amaliy topshiriq\n\n2-sinf oʻquvchilari uchun «albatta», «afsuski», «menimcha» kirish soʻzlari qatnashgan uchta gap tuzing. Har bir gapda vergul nima uchun qoʻyilganini bolalarga tushunarli tilda izohlang.\n\n## Koʻp uchraydigan xatolar\n\n- «va» oldidan vergul qoʻyish: «Olma, va nok» emas, «Olma va nok».\n- Gap oʻrtasidagi kirish soʻzni faqat bir tomondan ajratish.\n- «lekin», «ammo» oldidan vergulni tushirib qoldirish.\n\n## Keyingi mavzu\n\nKeyingi mavzuda umumlashtiruvchi soʻzli uyushiq boʻlaklarda ikki nuqta va tire hamda ega bilan kesim orasidagi tire oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-09-02-Q01",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi gapda kirish soʻz bor?",
+          "options": [
+            "Albatta, biz yordam beramiz.",
+            "Biz kutubxonaga bordik.",
+            "Ukam tez yugurdi.",
+            "Bogʻda olma pishdi."
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 1,
+          "explanation": "«Albatta» — kirish soʻz: soʻzlovchining ishonchini bildiradi va vergul bilan ajratiladi. Qolgan gaplarda kirish soʻz yoʻq."
+        },
+        {
+          "code": "L-09-02-Q02",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "Vergul kerak boʻlgan joylarga vergul yozing: Bu kitob___ menimcha___ juda qiziqarli.",
+          "blanks": [
+            [
+              ","
+            ],
+            [
+              ","
+            ]
+          ],
+          "difficulty": 1,
+          "explanation": "Gap oʻrtasidagi kirish soʻz ikki tomondan vergul bilan ajratiladi: Bu kitob, menimcha, juda qiziqarli."
+        },
+        {
+          "code": "L-09-02-Q03",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Kirish soʻzlarni belgilang.",
+          "markup": "*Afsuski,* bugun yomgʻir yogʻdi. *Demak,* sayrga chiqmaymiz.",
+          "difficulty": 1,
+          "explanation": "«Afsuski» achinishni, «demak» xulosani bildiradi; ikkalasi ham kirish soʻz va vergul bilan ajratilgan."
+        },
+        {
+          "code": "L-09-02-Q04",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi gapda vergul notoʻgʻri qoʻyilgan?",
+          "options": [
+            "Olma, va nok pishdi.",
+            "Olma, nok va uzum pishdi.",
+            "Kitob kichik, lekin qiziqarli.",
+            "Ham ukam, ham singlim keldi."
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 2,
+          "explanation": "«va» bogʻlovchisi bilan bogʻlangan uyushiq boʻlaklar orasiga vergul qoʻyilmaydi: «Olma va nok pishdi». Qolgan gaplarda vergul toʻgʻri."
+        },
+        {
+          "code": "L-09-02-Q05",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Uyushiq boʻlaklar orasida kelganda qaysi bogʻlovchilar oldidan vergul qoʻyiladi?",
+          "options": [
+            "lekin",
+            "ammo",
+            "va",
+            "biroq",
+            "hamda"
+          ],
+          "correct": [
+            0,
+            1,
+            3
+          ],
+          "difficulty": 2,
+          "explanation": "«lekin», «ammo», «biroq» — zidlov bogʻlovchilari, ulardan oldin vergul qoʻyiladi. «va», «hamda» oldidan vergul qoʻyilmaydi."
+        },
+        {
+          "code": "L-09-02-Q06",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "Vergul kerak boʻlgan joyga vergul yozing: U goh kulardi___ goh yigʻlardi.",
+          "blanks": [
+            [
+              ","
+            ]
+          ],
+          "difficulty": 2,
+          "explanation": "Takroriy bogʻlovchi («goh... goh») bilan bogʻlangan uyushiq boʻlaklarda ikkinchi bogʻlovchi oldidan vergul qoʻyiladi."
+        },
+        {
+          "code": "L-09-02-Q07",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Kirish soʻzni u bildiradigan maʼnoga moslang.",
+          "pairs": [
+            [
+              "albatta",
+              "ishonch"
+            ],
+            [
+              "afsuski",
+              "achinish"
+            ],
+            [
+              "menimcha",
+              "fikr kimga tegishli ekani"
+            ],
+            [
+              "birinchidan",
+              "fikr tartibi"
+            ],
+            [
+              "xullas",
+              "xulosa"
+            ]
+          ],
+          "distractors": [
+            "buyruq"
+          ],
+          "difficulty": 2,
+          "explanation": "Albatta — ishonch; afsuski — achinish; menimcha — fikr kimga tegishli ekani; birinchidan — fikr tartibi; xullas — xulosa."
+        },
+        {
+          "code": "L-09-02-Q08",
+          "audience": "practice",
+          "kind": "text",
+          "prompt": "Gapni tinish belgilari bilan toʻgʻri yozing: shubhasiz biz gʻalaba qozonamiz",
+          "accepted": [
+            "Shubhasiz, biz gʻalaba qozonamiz.",
+            "Shubhasiz, biz gʻalaba qozonamiz"
+          ],
+          "difficulty": 3,
+          "explanation": "«Shubhasiz» — kirish soʻz, gap boshida kelgani uchun undan keyin vergul qoʻyiladi; gap katta harf bilan boshlanib, nuqta bilan tugaydi."
+        }
+      ],
+      "test": {
+        "code": "L-09-02-T01",
+        "title": "Mavzu testi: Kirish soʻzlar va bogʻlovchili uyushiq boʻlaklarda vergul",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-09-02-Q01",
+          "L-09-02-Q02",
+          "L-09-02-Q03",
+          "L-09-02-Q04",
+          "L-09-02-Q05",
+          "L-09-02-Q06",
+          "L-09-02-Q07",
+          "L-09-02-Q08"
+        ]
+      }
+    },
+    {
+      "code": "L-09-03",
+      "position": 3,
+      "title": "Ikki nuqta va tire: umumlashtiruvchi soʻz, ega va kesim orasida",
+      "objective": "Talaba umumlashtiruvchi soʻzli uyushiq boʻlaklarda ikki nuqta va tireni, ot bilan ifodalangan ega va kesim orasida tireni toʻgʻri qoʻyadi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nUyushiq boʻlaklar koʻpincha bitta umumlashtiruvchi soʻz bilan birga keladi. Bunday gaplarda vergul bilan birga ikki nuqta yoki tire ham kerak boʻladi. Tire ega va kesim orasida ham qoʻllanadi.\n\n## Nazariya\n\nUmumlashtiruvchi soʻz — uyushiq boʻlaklarni bitta umumiy nom bilan ifodalovchi soʻz: hamma, hammasi, barchasi, hamma narsa yoki umumiy nom (mevalar, qushlar).\n\nUmumlashtiruvchi soʻz uyushiq boʻlaklardan oldin kelsa, undan keyin ikki nuqta qoʻyiladi. Umumlashtiruvchi soʻz uyushiq boʻlaklardan keyin kelsa, uning oldidan tire qoʻyiladi.\n\nEga va kesim ot bilan ifodalanib, bogʻlamasiz kelsa, ular orasiga tire qoʻyiladi: Kitob — bilim manbai.\n\n## Qoidalar va misollar\n\n| Holat | Belgi | Misol |\n|---|---|---|\n| Umumlashtiruvchi soʻz uyushiq boʻlaklardan oldin | ikki nuqta | Bozorda turli mevalar bor: olma, nok, uzum. |\n| Umumlashtiruvchi soʻz uyushiq boʻlaklardan keyin | tire | Olma, nok, uzum — hammasi pishdi. |\n| Ega va kesim ot bilan ifodalangan, bogʻlamasiz | tire | Toshkent — Oʻzbekistonning poytaxti. |\n\n> «Sinfda hamma narsa bor: parta, doska, javon»: umumlashtiruvchi soʻz (hamma narsa) uyushiq boʻlaklardan oldin kelgan, shuning uchun ikki nuqta qoʻyilgan.\n\n## Tekshiruv savollari\n\n- Umumlashtiruvchi soʻz nima? Misol keltiring.\n- Ikki nuqta qachon, tire qachon qoʻyiladi?\n- Ega va kesim orasiga qachon tire qoʻyiladi?\n\n## Amaliy topshiriq\n\nBitta mavzu (masalan, «Kuz») boʻyicha ikkita gap tuzing: birida umumlashtiruvchi soʻz uyushiq boʻlaklardan oldin, ikkinchisida keyin kelsin. Oʻquvchilarga ikki nuqta va tire farqini koʻrsatadigan sxema chizing.\n\n## Koʻp uchraydigan xatolar\n\n- Umumlashtiruvchi soʻz boʻlmagan gapda ikki nuqta qoʻyish: «Bozorda: olma, nok bor» — notoʻgʻri.\n- Umumlashtiruvchi soʻz keyin kelganda tire oʻrniga ikki nuqta qoʻyish.\n- Ot bilan ifodalangan ega va kesim orasidagi tireni tushirib qoldirish.\n\n## Keyingi mavzu\n\nKeyingi mavzuda koʻchirma va oʻzlashtirma gaplarda tinish belgilari oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-09-03-Q01",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Umumlashtiruvchi soʻz uyushiq boʻlaklardan oldin kelsa, undan keyin qaysi belgi qoʻyiladi?",
+          "options": [
+            "ikki nuqta",
+            "tire",
+            "nuqtali vergul",
+            "undov belgisi"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 1,
+          "explanation": "Umumlashtiruvchi soʻz oldin kelsa — ikki nuqta, keyin kelsa — uning oldidan tire qoʻyiladi."
+        },
+        {
+          "code": "L-09-03-Q02",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "Kerakli tinish belgisini yozing: Bozorda turli mevalar bor___ olma, nok, uzum.",
+          "blanks": [
+            [
+              ":"
+            ]
+          ],
+          "difficulty": 1,
+          "explanation": "«Turli mevalar» — umumlashtiruvchi soʻz, u uyushiq boʻlaklardan oldin kelgan: ikki nuqta qoʻyiladi."
+        },
+        {
+          "code": "L-09-03-Q03",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "Kerakli tinish belgisini yozing: Olma, nok, uzum ___ hammasi pishdi.",
+          "blanks": [
+            [
+              "—",
+              "–",
+              "-"
+            ]
+          ],
+          "difficulty": 2,
+          "explanation": "Umumlashtiruvchi soʻz (hammasi) uyushiq boʻlaklardan keyin kelgan, shuning uchun uning oldidan tire qoʻyiladi."
+        },
+        {
+          "code": "L-09-03-Q04",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Umumlashtiruvchi soʻzni belgilang.",
+          "markup": "Daftar, qalam, chizgʻich — *hammasi* sumkada.",
+          "difficulty": 2,
+          "explanation": "«Hammasi» — daftar, qalam, chizgʻichni umumlashtiradi; u uyushiq boʻlaklardan keyin kelgani uchun oldidan tire qoʻyilgan."
+        },
+        {
+          "code": "L-09-03-Q05",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Tinish belgilari tushirib qoldirilgan. Qaysi gapda ega va kesim orasiga tire qoʻyilishi kerak?",
+          "options": [
+            "Kitob bilim manbai",
+            "Kitob stol ustida turibdi",
+            "Bola kitob oʻqidi",
+            "Kitob qiziqarli ekan"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 2,
+          "explanation": "«Kitob bilim manbai»: ega (kitob) va kesim (manbai) ot bilan ifodalangan, bogʻlama yoʻq — tire qoʻyiladi: Kitob — bilim manbai."
+        },
+        {
+          "code": "L-09-03-Q06",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Gapni (?) oʻrnida qoʻyiladigan belgiga moslang.",
+          "pairs": [
+            [
+              "Sinfda hamma narsa bor (?) parta, doska, javon.",
+              "ikki nuqta"
+            ],
+            [
+              "Parta, doska, javon (?) hammasi yangi.",
+              "tire"
+            ],
+            [
+              "Bogʻda olma (?) nok pishdi.",
+              "vergul"
+            ]
+          ],
+          "distractors": [
+            "undov belgisi"
+          ],
+          "difficulty": 2,
+          "explanation": "Umumlashtiruvchi soʻz oldin — ikki nuqta; keyin — tire; bogʻlovchisiz uyushiq boʻlaklar orasida — vergul."
+        },
+        {
+          "code": "L-09-03-Q07",
+          "audience": "practice",
+          "kind": "text",
+          "prompt": "Gapni tinish belgilari bilan toʻgʻri yozing: Toshkent Oʻzbekistonning poytaxti",
+          "accepted": [
+            "Toshkent — Oʻzbekistonning poytaxti.",
+            "Toshkent — Oʻzbekistonning poytaxti",
+            "Toshkent - Oʻzbekistonning poytaxti.",
+            "Toshkent - Oʻzbekistonning poytaxti",
+            "Toshkent – Oʻzbekistonning poytaxti.",
+            "Toshkent – Oʻzbekistonning poytaxti"
+          ],
+          "difficulty": 3,
+          "explanation": "Ega (Toshkent) va kesim (poytaxti) ot bilan ifodalangan va bogʻlamasiz kelgan, shuning uchun ular orasiga tire qoʻyiladi."
+        },
+        {
+          "code": "L-09-03-Q08",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Qaysi gaplarda tinish belgilari toʻgʻri qoʻyilgan?",
+          "options": [
+            "Bozorda turli mevalar bor: olma, nok, uzum.",
+            "Olma, nok, uzum: hammasi pishdi.",
+            "Kitob — bilim manbai.",
+            "Bozorda: olma, nok, uzum bor."
+          ],
+          "correct": [
+            0,
+            2
+          ],
+          "difficulty": 3,
+          "explanation": "1-gapda umumlashtiruvchi soʻz oldin — ikki nuqta toʻgʻri; 3-gapda ega va kesim ot bilan — tire toʻgʻri. 2-gapda umumlashtiruvchi soʻz keyin kelgani uchun tire kerak; 4-gapda umumlashtiruvchi soʻz yoʻq, ikki nuqta ortiqcha."
+        }
+      ],
+      "test": {
+        "code": "L-09-03-T01",
+        "title": "Mavzu testi: Ikki nuqta va tire: umumlashtiruvchi soʻz, ega va kesim orasida",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-09-03-Q01",
+          "L-09-03-Q02",
+          "L-09-03-Q03",
+          "L-09-03-Q04",
+          "L-09-03-Q05",
+          "L-09-03-Q06",
+          "L-09-03-Q07",
+          "L-09-03-Q08"
+        ]
+      }
+    },
+    {
+      "code": "L-09-04",
+      "position": 4,
+      "title": "Koʻchirma va oʻzlashtirma gaplarda tinish belgilari",
+      "objective": "Talaba koʻchirma gapni qoʻshtirnoq, ikki nuqta, vergul va tire bilan toʻgʻri rasmiylashtiradi hamda koʻchirma gapni oʻzlashtirma gapdan farqlaydi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nBoshlangʻich sinf oʻqish kitoblaridagi ertak va hikoyalarda qahramonlar nutqi koʻp uchraydi. Oʻqituvchi oʻzgalar nutqi qanday berilishini va unda qaysi tinish belgilari qoʻyilishini aniq tushuntira olishi kerak.\n\n## Nazariya\n\nKoʻchirma gap — boshqa shaxs nutqining aynan, oʻzgartirilmasdan berilishi. Muallif gapi — koʻchirmani kim, qanday aytganini bildiradigan gap. Koʻchirma gap qoʻshtirnoq ichiga olinadi.\n\nMuallif gapi koʻchirmadan oldin kelsa, muallif gapidan keyin ikki nuqta qoʻyiladi. Koʻchirma muallif gapidan oldin kelsa, koʻchirmadan keyin vergul va tire qoʻyiladi, muallif gapi kichik harf bilan boshlanadi. Koʻchirma soʻroq yoki undov gap boʻlsa, soʻroq yoki undov belgisi qoʻshtirnoq ichida qoladi, vergul qoʻyilmaydi, faqat tire qoʻyiladi.\n\nOʻzlashtirma gap — boshqa shaxs nutqining mazmunini muallif nomidan berish. U qoʻshtirnoqqa olinmaydi, shaxs shakli koʻpincha oʻzgaradi.\n\n## Qoidalar va misollar\n\n| Holat | Misol |\n|---|---|\n| Muallif gapi oldin | Oʻqituvchi soʻradi: «Kim navbatchi?» |\n| Koʻchirma oldin, darak gap | «Ertaga ekskursiyaga boramiz», — dedi oʻqituvchi. |\n| Koʻchirma oldin, soʻroq gap | «Kim navbatchi?» — soʻradi oʻqituvchi. |\n| Oʻzlashtirma gap | Aziz kech qolishini aytdi. |\n\n> «Men kech qolaman», — dedi Aziz. → Aziz kech qolishini aytdi. Koʻchirmadagi «men» oʻzlashtirmada uchinchi shaxsga oʻtdi, qoʻshtirnoq va tire tushib qoldi.\n\n## Tekshiruv savollari\n\n- Koʻchirma gap oʻzlashtirma gapdan nimasi bilan farq qiladi?\n- Muallif gapi oldin kelsa, qaysi belgi qoʻyiladi?\n- Koʻchirma soʻroq gap boʻlsa, undan keyin vergul qoʻyiladimi?\n\n## Amaliy topshiriq\n\nOʻqish kitobidagi bir ertakdan koʻchirma gapli uchta gap tanlang. Ulardan birini oʻzlashtirma gapga aylantiring va oʻquvchilar uchun «Belgini top» kartochkasini tayyorlang.\n\n## Koʻp uchraydigan xatolar\n\n- Soʻroq belgisidan keyin ham vergul qoʻyish: «Kim navbatchi?», — notoʻgʻri.\n- Muallif gapidan keyin ikki nuqtani tushirib qoldirish.\n- Oʻzlashtirma gapni ham qoʻshtirnoqqa olish.\n\n## Keyingi mavzu\n\nKeyingi mavzuda qoʻshma gaplarda tinish belgilari oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-09-04-Q01",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Koʻchirma gap qaysi tinish belgisi ichiga olinadi?",
+          "options": [
+            "qoʻshtirnoq",
+            "qavs",
+            "tire",
+            "vergul"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 1,
+          "explanation": "Koʻchirma gap — oʻzga nutqning aynan berilishi, u qoʻshtirnoq ichiga olinadi."
+        },
+        {
+          "code": "L-09-04-Q02",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi gap oʻzlashtirma gap?",
+          "options": [
+            "Aziz kech qolishini aytdi.",
+            "«Men kech qolaman», — dedi Aziz.",
+            "«Kech qolamanmi?» — soʻradi Aziz.",
+            "Aziz soʻradi: «Kech qolamanmi?»"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 1,
+          "explanation": "Oʻzlashtirma gapda oʻzga nutq mazmuni muallif nomidan beriladi, qoʻshtirnoq qoʻyilmaydi: «Aziz kech qolishini aytdi». Qolganlari koʻchirmali gaplar."
+        },
+        {
+          "code": "L-09-04-Q03",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "Tinish belgilarini yozing: «Ertaga ekskursiyaga boramiz»___ ___ dedi oʻqituvchi.",
+          "blanks": [
+            [
+              ","
+            ],
+            [
+              "—",
+              "–",
+              "-"
+            ]
+          ],
+          "difficulty": 2,
+          "explanation": "Darak mazmunli koʻchirma muallif gapidan oldin kelsa, qoʻshtirnoqdan keyin vergul va tire qoʻyiladi."
+        },
+        {
+          "code": "L-09-04-Q04",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "Kerakli tinish belgisini yozing: Oʻqituvchi soʻradi___ «Kim navbatchi?»",
+          "blanks": [
+            [
+              ":"
+            ]
+          ],
+          "difficulty": 2,
+          "explanation": "Muallif gapi koʻchirmadan oldin kelsa, muallif gapidan keyin ikki nuqta qoʻyiladi."
+        },
+        {
+          "code": "L-09-04-Q05",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi gapda tinish belgilari toʻgʻri qoʻyilgan?",
+          "options": [
+            "«Kim navbatchi?» — soʻradi oʻqituvchi.",
+            "«Kim navbatchi?», — soʻradi oʻqituvchi.",
+            "«Kim navbatchi» — soʻradi oʻqituvchi?",
+            "«Kim navbatchi?» soʻradi oʻqituvchi."
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 2,
+          "explanation": "Koʻchirma soʻroq gap boʻlsa, soʻroq belgisi qoʻshtirnoq ichida qoladi, vergul qoʻyilmaydi, keyin tire qoʻyiladi."
+        },
+        {
+          "code": "L-09-04-Q06",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Tinish belgisini koʻchirmali gapdagi oʻrniga moslang.",
+          "pairs": [
+            [
+              "qoʻshtirnoq",
+              "koʻchirma gapning boshi va oxirida"
+            ],
+            [
+              "ikki nuqta",
+              "koʻchirmadan oldin kelgan muallif gapidan keyin"
+            ],
+            [
+              "vergul va tire",
+              "muallif gapidan oldin kelgan darak mazmunli koʻchirmadan keyin"
+            ]
+          ],
+          "distractors": [
+            "oʻzlashtirma gapning boshi va oxirida"
+          ],
+          "difficulty": 2,
+          "explanation": "Qoʻshtirnoq koʻchirmani oʻrab turadi; ikki nuqta oldin kelgan muallif gapidan keyin; vergul va tire darak mazmunli koʻchirma oldin kelganda undan keyin qoʻyiladi."
+        },
+        {
+          "code": "L-09-04-Q07",
+          "audience": "practice",
+          "kind": "text",
+          "prompt": "Muallif gapi koʻchirmadan keyin kelganda u qanday harf bilan boshlanadi: katta yoki kichik? (bir soʻz)",
+          "accepted": [
+            "kichik",
+            "kichik harf"
+          ],
+          "difficulty": 3,
+          "explanation": "Koʻchirmadan keyin keladigan muallif gapi kichik harf bilan boshlanadi: «...», — dedi oʻqituvchi."
+        },
+        {
+          "code": "L-09-04-Q08",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Qaysi gaplar oʻzlashtirma gap?",
+          "options": [
+            "Onam ertaga mehmon kelishini aytdi.",
+            "«Ertaga mehmon keladi», — dedi onam.",
+            "Ukam darsini tayyorlaganini aytdi.",
+            "Ukam soʻradi: «Darsni qachon tayyorlaymiz?»"
+          ],
+          "correct": [
+            0,
+            2
+          ],
+          "difficulty": 3,
+          "explanation": "1- va 3-gapda oʻzga nutq mazmuni muallif nomidan berilgan, qoʻshtirnoq yoʻq. 2- va 4-gaplar koʻchirmali gaplar."
+        }
+      ],
+      "test": {
+        "code": "L-09-04-T01",
+        "title": "Mavzu testi: Koʻchirma va oʻzlashtirma gaplarda tinish belgilari",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-09-04-Q01",
+          "L-09-04-Q02",
+          "L-09-04-Q03",
+          "L-09-04-Q04",
+          "L-09-04-Q05",
+          "L-09-04-Q06",
+          "L-09-04-Q07",
+          "L-09-04-Q08"
+        ]
+      }
+    },
+    {
+      "code": "L-09-05",
+      "position": 5,
+      "title": "Qoʻshma gaplarda tinish belgilari",
+      "objective": "Talaba bogʻlangan, ergashgan va bogʻlovchisiz qoʻshma gaplarda vergul, ikki nuqta va tireni qismlar orasidagi maʼnoviy munosabatga qarab qoʻyadi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nQoʻshma gap ikki va undan ortiq sodda gapdan tuziladi. Qismlar orasidagi tinish belgisi ular qanday bogʻlanganiga va qanday maʼnoviy munosabatda ekaniga bogʻliq. Bu mavzu boʻlimdagi barcha qoidalarni umumlashtiradi.\n\n## Nazariya\n\nBogʻlangan qoʻshma gapda qismlar teng bogʻlovchilar bilan bogʻlanadi. Zidlov bogʻlovchilari («lekin», «ammo», «biroq») oldidan vergul qoʻyiladi.\n\nErgashgan qoʻshma gapda ergash gap bosh gapga tobe boʻladi. «-sa» shart qoʻshimchasi bilan tugagan ergash gapdan keyin vergul qoʻyiladi. «chunki» bogʻlovchisi oldidan vergul qoʻyiladi. «-ki» yuklamasi bilan tugagan bosh gapdan keyin vergul qoʻyiladi.\n\nBogʻlovchisiz qoʻshma gapda belgi maʼnoga qarab tanlanadi: bir vaqtda yoki ketma-ket boʻlgan voqealar sanalsa — vergul; ikkinchi qism birinchisining sababini yoki mazmunini izohlasa — ikki nuqta; ikkinchi qism keskin natija yoki zidlikni bildirsa — tire.\n\n## Qoidalar va misollar\n\n| Turi | Belgi | Misol |\n|---|---|---|\n| Bogʻlangan, zidlov bogʻlovchisi | vergul | Qor yogʻdi, lekin havo iliq edi. |\n| Ergashgan, «-sa» | vergul | Yomgʻir yogʻsa, sayrga chiqmaymiz. |\n| Ergashgan, «chunki» | vergul | Darsga kelmadim, chunki kasal edim. |\n| Ergashgan, «-ki» | vergul | Shuni bilingki, mehnat ortiqcha ketmaydi. |\n| Bogʻlovchisiz, sanash | vergul | Quyosh chiqdi, qushlar sayray boshladi. |\n| Bogʻlovchisiz, sabab izohi | ikki nuqta | Men xursandman: ukam musobaqada gʻolib boʻldi. |\n| Bogʻlovchisiz, keskin natija | tire | Bahor keldi — dalalar koʻkardi. |\n\n> «Qor yogʻdi, lekin havo iliq edi»: ikki sodda gap (qor yogʻdi; havo iliq edi), zidlov bogʻlovchisi «lekin» oldidan vergul.\n\n## Tekshiruv savollari\n\n- Uyushiq boʻlakli sodda gapni qoʻshma gapdan qanday farqlaysiz?\n- Ergashgan qoʻshma gapda qaysi soʻz va qoʻshimchalar vergul qoʻyishga ishora qiladi?\n- Bogʻlovchisiz qoʻshma gapda ikki nuqta va tire qanday farqlanadi?\n\n## Amaliy topshiriq\n\nBogʻlangan, ergashgan va bogʻlovchisiz qoʻshma gapga bittadan misol tuzing. 4-sinf oʻquvchilari uchun «Gaplar nechta?» mashqini tayyorlang: oʻquvchilar har bir gapdagi kesimlarni topib, gap sodda yoki qoʻshma ekanini aniqlasin.\n\n## Koʻp uchraydigan xatolar\n\n- «chunki» oldidan vergulni tushirib qoldirish.\n- «-sa» qoʻshimchali ergash gapdan keyin vergul qoʻymaslik.\n- Bogʻlovchisiz qoʻshma gapda maʼnoga qaramasdan hamma joyda vergul qoʻyish.\n\n## Keyingi mavzu\n\nKeyingi boʻlimda matn va nutq madaniyati oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-09-05-Q01",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qoʻshma gapda qaysi soʻz oldidan vergul qoʻyiladi?",
+          "options": [
+            "chunki",
+            "uchun",
+            "kabi",
+            "sari"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 1,
+          "explanation": "«chunki» — ergashtiruvchi bogʻlovchi, undan oldin vergul qoʻyiladi: Darsga kelmadim, chunki kasal edim."
+        },
+        {
+          "code": "L-09-05-Q02",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "Vergul kerak boʻlgan joyga vergul yozing: Yomgʻir yogʻsa___ sayrga chiqmaymiz.",
+          "blanks": [
+            [
+              ","
+            ]
+          ],
+          "difficulty": 1,
+          "explanation": "«-sa» shart qoʻshimchasi bilan tugagan ergash gapdan keyin vergul qoʻyiladi."
+        },
+        {
+          "code": "L-09-05-Q03",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "Vergul kerak boʻlgan joyga vergul yozing: Bugun darsga kelmadim___ chunki kasal edim.",
+          "blanks": [
+            [
+              ","
+            ]
+          ],
+          "difficulty": 2,
+          "explanation": "«chunki» bogʻlovchisi oldidan vergul qoʻyiladi."
+        },
+        {
+          "code": "L-09-05-Q04",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Qoʻshma gap qismlarini bogʻlab turgan zidlov bogʻlovchisini belgilang.",
+          "markup": "Qor yogʻdi, *lekin* havo iliq edi.",
+          "difficulty": 2,
+          "explanation": "«lekin» — zidlov bogʻlovchisi, u «qor yogʻdi» va «havo iliq edi» qismlarini bogʻlaydi; undan oldin vergul qoʻyilgan."
+        },
+        {
+          "code": "L-09-05-Q05",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Bogʻlovchisiz qoʻshma gapdagi maʼnoviy munosabatni tinish belgisiga moslang.",
+          "pairs": [
+            [
+              "Qismlarda bir vaqtda yoki ketma-ket boʻlgan voqealar sanaladi",
+              "vergul"
+            ],
+            [
+              "Ikkinchi qism birinchi qismdagi fikrning sababini izohlaydi",
+              "ikki nuqta"
+            ],
+            [
+              "Ikkinchi qism birinchi qismdan kelib chiqadigan keskin natijani bildiradi",
+              "tire"
+            ]
+          ],
+          "distractors": [
+            "qoʻshtirnoq"
+          ],
+          "difficulty": 2,
+          "explanation": "Sanash — vergul; sabab yoki mazmun izohi — ikki nuqta; keskin natija — tire."
+        },
+        {
+          "code": "L-09-05-Q06",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "Kerakli tinish belgisini yozing (bogʻlovchisiz qoʻshma gap, ikkinchi qism sababni izohlaydi): Men xursandman___ ukam musobaqada gʻolib boʻldi.",
+          "blanks": [
+            [
+              ":"
+            ]
+          ],
+          "difficulty": 3,
+          "explanation": "Ikkinchi qism birinchi qismdagi xursandlik sababini izohlaydi, shuning uchun ikki nuqta qoʻyiladi."
+        },
+        {
+          "code": "L-09-05-Q07",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi gapda vergul toʻgʻri qoʻyilgan?",
+          "options": [
+            "Yomgʻir yogʻsa, sayrga chiqmaymiz.",
+            "Yomgʻir, yogʻsa sayrga chiqmaymiz.",
+            "Yomgʻir yogʻsa sayrga, chiqmaymiz.",
+            "Shuni bilingki mehnat, ortiqcha ketmaydi."
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 2,
+          "explanation": "Vergul «-sa» qoʻshimchali ergash gapdan keyin qoʻyiladi: Yomgʻir yogʻsa, sayrga chiqmaymiz. Qolgan gaplarda vergul notoʻgʻri joyda."
+        },
+        {
+          "code": "L-09-05-Q08",
+          "audience": "practice",
+          "kind": "text",
+          "prompt": "Gapni tinish belgilari bilan toʻgʻri yozing: shuni bilingki mehnat hech qachon ortiqcha ketmaydi",
+          "accepted": [
+            "Shuni bilingki, mehnat hech qachon ortiqcha ketmaydi.",
+            "Shuni bilingki, mehnat hech qachon ortiqcha ketmaydi"
+          ],
+          "difficulty": 3,
+          "explanation": "«-ki» yuklamasi bilan tugagan bosh gapdan (shuni bilingki) keyin vergul qoʻyiladi."
+        },
+        {
+          "code": "L-09-05-Q09",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Qaysi gaplar qoʻshma gap?",
+          "options": [
+            "Quyosh chiqdi, qushlar sayray boshladi.",
+            "Bogʻda olma, nok, uzum pishdi.",
+            "Qor yogʻdi, lekin havo iliq edi.",
+            "Aziz, bu yoqqa kel."
+          ],
+          "correct": [
+            0,
+            2
+          ],
+          "difficulty": 3,
+          "explanation": "1- va 3-gapda ikkitadan kesim (chiqdi, boshladi; yogʻdi, iliq edi) bor — qoʻshma gap. 2-gap uyushiq egali sodda gap, 4-gap undalmali sodda gap."
+        }
+      ],
+      "test": {
+        "code": "L-09-05-T01",
+        "title": "Mavzu testi: Qoʻshma gaplarda tinish belgilari",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-09-05-Q01",
+          "L-09-05-Q02",
+          "L-09-05-Q03",
+          "L-09-05-Q04",
+          "L-09-05-Q05",
+          "L-09-05-Q06",
+          "L-09-05-Q07",
+          "L-09-05-Q08",
+          "L-09-05-Q09"
         ]
       }
     }

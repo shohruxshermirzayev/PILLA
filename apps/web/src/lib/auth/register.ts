@@ -78,6 +78,7 @@ export async function registerAccount(
     p_birth_place: registration.birthPlace,
     p_email: registration.email,
     p_locale: registration.locale,
+    p_study_form: registration.studyForm,
   });
   if (!error) return succeed({ userId, username: registration.username });
 
@@ -96,6 +97,9 @@ export async function registerAccount(
     case "23503":
       // Tashqi kalit: tanlangan muassasa ma'lumotnomada yo'q.
       return fail("INVALID_INPUT", { fields: { institutionId: "invalid" } });
+    case "22023":
+      // Noma'lum ta'lim shakli: baza kodni tanimadi (server tekshiruvi bazadagi ro'yxatdan farq qiladi).
+      return fail("INVALID_INPUT", { fields: { studyForm: "invalid" } });
     case "23514":
       // Baza cheklovi: server tekshiruvi bazadagi qoidadan ortda qolgan. Qaysi maydon ekani aytilmaydi.
       logAuthError("register.constraint", { code: error.code, status });

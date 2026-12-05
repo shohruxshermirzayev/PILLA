@@ -20,6 +20,7 @@ def test_hech_narsa_berilmasa_xizmat_ishga_tushadi_lekin_tayyor_emas() -> None:
         "claude": "not_configured",
         "openai": "not_configured",
         "gemini": "not_configured",
+        "ollama": "not_configured",
     }
 
 

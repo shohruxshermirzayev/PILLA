@@ -1,0 +1,140 @@
+# PILLA — yakuniy mahsulotga tayyorlik (asosiy nazorat hujjati)
+
+> Egasi va ChatGPT nazoratchisi uchun. Har sessiyada yangilanadi; sessiya uzilsa ish shu hujjat va Git'dan davom etadi.
+> Holatlar: **COMPLETE** — ishlaydi, dalil bilan; **PARTIAL** — qisman; **MISSING** — yo'q; **BLOCKED** — tashqi kalit,
+> ekspert tasdig'i yoki egasi qarori kerak; **UNVERIFIED** — tekshirilmagan. Tasdiqlanmagan ish «tayyor» deb yozilmaydi.
+> Ustuvorlik: **U1** — yakuniy mahsulot uchun majburiy, **U2** — muhim, **U3** — keyinroq.
+
+**Yangilangan:** 2026-12-05 (sessiya: yakuniy tayyorlik, 1-kun, kechqurun).
+**Ish branchi:** `feat/scale-readiness` (`feat/a-practice-portfolio` ustida: P + I + L-1 + L-2 + A). `main`/`develop` ga merge yo'q.
+**Batafsil audit:** [PILLA-UMUMIY-AUDIT-2026-12-05.md](PILLA-UMUMIY-AUDIT-2026-12-05.md).
+
+## Hozirgi ish (navbat)
+
+| # | Ish | Holat |
+|---|---|---|
+| 1 | 2000 foydalanuvchi: yuklama sinovi (k6, sinov steki) | **o'lchandi** — [LOAD-TEST.md](LOAD-TEST.md): 3 nusxa, 300 VU — p95 232 ms, 0 % xato |
+| 2 | Admin foydalanuvchilar ro'yxati: sahifalash | **bajarildi** (`3b3e411`) |
+| 3 | Ichki chat: baza + veb + fayl + moderatsiya | **bajarildi** (`4aeb166`); xavfsizlik tuzatishlari `db3049c` (yashirilgan xabar faqat Admin'ga), `d4a9eee` (MFA sharti bazada) |
+| 4 | L-1 kontenti: 11 bo'lim × 5 mavzu (AI qoralama) | **bajarildi** (`bade59a`): 55 mavzu, 417 mashq; ekspert ro'yxati — [L1-EXPERT-REVIEW.md](L1-EXPERT-REVIEW.md) |
+| 5 | Ta'lim shakli (kunduzgi/kechki/sirtqi) | **bajarildi** (`ab35b55`) |
+| 6 | Admin: umumiy ko'rinish, audit jurnali, muassasalar | **bajarildi** (`93320b2`) |
+| 7 | AI mentor: lokal Ollama provayderi, orchestrator + auditor | agent ishlamoqda; keyin veb sahifa |
+| 8 | Bildirishnomalar markazi | **bajarildi** (`44716f1`, `d4a9eee`) |
+| 9 | L-2: tanlov va baholash interfeysi; sinov buyurtmasini qaytarish | agent ishlamoqda (baza funksiyalari bor edi, veb yo'q edi) |
+| 10 | Zaxira va tiklash skripti + sinov | **bajarildi** (`5a786da`): sinov stekida 78 jadval, 28 403 qator mos, tiklash 7 s |
+| 11 | Push `feat/scale-readiness`, CI, lokal preview'ga qo'shish, asosiy lokal bazaga migratsiyalar (zaxiradan keyin), brauzerda rollar bo'yicha tekshiruv | navbatda |
+
+## 3.1. Foydalanuvchilar va ro'yxatdan o'tish
+
+| Talab | Holat | Dalil | Yetishmaydi | U | Reja |
+|---|---|---|---|---|---|
+| Ism, familiya, otasining ismi, muassasa, fakultet, yo'nalish, kurs, guruh, telefon; tug'ilgan sana/joy ixtiyoriy | COMPLETE | `lib/auth/registration-schema.ts`, `auth.spec.ts` | — | — | — |
+| Kunduzgi / kechki / sirtqi ta'lim shakli | COMPLETE | `20261207110000_profile_study_form.sql` (CHECK, `create_registration`/`resubmit_registration`), forma maydoni (majburiy), Admin arizalar sahifasi; PGlite + unit + `auth.spec.ts` | — | — | — |
+| Validatsiya | COMPLETE | zod sxemasi, unit testlar | — | — | — |
+| Takroriy hisobning oldini olish | COMPLETE | `profiles` da `username`, `phone`, `email` UNIQUE | — | — | — |
+| Xavfsiz autentifikatsiya | COMPLETE | HttpOnly seans, bazadagi urinishlar chegarasi, seansga bog'liq kirish, ixtiyoriy TOTP | Admin uchun TOTP majburiy emas (D-67) | U2 | egasi qarori |
+| Login va parolni tiklash | PARTIAL | `/recover`: Admin bergan bir martalik kod; email orqali tiklash kodi bor, SMTP yo'q | SMS/email jo'natish | BLOCKED | SMTP (B-06), SMS provayder |
+| Admin yordamida tiklash | COMPLETE | Admin → Foydalanuvchilar → «Tiklash kodi» | — | — | — |
+| Foydalanuvchilarni boshqarish, rollar, bloklash | COMPLETE | `/admin/users` (sahifalash, 50 tadan), `admin.spec.ts` | — | — | — |
+
+## 3.2. Admin panel
+
+| Talab | Holat | Dalil | Yetishmaydi | U |
+|---|---|---|---|---|
+| Talabalarni ko'rish va boshqarish | PARTIAL | `/admin/users` (qidiruv, holat, rollar, sahifalash, «Xabar yozish») | guruh/kurs bo'yicha filtr | U2 |
+| OTM, fakultet, yo'nalish, kurs, guruhlarni boshqarish | PARTIAL | `/admin/institutions`: qo'shish (4 til), tahrirlash, arxivlash/qaytarish, takroriy nom rad etiladi; `admin-console.spec.ts` | fakultet/guruh hozircha erkin matn (ma'lumotnoma yo'q) | U2 |
+| Faollik va yutuqlar statistikasi | COMPLETE | `/admin/overview` (`admin_overview()`): foydalanuvchilar holat/rol bo'yicha, 7 kunlik yangi/faol, 14 kunlik faollik (jadval bilan), top-10 muassasa; modul sahifalari alohida | — | — |
+| P, I, L-1, L-2, A natijalari | COMPLETE | `/admin/overview` — beshala modul + chat bitta sahifada; haqiqiy va sinov buyurtmalari alohida | — | — |
+| Portfolio va loyihalar moderatsiyasi | COMPLETE | `/admin/portfolio`, `/projects/manage` | — | — |
+| Foydalanuvchilar bilan muloqot | COMPLETE | `/messages` (3.8 ga qarang), Admin foydalanuvchiga o'zi yoza oladi | — | — |
+| Amaliyot jarayonini boshqarish | COMPLETE | `/practice/manage` | — | — |
+| Kontentni boshqarish | PARTIAL | P, L-1 boshqaruvi; L-1 Expert qoralama → Admin nashr | ekspert tasdig'i jarayoni L-1 da alohida belgisiz | U2 |
+| AI funksiyalarini boshqarish va monitoring | MISSING | AI ulanmagan | AI holati sahifasi | U2 |
+| Audit va tizim jurnallari | COMPLETE | `/admin/audit` (`audit_logs_masked`, amal bo'yicha filtr, keyset sahifalash) | tizim (server) jurnallari — hosting bilan | U3 |
+
+## 3.3–3.7. Modullar
+
+| Modul | Holat | Dalil | Yetishmaydi | U |
+|---|---|---|---|---|
+| P — Pedagogik kuzatuv | COMPLETE (kontent BLOCKED) | baza 30, unit 37, e2e 7, brauzer 17 test | videoga savollar, talabaning o'z videosi; xarita/rubrika ekspert tasdig'i (BLOCKED) | U2 |
+| I — Fanlararo integratsiya | PARTIAL | baza 10, unit 5, brauzer 8 | rubrika (D-63, BLOCKED), fayl ilovalari, AI yordam | U2 |
+| L-1 — Lingvistika | PARTIAL (kontent ekspertda BLOCKED) | baza 26, unit 40, brauzer 12; 11 bo'lim × 5 mavzu, 417 mashq (`bade59a`; 2–5-mavzular AI qoralama, faqat qoralama sifatida import qilinadi) | ekspert tasdig'i ([L1-EXPERT-REVIEW.md](L1-EXPERT-REVIEW.md)), umumiy imtihon, Milliy sertifikat simulyatori (BLOCKED: rasmiy format va BMBA ruxsati), yozma javob | U1 |
+| L-2 — Loyihalar | PARTIAL | baza 27, unit 15, e2e 5, brauzer 2 | tanlov/baholash interfeysi, refund interfeysi; Click/Payme (BLOCKED, B-09) | U2 |
+| A — Amaliyot va portfolio | COMPLETE (mezonlar BLOCKED) | baza 54, unit 21, brauzer 1 to'liq oqim; CI 201–204 | 9 mezonni kafedra tasdiqlashi (BLOCKED) | — |
+
+To'lov: sinov rejimi uch shart bilan qulflangan; haqiqiy to'lov provayderi ulanmagan va soxtalashtirilmaydi.
+
+## 3.8. Ichki chat
+
+| Talab | Holat | Dalil |
+|---|---|---|
+| Xabar yuborish/qabul qilish, tarix, o'qilgan/o'qilmagan, fayl (PDF/rasm/hujjat, ≤10 MiB, ichi tekshiriladi), suhbatni yopish/qayta ochish, Admin javoblari va moderatsiyasi (sabab bilan yashirish), spam chegarasi, begona foydalanuvchi uchun 404 | COMPLETE | `4aeb166`: `20261207100000_internal_chat.sql`, `internal-chat.test.ts` (12 test), `chat.spec.ts` (brauzer, 360 px × 4 til, axe) |
+| Yashirilgan xabar matni va fayli API orqali ham faqat Admin'ga | COMPLETE (commit navbatda) | xavfsizlik ko'rigi topilmasi (MEDIUM) tuzatildi: RLS + `ch_hidden_messages` (egasi faqat belgini ko'radi) |
+| Bildirishnomalar | COMPLETE | chat: o'qilmaganlar soni; umumiy markaz `/notifications` (audit jurnalidan: P, I, L-2, A qarorlari, ro'yxat, taklif, Expert biriktirish) |
+
+Bu Telegram integratsiyasi emas: Telegram'ga o'xshash ichki chat.
+
+Texnologiya qarori: brauzerda Supabase mijozi yo'q (xavfsizlik qarori, seans HttpOnly cookie'da) — shuning uchun Realtime o'rniga
+server orqali qisqa so'rov (polling, faqat sahifa ko'rinib turganda). 2000 foydalanuvchida bu yuklama kichik (o'lchanadi).
+
+## 4. AI mentor (Multi-Agent)
+
+| Talab | Holat | Dalil | Reja |
+|---|---|---|---|
+| Provayder adapteri, timeout, retry, fallback, log, byudjet | COMPLETE (xizmatda) | `apps/ai` (FastAPI), 281 pytest | — |
+| Real provayder bilan funksional sinov | MISSING → mumkin | kompyuterda bepul lokal Ollama (`qwen3.5:9b`) bor | Ollama adapteri, haqiqiy sinov |
+| 9 agent, orchestrator, auditor, 2 tuzatish sikli | MISSING | faqat `tasks.py` da 8 vazifa turi | orchestrator + auditor, agent marshrutlash |
+| Veb interfeys (AI mentor sahifasi) | MISSING | `lib/ai/signing.ts` faqat imzo | sahifa, AI mavjud bo'lmasa ham ishlaydi |
+| Multimodal (rasm, hujjat, audio, video) | MISSING | — | U3: hujjat matni; rasm — model imkoniyatiga qarab |
+| AI rasmiy baho qo'ymaydi | COMPLETE | `official: false` (xizmat), A da CHECK | — |
+| Pulli provayder | BLOCKED | egasi qarori (B-07) | — |
+
+## 5–6. Yagona tajriba, tillar, interfeys
+
+| Talab | Holat | Izoh |
+|---|---|---|
+| Bitta hisob bilan barcha modullar | COMPLETE | `/app` bosh sahifasi, beshala modul ochiq |
+| Shaxsiy dashboard va umumiy progress | PARTIAL | modul kartochkalari bor; modullar bo'yicha progress yo'q (U1) |
+| Yagona portfolio | COMPLETE | A portfoliosi P/I/L-1/L-2 ishlarini yig'adi |
+| Bildirishnomalar | COMPLETE | `/notifications` + sarlavhada qo'ng'iroq; `notifications.spec.ts` (360 px × 4 til, axe) |
+| 4 til | COMPLETE | `i18n:check` — 2466 kalit × 4 til |
+| 360 px, axe | COMPLETE | brauzer testlari (har modul) |
+
+## 7. 2000 foydalanuvchi
+
+| Talab | Holat | Dalil |
+|---|---|---|
+| Yuklama sinovi | **o'lchandi: 1 nusxa 150 VU — p95 207–295 ms; 3 nusxa 300 VU — p95 232 ms, 133 so'rov/s, 0 % xato. 2000 bir vaqtdagi foydalanuvchiga tayyor deb aytilmaydi (production'da qayta o'lchash)** | [LOAD-TEST.md](LOAD-TEST.md) |
+| Indekslar | COMPLETE (issiq yo'llar) | audit; `20261207090000_practice_review_perf.sql` (A ko'rib chiqish navbati) |
+| Pagination | PARTIAL | Admin foydalanuvchilar, audit jurnali, chat ro'yxati — tayyor; boshqa ro'yxatlar bitta talaba doirasida |
+| Rate limit | PARTIAL | kirish — bazada; modullar — jarayon xotirasida; chat — bazada |
+| Kesh, background jobs, AI navbati, xatolar kuzatuvi | MISSING | U2 |
+| Zaxira va tiklash | PARTIAL | `tools/backup/` skriptlari + tiklash mashqi (sinov steki, 7 s); serverda cron va WAL arxivi — server bilan (BLOCKED) |
+
+## 8. Xavfsizlik
+
+Batafsil: auditning 8-bo'limi. Critical/High topilma yo'q. Bu sessiyadagi avtomatik xavfsizlik ko'rigi 2 ta MEDIUM topdi —
+ikkalasi tuzatildi va test bilan yopildi: chat yashirilgan xabari API orqali egasiga ko'rinardi (`db3049c`); chat va
+bildirishnomalarda baza MFA shartini tekshirmasdi (`d4a9eee`). Bog'liqliklar: `pnpm audit --prod` — critical/high yo'q,
+2 moderate faqat ishlab chiqish vositasida; Dependabot sozlandi (`1b67c5f`, `main`ga tushgach ishlaydi).
+Ochiq: CSP `unsafe-inline`, antivirus/EXIF yo'q, rozilik matni (yurist), saqlash muddati tozalashi rejalashtirilmagan.
+
+## Tashqi to'siqlar (BLOCKED) — egasi yoki tashqi tomon
+
+- Server, domen, SMTP, SMS; Click/Payme shartnomalari va kalitlari; pulli AI kaliti va byudjeti.
+- Kafedra ekspertlari: P xaritasi/rubrikasi, A 9 mezoni, I rubrikasi, L-1 kontenti tasdig'i.
+- Milliy sertifikat: rasmiy format va BMBA ruxsati.
+- Huquqiy matnlar: maxfiylik, rozilik, voyaga yetmaganlar videosi, ommaviy oferta.
+
+## Jurnal
+
+- 2026-12-05: A yakunlandi (CI 201–203), preview push (`cc59f06`), umumiy audit (CI 204). Yuklama sinovi jihozlari
+  (`tools/load`), 2000 talaba bilan birinchi o'lchov. Admin sahifalash. Chat bazasi. L-1 kontenti boshlandi.
+- 2026-12-05 (kechqurun): `3b3e411` yuklama + A indeksi; `4aeb166` ichki chat; `ab35b55` ta'lim shakli; `93320b2` Admin
+  umumiy ko'rinish/audit/muassasalar; `bade59a` L-1 kontenti (55 mavzu, AI qoralama). Xavfsizlik ko'rigi: chat RLS
+  tuzatildi. To'liq brauzer sinovida topildi: sarlavhadagi o'qilmaganlar soni har sahifada so'ralib, tez yurganda 429
+  berardi — tab ichida 30 s kesh bilan tuzatildi.
+- 2026-12-05 (tun): `f1d44af` L kontent testi (5 mavzu), `5a786da` zaxira/tiklash, `1b67c5f` Dependabot, `dc30129` sxema
+  hujjati, `44716f1` bildirishnomalar markazi, `d4a9eee` MFA sharti bazada + sarlavha 768 px. To'liq brauzer sinovi
+  (iso): 95/100 o'tdi, 2 yiqilgan va 2 ishga tushmagan test tuzatildi va qayta o'tdi.
