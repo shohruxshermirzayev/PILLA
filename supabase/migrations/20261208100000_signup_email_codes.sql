@@ -84,12 +84,9 @@ begin
     return;
   end if;
 
-  if exists (select 1 from public.profiles p where p.email = v_email) then
-    return query select 'taken'::text, null::text, null::integer;
-    return;
-  end if;
-
   -- Bir email uchun so'rovlar navbat bilan: parallel so'rovlar cheklovni chetlab o'tmasin.
+  -- Cheklov band emailga ham bir xil qo'llanadi (pastda): aks holda band manzilga cheksiz xat yuborish va
+  -- «cheklov ishlamadi» belgisidan email ro'yxatda borligini bilish mumkin edi.
   perform pg_advisory_xact_lock(hashtextextended('signup_email:' || v_email, 0));
 
   select max(c.created_at), count(*) filter (where c.created_at > now() - interval '1 hour')
@@ -108,9 +105,18 @@ begin
     return;
   end if;
 
-  -- Avvalgi faol kodlar yopiladi: amal qiladigani faqat oxirgisi.
+  -- Band email: kod berilmaydi, lekin so'rov cheklov hisobiga yoziladi (ishlatib bo'lmaydigan, darhol yopilgan yozuv).
+  if exists (select 1 from public.profiles p where p.email = v_email) then
+    insert into private.signup_email_codes (id, email, code_hash, expires_at, revoked_at)
+    values (v_id, v_email, encode(sha256(convert_to(v_id::text || ':' || gen_random_uuid()::text, 'UTF8')), 'hex'), now() + interval '10 minutes', now());
+    return query select 'taken'::text, null::text, null::integer;
+    return;
+  end if;
+
+  -- Avvalgi tasdiqlanmagan kodlar yopiladi: amal qiladigani faqat oxirgisi. Tasdiqlangan (chipta berilgan) yozuvga
+  -- tegilmaydi — begona odam emailni bilgani bilan egasining boshlangan ro'yxatdan o'tishini bekor qila olmaydi.
   update private.signup_email_codes c set revoked_at = now()
-  where c.email = v_email and c.used_at is null and c.revoked_at is null;
+  where c.email = v_email and c.used_at is null and c.revoked_at is null and c.verified_at is null;
 
   -- 6 xonali kod: tasodifiy UUID ning 48 biti (kriptografik generator) → 000000–999999.
   v_code := lpad((('x' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 12))::bit(48)::bigint % 1000000)::text, 6, '0');

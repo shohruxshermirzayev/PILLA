@@ -115,6 +115,24 @@ describe("ro'yxatdan o'tish: email kodi", () => {
     expect(await issue(taken)).toEqual({ status: 'taken', code: null, retry_after: null });
   });
 
+  it("band email ham bir xil cheklanadi (60 soniya, soatiga 5): xat yog'dirib bo'lmaydi, javobdan email borligi bilinmaydi", async () => {
+    const taken = email();
+    const owner = await createProfile(db, { status: 'active' });
+    await db.query('update public.profiles set email = lower($2) where id = $1', [owner, taken]);
+    expect((await issue(taken)).status).toBe('taken');
+    const again = await issue(taken);
+    expect(again.status).toBe('throttled');
+    expect(again.retry_after).toBeGreaterThan(0);
+    for (let index = 0; index < 4; index += 1) {
+      await age(taken, 61);
+      expect((await issue(taken)).status).toBe('taken');
+    }
+    await age(taken, 61);
+    expect((await issue(taken)).status).toBe('throttled');
+    // Band email yozuvlari kod sifatida ishlamaydi.
+    expect((await verify(taken, '000000')).status).not.toBe('ok');
+  });
+
   it('qayta yuborish 60 soniyadan keyin; soatiga 5 ta; yangi kod eskisini yopadi', async () => {
     const address = email();
     const first = await issue(address);
@@ -165,6 +183,16 @@ describe("ro'yxatdan o'tish: email kodi", () => {
     expect(ok.ticket).toMatch(/^[0-9a-f]{64}$/);
     expect(await ticketEmail(ok.ticket!)).toBe(address.toLowerCase());
     expect((await verify(address, issued.code!)).status).toBe('expired');
+  });
+
+  it("yangi kod so'rovi allaqachon berilgan chiptani bekor qilmaydi (begona odam ro'yxatdan o'tishni to'xtata olmaydi)", async () => {
+    const address = email();
+    const issued = await issue(address);
+    const { ticket } = await verify(address, issued.code!);
+    await age(address, 61);
+    expect((await issue(address)).status).toBe('sent');
+    expect(await ticketEmail(ticket!)).toBe(address.toLowerCase());
+    await register(ticket);
   });
 
   it("ariza chiptani iste'mol qiladi: email tasdiqlangan holda yoziladi; chipta ikkinchi marta, eskirgan yoki soxta — PL001", async () => {
