@@ -1,0 +1,70 @@
+{
+  "section": "morphemics",
+  "number": "05",
+  "note": "AI qoralama (source_type: ai). Ekspert tekshiruvi va Admin tasdigʻisiz nashr qilinmaydi; importer faqat qoralama yaratadi.",
+  "topics": [
+    {
+      "code": "L-05-01",
+      "position": 1,
+      "title": "Soʻz tarkibi: oʻzak va qoʻshimchalar",
+      "objective": "Talaba soʻzni oʻzak va qoʻshimchalarga ajrata oladi, soʻz yasovchi va shakl yasovchi qoʻshimchalarni farqlaydi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nSoʻz tarkibini tahlil qilish imloni ham, soʻz maʼnosini ham tushunishga yordam beradi.\n\n## Nazariya\n\nOʻzak — soʻzning asosiy leksik maʼno anglatadigan, boshqa qismlarga boʻlinmaydigan qismi: gul, ish, kitob. Qoʻshimchalar oʻzakka qoʻshiladi.\n\nSoʻz yasovchi qoʻshimcha yangi maʼnoli soʻz hosil qiladi: gul — gulzor, ish — ishchi. Shakl yasovchi qoʻshimcha soʻzning shaklini oʻzgartiradi, yangi soʻz yasamaydi: kitob — kitoblar, kitobni. Ayrim darsliklarda shakl yasovchi qoʻshimchalar yana ichki turlarga ajratiladi.\n\n## Qoidalar va misollar\n\n| Soʻz | Oʻzak | Qoʻshimchalar |\n|---|---|---|\n| gulzorlar | gul | -zor (soʻz yasovchi), -lar (shakl yasovchi) |\n| ishchiga | ish | -chi (soʻz yasovchi), -ga (shakl yasovchi) |\n\n1. Soʻzning maʼnosini aniqlang.\n2. Maʼno saqlanib qoladigan eng qisqa qismni — oʻzakni toping.\n3. Qolgan qismlarni tartib bilan ajrating va vazifasini aniqlang.\n\n> gulzorlarimizda: gul + zor + lar + imiz + da.\n\n## Tekshiruv savollari\n\n- Oʻzak qanday aniqlanadi?\n- Soʻz yasovchi va shakl yasovchi qoʻshimchaning farqi nimada?\n\n## Amaliy topshiriq\n\n3-sinf darsligidagi bitta matndan beshta soʻzni tarkibiga koʻra tahlil qiling.\n\n## Koʻp uchraydigan xatolar\n\n- Oʻzakni notoʻgʻri ajratish: «gulz-or».\n- Koʻplik qoʻshimchasi -lar ni soʻz yasovchi deb hisoblash.\n\n## Keyingi mavzu\n\nKeyingi boʻlimda soʻz yasalish usullari oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-05-01-Q01",
+          "audience": "practice",
+          "kind": "ordering",
+          "prompt": "«Gulzorlarimizda» soʻzining qismlarini tartib bilan joylashtiring.",
+          "items": [
+            "gul",
+            "zor",
+            "lar",
+            "imiz",
+            "da"
+          ],
+          "difficulty": 2,
+          "explanation": "Avval oʻzak (gul), keyin soʻz yasovchi (-zor), soʻng shakl yasovchi qoʻshimchalar: -lar, -imiz, -da."
+        },
+        {
+          "code": "L-05-01-Q02",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "«Ishchi» soʻzidagi -chi qanday qoʻshimcha?",
+          "options": [
+            "soʻz yasovchi",
+            "shakl yasovchi",
+            "oʻzak",
+            "koʻplik qoʻshimchasi"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 1,
+          "explanation": "-chi yangi maʼnoli soʻz (ish bajaruvchi kishi) yasaydi."
+        },
+        {
+          "code": "L-05-01-Q03",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Soʻz yasovchi qoʻshimcha olgan soʻzlarni belgilang.",
+          "markup": "*gulzor* kitoblar *ishchi* bordi",
+          "difficulty": 2,
+          "explanation": "Gulzor (-zor), ishchi (-chi) — yasalgan soʻzlar. Kitoblar (-lar), bordi (-di) — shakl yasovchi qoʻshimchalar."
+        }
+      ],
+      "test": {
+        "code": "L-05-01-T01",
+        "title": "Mavzu testi: Soʻz tarkibi: oʻzak va qoʻshimchalar",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-05-01-Q01",
+          "L-05-01-Q02",
+          "L-05-01-Q03"
+        ]
+      }
+    }
+  ]
+}

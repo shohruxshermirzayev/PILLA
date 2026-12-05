@@ -45,7 +45,18 @@ async function Account({ params }: { params: PageProps<"/[locale]/app">["params"
   if (view.kind === "signed_out") redirect(getPathname({ href: "/login", locale }));
   if (view.kind === "unavailable") return <StatusPanel tone="stopped" title={t("metaTitle")} body={t("unavailable")} />;
   if (view.kind === "missing_profile") {
-    return <StatusPanel tone="stopped" title={t("missingProfile.title")} body={t("missingProfile.body")} />;
+    return (
+      <StatusPanel tone="stopped" title={t("missingProfile.title")} body={t("missingProfile.body")}>
+        <SignInAgain locale={locale} label={t("signInAgain")} />
+      </StatusPanel>
+    );
+  }
+  if (view.kind === "stale_session") {
+    return (
+      <StatusPanel tone="stopped" title={t("staleSession.title")} body={t("staleSession.body")}>
+        <SignInAgain locale={locale} label={t("signInAgain")} />
+      </StatusPanel>
+    );
   }
 
   const { profile, review, roles, institutionLabel, mfa } = view;
@@ -121,4 +132,23 @@ function resubmissionDefaults(profile: AccountProfile): Record<string, string> {
     birthDate: profile.birthDate ?? "",
     birthPlace: profile.birthPlace ?? "",
   };
+}
+
+/**
+ * Seansni yopib, qayta kirishga yo'naltiradi: oddiy forma (`POST /api/auth/logout`) — cookie'lar server javobida
+ * o'chiriladi (Auth javob bermasa ham), sahifa to'liq qayta yuklanadi. Server komponenti cookie yoza olmaydi,
+ * shuning uchun seans avtomatik emas, foydalanuvchi tugmasi bilan yopiladi.
+ */
+function SignInAgain({ locale, label }: { locale: Locale; label: string }) {
+  return (
+    <form action="/api/auth/logout" method="post">
+      <input type="hidden" name="locale" value={locale} />
+      <button
+        type="submit"
+        className="mt-6 inline-flex h-12 items-center rounded-full bg-primary px-6 font-medium text-primary-fg transition-colors duration-150 hover:bg-primary-hover"
+      >
+        {label}
+      </button>
+    </form>
+  );
 }

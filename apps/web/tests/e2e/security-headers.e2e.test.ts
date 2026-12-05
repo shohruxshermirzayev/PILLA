@@ -39,6 +39,8 @@ describe("xavfsizlik sarlavhalari", () => {
     expect(directives["default-src"]).toBe("'self'");
     expect(directives["script-src"]).toBe("'self' 'unsafe-inline'");
     expect(directives["connect-src"]).toBe("'self'");
+    // P moduli videosi o'z serverimizdan; tanlangan faylning davomiyligini o'qish uchun blob:.
+    expect(directives["media-src"]).toBe("'self' blob:");
     expect(directives["object-src"]).toBe("'none'");
     expect(directives["frame-ancestors"]).toBe("'none'");
     expect(directives["form-action"]).toBe("'self'");

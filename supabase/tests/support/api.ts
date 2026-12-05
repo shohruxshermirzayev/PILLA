@@ -1,5 +1,6 @@
 import { createHmac } from 'node:crypto';
 import type pg from 'pg';
+import { assertSafeTestTarget } from './target-guard.js';
 
 /**
  * Ishlab turgan Supabase to'plamiga HTTP so'rovlar (REST API va Auth) — faqat to'liq yo'lda.
@@ -17,6 +18,8 @@ export interface ApiConfig {
 }
 
 export function apiConfig(): ApiConfig | null {
+  // Asosiy yoki tashqi bazaga yozuvchi testlar boshlanmaydi (fail-closed, target-guard.ts).
+  assertSafeTestTarget();
   const url = process.env.SUPABASE_API_URL;
   const publicKey = process.env.SUPABASE_PUBLISHABLE_KEY;
   const secretKey = process.env.SUPABASE_SECRET_KEY;
@@ -170,6 +173,36 @@ export const CLEANUP_STEPS: readonly CleanupStep[] = [
     guarded: false,
     sql: 'delete from public.expert_assignments where expert_id = any($1::uuid[]) or assigned_by = any($1::uuid[]) or revoked_by = any($1::uuid[])',
   },
+  // I moduli: talaba rejalari va ko'rib chiquvchi belgisi (profilga bog'langan).
+  // Versiyalar rejaga bog'langan (cascade); ko'rib chiquvchi belgisi profilga — avval shu.
+  { table: 'public.il_lesson_versions', optional: true, guarded: false, sql: 'delete from public.il_lesson_versions where reviewed_by = any($1::uuid[])' },
+  { table: 'public.il_lessons', optional: true, guarded: false, sql: 'delete from public.il_lessons where author_id = any($1::uuid[]) or reviewed_by = any($1::uuid[])' },
+  // L moduli, sinovlar (L-2): javoblar → urinishlar → savollar → sinovlar (tashqi kalitlar tartibida).
+  {
+    table: 'public.lg_test_answers',
+    optional: true,
+    guarded: false,
+    sql: 'delete from public.lg_test_answers where attempt_id in (select a.id from public.lg_test_attempts a where a.student_id = any($1::uuid[]) or a.test_id in (select t.id from public.lg_tests t where t.created_by = any($1::uuid[]) or t.updated_by = any($1::uuid[]) or t.published_by = any($1::uuid[]))) or exercise_id in (select id from public.lg_exercises where created_by = any($1::uuid[]) or updated_by = any($1::uuid[]) or published_by = any($1::uuid[]))',
+  },
+  {
+    table: 'public.lg_test_attempts',
+    optional: true,
+    guarded: false,
+    sql: 'delete from public.lg_test_attempts where student_id = any($1::uuid[]) or test_id in (select t.id from public.lg_tests t where t.created_by = any($1::uuid[]) or t.updated_by = any($1::uuid[]) or t.published_by = any($1::uuid[]))',
+  },
+  {
+    table: 'public.lg_test_items',
+    optional: true,
+    guarded: false,
+    sql: 'delete from public.lg_test_items where test_id in (select t.id from public.lg_tests t where t.created_by = any($1::uuid[]) or t.updated_by = any($1::uuid[]) or t.published_by = any($1::uuid[])) or exercise_id in (select id from public.lg_exercises where created_by = any($1::uuid[]) or updated_by = any($1::uuid[]) or published_by = any($1::uuid[]))',
+  },
+  { table: 'public.lg_tests', optional: true, guarded: false, sql: 'delete from public.lg_tests where created_by = any($1::uuid[]) or updated_by = any($1::uuid[]) or published_by = any($1::uuid[])' },
+  // L-3: o'qish progressi (talaba yoki ma'ruza muallifi bo'yicha).
+  { table: 'public.lg_lecture_progress', optional: true, guarded: false, sql: 'delete from public.lg_lecture_progress where student_id = any($1::uuid[]) or lecture_id in (select id from public.lg_lectures where created_by = any($1::uuid[]) or updated_by = any($1::uuid[]) or published_by = any($1::uuid[]))' },
+  // L moduli: talaba javoblari, so'ng muallif/nashr qilgan profilga bog'langan ma'ruza va mashqlar (kalitlar cascade).
+  { table: 'public.lg_attempts', optional: true, guarded: false, sql: 'delete from public.lg_attempts where student_id = any($1::uuid[]) or exercise_id in (select id from public.lg_exercises where created_by = any($1::uuid[]) or updated_by = any($1::uuid[]) or published_by = any($1::uuid[]))' },
+  { table: 'public.lg_exercises', optional: true, guarded: false, sql: 'delete from public.lg_exercises where created_by = any($1::uuid[]) or updated_by = any($1::uuid[]) or published_by = any($1::uuid[])' },
+  { table: 'public.lg_lectures', optional: true, guarded: false, sql: 'delete from public.lg_lectures where created_by = any($1::uuid[]) or updated_by = any($1::uuid[]) or published_by = any($1::uuid[])' },
   {
     table: 'public.school_evaluations',
     optional: true,
@@ -188,6 +221,33 @@ export const CLEANUP_STEPS: readonly CleanupStep[] = [
     guarded: true,
     sql: 'delete from public.user_roles where user_id = any($1::uuid[]) or granted_by = any($1::uuid[]) or revoked_by = any($1::uuid[])',
   },
+  // P moduli: sinov hisoblarining kuzatuvlari (va ular yaratgan darslardagi barcha ishlar), darslari va versiyalari.
+  {
+    table: 'public.po_reviews',
+    optional: true,
+    guarded: false,
+    sql: 'delete from public.po_reviews where reviewer_id = any($1::uuid[]) or submission_id in (select s.id from public.po_submissions s where s.observation_id in (select o.id from public.po_observations o join public.po_lessons l on l.id = o.lesson_id where o.student_id = any($1::uuid[]) or l.created_by = any($1::uuid[])))',
+  },
+  { table: 'public.po_submissions', optional: true, guarded: false, sql: 'delete from public.po_submissions where observation_id in (select o.id from public.po_observations o join public.po_lessons l on l.id = o.lesson_id where o.student_id = any($1::uuid[]) or l.created_by = any($1::uuid[]))' },
+  { table: 'public.po_notes', optional: true, guarded: false, sql: 'delete from public.po_notes where observation_id in (select o.id from public.po_observations o join public.po_lessons l on l.id = o.lesson_id where o.student_id = any($1::uuid[]) or l.created_by = any($1::uuid[]))' },
+  { table: 'public.po_observations', optional: true, guarded: false, sql: 'delete from public.po_observations where id in (select o.id from public.po_observations o join public.po_lessons l on l.id = o.lesson_id where o.student_id = any($1::uuid[]) or l.created_by = any($1::uuid[]))' },
+  { table: 'public.po_lessons', optional: true, guarded: false, sql: 'delete from public.po_lessons where created_by = any($1::uuid[])' },
+  {
+    table: 'public.po_maps',
+    optional: true,
+    guarded: false,
+    sql: 'delete from public.po_maps m where m.created_by = any($1::uuid[]) and not exists (select 1 from public.po_lessons l where l.map_id = m.id) and not exists (select 1 from public.po_submissions s where s.map_id = m.id)',
+  },
+  { table: 'public.po_maps', optional: true, guarded: false, sql: 'update public.po_maps set created_by = null where created_by = any($1::uuid[])' },
+  { table: 'public.po_maps', optional: true, guarded: false, sql: 'update public.po_maps set approved_by = null where approved_by = any($1::uuid[])' },
+  {
+    table: 'public.po_rubrics',
+    optional: true,
+    guarded: false,
+    sql: 'delete from public.po_rubrics r where r.created_by = any($1::uuid[]) and not exists (select 1 from public.po_lessons l where l.rubric_id = r.id) and not exists (select 1 from public.po_submissions s where s.rubric_id = r.id)',
+  },
+  { table: 'public.po_rubrics', optional: true, guarded: false, sql: 'update public.po_rubrics set created_by = null where created_by = any($1::uuid[])' },
+  { table: 'public.po_rubrics', optional: true, guarded: false, sql: 'update public.po_rubrics set approved_by = null where approved_by = any($1::uuid[])' },
   { table: 'public.profiles', optional: false, guarded: true, sql: 'delete from public.profiles where id = any($1::uuid[])' },
 ];
 

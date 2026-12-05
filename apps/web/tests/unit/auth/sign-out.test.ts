@@ -1,7 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearSessionCookies, signOut } from "@/lib/auth/sign-out";
-import { isSessionCookie, SESSION_COOKIE_NAME, sessionCookieOptions } from "@/lib/supabase/session-cookie";
+import { EnvironmentError } from "@/lib/env";
+import { isSessionCookie, SESSION_COOKIE_NAME, sessionCookieName, sessionCookieOptions } from "@/lib/supabase/session-cookie";
 
 /** Xotiradagi cookie ombori: yozilgan har bir cookie sozlamasi bilan saqlanadi. */
 const memoryCookies = (initial: Record<string, string>) => {
@@ -64,6 +65,32 @@ describe("seans cookie'si", () => {
       vi.stubEnv("NODE_ENV", "development");
       expect(sessionCookieOptions().secure).toBe(false);
     });
+  });
+});
+
+describe("seans cookie'si doirasi (lokal va sinov muhitlarini ajratish)", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("doira berilmasa — standart nom (asosiy muhit va mavjud seanslar o'zgarmaydi)", () => {
+    vi.stubEnv("SESSION_COOKIE_SCOPE", "");
+    expect(sessionCookieName()).toBe("pilla-session");
+    expect(sessionCookieOptions().name).toBe("pilla-session");
+  });
+
+  it("doira `iso` — `pilla-iso-session`; asosiy muhit cookie'lari bu muhitniki emas va aksincha", () => {
+    vi.stubEnv("SESSION_COOKIE_SCOPE", "iso");
+    expect(sessionCookieName()).toBe("pilla-iso-session");
+    expect(sessionCookieOptions().name).toBe("pilla-iso-session");
+    for (const name of ["pilla-iso-session", "pilla-iso-session.0", "pilla-iso-session-code-verifier"]) expect(isSessionCookie(name), name).toBe(true);
+    for (const name of ["pilla-session", "pilla-session.0", "pilla-session-code-verifier"]) expect(isSessionCookie(name), name).toBe(false);
+
+    vi.stubEnv("SESSION_COOKIE_SCOPE", "");
+    for (const name of ["pilla-iso-session", "pilla-iso-session.0"]) expect(isSessionCookie(name), name).toBe(false);
+  });
+
+  it.each(["ISO", "iso-test", "a".repeat(17), "../x", "iso session"])("noto'g'ri doira (%j) — jim e'tiborsiz qoldirilmaydi, xato", (scope) => {
+    vi.stubEnv("SESSION_COOKIE_SCOPE", scope);
+    expect(() => sessionCookieName()).toThrowError(EnvironmentError);
   });
 });
 

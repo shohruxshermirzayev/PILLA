@@ -45,6 +45,29 @@ describe('sinov hisoblarini tozalash', () => {
     expect(await db.query('select 1 from public.audit_logs where actor_id = $1', [id])).toEqual([]);
   });
 
+  it("P moduli: sinov Admini yaratgan dars, talabaning kuzatuvi, qaydi, topshirishi va bahosi birga o'chadi; boshqalar qoladi", async () => {
+    const admin = await createProfile(db, { status: 'active' });
+    const learner = await createProfile(db, { status: 'active' });
+    const keeper = await createProfile(db, { status: 'active' });
+    const structure = { sections: [{ code: 'goals', group: 'observation', title: { uz: 'M' }, indicators: [], analysis: { prompt: { uz: 'T' }, required: false, minChars: 0 }, evidence: { required: false, min: 0 } }] };
+    const [map] = await db.query<{ id: string }>("insert into public.po_maps (code, version, title, structure, created_by) values ('cleanup_map', 1, '{\"uz\":\"X\"}', $1, $2) returning id", [structure, admin]);
+    const [kept] = await db.query<{ id: string }>("insert into public.po_maps (code, version, title, structure, created_by) values ('cleanup_map', 2, '{\"uz\":\"X\"}', $1, $2) returning id", [structure, keeper]);
+    const [lesson] = await db.query<{ id: string }>(
+      "insert into public.po_lessons (title, subject, grade, topic, lesson_type, objective, map_id, created_by) values ('Dars', 'Ona tili', 1, 'Mavzu', 'combined', 'Maqsad matni uzun', $1, $2) returning id",
+      [map!.id, admin],
+    );
+    const [obs] = await db.query<{ id: string }>('insert into public.po_observations (lesson_id, student_id) values ($1, $2) returning id', [lesson!.id, learner]);
+    await db.query("insert into public.po_notes (observation_id, at_seconds, body) values ($1, 5, 'Qayd')", [obs!.id]);
+
+    await run([admin, learner]);
+    expect(await db.query('select 1 from public.po_lessons where id = $1', [lesson!.id])).toEqual([]);
+    expect(await db.query('select 1 from public.po_observations where id = $1', [obs!.id])).toEqual([]);
+    expect(await db.query('select 1 from public.po_maps where id = $1', [map!.id])).toEqual([]);
+    expect(await db.query('select 1 from public.po_maps where id = $1', [kept!.id])).toEqual([{ '?column?': 1 }]);
+    expect(await profileCount(admin)).toBe(0);
+    expect(await profileCount(keeper)).toBe(1);
+  });
+
   it("ixtiyoriy jadval yo'q bo'lsa (migratsiyasi qo'llanmagan) shu qadam o'tkazib yuboriladi, qolganlari ishlaydi", async () => {
     const id = await createProfile(db, { status: 'active' });
     await db.query('drop view public.security_events_masked');

@@ -1,4 +1,5 @@
 import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Locale } from "next-intl";
 import { connection } from "next/server";
 import { loadMfaState, type MfaState } from "@/lib/auth/mfa";
@@ -33,7 +34,13 @@ export interface AccountProfile {
 export type AccountView =
   | { kind: "signed_out" }
   | { kind: "unavailable" }
+  /** Auth'da hisob bor, lekin profil (ariza) yo'q: ro'yxatdan o'tish yarim yo'lda uzilgan. */
   | { kind: "missing_profile" }
+  /**
+   * Seans tokenining imzosi to'g'ri, lekin shu bazaning Auth xizmatida bunday foydalanuvchi yoki seans yo'q:
+   * seans boshqa muhitdan (bir xil kalitli boshqa Supabase) qolgan yoki hisob o'chirilgan. Qayta kirish kerak.
+   */
+  | { kind: "stale_session" }
   | {
       kind: "ready";
       profile: AccountProfile;
@@ -73,7 +80,7 @@ export async function loadAccount(locale: Locale): Promise<AccountView> {
     logAuthError("account.profile", { code: error.code, status });
     return { kind: "unavailable" };
   }
-  if (!row) return { kind: "missing_profile" };
+  if (!row) return { kind: await resolveMissingProfile(supabase.auth) };
   const record = row as unknown as Record<string, unknown>;
   const text = (key: string) => (typeof record[key] === "string" ? (record[key] as string) : null);
   const profile: AccountProfile = {
@@ -115,4 +122,31 @@ export async function loadAccount(locale: Locale): Promise<AccountView> {
     institutionLabel: institution?.data ? localizedName(institution.data.name, locale) : profile.institutionOther,
     mfa: profile.status === "active" ? await loadMfaState(supabase, roleCodes, aal) : null,
   };
+}
+
+/**
+ * Profil topilmadi: sababini Auth serverining o'zidan aniqlaydi. `getClaims` tokenni faqat imzo bo'yicha
+ * (lokal, JWKS) tekshiradi va foydalanuvchi shu bazada borligini so'ramaydi — bir xil kalitli boshqa muhitning
+ * (masalan, boshqa lokal Supabase) tokeni ham o'tadi. Shuning uchun faqat shu kam uchraydigan holatda `getUser`
+ * bilan Auth'ga murojaat qilinadi; oddiy kirishda qo'shimcha so'rov yo'q.
+ *
+ * - foydalanuvchi bor → `missing_profile` (ro'yxatdan o'tish yarim yo'lda uzilgan);
+ * - Auth foydalanuvchini yoki seansni tanimaydi (4xx) → `stale_session` (qayta kirish kerak);
+ * - Auth javob bermadi → `unavailable`.
+ *
+ * Jurnalga faqat hodisa nomi va texnik kod yoziladi (foydalanuvchi identifikatori emas).
+ */
+export async function resolveMissingProfile(auth: Pick<SupabaseClient["auth"], "getUser">): Promise<"missing_profile" | "stale_session" | "unavailable"> {
+  const { data, error } = await auth.getUser();
+  if (!error && data?.user) {
+    logAuthError("account.missing_profile");
+    return "missing_profile";
+  }
+  const status = error?.status;
+  if (error && (error.name === "AuthRetryableFetchError" || status === undefined || status === 0 || status >= 500)) {
+    logAuthError("account.missing_profile_check_unavailable", { code: error.code ?? null, status: status ?? null });
+    return "unavailable";
+  }
+  logAuthError("account.stale_session", { code: error?.code ?? null, status: status ?? null });
+  return "stale_session";
 }

@@ -156,7 +156,9 @@ describe("username bandligi: maxfiy kalit sozlanmagan server", () => {
 
   beforeAll(async () => {
     supabase = await startFakeSupabase();
-    server = await startNext({ SUPABASE_URL: supabase.url, SUPABASE_PUBLISHABLE_KEY: PUBLISHABLE });
+    // Kalit aniq bo'sh: lokal `apps/web/.env.local` dagi qiymat bu holatni buzmasin (Next.js mavjud
+    // o'zgaruvchini fayldan to'ldirmaydi; bo'sh qiymat ilovada "berilmagan" deb hisoblanadi).
+    server = await startNext({ SUPABASE_URL: supabase.url, SUPABASE_PUBLISHABLE_KEY: PUBLISHABLE, SUPABASE_SECRET_KEY: "" });
   });
 
   afterAll(async () => {

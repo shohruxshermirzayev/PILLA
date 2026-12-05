@@ -1,0 +1,84 @@
+{
+  "section": "morphology",
+  "number": "07",
+  "note": "AI qoralama (source_type: ai). Ekspert tekshiruvi va Admin tasdigʻisiz nashr qilinmaydi; importer faqat qoralama yaratadi.",
+  "topics": [
+    {
+      "code": "L-07-01",
+      "position": 1,
+      "title": "Soʻz turkumlari va kelishiklar",
+      "objective": "Talaba mustaqil va yordamchi soʻz turkumlarini farqlaydi, oltita kelishik va ularning qoʻshimchalarini ayta oladi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nSoʻz turkumi — soʻzlarning maʼnosi, soʻroqlari va grammatik belgilariga koʻra guruhlari. Boshlangʻich sinfda ot, sifat, son va feʼl koʻproq oʻrganiladi.\n\n## Nazariya\n\nMustaqil soʻz turkumlari: ot, sifat, son, olmosh, feʼl, ravish. Yordamchi soʻzlar: koʻmakchi, bogʻlovchi, yuklama. Alohida guruh: modal, undov va taqlid soʻzlar.\n\nOt kelishiklar bilan turlanadi. Oʻzbek tilida oltita kelishik bor.\n\n## Qoidalar va misollar\n\n| Kelishik | Qoʻshimcha | Misol |\n|---|---|---|\n| Bosh | — | kitob |\n| Qaratqich | -ning | kitobning |\n| Tushum | -ni | kitobni |\n| Joʻnalish | -ga | kitobga |\n| Oʻrin-payt | -da | kitobda |\n| Chiqish | -dan | kitobdan |\n\n> «Bola maktabga tez bordi»: bola, maktabga — ot; tez — ravish; bordi — feʼl.\n\n## Tekshiruv savollari\n\n- Mustaqil soʻz turkumlarini sanang.\n- Qaratqich kelishigining qoʻshimchasi qaysi?\n\n## Amaliy topshiriq\n\nBir sahifalik ertakdan har bir mustaqil soʻz turkumiga uchtadan misol toping.\n\n## Koʻp uchraydigan xatolar\n\n- Kelishik qoʻshimchasini olgan otni boshqa turkum deb hisoblash: «maktabga» ham ot.\n- Sifat va ravishni aralashtirish.\n\n## Keyingi mavzu\n\nKeyingi boʻlimda gap va gap boʻlaklari oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-07-01-Q01",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Soʻzni soʻz turkumiga moslang.",
+          "pairs": [
+            [
+              "kitob",
+              "ot"
+            ],
+            [
+              "chiroyli",
+              "sifat"
+            ],
+            [
+              "besh",
+              "son"
+            ],
+            [
+              "yugurmoq",
+              "feʼl"
+            ]
+          ],
+          "distractors": [
+            "ravish"
+          ],
+          "difficulty": 1,
+          "explanation": "Kitob — ot, chiroyli — sifat, besh — son, yugurmoq — feʼl."
+        },
+        {
+          "code": "L-07-01-Q02",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Gapdagi otlarni belgilang.",
+          "markup": "*Bola* *maktabga* tez bordi.",
+          "difficulty": 2,
+          "explanation": "Bola va maktabga — otlar (maktabga — joʻnalish kelishigida). Tez — ravish, bordi — feʼl."
+        },
+        {
+          "code": "L-07-01-Q03",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "-ning qoʻshimchasi qaysi kelishikka xos?",
+          "options": [
+            "tushum",
+            "qaratqich",
+            "joʻnalish",
+            "chiqish"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 1,
+          "explanation": "-ning — qaratqich kelishigi qoʻshimchasi: kitobning."
+        }
+      ],
+      "test": {
+        "code": "L-07-01-T01",
+        "title": "Mavzu testi: Soʻz turkumlari va kelishiklar",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-07-01-Q01",
+          "L-07-01-Q02",
+          "L-07-01-Q03"
+        ]
+      }
+    }
+  ]
+}

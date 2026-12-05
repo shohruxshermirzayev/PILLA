@@ -1,0 +1,92 @@
+{
+  "section": "lexicology",
+  "number": "04",
+  "note": "AI qoralama (source_type: ai). Ekspert tekshiruvi va Admin tasdigʻisiz nashr qilinmaydi; importer faqat qoralama yaratadi.",
+  "topics": [
+    {
+      "code": "L-04-01",
+      "position": 1,
+      "title": "Sinonim, antonim, omonim va iboralar",
+      "objective": "Talaba sinonim, antonim va omonimlarni farqlaydi, keng tarqalgan iboralarning maʼnosini izohlay oladi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "## Kirish\n\nSoʻz boyligi oʻquvchi nutqining asosiy koʻrsatkichi. Oʻqituvchi soʻzlar orasidagi maʼno munosabatlarini aniq tushuntira olishi kerak.\n\n## Nazariya\n\nSinonimlar — shakli har xil, maʼnosi yaqin soʻzlar: chiroyli — goʻzal. Antonimlar — maʼnosi qarama-qarshi soʻzlar: katta — kichik. Omonimlar — shakli bir xil, maʼnosi har xil soʻzlar: ot (hayvon) — ot (ism).\n\nIbora (frazeologik birlik) — bir nechta soʻzdan tuzilgan, yaxlit maʼno anglatadigan birikma. Uning maʼnosi tarkibidagi soʻzlar maʼnolari yigʻindisiga teng emas.\n\n## Qoidalar va misollar\n\n| Hodisa | Misol |\n|---|---|\n| Sinonim | chiroyli — goʻzal |\n| Antonim | issiq — sovuq |\n| Omonim | ot (hayvon) — ot (ism) |\n| Ibora | koʻz ochib yumguncha — juda tez |\n\n> «Tarvuzi qoʻltigʻidan tushdi» — tarvuz haqida emas, hafsalasi pir boʻlgan odam haqida.\n\n## Tekshiruv savollari\n\n- Sinonim va omonimning farqi nimada?\n- Iboraning maʼnosini nega soʻzma-soʻz tushunib boʻlmaydi?\n\n## Amaliy topshiriq\n\nErtak matnidan uchta antonim juftini toping va ular asosida 2-sinf uchun soʻz oʻyini tuzing.\n\n## Koʻp uchraydigan xatolar\n\n- Maʼnosi yaqin, lekin bir xil boʻlmagan soʻzlarni har qanday gapda almashtirish.\n- Iborani soʻzma-soʻz izohlash.\n\n## Keyingi mavzu\n\nKeyingi boʻlimda soʻz tarkibi — oʻzak va qoʻshimchalar oʻrganiladi.",
+      "exercises": [
+        {
+          "code": "L-04-01-Q01",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "«Chiroyli» soʻzining sinonimini tanlang.",
+          "options": [
+            "xunuk",
+            "goʻzal",
+            "katta",
+            "tez"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 1,
+          "explanation": "Chiroyli — goʻzal: maʼnosi yaqin. Xunuk — antonim."
+        },
+        {
+          "code": "L-04-01-Q02",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Soʻzga uning antonimini moslang.",
+          "pairs": [
+            [
+              "katta",
+              "kichik"
+            ],
+            [
+              "issiq",
+              "sovuq"
+            ],
+            [
+              "baland",
+              "past"
+            ]
+          ],
+          "distractors": [
+            "goʻzal"
+          ],
+          "difficulty": 1,
+          "explanation": "Antonim juftlar: katta — kichik, issiq — sovuq, baland — past."
+        },
+        {
+          "code": "L-04-01-Q03",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Iboraga uning maʼnosini moslang.",
+          "pairs": [
+            [
+              "koʻz ochib yumguncha",
+              "juda tez"
+            ],
+            [
+              "tarvuzi qoʻltigʻidan tushdi",
+              "hafsalasi pir boʻldi"
+            ]
+          ],
+          "distractors": [
+            "juda sekin"
+          ],
+          "difficulty": 2,
+          "explanation": "Iboralar yaxlit maʼno anglatadi: «koʻz ochib yumguncha» — juda tez; «tarvuzi qoʻltigʻidan tushdi» — hafsalasi pir boʻldi."
+        }
+      ],
+      "test": {
+        "code": "L-04-01-T01",
+        "title": "Mavzu testi: Sinonim, antonim, omonim va iboralar",
+        "description": "Mavzu boʻyicha qisqa test. Natija — platformadagi mashq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-04-01-Q01",
+          "L-04-01-Q02",
+          "L-04-01-Q03"
+        ]
+      }
+    }
+  ]
+}

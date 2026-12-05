@@ -5,6 +5,9 @@ import { formatUzPhone } from "@pilla/shared";
 import { Link } from "@/i18n/navigation";
 import type { AccountProfile } from "@/lib/account";
 
+/** Ishlaydigan modullarning bo'limi (qolganlari «tez orada»): P — Pedagogik kuzatuv, I — Fanlararo integratsiya, L — Lingvistika. */
+const MODULE_ROUTES = { pedagogy: "/observation", integration: "/integration", linguistics: "/linguistics" } as const;
+
 /** Hisob sahifasining bo'limlari (server komponentlari). */
 
 export function StatusPanel({
@@ -118,7 +121,18 @@ export function StudentHome({ firstName, roles, staff = false }: { firstName: st
               </span>
               <div>
                 <h3 className="font-semibold">{tm(`${module.code}.name`)}</h3>
-                <p className="mt-1.5 inline-flex rounded-full bg-surface-2 px-2.5 py-0.5 text-sm text-muted">{t("soon")}</p>
+                {module.code in MODULE_ROUTES ? (
+                  // Bir nechta «Ochish» havolasi: ekran o'quvchisi uchun modul nomi ham (ko'rinadigan matn nom boshida — WCAG 2.5.3).
+                  <Link
+                    href={MODULE_ROUTES[module.code as keyof typeof MODULE_ROUTES]}
+                    aria-label={`${t("openModule")}: ${tm(`${module.code}.name`)}`}
+                    className="mt-1.5 inline-flex min-h-11 items-center text-[0.95rem] font-medium text-primary underline-offset-4 hover:underline"
+                  >
+                    {t("openModule")}
+                  </Link>
+                ) : (
+                  <p className="mt-1.5 inline-flex rounded-full bg-surface-2 px-2.5 py-0.5 text-sm text-muted">{t("soon")}</p>
+                )}
               </div>
             </li>
           ))}

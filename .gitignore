@@ -47,3 +47,5 @@ next-env.d.ts
 # Brauzer testlari natijalari (Playwright)
 test-results/
 playwright-report/
+# Playwright MCP (Claude Code plagini) brauzer tekshiruvi snapshot va konsol yozuvlari
+.playwright-mcp/

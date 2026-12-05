@@ -46,6 +46,7 @@ describe.skipIf(!config)("kirish va ro'yxatdan o'tish: haqiqiy Supabase bilan", 
   let createRateLimiter: typeof import("@/lib/auth/rate-limit").createRateLimiter;
   let RATE_LIMITS: typeof import("@/lib/auth/rate-limit").RATE_LIMITS;
   let createSupabaseAdminClient: typeof import("@/lib/supabase/admin").createSupabaseAdminClient;
+  let resolveMissingProfile: typeof import("@/lib/account").resolveMissingProfile;
   let createSupabaseServerClient: typeof import("@/lib/supabase/server").createSupabaseServerClient;
   let refreshSession: typeof import("@/lib/supabase/session-refresh").refreshSession;
   let SESSION_COOKIE_NAME: string;
@@ -136,6 +137,7 @@ describe.skipIf(!config)("kirish va ro'yxatdan o'tish: haqiqiy Supabase bilan", 
     ({ signOut } = await import("@/lib/auth/sign-out"));
     ({ createRateLimiter, RATE_LIMITS } = await import("@/lib/auth/rate-limit"));
     ({ createSupabaseAdminClient } = await import("@/lib/supabase/admin"));
+    ({ resolveMissingProfile } = await import("@/lib/account"));
     ({ createSupabaseServerClient } = await import("@/lib/supabase/server"));
     ({ refreshSession } = await import("@/lib/supabase/session-refresh"));
     ({ SESSION_COOKIE_NAME } = await import("@/lib/supabase/session-cookie"));
@@ -437,6 +439,28 @@ describe.skipIf(!config)("kirish va ro'yxatdan o'tish: haqiqiy Supabase bilan", 
       expect(response.status).toBe(200);
       const claims = await createSupabaseServerClient(memoryCookies(request.cookies.getAll())).auth.getClaims();
       expect(claims.data?.claims).toBeUndefined();
+    });
+  });
+
+  // -------------------------------------------------------------------------------------------
+  describe("profil topilmaganda sabab (hisob sahifasi)", () => {
+    it("profilsiz hisob — `missing_profile`; Auth hisobi o'chirilgach o'sha seans — `stale_session`", async () => {
+      const username = usernameFor("noprofile");
+      const admin = createSupabaseAdminClient();
+      const createdUser = await admin.auth.admin.createUser({ email: authIdentifier(username), password, email_confirm: true });
+      const userId = createdUser.data.user!.id;
+      created.push(userId);
+
+      const { createClient } = await import("@supabase/supabase-js");
+      const session = createClient(api.url, api.publicKey, { auth: { persistSession: false, autoRefreshToken: false } });
+      const signedIn = await session.auth.signInWithPassword({ email: authIdentifier(username), password });
+      expect(signedIn.error).toBeNull();
+      expect(await resolveMissingProfile(session.auth)).toBe("missing_profile");
+
+      // Token imzosi hali to'g'ri (getClaims o'tadi), lekin Auth foydalanuvchini tanimaydi.
+      expect((await admin.auth.admin.deleteUser(userId)).error).toBeNull();
+      expect((await session.auth.getClaims()).data?.claims?.sub).toBe(userId);
+      expect(await resolveMissingProfile(session.auth)).toBe("stale_session");
     });
   });
 });

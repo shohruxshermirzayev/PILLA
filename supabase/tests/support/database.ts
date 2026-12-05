@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
+import { assertSafeTestTarget } from './target-guard.js';
 
 const migrationsDir = fileURLToPath(new URL('../../migrations/', import.meta.url));
 const shimFile = fileURLToPath(new URL('./supabase-shim.sql', import.meta.url));
@@ -45,6 +46,8 @@ export function migrationFiles(): { version: string; name: string; sql: string }
  */
 export async function createTestDatabase(): Promise<TestDatabase> {
   const url = process.env.SUPABASE_DB_URL;
+  // Asosiy yoki tashqi bazada testlar boshlanmaydi (fail-closed, target-guard.ts).
+  if (url) assertSafeTestTarget();
   return url ? connectToSupabase(url) : createInProcessDatabase();
 }
 
@@ -123,6 +126,8 @@ export interface DatabaseFailure {
   message: string;
   /** Buzilgan cheklov nomi (bo'lsa). */
   constraint: string | undefined;
+  /** Xato izohi (`raise ... using hint = ...`), bo'lsa. */
+  hint?: string | undefined;
 }
 
 /**
@@ -138,11 +143,12 @@ export async function expectFailure(db: TestDatabase, action: () => Promise<unkn
     await action();
   } catch (error) {
     await db.query(`rollback to savepoint ${savepoint}`);
-    const failure = error as { code?: string; message?: string; constraint?: string };
+    const failure = error as { code?: string; message?: string; constraint?: string; hint?: string };
     return {
       code: failure.code ?? '',
       message: failure.message ?? String(error),
       constraint: failure.constraint,
+      hint: failure.hint,
     };
   }
   await db.query(`release savepoint ${savepoint}`);
