@@ -15,13 +15,15 @@
 //   4. Mavzu testi savollari faqat nashr qilingan mashqlardan bo'ladi (baza qoidasi): mashqlar hali qoralama bo'lsa,
 //      test savolsiz saqlanadi; mashqlar nashr qilingach importni qayta ishga tushiring.
 //   5. Faqat lokal baza (localhost / 127.0.0.1). Boshqa muhit — egasining alohida ruxsati bilan.
+//   6. `exams.json` — bir nechta bo'limdan umumiy takrorlash testlari (faqat `practice`; dastlabki/yakuniy testlarni
+//      tadqiqotchi tuzadi). Faqat `--only` berilmaganda kiritiladi (savollar hamma paketdan).
 
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { authIdentifier } from "@pilla/shared";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { exerciseEntries, type Pack, preparePack } from "../src/lib/linguistics/content-pack.ts";
+import { exerciseEntries, type ExamsFile, type Pack, prepareExams, preparePack } from "../src/lib/linguistics/content-pack.ts";
 import { parseExerciseForm } from "../src/lib/linguistics/shared.ts";
 
 const { values: args } = parseArgs({
@@ -57,6 +59,20 @@ const totals = prepared.reduce(
   { topics: 0, exercises: 0 },
 );
 console.log(`Tekshiruv o'tdi: ${files.length} paket, ${totals.topics} mavzu, ${totals.exercises} mashq.`);
+
+// Umumiy takrorlash testlari (exams.json): bir nechta bo'limdan — faqat hamma paket bilan (--only bo'lmasa) kiritiladi.
+const examsPath = path.join(dir, "exams.json");
+let exams: ReturnType<typeof prepareExams> & { ok: true } = { ok: true, exams: [] };
+if (!args.only && existsSync(examsPath)) {
+  const exerciseCodes = new Set(prepared.flatMap((item) => item.result.topics.flatMap((topic) => topic.exercises.map((exercise) => exercise.code))));
+  const checked = prepareExams(JSON.parse(readFileSync(examsPath, "utf8")) as ExamsFile, exerciseCodes, seen);
+  if (!checked.ok) {
+    console.error(`exams.json: xato\n  ${checked.errors.join("\n  ")}`);
+    process.exit(1);
+  }
+  exams = checked;
+  console.log(`Umumiy testlar: ${exams.exams.length} (${exams.exams.map((exam) => `${exam.code} — ${exam.items.length} savol`).join(", ")}).`);
+}
 if (args["dry-run"]) process.exit(0);
 
 // 2. Seans.
@@ -196,6 +212,34 @@ for (const { name, pack, result } of prepared) {
   }
   console.log(`${name}: tayyor`);
 }
+
+// Umumiy testlar: savollar faqat hammasi nashr qilingan mashqlardan (baza qoidasi); bo'lim va mavzuga bog'lanmaydi.
+for (const exam of exams.exams) {
+  const current = await byCode("lg_tests", exam.code);
+  if (current && current.status !== "draft") {
+    report.skipped += 1;
+    continue;
+  }
+  const items = await Promise.all(exam.items.map((code) => byCode("lg_exercises", code)));
+  const ready = items.every((item) => item?.status === "published");
+  if (!ready) report.testsWithoutItems += 1;
+  const { error } = await session.rpc("lg_save_test", {
+    p_id: current?.id ?? null,
+    p_revision: current?.revision ?? null,
+    p_title: exam.fields.title,
+    p_description: exam.fields.description,
+    p_purpose: exam.fields.purpose,
+    p_time_limit: exam.fields.timeLimit,
+    p_items: ready ? items.map((item) => item!.id) : [],
+    p_section: null,
+    p_lecture: null,
+    p_code: exam.code,
+  });
+  if (error) fail(exam.code, error);
+  if (current) report.updated += 1;
+  else report.created += 1;
+}
+if (exams.exams.length > 0) console.log("exams.json: tayyor");
 
 // Faqat shu seans yopiladi: standart (global) chiqish foydalanuvchining brauzerdagi seanslarini ham bekor qiladi.
 await session.auth.signOut({ scope: "local" });

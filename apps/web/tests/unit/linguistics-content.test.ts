@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { exerciseEntries, type Pack, preparePack } from "@/lib/linguistics/content-pack";
+import { exerciseEntries, type ExamsFile, type Pack, prepareExams, preparePack } from "@/lib/linguistics/content-pack";
 import { SECTIONS } from "@/lib/linguistics/shared";
 
 /**
@@ -70,5 +70,35 @@ describe("L kontent paketi", () => {
     expect(entries).toContainEqual(["blanks", "x / y\nz"]);
     expect(entries).toContainEqual(["source_type", "ai"]);
     expect(entries).toContainEqual(["lecture", "11111111-1111-4111-8111-111111111111"]);
+  });
+
+  it("umumiy takrorlash testi: har bo'limdan savol, kodlar paketlarda bor, faqat qayta topshiriladigan", () => {
+    const seen = new Set<string>();
+    const codes = new Set<string>();
+    const sectionOf = new Map<string, string>();
+    for (const { pack } of packs) {
+      const prepared = preparePack(pack, seen);
+      if (!prepared.ok) throw new Error(prepared.errors.join("; "));
+      for (const topic of prepared.topics)
+        for (const exercise of topic.exercises) {
+          codes.add(exercise.code);
+          sectionOf.set(exercise.code, pack.section);
+        }
+    }
+    const file = JSON.parse(readFileSync(path.join(dir, "exams.json"), "utf8")) as ExamsFile;
+    const result = prepareExams(file, codes, seen);
+    expect(result.ok ? [] : result.errors).toEqual([]);
+    if (!result.ok) return;
+    for (const exam of result.exams) {
+      expect(exam.fields.purpose).toBe("practice");
+      expect(exam.fields.section).toBeNull();
+      expect(new Set(exam.items.map((code) => sectionOf.get(code)))).toEqual(new Set(SECTIONS));
+    }
+    // Dastlabki/yakuniy test, yo'q mashq va takroriy savol rad etiladi.
+    const base = file.exams[0]!;
+    const bad = (exam: Partial<ExamsFile["exams"][number]>) => prepareExams({ exams: [{ ...base, ...exam }] }, codes);
+    expect(bad({ purpose: "post" }).ok).toBe(false);
+    expect(bad({ items: [...base.items.slice(0, 3), "L-99-01-Q01"] }).ok).toBe(false);
+    expect(bad({ items: [base.items[0]!, base.items[0]!] }).ok).toBe(false);
   });
 });

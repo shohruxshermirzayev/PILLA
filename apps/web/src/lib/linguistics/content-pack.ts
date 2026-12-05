@@ -172,3 +172,47 @@ export function preparePack(pack: Pack, seen = new Set<string>()): { ok: true; s
   }
   return errors.length > 0 ? { ok: false, errors } : { ok: true, section, topics };
 }
+
+/**
+ * Umumiy takrorlash testlari (`content/linguistics/exams.json`): bir nechta bo'lim mashqlaridan, bo'lim va mavzuga
+ * bog'lanmagan. Faqat qayta topshiriladigan (`practice`) — dastlabki/yakuniy (pre/post) testlar tadqiqot vositasi,
+ * ularni tadqiqotchi UI orqali tuzadi. Savollar paketlardagi mashq kodlari bo'yicha; har bir kod mavjud bo'lishi shart.
+ */
+export interface ExamsFile {
+  exams: { code: string; title: string; description: string; purpose: string; timeLimit: number | null; items: string[] }[];
+}
+
+export interface PreparedExam {
+  code: string;
+  fields: TestFields;
+  items: string[];
+}
+
+export function prepareExams(file: ExamsFile, exerciseCodes: ReadonlySet<string>, seen = new Set<string>()): { ok: true; exams: PreparedExam[] } | { ok: false; errors: string[] } {
+  const errors: string[] = [];
+  const exams: PreparedExam[] = [];
+  if (!Array.isArray(file.exams) || file.exams.length === 0) return { ok: false, errors: ["exams: bo'sh"] };
+  for (const exam of file.exams) {
+    if (seen.has(exam.code)) errors.push(`${exam.code}: kod takrorlangan`);
+    seen.add(exam.code);
+    const missing = exam.items.filter((code) => !exerciseCodes.has(code));
+    if (missing.length > 0) errors.push(`${exam.code}: paketlarda yo'q mashq — ${missing.join(", ")}`);
+    if (new Set(exam.items).size !== exam.items.length) errors.push(`${exam.code}: savol takrorlangan`);
+    const parsed = parseTestForm(
+      toForm([
+        ["title", exam.title],
+        ["description", exam.description],
+        ["purpose", exam.purpose],
+        ["time_limit", exam.timeLimit === null ? "" : String(exam.timeLimit)],
+        ["section", ""],
+        ["lecture", ""],
+        ["code", exam.code],
+      ]),
+    );
+    if (!parsed.ok) errors.push(`${exam.code}: test maydoni noto'g'ri — ${parsed.field}`);
+    else if (exam.purpose !== "practice") errors.push(`${exam.code}: faqat qayta topshiriladigan test (dastlabki/yakuniy — tadqiqotchi tuzadi)`);
+    else if (exam.items.length < 2 || exam.items.length > 100) errors.push(`${exam.code}: savollar soni 2–100`);
+    else exams.push({ code: exam.code, fields: parsed.value, items: exam.items });
+  }
+  return errors.length > 0 ? { ok: false, errors } : { ok: true, exams };
+}
