@@ -3,7 +3,8 @@
  * izohlar saqlanmaydi. Talabalar maktab amaliyotidan (bolalar ham bor) rasm yuklaydi — joylashuv oshkor bo'lmasligi kerak.
  *
  * Tasvirning o'zi qayta kodlanmaydi (sifat va hajm o'zgarmaydi), faqat metama'lumot bo'laklari chiqariladi:
- * - JPEG: APP1 (Exif, XMP), APP13 (IPTC), APP3–APP15 (ICC rang profili — APP2 — qoladi) va COM. Telefon rasmi to'g'ri
+ * - JPEG: APP1 (Exif, XMP), APP13 (IPTC), APP2 MPF, APP3–APP15 (ICC rang profili — APP2 — qoladi) va COM; asosiy
+ *   tasvir oxiridan (EOI) keyingi hamma narsa (MPF ikkinchi rasmlari) olib tashlanadi; progressiv skanlar orasi ham tekshiriladi. Telefon rasmi to'g'ri
  *   aylanib ko'rinishi uchun faqat EXIF «Orientation» qiymati yangi, minimal EXIF bo'lagida qoldiriladi.
  * - PNG: tEXt, zTXt, iTXt, eXIf, tIME.
  * - WebP: EXIF va XMP bo'laklari (VP8X bayroqlari va RIFF hajmi yangilanadi).
@@ -76,12 +77,30 @@ export function orientationSegment(orientation: number): Uint8Array {
 
 const isExif = (body: Uint8Array) => body.byteLength >= 6 && body[0] === 0x45 && body[1] === 0x78 && body[2] === 0x69 && body[3] === 0x66 && body[4] === 0 && body[5] === 0;
 
+const APP2 = 0xe2;
+const isMpf = (body: Uint8Array) => body.byteLength >= 4 && body[0] === 0x4d && body[1] === 0x50 && body[2] === 0x46 && body[3] === 0;
+
+/**
+ * Skan (entropiya bilan kodlangan) ma'lumoti oxiri: keyingi haqiqiy marker joyi. 0xFF00 — ma'lumot ichidagi bayt,
+ * 0xFFD0–D7 — RST, 0xFF 0xFF — to'ldiruvchi; ular skan ichida qoladi.
+ */
+function scanEnd(bytes: Uint8Array, from: number): number | null {
+  for (let index = from; index + 1 < bytes.byteLength; index += 1) {
+    if (bytes[index] !== 0xff) continue;
+    const next = bytes[index + 1]!;
+    if (next === 0x00 || next === 0xff || (next >= 0xd0 && next <= 0xd7)) continue;
+    return index;
+  }
+  return null;
+}
+
 function stripJpeg(bytes: Uint8Array): Uint8Array | null {
   if (bytes.byteLength < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return null;
   const kept: Uint8Array[] = [bytes.subarray(0, 2)];
   let orientation: number | null = null;
   let position = 2;
-  for (;;) {
+  let ended = false;
+  while (!ended) {
     if (position >= bytes.byteLength || bytes[position] !== 0xff) return null;
     // To'ldiruvchi 0xFF baytlar.
     while (position < bytes.byteLength && bytes[position] === 0xff) position += 1;
@@ -89,10 +108,13 @@ function stripJpeg(bytes: Uint8Array): Uint8Array | null {
     const marker = bytes[position]!;
     position += 1;
     if (marker === EOI) {
+      // Asosiy tasvir shu yerda tugaydi. Undan keyingi hamma narsa (MPF ikkinchi rasmlari — o'z EXIF/GPS i bilan,
+      // ilova qo'shimchalari) saqlanmaydi.
       kept.push(Uint8Array.from([0xff, EOI]));
+      ended = true;
       break;
     }
-    // Uzunliksiz markerlar (RSTn, TEM) — skandan oldin kutilmaydi, lekin zararsiz.
+    // Uzunliksiz markerlar (RSTn, TEM).
     if ((marker >= 0xd0 && marker <= 0xd7) || marker === 0x01) {
       kept.push(Uint8Array.from([0xff, marker]));
       continue;
@@ -104,14 +126,19 @@ function stripJpeg(bytes: Uint8Array): Uint8Array | null {
     const body = bytes.subarray(position + 2, position + length);
     position += length;
     if (marker === SOS) {
-      // Skan va undan keyingi hamma narsa (tasvir ma'lumoti, oxiridagi EOI) o'zgarishsiz.
-      kept.push(segment, bytes.subarray(position));
-      break;
+      // Skan ma'lumoti o'zgarishsiz; undan keyin (progressiv JPEG) yana jadval, skan yoki metama'lumot bo'lishi mumkin —
+      // ular ham shu tsiklda tekshiriladi.
+      const end = scanEnd(bytes, position);
+      if (end === null) return null;
+      kept.push(segment, bytes.subarray(position, end));
+      position = end;
+      continue;
     }
     if (marker === APP1) {
       if (orientation === null && isExif(body)) orientation = readExifOrientation(body);
       continue;
     }
+    if (marker === APP2 && isMpf(body)) continue; // MPF: ikkinchi rasmlar ko'rsatkichi (ular olib tashlanadi).
     if (marker === COM || marker === APP13 || (marker >= 0xe3 && marker <= 0xef)) continue;
     kept.push(segment); // APP0 (JFIF), APP2 (ICC), DQT, SOF, DHT, DRI va boshqalar.
   }
@@ -219,12 +246,24 @@ export const streamOf = (bytes: Uint8Array) =>
 
 export const isImageKind = (ext: string): ext is ImageKind => ext === "jpg" || ext === "png" || ext === "webp";
 
+/** Rasm uchun yuqori chegara: tozalash uchun rasm xotirada to'liq o'qiladi, shuning uchun hajm cheklanadi. */
+export const IMAGE_MAX_BYTES = 20 * 1024 * 1024;
+
 /**
  * Yuklash tanasini tayyorlash: rasm (jpg/png/webp) to'liq o'qiladi va metama'lumotdan tozalanadi, boshqa turlar
- * oqim holida o'tadi. `null` — tana e'lon qilingan hajmga mos emas, ulanish uzildi yoki rasm tuzilishi buzuq.
+ * oqim holida o'tadi. `"tooLarge"` — rasm {@link IMAGE_MAX_BYTES} dan katta (o'qishdan oldin tekshiriladi);
+ * `null` — tana e'lon qilingan hajmga mos emas, ulanish uzildi yoki rasm tuzilishi buzuq.
  */
-export async function prepareUpload(ext: string, body: ReadableStream<Uint8Array>, length: number): Promise<{ body: ReadableStream<Uint8Array>; size: number } | null> {
+export async function prepareUpload(
+  ext: string,
+  body: ReadableStream<Uint8Array>,
+  length: number,
+): Promise<{ body: ReadableStream<Uint8Array>; size: number } | "tooLarge" | null> {
   if (!isImageKind(ext)) return { body, size: length };
+  if (length > IMAGE_MAX_BYTES) {
+    await body.cancel().catch(() => undefined);
+    return "tooLarge";
+  }
   const raw = await readExactly(body, length);
   const clean = raw && stripImageMetadata(ext, raw);
   return clean ? { body: streamOf(clean), size: clean.byteLength } : null;

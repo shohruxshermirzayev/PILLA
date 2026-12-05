@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { orientationSegment, prepareUpload, readExifOrientation, readExactly, streamOf, stripImageMetadata } from "@/lib/files/image-metadata";
+import { IMAGE_MAX_BYTES, orientationSegment, prepareUpload, readExifOrientation, readExactly, streamOf, stripImageMetadata } from "@/lib/files/image-metadata";
 
 const ascii = (text: string) => [...text].map((char) => char.charCodeAt(0));
 const segment = (marker: number, body: number[]) => [0xff, marker, (body.length + 2) >> 8, (body.length + 2) & 0xff, ...body];
@@ -60,6 +60,30 @@ describe("rasm metama'lumotini olib tashlash", () => {
     expect(stripImageMetadata("jpg", Uint8Array.from([0xff, 0xd8, 0x00, 0x00]))).toBeNull();
   });
 
+  it("JPEG: EOI dan keyingi MPF ikkinchi rasmi (o'z EXIF/GPS i bilan) va MPF ko'rsatkichi olib tashlanadi", () => {
+    const MPF = segment(0xe2, [...ascii("MPF"), 0, ...ascii("MM"), 0, 0x2a, 0, 0, 0, 8]);
+    const second = jpeg([segment(0xe1, exifBody(6, true))]); // ikkinchi rasm: GPS belgili EXIF
+    const input = Uint8Array.from([...jpeg([APP0, MPF, DQT]), ...second]);
+    expect(contains(input, "GPS")).toBe(true);
+    const output = stripImageMetadata("jpg", input)!;
+    expect(contains(output, "GPS")).toBe(false);
+    expect(contains(output, "MPF")).toBe(false);
+    expect(Array.from(output)).toEqual(Array.from(jpeg([APP0, DQT])));
+  });
+
+  it("progressiv JPEG: skanlar orasidagi izoh va APP bo'laklari ham olinadi, skan ma'lumoti (0xFF00, RST) o'zgarmaydi", () => {
+    const sos = segment(0xda, [0x01, 0x01, 0x00, 0x00, 0x3f, 0x00]);
+    const scan1 = [0x11, 0xff, 0x00, 0x22, 0xff, 0xd0, 0x33];
+    const scan2 = [0x44, 0x55];
+    const dht = segment(0xc4, [0x00, ...Array.from({ length: 16 }, () => 0)]);
+    const input = Uint8Array.from([0xff, 0xd8, ...APP0, ...DQT, ...sos, ...scan1, ...segment(0xfe, ascii("GPS izoh")), ...segment(0xeb, ascii("GPS app11")), ...dht, ...sos, ...scan2, 0xff, 0xd9]);
+    const output = stripImageMetadata("jpg", input)!;
+    expect(contains(output, "GPS")).toBe(false);
+    expect(Array.from(output)).toEqual([0xff, 0xd8, ...APP0, ...DQT, ...sos, ...scan1, ...dht, ...sos, ...scan2, 0xff, 0xd9]);
+    // EOI siz tugagan skan — buzuq fayl.
+    expect(stripImageMetadata("jpg", Uint8Array.from([0xff, 0xd8, ...sos, ...scan1]))).toBeNull();
+  });
+
   const chunk = (type: string, data: number[]) => {
     const length = data.length;
     return [(length >>> 24) & 0xff, (length >> 16) & 0xff, (length >> 8) & 0xff, length & 0xff, ...ascii(type), ...data, 0, 0, 0, 0];
@@ -93,14 +117,18 @@ describe("rasm metama'lumotini olib tashlash", () => {
 
   it("yuklashni tayyorlash: rasm tozalanadi va yangi hajm qaytadi; hujjat oqim holida o'tadi; hajm mos kelmasa — null", async () => {
     const input = jpeg([APP0, segment(0xfe, ascii("izoh"))]);
-    const prepared = (await prepareUpload("jpg", streamOf(input), input.byteLength))!;
+    const prepared = (await prepareUpload("jpg", streamOf(input), input.byteLength)) as { body: ReadableStream<Uint8Array>; size: number };
     const bytes = (await readExactly(prepared.body, prepared.size))!;
     expect(prepared.size).toBe(jpeg([APP0]).byteLength);
     expect(Array.from(bytes)).toEqual(Array.from(jpeg([APP0])));
 
     const pdf = streamOf(Uint8Array.from(ascii("%PDF-1.7")));
-    expect((await prepareUpload("pdf", pdf, 8))!.body).toBe(pdf);
+    expect(((await prepareUpload("pdf", pdf, 8)) as { body: unknown }).body).toBe(pdf);
     expect(await prepareUpload("jpg", streamOf(input), input.byteLength + 1)).toBeNull();
     expect(await prepareUpload("jpg", streamOf(input), input.byteLength - 1)).toBeNull();
+    // Katta rasm xotiraga o'qilmaydi.
+    expect(await prepareUpload("png", streamOf(input), IMAGE_MAX_BYTES + 1)).toBe("tooLarge");
+    const video = streamOf(Uint8Array.from([0]));
+    expect((await prepareUpload("mp4", video, IMAGE_MAX_BYTES + 1)) as { body: unknown }).toMatchObject({ body: video });
   });
 });

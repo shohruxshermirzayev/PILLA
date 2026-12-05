@@ -51,6 +51,7 @@ export async function POST(request: NextRequest, { params }: Context): Promise<R
     const path = `lessons/${id}/${kind}-${randomUUID()}.${extension}`;
     // Muqova rasmi: metama'lumot (GPS joylashuv, qurilma, muallif) olib tashlanadi; video — oqim holida.
     const prepared = await prepareUpload(extension, request.body, length);
+    if (prepared === "tooLarge") return json({ error: "tooLarge" }, 413);
     if (!prepared) return request.signal.aborted ? json({ error: "cancelled" }, 499) : json({ error: "type" }, 415);
     const uploaded = await uploadObject(session, path, prepared.body.pipeThrough(signatureGuard(kind, prepared.size)), contentType, prepared.size, request.signal);
     // Admin «Bekor qilish» bosdi yoki aloqa uzildi: fayl darsga biriktirilmaydi. Aks holda bekor qilingan, lekin
