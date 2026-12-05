@@ -141,6 +141,9 @@ export interface CleanupStep {
   guarded: boolean;
 }
 
+/** A: sinov hisoblariga bog'liq amaliyot biriktirishlari (tozalash va Storage fayllari uchun bitta ta'rif). */
+const PP_TEST_ENROLLMENTS = `(select e.id from public.pp_enrollments e where e.student_id = any($1::uuid[]) or e.created_by = any($1::uuid[]) or e.supervisor_id = any($1::uuid[]) or e.period_id in (select p.id from public.pp_periods p where p.created_by = any($1::uuid[])) or e.place_id in (select pl.id from public.pp_places pl where pl.created_by = any($1::uuid[])))`;
+
 /**
  * Tozalash tartibi. Asosiy jadvallar majburiy; keyingi migratsiyalarda qo'shilgan jadvallar ixtiyoriy:
  * lokal bazada ularning migratsiyasi hali qo'llanmagan bo'lishi mumkin (bo'lmasa tozalash yiqilib, sinov hisoblari qolardi).
@@ -220,6 +223,26 @@ export const CLEANUP_STEPS: readonly CleanupStep[] = [
   { table: 'public.pj_license_consents', optional: true, guarded: true, sql: 'delete from public.pj_license_consents where user_id = any($1::uuid[]) or project_id in (select id from public.pj_projects where owner_id = any($1::uuid[]))' },
   { table: 'public.pj_members', optional: true, guarded: true, sql: 'delete from public.pj_members where user_id = any($1::uuid[]) or invited_by = any($1::uuid[]) or project_id in (select id from public.pj_projects where owner_id = any($1::uuid[]))' },
   { table: 'public.pj_projects', optional: true, guarded: true, sql: 'delete from public.pj_projects where owner_id = any($1::uuid[])' },
+  // A (Amaliyot): sinov hisoblariga bog'liq biriktirishlar (talaba, rahbar, yaratgan Admin, sinov davri yoki joyi) va ularning
+  // hamma ishlari (tashqi kalitlar tartibida). Tarix, izoh va ishlarda o'chirishni taqiqlovchi triggerlar bor (guarded).
+  { table: 'public.pp_ai_feedback', optional: true, guarded: true, sql: `delete from public.pp_ai_feedback where requested_by = any($1::uuid[]) or enrollment_id in ${PP_TEST_ENROLLMENTS}` },
+  { table: 'public.pp_events', optional: true, guarded: true, sql: `delete from public.pp_events where actor_id = any($1::uuid[]) or enrollment_id in ${PP_TEST_ENROLLMENTS} or period_id in (select p.id from public.pp_periods p where p.created_by = any($1::uuid[]))` },
+  { table: 'public.pp_assessments', optional: true, guarded: true, sql: `delete from public.pp_assessments where assessed_by = any($1::uuid[]) or confirmed_by = any($1::uuid[]) or enrollment_id in ${PP_TEST_ENROLLMENTS} or rubric_id in (select r.id from public.pp_rubrics r where r.created_by = any($1::uuid[]) or r.approved_by = any($1::uuid[]))` },
+  { table: 'public.pp_report_versions', optional: true, guarded: true, sql: `delete from public.pp_report_versions where submitted_by = any($1::uuid[]) or decided_by = any($1::uuid[]) or report_id in (select r.id from public.pp_reports r where r.enrollment_id in ${PP_TEST_ENROLLMENTS})` },
+  { table: 'public.pp_reports', optional: true, guarded: true, sql: `delete from public.pp_reports where enrollment_id in ${PP_TEST_ENROLLMENTS}` },
+  { table: 'public.pp_portfolio_items', optional: true, guarded: true, sql: `delete from public.pp_portfolio_items where decided_by = any($1::uuid[]) or enrollment_id in ${PP_TEST_ENROLLMENTS}` },
+  { table: 'public.pp_comments', optional: true, guarded: true, sql: `delete from public.pp_comments where author_id = any($1::uuid[]) or enrollment_id in ${PP_TEST_ENROLLMENTS}` },
+  { table: 'public.pp_attachments', optional: true, guarded: false, sql: `delete from public.pp_attachments where file_id in (select f.id from public.pp_files f where f.uploaded_by = any($1::uuid[]) or f.hidden_by = any($1::uuid[]) or f.removed_by = any($1::uuid[]) or f.enrollment_id in ${PP_TEST_ENROLLMENTS})` },
+  { table: 'public.pp_files', optional: true, guarded: true, sql: `delete from public.pp_files where uploaded_by = any($1::uuid[]) or hidden_by = any($1::uuid[]) or removed_by = any($1::uuid[]) or enrollment_id in ${PP_TEST_ENROLLMENTS}` },
+  { table: 'public.pp_submissions', optional: true, guarded: true, sql: `delete from public.pp_submissions where decided_by = any($1::uuid[]) or enrollment_id in ${PP_TEST_ENROLLMENTS} or task_id in (select t.id from public.pp_tasks t where t.created_by = any($1::uuid[]) or t.period_id in (select p.id from public.pp_periods p where p.created_by = any($1::uuid[])))` },
+  { table: 'public.pp_tasks', optional: true, guarded: false, sql: 'delete from public.pp_tasks where created_by = any($1::uuid[]) or period_id in (select p.id from public.pp_periods p where p.created_by = any($1::uuid[]))' },
+  { table: 'public.pp_lessons', optional: true, guarded: true, sql: `delete from public.pp_lessons where decided_by = any($1::uuid[]) or enrollment_id in ${PP_TEST_ENROLLMENTS}` },
+  { table: 'public.pp_entries', optional: true, guarded: true, sql: `delete from public.pp_entries where decided_by = any($1::uuid[]) or enrollment_id in ${PP_TEST_ENROLLMENTS}` },
+  { table: 'public.pp_enrollments', optional: true, guarded: true, sql: `delete from public.pp_enrollments where id in ${PP_TEST_ENROLLMENTS}` },
+  { table: 'public.pp_periods', optional: true, guarded: true, sql: 'delete from public.pp_periods where created_by = any($1::uuid[])' },
+  { table: 'public.pp_places', optional: true, guarded: false, sql: 'delete from public.pp_places where created_by = any($1::uuid[])' },
+  { table: 'public.pp_rubrics', optional: true, guarded: true, sql: 'delete from public.pp_rubrics where created_by = any($1::uuid[]) or approved_by = any($1::uuid[])' },
+  { table: 'private.pp_uploads', optional: true, guarded: false, sql: 'delete from private.pp_uploads where user_id = any($1::uuid[])' },
   {
     table: 'public.school_evaluations',
     optional: true,
@@ -308,6 +331,21 @@ export async function removeTestAccounts(database: pg.Client, config: ApiConfig,
         body: { prefixes: objects.slice(index, index + 100).map((row) => row.name) },
       });
       if (removed.status !== 200) throw new Error(`project-files cleanup failed: ${removed.status}`);
+    }
+  }
+  // A: sinov biriktirishlarining Storage fayllari (yo'l: <biriktirish id>/<fayl id>.<kengaytma>) — xuddi L-2 kabi Storage API orqali.
+  if (existing.has('public.pp_enrollments')) {
+    const { rows: objects } = await database.query<{ name: string }>(
+      `select o.name from storage.objects o where o.bucket_id = 'practice-files' and split_part(o.name, '/', 1) in (select t.id::text from ${PP_TEST_ENROLLMENTS} t)`,
+      [ids],
+    );
+    for (let index = 0; index < objects.length; index += 100) {
+      const removed = await request(config, '/storage/v1/object/practice-files', {
+        method: 'DELETE',
+        key: config.secretKey,
+        body: { prefixes: objects.slice(index, index + 100).map((row) => row.name) },
+      });
+      if (removed.status !== 200) throw new Error(`practice-files cleanup failed: ${removed.status}`);
     }
   }
   await database.query('begin');

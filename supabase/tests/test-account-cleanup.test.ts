@@ -45,6 +45,36 @@ describe('sinov hisoblarini tozalash', () => {
     expect(await db.query('select 1 from public.audit_logs where actor_id = $1', [id])).toEqual([]);
   });
 
+  it("A moduli: sinov Admini yaratgan davr, joy, talaba ishlari, fayl yozuvlari, izoh va baho birga o'chadi; boshqalar qoladi", async () => {
+    const admin = await createProfile(db, { status: 'active' });
+    const learner = await createProfile(db, { status: 'active' });
+    const keeper = await createProfile(db, { status: 'active' });
+    const [place] = await db.query<{ id: string }>("insert into public.pp_places (name, created_by) values ('Sinov maktabi', $1) returning id", [admin]);
+    const [period] = await db.query<{ id: string }>("insert into public.pp_periods (title, academic_year, starts_on, ends_on, created_by) values ('Sinov davri', '2026-2027', current_date, current_date + 30, $1) returning id", [admin]);
+    const [kept] = await db.query<{ id: string }>("insert into public.pp_periods (title, academic_year, starts_on, ends_on, created_by) values ('Qoladigan davr', '2026-2027', current_date, current_date + 30, $1) returning id", [keeper]);
+    const [enrollment] = await db.query<{ id: string }>('insert into public.pp_enrollments (period_id, student_id, place_id, created_by) values ($1, $2, $3, $4) returning id', [period!.id, learner, place!.id, admin]);
+    const [entry] = await db.query<{ id: string }>("insert into public.pp_entries (enrollment_id, entry_date, status) values ($1, current_date, 'accepted') returning id", [enrollment!.id]);
+    await db.query("insert into public.pp_comments (enrollment_id, target_type, target_id, author_id, body) values ($1, 'entry', $2, $3, 'Yaxshi')", [enrollment!.id, entry!.id, admin]);
+    const fileId = crypto.randomUUID();
+    await db.query(
+      "insert into public.pp_files (id, enrollment_id, uploaded_by, object_path, file_name, mime_type, size_bytes, sha256) values ($1, $2, $3, $4, 'reja.pdf', 'application/pdf', 10, repeat('a', 64))",
+      [fileId, enrollment!.id, learner, `${enrollment!.id}/${fileId}.pdf`],
+    );
+    await db.query("insert into public.pp_attachments (target_type, target_id, file_id) values ('entry', $1, $2)", [entry!.id, fileId]);
+    const [rubric] = await db.query<{ id: string }>("select id from public.pp_rubrics where code = 'practice-core' and version = 1");
+    await db.query('insert into public.pp_assessments (enrollment_id, rubric_id, assessed_by) values ($1, $2, $3)', [enrollment!.id, rubric!.id, admin]);
+    await db.query("insert into public.pp_events (enrollment_id, period_id, actor_id, event) values ($1, $2, $3, 'enrolled')", [enrollment!.id, period!.id, admin]);
+
+    await run([admin, learner]);
+    for (const table of ['pp_enrollments', 'pp_entries', 'pp_comments', 'pp_files', 'pp_attachments', 'pp_assessments', 'pp_places']) {
+      expect(await db.query(`select 1 from public.${table}`)).toEqual([]);
+    }
+    expect(await db.query<{ id: string }>('select id from public.pp_periods').then((r) => r.map((x) => x.id))).toEqual([kept!.id]);
+    expect(await db.query('select 1 from public.pp_rubrics where id = $1', [rubric!.id]).then((r) => r.length)).toBe(1);
+    expect(await profileCount(admin)).toBe(0);
+    expect(await profileCount(keeper)).toBe(1);
+  });
+
   it("P moduli: sinov Admini yaratgan dars, talabaning kuzatuvi, qaydi, topshirishi va bahosi birga o'chadi; boshqalar qoladi", async () => {
     const admin = await createProfile(db, { status: 'active' });
     const learner = await createProfile(db, { status: 'active' });
