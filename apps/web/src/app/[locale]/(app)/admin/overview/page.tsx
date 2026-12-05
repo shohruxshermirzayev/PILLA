@@ -5,6 +5,7 @@ import { AdminNav } from "@/components/admin/admin-nav";
 import { FormSkeleton } from "@/components/auth/auth-page";
 import { Link } from "@/i18n/navigation";
 import { loadOverview, total } from "@/lib/admin-console";
+import { aiHealth } from "@/lib/ai/mentor";
 import { AdminUnavailable, requireAdmin } from "../guard";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -39,7 +40,7 @@ async function Overview({ params }: { params: PageProps<"/[locale]/admin/overvie
   const { locale: requested } = await params;
   const guard = await requireAdmin(requested);
   if ("unavailable" in guard) return <AdminUnavailable />;
-  const result = await loadOverview(guard.access.session, guard.locale);
+  const [result, ai] = await Promise.all([loadOverview(guard.access.session, guard.locale), aiHealth()]);
   if (!result.ok) return <AdminUnavailable />;
   const t = await getTranslations("Admin.overview");
   const format = await getFormatter();
@@ -213,6 +214,23 @@ async function Overview({ params }: { params: PageProps<"/[locale]/admin/overvie
           </article>
         </div>
         <p className="mt-3 text-sm text-muted">{t("paymentsNote")}</p>
+      </section>
+
+      <section aria-labelledby="ai-title" className="mt-10">
+        <h2 id="ai-title" className="font-serif text-xl font-medium sm:text-2xl">
+          {t("ai.title")}
+        </h2>
+        <div className="mt-4 rounded-2xl border border-line bg-surface px-5 py-4 text-[0.95rem]">
+          <p className="font-medium">{t(`ai.states.${ai.state}`)}</p>
+          {(ai.state === "ready" || ai.state === "not_ready") && (
+            <ul className="mt-2 grid gap-1 text-muted">
+              <li>{t("ai.provider", { primary: ai.primary ?? "—", fallback: ai.fallback ?? "—" })}</li>
+              <li>{ai.draftPrompts ? t("ai.draftOn") : t("ai.draftOff")}</li>
+              {!ai.internalAuth && <li>{t("ai.authMissing")}</li>}
+            </ul>
+          )}
+          <p className="mt-2 text-sm text-muted">{t("ai.note")}</p>
+        </div>
       </section>
 
       <section aria-labelledby="institutions-title" className="mt-10">

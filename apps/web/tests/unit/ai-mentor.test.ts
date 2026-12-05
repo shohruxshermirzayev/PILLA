@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isMentorLevel, parseMentorReply } from "@/lib/ai/mentor-shared";
+import { isMentorLevel, parseAiHealth, parseMentorReply } from "@/lib/ai/mentor-shared";
 import { parseServerEnv } from "@/lib/env";
 
 /** AI mentor javobi (apps/ai `MentorResult.payload`) → veb natijasi. Hech narsa uydirilmaydi, shubhada xavfsiz tomonga. */
@@ -86,5 +86,27 @@ describe("mentor sozlamalari", () => {
     expect(parseServerEnv({ ...base, AI_SERVICE_URL: "http://127.0.0.1:8000", AI_INTERNAL_SECRET: "x".repeat(32) }).AI_SERVICE_URL).toBe("http://127.0.0.1:8000");
     expect(() => parseServerEnv({ ...base, AI_INTERNAL_SECRET: "qisqa" })).toThrow();
     expect(() => parseServerEnv({ ...base, AI_SERVICE_URL: "ftp://ai" })).toThrow();
+  });
+});
+
+describe("parseAiHealth", () => {
+  const health = { status: "ok", service: "pilla-ai", ready: true, internal_auth: "configured", primary: "ollama", fallback: null, draft_prompts_allowed: true };
+
+  it("ishlayotgan xizmat: provayder nomi, qoralama promptlar, imzo", () => {
+    expect(parseAiHealth(200, health)).toEqual({ state: "ready", primary: "ollama", fallback: null, draftPrompts: true, internalAuth: true });
+    expect(parseAiHealth(200, { ...health, ready: false, internal_auth: "not_configured", primary: null })).toEqual({
+      state: "not_ready",
+      primary: null,
+      fallback: null,
+      draftPrompts: true,
+      internalAuth: false,
+    });
+  });
+
+  it("noma'lum provayder nomi ko'rsatilmaydi; boshqa xizmat yoki xato — ishlamayapti", () => {
+    expect(parseAiHealth(200, { ...health, primary: "<script>" })).toMatchObject({ primary: null });
+    expect(parseAiHealth(200, { ...health, service: "other" })).toEqual({ state: "down" });
+    expect(parseAiHealth(503, health)).toEqual({ state: "down" });
+    expect(parseAiHealth(200, null)).toEqual({ state: "down" });
   });
 });
