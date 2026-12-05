@@ -113,6 +113,7 @@ const EXPECTED_FUNCTION_GRANTS = [
   'authenticated: assign_expert(uuid, uuid, text, text)',
   'authenticated: ch_can_upload(uuid, bigint)',
   'authenticated: ch_file_for_download(uuid)',
+  'authenticated: ch_hidden_messages(uuid, integer)',
   'authenticated: ch_hide_message(uuid, text)',
   'authenticated: ch_mark_read(uuid)',
   'authenticated: ch_send(uuid, text, uuid)',
@@ -499,6 +500,7 @@ describe('standart himoya: RLS va ruxsatlar', () => {
       'authenticated: can_manage_portfolio()',
       'authenticated: can_review_practice_object(text)',
       'authenticated: ch_can_read(uuid)',
+      'authenticated: ch_file_hidden(uuid)',
       'authenticated: ch_is_admin()',
       'authenticated: has_permission(text, permission_scope)',
       // I moduli: ko'rib chiquvchi tekshiruvi RLS siyosatida so'rov egasi nomidan bajariladi.

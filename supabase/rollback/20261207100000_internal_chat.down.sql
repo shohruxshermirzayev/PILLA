@@ -19,6 +19,7 @@ delete from storage.buckets where id = 'chat-files';
 reset storage.allow_delete_query;
 
 drop function if exists public.ch_threads_list(text, integer, integer);
+drop function if exists public.ch_hidden_messages(uuid, integer);
 drop function if exists public.ch_file_for_download(uuid);
 drop function if exists public.ch_attach_file(uuid, text, text, text, text, bigint, uuid, text);
 drop function if exists public.ch_can_upload(uuid, bigint);
@@ -34,10 +35,12 @@ drop function if exists private.ch_thread_of_object(text);
 drop function if exists private.ch_file_name_ok(text);
 
 drop table if exists public.ch_reads;
+-- ch_messages/ch_files siyosatlari jadval bilan birga o'chadi; ulardan keyin yordamchi funksiya.
 drop table if exists public.ch_messages;
 drop table if exists public.ch_files;
 drop table if exists private.ch_uploads;
 drop table if exists public.ch_threads;
+drop function if exists private.ch_file_hidden(uuid);
 
 drop function if exists private.ch_can_read(uuid);
 drop function if exists private.ch_is_admin();

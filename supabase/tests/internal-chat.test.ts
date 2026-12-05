@@ -158,6 +158,12 @@ describe('ichki chat', () => {
     expect(await unread(admin)).toBe(0);
     expect(await one<{ n: number }>('select count(*)::int as n from public.ch_messages where id = $1 and hidden_at is not null', [message.id])).toEqual({ n: 1 });
     expect(await audit('chat.message_hidden')).toBe(1);
+
+    // API orqali ham: egasi yashirilgan xabar matnini o'qiy olmaydi, faqat uning o'rnini (matnsiz) ko'radi; Admin o'qiydi.
+    expect(await as(student, () => db.query('select body from public.ch_messages where id = $1', [message.id]))).toEqual([]);
+    expect(await as(student, () => db.query('select id, author_id from public.ch_hidden_messages($1)', [thread]))).toEqual([{ id: message.id, author_id: student }]);
+    expect(await as(admin, () => db.query('select body from public.ch_messages where id = $1', [message.id]))).toHaveLength(1);
+    expect(await as(student2, () => db.query('select id from public.ch_hidden_messages($1)', [thread]))).toEqual([]);
   });
 
   it('nofaol (bloklangan) foydalanuvchi o\'z suhbatini ham ko\'rmaydi', async () => {
@@ -203,6 +209,8 @@ describe('ichki chat', () => {
     await as(admin, () => db.query("select public.ch_hide_message($1, 'shaxsiy ma''lumot bor')", [message]));
     expect(await as(student, () => db.query('select * from public.ch_file_for_download($1)', [fileId]))).toEqual([]);
     expect(await as(admin, () => db.query('select file_name from public.ch_file_for_download($1)', [fileId]))).toHaveLength(1);
+    expect(await as(student, () => db.query('select id from public.ch_files where id = $1', [fileId]))).toEqual([]);
+    expect(await as(admin, () => db.query('select id from public.ch_files where id = $1', [fileId]))).toHaveLength(1);
   });
 
   it('ro\'yxat sahifalanadi va holat bo\'yicha filtrlanadi', async () => {

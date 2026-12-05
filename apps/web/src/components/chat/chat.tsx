@@ -6,7 +6,7 @@ import type { ChatActionState } from "@/app/[locale]/(app)/messages/actions";
 import { FormMessage, inputClass } from "@/components/forms/fields";
 import { Textarea, useHydrated } from "@/components/forms/textarea";
 import { Link, useRouter } from "@/i18n/navigation";
-import { CHAT_LIMITS, THREAD_POLL_MS, UNREAD_POLL_MS } from "@/lib/chat/shared";
+import { CHAT_LIMITS, THREAD_POLL_MS, UNREAD_CACHE_MS, UNREAD_POLL_MS } from "@/lib/chat/shared";
 import { ACCEPT_DOCUMENTS, mimeForFileName } from "@/lib/practice/shared";
 
 type Action = (previous: ChatActionState, formData: FormData) => Promise<ChatActionState>;
@@ -294,7 +294,10 @@ export function ThreadWatcher({ threadId, lastMessageAt }: { threadId: string; l
   useEffect(() => {
     if (last.current !== lastMessageAt) setAnnounce(t("newMessage"));
     last.current = lastMessageAt;
-    void fetch(`/api/chat/${threadId}/state`, { method: "POST" }).catch(() => undefined);
+    // O'qildi belgisi qo'yilgach sarlavhadagi son darhol yangilanadi (keshlangan qiymat eskirgan).
+    void fetch(`/api/chat/${threadId}/state`, { method: "POST" })
+      .then(() => window.dispatchEvent(new Event(UNREAD_REFRESH_EVENT)))
+      .catch(() => undefined);
   }, [threadId, lastMessageAt, t]);
   useEffect(() => {
     let stopped = false;
@@ -322,31 +325,68 @@ export function ThreadWatcher({ threadId, lastMessageAt }: { threadId: string; l
   );
 }
 
+const UNREAD_REFRESH_EVENT = "pilla:chat-unread-refresh";
+const UNREAD_CACHE_KEY = "pilla.chat.unread";
+
+function readUnreadCache(): number | null {
+  try {
+    const raw = window.sessionStorage.getItem(UNREAD_CACHE_KEY);
+    if (!raw) return null;
+    const value = JSON.parse(raw) as { count?: unknown; at?: unknown };
+    if (typeof value.count !== "number" || typeof value.at !== "number" || Date.now() - value.at > UNREAD_CACHE_MS || value.at > Date.now()) return null;
+    return value.count;
+  } catch {
+    return null;
+  }
+}
+
+function writeUnreadCache(count: number) {
+  try {
+    window.sessionStorage.setItem(UNREAD_CACHE_KEY, JSON.stringify({ count, at: Date.now() }));
+  } catch {
+    // Saqlash taqiqlangan (maxfiy rejim) — kesh ixtiyoriy.
+  }
+}
+
 /** Sarlavhadagi «Xabarlar» havolasi va o'qilmaganlar soni (sarlavha seansni o'qimaydi — son mijozda so'raladi). */
 export function ChatNavLink({ className = "" }: { className?: string }) {
   const t = useTranslations("Chat");
   const [count, setCount] = useState(0);
   useEffect(() => {
     let stopped = false;
-    const load = async () => {
+    // Har sahifa ochilishida so'ralmaydi: so'nggi qiymat tab ichida qisqa muddat saqlanadi (tez yurganda server
+    // chegarasiga urilmaslik va ortiqcha yuklama bo'lmasligi uchun). O'qildi belgisi yoki vaqt o'tsa — qayta so'raladi.
+    const load = async (force = false) => {
       if (document.visibilityState !== "visible") return;
+      const cached = force ? null : readUnreadCache();
+      if (cached !== null) {
+        await Promise.resolve();
+        if (!stopped) setCount(cached);
+        return;
+      }
       try {
         const response = await fetch("/api/chat/unread", { cache: "no-store" });
         if (!response.ok || stopped) return;
         const body = (await response.json()) as { count?: number };
-        if (typeof body.count === "number") setCount(body.count);
+        if (typeof body.count === "number") {
+          writeUnreadCache(body.count);
+          setCount(body.count);
+        }
       } catch {
         // E'tiborsiz: belgi ixtiyoriy.
       }
     };
     void load();
-    const timer = window.setInterval(load, UNREAD_POLL_MS);
+    const timer = window.setInterval(() => void load(true), UNREAD_POLL_MS);
     const onVisible = () => void load();
+    const onRefresh = () => void load(true);
     document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener(UNREAD_REFRESH_EVENT, onRefresh);
     return () => {
       stopped = true;
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener(UNREAD_REFRESH_EVENT, onRefresh);
     };
   }, []);
   // Nom ko'rinadigan matndan yig'iladi (WCAG 2.5.3): «Xabarlar», son va ekran o'quvchi uchun «o'qilmagan» so'zi.

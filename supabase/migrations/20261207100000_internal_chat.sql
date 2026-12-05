@@ -162,10 +162,23 @@ $$;
 -- ---------------------------------------------------------------------------------------------
 create policy ch_threads_select on public.ch_threads for select to authenticated
   using ((owner_id = (select auth.uid()) and (select private.is_active())) or (select private.ch_is_admin()));
+-- Yashirilgan (moderatsiya) xabar va uning fayli faqat Admin'ga ko'rinadi: egasi uni API orqali ham o'qiy olmaydi.
+-- Egasi o'z suhbatida «xabar yashirildi» belgisini `ch_hidden_messages` orqali ko'radi (matnsiz).
+create function private.ch_file_hidden(p_file uuid) returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (select 1 from public.ch_messages m where m.file_id = p_file and m.hidden_at is not null);
+$$;
+revoke all on function private.ch_file_hidden(uuid) from public, anon;
+grant execute on function private.ch_file_hidden(uuid) to authenticated;
+
 create policy ch_messages_select on public.ch_messages for select to authenticated
-  using ((select private.ch_can_read(thread_id)));
+  using ((select private.ch_can_read(thread_id)) and (hidden_at is null or (select private.ch_is_admin())));
 create policy ch_files_select on public.ch_files for select to authenticated
-  using ((select private.ch_can_read(thread_id)));
+  using ((select private.ch_can_read(thread_id)) and ((select private.ch_is_admin()) or not private.ch_file_hidden(id)));
 create policy ch_reads_select on public.ch_reads for select to authenticated
   using (user_id = (select auth.uid()));
 
@@ -420,6 +433,23 @@ as $$
 $$;
 
 -- Suhbatlar ro'yxati (egasining nomi, oxirgi xabar qisqa matni, o'qilmaganlar soni) — bitta so'rovda, sahifalab.
+-- Suhbatdagi yashirilgan xabarlar o'rni (matn va faylsiz): egasi moderatsiya bo'lganini ko'radi, mazmunini emas.
+create function public.ch_hidden_messages(p_thread uuid, p_limit integer default 200)
+returns table (id uuid, author_id uuid, created_at timestamptz)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select m.id, m.author_id, m.created_at
+  from public.ch_messages m
+  where m.thread_id = p_thread and m.hidden_at is not null and private.ch_can_read(p_thread)
+  order by m.created_at desc
+  limit least(greatest(coalesce(p_limit, 200), 1), 500);
+$$;
+revoke all on function public.ch_hidden_messages(uuid, integer) from public, anon;
+grant execute on function public.ch_hidden_messages(uuid, integer) to authenticated;
+
 create function public.ch_threads_list(p_status text default null, p_limit integer default 30, p_offset integer default 0)
 returns table (
   id uuid, subject text, status text, owner_id uuid, owner_name text, owner_username text,

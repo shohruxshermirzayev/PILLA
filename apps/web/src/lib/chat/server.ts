@@ -150,21 +150,30 @@ export async function loadThread(session: SupabaseClient, id: string): Promise<L
     return { ok: false };
   }
   if (!thread.data) return { ok: true, value: null };
-  const [messages, owner] = await Promise.all([
+  // RLS yashirilgan xabarni (matni va fayli bilan) faqat Admin'ga beradi; egasi uning o'rnini — belgisini — alohida
+  // funksiyadan oladi (matnsiz), shuning uchun ikkala ro'yxat birlashtiriladi.
+  const [messages, hiddenRows, owner] = await Promise.all([
     session
       .from("ch_messages")
       .select("id, author_id, body, created_at, hidden_at, file_id, ch_files(id, file_name, mime_type, size_bytes)")
       .eq("thread_id", id)
       .order("created_at", { ascending: false })
       .limit(CHAT_LIMITS.messages + 1),
+    session.rpc("ch_hidden_messages", { p_thread: id, p_limit: CHAT_LIMITS.messages + 1 }),
     // Egasining ismi: egasi o'zini, Admin hammani ko'radi (profiles RLS).
     session.from("profiles").select("first_name, last_name, username").eq("id", String(thread.data.owner_id)).maybeSingle(),
   ]);
-  if (messages.error) {
-    console.error(`[pilla-web] chat.messages: ${String(messages.error.code).slice(0, 40)}`);
+  if (messages.error || hiddenRows.error) {
+    console.error(`[pilla-web] chat.messages: ${String((messages.error ?? hiddenRows.error)?.code).slice(0, 40)}`);
     return { ok: false };
   }
-  const rows = (messages.data ?? []) as Record<string, unknown>[];
+  const seen = new Set<string>();
+  const rows: Record<string, unknown>[] = [
+    ...((messages.data ?? []) as Record<string, unknown>[]),
+    ...((hiddenRows.data ?? []) as Record<string, unknown>[]).map((row): Record<string, unknown> => ({ ...row, body: "", hidden_at: row.created_at, ch_files: null })),
+  ]
+    .filter((row) => (seen.has(String(row.id)) ? false : (seen.add(String(row.id)), true)))
+    .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
   const truncated = rows.length > CHAT_LIMITS.messages;
   const ownerRow = (owner.data ?? null) as { first_name?: string; last_name?: string; username?: string } | null;
   return {

@@ -19,6 +19,8 @@ export const CHAT_LIMITS = {
 export const THREAD_POLL_MS = 5_000;
 /** Sarlavhadagi o'qilmaganlar belgisi. */
 export const UNREAD_POLL_MS = 60_000;
+/** Sahifadan sahifaga o'tganda o'qilmaganlar soni shu muddat ichida qayta so'ralmaydi (tab ichidagi kesh). */
+export const UNREAD_CACHE_MS = 30_000;
 
 export const CHAT_STATUSES = ["open", "closed"] as const;
 export type ChatStatus = (typeof CHAT_STATUSES)[number];
