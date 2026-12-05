@@ -1,6 +1,6 @@
 # L-2 (Loyihalar) — asosiy lokal bazaga migratsiya rejasi (egasining tasdig'i kerak)
 
-**Holat (2026-12-05):** reja tayyor, repetitsiya ✅. Migratsiya sinov stekiga (`pilla_iso`) qo'llangan: brauzer testlari va lokal ko'rish uchun. **Asosiy bazaga hech narsa qo'llanmagan. Production'ga ham.**
+**Holat (2026-12-05):** repetitsiya ✅. Sinov stekiga (`pilla_iso`) qo'llangan. **Asosiy lokal bazaga (`pilla`, 54322) 2026-12-05 da egasining so'rovi bilan qo'llandi** (lokal ko'rish, `localhost:3000`): avval zaxira olindi (`pg_dump -Fc`, sessiya ishchi papkasida), joriy baza nusxasida repetitsiya qaytadan o'tdi, keyin 3-bo'lim tartibida qo'llandi. Tekshiruv: RLS 15/15, siyosat 15, `anon` uchun ochiq funksiya 0, bucket yopiq. Lokal ko'rish uchun sinov rejimi yoqildi (bazada va `PAYMENTS_TEST_MODE=on` bilan ishga tushirilgan dev serverda; manzil loopback). **Production'ga hech narsa qo'llanmagan.**
 
 ## 1. Nima qo'llanadi
 
