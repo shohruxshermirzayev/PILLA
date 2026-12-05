@@ -133,7 +133,10 @@ export async function completeMfa(config: ApiConfig, token: string, label: strin
 
 /** Tozalash qadami: SQL va uning parametrlari ($1 — hisoblar ro'yxati). */
 export interface CleanupStep {
-  /** Jadval (sxema bilan). Ixtiyoriy jadval mavjud bo'lmasa qadam o'tkazib yuboriladi. */
+  /**
+   * Jadval (sxema bilan) yoki ustun (`sxema.jadval.ustun` — keyinroq qo'shilgan ustun uchun). Ixtiyoriy jadval yoki
+   * ustun mavjud bo'lmasa qadam o'tkazib yuboriladi.
+   */
   table: string;
   optional: boolean;
   sql: string;
@@ -142,6 +145,15 @@ export interface CleanupStep {
 }
 
 /** A: sinov hisoblariga bog'liq amaliyot biriktirishlari (tozalash va Storage fayllari uchun bitta ta'rif). */
+/** Qadam obyekti bazada bormi: jadval (`sxema.jadval`) yoki ustun (`sxema.jadval.ustun`). Parametr: `$1` — `table`. */
+export const CLEANUP_TARGET_EXISTS_SQL = `select case
+    when split_part($1, '.', 3) = '' then to_regclass($1) is not null
+    else exists (
+      select 1 from information_schema.columns c
+      where c.table_schema = split_part($1, '.', 1) and c.table_name = split_part($1, '.', 2) and c.column_name = split_part($1, '.', 3)
+    )
+  end as found`;
+
 const CH_TEST_THREADS = `(select t.id from public.ch_threads t where t.owner_id = any($1::uuid[]) or t.created_by = any($1::uuid[]) or t.closed_by = any($1::uuid[]))`;
 const PP_TEST_ENROLLMENTS = `(select e.id from public.pp_enrollments e where e.student_id = any($1::uuid[]) or e.created_by = any($1::uuid[]) or e.supervisor_id = any($1::uuid[]) or e.period_id in (select p.id from public.pp_periods p where p.created_by = any($1::uuid[])) or e.place_id in (select pl.id from public.pp_places pl where pl.created_by = any($1::uuid[])))`;
 
@@ -202,6 +214,11 @@ export const CLEANUP_STEPS: readonly CleanupStep[] = [
   },
   { table: 'public.lg_tests', optional: true, guarded: false, sql: 'delete from public.lg_tests where created_by = any($1::uuid[]) or updated_by = any($1::uuid[]) or published_by = any($1::uuid[])' },
   // L-3: o'qish progressi (talaba yoki ma'ruza muallifi bo'yicha).
+  // L-1 ekspert ko'rigi belgisi: sinov Experti boshqalarning kontentiga qo'ygan belgi olib tashlanadi (kontent qoladi).
+  { table: 'public.lg_lectures.expert_reviewed_by', optional: true, guarded: false, sql: 'update public.lg_lectures set expert_reviewed_by = null, expert_reviewed_at = null where expert_reviewed_by = any($1::uuid[])' },
+  { table: 'public.lg_exercises.expert_reviewed_by', optional: true, guarded: false, sql: 'update public.lg_exercises set expert_reviewed_by = null, expert_reviewed_at = null where expert_reviewed_by = any($1::uuid[])' },
+  { table: 'public.lg_tests.expert_reviewed_by', optional: true, guarded: false, sql: 'update public.lg_tests set expert_reviewed_by = null, expert_reviewed_at = null where expert_reviewed_by = any($1::uuid[])' },
+  { table: 'public.lg_essay_tasks.expert_reviewed_by', optional: true, guarded: false, sql: 'update public.lg_essay_tasks set expert_reviewed_by = null, expert_reviewed_at = null where expert_reviewed_by = any($1::uuid[])' },
   // L-1 yozma javoblar: javoblar (talaba yoki ko'rib chiquvchi sinov hisobi, yoki sinov hisobi yaratgan topshiriqqa) → topshiriqlar.
   {
     table: 'public.lg_essays',
@@ -335,7 +352,7 @@ export async function removeTestAccounts(database: pg.Client, config: ApiConfig,
   if (ids.length === 0) return;
   const existing = new Set<string>();
   for (const step of CLEANUP_STEPS) {
-    const { rows } = await database.query<{ found: boolean }>('select to_regclass($1) is not null as found', [step.table]);
+    const { rows } = await database.query<{ found: boolean }>(CLEANUP_TARGET_EXISTS_SQL, [step.table]);
     if (rows[0]?.found) existing.add(step.table);
   }
   const steps = plannedCleanup(existing);

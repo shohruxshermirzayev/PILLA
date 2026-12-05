@@ -192,6 +192,44 @@ test("Expert navbatda faqat o'z talabasini ko'radi, izoh bilan qaytaradi; talaba
   await expect(admin.locator("main [role=alert]").filter({ visible: true })).toHaveText(E.errors.hasAnswers);
 });
 
+test("ekspert ko'rigi belgisi: biriktirilgan Expert belgilaydi, tahrirdan keyin belgi o'chadi; Admin belgini ko'radi, qo'ya olmaydi", async ({ browser }) => {
+  const R = L.expertReview;
+  const draftTitle = `FAQAT-SINOV: ekspert ko'rigi ${accounts.suffix}`;
+  const expert = await signedIn(browser, expertName);
+  await expert.goto("/uz/linguistics/manage/essays/new");
+  await expert.getByLabel(L.form.title, { exact: true }).fill(draftTitle);
+  await expert.getByLabel(E.form.prompt, { exact: true }).fill("Sevimli kitobingiz haqida qisqa yozing.");
+  await expert.getByRole("button", { name: L.form.save }).click();
+  await expect(expert).toHaveURL(/\?created=1$/);
+  const panel = expert.getByRole("region", { name: R.title }).filter({ visible: true });
+  await expect(panel).toContainText(R.notYet);
+  await panel.getByRole("button", { name: R.mark }).click();
+  await expect(panel).toContainText(R.doneByYou.split(":")[0]!);
+  await expect(panel.getByRole("button", { name: R.remove })).toBeVisible();
+  await expectNoAxeViolations(expert);
+  // Ro'yxatda belgi.
+  await expert.goto("/uz/linguistics/manage");
+  await expect(expert.locator("main li").filter({ hasText: draftTitle })).toContainText(R.short);
+
+  // Admin: belgini ko'radi, tugma yo'q; boshqa qoralamada eslatma.
+  const admin = await signedIn(browser, adminName);
+  const [draft] = await accounts.query<{ id: string }>("select id::text from public.lg_essay_tasks where title = $1", [draftTitle]);
+  await admin.goto(`/uz/linguistics/manage/essays/${draft!.id}`);
+  const adminPanel = admin.getByRole("region", { name: R.title });
+  await expect(adminPanel).toContainText(R.done.split(":")[0]!);
+  await expect(adminPanel.getByRole("button")).toHaveCount(0);
+
+  // Expert matnni tahrirlaydi — belgi o'chadi (ko'rilmagan matn «ko'rilgan» bo'lib qolmaydi).
+  await expert.goto(`/uz/linguistics/manage/essays/${draft!.id}`);
+  await expert.getByLabel(E.form.prompt, { exact: true }).fill("Sevimli kitobingiz haqida qisqa yozing. Muallifini ham ayting.");
+  await expert.getByRole("button", { name: L.form.save }).click();
+  await expect(expert.getByText(L.form.saved).filter({ visible: true })).toBeVisible();
+  await expect(expert.getByRole("region", { name: R.title }).filter({ visible: true })).toContainText(R.notYet);
+  await admin.reload();
+  await expect(admin.getByRole("region", { name: R.title })).toContainText(R.notYet);
+  await expect(admin.getByRole("region", { name: R.title })).toContainText(R.adminHint);
+});
+
 test("telefon (360 px) 4 tilda: yozma ishlar, topshiriq, navbat va muharrir gorizontal aylanmaydi", async ({ browser }) => {
   const id = await taskId();
   const [essay] = await accounts.query<{ id: string }>("select e.id::text from public.lg_essays e where e.task_id = $1 order by e.submitted_at limit 1", [id]);

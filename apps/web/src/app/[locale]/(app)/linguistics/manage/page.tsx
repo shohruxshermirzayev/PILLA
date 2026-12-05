@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/auth/auth-page";
+import { ExpertReviewedMark } from "@/components/linguistics/expert-review";
 import { LinguisticsNav, Notice, pageClass, primaryButton, quietButton, sectionTitleClass, StatusBadge, titleClass } from "@/components/linguistics/ui";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { Link } from "@/i18n/navigation";
@@ -35,6 +36,8 @@ async function Manage({ params, searchParams }: { params: PageProps<"/[locale]/l
   const t = await getTranslations("Linguistics");
   const search = await searchParams;
   const { lectures, exercises, tests } = loaded.value;
+  // Ekspert ko'rmagan qoralamalar (nashrdan oldin ko'rib chiqilishi kerak) — Admin va Expert uchun yo'l-yo'riq.
+  const unreviewed = [...lectures, ...exercises, ...tests, ...essays.value].filter((item) => item.status === "draft" && !item.expertReview).length;
 
   return (
     <>
@@ -64,6 +67,7 @@ async function Manage({ params, searchParams }: { params: PageProps<"/[locale]/l
           )}
         </div>
       </header>
+      {unreviewed > 0 && <p className="mt-4 text-sm text-muted">{t("expertReview.summary", { count: unreviewed })}</p>}
       {search.deleted === "1" && (
         <div className="mt-6">
           <Notice>{t("manage.deleted")}</Notice>
@@ -88,6 +92,7 @@ async function Manage({ params, searchParams }: { params: PageProps<"/[locale]/l
                   {" · "}
                   {t(`tests.purposes.${item.purpose}`)}
                   <StatusBadge status={item.status} />
+                  {item.expertReview && <ExpertReviewedMark />}
                 </span>
               </li>
             ))}
@@ -110,6 +115,7 @@ async function Manage({ params, searchParams }: { params: PageProps<"/[locale]/l
                 <span className="flex flex-wrap items-center gap-3 text-sm text-muted">
                   {t(`sections.${item.section}`)}
                   <StatusBadge status={item.status} />
+                  {item.expertReview && <ExpertReviewedMark />}
                 </span>
               </li>
             ))}
@@ -143,6 +149,7 @@ async function Manage({ params, searchParams }: { params: PageProps<"/[locale]/l
                         <span className="flex flex-wrap items-center gap-3 text-sm text-muted">
                           {t("manage.exerciseCount", { count: linked.length })}
                           <StatusBadge status={item.status} />
+                  {item.expertReview && <ExpertReviewedMark />}
                         </span>
                       </div>
                       {linked.length > 0 && (
@@ -192,6 +199,7 @@ async function ExerciseRow({ item, nested }: { item: Exercise; nested?: boolean 
         </span>
       </Link>
       <StatusBadge status={item.status} />
+                  {item.expertReview && <ExpertReviewedMark />}
     </li>
   );
 }

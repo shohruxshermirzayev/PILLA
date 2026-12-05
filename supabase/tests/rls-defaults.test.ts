@@ -161,6 +161,7 @@ const EXPECTED_FUNCTION_GRANTS = [
   'authenticated: lg_save_test_answer(uuid, uuid, jsonb)',
   'authenticated: lg_set_essay_task_status(uuid, text)',
   'authenticated: lg_set_exercise_status(uuid, text)',
+  'authenticated: lg_set_expert_review(text, uuid, boolean)',
   'authenticated: lg_set_lecture_status(uuid, text)',
   'authenticated: lg_set_test_status(uuid, text)',
   'authenticated: lg_start_test(uuid)',
@@ -425,6 +426,8 @@ describe('standart himoya: RLS va ruxsatlar', () => {
       'authenticated: SELECT (created_at) on lg_exercises',
       'authenticated: SELECT (created_by) on lg_exercises',
       'authenticated: SELECT (difficulty) on lg_exercises',
+      'authenticated: SELECT (expert_reviewed_at) on lg_exercises',
+      'authenticated: SELECT (expert_reviewed_by) on lg_exercises',
       'authenticated: SELECT (first_published_at) on lg_exercises',
       'authenticated: SELECT (id) on lg_exercises',
       'authenticated: SELECT (kind) on lg_exercises',
@@ -527,7 +530,7 @@ describe('standart himoya: RLS va ruxsatlar', () => {
       'authenticated: is_assigned_expert(uuid, text)',
       // L moduli: tahrirlovchi tekshiruvi RLS siyosatida so'rov egasi nomidan bajariladi.
       'authenticated: lg_can_edit()',
-  'authenticated: lg_can_review_essay(uuid)',
+      'authenticated: lg_can_review_essay(uuid)',
       // L-2 moduli: RLS va Storage siyosatlari ichida so'rov egasi nomidan bajariladi.
       'authenticated: pj_can_moderate()',
       'authenticated: pj_can_read_object(text)',

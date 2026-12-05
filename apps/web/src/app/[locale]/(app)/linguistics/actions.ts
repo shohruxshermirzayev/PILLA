@@ -338,3 +338,30 @@ export async function submitTestAction(attemptId: string, inputs: TestAnswerInpu
   refresh();
   return { ok: true };
 }
+
+export interface ExpertReviewState {
+  attempt: number;
+  error?: LinguisticsError;
+  reviewed?: boolean;
+}
+
+const REVIEW_KINDS = ["lecture", "exercise", "test", "essay_task"] as const;
+export type ReviewKind = (typeof REVIEW_KINDS)[number];
+
+/** Ekspert ko'rigi belgisi: faqat L moduliga biriktirilgan Expert (bazada tekshiriladi). Reviziya oshmaydi. */
+export async function setExpertReviewAction(previous: ExpertReviewState, formData: FormData): Promise<ExpertReviewState> {
+  const id = formData.get("id");
+  const kind = formData.get("kind");
+  const reviewed = formData.get("reviewed");
+  if (!isUuid(id) || !REVIEW_KINDS.includes(kind as ReviewKind) || (reviewed !== "true" && reviewed !== "false")) return { attempt: previous.attempt + 1, error: "invalid" };
+  return guarded(previous, async () => {
+    const { error } = await (await session()).rpc("lg_set_expert_review", { p_kind: kind, p_id: id, p_reviewed: reviewed === "true" });
+    if (error) {
+      const mapped = mapDatabaseError(error.code, error.hint);
+      if (mapped === "failed") console.error(`[pilla-web] linguistics.expert_review: ${error.code ?? "empty"}`);
+      return { attempt: previous.attempt + 1, error: mapped };
+    }
+    refresh();
+    return { attempt: previous.attempt + 1, reviewed: reviewed === "true" };
+  });
+}
