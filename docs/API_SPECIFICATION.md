@@ -59,6 +59,8 @@ Holat: rejalashtirilgan. Har bir manzil amalga oshirilganda shu hujjat yangilana
 | POST | `/api/chat/{id}/files` | Chat fayli (≤ 10 MiB; tur fayl imzosidan), `ch_attach_file` faqat server tekshiruvidan keyin. **Amalga oshirilgan** | — |
 | GET | `/api/chat/files/{fileId}` | Faylni yuklab olish — so'rov egasi seansi bilan (RLS; yashirilgan xabar fayli faqat Admin'ga). **Amalga oshirilgan** | — |
 | GET | `/{til}/messages?q=` | Suhbatlar qidiruvi (mavzu va xabar matni, 2–100 belgi; D-73). **Amalga oshirilgan** | — |
+| GET | `/api/admin/analytics/export?format=csv\|xlsx&locale=&period=&from=&to=&bucket=&institution=&faculty=&specialization=&group=&course=&studyForm=&module=` | Analitika markazi tanlovi bo'yicha jadvallar (Umumiy, Dinamika, Modullar, Taqsimot, Portfolio) — fayl `pilla-analitika-{from}_{to}.csv/.xlsx`. Faqat sonlar va guruh nomlari. Boshqa saytdan 403, noto'g'ri format 400, kirmagan 401, Admin emas 404 (`PL001`), noto'g'ri davr/filtr 400 (`22023`), baza 503; `Cache-Control: no-store` (D-75). **Amalga oshirilgan** | — |
+| POST | Admin: sinov hisobi belgisi (server amali, D-75) | `admin_set_test_account` orqali Adminning o'z seansi bilan (sahifa `/{til}/admin/users`). **Amalga oshirilgan** | — |
 | POST | `/api/admin/access-grants` | Tech Admin uchun vaqtinchalik kirish | 1 |
 | POST | `/api/files/upload-url`, `/api/files/:id/url` | Imzolangan havolalar | 2 |
 | POST | `/api/projects/:id/orders` | Buyurtma | 6 |

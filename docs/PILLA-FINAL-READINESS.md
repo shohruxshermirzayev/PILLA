@@ -34,6 +34,7 @@
 | 19 | Chat: o'qildi belgisi, qidiruv, aloqa uzilishi/tiklanishi (D-73; Realtime emas — 5 s so'rov) | **bajarildi** (`feat/chat-upgrades`: `54f7553`; brauzer `chat-upgrades.spec`) |
 | 20 | L-1 kontent tarixi (D-74): oldingi versiya to'liq matni, muallif, ekspert belgisi, o'zgargan maydonlar | **bajarildi** (`feat/l1-revisions`: `ccc95a3`; PGlite 4, brauzer 1) |
 | 21 | AI mentor auditi: soxta provayder javobi ochiq belgilanadi; pullik provayder standartda o'chiq | **bajarildi** (`feat/ai-mentor-audit`: `56c912c`; jonli tekshiruv — lokal xizmat (fake) + brauzer) |
+| 22 | Admin statistika va analitika markazi (D-75): davr/bo'lak/7 filtr, KPI, o'sish, faollik, modullar, topshiriq va testlar, taqsimot, portfolio; taqdimot rejimi, chop etish/PDF hisoboti, CSV va Excel; sinov hisobi belgisi (audit bilan) — sinov hisoblari raqamlarga kirmaydi | **bajarildi lokalda** (`feat/admin-analytics`; PGlite 6, unit 11, brauzer `admin-analytics.spec` — raqamlar SQL bilan solishtiriladi; asosiy lokal bazaga migratsiya — egasi ruxsati bilan) |
 
 ## 3.1. Foydalanuvchilar va ro'yxatdan o'tish
 
@@ -56,7 +57,7 @@
 |---|---|---|---|---|
 | Talabalarni ko'rish va boshqarish | COMPLETE | `/admin/users`: qidiruv, holat, muassasa, kurs, ta'lim shakli va guruh filtrlari (sahifalash filtrni saqlaydi), rollar, «Xabar yozish»; `admin-console.spec.ts` | — | — |
 | OTM, fakultet, yo'nalish, kurs, guruhlarni boshqarish | PARTIAL | `/admin/institutions`: qo'shish (4 til), tahrirlash, arxivlash/qaytarish, takroriy nom rad etiladi; `admin-console.spec.ts` | fakultet/guruh hozircha erkin matn (ma'lumotnoma yo'q) | U2 |
-| Faollik va yutuqlar statistikasi | COMPLETE | `/admin/overview` (`admin_overview()`): foydalanuvchilar holat/rol bo'yicha, 7 kunlik yangi/faol, 14 kunlik faollik (jadval bilan), top-10 muassasa; modul sahifalari alohida | — | — |
+| Faollik va yutuqlar statistikasi | COMPLETE (iso) | `/admin/overview` — statistika va analitika markazi (`admin_analytics`, D-75): jami/bugun/7/30 kun, davrda yangi, faol va nofaol; kun/hafta/oy/yil dinamikasi; modullar, topshiriq va testlar, fakultet/mutaxassislik/kurs/ta'lim shakli taqsimoti, portfolio va loyihalar; filtrlar; taqdimot, PDF hisobot, CSV/Excel; sinov hisoblari chiqariladi; `admin-analytics.spec.ts` | asosiy lokal bazaga migratsiya `20261209100000` — egasi ruxsati bilan | — |
 | P, I, L-1, L-2, A natijalari | COMPLETE | `/admin/overview` — beshala modul + chat bitta sahifada; haqiqiy va sinov buyurtmalari alohida | — | — |
 | Portfolio va loyihalar moderatsiyasi | COMPLETE | `/admin/portfolio`, `/projects/manage` | — | — |
 | Foydalanuvchilar bilan muloqot | COMPLETE | `/messages` (3.8 ga qarang), Admin foydalanuvchiga o'zi yoza oladi | — | — |

@@ -5,7 +5,18 @@
 
 **Yangilangan:** 2026-12-06 (+0500).
 
-## 2026-12-06 — Preview'ga birlashtirildi (eng so'nggi holat)
+## 2026-12-06 — Admin statistika va analitika markazi (eng so'nggi holat)
+
+- Branch `feat/admin-analytics` (`fix/l1-history-labels` ustida). D-75. Migratsiya `20261209100000_admin_analytics` —
+  faqat PGlite va iso bazada; **asosiy lokal bazaga qo'llanmagan** (egasi ruxsati kerak, avval zaxira).
+- `/admin/overview` markazga aylantirildi (yangi dublikat bo'lim yo'q): KPI, dinamika, modullar, topshiriqlar, taqsimot,
+  portfolio, 7 filtr; `/admin/overview/present` (taqdimot), `/admin/overview/report` (chop etish/PDF),
+  `GET /api/admin/analytics/export?format=csv|xlsx`. Sinov hisobi belgisi `/admin/users` da (`admin_set_test_account`, audit).
+- Testlar: PGlite 6 (+rls-defaults), unit 11, brauzer `admin-analytics.spec` (raqamlar SQL bilan solishtiriladi, sinov hisobi
+  chiqariladi, filtr, taqdimot, hisobot, CSV/XLSX, talaba 404, axe, 360 px) + yangilangan `admin-console.spec`.
+- Keyingi: L-1 kontentini Admin boshqaruvi (alohida branch).
+
+## 2026-12-06 — Preview'ga birlashtirildi
 
 - Egasi ruxsati bilan `feat/ai-mentor-audit` (`b3ce5a1`) `preview/p-i-local` ga merge qilindi (`32cff85`, daraxt `b3ce5a1` bilan
   aynan bir xil) va GitHub'ga push qilindi; CI run 235 ✅. Avval faqat lokal bo'lgan 8 ta preview merge ham shu bilan chiqdi.
