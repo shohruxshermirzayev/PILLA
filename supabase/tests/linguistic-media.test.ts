@@ -84,7 +84,7 @@ describe('L-1 mavzu materiallari', () => {
     // Band qilish bir marta: muvaffaqiyatsiz urinish ham uni ishlatib yuboradi (server qayta band qiladi).
     const second = await reserve(w.expert, w.lecture);
     await stored(second, 1000);
-    await fails(() => attach(second, { size: 999 }), INVALID, 'file'); // o'lcham band qilinganiga mos emas
+    await fails(() => attach(second, { size: 1001 }), INVALID, 'file'); // band qilinganidan katta
     const third = await reserve(w.expert, w.lecture);
     await stored(third, 2000);
     await fails(() => attach(third), INVALID, 'file'); // Storage'dagi o'lcham boshqa
@@ -175,6 +175,35 @@ describe('L-1 mavzu materiallari', () => {
       [full, sha('x'), w.expert],
     );
     await fails(() => reserve(w.expert, full), STATE, 'limit');
+    // Band qilingandan keyin chegara to'lsa — biriktirishda ham to'xtaydi; yuklanayotganlar ham hisobga kiradi.
+    const other = one(
+      await as(w.expert, () =>
+        db.query<{ id: string }>('select * from public.lg_save_lecture($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)', [null, null, 'alphabet', 'Bo‘g‘in', 'Matn.', 0, '', 'ai', '', null, null]),
+      ),
+    ).id;
+    await db.query(
+      "insert into public.lg_media (id, lecture_id, object_path, file_name, mime_type, size_bytes, sha256, uploaded_by) select gen_random_uuid(), $1::uuid, $1::text || '/' || g || '.png', 'a.png', 'image/png', 10, $2, $3 from generate_series(1, 29) g",
+      [other, sha('x'), w.admin],
+    );
+    const pending = await reserve(w.expert, other);
+    await fails(() => reserve(w.expert, other), STATE, 'limit'); // 29 ta biriktirilgan + 1 ta yuklanayotgan = 30
+    await db.query(
+      "insert into public.lg_media (id, lecture_id, object_path, file_name, mime_type, size_bytes, sha256, uploaded_by) values (gen_random_uuid(), $1::uuid, $1::text || '/extra.png', 'a.png', 'image/png', 10, $2, $3)",
+      [other, sha('x'), w.admin],
+    );
+    await stored(pending);
+    await fails(() => attach(pending), STATE, 'limit');
+    // Soatlik chegara biriktirilganlarni ham sanaydi (band qilish biriktirilgach o'chsa ham): 30 + 30 = 60.
+    await db.query(
+      "insert into public.lg_media (id, lecture_id, object_path, file_name, mime_type, size_bytes, sha256, uploaded_by) select gen_random_uuid(), $1::uuid, $1::text || '/h' || g || '.png', 'a.png', 'image/png', 10, $2, $3 from generate_series(1, 30) g",
+      [other, sha('x'), w.expert],
+    );
+    const fresh = one(
+      await as(w.expert, () =>
+        db.query<{ id: string }>('select * from public.lg_save_lecture($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)', [null, null, 'alphabet', 'Urg‘u', 'Matn.', 0, '', 'ai', '', null, null]),
+      ),
+    ).id;
+    await fails(() => reserve(w.expert, fresh), 'PL004', 'hour');
     const actions = await db.query<{ action: string }>("select action from public.audit_logs where action like 'linguistics.media_%' order by seq");
     expect(actions.map((r) => r.action)).toEqual(['linguistics.media_attached', 'linguistics.media_updated', 'linguistics.media_deleted']);
   });

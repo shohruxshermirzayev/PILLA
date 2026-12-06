@@ -130,10 +130,14 @@ begin
   if p_size is null or p_size not between 1 and 10485760 then
     raise exception 'invalid' using errcode = '22023', hint = 'size';
   end if;
-  if (select count(*) from public.lg_media m where m.lecture_id = p_lecture) >= 30 then
+  -- Mavzu chegarasi: biriktirilganlar + yuklanayotganlar (muddati o'tmagan band qilishlar). `lg_attach_media` qayta tekshiradi.
+  if (select count(*) from public.lg_media m where m.lecture_id = p_lecture)
+     + (select count(*) from private.lg_media_uploads u where u.lecture_id = p_lecture and u.created_at > now() - interval '15 minutes') >= 30 then
     raise exception 'invalid state' using errcode = 'PL002', hint = 'limit';
   end if;
-  if (select count(*) from private.lg_media_uploads u where u.user_id = v_user and u.created_at > now() - interval '1 hour') >= 60 then
+  -- Soatlik chegara: shu soatda biriktirilganlar + hali biriktirilmagan band qilishlar (biriktirilgach band qilish o'chadi).
+  if (select count(*) from public.lg_media m where m.uploaded_by = v_user and m.created_at > now() - interval '1 hour')
+     + (select count(*) from private.lg_media_uploads u where u.user_id = v_user and u.created_at > now() - interval '1 hour') >= 60 then
     raise exception 'too many' using errcode = 'PL004', hint = 'hour';
   end if;
   delete from private.lg_media_uploads u where u.created_at < now() - interval '1 day';
@@ -162,14 +166,20 @@ begin
   if not found then
     raise exception 'not found' using errcode = 'PL001';
   end if;
-  if v_sha !~ '^[0-9a-f]{64}$' or p_size is distinct from v_upload.size_bytes
+  -- Rasmdan metama'lumot olib tashlangach fayl kichrayadi: band qilingandan katta bo'lmasin (Storage bilan aniq mos).
+  if v_sha !~ '^[0-9a-f]{64}$' or p_size is null or p_size not between 1 and v_upload.size_bytes
      or p_mime is distinct from private.lg_media_mime(split_part(p_path, '.', 2))
      or char_length(v_name) not between 1 and 200 or v_name ~ '[/\\[:cntrl:]]' or char_length(v_alt) > 300 then
     raise exception 'invalid' using errcode = '22023', hint = 'file';
   end if;
-  -- Mavzu hamon qoralama (band qilingandan keyin chop etilgan bo'lishi mumkin).
-  if not exists (select 1 from public.lg_lectures l where l.id = v_upload.lecture_id and l.status = 'draft') then
+  -- Mavzu hamon qoralama (band qilingandan keyin chop etilgan bo'lishi mumkin). Qator qulflanadi: bir vaqtdagi
+  -- biriktirishlar navbat bilan o'tadi va mavzu chegarasi (30) aniq saqlanadi.
+  perform 1 from public.lg_lectures l where l.id = v_upload.lecture_id and l.status = 'draft' for update;
+  if not found then
     raise exception 'invalid state' using errcode = 'PL002', hint = 'not_draft';
+  end if;
+  if (select count(*) from public.lg_media m where m.lecture_id = v_upload.lecture_id) >= 30 then
+    raise exception 'invalid state' using errcode = 'PL002', hint = 'limit';
   end if;
   select o.metadata into v_metadata from storage.objects o where o.bucket_id = 'lg-media' and o.name = p_path;
   if not found then
