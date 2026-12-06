@@ -8,7 +8,11 @@
 ## 2026-12-06 (kunduzi) — Navigatsiya, profil, modul kartochkalari, avtomatik zaxira (eng so'nggi holat)
 
 - Ketma-ket branch'lar (`preview/p-i-local` `32cff85` ustida): `feat/glass-nav` (`1878661`, to'liq brauzer to'plami 119/1 skip)
-  → `feat/header-profile` (`543b458`, 120/1 skip) → `feat/module-cards` (`2c67036`). Hammasi GitHub'da; preview'ga merge — egasi ruxsati bilan.
+  → `feat/header-profile` (`543b458`, 120/1 skip) → `feat/module-cards` (`2c67036`, 121/1 skip). Hammasi GitHub'da.
+  - **2026-12-06: egasi ruxsati bilan (`preview'ga shu tartibda merge qil`) uchalasi shu tartibda `preview/p-i-local` ga merge qilindi
+    (`7b5cc52`, `9c61c77`, `d574965`) va push qilindi (`32cff85..d574965`).** `localhost:3000` da (asosiy lokal baza) talaba va admin
+    bilan 1440 va 390 px da brauzerda tekshirildi: to'g'ri ism/rol, 5 kartochka, «Ochish» yo'q, «N» belgisi ko'rinmaydi.
+    DB migratsiyasi yo'q. `feat/auto-backup` preview'ga merge qilinMAGAN (alohida qaror).
   - glass-nav: to'q lojuvard shisha sarlavha (yopishqoq, balandlik ≥ 30rem bo'lsa), modullar sarlavhada, oltin faol belgi,
     1024 px da 4 tilda ham sig'adi; modul ichki navigatsiyasi umumiy `SubNav`.
   - header-profile: avatar (bosh harflar — bazada rasm maydoni yo'q), ism, rol (bazadan, so'rov vaqtida), menyu: Mening profilim,
