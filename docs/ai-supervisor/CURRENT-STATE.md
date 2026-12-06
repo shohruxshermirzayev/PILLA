@@ -5,15 +5,27 @@
 
 **Yangilangan:** 2026-12-06 (+0500).
 
-## 2026-12-06 — Tungi direktiva (eng so'nggi holat)
+## 2026-12-06 — Preview'ga birlashtirildi (eng so'nggi holat)
+
+- Egasi ruxsati bilan `feat/ai-mentor-audit` (`b3ce5a1`) `preview/p-i-local` ga merge qilindi (`32cff85`, daraxt `b3ce5a1` bilan
+  aynan bir xil) va GitHub'ga push qilindi; CI run 235 ✅. Avval faqat lokal bo'lgan 8 ta preview merge ham shu bilan chiqdi.
+- Asosiy lokal baza: zaxira (`~/pilla-backups/pilla-20261206-092548`), so'ng 6 migratsiya qo'llandi — `20261207180000`,
+  `20261207190000`, `20261208100000`…`130000`.
+- `localhost:3000` da brauzerda (FAQAT SINOV hisoblari): chat «Yuborildi → O'qildi» va qidiruv, L-1 tahrirlar tarixi
+  (qoralama o'chirilganda tarix ham o'chadi), Admin emailsiz hisob sahifasi, mentor «ulanmagan» holati, bosh sahifa 360 px.
+- Main papkada merge'dan keyin: `corepack pnpm install --frozen-lockfile` (yangi `nodemailer`); eski CSS uchun `apps/web/.next` tozalandi.
+- Asosiy `.env.local` da SMTP yo'q — email kodi qadami o'tkazib yuboriladi (D-71 bo'yicha, email tasdiqlanmagan holda saqlanadi).
+- Keyingi kichik tuzatish: `fix/l1-history-labels` — tarixda kodli maydonlar (bo'lim, tur, manba, qiyinlik, mavzu) yorliq bilan.
+- `main`/`develop`, deploy, production baza — tegilmagan.
+
+## 2026-12-06 — Tungi direktiva
 
 - Ketma-ket feature branchlar (har biri oldingisi ustida; eng uchi `feat/ai-mentor-audit` hammasini o'z ichiga oladi):
   `feat/design-system` (CI 226 ✅) → `feat/auth-email-otp` (CI 228 ✅) → `feat/admin-accounts` (CI 229 ✅) →
   `feat/dashboard-activity` (CI 230 ✅) → `feat/chat-upgrades` (`54f7553`) → `feat/l1-revisions` (`ccc95a3`) →
-  `feat/ai-mentor-audit` (`56c912c`). Batafsil: [../PILLA-FINAL-READINESS.md](../PILLA-FINAL-READINESS.md) (15–21-ishlar).
+  `feat/ai-mentor-audit` (`56c912c`, hujjatlar `b3ce5a1`, CI 234 ✅). Batafsil: [../PILLA-FINAL-READINESS.md](../PILLA-FINAL-READINESS.md) (15–21-ishlar).
 - Yangi qarorlar: D-71 (email kodi), D-72 (Admin emailsiz hisob), D-73 (chat: Realtime emas, 5 s so'rov), D-74 (L-1 tarixi).
-- Yangi migratsiyalar (`20261208100000`, `…110000`, `…120000`, `…130000`) faqat PGlite va izolyatsiyalangan sinov
-  bazasida. Asosiy lokal baza, `preview/p-i-local`, `main`/`develop`, production — tegilmagan (egasi ruxsati kerak).
+- Yangi migratsiyalar (`20261208100000`…`130000`) dastlab faqat PGlite va iso bazada edi — keyin preview bilan asosiy lokal bazaga ham qo'llandi (yuqoriga qarang).
 - AI: pullik provayder yoqilmagan; promptlar AI qoralama (tasdiqlanmagan); soxta provayder javobi endi ochiq belgilanadi.
 
 ## 2026-12-05 — Umumiy yakuniy audit

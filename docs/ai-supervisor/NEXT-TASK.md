@@ -4,11 +4,11 @@
 
 ## 2026-12-06 — egasi qarori kutilmoqda
 
-1. `feat/ai-mentor-audit` (tungi direktivaning barcha ishlari) ni ko'rib chiqish; `preview/p-i-local` ga merge va push —
-   faqat egasi ruxsati bilan. Undan oldin asosiy lokal bazaga 4 yangi migratsiya — zaxiradan keyin
-   (`bash tools/backup/backup.sh supabase_db_pilla - ~/pilla-backups/pilla-<vaqt>`).
-2. Ishchi SMTP (B-06) — email kodi va email orqali tiklash shundan keyin haqiqiy foydalanuvchilarga ishlaydi.
-3. L-1 AI qoralamalarini ekspert ko'rigi ([../L1-EXPERT-REVIEW.md](../L1-EXPERT-REVIEW.md)); AI mentor promptlari tasdig'i.
+1. ✅ `feat/ai-mentor-audit` → `preview/p-i-local` (`32cff85`, push, CI 235); asosiy lokal bazaga 6 migratsiya (zaxiradan keyin).
+2. `fix/l1-history-labels` (tarixda kodli maydonlar yorliq bilan) — ko'rib chiqish; preview'ga qo'shish egasi ruxsati bilan.
+3. Ishchi SMTP (B-06, Q-03) — email kodi va email orqali tiklash shundan keyin haqiqiy foydalanuvchilarga ishlaydi.
+4. L-1 AI qoralamalarini ekspert ko'rigi ([../L1-EXPERT-REVIEW.md](../L1-EXPERT-REVIEW.md)); AI mentor promptlari tasdig'i.
+5. `main`/`develop` ga merge, deploy, production baza — faqat egasi qarori bilan.
 
 ## Tarix (2026-12-04)
 
