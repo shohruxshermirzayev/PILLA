@@ -113,7 +113,8 @@ const LECTURE_PLACEHOLDER = "00000000-0000-4000-8000-000000000000";
 /** Paketni tekshiradi: har bir mavzu, mashq va test muharrir qoidalaridan o'tadi; kodlar takrorlanmaydi. */
 export function preparePack(pack: Pack, seen = new Set<string>()): { ok: true; section: Section; topics: PreparedTopic[] } | { ok: false; errors: string[] } {
   const errors: string[] = [];
-  if (!isSection(pack.section)) return { ok: false, errors: [`bo'lim noma'lum: ${String(pack.section)}`] };
+  // Faqat kod shakli: bo'lim bazada (`lg_sections`) bo'lishi va faol bo'lishini import paytida baza tekshiradi.
+  if (!isSection(pack.section)) return { ok: false, errors: [`bo'lim kodi noto'g'ri: ${String(pack.section)}`] };
   const section = pack.section;
   const unique = (code: string) => {
     if (seen.has(code)) errors.push(`kod takrorlangan: ${code}`);

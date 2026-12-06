@@ -4,11 +4,11 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/auth/auth-page";
 import { EssayReviewForm, EssayStatusBadge } from "@/components/linguistics/essays";
-import { LinguisticsNav, pageClass, sectionTitleClass, titleClass } from "@/components/linguistics/ui";
+import { BackLink, LinguisticsNav, pageClass, sectionTitleClass, titleClass } from "@/components/linguistics/ui";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
-import { Link } from "@/i18n/navigation";
 import { type EssayAttempt, loadEssayReview } from "@/lib/linguistics/essays";
-import { requireLinguisticsUser } from "@/lib/linguistics/server";
+import { loadSectionCatalog, requireLinguisticsUser } from "@/lib/linguistics/server";
+import { sectionTitle } from "@/lib/linguistics/sections";
 import { isUuid, PLACEHOLDER_ID } from "@/lib/linguistics/shared";
 
 export function generateStaticParams() {
@@ -37,8 +37,8 @@ async function Review({ params }: { params: PageProps<"/[locale]/linguistics/rev
   const access = await requireLinguisticsUser(requested, "editor");
   if ("unavailable" in access) return <LinguisticsUnavailable />;
   if (!isUuid(id)) notFound();
-  const loaded = await loadEssayReview(access.session, id);
-  if (!loaded.ok) return <LinguisticsUnavailable />;
+  const [loaded, catalog] = await Promise.all([loadEssayReview(access.session, id), loadSectionCatalog(access.session, access.locale)]);
+  if (!loaded.ok || !catalog.ok) return <LinguisticsUnavailable />;
   if (!loaded.value) notFound();
   const { item, task, essay, history } = loaded.value;
   const t = await getTranslations("Linguistics");
@@ -47,16 +47,16 @@ async function Review({ params }: { params: PageProps<"/[locale]/linguistics/rev
   return (
     <>
       <LinguisticsNav current="review" canEdit />
-      <Link href="/linguistics/review" className="text-sm text-muted underline-offset-4 hover:underline">
-        ← {t("essays.queue.back")}
-      </Link>
+      <BackLink href="/linguistics/review">
+        {t("essays.queue.back")}
+      </BackLink>
       <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
         <h1 className={`min-w-0 break-words ${titleClass}`}>{item.studentName || t("essays.queue.unnamed")}</h1>
         <EssayStatusBadge status={essay.status} />
       </div>
       <p className="mt-2 text-muted">
         {item.groupName ? `${item.groupName} · ` : ""}
-        {t(`sections.${task.section}`)} · {t("essays.attempt", { attempt: essay.attempt })}
+        {sectionTitle(catalog.value, task.section)} · {t("essays.attempt", { attempt: essay.attempt })}
       </p>
 
       <section aria-labelledby="lg-review-task" className="mt-8 max-w-[68ch] rounded-xl border border-line bg-surface px-4 py-3">

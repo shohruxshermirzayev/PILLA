@@ -228,10 +228,18 @@ export const CLEANUP_STEPS: readonly CleanupStep[] = [
   },
   { table: 'public.lg_essay_tasks', optional: true, guarded: false, sql: 'delete from public.lg_essay_tasks where created_by = any($1::uuid[]) or updated_by = any($1::uuid[]) or published_by = any($1::uuid[])' },
   { table: 'public.lg_lecture_progress', optional: true, guarded: false, sql: 'delete from public.lg_lecture_progress where student_id = any($1::uuid[]) or lecture_id in (select id from public.lg_lectures where created_by = any($1::uuid[]) or updated_by = any($1::uuid[]) or published_by = any($1::uuid[]))' },
+  // L-1 mavzu materiallari: sinov muharriri yuklagan yoki sinov mavzusidagi materiallar va band qilingan yo'llar (Storage
+  // obyektlari undan oldin Storage API orqali o'chiriladi — removeTestAccounts).
+  { table: 'public.lg_media', optional: true, guarded: false, sql: 'delete from public.lg_media where uploaded_by = any($1::uuid[]) or lecture_id in (select id from public.lg_lectures where created_by = any($1::uuid[]) or updated_by = any($1::uuid[]) or published_by = any($1::uuid[]))' },
+  { table: 'private.lg_media_uploads', optional: true, guarded: false, sql: 'delete from private.lg_media_uploads where user_id = any($1::uuid[]) or lecture_id in (select id from public.lg_lectures where created_by = any($1::uuid[]) or updated_by = any($1::uuid[]) or published_by = any($1::uuid[]))' },
   // L moduli: talaba javoblari, so'ng muallif/nashr qilgan profilga bog'langan ma'ruza va mashqlar (kalitlar cascade).
   { table: 'public.lg_attempts', optional: true, guarded: false, sql: 'delete from public.lg_attempts where student_id = any($1::uuid[]) or exercise_id in (select id from public.lg_exercises where created_by = any($1::uuid[]) or updated_by = any($1::uuid[]) or published_by = any($1::uuid[]))' },
   { table: 'public.lg_exercises', optional: true, guarded: false, sql: 'delete from public.lg_exercises where created_by = any($1::uuid[]) or updated_by = any($1::uuid[]) or published_by = any($1::uuid[])' },
   { table: 'public.lg_lectures', optional: true, guarded: false, sql: 'delete from public.lg_lectures where created_by = any($1::uuid[]) or updated_by = any($1::uuid[]) or published_by = any($1::uuid[])' },
+  // L-1 bo'limlari: sinov Admini yaratgan bo'sh bo'lim o'chadi; boshqa bo'limlarda sinov hisobi izi tozalanadi.
+  { table: 'public.lg_sections', optional: true, guarded: false, sql: "delete from public.lg_sections s where s.created_by = any($1::uuid[]) and not exists (select 1 from public.lg_lectures l where l.section = s.code) and not exists (select 1 from public.lg_exercises e where e.section = s.code) and not exists (select 1 from public.lg_tests t where t.section = s.code) and not exists (select 1 from public.lg_essay_tasks t where t.section = s.code)" },
+  { table: 'public.lg_sections.created_by', optional: true, guarded: false, sql: 'update public.lg_sections set created_by = null where created_by = any($1::uuid[])' },
+  { table: 'public.lg_sections.updated_by', optional: true, guarded: false, sql: 'update public.lg_sections set updated_by = null where updated_by = any($1::uuid[])' },
   // L-2 (Loyihalar): sinov hisoblarining loyihalari va ularga bog'liq hamma narsa (tashqi kalitlar tartibida).
   // Tarix va to'lov jadvallarida faqat qo'shiladigan himoya triggerlari bor — tozalash paytida o'chiriladi (guarded).
   { table: 'public.pj_downloads', optional: true, guarded: true, sql: 'delete from public.pj_downloads where user_id = any($1::uuid[]) or project_id in (select id from public.pj_projects where owner_id = any($1::uuid[]))' },
@@ -400,6 +408,24 @@ export async function removeTestAccounts(database: pg.Client, config: ApiConfig,
         body: { prefixes: objects.slice(index, index + 100).map((row) => row.name) },
       });
       if (removed.status !== 200) throw new Error(`chat-files cleanup failed: ${removed.status}`);
+    }
+  }
+  // L-1 mavzu materiallari (yo'l: <mavzu id>/<fayl id>.<kengaytma>) — Storage API orqali.
+  if (existing.has('public.lg_media')) {
+    const { rows: objects } = await database.query<{ name: string }>(
+      `select o.name from storage.objects o where o.bucket_id = 'lg-media' and (
+         o.name in (select m.object_path from public.lg_media m where m.uploaded_by = any($1::uuid[]))
+         or split_part(o.name, '/', 1) in (select l.id::text from public.lg_lectures l where l.created_by = any($1::uuid[]) or l.updated_by = any($1::uuid[]) or l.published_by = any($1::uuid[]))
+         or o.name in (select u.object_path from private.lg_media_uploads u where u.user_id = any($1::uuid[])))`,
+      [ids],
+    );
+    for (let index = 0; index < objects.length; index += 100) {
+      const removed = await request(config, '/storage/v1/object/lg-media', {
+        method: 'DELETE',
+        key: config.secretKey,
+        body: { prefixes: objects.slice(index, index + 100).map((row) => row.name) },
+      });
+      if (removed.status !== 200) throw new Error(`lg-media cleanup failed: ${removed.status}`);
     }
   }
   await database.query('begin');

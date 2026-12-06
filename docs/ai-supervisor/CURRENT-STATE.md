@@ -5,7 +5,41 @@
 
 **Yangilangan:** 2026-12-06 (+0500).
 
-## 2026-12-06 (kunduzi) — Navigatsiya, profil, modul kartochkalari, avtomatik zaxira (eng so'nggi holat)
+## 2026-12-06 (tun) — Integratsiya: uch yozuv + L-1 admin kontenti (eng so'nggi holat)
+
+- `feat/linguistics-scripts-on-l1` = `feat/linguistics-scripts` + `feat/l1-admin-content` (u `feat/admin-analytics`ni ham
+  o'z ichiga oladi). 26 ziddiyatli fayl birlashtirildi; `20261211100000` l1 ga moslashtirildi (11 argumentli
+  `lg_save_lecture`, `lg_topics` da `parent_id`, `position` tarixdan tashqari, ota mavzu va `lg_reorder` yozuvni aralashtirmaydi).
+  l1 migratsiyalari o'zgartirilmadi. Asl `feat/linguistics-scripts` preview'ga merge qilinMAYDI.
+- Testlar: PGlite 843 ✅, unit 550 ✅, to'liq brauzer 129/1 skip ✅ (iso, bo'sh bazaga `supabase db reset`), haqiqiy
+  Postgres'da scripts down→up sxemasi bir xil. l1 media rollback haqiqiy Supabase'da bucket o'chirishda yiqiladi (mavjud).
+- Reja, rollback va tekshiruv ro'yxati: [../modules/linguistic-knowledge/SCRIPTS-ROLLOUT.md](../modules/linguistic-knowledge/SCRIPTS-ROLLOUT.md).
+  Preview merge va asosiy baza migratsiyasi — egasi ruxsati bilan.
+
+## 2026-12-06 (kech) — L moduli: uch yozuvdagi o'quv mazmuni
+
+- `feat/linguistics-scripts` (`feat/linguistics-click-targets` `e45b2bd` ustida, preview'ga merge qilinMAGAN):
+  lotin / kirill / yangi lotin — alohida o'quv materiallari (`script`, `variant_of`, `origin`), aralashmaslik bazada,
+  talaba yozuv tanlovi, Admin qamrov sahifasi va avtomatik qoralama, AI mentor javobi tanlangan yozuvda.
+  Batafsil: [../modules/linguistic-knowledge/SCRIPTS.md](../modules/linguistic-knowledge/SCRIPTS.md).
+- Kontent: L-01K (kirill alifbo, 5 mavzu), L-01Y (yangi alifbo, 6 mavzu, maqom ogohlantirishi bilan), 8 mavzu har ikki
+  yozuvda qo'lda moslashtirilgan; qolgan 42 mavzu — `--auto` bilan avtomatik qoralama (mutaxassis ko'rigi kerak).
+- Migratsiya `20261211100000_linguistic_scripts` — faqat PGlite va iso bazada. Iso bazada `feat/l1-admin-content`
+  migratsiyalari rollback qilingan (bo'sh `lg-media` bucket qolgan). Asosiy lokal baza, preview, production — tegilmagan.
+- Ziddiyat: `feat/l1-admin-content` birinchi merge qilinsa, bu migratsiya rebase qilinishi kerak (lg_save_lecture, lg_topics).
+- Testlar: PGlite 822 ✅, unit 523 ✅, lint (1 eski ogohlantirish), secret scan ✅, yangi brauzer spec 3/3 ✅.
+
+## 2026-12-06 (kechqurun) — Preview'ga merge va Lingvistika navigatsiyasi
+
+- Egasi ruxsati bilan («preview'ga shu tartibda merge qil») `feat/glass-nav` → `feat/header-profile` → `feat/module-cards`
+  `preview/p-i-local` ga merge qilindi (`7b5cc52`, `9c61c77`, `d574965`) va push qilindi (`32cff85..d574965`); CI #257 — 7/7 yashil.
+  `localhost:3000` (asosiy lokal baza) da talaba va admin bilan tekshirildi. DB migratsiyasi yo'q. `feat/auto-backup` preview'da EMAS.
+- `feat/linguistics-click-targets` (preview `d574965` ustida, preview'ga merge qilinMAGAN): L modulida bo'lim, mavzu, topshiriq,
+  natija nomlari endi oddiy matn — bosilganda sahifa ochilmaydi. O'tish faqat chegarali tugmalar orqali: `OpenLink`
+  («Boʻlimni ochish», «Mavzuni ochish», «Topshiriqni ochish», «Koʻrib chiqish», «Natijani koʻrish», «Tahrirlash») va `BackLink`
+  (`components/linguistics/ui.tsx`). Brauzer testi: 11 bo'lim, «Alifbo va yozuv» mavzusi, bo'sh joy bosish, Tab/Enter, 1920–360 px.
+
+## 2026-12-06 (kunduzi) — Navigatsiya, profil, modul kartochkalari, avtomatik zaxira
 
 - Ketma-ket branch'lar (`preview/p-i-local` `32cff85` ustida): `feat/glass-nav` (`1878661`, to'liq brauzer to'plami 119/1 skip)
   → `feat/header-profile` (`543b458`, 120/1 skip) → `feat/module-cards` (`2c67036`). Hammasi GitHub'da; preview'ga merge — egasi ruxsati bilan.
@@ -18,16 +52,53 @@
   `backup/auto-sync` (`~/Dev/PILLA`) va `backup/auto-sync-koordinator`; `uz.pilla.db-backup` — kunlik lokal baza → `~/PILLA-backups`.
   O'rnatilgan va amalda sinalgan. Doimiy qoida: [../development-workflow.md](../development-workflow.md); tiklash: [../RESTORE_FROM_GITHUB.md](../RESTORE_FROM_GITHUB.md).
 - `feat/l1-admin-content` CI run 240 (ID 47624059083) — 7/7 yashil.
+## 2026-12-06 — L-1 kontentini Admin boshqaradi (eng so'nggi holat)
+
+- Branch `feat/l1-admin-content` (`feat/admin-analytics` ustida). D-76. Migratsiyalar `20261210100000_linguistic_admin_content`,
+  `20261210110000_linguistic_media` — faqat PGlite va iso bazada; **asosiy lokal bazaga qo'llanmagan** (egasi ruxsati kerak, avval zaxira).
+- Bo'limlar bazada (`lg_sections`, 11 ta ko'chirildi): `/linguistics/manage/sections` — 4 tilda nom/tavsif, tartib, arxiv, bo'sh
+  bo'limni o'chirish. Arxivdagi bo'limda chop etilgan kontent bo'lmaydi (bazada: arxivlash va chop etish to'siladi).
+- Kichik mavzular (bir daraja), mavzu/mashq/bo'lim tartibi (Admin), «ekspert ko'rigida» holati (ekspert tasdig'i emas),
+  tarixdan bir tugma bilan tiklash (testlar ham), yozma topshiriq qoralamasini o'chirish.
+- Mavzu rasmlari va fayllari: yopiq `lg-media` bucketi, `POST /api/linguistics/lectures/{id}/media`, `GET|PATCH|DELETE
+  /api/linguistics/media/{id}`; imzo/o'lcham/SHA-256 tekshiruvi, rasmdan EXIF/GPS/matn bo'laklari olib tashlanadi, rasm tavsifi
+  majburiy; ko'rinish mavzu bilan bir xil (RLS); 30 ta/mavzu, 60 ta/soat.
+- 11 yo'nalishdagi 55 AI mavzu va mashqlar qoralama holicha qoldi; manba havolasi qo'shilmadi (tekshirilmagan). Ekspert manbasi —
+  `source_type = expert` va `source_ref` maydoni (mavzu va mashq muharririda).
+- Ma'lum cheklov: DOCX/PPTX/XLSX ichidagi muallif metama'lumoti olib tashlanmaydi (chat va A moduli kabi).
+
+## 2026-12-06 — Admin statistika va analitika markazi
+
+- Branch `feat/admin-analytics` (`fix/l1-history-labels` ustida). D-75. Migratsiya `20261209100000_admin_analytics` —
+  faqat PGlite va iso bazada; **asosiy lokal bazaga qo'llanmagan** (egasi ruxsati kerak, avval zaxira).
+- `/admin/overview` markazga aylantirildi (yangi dublikat bo'lim yo'q): KPI, dinamika, modullar, topshiriqlar, taqsimot,
+  portfolio, 7 filtr; `/admin/overview/present` (taqdimot), `/admin/overview/report` (chop etish/PDF),
+  `GET /api/admin/analytics/export?format=csv|xlsx`. Sinov hisobi belgisi `/admin/users` da (`admin_set_test_account`, audit).
+- Testlar: PGlite 6 (+rls-defaults), unit 11, brauzer `admin-analytics.spec` (raqamlar SQL bilan solishtiriladi, sinov hisobi
+  chiqariladi, filtr, taqdimot, hisobot, CSV/XLSX, talaba 404, axe, 360 px) + yangilangan `admin-console.spec`.
+- Keyingi: L-1 kontentini Admin boshqaruvi (alohida branch).
+
+## 2026-12-06 — Preview'ga birlashtirildi
+
+- Egasi ruxsati bilan `feat/ai-mentor-audit` (`b3ce5a1`) `preview/p-i-local` ga merge qilindi (`32cff85`, daraxt `b3ce5a1` bilan
+  aynan bir xil) va GitHub'ga push qilindi; CI run 235 ✅. Avval faqat lokal bo'lgan 8 ta preview merge ham shu bilan chiqdi.
+- Asosiy lokal baza: zaxira (`~/pilla-backups/pilla-20261206-092548`), so'ng 6 migratsiya qo'llandi — `20261207180000`,
+  `20261207190000`, `20261208100000`…`130000`.
+- `localhost:3000` da brauzerda (FAQAT SINOV hisoblari): chat «Yuborildi → O'qildi» va qidiruv, L-1 tahrirlar tarixi
+  (qoralama o'chirilganda tarix ham o'chadi), Admin emailsiz hisob sahifasi, mentor «ulanmagan» holati, bosh sahifa 360 px.
+- Main papkada merge'dan keyin: `corepack pnpm install --frozen-lockfile` (yangi `nodemailer`); eski CSS uchun `apps/web/.next` tozalandi.
+- Asosiy `.env.local` da SMTP yo'q — email kodi qadami o'tkazib yuboriladi (D-71 bo'yicha, email tasdiqlanmagan holda saqlanadi).
+- Keyingi kichik tuzatish: `fix/l1-history-labels` — tarixda kodli maydonlar (bo'lim, tur, manba, qiyinlik, mavzu) yorliq bilan.
+- `main`/`develop`, deploy, production baza — tegilmagan.
 
 ## 2026-12-06 — Tungi direktiva
 
 - Ketma-ket feature branchlar (har biri oldingisi ustida; eng uchi `feat/ai-mentor-audit` hammasini o'z ichiga oladi):
   `feat/design-system` (CI 226 ✅) → `feat/auth-email-otp` (CI 228 ✅) → `feat/admin-accounts` (CI 229 ✅) →
   `feat/dashboard-activity` (CI 230 ✅) → `feat/chat-upgrades` (`54f7553`) → `feat/l1-revisions` (`ccc95a3`) →
-  `feat/ai-mentor-audit` (`56c912c`). Batafsil: [../PILLA-FINAL-READINESS.md](../PILLA-FINAL-READINESS.md) (15–21-ishlar).
+  `feat/ai-mentor-audit` (`56c912c`, hujjatlar `b3ce5a1`, CI 234 ✅). Batafsil: [../PILLA-FINAL-READINESS.md](../PILLA-FINAL-READINESS.md) (15–21-ishlar).
 - Yangi qarorlar: D-71 (email kodi), D-72 (Admin emailsiz hisob), D-73 (chat: Realtime emas, 5 s so'rov), D-74 (L-1 tarixi).
-- Yangi migratsiyalar (`20261208100000`, `…110000`, `…120000`, `…130000`) faqat PGlite va izolyatsiyalangan sinov
-  bazasida. Asosiy lokal baza, `preview/p-i-local`, `main`/`develop`, production — tegilmagan (egasi ruxsati kerak).
+- Yangi migratsiyalar (`20261208100000`…`130000`) dastlab faqat PGlite va iso bazada edi — keyin preview bilan asosiy lokal bazaga ham qo'llandi (yuqoriga qarang).
 - AI: pullik provayder yoqilmagan; promptlar AI qoralama (tasdiqlanmagan); soxta provayder javobi endi ochiq belgilanadi.
 
 ## 2026-12-05 — Umumiy yakuniy audit

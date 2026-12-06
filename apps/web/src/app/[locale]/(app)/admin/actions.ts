@@ -114,6 +114,17 @@ export async function setBlockedAction(previous: AdminActionState, formData: For
   return callAdminFunction(previous, "set_profile_blocked", { p_profile_id: profileId, p_blocked: blocked === "true" });
 }
 
+/**
+ * Sinov hisobi belgisi (D-75): belgilangan hisob statistika va analitikaga kirmaydi. Baza tekshiradi (users.manage/all),
+ * o'zgarish audit jurnaliga yoziladi; foydalanuvchi ma'lumotlari o'chirilmaydi.
+ */
+export async function setTestAccountAction(previous: AdminActionState, formData: FormData): Promise<AdminActionState> {
+  const userId = formText(formData, "userId");
+  const test = formText(formData, "test");
+  if (!UUID.test(userId) || (test !== "true" && test !== "false")) return { attempt: previous.attempt + 1, error: "failed" };
+  return callAdminFunction(previous, "admin_set_test_account", { p_user_id: userId, p_test: test === "true" });
+}
+
 export async function roleAction(previous: AdminActionState, formData: FormData): Promise<AdminActionState> {
   const userId = formText(formData, "userId");
   const role = formText(formData, "role");

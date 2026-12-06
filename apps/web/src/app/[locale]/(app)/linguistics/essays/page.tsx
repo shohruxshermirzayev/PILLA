@@ -3,12 +3,13 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/auth/auth-page";
 import { EssayStatusBadge } from "@/components/linguistics/essays";
-import { LinguisticsNav, linkClass, pageClass, sectionTitleClass, titleClass } from "@/components/linguistics/ui";
+import { LinguisticsNav, openButtonClass, OpenLink, pageClass, sectionTitleClass, titleClass } from "@/components/linguistics/ui";
+import { ScriptSwitcher } from "@/components/linguistics/script";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { Link } from "@/i18n/navigation";
 import { loadEssayTasks } from "@/lib/linguistics/essays";
-import { requireLinguisticsUser } from "@/lib/linguistics/server";
-import { SECTIONS } from "@/lib/linguistics/shared";
+import { loadSectionCatalog, requireLinguisticsUser } from "@/lib/linguistics/server";
+import { groupBySection } from "@/lib/linguistics/sections";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -31,19 +32,20 @@ async function Essays({ params }: { params: PageProps<"/[locale]/linguistics/ess
   const { locale: requested } = await params;
   const access = await requireLinguisticsUser(requested);
   if ("unavailable" in access) return <LinguisticsUnavailable />;
-  const loaded = await loadEssayTasks(access.session, access.userId);
-  if (!loaded.ok) return <LinguisticsUnavailable />;
+  const [loaded, catalog] = await Promise.all([loadEssayTasks(access.session, access.userId, access.script), loadSectionCatalog(access.session, access.locale)]);
+  if (!loaded.ok || !catalog.ok) return <LinguisticsUnavailable />;
   const t = await getTranslations("Linguistics");
   const tasks = loaded.value;
 
   return (
     <>
       <LinguisticsNav current="essays" canEdit={access.canEdit} />
+      <ScriptSwitcher current={access.script} />
       <h1 className={titleClass}>{t("essays.title")}</h1>
       <p className="mt-3 max-w-[64ch] leading-relaxed text-muted">{t("essays.intro")}</p>
       {access.canEdit && (
-        <p className="mt-3 max-w-[64ch] text-muted">
-          <Link href="/linguistics/review" className={linkClass}>
+        <p className="mt-4">
+          <Link href="/linguistics/review" className={openButtonClass}>
             {t("essays.reviewLink")}
           </Link>
         </p>
@@ -52,24 +54,23 @@ async function Essays({ params }: { params: PageProps<"/[locale]/linguistics/ess
       {tasks.length === 0 ? (
         <p className="mt-10 rounded-2xl border border-dashed border-line px-5 py-6 text-center text-muted">{t("essays.empty")}</p>
       ) : (
-        SECTIONS.map((section) => {
-          const items = tasks.filter((task) => task.section === section);
-          if (items.length === 0) return null;
+        groupBySection(catalog.value, tasks, (task) => task.section).map(({ section, items }) => {
           return (
-            <section key={section} aria-labelledby={`lg-essays-${section}`} className="mt-10">
-              <h2 id={`lg-essays-${section}`} className={sectionTitleClass}>
-                {t(`sections.${section}`)}
+            <section key={section.code} aria-labelledby={`lg-essays-${section.code}`} className="mt-10">
+              <h2 id={`lg-essays-${section.code}`} className={sectionTitleClass}>
+                {section.title}
               </h2>
               <ul className="mt-4 grid gap-3">
                 {items.map((task) => (
                   <li key={task.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3">
-                    <span className="min-w-0">
-                      <Link href={`/linguistics/essays/${task.id}`} className={`break-words ${linkClass}`}>
-                        {task.title}
-                      </Link>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-medium break-words">{task.title}</span>
                       <span className="mt-0.5 block text-sm text-muted">{t("essays.words", { min: task.minWords, max: task.maxWords })}</span>
                     </span>
-                    {task.latest ? <EssayStatusBadge status={task.latest.status} /> : <span className="text-sm text-muted">{t("essays.notStarted")}</span>}
+                    <span className="flex flex-wrap items-center gap-3">
+                      {task.latest ? <EssayStatusBadge status={task.latest.status} /> : <span className="text-sm text-muted">{t("essays.notStarted")}</span>}
+                      <OpenLink href={`/linguistics/essays/${task.id}`} label={t("open.task")} name={t("open.taskNamed", { title: task.title })} />
+                    </span>
                   </li>
                 ))}
               </ul>

@@ -3,11 +3,11 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/auth/auth-page";
 import { TestCardView } from "@/components/linguistics/test-card";
-import { LinguisticsNav, linkClass, pageClass, sectionTitleClass, titleClass } from "@/components/linguistics/ui";
+import { LinguisticsNav, OpenLink, pageClass, sectionTitleClass, titleClass } from "@/components/linguistics/ui";
+import { ScriptSwitcher } from "@/components/linguistics/script";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
-import { Link } from "@/i18n/navigation";
-import { loadTestsHome, requireLinguisticsUser, type TestCard } from "@/lib/linguistics/server";
-import { SECTIONS } from "@/lib/linguistics/shared";
+import { loadSectionCatalog, loadTestsHome, requireLinguisticsUser, type TestCard } from "@/lib/linguistics/server";
+import { compareBySection, sectionTitle } from "@/lib/linguistics/sections";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -30,12 +30,14 @@ async function Tests({ params }: { params: PageProps<"/[locale]/linguistics/test
   const { locale: requested } = await params;
   const access = await requireLinguisticsUser(requested);
   if ("unavailable" in access) return <LinguisticsUnavailable />;
-  const loaded = await loadTestsHome(access.session);
-  if (!loaded.ok) return <LinguisticsUnavailable />;
+  const [loaded, catalog] = await Promise.all([loadTestsHome(access.session, access.script), loadSectionCatalog(access.session, access.locale)]);
+  if (!loaded.ok || !catalog.ok) return <LinguisticsUnavailable />;
+  const sections = catalog.value;
   const t = await getTranslations("Linguistics");
   const format = await getFormatter();
   const { tests, attempts } = loaded.value;
-  const bySection = (a: TestCard, b: TestCard) => SECTIONS.indexOf(a.section ?? "alphabet") - SECTIONS.indexOf(b.section ?? "alphabet");
+  const order = compareBySection(sections);
+  const bySection = (a: TestCard, b: TestCard) => order(a.section, b.section);
   // Doira bo'yicha: umumiy nazorat, bo'lim yakuniy testlari, mavzu testlari (bo'limlar tartibida).
   const groups = [
     { key: "general" as const, items: tests.filter((test) => test.section === null) },
@@ -46,6 +48,7 @@ async function Tests({ params }: { params: PageProps<"/[locale]/linguistics/test
   return (
     <>
       <LinguisticsNav current="tests" canEdit={access.canEdit} />
+      <ScriptSwitcher current={access.script} />
       <h1 className={titleClass}>{t("tests.title")}</h1>
       <p className="mt-3 max-w-[64ch] leading-relaxed text-muted">{t("tests.intro")}</p>
 
@@ -60,7 +63,7 @@ async function Tests({ params }: { params: PageProps<"/[locale]/linguistics/test
               </h2>
               <ul className="mt-4 grid gap-4">
                 {group.items.map((test) => (
-                  <TestCardView key={test.id} test={test} locale={access.locale} headingLevel={3} showScope={group.key !== "general"} />
+                  <TestCardView key={test.id} test={test} locale={access.locale} headingLevel={3} showScope={group.key !== "general"} sectionLabel={sectionTitle(sections, test.section)} />
                 ))}
               </ul>
             </section>
@@ -78,14 +81,15 @@ async function Tests({ params }: { params: PageProps<"/[locale]/linguistics/test
           <ul className="mt-4 grid gap-2">
             {attempts.map((attempt) => (
               <li key={attempt.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3">
-                <Link href={`/linguistics/tests/attempts/${attempt.id}`} className={`min-w-0 break-words ${linkClass}`}>
-                  {attempt.testTitle}
-                </Link>
-                <span className="text-sm text-muted">
-                  {format.dateTime(new Date(attempt.submittedAt), { dateStyle: "medium", timeStyle: "short" })} ·{" "}
-                  <span className="text-ink">
-                    {attempt.score !== null && attempt.total !== null ? t("tests.score", { score: attempt.score, total: attempt.total }) : t("tests.resultPending")}
+                <span className="min-w-0 flex-1 font-medium break-words">{attempt.testTitle}</span>
+                <span className="flex flex-wrap items-center gap-3 text-sm text-muted">
+                  <span>
+                    {format.dateTime(new Date(attempt.submittedAt), { dateStyle: "medium", timeStyle: "short" })} ·{" "}
+                    <span className="text-ink">
+                      {attempt.score !== null && attempt.total !== null ? t("tests.score", { score: attempt.score, total: attempt.total }) : t("tests.resultPending")}
+                    </span>
                   </span>
+                  <OpenLink href={`/linguistics/tests/attempts/${attempt.id}`} label={t("open.result")} name={t("open.resultNamed", { title: attempt.testTitle })} />
                 </span>
               </li>
             ))}

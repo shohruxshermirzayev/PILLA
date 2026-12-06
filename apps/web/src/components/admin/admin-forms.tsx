@@ -11,6 +11,7 @@ import {
   revokeExpertAssignmentAction,
   roleAction,
   setBlockedAction,
+  setTestAccountAction,
 } from "@/app/[locale]/(app)/admin/actions";
 import { FormMessage, inputClass } from "@/components/forms/fields";
 import { useHydrated } from "@/lib/use-hydrated";
@@ -94,6 +95,25 @@ export function BlockForm({ profileId, blocked, label }: { profileId: string; bl
       <input type="hidden" name="blocked" value={blocked ? "false" : "true"} />
       <button type="submit" disabled={busy} className={blocked ? quietButton : dangerButton} aria-label={`${blocked ? t("unblock") : t("block")}: ${label}`}>
         {blocked ? t("unblock") : t("block")}
+      </button>
+      {error && <p className="text-sm text-danger">{error}</p>}
+    </form>
+  );
+}
+
+/** Sinov hisobi belgisi: belgilangan hisob analitikaga kirmaydi (D-75). */
+export function TestAccountForm({ userId, isTest, label }: { userId: string; isTest: boolean; label: string }) {
+  const t = useTranslations("Admin.users");
+  const [state, action, pending] = useActionState(setTestAccountAction, { attempt: 0 } as AdminActionState);
+  const hydrated = useHydrated();
+  const busy = pending || !hydrated;
+  const error = useAdminError(state);
+  return (
+    <form action={action} className="grid gap-2">
+      <input type="hidden" name="userId" value={userId} />
+      <input type="hidden" name="test" value={isTest ? "false" : "true"} />
+      <button type="submit" disabled={busy} className={quietButton} aria-label={`${isTest ? t("unmarkTest") : t("markTest")}: ${label}`}>
+        {isTest ? t("unmarkTest") : t("markTest")}
       </button>
       {error && <p className="text-sm text-danger">{error}</p>}
     </form>

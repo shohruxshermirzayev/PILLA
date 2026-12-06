@@ -278,6 +278,7 @@ export interface ProfileInput {
   faculty_name?: string | null;
   specialization_name?: string | null;
   course_year?: number | null;
+  study_form?: string | null;
   group_name?: string | null;
   birth_date?: string | null;
   birth_place?: string | null;

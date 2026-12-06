@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/auth/auth-page";
-import { LinguisticsNav, pageClass, primaryButton, titleClass } from "@/components/linguistics/ui";
+import { LinguisticsNav, OpenLink, pageClass, primaryButton, titleClass } from "@/components/linguistics/ui";
+import { ScriptSwitcher } from "@/components/linguistics/script";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { Link } from "@/i18n/navigation";
-import { loadOverview, requireLinguisticsUser } from "@/lib/linguistics/server";
+import { loadOverview, loadSectionCatalog, requireLinguisticsUser } from "@/lib/linguistics/server";
+import { sectionTitle } from "@/lib/linguistics/sections";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -28,8 +30,9 @@ async function Home({ params }: { params: PageProps<"/[locale]/linguistics">["pa
   const { locale: requested } = await params;
   const access = await requireLinguisticsUser(requested);
   if ("unavailable" in access) return <LinguisticsUnavailable />;
-  const loaded = await loadOverview(access.session);
-  if (!loaded.ok) return <LinguisticsUnavailable />;
+  const [loaded, catalog] = await Promise.all([loadOverview(access.session, access.script), loadSectionCatalog(access.session, access.locale)]);
+  if (!loaded.ok || !catalog.ok) return <LinguisticsUnavailable />;
+  const sections = catalog.value;
   const t = await getTranslations("Linguistics");
   const { progress, topics } = loaded.value;
   const doneCount = topics.filter((topic) => topic.done).length;
@@ -39,6 +42,7 @@ async function Home({ params }: { params: PageProps<"/[locale]/linguistics">["pa
   return (
     <>
       <LinguisticsNav current="home" canEdit={access.canEdit} />
+      <ScriptSwitcher current={access.script} />
       <h1 className={titleClass}>{t("title")}</h1>
       <p className="mt-3 max-w-[64ch] leading-relaxed text-muted">{t("intro")}</p>
       {topics.length > 0 && (
@@ -49,7 +53,7 @@ async function Home({ params }: { params: PageProps<"/[locale]/linguistics">["pa
           {next ? (
             <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
-                <p className="text-sm text-muted">{t(`sections.${next.section}`)}</p>
+                <p className="text-sm text-muted">{sectionTitle(sections, next.section)}</p>
                 <p className="mt-1 text-lg font-semibold break-words">{next.title}</p>
               </div>
               <Link href={`/linguistics/lectures/${next.lectureId}`} className={`${primaryButton} shrink-0`} aria-label={t(doneCount > 0 ? "home.continueTopic" : "home.startTopic", { title: next.title })}>
@@ -63,20 +67,16 @@ async function Home({ params }: { params: PageProps<"/[locale]/linguistics">["pa
       )}
       <ul className="mt-10 grid gap-4 sm:grid-cols-2">
         {progress.map((item) => {
-          const name = t(`sections.${item.section}`);
+          const name = sectionTitle(sections, item.section);
           const sectionTopics = topics.filter((topic) => topic.section === item.section);
           const sectionDone = sectionTopics.filter((topic) => topic.done).length;
           const empty = item.published === 0 && sectionTopics.length === 0;
           const share = item.published > 0 ? Math.round((item.mastered / item.published) * 100) : 0;
           return (
-            <li key={item.section} className="card p-5">
-              <h2 className="text-lg font-semibold">
-                <Link href={`/linguistics/${item.section}`} aria-label={t("home.open", { section: name })} className="underline-offset-4 hover:underline">
-                  {name}
-                </Link>
-              </h2>
+            <li key={item.section} className="card flex flex-col p-5">
+              <h2 className="text-lg font-semibold">{name}</h2>
               {empty ? (
-                <p className="mt-2 text-sm text-muted">{t("home.empty")}</p>
+                <p className="mt-2 text-sm text-muted">{access.script === "latn" ? t("home.empty") : t("script.notReady")}</p>
               ) : (
                 <>
                   <p className="mt-2 text-sm text-muted">
@@ -88,6 +88,9 @@ async function Home({ params }: { params: PageProps<"/[locale]/linguistics">["pa
                   </div>
                 </>
               )}
+              <div className="mt-auto pt-4">
+                <OpenLink href={`/linguistics/${item.section}`} label={t("open.section")} name={t("home.open", { section: name })} />
+              </div>
             </li>
           );
         })}

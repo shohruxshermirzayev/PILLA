@@ -5,13 +5,16 @@ import { Suspense } from "react";
 import { FormSkeleton } from "@/components/auth/auth-page";
 import { ExpertReviewPanel } from "@/components/linguistics/expert-review";
 import { RevisionHistory } from "@/components/linguistics/revision-history";
+import { ReviewStatusNote } from "@/components/linguistics/editors";
 import { EssayTaskEditor, EssayTaskStatusActions } from "@/components/linguistics/essays";
-import { LinguisticsNav, linkClass, Notice, pageClass, StatusBadge, titleClass } from "@/components/linguistics/ui";
+import { BackLink, LinguisticsNav, Notice, openButtonClass, pageClass, StatusBadge, titleClass } from "@/components/linguistics/ui";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { Link } from "@/i18n/navigation";
 import { loadEssayTaskForEdit } from "@/lib/linguistics/essays";
-import { loadLectureOptions, requireLinguisticsUser } from "@/lib/linguistics/server";
-import { isSection, isUuid, PLACEHOLDER_ID } from "@/lib/linguistics/shared";
+import { loadLectureOptions, loadSectionCatalog, requireLinguisticsUser, sectionOptions } from "@/lib/linguistics/server";
+import { isUuid, PLACEHOLDER_ID } from "@/lib/linguistics/shared";
+import { EditorScriptInfo } from "@/components/linguistics/script";
+import { isScript } from "@/lib/linguistics/scripts";
 
 export function generateStaticParams() {
   return [{ id: "new" }, { id: PLACEHOLDER_ID }];
@@ -48,8 +51,18 @@ async function Editor({
   if (!isNew && !isUuid(id)) notFound();
   const t = await getTranslations("Linguistics");
   const search = await searchParams;
-  const [loaded, lectures] = await Promise.all([isNew ? Promise.resolve({ ok: true as const, value: null }) : loadEssayTaskForEdit(access.session, id), loadLectureOptions(access.session)]);
-  if (!loaded.ok || !lectures.ok) return <LinguisticsUnavailable />;
+  const [loaded, catalog] = await Promise.all([
+    isNew ? Promise.resolve({ ok: true as const, value: null }) : loadEssayTaskForEdit(access.session, id),
+    loadSectionCatalog(access.session, access.locale),
+  ]);
+  if (!loaded.ok || !catalog.ok) return <LinguisticsUnavailable />;
+  const script = loaded.value?.task.script ?? (isScript(search.script) ? search.script : "latn");
+  const lectures = await loadLectureOptions(access.session, script);
+  if (!lectures.ok) return <LinguisticsUnavailable />;
+  const sections = sectionOptions(catalog.value);
+  const active = sections.filter((section) => section.status === "active");
+  // Yangi topshiriq: berilgan faol bo'lim, aks holda «Matn va nutq madaniyati» (faol bo'lsa) yoki birinchi faol bo'lim.
+  const presetSection = active.find((section) => section.code === search.section)?.code ?? active.find((section) => section.code === "text")?.code ?? active[0]?.code ?? "";
   if (!isNew && !loaded.value) notFound();
   const task = loaded.value?.task ?? null;
   const readOnly = task !== null && task.status !== "draft";
@@ -57,20 +70,22 @@ async function Editor({
   return (
     <>
       <LinguisticsNav current="manage" canEdit />
-      <Link href="/linguistics/manage" className="text-sm text-muted underline-offset-4 hover:underline">
-        ← {t("form.back")}
-      </Link>
+      <BackLink href="/linguistics/manage">
+        {t("form.back")}
+      </BackLink>
       <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
         <h1 className={titleClass}>{isNew ? t("essays.form.new") : t("essays.form.edit")}</h1>
         {task && <StatusBadge status={task.status} />}
       </div>
       <div className="mt-6 grid gap-4">
         {search.created === "1" && <Notice>{t("form.created")}</Notice>}
+        <EditorScriptInfo script={script} origin={task?.origin ?? "original"} variantOf={task?.variantOf ?? null} kind="essay_task" id={task?.id ?? null} />
         <p className="max-w-[64ch] text-sm text-muted">{t("essays.form.intro")}</p>
-        {readOnly && <p className="text-muted">{t("essays.form.readonly")}</p>}
+        {search.restored && <Notice>{t("history.restored")}</Notice>}
+        {task?.status === "review" ? <ReviewStatusNote /> : readOnly && <p className="text-muted">{t("essays.form.readonly")}</p>}
         {task && task.status !== "draft" && (
           <p>
-            <Link href={`/linguistics/essays/${task.id}`} className={linkClass}>
+            <Link href={`/linguistics/essays/${task.id}`} className={openButtonClass}>
               {t("essays.form.studentView")}
             </Link>
           </p>
@@ -78,10 +93,11 @@ async function Editor({
       </div>
       <div className="mt-6">
         <EssayTaskEditor
-          key={task ? `${task.id}-${task.status}` : "new"}
+          key={task ? `${task.id}-${task.status}-${String(search.restored ?? "")}` : "new"}
           locale={access.locale}
           readOnly={readOnly}
           lectures={lectures.value}
+          sections={sections}
           values={
             task
               ? {
@@ -94,16 +110,23 @@ async function Editor({
                   criteria: task.criteria,
                   minWords: task.minWords,
                   maxWords: task.maxWords,
+                  script,
                 }
-              : { section: isSection(search.section) ? search.section : "text", lectureId: null, title: "", prompt: "", criteria: "", minWords: 50, maxWords: 600 }
+              : { script, section: presetSection, lectureId: null, title: "", prompt: "", criteria: "", minWords: 50, maxWords: 600 }
           }
         />
       </div>
       {task && (
         <div className="mt-10 grid gap-6 border-t border-line pt-6">
           <ExpertReviewPanel kind="essay_task" id={task.id} status={task.status} review={task.expertReview} userId={access.userId} isExpert={access.isExpert} />
-          <RevisionHistory session={access.session} kind="essay_task" id={task.id} />
-          <EssayTaskStatusActions id={task.id} status={task.status} canManage={access.canManage} />
+          <RevisionHistory session={access.session} locale={access.locale} kind="essay_task" id={task.id} restoreFrom={task.status === "draft" ? task.revision : null} />
+          <EssayTaskStatusActions
+            locale={access.locale}
+            id={task.id}
+            status={task.status}
+            canManage={access.canManage}
+            canDelete={task.status === "draft" && task.publishedAt === null && (loaded.value?.answers ?? 0) === 0}
+          />
         </div>
       )}
     </>
