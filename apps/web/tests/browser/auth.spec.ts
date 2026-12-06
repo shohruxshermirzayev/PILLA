@@ -4,7 +4,6 @@ import ru from "../../messages/ru.json";
 import cyrl from "../../messages/uz-Cyrl.json";
 import uz from "../../messages/uz.json";
 import { expectNoAxeViolations } from "./support/axe";
-import { signOutFromHeader } from "./support/header";
 import { TestAccounts } from "./support/accounts";
 import { confirmEmail, mailsTo, mailText, signupCode } from "./support/signup";
 
@@ -74,7 +73,7 @@ test("ro'yxatdan o'tish → ariza holati → chiqish → qayta kirish", async ({
   for (const cookie of session) expect(cookie).toMatchObject({ httpOnly: true, sameSite: "Lax", path: "/" });
   expect(await page.evaluate(() => document.cookie)).not.toContain("pilla-session");
 
-  await signOutFromHeader(page);
+  await page.getByRole("button", { name: uz.Account.signOut }).click();
   await expect(page).toHaveURL(/\/uz$/);
   expect((await page.context().cookies()).filter((cookie) => cookie.name.startsWith("pilla-session"))).toEqual([]);
 

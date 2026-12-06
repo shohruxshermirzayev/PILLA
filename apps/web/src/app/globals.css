@@ -59,8 +59,7 @@
   }
 }
 
-:root[data-theme="dark"],
-.nav-glass {
+:root[data-theme="dark"] {
   color-scheme: dark;
 
   --bg: #0a1230;
@@ -149,26 +148,15 @@
 
 @layer base {
   /*
-   * Ekranning yuqori va pastki chetini yopib turadigan qatlamlar balandligi. Yopishqoq sarlavha (`--header-h`) ostida
-   * ichki yopishqoq panellar (test ijrochisi, kuzatuv ish joyi) joylashadi. Telefon va planshetda ilova sahifalarining
-   * pastki modullar paneli bor — fokus va langarga aylantirish ularning ostida to'xtamaydi (WCAG 2.4.11).
+   * Ekranning yuqori va pastki chetini yopib turadigan qatlamlar balandligi. Sarlavha yopishqoq emas (`--header-h: 0`);
+   * ichki yopishqoq panellar (test ijrochisi, kuzatuv ish joyi) shu qiymat bilan joylashadi. Telefonda ilova sahifalarining
+   * pastki modullar paneli bor — fokus va langarga aylantirish uning ostida to'xtamaydi (WCAG 2.4.11).
    */
   :root {
     --header-h: 0px;
     --bottom-nav-h: 0px;
   }
-  /* Sarlavha faqat yetarli balandlikda yopishqoq (.nav-glass izohi) — shunda fokus va langar uning ostida qolmaydi. */
-  @media (min-height: 30rem) {
-    :root:has(.nav-glass) {
-      --header-h: 3.5rem;
-    }
-  }
-  @media (min-height: 30rem) and (width >= 48rem) {
-    :root:has(.nav-glass) {
-      --header-h: 4rem;
-    }
-  }
-  @media (width < 64rem) {
+  @media (width < 48rem) {
     :root:has(.app-header) {
       --bottom-nav-h: calc(3.5rem + env(safe-area-inset-bottom));
     }
@@ -245,65 +233,6 @@
     background: var(--hero-to);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-  }
-}
-
-/*
- * Navigatsiya shishasi: sarlavha har ikki mavzuda to'q lojuvard (hero bilan bir oila). Ichida qorong'i mavzu tokenlari
- * amal qiladi (yuqoridagi `.nav-glass` selektori) — matn, chegara, fokus halqasi va menyu paneli o'z-o'zidan to'q fonga mos.
- * Yopishqoq faqat ekran balandligi ≥ 30rem bo'lsa: kattalashtirilgan (200–400 %) yoki past ekranda sarlavha oddiy oqimda
- * qoladi va mazmunni yopmaydi (WCAG 1.4.10, 2.4.11).
- */
-.nav-glass {
-  position: relative;
-  z-index: 40;
-  color: var(--text);
-  background: linear-gradient(180deg, rgb(14 24 66 / 0.93) 0%, rgb(10 18 50 / 0.9) 100%);
-  border-bottom: 1px solid rgb(255 255 255 / 0.08);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.05),
-    0 12px 32px -20px rgb(5 10 30 / 0.7);
-  backdrop-filter: blur(18px) saturate(1.5);
-  -webkit-backdrop-filter: blur(18px) saturate(1.5);
-}
-
-@media (min-height: 30rem) {
-  .nav-glass {
-    position: sticky;
-    top: 0;
-  }
-}
-
-/* Menyu paneli: sarlavhaning davomi — xuddi shu shisha, biroz zichroq. */
-.nav-glass-panel {
-  background: #0d163c;
-  border: 1px solid rgb(255 255 255 / 0.1);
-  box-shadow: 0 24px 48px -16px rgb(3 7 24 / 0.75);
-  backdrop-filter: blur(20px) saturate(1.4);
-  -webkit-backdrop-filter: blur(20px) saturate(1.4);
-}
-
-/* Faol bo'lim: oltin chiziq sarlavhaning pastki chetida, yumshoq nur bilan. */
-.nav-indicator {
-  background: var(--hero-gold);
-  box-shadow: 0 0 12px rgb(217 181 98 / 0.55);
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .nav-glass,
-  .nav-glass-panel {
-    background: var(--hero-from);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-}
-
-@media (forced-colors: active) {
-  .nav-glass {
-    border-bottom: 1px solid CanvasText;
-  }
-  .nav-indicator {
-    background: Highlight;
   }
 }
 

@@ -2,7 +2,6 @@ import { type Browser, expect, type Page, test } from "@playwright/test";
 import uz from "../../messages/uz.json";
 import { TestAccounts } from "./support/accounts";
 import { expectNoAxeViolations } from "./support/axe";
-import { signOutFromHeader } from "./support/header";
 
 /**
  * Hisob sahifasida parolni almashtirish — haqiqiy brauzer va haqiqiy Supabase: noto'g'ri joriy parol rad etiladi,
@@ -79,7 +78,7 @@ test("parolni almashtirish: joriy parol tekshiriladi, boshqa seans tugaydi, yang
   await other.context().close();
 
   // Chiqib, eski parol bilan kirib bo'lmaydi, yangisi bilan — bo'ladi.
-  await signOutFromHeader(page);
+  await page.getByRole("button", { name: uz.Account.signOut }).click();
   await signIn(page, accounts.password);
   await expect(page.getByText(uz.Auth.errors.INVALID_CREDENTIALS)).toBeVisible();
   await signIn(page, next);

@@ -1,7 +1,6 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
-import { SubNav } from "@/components/sub-nav";
 
 /**
  * P moduli interfeysining umumiy qismlari (server va brauzer komponentlari uchun; hook — faqat next-intl).
@@ -52,7 +51,25 @@ export function ObservationNav({ current, canReview, canEdit }: { current: NavKe
   if (canReview) items.push({ key: "review", href: "/observation/review" });
   if (canEdit) items.push({ key: "manage", href: "/observation/manage" }, { key: "versions", href: "/observation/manage/versions" });
   if (items.length === 1) return null;
-  return <SubNav label={t("label")} items={items.map((item) => ({ ...item, label: t(item.key) }))} current={current} />;
+  return (
+    <nav aria-label={t("label")} className="mb-8 border-b border-line">
+      <ul className="flex flex-wrap gap-x-1">
+        {items.map((item) => (
+          <li key={item.key}>
+            <Link
+              href={item.href}
+              aria-current={current === item.key ? "page" : undefined}
+              className={`inline-flex min-h-11 items-center border-b-2 px-3 text-[0.95rem] transition-colors duration-150 sm:px-4 ${
+                current === item.key ? "border-thread font-medium text-ink" : "border-transparent text-muted hover:text-ink"
+              }`}
+            >
+              {t(item.key)}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
 }
 
 export function BackLink({ href, children }: { href: string; children: ReactNode }) {

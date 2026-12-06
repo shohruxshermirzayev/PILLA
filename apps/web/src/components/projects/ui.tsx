@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { SubNav } from "@/components/sub-nav";
+import { Link } from "@/i18n/navigation";
 import type { CompetitionStatus, ProjectKind, ProjectStatus } from "@/lib/projects/shared";
 
 export { Notice, pageClass, primaryButton, quietButton, sectionTitleClass, smallButton, titleClass } from "@/components/integration/ui";
@@ -65,7 +65,23 @@ export function ProjectsNav({ current, canModerate }: { current: ProjectsNavKey;
         ]
       : []),
   ];
-  return <SubNav label={t("label")} items={items.map((item) => ({ ...item, label: t(item.key) }))} current={current} />;
+  return (
+    <nav aria-label={t("label")} className="mb-8 border-b border-line">
+      <ul className="flex flex-wrap gap-1">
+        {items.map((item) => (
+          <li key={item.key}>
+            <Link
+              href={item.href}
+              aria-current={current === item.key ? "page" : undefined}
+              className={`inline-flex min-h-11 items-center border-b-2 px-3 text-[0.95rem] sm:px-4 ${current === item.key ? "border-thread font-medium text-ink" : "border-transparent text-muted hover:text-ink"}`}
+            >
+              {t(item.key)}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
 }
 
 /** Kartochka-bo'lim: sarlavha va ichki qism. */
