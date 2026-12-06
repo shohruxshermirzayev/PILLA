@@ -5,6 +5,7 @@ import uzCyrl from "../../messages/uz-Cyrl.json";
 import uz from "../../messages/uz.json";
 import { expectNoAxeViolations, expectNoHorizontalScroll } from "./support/axe";
 import { TestAccounts } from "./support/accounts";
+import { moduleCardName } from "./support/modules";
 
 /**
  * A — Amaliyot moduli, haqiqiy brauzerda (yig'ilgan ilova + sinov Supabase), to'liq yo'l:
@@ -145,7 +146,7 @@ test("Admin → talaba → rahbar → Admin: amaliyot to'liq yo'li, baho faqat i
 
   // --- Talaba: kundalik, dars, topshiriq, fayl, portfolio, hisobot ---
   const student = await signedIn(browser, studentName);
-  await student.getByRole("link", { name: `${uz.Account.home.openModule}: ${uz.Home.modules.practice.name}` }).click();
+  await student.getByRole("link", { name: moduleCardName(uz.Home.modules.practice.name) }).click();
   await expect(student).toHaveURL(/\/uz\/practice$/);
   await expect(student.getByRole("heading", { level: 1, name: P.title })).toBeVisible();
   await expectNoAxeViolations(student);
