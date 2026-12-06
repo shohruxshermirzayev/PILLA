@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/auth/auth-page";
 import { ExpertReviewPanel } from "@/components/linguistics/expert-review";
+import { RevisionHistory } from "@/components/linguistics/revision-history";
 import { ContentActions, ExerciseEditor } from "@/components/linguistics/editors";
 import { LinguisticsNav, Notice, pageClass, StatusBadge, titleClass } from "@/components/linguistics/ui";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
@@ -111,6 +112,7 @@ async function Editor({ params, searchParams }: { params: PageProps<"/[locale]/l
       {exercise && (
         <div className="mt-10 grid gap-6 border-t border-line pt-6">
           <ExpertReviewPanel kind="exercise" id={exercise.id} status={exercise.status} review={exercise.expertReview} userId={access.userId} isExpert={access.isExpert} />
+          <RevisionHistory session={access.session} kind="exercise" id={exercise.id} />
           <ContentActions locale={access.locale} kind="exercise" id={exercise.id} status={exercise.status} canManage={access.canManage} canDelete={exercise.status === "draft" && exercise.firstPublishedAt === null} />
         </div>
       )}

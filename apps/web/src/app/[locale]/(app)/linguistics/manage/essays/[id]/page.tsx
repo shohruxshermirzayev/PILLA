@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/auth/auth-page";
 import { ExpertReviewPanel } from "@/components/linguistics/expert-review";
+import { RevisionHistory } from "@/components/linguistics/revision-history";
 import { EssayTaskEditor, EssayTaskStatusActions } from "@/components/linguistics/essays";
 import { LinguisticsNav, linkClass, Notice, pageClass, StatusBadge, titleClass } from "@/components/linguistics/ui";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
@@ -101,6 +102,7 @@ async function Editor({
       {task && (
         <div className="mt-10 grid gap-6 border-t border-line pt-6">
           <ExpertReviewPanel kind="essay_task" id={task.id} status={task.status} review={task.expertReview} userId={access.userId} isExpert={access.isExpert} />
+          <RevisionHistory session={access.session} kind="essay_task" id={task.id} />
           <EssayTaskStatusActions id={task.id} status={task.status} canManage={access.canManage} />
         </div>
       )}

@@ -45,7 +45,7 @@ async function Mistakes({ params }: { params: PageProps<"/[locale]/linguistics/m
       ) : (
         <ul className="mt-8 grid gap-3">
           {items.map((item) => (
-            <li key={item.exerciseId} className="rounded-2xl border border-line bg-surface p-5">
+            <li key={item.exerciseId} className="card p-5">
               <p className="text-sm text-muted">
                 {t(`sections.${item.section}`)} · {t("mistakes.wrongCount", { count: item.wrongCount })} ·{" "}
                 {format.dateTime(new Date(item.answeredAt), { dateStyle: "medium", timeStyle: "short" })}

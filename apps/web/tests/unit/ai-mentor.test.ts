@@ -33,8 +33,18 @@ describe("parseMentorReply", () => {
         warnings: [],
         openQuestions: [],
         gradeRequest: false,
+        simulated: false,
       },
     });
+  });
+
+  it("sinov (soxta) provayderi javobi ochiq belgilanadi; haqiqiy provayder va noma'lum qiymat — yo'q", () => {
+    const fake = parseMentorReply(200, reply({ provider: "fake" }));
+    expect(fake.ok && fake.value.simulated).toBe(true);
+    for (const provider of ["claude", "ollama", undefined, "FAKE"]) {
+      const outcome = parseMentorReply(200, reply({ provider }));
+      expect(outcome.ok && outcome.value.simulated).toBe(false);
+    }
   });
 
   it("qoralama prompt — sinov rejimi; noma'lum holat ham tasdiqlangan deb hisoblanmaydi", () => {

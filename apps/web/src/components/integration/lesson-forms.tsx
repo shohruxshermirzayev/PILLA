@@ -52,7 +52,7 @@ export function ReviewLessonForm({ id, locale }: { id: string; locale: string })
         startTransition(() => action(data));
       }}
       noValidate
-      className="grid gap-5 rounded-2xl border border-line bg-surface p-5 sm:p-6"
+      className="grid gap-5 card p-5 sm:p-6"
     >
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="locale" value={locale} />

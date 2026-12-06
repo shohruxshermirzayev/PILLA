@@ -84,7 +84,7 @@ async function LessonView({ params }: { params: PageProps<"/[locale]/observation
         {header}
         <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
           <LessonBrief lesson={current} />
-          <aside className="grid content-start gap-4 rounded-2xl border border-line bg-surface p-5">
+          <aside className="grid content-start gap-4 card p-5">
             <h2 className="font-serif text-xl font-medium">{t("lesson.howTitle")}</h2>
             <ul className="grid gap-2 text-[0.95rem] leading-relaxed text-muted">
               <li>{t("lesson.how1")}</li>
@@ -106,7 +106,7 @@ async function LessonView({ params }: { params: PageProps<"/[locale]/observation
   return (
     <>
       {header}
-      <details className="group mt-4 rounded-2xl border border-line bg-surface">
+      <details className="group mt-4 card">
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 font-medium sm:px-5 [&::-webkit-details-marker]:hidden">
           {t("lesson.taskToggle")}
           <Chevron />

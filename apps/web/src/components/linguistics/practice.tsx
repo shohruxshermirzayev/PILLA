@@ -49,7 +49,7 @@ export function ExerciseCard({ exercise, number }: { exercise: PracticeExercise;
   };
 
   return (
-    <article id={`exercise-${exercise.id}`} aria-labelledby={`${id}-prompt`} className="scroll-mt-20 rounded-2xl border border-line bg-surface p-5 sm:p-6">
+    <article id={`exercise-${exercise.id}`} aria-labelledby={`${id}-prompt`} className="card p-5 sm:p-6">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
         <span>
           {number}. {t(`exercise.difficulty.${exercise.difficulty}`)}

@@ -7,11 +7,9 @@ import { Link } from "@/i18n/navigation";
  * Ranglar tokenlar orqali (globals.css); tugmalar kamida 44 px balandlikda.
  */
 
-const buttonBase =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[0.95rem] font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60";
-export const primaryButton = `${buttonBase} bg-primary text-primary-fg hover:bg-primary-hover`;
-export const quietButton = `${buttonBase} border border-line bg-surface hover:border-muted/60`;
-export const dangerButton = `${buttonBase} border border-[color-mix(in_srgb,var(--danger)_55%,transparent)] text-danger hover:bg-[color-mix(in_srgb,var(--danger)_8%,transparent)]`;
+export const primaryButton = "btn btn-primary text-[0.95rem]";
+export const quietButton = "btn btn-secondary text-[0.95rem]";
+export const dangerButton = "btn btn-danger text-[0.95rem]";
 export const textareaClass =
   "block w-full rounded-[10px] border border-line bg-surface px-4 py-3 text-base leading-relaxed text-ink transition-colors duration-150 " +
   "placeholder:text-muted/70 hover:border-muted/60 aria-[invalid=true]:border-danger disabled:opacity-60";

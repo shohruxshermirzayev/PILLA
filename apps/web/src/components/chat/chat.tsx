@@ -283,14 +283,20 @@ export function ChatButtonForm({
 }
 
 /**
- * Ochiq suhbatni kuzatadi: sahifa ko'rinib turganda har 5 s da holatni so'raydi, yangi xabar bo'lsa sahifani server'dan
- * yangilaydi va suhbatni o'qilgan deb belgilaydi. Yangi xabar ekran o'quvchiga e'lon qilinadi.
+ * Ochiq suhbatni kuzatadi: sahifa ko'rinib turganda har 5 s da holatni so'raydi; yangi xabar yoki qarshi tomon o'qigani
+ * bo'lsa sahifani server'dan yangilaydi va suhbatni o'qilgan deb belgilaydi. Yangi xabar ekran o'quvchiga e'lon qilinadi.
+ *
+ * Aloqa uzilsa (brauzer «offline» yoki ketma-ket 2 ta so'rov muvaffaqiyatsiz) — ko'rinadigan «aloqa yo'q» holati; aloqa
+ * qaytishi bilan darhol so'raladi, sahifa yangilanadi va «aloqa tiklandi» deyiladi. Yozilgan, lekin yuborilmagan matn
+ * formada qoladi (qayta yuborish — o'sha mijoz identifikatori bilan, takror xabar yozilmaydi).
  */
-export function ThreadWatcher({ threadId, lastMessageAt }: { threadId: string; lastMessageAt: string }) {
+export function ThreadWatcher({ threadId, lastMessageAt, readUpTo }: { threadId: string; lastMessageAt: string; readUpTo: string | null }) {
   const t = useTranslations("Chat");
   const router = useRouter();
   const last = useRef(lastMessageAt);
+  const read = useRef(readUpTo);
   const [announce, setAnnounce] = useState("");
+  const [offline, setOffline] = useState(false);
   useEffect(() => {
     if (last.current !== lastMessageAt) setAnnounce(t("newMessage"));
     last.current = lastMessageAt;
@@ -300,28 +306,68 @@ export function ThreadWatcher({ threadId, lastMessageAt }: { threadId: string; l
       .catch(() => undefined);
   }, [threadId, lastMessageAt, t]);
   useEffect(() => {
+    read.current = readUpTo;
+  }, [readUpTo]);
+  useEffect(() => {
     let stopped = false;
+    let failures = 0;
+    let wasOffline = false;
+    const markOffline = () => {
+      wasOffline = true;
+      setOffline(true);
+    };
     const tick = async () => {
       if (document.visibilityState !== "visible") return;
+      if (!navigator.onLine) return markOffline();
       try {
         const response = await fetch(`/api/chat/${threadId}/state`, { cache: "no-store" });
-        if (!response.ok || stopped) return;
-        const body = (await response.json()) as { lastMessageAt?: string };
-        if (body.lastMessageAt && body.lastMessageAt !== last.current) router.refresh();
+        if (stopped) return;
+        if (!response.ok) {
+          // 429 — server sekinlashtirishni so'radi: aloqa bor.
+          if (response.status !== 429 && ++failures >= 2) markOffline();
+          return;
+        }
+        failures = 0;
+        const body = (await response.json()) as { lastMessageAt?: string; readUpTo?: string | null };
+        const changed = (body.lastMessageAt && body.lastMessageAt !== last.current) || (body.readUpTo !== undefined && body.readUpTo !== read.current);
+        if (wasOffline) {
+          wasOffline = false;
+          setOffline(false);
+          setAnnounce(t("reconnected"));
+          router.refresh();
+        } else if (changed) router.refresh();
       } catch {
-        // Tarmoq vaqtincha yo'q — keyingi urinishda.
+        if (!stopped && ++failures >= 2) markOffline();
       }
     };
+    const onOnline = () => void tick();
+    const onOffline = () => markOffline();
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void tick();
+    };
     const timer = window.setInterval(tick, THREAD_POLL_MS);
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       stopped = true;
       window.clearInterval(timer);
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("offline", onOffline);
+      document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [threadId, router]);
+  }, [threadId, router, t]);
   return (
-    <p className="sr-only" role="status" aria-live="polite">
-      {announce}
-    </p>
+    <>
+      {offline && (
+        <p role="status" className="fixed inset-x-4 bottom-[calc(var(--bottom-nav-h)+1rem)] z-50 mx-auto max-w-md rounded-xl border border-line bg-surface px-4 py-3 text-center text-[0.95rem] shadow-lg">
+          {t("offline")}
+        </p>
+      )}
+      <p className="sr-only" role="status" aria-live="polite">
+        {announce}
+      </p>
+    </>
   );
 }
 

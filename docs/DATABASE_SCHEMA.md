@@ -114,6 +114,7 @@ Baza: Supabase PostgreSQL (D-26). Manba: `supabase/migrations/` dagi SQL (D-29).
 | `grant_role(foydalanuvchi, rol)`, `revoke_role(foydalanuvchi, rol)` | `users.manage` (Admin, aal2) | Rol berish va olish (qamrovsiz) | ✅ (Phase 1) |
 | `bootstrap_admin(...)` | faqat server (`service_role`) | Birinchi faol Admin (D-48); faqat tizimda faol Admin bo'lmaganda. Buyruq: `pnpm --filter @pilla/web admin:create` | ✅ (Phase 1) |
 | `create_recovery_code(foydalanuvchi)` | `users.manage` (Admin, aal2) | Parolni tiklash uchun bir martalik kod (24 soat; bazada faqat xeshi; avvalgi kod bekor bo'ladi); o'zi uchun emas (D-56) | ✅ baza (Phase 1); sahifa ⏳ |
+| `can_manage_users()`, `admin_create_account(foydalanuvchi, username, telefon, ism, familiya, otasining ismi, rol, til)` | `users.manage` (Admin, aal2) | Emailsiz hisob: faol profil, rol (Admin emas — `PL002`), bir martalik faollashtirish kodi (D-56 jadvali, 7 kun) va audit bitta tranzaksiyada; Auth yozuvi shu username manzili bilan, 10 daqiqadan yosh, profilsiz (`PL005`); band telefon — `PL011` (D-72) | ✅ baza; sahifa ✅ (`/{til}/admin/users/new`) |
 | `consume_recovery_code(username, kod)`, `revoke_user_sessions(foydalanuvchi)` | faqat server (`service_role`) | Kodni bir marta ishlatish; parol o'zgargach barcha seanslarni tugatish (D-56) | ✅ baza (Phase 1); server ⏳ |
 | `list_my_sessions()` | kirgan foydalanuvchi (faqat o'zi) | O'z seanslari: qurilma, manzil, daraja, oxirgi faollik, muddat, joriy seans belgisi (JWT `session_id`) | ✅ baza (AUTH-09); sahifa ⏳ |
 | `end_my_session(seans)`, `end_my_other_sessions()` | kirgan foydalanuvchi | O'z seansini (joriysini ham) yoki joriydan boshqa hammasini tugatish; audit. Joriy seans noma'lum bo'lsa `PL002` | ✅ baza (AUTH-09); sahifa ⏳ |
@@ -165,6 +166,13 @@ o'z suhbatini, Admin (`messages.admin`) hammasini; **yashirilgan xabar va uning 
 `ch_hide_message`, `ch_mark_read`, `ch_can_upload`; `ch_attach_file` — faqat server (`service_role`) faylni tekshirgandan
 keyin; `ch_file_for_download`; `ch_threads_list`, `ch_unread_count`. Spam chegarasi bazada (daqiqasiga 20 xabar, soatiga 10
 suhbat). Har amal audit (`chat.*`).
+
+**L-1 kontent tarixi (20261208130000, D-74).** `lg_revisions` (`entity_kind` lecture/exercise/essay_task, `entity_id`, `revision` — almashtirilgan versiya, `content` jsonb — xizmat ustunlarisiz mazmun, mashqda `answer`, `status`, `edited_by`/`edited_at`, `reviewer_id`/`reviewed_at` — o'sha versiyaning ekspert belgisi, `replaced_by`/`replaced_at`; unique (kind, id, revision)). Yozuvchi — `AFTER UPDATE` trigger (`private.lg_record_revision`), faqat mazmun o'zgarsa; `AFTER DELETE` — tarix o'chadi. RLS yoqilgan, API rollariga huquq yo'q; o'qish `lg_revision_history(p_kind, p_id, p_limit)` (Admin yoki biriktirilgan Expert, `changed` maydonlari bilan).
+
+**Chat: o'qilganlik va qidiruv (20261208120000, D-73).** `ch_read_receipt(p_thread) → timestamptz` — egasiga boshqa o'quvchilarning
+eng so'nggi `last_read_at`, Admin'ga egasiniki (`ch_can_read` talab qilinadi). `ch_threads_list` ga `p_query text default null`
+qo'shildi: 2 belgidan qisqa — e'tiborsiz, 100 gacha qirqiladi, `% _ \` ekranlanadi; mavzu yoki ko'rinadigan xabar matni
+(yashirilgani faqat Admin uchun). Yangi jadval yo'q, RLS o'zgarmaydi.
 
 **Bildirishnomalar (20261207130000).** `notifications` (`recipient_id`, `kind`, `entity_type`/`entity_id`, `link` — ilova
 ichidagi nisbiy manzil, `actor_id`, `metadata`, `read_at`, `seq`). Yozuvchi — `audit_logs` dagi `AFTER INSERT` trigger

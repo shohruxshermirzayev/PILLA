@@ -48,6 +48,8 @@ export interface ThreadDetail {
   messages: ChatMessage[];
   /** Eng oxirgi xabarlar ko'rsatilgan, eskilari bor. */
   truncated: boolean;
+  /** Qarshi tomon suhbatni shu vaqtgacha o'qigan (`ch_read_receipt`); null — hali o'qimagan yoki noma'lum. */
+  readUpTo: string | null;
 }
 
 type Loaded<T> = { ok: true; value: T } | { ok: false };
@@ -111,12 +113,14 @@ export function allowChatRequest(rule: LimitRule, subject: string | null): { ok:
 export async function loadThreads(
   session: SupabaseClient,
   userId: string,
-  filters: { status: ChatStatus | null; page: number },
+  filters: { status: ChatStatus | null; page: number; query?: string | null },
 ): Promise<Loaded<{ items: ThreadSummary[]; total: number }>> {
   const { data, error } = await session.rpc("ch_threads_list", {
     p_status: filters.status,
     p_limit: CHAT_LIMITS.pageSize,
     p_offset: (filters.page - 1) * CHAT_LIMITS.pageSize,
+    // Qidiruv (mavzu va xabar matni): 2 belgidan qisqa so'rovni baza e'tiborsiz qoldiradi.
+    p_query: filters.query ? filters.query.slice(0, CHAT_LIMITS.searchMax) : null,
   });
   if (error) {
     console.error(`[pilla-web] chat.threads: ${String(error.code).slice(0, 40)}`);
@@ -152,7 +156,7 @@ export async function loadThread(session: SupabaseClient, id: string): Promise<L
   if (!thread.data) return { ok: true, value: null };
   // RLS yashirilgan xabarni (matni va fayli bilan) faqat Admin'ga beradi; egasi uning o'rnini — belgisini — alohida
   // funksiyadan oladi (matnsiz), shuning uchun ikkala ro'yxat birlashtiriladi.
-  const [messages, hiddenRows, owner] = await Promise.all([
+  const [messages, hiddenRows, owner, receipt] = await Promise.all([
     session
       .from("ch_messages")
       .select("id, author_id, body, created_at, hidden_at, file_id, ch_files(id, file_name, mime_type, size_bytes)")
@@ -162,6 +166,7 @@ export async function loadThread(session: SupabaseClient, id: string): Promise<L
     session.rpc("ch_hidden_messages", { p_thread: id, p_limit: CHAT_LIMITS.messages + 1 }),
     // Egasining ismi: egasi o'zini, Admin hammani ko'radi (profiles RLS).
     session.from("profiles").select("first_name, last_name, username").eq("id", String(thread.data.owner_id)).maybeSingle(),
+    session.rpc("ch_read_receipt", { p_thread: id }),
   ]);
   if (messages.error || hiddenRows.error) {
     console.error(`[pilla-web] chat.messages: ${String((messages.error ?? hiddenRows.error)?.code).slice(0, 40)}`);
@@ -187,6 +192,8 @@ export async function loadThread(session: SupabaseClient, id: string): Promise<L
       createdAt: String(thread.data.created_at),
       lastMessageAt: String(thread.data.last_message_at),
       truncated,
+      // Belgi olinmasa (xato) — ko'rsatilmaydi; suhbat baribir ochiladi.
+      readUpTo: !receipt.error && typeof receipt.data === "string" ? receipt.data : null,
       messages: rows
         .slice(0, CHAT_LIMITS.messages)
         .reverse()

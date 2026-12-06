@@ -14,10 +14,8 @@ import { useHydrated } from "@/components/forms/textarea";
 const LOCALES = ["uz", "uz-Cyrl", "ru", "en"] as const;
 type Names = Partial<Record<(typeof LOCALES)[number], string>>;
 
-const buttonBase =
-  "inline-flex min-h-11 items-center justify-center rounded-full px-5 text-[0.95rem] font-medium transition-colors duration-150 disabled:cursor-wait disabled:opacity-70";
-const primaryButton = `${buttonBase} bg-primary text-primary-fg hover:bg-primary-hover`;
-const quietButton = `${buttonBase} border border-line hover:border-muted/60`;
+const primaryButton = "btn btn-primary text-[0.95rem]";
+const quietButton = "btn btn-secondary text-[0.95rem]";
 
 function useResult(state: InstitutionActionState) {
   const t = useTranslations("Admin.institutions");

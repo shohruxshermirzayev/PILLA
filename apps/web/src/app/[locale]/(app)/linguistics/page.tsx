@@ -69,7 +69,7 @@ async function Home({ params }: { params: PageProps<"/[locale]/linguistics">["pa
           const empty = item.published === 0 && sectionTopics.length === 0;
           const share = item.published > 0 ? Math.round((item.mastered / item.published) * 100) : 0;
           return (
-            <li key={item.section} className="rounded-2xl border border-line bg-surface p-5">
+            <li key={item.section} className="card p-5">
               <h2 className="text-lg font-semibold">
                 <Link href={`/linguistics/${item.section}`} aria-label={t("home.open", { section: name })} className="underline-offset-4 hover:underline">
                   {name}

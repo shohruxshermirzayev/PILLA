@@ -88,7 +88,7 @@ async function ReviewDetail({ params }: { params: PageProps<"/[locale]/observati
             markers={submission.notes.map((note) => ({ id: note.id, at: note.at_seconds, label: `${formatTimestamp(note.at_seconds)} ${note.body.slice(0, 60)}` }))}
           >
             {lesson.value && (
-              <details className="group rounded-2xl border border-line bg-surface">
+              <details className="group card">
                 <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 font-medium sm:px-5 [&::-webkit-details-marker]:hidden">
                   {t("lesson.taskToggle")}
                   <Chevron />

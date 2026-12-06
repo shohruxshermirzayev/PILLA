@@ -17,7 +17,17 @@
     "signIn": "Kirish",
     "register": "Roʻyxatdan oʻtish",
     "account": "Mening hisobim",
-    "portfolio": "Portfolio"
+    "portfolio": "Portfolio",
+    "home": "Bosh sahifa",
+    "modulesLabel": "Modullar",
+    "short": {
+      "pedagogy": "Kuzatuv",
+      "integration": "Integratsiya",
+      "linguistics": "Lingvistika",
+      "projects": "Loyihalar",
+      "practice": "Amaliyot"
+    },
+    "mentor": "AI mentor"
   },
   "Locale": {
     "label": "Til",
@@ -248,6 +258,12 @@
       },
       "currentPassword": {
         "invalid_current": "Joriy parol notoʻgʻri"
+      },
+      "signupCode": {
+        "required": "Pochtangizga kelgan kodni kiriting.",
+        "invalid": "Kod 6 ta raqamdan iborat.",
+        "expired": "Kod muddati oʻtgan. Yangi kod soʻrang.",
+        "locked": "Urinishlar tugadi. Yangi kod soʻrang."
       }
     },
     "errors": {
@@ -256,7 +272,8 @@
       "RATE_LIMITED": "Urinishlar juda koʻp. {minutes} daqiqadan keyin qayta urinib koʻring.",
       "UNAVAILABLE": "Xizmat vaqtincha ishlamayapti. Birozdan keyin qayta urinib koʻring.",
       "INTERNAL": "Kutilmagan xato yuz berdi. Qayta urinib koʻring.",
-      "INVALID_RECOVERY": "Foydalanuvchi nomi yoki tiklash kodi notoʻgʻri, yoki kod eskirgan. Administratordan yangi kod soʻrang."
+      "INVALID_RECOVERY": "Foydalanuvchi nomi yoki tiklash kodi notoʻgʻri, yoki kod eskirgan. Administratordan yangi kod soʻrang.",
+      "EMAIL_NOT_VERIFIED": "Email tasdigʻi muddati tugadi (30 daqiqa). Emailni qayta tasdiqlang — kiritgan maʼlumotlaringizni qaytadan yozishingiz kerak boʻladi."
     },
     "recover": {
       "metaTitle": "Parolni tiklash",
@@ -266,6 +283,42 @@
       "submit": "Parolni yangilash",
       "pending": "Yangilanmoqda…",
       "backToLogin": "Kirish sahifasiga qaytish"
+    },
+    "shell": {
+      "title": "Qurtdan kapalakkacha",
+      "body": "Ipak qurti pilla oʻraydi, pilladan kapalak uchadi. PILLA — talabadan boshlangʻich taʼlim pedagogigacha boʻlgan yoʻl: kuzatuv, integratsiya, lingvistika, loyihalar va amaliyot."
+    },
+    "signup": {
+      "steps": {
+        "label": "Roʻyxatdan oʻtish bosqichlari",
+        "email": "Email",
+        "code": "Tasdiqlash",
+        "details": "Maʼlumotlar",
+        "done": "bajarildi"
+      },
+      "email": {
+        "title": "Elektron pochtangiz",
+        "body": "Pochtangizga 6 raqamli tasdiqlash kodi yuboramiz. Email hisobingizga biriktiriladi: xabarnomalar va hisobni tiklash uchun.",
+        "submit": "Davom etish",
+        "pending": "Yuborilmoqda…"
+      },
+      "code": {
+        "title": "Kodni kiriting",
+        "body": "{email} manziliga 6 raqamli kod yubordik. Kod 10 daqiqa amal qiladi.",
+        "label": "Tasdiqlash kodi",
+        "hint": "Xat kelmasa, «Spam» jildini tekshiring yoki kodni qayta yuboring.",
+        "submit": "Tasdiqlash",
+        "pending": "Tekshirilmoqda…",
+        "resend": "Kodni qayta yuborish",
+        "resent": "Yangi kod yuborildi. Avvalgi kod endi ishlamaydi.",
+        "change": "Boshqa email kiritish",
+        "wrong": "Kod notoʻgʻri. Yana {attempts, plural, one {# ta urinish} other {# ta urinish}} qoldi."
+      },
+      "details": {
+        "verified": "Email tasdiqlandi",
+        "unverified": "Email (keyinroq tasdiqlanadi)",
+        "change": "Oʻzgartirish"
+      }
     }
   },
   "Account": {
@@ -309,7 +362,7 @@
     },
     "home": {
       "greeting": "Xush kelibsiz, {name}!",
-      "intro": "Hisobingiz tasdiqlangan. Platforma ishlab chiqilmoqda: oʻquv modullari navbatma-navbat ochiladi.",
+      "intro": "Besh modul — P, I, L, L, A — boshlangʻich taʼlim pedagogi boʻlish yoʻlingiz. Har birida oʻz surʼatingizda ishlang; natijalarni ekspertlar koʻrib chiqadi.",
       "modulesTitle": "Modullar",
       "soon": "Tez orada",
       "roles": {
@@ -320,7 +373,7 @@
       },
       "staffIntro": "Hisobingiz tasdiqlangan va ikki bosqichli kirish yoqilgan.",
       "adminLink": "Arizalar va foydalanuvchilar",
-      "expertPending": "Ekspert boʻlimi keyingi bosqichlarda ochiladi.",
+      "expertPending": "Sizga biriktirilgan talabalar ishlari modullar ichidagi «Koʻrib chiqish» boʻlimlarida.",
       "openModule": "Ochish",
       "progress": {
         "pedagogy": "Topshirilgan kuzatuvlar: {submitted} / {available} · baholangan: {graded}",
@@ -330,6 +383,56 @@
         "practice": "Kundalik yozuvlari: {entries} (qabul qilingan: {accepted}) · qabul qilingan vazifalar: {tasks}",
         "practiceCompleted": "Amaliyot yakunlangan · qabul qilingan yozuvlar: {accepted} · vazifalar: {tasks}",
         "practiceNone": "Amaliyotga hali biriktirilmagansiz."
+      },
+      "growth": {
+        "title": "Rivojlanish yoʻli",
+        "current": "Hozirgi bosqich",
+        "rule": "Bosqich faol modullar soniga qarab belgilanadi: {active} / 5. Bu baho emas — yoʻlingizni koʻrsatadi.",
+        "stages": {
+          "qurt": {
+            "name": "Qurt",
+            "body": "Bilim yigʻish: birinchi modullarni boshlang."
+          },
+          "pilla": {
+            "name": "Pilla",
+            "body": "Koʻnikma oʻrash: bir nechta modulda ishlayapsiz."
+          },
+          "kapalak": {
+            "name": "Kapalak",
+            "body": "Pedagog sifatida parvoz: deyarli barcha modullarda faolsiz."
+          }
+        }
+      },
+      "quick": {
+        "title": "Tezkor amallar",
+        "notifications": "Bildirishnomalar",
+        "messages": "Xabar yozish",
+        "essays": "Yozma topshiriqlar",
+        "portfolio": "Amaliyot kundaligi"
+      },
+      "security": {
+        "title": "Xavfsizlik"
+      },
+      "today": {
+        "steps": {
+          "title": "Keyingi qadamlar",
+          "empty": "Ochiq ish qolmagan. Pastdagi modullardan birini tanlang.",
+          "observationDraft": "Topshirilmagan kuzatuvlar: {count} ta",
+          "integrationDraft": "Qoralamadagi dars ishlanmalari: {count} ta",
+          "practiceDiary": "Amaliyot davom etmoqda: kundalikni toʻldiring",
+          "lectures": "Oʻqilmagan maʼruzalar: {count} ta",
+          "exercises": "Hali oʻzlashtirilmagan mashqlar: {count} ta",
+          "observationNew": "Hali ochilmagan kuzatuv darslari: {count} ta",
+          "projectsStart": "Birinchi loyihangizni boshlang"
+        },
+        "activity": {
+          "title": "Soʻnggi faollik",
+          "empty": "Hozircha bildirishnoma yoʻq. Ishingiz koʻrib chiqilganda shu yerda koʻrinadi.",
+          "unavailable": "Bildirishnomalarni hozir yuklab boʻlmadi. Sahifani keyinroq yangilang.",
+          "all": "Barcha bildirishnomalar",
+          "messages": "Xabarlar",
+          "messagesUnread": "Oʻqilmagan xabarlar: {count} ta"
+        }
       }
     },
     "missingProfile": {
@@ -454,7 +557,37 @@
       "allCourses": "Barcha kurslar",
       "studyForm": "Taʼlim shakli",
       "allStudyForms": "Barcha shakllar",
-      "group": "Guruh"
+      "group": "Guruh",
+      "create": {
+        "link": "Yangi hisob",
+        "back": "Foydalanuvchilar roʻyxatiga",
+        "title": "Yangi hisob (emailsiz)",
+        "intro": "Emaili yoʻq yoki oʻzi roʻyxatdan oʻtmaydigan foydalanuvchi uchun. Hisob darhol faol boʻladi. Siz parolni koʻrmaysiz va oʻrnatmaysiz: foydalanuvchi uni bir martalik kod bilan oʻzi oʻrnatadi.",
+        "usernameHint": "Boʻsh qoldirilsa, familiya va ismdan hosil qilinadi (band boʻlsa oxiriga raqam qoʻshiladi).",
+        "role": "Rol",
+        "roleHint": "Administrator roli bu yerda berilmaydi.",
+        "locale": "Interfeys tili",
+        "submit": "Hisob ochish",
+        "pending": "Ochilmoqda…",
+        "errors": {
+          "USERNAME_TAKEN": "Bu foydalanuvchi nomi band. Boshqasini yozing yoki maydonni boʻsh qoldiring.",
+          "PHONE_TAKEN": "Bu telefon raqami boshqa hisobga biriktirilgan.",
+          "NOT_PERMITTED": "Hisob ochish uchun ruxsat yoʻq. Qayta kiring va ikki bosqichli kodni kiriting.",
+          "UNAVAILABLE": "Xizmat hozir javob bermayapti. Hisob ochilmadi — birozdan keyin qayta urining.",
+          "INTERNAL": "Kutilmagan xato. Hisob ochilmadi."
+        },
+        "done": {
+          "title": "Hisob ochildi",
+          "username": "Foydalanuvchi nomi",
+          "code": "Bir martalik kod (7 kun amal qiladi)",
+          "step1": "Foydalanuvchi PILLAʼda «Kirish» → «Parolni unutdingizmi?» sahifasini ochadi.",
+          "step2": "Foydalanuvchi nomi va shu kodni kiritadi.",
+          "step3": "Yangi parolni oʻzi oʻylab topadi — shundan keyin kira oladi.",
+          "note": "Kod faqat hozir koʻrinadi. Uni xavfsiz yoʻl bilan (shaxsan) bering. Yoʻqolsa yoki eskirsa, roʻyxatdagi «Tiklash kodi» bilan yangisini bering.",
+          "recoverLink": "Parol oʻrnatish sahifasi",
+          "another": "Yana hisob ochish"
+        }
+      }
     },
     "statuses": {
       "pending": "Koʻrib chiqilmoqda",
@@ -1920,6 +2053,24 @@
         "invalidState": "Arxivdagi kontentga belgi qoʻyilmaydi.",
         "failed": "Saqlanmadi. Birozdan keyin qayta urinib koʻring."
       }
+    },
+    "history": {
+      "title": "Tahrirlar tarixi",
+      "intro": "Qoralama tahrirlanganda oldingi versiyaning toʻliq matni shu yerda saqlanadi. Nashr va arxivga oʻtkazish bu yerga yozilmaydi — matn oʻzgarmaydi.",
+      "empty": "Hali tahrirlanmagan — oldingi versiya yoʻq.",
+      "unavailable": "Tarixni yuklab boʻlmadi. Sahifani birozdan keyin yangilang.",
+      "version": "{revision}-reviziya",
+      "editedBy": "yozgan: {name}, {date}",
+      "replacedBy": "Almashtirgan: {name}, {date}",
+      "expertReviewed": "Bu versiyani ekspert koʻrgan: {name}, {date}",
+      "expertNot": "Bu versiyani ekspert koʻrmagan.",
+      "changed": "Keyingi versiyada oʻzgargan: {fields}",
+      "changedMark": "oʻzgargan",
+      "unknown": "nomaʼlum",
+      "fields": {
+        "answer": "Toʻgʻri javob",
+        "code": "Kod"
+      }
     }
   },
   "Projects": {
@@ -3207,7 +3358,19 @@
       "closed": "Suhbat yopilgan.",
       "failed": "Faylni yuklab boʻlmadi. Qayta urinib koʻring."
     },
-    "unreadSr": "ta oʻqilmagan"
+    "unreadSr": "ta oʻqilmagan",
+    "search": "Suhbatlardan qidirish",
+    "searchPlaceholder": "Mavzu yoki xabar matnidan soʻz",
+    "searchSubmit": "Qidirish",
+    "searchClear": "Qidiruvni tozalash",
+    "searchResults": "«{query}» boʻyicha topildi: {count} ta suhbat",
+    "searchEmpty": "Bu soʻz bilan suhbat topilmadi. Boshqa soʻzni sinab koʻring.",
+    "delivery": {
+      "sent": "Yuborildi",
+      "read": "Oʻqildi"
+    },
+    "offline": "Aloqa yoʻq. Qayta ulanish kutilmoqda — yozganingiz saqlanib turadi.",
+    "reconnected": "Aloqa tiklandi."
   },
   "Notifications": {
     "title": "Bildirishnomalar",
@@ -3308,7 +3471,9 @@
       "claims": "Manbasiz daʼvolar: {count}",
       "openQuestions": "Aniqlashtirish kerak boʻlgan savollar",
       "agents": "Javob berdi: {agents}",
-      "cycles": "Tuzatish sikllari: {count}"
+      "cycles": "Tuzatish sikllari: {count}",
+      "simulated": "Sinov javobi.",
+      "simulatedBody": "Bu matnni haqiqiy AI emas, ishlab chiqish uchun sinov provayderi qaytardi. Mazmuniga tayanmang."
     },
     "agents": {
       "orchestrator": "orkestrator",
@@ -3325,6 +3490,19 @@
       "title": "AI mentor",
       "body": "Savolingizga mutaxassis agentlar javob beradi, auditor tekshiradi. Rasmiy baho emas.",
       "link": "Mentorni ochish"
+    }
+  },
+  "Email": {
+    "signup": {
+      "code": {
+        "subject": "PILLA: email tasdiqlash kodi",
+        "body": "Assalomu alaykum!\n\nPILLA platformasida roʻyxatdan oʻtish uchun tasdiqlash kodi:\n\n{code}\n\nKod 10 daqiqa amal qiladi. Uni hech kimga aytmang: PILLA xodimlari bu kodni hech qachon soʻramaydi.\n\nAgar siz roʻyxatdan oʻtmayotgan boʻlsangiz, bu xatni eʼtiborsiz qoldiring."
+      },
+      "taken": {
+        "subject": "PILLA: bu email bilan hisob mavjud",
+        "body": "Assalomu alaykum!\n\nKimdir (ehtimol, siz) PILLA platformasida shu email bilan roʻyxatdan oʻtmoqchi boʻldi. Bu email bilan hisob allaqachon mavjud, shuning uchun tasdiqlash kodi yuborilmadi.\n\nHisobingizga foydalanuvchi nomingiz bilan kiring. Parolni unutgan boʻlsangiz, administratordan tiklash kodini soʻrang.\n\nAgar bu siz boʻlmasangiz, xatni eʼtiborsiz qoldiring: hisobingizda hech narsa oʻzgarmadi.",
+        "link": "Kirish sahifasi: {url}"
+      }
     }
   }
 }

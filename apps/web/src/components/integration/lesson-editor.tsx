@@ -240,7 +240,7 @@ export function LessonEditor({
             const n = index + 1;
             const base = `${id}-stage-${stage.key}`;
             return (
-              <li key={stage.key} className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
+              <li key={stage.key} className="card p-4 sm:p-5">
                 <fieldset className="grid gap-4">
                   <legend className="font-medium">{tf("stage", { n })}</legend>
                   <div className="grid gap-4 sm:grid-cols-[1fr_10rem]">
@@ -356,7 +356,7 @@ export function LessonEditor({
             const n = index + 1;
             const base = `${id}-material-${material.key}`;
             return (
-              <li key={material.key} className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
+              <li key={material.key} className="card p-4 sm:p-5">
                 <fieldset className="grid gap-4">
                   <legend className="font-medium">{tf("material", { n })}</legend>
                   <div className="grid gap-4 sm:grid-cols-2">

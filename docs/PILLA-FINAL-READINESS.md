@@ -5,8 +5,8 @@
 > ekspert tasdig'i yoki egasi qarori kerak; **UNVERIFIED** — tekshirilmagan. Tasdiqlanmagan ish «tayyor» deb yozilmaydi.
 > Ustuvorlik: **U1** — yakuniy mahsulot uchun majburiy, **U2** — muhim, **U3** — keyinroq.
 
-**Yangilangan:** 2026-12-05 (sessiya: yakuniy tayyorlik, 1-kun, tun — preview integratsiyasi).
-**Ish branchi:** `feat/scale-readiness` (`feat/a-practice-portfolio` ustida: P + I + L-1 + L-2 + A). `main`/`develop` ga merge yo'q.
+**Yangilangan:** 2026-12-06 (tungi direktiva: dizayn, email kodi, emailsiz hisob, bosh sahifa, chat, L-1 tarixi, AI auditi).
+**Ish branchi:** `feat/scale-readiness` (P + I + L-1 + L-2 + A); ustida ketma-ket feature branchlar, eng uchi — `feat/ai-mentor-audit` (hammasini o'z ichiga oladi). `main`/`develop` va `preview/p-i-local` ga merge/push yo'q (egasi ruxsati kerak).
 **Batafsil audit:** [PILLA-UMUMIY-AUDIT-2026-12-05.md](PILLA-UMUMIY-AUDIT-2026-12-05.md).
 
 ## Hozirgi ish (navbat)
@@ -24,8 +24,16 @@
 | 9 | L-2: tanlov va baholash interfeysi; sinov buyurtmasini qaytarish | **bajarildi** (`35e2e5f`) |
 | 10 | Zaxira va tiklash skripti + sinov | **bajarildi** (`5a786da`): sinov stekida 78 jadval, 28 403 qator mos, tiklash 7 s |
 | 11 | Push `feat/scale-readiness`, CI, lokal preview'ga qo'shish, asosiy lokal bazaga migratsiyalar (zaxiradan keyin), brauzerda rollar bo'yicha tekshiruv | **bajarildi lokalda**: CI 207 yashil; zaxira `pilla-20261205T144506Z`; 6 migratsiya asosiy lokal bazada; L-1 qoralamalari (528 yozuv, nashr qilinmagan) import; 3000-portda talaba/Expert/Admin tekshiruvi (topilgan 360 px toshishi `4c7b0af` da tuzatildi). `preview/p-i-local` push — **egasi tasdig'i kutilmoqda** |
-| 12 | L-1 yozma javob (insho): topshiriq (Expert qoralama, Admin nashr), talaba javobi (so'z hisoblagichi, chegara), Expert/Admin ko'rib chiqishi (qabul / izoh bilan qaytarish — ball yo'q, AI baholamaydi), talabaga bildirishnoma, 4 til | **bajarildi** (`9ceaaef` baza, shu commit — veb): baza 7 + tozalash 1, unit 5, brauzer 4 (axe, 360 px × 4 til); sinov stekida tekshirildi. Topshiriq matnlarini ekspert tayyorlaydi — hozircha topshiriq yo'q |
-| 13 | L-1 ekspert ko'rigi belgisi (ma'ruza, mashq, sinov, yozma topshiriq): faqat L ga biriktirilgan Expert qo'yadi/olib tashlaydi, matn tahrirlansa avtomatik o'chadi, nashr/arxivda saqlanadi; Admin muharrirda va ro'yxatda ko'radi, «ekspert ko'rmagan qoralamalar» soni; nashr bloklanmaydi (Admin qarori) | **bajarildi** (shu commit): baza 4 + tozalash 1, brauzer 1; sinov stekida tekshirildi |
+| 12 | L-1 yozma javob (insho): topshiriq (Expert qoralama, Admin nashr), talaba javobi (so'z hisoblagichi, chegara), Expert/Admin ko'rib chiqishi (qabul / izoh bilan qaytarish — ball yo'q, AI baholamaydi), talabaga bildirishnoma, 4 til | **bajarildi** (`9ceaaef` baza, `bd277bd` veb, CI 215 yashil): baza 7 + tozalash 1, unit 5, brauzer 4 (axe, 360 px × 4 til); sinov stekida tekshirildi. Topshiriq matnlarini ekspert tayyorlaydi — hozircha topshiriq yo'q |
+| 13 | L-1 ekspert ko'rigi belgisi (ma'ruza, mashq, sinov, yozma topshiriq): faqat L ga biriktirilgan Expert qo'yadi/olib tashlaydi, matn tahrirlansa avtomatik o'chadi, nashr/arxivda saqlanadi; Admin muharrirda va ro'yxatda ko'radi, «ekspert ko'rmagan qoralamalar» soni; nashr bloklanmaydi (Admin qarori) | **bajarildi** (`0b82fca`, CI 216 yashil): baza 4 + tozalash 1, brauzer 1; asosiy lokal bazada (zaxiradan keyin), 3000-portda tekshirildi |
+| 14 | Yuklangan rasmlardan EXIF/GPS va boshqa metama'lumotni olib tashlash (talabalar maktab amaliyotidan rasm yuklaydi — joylashuv oshkor bo'lmasin) | **bajarildi** (shu commit): unit 5, haqiqiy JPEG/PNG tozalangandan keyin ochiladi; yuklash brauzer sinovlari (chat, L-2, A, P, portfolio) 27/27 |
+| 15 | Dizayn tizimi v2 (qurt → pilla → kapalak, P·I·L·L·A navigatsiyasi) | **bajarildi** (`feat/design-system`: `42f3e29`, `0505437`; CI 226 yashil) |
+| 16 | Ro'yxatdan o'tishda email bir martalik kod (D-71) | **bajarildi lokalda** (`feat/auth-email-otp`: `e711e5b`, `a2517ac`, `0875f62`; CI 228 yashil); ishchi SMTP — BLOCKED (B-06), xat faqat lokal Mailpit'ga |
+| 17 | Admin emailsiz hisob ochadi (D-72): username, bir martalik faollashtirish kodi, foydalanuvchi parolni o'zi o'rnatadi | **bajarildi** (`feat/admin-accounts`: `921c11e`, `f43f53f`; CI 229 yashil; brauzer 3 test) |
+| 18 | Bosh sahifa: «Keyingi qadamlar» (`my_progress()` dan) va «So'nggi faollik» | **bajarildi** (`feat/dashboard-activity`: `c183fa0`; CI 230 yashil) |
+| 19 | Chat: o'qildi belgisi, qidiruv, aloqa uzilishi/tiklanishi (D-73; Realtime emas — 5 s so'rov) | **bajarildi** (`feat/chat-upgrades`: `54f7553`; brauzer `chat-upgrades.spec`) |
+| 20 | L-1 kontent tarixi (D-74): oldingi versiya to'liq matni, muallif, ekspert belgisi, o'zgargan maydonlar | **bajarildi** (`feat/l1-revisions`: `ccc95a3`; PGlite 4, brauzer 1) |
+| 21 | AI mentor auditi: soxta provayder javobi ochiq belgilanadi; pullik provayder standartda o'chiq | **bajarildi** (`feat/ai-mentor-audit`: `56c912c`; jonli tekshiruv — lokal xizmat (fake) + brauzer) |
 
 ## 3.1. Foydalanuvchilar va ro'yxatdan o'tish
 
@@ -37,6 +45,8 @@
 | Takroriy hisobning oldini olish | COMPLETE | `profiles` da `username`, `phone`, `email` UNIQUE | — | — | — |
 | Xavfsiz autentifikatsiya | COMPLETE | HttpOnly seans, bazadagi urinishlar chegarasi, seansga bog'liq kirish, ixtiyoriy TOTP | Admin uchun TOTP majburiy emas (D-67) | U2 | egasi qarori |
 | Login va parolni tiklash | PARTIAL | `/recover`: Admin bergan bir martalik kod; email orqali tiklash kodi bor, SMTP yo'q | SMS/email jo'natish | BLOCKED | SMTP (B-06), SMS provayder |
+| Ro'yxatdan o'tishda email tasdiqlash (bir martalik kod) | COMPLETE lokalda (SMTP BLOCKED) | D-71, `20261208100000_signup_email_codes`; brauzer: Mailpit orqali kod; CI 228 | ishchi SMTP (B-06) | U1 |
+| Emailsiz foydalanuvchini Admin ochadi | COMPLETE | D-72, `/admin/users/new`: username (yoki familiya.ism), bir martalik kod 7 kun, parolni foydalanuvchi o'zi o'rnatadi, takroriy login/telefon rad, audit `users.created`; maxfiy kalit faqat serverda; `admin-accounts.spec.ts` | — | — |
 | Admin yordamida tiklash | COMPLETE | Admin → Foydalanuvchilar → «Tiklash kodi» | — | — | — |
 | Foydalanuvchilarni boshqarish, rollar, bloklash | COMPLETE | `/admin/users` (sahifalash, 50 tadan), `admin.spec.ts` | — | — | — |
 
@@ -51,7 +61,7 @@
 | Portfolio va loyihalar moderatsiyasi | COMPLETE | `/admin/portfolio`, `/projects/manage` | — | — |
 | Foydalanuvchilar bilan muloqot | COMPLETE | `/messages` (3.8 ga qarang), Admin foydalanuvchiga o'zi yoza oladi | — | — |
 | Amaliyot jarayonini boshqarish | COMPLETE | `/practice/manage` | — | — |
-| Kontentni boshqarish | PARTIAL | P, L-1 boshqaruvi; L-1 Expert qoralama → Admin nashr | L-1 «ekspert ko'rigi» belgisi qo'shildi (13-ish): biriktirilgan Expert belgilaydi, tahrirda o'chadi, Admin ko'radi; P/I/A da ekspert tasdig'i — rubrikalar bilan (BLOCKED) | U2 |
+| Kontentni boshqarish | PARTIAL | P, L-1 boshqaruvi; L-1 Expert qoralama → Admin nashr; L-1 tahrirlar tarixi (D-74) | L-1 «ekspert ko'rigi» belgisi qo'shildi (13-ish): biriktirilgan Expert belgilaydi, tahrirda o'chadi, Admin ko'radi; P/I/A da ekspert tasdig'i — rubrikalar bilan (BLOCKED) | U2 |
 | AI funksiyalarini boshqarish va monitoring | PARTIAL | `/admin/overview` → «AI xizmati»: ulanmagan / ishlamayapti / ishlayapti, provayder, qoralama promptlar yoqilganmi (`/ai/health`, pul sarflanmaydi); xizmat jurnali (har qadam: agent, model, kechikish, tokenlar — matnsiz), budjet/tezlik chegarasi | promptlarni Admin panelidan tasdiqlash oqimi (ekspert jarayoni bilan) | U2 |
 | Audit va tizim jurnallari | COMPLETE | `/admin/audit` (`audit_logs_masked`, amal bo'yicha filtr, keyset sahifalash) | tizim (server) jurnallari — hosting bilan | U3 |
 
@@ -73,12 +83,14 @@ To'lov: sinov rejimi uch shart bilan qulflangan; haqiqiy to'lov provayderi ulanm
 |---|---|---|
 | Xabar yuborish/qabul qilish, tarix, o'qilgan/o'qilmagan, fayl (PDF/rasm/hujjat, ≤10 MiB, ichi tekshiriladi), suhbatni yopish/qayta ochish, Admin javoblari va moderatsiyasi (sabab bilan yashirish), spam chegarasi, begona foydalanuvchi uchun 404 | COMPLETE | `4aeb166`: `20261207100000_internal_chat.sql`, `internal-chat.test.ts` (12 test), `chat.spec.ts` (brauzer, 360 px × 4 til, axe) |
 | Yashirilgan xabar matni va fayli API orqali ham faqat Admin'ga | COMPLETE (commit navbatda) | xavfsizlik ko'rigi topilmasi (MEDIUM) tuzatildi: RLS + `ch_hidden_messages` (egasi faqat belgini ko'radi) |
+| O'qildi belgisi, suhbatlar qidiruvi, aloqa uzilishi/tiklanishi | COMPLETE | D-73, `20261208120000_chat_receipts_search`; «Yuborildi/O'qildi» oxirgi o'z xabari ostida; qidiruv mavzu va matn bo'yicha (begona suhbat chiqmaydi); `chat-upgrades.spec.ts` (offline emulyatsiya) |
 | Bildirishnomalar | COMPLETE | chat: o'qilmaganlar soni; umumiy markaz `/notifications` (audit jurnalidan: P, I, L-2, A qarorlari, ro'yxat, taklif, Expert biriktirish) |
 
 Bu Telegram integratsiyasi emas: Telegram'ga o'xshash ichki chat.
 
 Texnologiya qarori: brauzerda Supabase mijozi yo'q (xavfsizlik qarori, seans HttpOnly cookie'da) — shuning uchun Realtime o'rniga
-server orqali qisqa so'rov (polling, faqat sahifa ko'rinib turganda). 2000 foydalanuvchida bu yuklama kichik (o'lchanadi).
+server orqali qisqa so'rov (polling, 5 s, faqat sahifa ko'rinib turganda; D-73). Bu jonli (Realtime) emas — 5 soniyagacha kechikish bor.
+2000 foydalanuvchida bu yuklama kichik (o'lchanadi).
 
 ## 4. AI mentor (Multi-Agent)
 
@@ -87,7 +99,7 @@ server orqali qisqa so'rov (polling, faqat sahifa ko'rinib turganda). 2000 foyda
 | Provayder adapteri, timeout, retry, fallback, log, byudjet | COMPLETE (xizmatda) | `apps/ai` (FastAPI), 351 pytest; mentor budjeti kirish tokenlarini ham band qiladi, shaxsiy ma'lumot barcha maydonlardan olinadi (`72b59c9`) | — |
 | Real provayder bilan funksional sinov | PARTIAL | bepul lokal Ollama adapteri; [MENTOR-LIVE-CHECK.md](../apps/ai/docs/MENTOR-LIVE-CHECK.md): hamma so'rov 200, lekin sifat past va 40–220 s | ekspert tasdiqlagan promptlar, kuchliroq model (egasi), RAG |
 | 9 agent, orchestrator, auditor, 2 tuzatish sikli | COMPLETE (xizmatda; promptlar AI qoralama — BLOCKED) | `7eb2214`: `mentor/` (orchestrator 7 mutaxassisdan ≤2 tasini tanlaydi, auditor, ≤2 tuzatish, manbasiz da'vo belgilanadi, baho so'rovi rad etiladi); tasdiqlanmagan promptda `503 prompt_not_approved` | promptlarni ekspert tasdig'i |
-| Veb interfeys (AI mentor sahifasi) | COMPLETE | `/mentor`: imzolangan so'rov (`lib/ai/mentor.ts`), har javobda «rasmiy baho emas»; qoralama promptda «Sinov rejimi», auditor hal qilmasa «mutaxassis bilan tekshiring», manbasiz da'volar ro'yxati; xizmat ulanmagan / prompt tasdiqlanmagan / chegara — ochiq xabar. `ai-mentor.test.ts` (8), `mentor.spec.ts` (360 px × 4 til, axe). Jonli sinov (sinov steki + Ollama): savol → orkestrator → lingvistika → auditor, 2 tuzatish, 112 s; tasdiqlanmagan promptda modelga so'rov ketmaydi | — |
+| Veb interfeys (AI mentor sahifasi) | COMPLETE | `/mentor`: imzolangan so'rov (`lib/ai/mentor.ts`), har javobda «rasmiy baho emas»; qoralama promptda «Sinov rejimi», auditor hal qilmasa «mutaxassis bilan tekshiring», manbasiz da'volar ro'yxati; javobni sinov (soxta) provayderi qaytarsa — «Sinov javobi, haqiqiy AI emas» (2026-12-06 auditi); xizmat ulanmagan / prompt tasdiqlanmagan / chegara — ochiq xabar. `ai-mentor.test.ts` (8), `mentor.spec.ts` (360 px × 4 til, axe). Jonli sinov (sinov steki + Ollama): savol → orkestrator → lingvistika → auditor, 2 tuzatish, 112 s; tasdiqlanmagan promptda modelga so'rov ketmaydi | — |
 | Multimodal (rasm, hujjat, audio, video) | MISSING | — | U3: hujjat matni; rasm — model imkoniyatiga qarab |
 | AI rasmiy baho qo'ymaydi | COMPLETE | `official: false` (xizmat), A da CHECK | — |
 | Pulli provayder | BLOCKED | egasi qarori (B-07) | — |
@@ -124,7 +136,9 @@ Mentor xizmati ko'rigi (2 MEDIUM: ilova nomi/manba sarlavhasi tozalanmasdi; budj
 tuzatildi va test bilan yopildi.
 Saqlash muddati tozalashi: mexanizm bor (`purge_security_events`, anonimlashtirish), muddatni egasi belgilaydi (B-05) — shundan keyin
 serverda rejalashtiriladi.
-Ochiq: CSP `unsafe-inline` (PPR inline skriptlari uchun ongli qaror, hujjatlangan), antivirus/EXIF yo'q, rozilik matni (yurist), saqlash muddati tozalashi rejalashtirilmagan.
+Rasm metama'lumoti (EXIF/GPS, XMP, IPTC, izohlar) serverda olib tashlanadi — chat, L-2, A amaliyot, P media va portfolio
+surati yuklamalarida (`lib/files/image-metadata.ts`; faqat Orientation qoladi, tasvir qayta kodlanmaydi, buzuq rasm rad etiladi).
+Ochiq: CSP `unsafe-inline` (PPR inline skriptlari uchun ongli qaror, hujjatlangan), antivirus (ClamAV) yo'q, rozilik matni (yurist), saqlash muddati tozalashi rejalashtirilmagan.
 
 ## Tashqi to'siqlar (BLOCKED) — egasi yoki tashqi tomon
 
@@ -157,3 +171,14 @@ Ochiq: CSP `unsafe-inline` (PPR inline skriptlari uchun ongli qaror, hujjatlanga
   qiladi; ball yo'q; AI baholamaydi. Sinov hisoblarini tozalash yangi jadvallarni ham o'chiradi.
 - 2026-12-05 (tun, 5): `bd277bd` yozma javob veb qatlami (CI kutilmoqda), L-1 ekspert ko'rigi belgisi — AI qoralamalarini ekspert
   tekshiruvi jarayoni uchun (kim, qachon); AI materiali ekspert tasdiqlagan deb ko'rsatilmaydi — belgini faqat Expert qo'yadi.
+- 2026-12-05 (tun, 6): 3000-portda rollar bo'yicha tekshiruvda topildi: L mashq va I dars muharririda qator kalitlari
+  serverda so'rovlar bo'ylab o'sib borardi (gidratatsiya mos kelmasligi, `id`/`htmlFor`) — `88f1745`. Ikkala migratsiya
+  asosiy lokal bazada (zaxiralar `pilla-20261205T174333Z`, `pilla-20261205T175855Z`); lokal preview `a47bd9d` (push — egasi
+  tasdig'i kutilmoqda).
+- 2026-12-05 (tun, 7): CI 217 (`88f1745`) yashil. Rasm yuklamalarida EXIF/GPS tozalash. Egasining tungi direktivasi qabul
+  qilindi (dizayn tizimi, email OTP, emailsiz foydalanuvchi, chat, L-1 kursi, AI audit) — alohida feature branchlarda.
+- 2026-12-06: tungi direktiva bo'yicha feature branchlar (ketma-ket, eng uchi `feat/ai-mentor-audit`): dizayn tizimi
+  (CI 226), email bir martalik kodi (CI 228), Admin emailsiz hisob (CI 229), bosh sahifa faolligi (CI 230), chat
+  o'qildi/qidiruv/aloqa (`54f7553`), L-1 kontent tarixi (`ccc95a3`), AI mentor auditi (`56c912c`). PGlite 814 test,
+  unit 511, tegishli brauzer spec'lari yashil. Yangi migratsiyalar faqat izolyatsiyalangan sinov bazasida qo'llandi
+  (asosiy lokal baza va preview — egasi ruxsatidan keyin, zaxira bilan).

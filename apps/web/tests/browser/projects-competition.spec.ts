@@ -29,7 +29,14 @@ const PDF = Buffer.from("%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\ntrailer 
 const amount = new Intl.NumberFormat("uz", { maximumFractionDigits: 0 }).format(10000);
 const fill = (template: string, values: Record<string, string | number>) => template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ""));
 /** Bazadagi `current_date` (UTC) bilan bir xil kun: himoya sanasi va qabul muddati chegarasida adashmaslik uchun. */
-const utcDay = (offsetDays = 0) => new Date(Date.now() + offsetDays * 86_400_000).toISOString().slice(0, 10);
+/**
+ * Toshkent sanasi (YYYY-MM-DD): baza himoya va tanlov sanalarini Toshkent vaqtida tekshiradi. UTC sanasi 19:00–24:00 UTC
+ * oralig'ida Toshkentdagidan bir kun orqada — himoya sanasi topshirilgan kundan oldin bo'lib qolardi (CI 218–219).
+ */
+const tashkentDay = (offsetDays = 0) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tashkent", year: "numeric", month: "2-digit", day: "2-digit" }).format(
+    new Date(Date.now() + offsetDays * 86_400_000),
+  );
 
 test.beforeAll(async () => {
   accounts = await TestAccounts.connect();
@@ -106,7 +113,7 @@ test("tanlov, baholash (himoya) va sinov to'lovini qaytarish", async ({ browser 
   await expect(alert(admin)).toHaveText(P.errors.comment);
   const comment = "Ssenariy himoyada yaxshi asoslandi: maqsad, bosqichlar va natija aniq.";
   await evaluate.getByLabel(P.evaluation.comment, { exact: true }).fill(comment);
-  await evaluate.getByLabel(P.evaluation.defendedOn, { exact: true }).fill(utcDay());
+  await evaluate.getByLabel(P.evaluation.defendedOn, { exact: true }).fill(tashkentDay());
   await evaluate.getByRole("button", { name: P.evaluation.submit }).click();
   await expect(admin).toHaveURL(new RegExp(`/uz/projects/manage/${projectId}\\?evaluated=1$`));
   await expect(admin.getByText(P.evaluation.saved).filter({ visible: true })).toBeVisible();
@@ -134,8 +141,8 @@ test("tanlov, baholash (himoya) va sinov to'lovini qaytarish", async ({ browser 
   await admin.getByLabel(P.competitions.form.title, { exact: true }).filter({ visible: true }).fill(competitionTitle);
   await admin.getByLabel(P.competitions.form.description, { exact: true }).filter({ visible: true }).fill("Boshlang‘ich sinf ona tili darslari uchun ssenariylar tanlovi.");
   await admin.getByLabel(P.kinds.lesson_scenario, { exact: true }).filter({ visible: true }).check();
-  await admin.getByLabel(P.competitions.form.startsOn, { exact: true }).filter({ visible: true }).fill(utcDay(-1));
-  await admin.getByLabel(P.competitions.form.endsOn, { exact: true }).filter({ visible: true }).fill(utcDay(30));
+  await admin.getByLabel(P.competitions.form.startsOn, { exact: true }).filter({ visible: true }).fill(tashkentDay(-1));
+  await admin.getByLabel(P.competitions.form.endsOn, { exact: true }).filter({ visible: true }).fill(tashkentDay(30));
   await admin.getByRole("button", { name: P.competitions.form.create }).click();
   await expect(admin).toHaveURL(/\/uz\/projects\/competitions\/[0-9a-f-]{36}\?created=1$/);
   await expect(admin.getByText(P.competitions.created).filter({ visible: true })).toBeVisible();

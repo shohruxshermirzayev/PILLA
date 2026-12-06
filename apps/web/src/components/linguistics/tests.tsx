@@ -402,7 +402,7 @@ export function TestRunner({ attemptId, deadline, serverNow, items }: { attemptI
   const low = remaining !== null && remaining <= 60;
   return (
     <div className="grid gap-6">
-      <div className="sticky top-0 z-10 -mx-5 border-b border-line bg-bg/95 px-5 py-3 backdrop-blur sm:-mx-8 sm:px-8">
+      <div className="sticky top-(--header-h) z-10 -mx-5 border-b border-line bg-bg/95 px-5 py-3 backdrop-blur sm:-mx-8 sm:px-8">
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
           <p className="text-[0.95rem] text-ink">{t("tests.answered", { answered: answeredCount, total: items.length })}</p>
           {deadline && (
@@ -425,7 +425,7 @@ export function TestRunner({ attemptId, deadline, serverNow, items }: { attemptI
       <ol className="grid gap-5">
         {items.map((item, index) => (
           <li key={item.exerciseId}>
-            <article aria-labelledby={`${id}-q-${index}`} className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
+            <article aria-labelledby={`${id}-q-${index}`} className="card p-5 sm:p-6">
               <p className="text-sm text-muted">
                 {t("tests.question", { number: index + 1, total: items.length })} · {t(`sections.${item.section}`)} · {t(`exercise.difficulty.${item.difficulty}`)}
               </p>

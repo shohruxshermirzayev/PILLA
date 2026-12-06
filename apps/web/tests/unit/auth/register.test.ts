@@ -70,6 +70,7 @@ describe("ro'yxatdan o'tkazish", () => {
           p_email: "aziza@example.uz",
           p_locale: "ru",
           p_study_form: "evening",
+          p_signup_ticket: null,
         },
       },
     ]);

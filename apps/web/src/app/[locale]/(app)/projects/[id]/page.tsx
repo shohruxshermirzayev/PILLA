@@ -70,7 +70,7 @@ async function Workspace({ params, searchParams }: { params: PageProps<"/[locale
       <>
         <ProjectsNav current="mine" canModerate={access.canModerate} />
         <h1 className={`${titleClass} break-words`}>{project.title}</h1>
-        <div className="mt-6 grid max-w-2xl gap-4 rounded-2xl border border-line bg-surface p-5">
+        <div className="mt-6 grid max-w-2xl gap-4 card p-5">
           <p>{t("home.invitationText", { title: project.title })}</p>
           <div className="flex flex-wrap gap-3">
             <ActionForm action={respondInvitationAction} hidden={{ projectId: project.id, accept: "yes" }} label={t("home.accept")} />

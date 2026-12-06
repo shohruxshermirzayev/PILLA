@@ -13,6 +13,9 @@ export const CHAT_LIMITS = {
   pageSize: 30,
   /** Suhbatda ko'rsatiladigan eng oxirgi xabarlar soni. */
   messages: 200,
+  /** Qidiruv so'rovi (bazadagi bilan bir xil): 2–100 belgi. */
+  searchMin: 2,
+  searchMax: 100,
 } as const;
 
 /** Ochiq suhbat sahifasi yangi xabarni shuncha vaqtda bir tekshiradi (faqat sahifa ko'rinib turganda). */
@@ -42,3 +45,9 @@ export const isChatId = (value: unknown): value is string => typeof value === "s
 
 /** Xabar matni: NFC, Windows qator oxirlari, chetdagi bo'shliqlarsiz. */
 export const cleanBody = (value: unknown): string => (typeof value === "string" ? value.normalize("NFC").replace(/\r\n/g, "\n").trim() : "");
+
+/** O'z xabari holati: qarshi tomon shu xabar vaqtigacha (yoki keyin) o'qigan bo'lsa — «o'qildi». */
+export function deliveryState(messageAt: string, readUpTo: string | null): "read" | "sent" {
+  if (!readUpTo) return "sent";
+  return new Date(readUpTo).getTime() >= new Date(messageAt).getTime() ? "read" : "sent";
+}

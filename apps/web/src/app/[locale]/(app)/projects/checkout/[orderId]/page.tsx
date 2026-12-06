@@ -62,7 +62,7 @@ async function Checkout({ params }: { params: PageProps<"/[locale]/projects/chec
             <p className="mt-2 text-[0.95rem] text-muted">{t("checkout.testIntro")}</p>
           </div>
         )}
-        <dl className="grid gap-3 rounded-2xl border border-line bg-surface p-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-x-6">
+        <dl className="grid gap-3 card p-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-x-6">
           <dt className="text-muted">{t("checkout.project")}</dt>
           <dd className="font-medium break-words">
             <Link href={`/projects/catalog/${order.projectId}`} className="underline-offset-4 hover:underline">

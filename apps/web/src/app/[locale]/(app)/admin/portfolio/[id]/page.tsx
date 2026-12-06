@@ -55,7 +55,7 @@ async function Achievement({
   const t = await getTranslations("Portfolio");
   const search = await searchParams;
   const errorKey = portfolioErrorKey(search.error);
-  const section = "rounded-2xl border border-line bg-surface px-5 py-6 sm:px-7";
+  const section = "card px-5 py-6 sm:px-7";
 
   const pages = Array.from({ length: item.pageCount ?? 0 }, (_, index) => ({
     src: pageImageUrl(item.id, item.revision, index + 1, imageVersion(item.updatedAt)),

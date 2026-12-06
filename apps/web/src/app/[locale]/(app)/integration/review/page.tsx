@@ -55,7 +55,7 @@ async function Queue({ params, searchParams }: { params: PageProps<"/[locale]/in
     ) : (
       <ul className="mt-4 grid gap-3">
         {items.map((item) => (
-          <li key={item.id} className="rounded-2xl border border-line bg-surface p-5">
+          <li key={item.id} className="card p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <h3 className="font-semibold">
                 <Link href={`/integration/review/${item.id}`} className="underline-offset-4 hover:underline">

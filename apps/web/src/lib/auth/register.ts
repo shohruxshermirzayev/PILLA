@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { RATE_LIMITS, type RateLimiter, RateLimitUnavailableError, secondsUntilWindowEnds } from "./rate-limit";
 import { parseRegistration, type Registration, type RegistrationField } from "./registration-schema";
 import { type AuthResult, fail, logAuthError, succeed } from "./result";
+import { signupTicketEmail } from "./signup-email";
 
 /**
  * Ro'yxatdan o'tish (AUTH-01–AUTH-04; D-45).
@@ -37,9 +38,15 @@ const isUnavailable = (error: ServiceError, status?: number): boolean => {
   return error.name === "AuthRetryableFetchError" || code === undefined || code === 0 || code >= 500;
 };
 
+/**
+ * `signupTicket` — email kodi tasdiqlangandan keyingi chipta (`src/lib/auth/signup-email.ts`). Berilsa email chiptadan
+ * olinadi va tasdiqlangan holda yoziladi (formadagi `email` e'tiborsiz); chipta yaroqsiz bo'lsa — `EMAIL_NOT_VERIFIED`,
+ * Auth hisobi yaratilmaydi. `null` — email tasdiqlash o'chiq muhit (pochta serveri sozlanmagan).
+ */
 export async function registerAccount(
   deps: RegisterDeps,
   raw: Record<string, unknown>,
+  signupTicket: string | null = null,
 ): Promise<AuthResult<Registered, RegistrationField>> {
   const parsed = parseRegistration(raw);
   if (!parsed.ok) return fail("INVALID_INPUT", { fields: parsed.fields });
@@ -56,6 +63,10 @@ export async function registerAccount(
     if (!(error instanceof RateLimitUnavailableError)) throw error;
     return fail("UNAVAILABLE");
   }
+
+  // Chipta Auth hisobidan oldin tekshiriladi: yaroqsiz chipta bilan hisob yaratilib, keyin o'chirilmaydi.
+  // Yakuniy tekshiruv baribir bazada (`create_registration` chiptani shu tranzaksiyada iste'mol qiladi).
+  if (signupTicket !== null && (await signupTicketEmail(deps.admin, signupTicket)) === null) return fail("EMAIL_NOT_VERIFIED");
 
   const created = await createAuthUser(deps.admin, registration);
   if (!created.ok) return created;
@@ -76,9 +87,10 @@ export async function registerAccount(
     p_group_name: registration.groupName,
     p_birth_date: registration.birthDate,
     p_birth_place: registration.birthPlace,
-    p_email: registration.email,
+    p_email: signupTicket === null ? registration.email : null,
     p_locale: registration.locale,
     p_study_form: registration.studyForm,
+    p_signup_ticket: signupTicket,
   });
   if (!error) return succeed({ userId, username: registration.username });
 
@@ -87,6 +99,7 @@ export async function registerAccount(
   const rollback = await deps.admin.auth.admin.deleteUser(userId);
   if (rollback.error) logAuthError("register.rollback_failed", rollback.error);
 
+  if (error.code === DATABASE_ERRORS.notFound && error.hint === "ticket") return fail("EMAIL_NOT_VERIFIED");
   switch (error.code) {
     case DATABASE_ERRORS.usernameTaken:
       return fail("USERNAME_TAKEN");

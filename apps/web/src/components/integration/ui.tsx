@@ -7,11 +7,9 @@ import type { LessonStatus, Subject } from "@/lib/integration/shared";
 export const pageClass = "mx-auto w-full max-w-5xl px-5 py-10 sm:px-8 sm:py-14";
 export const titleClass = "font-serif text-[clamp(1.9rem,4.5vw,2.6rem)] leading-[1.1] font-medium";
 export const sectionTitleClass = "font-serif text-xl font-medium sm:text-2xl";
-export const primaryButton =
-  "inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 font-medium text-primary-fg transition-colors duration-150 hover:bg-primary-hover disabled:cursor-wait disabled:opacity-75";
-export const quietButton =
-  "inline-flex h-12 items-center justify-center gap-2 rounded-full border border-line px-5 font-medium transition-colors duration-150 hover:border-muted/60 disabled:opacity-60";
-export const smallButton = "inline-flex min-h-11 items-center justify-center rounded-full border border-line px-4 text-[0.95rem] transition-colors duration-150 hover:border-muted/60";
+export const primaryButton = "btn btn-lg btn-primary disabled:cursor-wait";
+export const quietButton = "btn btn-lg btn-secondary";
+export const smallButton = "btn btn-quiet";
 
 const STATUS_DOT: Record<LessonStatus, string> = {
   draft: "bg-muted",

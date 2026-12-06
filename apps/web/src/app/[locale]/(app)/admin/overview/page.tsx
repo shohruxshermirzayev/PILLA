@@ -28,7 +28,7 @@ export default async function OverviewPage({ params }: PageProps<"/[locale]/admi
 
 function Tile({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-2xl border border-line bg-surface px-5 py-4">
+    <div className="card px-5 py-4">
       <dt className="text-[0.95rem] text-muted">{label}</dt>
       <dd className="mt-1 font-serif text-3xl leading-tight font-medium tabular-nums">{value}</dd>
       {hint && <dd className="mt-1 text-sm text-muted">{hint}</dd>}
@@ -135,7 +135,7 @@ async function Overview({ params }: { params: PageProps<"/[locale]/admin/overvie
         </h2>
         <p className="mt-1 text-sm text-muted">{t("activityHint")}</p>
         {/* Bitta qator: kunlik amallar soni (audit jurnalidan). Ustun ustiga olib borilsa — aniq son; aniq qiymatlar jadvalda. */}
-        <div aria-hidden="true" className="mt-4 flex h-36 items-end gap-[2px] rounded-2xl border border-line bg-surface px-3 pt-3 pb-2">
+        <div aria-hidden="true" className="mt-4 flex h-36 items-end gap-[2px] card px-3 pt-3 pb-2">
           {o.activity.map((day) => (
             <div key={day.day} className="group relative flex h-full flex-1 flex-col justify-end" title={`${dayLabel(day.day)}: ${n(day.events)}`}>
               <div className="rounded-t-[4px] bg-primary transition-opacity duration-150 group-hover:opacity-80" style={{ height: `${day.events === 0 ? 0 : Math.max(3, (day.events / maxEvents) * 100)}%` }} />
@@ -175,7 +175,7 @@ async function Overview({ params }: { params: PageProps<"/[locale]/admin/overvie
         </h2>
         <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {modules.map((module) => (
-            <article key={module.key} aria-labelledby={`module-${module.key}`} className="rounded-2xl border border-line bg-surface px-5 py-4">
+            <article key={module.key} aria-labelledby={`module-${module.key}`} className="card px-5 py-4">
               <h3 id={`module-${module.key}`} className="font-semibold">
                 {t(`modules.${module.key}`)}
               </h3>
@@ -192,7 +192,7 @@ async function Overview({ params }: { params: PageProps<"/[locale]/admin/overvie
               </Link>
             </article>
           ))}
-          <article aria-labelledby="module-chat" className="rounded-2xl border border-line bg-surface px-5 py-4">
+          <article aria-labelledby="module-chat" className="card px-5 py-4">
             <h3 id="module-chat" className="font-semibold">
               {t("modules.chat")}
             </h3>
@@ -220,7 +220,7 @@ async function Overview({ params }: { params: PageProps<"/[locale]/admin/overvie
         <h2 id="ai-title" className="font-serif text-xl font-medium sm:text-2xl">
           {t("ai.title")}
         </h2>
-        <div className="mt-4 rounded-2xl border border-line bg-surface px-5 py-4 text-[0.95rem]">
+        <div className="mt-4 card px-5 py-4 text-[0.95rem]">
           <p className="font-medium">{t(`ai.states.${ai.state}`)}</p>
           {(ai.state === "ready" || ai.state === "not_ready") && (
             <ul className="mt-2 grid gap-1 text-muted">

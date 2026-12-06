@@ -119,7 +119,7 @@ async function MapPreview({ map, locale }: { map: MapStructure; locale: string }
   return (
     <ol className="grid gap-3">
       {map.sections.map((section, index) => (
-        <li key={section.code} className="rounded-2xl border border-line bg-surface p-4">
+        <li key={section.code} className="card p-4">
           <p className="font-medium">
             {index + 1}. {pickText(section.title, locale)} <code className="text-sm font-normal text-muted">{section.code}</code>
           </p>
@@ -145,7 +145,7 @@ async function RubricPreview({ rubric, locale }: { rubric: RubricStructure; loca
   return (
     <div className="grid gap-4">
       {rubric.criteria.map((criterion) => (
-        <div key={criterion.code} className="rounded-2xl border border-line bg-surface p-4">
+        <div key={criterion.code} className="card p-4">
           <p className="font-medium">
             {pickText(criterion.title, locale)} <span className="font-normal text-muted">— {t("review.weight", { weight: criterion.weight })}</span>
           </p>
@@ -167,7 +167,7 @@ async function RubricPreview({ rubric, locale }: { rubric: RubricStructure; loca
           )}
         </div>
       ))}
-      <div className="rounded-2xl border border-line bg-surface p-4">
+      <div className="card p-4">
         <p className="font-medium">{t("manage.versions.bands")}</p>
         <ul className="mt-2 grid gap-1 text-[0.95rem]">
           {rubric.bands.map((band) => (

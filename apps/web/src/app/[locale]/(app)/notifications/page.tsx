@@ -9,7 +9,7 @@ import { pageClass, smallButton, titleClass } from "@/components/integration/ui"
 import { NotificationsCountSync } from "@/components/notifications/notifications";
 import { Link } from "@/i18n/navigation";
 import { loadNotifications, notificationsUnreadCount, requireNotificationsUser } from "@/lib/notifications/server";
-import { EXPERT_MODULES, isNotificationId, notificationMessageKey, pickKey, PRACTICE_ITEMS } from "@/lib/notifications/shared";
+import { isNotificationId, notificationText } from "@/lib/notifications/shared";
 import { markAllNotificationsRead, openNotification } from "./actions";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -52,12 +52,7 @@ async function Notifications({
   if (!loaded.ok) return <StatusPanel tone="stopped" title={t("title")} body={t("errors.unavailable")} />;
   const { items, more } = loaded.value;
 
-  const text = (kind: string, metadata: Record<string, unknown>) => {
-    const key = notificationMessageKey(kind);
-    if (key === "practice_accepted" || key === "practice_returned") return t(`kinds.${key}`, { item: t(`items.${pickKey(PRACTICE_ITEMS, metadata.item)}`) });
-    if (key === "experts_assigned") return t(`kinds.${key}`, { module: t(`modules.${pickKey(EXPERT_MODULES, metadata.module)}`) });
-    return t(`kinds.${key}`);
-  };
+  const text = (kind: string, metadata: Record<string, unknown>) => notificationText(t as unknown as Parameters<typeof notificationText>[0], kind, metadata);
 
   return (
     <>
@@ -91,7 +86,7 @@ async function Notifications({
             <ChatEmpty>{before ? t("emptyPage") : t("empty")}</ChatEmpty>
           </div>
         ) : (
-          <ul className="mt-5 divide-y divide-line rounded-2xl border border-line bg-surface">
+          <ul className="mt-5 divide-y divide-line card">
             {items.map((item) => {
               const body = (
                 <>

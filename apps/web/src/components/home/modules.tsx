@@ -6,7 +6,7 @@ export function Modules() {
   const t = useTranslations("Home.modules");
 
   return (
-    <section id="modules" className="scroll-mt-16 border-t border-line">
+    <section id="modules" className="border-t border-line">
       <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 lg:py-28">
         <h2 className="font-serif text-3xl leading-tight font-medium tracking-[-0.01em]">{t("title")}</h2>
         <p className="mt-3 max-w-[60ch] text-muted">{t("subtitle")}</p>

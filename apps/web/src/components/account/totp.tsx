@@ -83,7 +83,7 @@ export function TotpVerify({ factorId }: { factorId: string }) {
   const t = useTranslations("Mfa.verify");
   const [state, action, pending] = useActionState(verifyTotpAction, { attempt: 0 } as TotpState);
   return (
-    <section aria-labelledby="totp-verify" className="rounded-2xl border border-line bg-surface p-6 sm:p-8">
+    <section aria-labelledby="totp-verify" className="card p-6 sm:p-8">
       <h1 id="totp-verify" className="font-serif text-[clamp(1.75rem,4vw,2.25rem)] leading-tight font-medium">
         {t("title")}
       </h1>
@@ -97,7 +97,7 @@ export function TotpVerify({ factorId }: { factorId: string }) {
 export function TotpEnabled() {
   const t = useTranslations("Mfa.enabled");
   return (
-    <section aria-labelledby="totp-enabled" className="mt-8 rounded-2xl border border-line bg-surface p-5 sm:p-8">
+    <section aria-labelledby="totp-enabled" className="mt-8 card p-5 sm:p-8">
       <h2 id="totp-enabled" className="text-xl font-semibold">
         {t("title")}
       </h2>
@@ -116,7 +116,7 @@ export function TotpSetup() {
   const hydrated = useHydrated();
 
   return (
-    <section aria-labelledby="totp-setup" className="mt-8 rounded-2xl border border-line bg-surface p-6 sm:p-8">
+    <section aria-labelledby="totp-setup" className="mt-8 card p-6 sm:p-8">
       <h2 id="totp-setup" className="text-xl font-semibold">
         {t("title")}
       </h2>

@@ -88,9 +88,14 @@ async function Users({
 
   return (
     <section aria-labelledby="users-title" className="mt-8">
-      <h1 id="users-title" className="font-serif text-[clamp(1.75rem,4vw,2.25rem)] leading-tight font-medium">
-        {t("users.title")}
-      </h1>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <h1 id="users-title" className="font-serif text-[clamp(1.75rem,4vw,2.25rem)] leading-tight font-medium">
+          {t("users.title")}
+        </h1>
+        <Link href="/admin/users/new" className="btn btn-primary text-[0.95rem]">
+          {t("users.create.link")}
+        </Link>
+      </div>
 
       <form method="get" className="mt-6 flex flex-wrap items-end gap-3" role="search">
         <div className="min-w-60 flex-1">
@@ -171,7 +176,7 @@ async function Users({
       {result.items.length === 0 ? (
         <p className="mt-6 rounded-2xl border border-dashed border-line px-6 py-10 text-center text-muted">{t("users.empty")}</p>
       ) : (
-        <ul className="mt-4 divide-y divide-line rounded-2xl border border-line bg-surface">
+        <ul className="mt-4 divide-y divide-line card">
           {result.items.map((user) => {
             const self = user.id === guard.access.userId;
             const label = `${user.fullName} (${user.username})`;

@@ -40,6 +40,8 @@ export interface MentorAnswer {
   warnings: string[];
   openQuestions: string[];
   gradeRequest: boolean;
+  /** Javobni sinov (soxta) provayderi qaytargan — haqiqiy AI emas (`AI_ALLOW_FAKE_PROVIDER`, faqat ishlab chiqishda). */
+  simulated: boolean;
 }
 
 export type MentorOutcome = { ok: true; value: MentorAnswer } | { ok: false; reason: MentorFailure };
@@ -72,6 +74,7 @@ export function parseMentorReply(status: number, body: unknown): MentorOutcome {
       warnings: strings(data.warnings),
       openQuestions: strings(data.open_questions),
       gradeRequest: data.grade_request === true,
+      simulated: data.provider === "fake",
     },
   };
 }

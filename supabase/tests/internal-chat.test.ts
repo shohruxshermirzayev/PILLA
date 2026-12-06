@@ -242,4 +242,55 @@ describe('ichki chat', () => {
     await as(admin, () => db.query("select public.ch_set_status($1, 'closed')", [first.id]));
     expect(await as(admin, () => db.query("select id from public.ch_threads_list('closed')"))).toHaveLength(1);
   });
+
+  it("o'qildi belgisi: egasi Admin jamoasining, Admin egasining o'qigan vaqtini ko'radi; begona — null; ism yo'q", async () => {
+    const { admin, student, student2, expert } = await world();
+    const thread = await start(student);
+    const receipt = (userId: string) => as(userId, () => one<{ at: string | null }>('select public.ch_read_receipt($1)::text as at', [thread])).then((r) => r.at);
+    // Admin hali ochmagan: egasi uchun belgi yo'q; egasi esa o'z xabarini yozganda o'qigan hisoblanadi.
+    expect(await receipt(student)).toBeNull();
+    expect(await receipt(admin)).not.toBeNull();
+    await as(admin, () => db.query('select public.ch_mark_read($1)', [thread]));
+    const seen = await receipt(student);
+    expect(seen).not.toBeNull();
+    const [{ newer }] = (await db.query<{ newer: boolean }>(
+      'select $1::timestamptz >= max(created_at) as newer from public.ch_messages where thread_id = $2',
+      [seen, thread],
+    )) as [{ newer: boolean }];
+    expect(newer).toBe(true);
+    // Admin javob yozadi; talaba o'qimaguncha Admin uchun belgi talabaning avvalgi o'qishida qoladi.
+    const before = await receipt(admin);
+    await db.query("update public.ch_reads set last_read_at = last_read_at - interval '1 minute' where thread_id = $1 and user_id = $2", [thread, student]);
+    await send(admin, thread, 'Javob');
+    const stale = await receipt(admin);
+    expect(new Date(stale!).getTime()).toBeLessThan(new Date(before!).getTime());
+    await as(student, () => db.query('select public.ch_mark_read($1)', [thread]));
+    expect(new Date((await receipt(admin))!).getTime()).toBeGreaterThan(new Date(stale!).getTime());
+    for (const stranger of [student2, expert]) expect(await receipt(stranger)).toBeNull();
+    await fails(() => asRole(db, { role: 'anon' }, () => db.query('select public.ch_read_receipt($1)', [thread])), '42501');
+  });
+
+  it("qidiruv: mavzu va xabar matni (katta-kichik harf farqsiz); egasi yashirilgan xabar matnida qidira olmaydi; % va _ oddiy belgi", async () => {
+    const { admin, student, student2 } = await world();
+    const t1 = await start(student, 'Amaliyot joyi haqida', 'Maktab raqami 21 bo\'yicha savol');
+    await start(student, 'Diplom ishi', 'Rahbar tayinlanmagan');
+    await start(student2, 'Amaliyot hujjatlari', 'Boshqa talaba');
+    const search = (userId: string, query: string | null) =>
+      as(userId, () => db.query<{ subject: string }>('select subject from public.ch_threads_list(null, 30, 0, $1) order by subject', [query])).then((rows) => rows.map((r) => r.subject));
+
+    expect(await search(student, 'AMALIYOT')).toEqual(['Amaliyot joyi haqida']);
+    expect(await search(student, 'rahbar')).toEqual(['Diplom ishi']);
+    expect(await search(admin, 'amaliyot')).toEqual(['Amaliyot hujjatlari', 'Amaliyot joyi haqida']);
+    // Juda qisqa so'rov — qidiruvsiz (hammasi).
+    expect(await search(student, ' a ')).toHaveLength(2);
+    expect(await search(student, null)).toHaveLength(2);
+    // Joker belgilar oddiy belgi.
+    expect(await search(student, '%%')).toEqual([]);
+    expect(await search(student, '_a')).toEqual([]);
+
+    const message = await one<{ id: string }>("select id from public.ch_messages where thread_id = $1 and body like 'Maktab%'", [t1]);
+    await as(admin, () => db.query("select public.ch_hide_message($1, 'shaxsiy ma''lumot')", [message.id]));
+    expect(await search(student, 'maktab')).toEqual([]);
+    expect(await search(admin, 'maktab')).toEqual(['Amaliyot joyi haqida']);
+  });
 });

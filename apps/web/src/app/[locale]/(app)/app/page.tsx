@@ -15,7 +15,7 @@ import { type AccountProfile, loadAccount } from "@/lib/account";
 import { mfaSatisfied } from "@/lib/auth/mfa";
 import { todayInTashkent } from "@/lib/auth/registration-schema";
 import { loadInstitutions } from "@/lib/institutions";
-import { loadMyProgress } from "@/lib/progress";
+import { loadMyProgress, loadRecentActivity } from "@/lib/progress";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -29,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AccountPage({ params }: PageProps<"/[locale]/app">) {
   const t = await getTranslations("Account");
   return (
-    <div className="mx-auto w-full max-w-4xl px-5 py-12 sm:px-8 sm:py-16">
+    <div className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8 sm:py-12">
       <Suspense fallback={<FormSkeleton rows={4} label={t("loading")} />}>
         <Account params={params} />
       </Suspense>
@@ -65,16 +65,22 @@ async function Account({ params }: { params: PageProps<"/[locale]/app">["params"
     case "active":
       // TOTP ixtiyoriy (D-67). Yoqilgan bo'lsa — kod kiritilmaguncha hisob ochilmaydi (bazada ham rol huquqlari yo'q).
       if (mfa && !mfaSatisfied(mfa) && mfa.factorId) return <TotpVerify factorId={mfa.factorId} />;
+      const [mine, activity] = await Promise.all([roles.includes("student") ? loadMyProgress() : null, loadRecentActivity()]);
       return (
         <>
           <StudentHome
             firstName={profile.firstName}
             roles={roles}
             staff={Boolean(mfa?.staff)}
-            progress={roles.includes("student") ? await loadMyProgress() : null}
+            progress={mine?.progress ?? null}
+            steps={mine?.steps ?? null}
+            activity={activity}
           />
-          <ChangePasswordForm />
-          {mfa?.enrolled ? <TotpEnabled /> : <TotpSetup />}
+          {/* Xavfsizlik: parol va ikki bosqichli kirish — keng ekranda yonma-yon. */}
+          <div className="mt-12 grid gap-6 lg:grid-cols-2 lg:items-start [&>section]:mt-0">
+            <ChangePasswordForm />
+            {mfa?.enrolled ? <TotpEnabled /> : <TotpSetup />}
+          </div>
         </>
       );
     case "pending":
@@ -95,7 +101,7 @@ async function Account({ params }: { params: PageProps<"/[locale]/app">["params"
             reasonLabel={t("status.info_requested.reason")}
             reason={review?.decision === "info_requested" ? review.reason : null}
           />
-          <div className="mt-8 rounded-2xl border border-line bg-surface p-5 sm:p-8">
+          <div className="mt-8 card p-5 sm:p-8">
             <ResubmitForm
               defaults={resubmissionDefaults(profile)}
               institutions={institutions.items}

@@ -48,7 +48,7 @@ async function Manage({ params, searchParams }: { params: PageProps<"/[locale]/p
         <p className="mt-3 max-w-[64ch] text-[1.05rem] leading-relaxed text-muted">{t("manage.intro")}</p>
       </header>
 
-      <form method="get" action={getPathname({ href: "/projects/manage", locale })} role="search" className="mt-8 grid gap-4 rounded-2xl border border-line bg-surface p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,12rem)_minmax(0,12rem)_auto] md:items-end">
+      <form method="get" action={getPathname({ href: "/projects/manage", locale })} role="search" className="mt-8 grid gap-4 card p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,12rem)_minmax(0,12rem)_auto] md:items-end">
         <div className="min-w-0">
           <label htmlFor="pj-manage-q" className="mb-2 block font-medium">
             {t("manage.search")}
@@ -90,7 +90,7 @@ async function Manage({ params, searchParams }: { params: PageProps<"/[locale]/p
       ) : (
         <ul className="mt-8 grid gap-3">
           {loaded.value.map((item) => (
-            <li key={item.id} className="rounded-2xl border border-line bg-surface p-5">
+            <li key={item.id} className="card p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <h2 className="min-w-0 text-lg font-semibold break-words">
                   <Link href={`/projects/manage/${item.id}`} className="underline-offset-4 hover:underline">

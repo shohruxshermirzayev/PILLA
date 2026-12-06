@@ -17,7 +17,17 @@
     "signIn": "Sign in",
     "register": "Register",
     "account": "My account",
-    "portfolio": "Portfolio"
+    "portfolio": "Portfolio",
+    "home": "Home",
+    "modulesLabel": "Modules",
+    "short": {
+      "pedagogy": "Observation",
+      "integration": "Integration",
+      "linguistics": "Linguistics",
+      "projects": "Projects",
+      "practice": "Practice"
+    },
+    "mentor": "AI mentor"
   },
   "Locale": {
     "label": "Language",
@@ -248,6 +258,12 @@
       },
       "currentPassword": {
         "invalid_current": "The current password is incorrect"
+      },
+      "signupCode": {
+        "required": "Enter the code from the email.",
+        "invalid": "The code has 6 digits.",
+        "expired": "The code has expired. Request a new code.",
+        "locked": "No attempts left. Request a new code."
       }
     },
     "errors": {
@@ -256,7 +272,8 @@
       "RATE_LIMITED": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
       "UNAVAILABLE": "The service is temporarily unavailable. Try again a little later.",
       "INTERNAL": "Something unexpected went wrong. Try again.",
-      "INVALID_RECOVERY": "The username or recovery code is wrong, or the code has expired. Ask an administrator for a new code."
+      "INVALID_RECOVERY": "The username or recovery code is wrong, or the code has expired. Ask an administrator for a new code.",
+      "EMAIL_NOT_VERIFIED": "The email confirmation has expired (30 minutes). Confirm your email again; you will need to fill in the form again."
     },
     "recover": {
       "metaTitle": "Password recovery",
@@ -266,6 +283,42 @@
       "submit": "Update password",
       "pending": "Updating…",
       "backToLogin": "Back to sign in"
+    },
+    "shell": {
+      "title": "From silkworm to butterfly",
+      "body": "A silkworm spins its cocoon, and a butterfly emerges. PILLA is the path from student to primary school teacher: observation, integration, linguistics, projects and practice."
+    },
+    "signup": {
+      "steps": {
+        "label": "Registration steps",
+        "email": "Email",
+        "code": "Confirmation",
+        "details": "Details",
+        "done": "done"
+      },
+      "email": {
+        "title": "Your email",
+        "body": "We will send a 6-digit confirmation code to your email. The email is linked to your account for notifications and account recovery.",
+        "submit": "Continue",
+        "pending": "Sending…"
+      },
+      "code": {
+        "title": "Enter the code",
+        "body": "We sent a 6-digit code to {email}. The code is valid for 10 minutes.",
+        "label": "Confirmation code",
+        "hint": "If the email hasn't arrived, check your spam folder or send the code again.",
+        "submit": "Confirm",
+        "pending": "Checking…",
+        "resend": "Send the code again",
+        "resent": "A new code has been sent. The previous code no longer works.",
+        "change": "Use a different email",
+        "wrong": "Incorrect code. {attempts, plural, one {# attempt} other {# attempts}} left."
+      },
+      "details": {
+        "verified": "Email confirmed",
+        "unverified": "Email (to be confirmed later)",
+        "change": "Change"
+      }
     }
   },
   "Account": {
@@ -309,7 +362,7 @@
     },
     "home": {
       "greeting": "Welcome, {name}!",
-      "intro": "Your account is approved. The platform is still being built: the learning modules will open one after another.",
+      "intro": "Five modules — P, I, L, L, A — are your path to becoming a primary school teacher. Work at your own pace; experts review your results.",
       "modulesTitle": "Modules",
       "soon": "Coming soon",
       "roles": {
@@ -320,7 +373,7 @@
       },
       "staffIntro": "Your account is approved and two-step sign-in is on.",
       "adminLink": "Applications and users",
-      "expertPending": "The expert section opens in later stages.",
+      "expertPending": "Work from students assigned to you is in the review sections inside each module.",
       "openModule": "Open",
       "progress": {
         "pedagogy": "Observations submitted: {submitted} / {available} · graded: {graded}",
@@ -330,6 +383,56 @@
         "practice": "Diary entries: {entries} (accepted: {accepted}) · tasks accepted: {tasks}",
         "practiceCompleted": "Practice completed · entries accepted: {accepted} · tasks: {tasks}",
         "practiceNone": "You are not assigned to a practice yet."
+      },
+      "growth": {
+        "title": "Growth path",
+        "current": "Current stage",
+        "rule": "Your stage reflects how many modules you are active in: {active} of 5. It is not a grade — it shows your path.",
+        "stages": {
+          "qurt": {
+            "name": "Silkworm",
+            "body": "Gathering knowledge: start your first modules."
+          },
+          "pilla": {
+            "name": "Cocoon",
+            "body": "Spinning skills: you are working in several modules."
+          },
+          "kapalak": {
+            "name": "Butterfly",
+            "body": "Taking flight as an educator: you are active in almost every module."
+          }
+        }
+      },
+      "quick": {
+        "title": "Quick actions",
+        "notifications": "Notifications",
+        "messages": "Write a message",
+        "essays": "Written tasks",
+        "portfolio": "Practice diary"
+      },
+      "security": {
+        "title": "Security"
+      },
+      "today": {
+        "steps": {
+          "title": "Next steps",
+          "empty": "Nothing left open. Pick one of the modules below.",
+          "observationDraft": "{count, plural, one {# observation not submitted} other {# observations not submitted}}",
+          "integrationDraft": "{count, plural, one {# lesson plan in draft} other {# lesson plans in draft}}",
+          "practiceDiary": "Your practicum is under way: fill in the diary",
+          "lectures": "{count, plural, one {# lecture not read yet} other {# lectures not read yet}}",
+          "exercises": "{count, plural, one {# exercise not mastered yet} other {# exercises not mastered yet}}",
+          "observationNew": "{count, plural, one {# observation lesson not opened yet} other {# observation lessons not opened yet}}",
+          "projectsStart": "Start your first project"
+        },
+        "activity": {
+          "title": "Recent activity",
+          "empty": "No notifications yet. When your work is reviewed, it shows up here.",
+          "unavailable": "Couldn't load notifications right now. Refresh the page later.",
+          "all": "All notifications",
+          "messages": "Messages",
+          "messagesUnread": "{count, plural, one {# unread message} other {# unread messages}}"
+        }
       }
     },
     "missingProfile": {
@@ -454,7 +557,37 @@
       "allCourses": "All years",
       "studyForm": "Study mode",
       "allStudyForms": "All modes",
-      "group": "Group"
+      "group": "Group",
+      "create": {
+        "link": "New account",
+        "back": "Back to users",
+        "title": "New account (no email)",
+        "intro": "For a user who has no email or won't sign up themselves. The account is active right away. You never see or set the password: the user sets it with a one-time code.",
+        "usernameHint": "Leave blank to build it from the last and first name (a number is added if it's taken).",
+        "role": "Role",
+        "roleHint": "The administrator role can't be given here.",
+        "locale": "Interface language",
+        "submit": "Create account",
+        "pending": "Creating…",
+        "errors": {
+          "USERNAME_TAKEN": "This username is taken. Enter another or leave the field blank.",
+          "PHONE_TAKEN": "This phone number belongs to another account.",
+          "NOT_PERMITTED": "You don't have permission to create accounts. Sign in again and enter your two-step code.",
+          "UNAVAILABLE": "The service isn't responding. No account was created — try again shortly.",
+          "INTERNAL": "Unexpected error. No account was created."
+        },
+        "done": {
+          "title": "Account created",
+          "username": "Username",
+          "code": "One-time code (valid for 7 days)",
+          "step1": "The user opens Sign in → \"Forgot your password?\" in PILLA.",
+          "step2": "They enter the username and this code.",
+          "step3": "They choose their own password — then they can sign in.",
+          "note": "The code is shown only now. Hand it over safely (in person). If it's lost or expires, issue a new one with \"Recovery code\" in the list.",
+          "recoverLink": "Password setup page",
+          "another": "Create another"
+        }
+      }
     },
     "statuses": {
       "pending": "Under review",
@@ -1920,6 +2053,24 @@
         "invalidState": "Archived content can't be marked.",
         "failed": "Not saved. Try again in a moment."
       }
+    },
+    "history": {
+      "title": "Edit history",
+      "intro": "When a draft is edited, the full text of the previous version is kept here. Publishing and archiving are not listed — they don't change the text.",
+      "empty": "Not edited yet — there are no earlier versions.",
+      "unavailable": "The history couldn't be loaded. Refresh the page in a moment.",
+      "version": "Revision {revision}",
+      "editedBy": "written by {name}, {date}",
+      "replacedBy": "Replaced by {name}, {date}",
+      "expertReviewed": "Reviewed by an expert: {name}, {date}",
+      "expertNot": "No expert reviewed this version.",
+      "changed": "Changed in the next version: {fields}",
+      "changedMark": "changed",
+      "unknown": "unknown",
+      "fields": {
+        "answer": "Correct answer",
+        "code": "Code"
+      }
     }
   },
   "Projects": {
@@ -3207,7 +3358,19 @@
       "closed": "This conversation is closed.",
       "failed": "Couldn't upload the file. Try again."
     },
-    "unreadSr": "unread"
+    "unreadSr": "unread",
+    "search": "Search conversations",
+    "searchPlaceholder": "A word from the subject or a message",
+    "searchSubmit": "Search",
+    "searchClear": "Clear search",
+    "searchResults": "{count, plural, one {# conversation found for “{query}”} other {# conversations found for “{query}”}}",
+    "searchEmpty": "No conversations contain this word. Try another one.",
+    "delivery": {
+      "sent": "Sent",
+      "read": "Read"
+    },
+    "offline": "You're offline. Waiting to reconnect — what you've typed is kept.",
+    "reconnected": "Back online."
   },
   "Notifications": {
     "title": "Notifications",
@@ -3308,7 +3471,9 @@
       "claims": "Unsourced claims: {count}",
       "openQuestions": "Questions to clarify",
       "agents": "Answered by: {agents}",
-      "cycles": "Correction cycles: {count}"
+      "cycles": "Correction cycles: {count}",
+      "simulated": "Test answer.",
+      "simulatedBody": "This text came from a test provider used in development, not from a real AI. Don't rely on its content."
     },
     "agents": {
       "orchestrator": "orchestrator",
@@ -3325,6 +3490,19 @@
       "title": "AI mentor",
       "body": "Specialist agents answer your question and an auditor checks it. Not an official grade.",
       "link": "Open mentor"
+    }
+  },
+  "Email": {
+    "signup": {
+      "code": {
+        "subject": "PILLA: email confirmation code",
+        "body": "Hello!\n\nYour confirmation code for registering on PILLA:\n\n{code}\n\nThe code is valid for 10 minutes. Do not share it with anyone: PILLA staff will never ask for this code.\n\nIf you are not registering, you can ignore this email."
+      },
+      "taken": {
+        "subject": "PILLA: an account with this email already exists",
+        "body": "Hello!\n\nSomeone (possibly you) tried to register on PILLA with this email. An account with this email already exists, so no confirmation code was sent.\n\nSign in with your username. If you have forgotten your password, ask an administrator for a recovery code.\n\nIf this wasn't you, ignore this email: nothing has changed in your account.",
+        "link": "Sign-in page: {url}"
+      }
     }
   }
 }

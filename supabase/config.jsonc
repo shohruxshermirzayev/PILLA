@@ -87,10 +87,12 @@
     "port": 54323
   },
 
-  // Lokal pochta tutqich: xatlar haqiqatan yuborilmaydi, shu manzilda ko'rinadi.
+  // Lokal pochta tutqich (Mailpit): xatlar haqiqatan yuborilmaydi, veb-ko'rinishi `port` da. `smtp_port` — veb-ilova
+  // (ro'yxatdan o'tish email kodi) shu yerga SMTP orqali yuboradi; brauzer testlari kodni Mailpit API'sidan o'qiydi.
   "local_smtp": {
     "enabled": true,
-    "port": 54324
+    "port": 54324,
+    "smtp_port": 54325
   },
 
   // Ishlatilmaydigan xizmatlar o'chiq: Edge Functions (biznes amallari Next.js'da, D-28) va

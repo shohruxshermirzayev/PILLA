@@ -10,7 +10,7 @@ type Context = { params: Promise<{ id: string }> };
 
 /**
  * GET /api/chat/{threadId}/state — ochiq suhbat sahifasi yangi xabar bor-yo'qligini shu bilan tekshiradi (oxirgi xabar
- * vaqti va holat). Matn qaytarilmaydi: o'zgarish bo'lsa sahifa server'dan yangilanadi. Ko'ra olmaydiganga — 404 (RLS).
+ * vaqti, holat va qarshi tomon o'qigan vaqt). Matn qaytarilmaydi: o'zgarish bo'lsa sahifa server'dan yangilanadi. Ko'ra olmaydiganga — 404 (RLS).
  * POST — suhbatni o'qilgan deb belgilash (`ch_mark_read`).
  */
 export async function GET(_request: NextRequest, { params }: Context): Promise<Response> {
@@ -23,10 +23,15 @@ export async function GET(_request: NextRequest, { params }: Context): Promise<R
     const userId = claims?.claims?.sub;
     if (!userId) return json({ error: "signedOut" }, 401);
     if (!allowChatRequest(CHAT_RATE.poll, `t:${String(userId)}`).ok) return json({ error: "rateLimited" }, 429);
-    const { data, error } = await session.from("ch_threads").select("status, last_message_at").eq("id", id.toLowerCase()).maybeSingle();
+    const [{ data, error }, receipt] = await Promise.all([
+      session.from("ch_threads").select("status, last_message_at").eq("id", id.toLowerCase()).maybeSingle(),
+      session.rpc("ch_read_receipt", { p_thread: id.toLowerCase() }),
+    ]);
     if (error) return json({ error: "failed" }, 503);
     if (!data) return new Response(null, { status: 404, headers: NO_STORE });
-    return json({ status: data.status, lastMessageAt: data.last_message_at });
+    // O'qildi belgisi: o'zgarsa sahifa yangilanadi («Yuborildi» → «O'qildi»). Olinmasa — null (belgi o'zgarmaydi).
+    const readUpTo = !receipt.error && typeof receipt.data === "string" ? receipt.data : null;
+    return json({ status: data.status, lastMessageAt: data.last_message_at, readUpTo });
   } catch (error) {
     if (!(error instanceof EnvironmentError)) throw error;
     return json({ error: "failed" }, 503);

@@ -76,7 +76,7 @@ async function Audit({ params, searchParams }: { params: PageProps<"/[locale]/ad
       {items.length === 0 ? (
         <p className="mt-6 rounded-2xl border border-dashed border-line px-6 py-10 text-center text-muted">{t("empty")}</p>
       ) : (
-        <ol className="mt-6 divide-y divide-line rounded-2xl border border-line bg-surface">
+        <ol className="mt-6 divide-y divide-line card">
           {items.map((entry) => (
             <li key={entry.seq} className="grid gap-1 px-5 py-3 sm:grid-cols-[11rem_1fr] sm:gap-4 sm:px-6">
               <time dateTime={entry.createdAt} className="text-sm text-muted tabular-nums">

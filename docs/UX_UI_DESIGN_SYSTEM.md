@@ -84,3 +84,29 @@ shadcn/ui asosida, PILLA tokenlari bilan: tugma, maydon, tanlov, dialog, jadval,
 ## 8. Amalga oshirilgan holat
 
 Bosh sahifa ushbu tokenlarga o'tkazildi (2026-11-30, D-34): to'q ko'k, indigo, oltin; yorug' va qorong'i mavzu; tuzilma, shriftlar va ipak tolasi chizmasi saqlangan. Mazmuni 2-versiyaga moslangan: besh modul (P, I, L, L, A) va tadqiqot bo'limi; 1-versiyadagi "besh bosqich" bo'limi olib tashlangan. To'rt tilda, 360 px kenglikda gorizontal toshish yo'q, telefonda bosiladigan elementlar 44 px dan kichik emas (o'lchangan). Shishasimon effekt va milliy naqshlar hali qo'llanmagan: panellar bilan birga.
+
+### 2026-12-06: dizayn tizimi v2 (feat/design-system)
+
+**G'oya — qurt → pilla → kapalak.** Talabaning yo'li uch bosqich bilan ko'rsatiladi (Student paneli, `GrowthPath`): faol modullar soni 0–1 — *qurt*, 2–3 — *pilla*, 4+ yoki amaliyot yakunlangan — *kapalak* (`growthOf`, `lib/progress-shared.ts`; qoida ekranda ochiq yoziladi, bu baho emas). Belgi (`components/logo.tsx`): tanasi tola o'ralgan pilla bo'lgan kapalak — qanotlar firuza (Samarqand koshinlari), pilla oltin. Belgi vaqtinchalik: yakuniy logotip mijoz tasdig'idan keyin.
+
+**Qo'shilgan tokenlar** (`globals.css`, yorug' / qorong'i):
+
+| Token | Yorug' | Qorong'i | Qo'llanishi |
+|---|---|---|---|
+| `--gold-ink` | `#8E6A1E` | `#D9B562` | Oltin matn/harf (oq fonda AA kontrast) |
+| `--firuza` | `#0A6E74` | `#5ED0C9` | Ikkinchi urg'u: AI mentor, «hozirgi bosqich» |
+| `--hero-firuza` | `#5ED0C9` | `#5ED0C9` | Lojuvard (girih) yuzasi ustida |
+| `--radius-field` / `--radius-card` / `--radius-panel` | 10 / 16 / 24 px | | Iyerarxiya bo'yicha radius |
+| `--ease-silk` | `cubic-bezier(0.22, 0.61, 0.36, 1)` | | Yagona harakat egri chizig'i |
+| `--header-h` | 0 | | Sarlavha yopishqoq emas (kattalashtirilgan ekranda joy egallamaydi, maydonlarni yopmaydi — WCAG 1.4.10, 2.4.11); ichki yopishqoq panellar `top-(--header-h)` |
+| `--bottom-nav-h` | telefonda ilova: 3.5rem + safe-area | | `scroll-padding-bottom` (fokus pastki panel ostida qolmaydi) |
+
+**Komponent sinflari** (`@layer components`): `.btn` + `.btn-primary` / `.btn-secondary` / `.btn-quiet` / `.btn-danger`, `.btn-lg` (48 px); `.card`, `.card-raised`; `.field`; `.badge`, `.badge-firuza`, `.badge-gold`; `.page-title`; `.silk-track` / `.silk-fill` (ipak tolasi progress chizig'i); `.silk-rule` (sarlavha ostidagi oltin→firuza tola); `.girih-surface` (lojuvard fon + sakkiz qirrali yulduz naqshi, to'liq `background-color` — axe kontrastni to'g'ri o'lchaydi); `.stage-reveal` (yagona kirish harakati, «harakatni kamaytirish»da o'chadi). Modullardagi tugma konstantalari (`primaryButton`, `quietButton`, …) shu sinflarga o'tkazildi; 62 faylda kartochka `.card` ga.
+
+**Navigatsiya:** `ModuleNav` — P · I · L · L · A harflari navigatsiyaning o'zi. ≥ 768 px: sarlavha ostidagi qator (sarlavha ham, bu qator ham yopishqoq emas — yopishqoq blok aylantirilgan maydonlarni yopib qo'yardi, axe target-size; telefonda modullar pastki panelda) (Bosh sahifa, 5 modul, AI mentor), faol bo'lim ostida oltin→firuza tola va `aria-current="page"`. Telefonda: pastki 5 ustunli panel (har tugma ≥ 44 × 56 px), sahifa pastida panel balandligicha bo'sh joy.
+
+**Sahifalar:** Student paneli (girih hero, rivojlanish yo'li, 5 modul kartasi, tezkor amallar, mentor kartasi, xavfsizlik formalari 2 ustunda), kirish/ro'yxatdan o'tish/tiklash (≥ 1024 px da chap tomonda girih hikoya paneli), barcha modul sahifalari (tugma va kartochka sinflari orqali).
+
+**Tekshiruv:** axe (WCAG 2.2 AA) — a11y, account, admin, linguistics, observation spec'lari o'tdi; 360 px da gorizontal aylanish yo'q (layout spec, 4 til); to'liq brauzer to'plami 102/109 (2 yiqilish: biri eski test sanasi — tuzatilgan, biri yopishqoq sarlavha ostida qolgan maydon — `--header-h` bilan tuzatilgan; qayta ishga tushirishda 65/65).
+
+**Hali qilinmagan:** bosh sahifa hero'ni yangi belgiga moslash, Admin/Expert panellarining alohida kompozitsiyasi (§6), chat va bildirishnomalar sahifalarini sayqallash, shishasimon effekt (§3).

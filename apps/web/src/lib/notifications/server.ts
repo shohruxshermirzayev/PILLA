@@ -39,6 +39,27 @@ export function allowNotificationsRequest(rule: LimitRule, subject: string | nul
   return result;
 }
 
+function toItem(row: Record<string, unknown>): NotificationItem {
+  return {
+    id: String(row.id),
+    kind: String(row.kind),
+    link: isSafeNotificationLink(row.link) ? row.link : null,
+    metadata: row.metadata !== null && typeof row.metadata === "object" ? (row.metadata as Record<string, unknown>) : {},
+    createdAt: String(row.created_at),
+    read: row.read_at !== null && row.read_at !== undefined,
+  };
+}
+
+/** Bosh sahifa uchun eng yangi bir nechtasi. Xato bo'lsa null (bo'lim «ma'lumot olinmadi» deydi). */
+export async function loadLatestNotifications(session: SupabaseClient, limit: number): Promise<NotificationItem[] | null> {
+  const { data, error } = await session.rpc("notifications_list", { p_limit: limit, p_before: null });
+  if (error) {
+    console.error(`[pilla-web] notifications.latest: ${String(error.code).slice(0, 40)}`);
+    return null;
+  }
+  return ((data ?? []) as Record<string, unknown>[]).map(toItem);
+}
+
 /** Bitta sahifa (eng yangisi birinchi) va keyingi sahifa bor-yo'qligi (`before` — oldingi sahifaning oxirgisi). */
 export async function loadNotifications(session: SupabaseClient, before: string | null): Promise<Loaded<{ items: NotificationItem[]; more: boolean }>> {
   const { data, error } = await session.rpc("notifications_list", { p_limit: NOTIFICATION_LIMITS.pageSize + 1, p_before: before });
@@ -51,14 +72,7 @@ export async function loadNotifications(session: SupabaseClient, before: string 
     ok: true,
     value: {
       more: rows.length > NOTIFICATION_LIMITS.pageSize,
-      items: rows.slice(0, NOTIFICATION_LIMITS.pageSize).map((row) => ({
-        id: String(row.id),
-        kind: String(row.kind),
-        link: isSafeNotificationLink(row.link) ? row.link : null,
-        metadata: row.metadata !== null && typeof row.metadata === "object" ? (row.metadata as Record<string, unknown>) : {},
-        createdAt: String(row.created_at),
-        read: row.read_at !== null && row.read_at !== undefined,
-      })),
+      items: rows.slice(0, NOTIFICATION_LIMITS.pageSize).map(toItem),
     },
   };
 }

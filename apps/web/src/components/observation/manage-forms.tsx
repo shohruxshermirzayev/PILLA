@@ -560,7 +560,7 @@ export function VersionApproveForm({ kind, id }: { kind: "map" | "rubric"; id: s
       onSubmit={(event) => {
         if (!window.confirm(t("approveConfirm"))) event.preventDefault();
       }}
-      className="grid w-full max-w-2xl gap-3 rounded-2xl border border-line bg-surface p-4 sm:p-5"
+      className="grid w-full max-w-2xl gap-3 card p-4 sm:p-5"
     >
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="id" value={id} />

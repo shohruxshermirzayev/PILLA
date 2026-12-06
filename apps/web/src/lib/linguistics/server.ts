@@ -752,3 +752,38 @@ export async function loadAdminOverview(session: SupabaseClient): Promise<Loaded
     },
   };
 }
+
+export type RevisionKind = "lecture" | "exercise" | "essay_task";
+
+/** Kontentning oldingi versiyasi (`lg_revision_history`): to'liq mazmun, keyingi versiyada o'zgargan maydonlar, kim va qachon. */
+export interface RevisionEntry {
+  revision: number;
+  content: Record<string, unknown>;
+  changed: string[];
+  editedAt: string;
+  editedBy: string | null;
+  expertReviewedAt: string | null;
+  expertName: string | null;
+  replacedAt: string;
+  replacedBy: string | null;
+}
+
+/** Tarix — faqat Admin va biriktirilgan Expert (baza tekshiradi). */
+export async function loadRevisionHistory(session: SupabaseClient, kind: RevisionKind, id: string): Promise<Loaded<RevisionEntry[]>> {
+  const { data, error } = await session.rpc("lg_revision_history", { p_kind: kind, p_id: id });
+  if (error) return failed("revisions", error);
+  return {
+    ok: true,
+    value: ((data ?? []) as Record<string, unknown>[]).map((row) => ({
+      revision: Number(row.revision),
+      content: row.content && typeof row.content === "object" ? (row.content as Record<string, unknown>) : {},
+      changed: Array.isArray(row.changed) ? row.changed.filter((key): key is string => typeof key === "string") : [],
+      editedAt: String(row.edited_at),
+      editedBy: str(row.edited_by_name),
+      expertReviewedAt: str(row.expert_reviewed_at),
+      expertName: str(row.expert_name),
+      replacedAt: String(row.replaced_at),
+      replacedBy: str(row.replaced_by_name),
+    })),
+  };
+}

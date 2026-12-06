@@ -600,7 +600,7 @@ export function FilesSection({ view }: { view: WorkspaceView }) {
       ) : (
         <ul className="grid gap-3">
           {ws.files.map((file) => (
-            <li key={file.id} className="grid gap-3 rounded-2xl border border-line bg-surface p-4">
+            <li key={file.id} className="grid gap-3 card p-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <FileLink file={file} />
                 <span className="text-sm text-muted">

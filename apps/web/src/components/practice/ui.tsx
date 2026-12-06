@@ -122,7 +122,7 @@ export function Empty({ children }: { children: ReactNode }) {
 /** Ish elementi kartochkasi: sarlavha qatori (sarlavha + holat), meta, ichki qism. */
 export function ItemCard({ id, title, badge, meta, children }: { id?: string; title: ReactNode; badge?: ReactNode; meta?: ReactNode; children?: ReactNode }) {
   return (
-    <li id={id} className="scroll-mt-24 rounded-2xl border border-line bg-surface p-5">
+    <li id={id} className="scroll-mt-24 card p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h3 className="min-w-0 text-lg font-semibold break-words">{title}</h3>
         {badge}

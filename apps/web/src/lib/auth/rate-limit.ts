@@ -37,6 +37,13 @@ export const RATE_LIMITS = {
   recoverAccount: { name: "recover:account", windowSeconds: 60 * 60, limit: 10 },
   /** Bitta manzildan barcha tiklash urinishlari. */
   recoverIp: { name: "recover:ip", windowSeconds: 60 * 60, limit: 30 },
+  /**
+   * Bitta manzildan ro'yxatdan o'tish email kodi so'rash. Bitta email uchun alohida chegara bazada (60 soniya, soatiga 5):
+   * bu chegara boshqa-boshqa manzillarga xat yog'dirishni (pochta serverimiz obro'si, xarajat) cheklaydi.
+   */
+  signupEmailIp: { name: "signup-email:ip", windowSeconds: 60 * 60, limit: 20 },
+  /** Bitta manzildan email kodini tekshirish. Bitta kod 5 urinishdan keyin bazada yopiladi; bu — ko'p emailga terib ko'rishdan. */
+  signupVerifyIp: { name: "signup-verify:ip", windowSeconds: 15 * 60, limit: 30 },
   /** Kirgan foydalanuvchi parolni o'zgartirayotganda noto'g'ri joriy parol (o'g'irlangan seans bilan terib topishdan). */
   changePasswordAccount: { name: "change-password:account", windowSeconds: 15 * 60, limit: 5 },
 } as const satisfies Record<string, RateLimitRule>;

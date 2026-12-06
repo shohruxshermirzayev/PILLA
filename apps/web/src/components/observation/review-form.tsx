@@ -65,7 +65,7 @@ export function ReviewForm({ submissionId, rubric }: { submissionId: string; rub
       <input type="hidden" name="locale" value={locale} />
 
       {rubric.criteria.map((criterion) => (
-        <fieldset key={criterion.code} className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
+        <fieldset key={criterion.code} className="card p-4 sm:p-5">
           <input type="hidden" name="criterion" value={criterion.code} />
           <legend className="sr-only">{pickText(criterion.title, locale)}</legend>
           <div className="flex flex-wrap items-baseline justify-between gap-2">

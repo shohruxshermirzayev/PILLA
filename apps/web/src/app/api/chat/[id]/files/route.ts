@@ -8,6 +8,7 @@ import { isSameOrigin, json, NO_STORE } from "@/lib/observation/http";
 import { cleanFileName, extensionForMime, mimeForFileName } from "@/lib/practice/shared";
 import { inspectUpload, removeUnattached, uploadObject } from "@/lib/practice/storage";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { prepareUpload } from "@/lib/files/image-metadata";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
 type Context = { params: Promise<{ id: string }> };
@@ -69,8 +70,12 @@ export async function POST(request: NextRequest, { params }: Context): Promise<R
     }
 
     const path = `${id}/${randomUUID()}.${ext}`;
-    const inspected = inspectUpload(ext, length);
-    const uploaded = await uploadObject(path, request.body.pipeThrough(inspected.stream), contentType, length, request.signal, CHAT_BUCKET);
+    // Rasm: metama'lumot (GPS joylashuv, qurilma, muallif) olib tashlanadi; hajm va xesh — tozalangan fayl bo'yicha.
+    const prepared = await prepareUpload(ext, request.body, length);
+    if (prepared === "tooLarge") return json({ error: "tooLarge" }, 413);
+    if (!prepared) return request.signal.aborted ? json({ error: "cancelled" }, 499) : json({ error: "type" }, 415);
+    const inspected = inspectUpload(ext, prepared.size);
+    const uploaded = await uploadObject(path, prepared.body.pipeThrough(inspected.stream), contentType, prepared.size, request.signal, CHAT_BUCKET);
     if (uploaded === "aborted" || request.signal.aborted) {
       await removeUnattached([path], CHAT_BUCKET);
       return json({ error: "cancelled" }, 499);
@@ -85,7 +90,7 @@ export async function POST(request: NextRequest, { params }: Context): Promise<R
       p_name: name,
       p_sha256: inspected.digest(),
       p_mime: contentType,
-      p_size: length,
+      p_size: prepared.size,
       p_client: client.toLowerCase(),
       p_body: body,
     });

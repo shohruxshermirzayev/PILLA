@@ -9,6 +9,11 @@ import { type FormState, formText, stateFromFailure } from "@/lib/auth/form-stat
 import { createRateLimiter } from "@/lib/auth/rate-limit";
 import { registerAccount } from "@/lib/auth/register";
 import { REGISTRATION_FIELDS, type RegistrationField } from "@/lib/auth/registration-schema";
+import { SIGNUP_TICKET_MAX_AGE_SECONDS, signupTicketCookie } from "@/lib/auth/signup-cookie";
+import { parseSignupEmail, requestSignupCode, verifySignupCode } from "@/lib/auth/signup-email";
+import type { SignupField, SignupState } from "@/lib/auth/signup-state";
+import { createMailer, mailConfigured } from "@/lib/email/mailer";
+import { composeSignupMail } from "@/lib/email/signup-mail";
 import { clientIpFromHeaders } from "@/lib/auth/request";
 import type { AuthFailure } from "@/lib/auth/result";
 import { RECOVER_FIELDS, type RecoverField, recoverPassword } from "@/lib/auth/recover";
@@ -46,39 +51,105 @@ function withTakenFields(failure: AuthFailure<RegistrationField>): AuthFailure<R
   return field ? { ok: false, code: "INVALID_INPUT", fields: { [field]: "taken" } } : failure;
 }
 
-export async function registerAction(
-  previous: FormState<RegistrationField>,
-  formData: FormData,
-): Promise<FormState<RegistrationField>> {
+/**
+ * Ro'yxatdan o'tish: bitta amal, bosqich `intent` bilan (email → kod → ma'lumotlar; `src/lib/auth/signup-state.ts`).
+ * Pochta serveri sozlanmagan muhitda kod qadami o'tkazib yuboriladi va email tasdiqlanmagan holda yoziladi (avvalgidek).
+ */
+export async function signupAction(previous: SignupState, formData: FormData): Promise<SignupState> {
+  const intent = formText(formData, "intent");
   const locale = localeFrom(formData);
+  const email = formText(formData, "email");
+  const next = (state: Omit<SignupState, "attempt">): SignupState => ({ attempt: previous.attempt + 1, ...state });
+
+  try {
+    if (intent === "change") {
+      (await cookies()).delete(signupTicketCookie().name);
+      return next({ stage: "email", values: { email } });
+    }
+
+    if (intent === "request" || intent === "resend") {
+      const back = intent === "resend" ? "code" : "email";
+      if (!mailConfigured()) {
+        const parsed = parseSignupEmail(email);
+        if (!parsed.ok) return next({ ...stateFromFailure(previous, parsed, { email }), stage: "email" });
+        return next({ stage: "details", email: parsed.value, verified: false });
+      }
+      const admin = createSupabaseAdminClient();
+      const result = await requestSignupCode(
+        {
+          admin,
+          limiter: createRateLimiter(admin),
+          clientIp: clientIpFromHeaders(await headers()),
+          mailer: createMailer(),
+          compose: (kind, data) => composeSignupMail(locale, kind, data),
+        },
+        { email },
+      );
+      if (!result.ok) return { ...stateFromFailure(previous, result, { email }), stage: back, email: back === "code" ? email : undefined };
+      return next({ stage: "code", email: result.value.email, resent: intent === "resend" });
+    }
+
+    if (intent === "verify") {
+      const admin = createSupabaseAdminClient();
+      const result = await verifySignupCode(
+        { admin, limiter: createRateLimiter(admin), clientIp: clientIpFromHeaders(await headers()) },
+        { email, code: formText(formData, "code") },
+      );
+      if (!result.ok) return { ...stateFromFailure(previous, result, {}), stage: "code", email };
+      const cookie = signupTicketCookie();
+      (await cookies()).set(cookie.name, result.value.ticket, { ...cookie, maxAge: SIGNUP_TICKET_MAX_AGE_SECONDS });
+      return next({ stage: "details", email, verified: true });
+    }
+  } catch (error) {
+    const state = unavailable(previous, { email }, error);
+    return { ...state, stage: intent === "verify" || intent === "resend" ? "code" : "email", email };
+  }
+
+  return submitRegistration(previous, formData, locale);
+}
+
+async function submitRegistration(previous: SignupState, formData: FormData, locale: Locale): Promise<SignupState> {
   const raw: Record<string, string> = Object.fromEntries(REGISTRATION_FIELDS.map((field) => [field, formText(formData, field)]));
   // Muassasa ro'yxatdan tanlanadi; "boshqa" tanlansa yoki ro'yxat yuklanmagan bo'lsa nomi yoziladi.
   const choice = formText(formData, "institution");
   raw.institutionId = choice === "other" ? "" : choice;
   raw.institutionOther = choice === "" || choice === "other" ? formText(formData, "institutionOther") : "";
   raw.locale = locale;
+  const shown = { email: raw.email, verified: formText(formData, "verified") === "1" };
 
   // Xatodan keyin forma qayta to'ldiriladi — parollardan tashqari.
-  const values: Partial<Record<RegistrationField, string>> = Object.fromEntries(
+  const values: Partial<Record<SignupField, string>> = Object.fromEntries(
     Object.entries(raw).filter(([field]) => field !== "password" && field !== "passwordConfirm"),
   );
   values.institutionId = choice;
 
   const clientIp = clientIpFromHeaders(await headers());
+  const cookieStore = await cookies();
+  const ticketCookie = signupTicketCookie();
   let username: string;
   try {
+    // Pochta sozlangan muhitda ariza faqat tasdiqlangan email chiptasi bilan qabul qilinadi.
+    const verification = mailConfigured();
+    const ticket = verification ? (cookieStore.get(ticketCookie.name)?.value ?? "") : null;
+    if (ticket === "") return { attempt: previous.attempt + 1, stage: "email", code: "EMAIL_NOT_VERIFIED", values: { email: raw.email } };
     const admin = createSupabaseAdminClient();
-    const result = await registerAccount({ admin, limiter: createRateLimiter(admin), clientIp }, raw);
-    if (!result.ok) return stateFromFailure(previous, withTakenFields(result), values);
+    const result = await registerAccount({ admin, limiter: createRateLimiter(admin), clientIp }, raw, ticket);
+    if (!result.ok) {
+      if (result.code === "EMAIL_NOT_VERIFIED") {
+        cookieStore.delete(ticketCookie.name);
+        return { attempt: previous.attempt + 1, stage: "email", code: "EMAIL_NOT_VERIFIED", values: { email: raw.email } };
+      }
+      return { ...stateFromFailure(previous, withTakenFields(result), values), stage: "details", ...shown };
+    }
     username = result.value.username;
   } catch (error) {
-    return unavailable(previous, values, error);
+    return { ...unavailable(previous, values, error), stage: "details", ...shown };
   }
+  cookieStore.delete(ticketCookie.name);
 
   // Ariza qabul qilindi: foydalanuvchi darhol tizimga kiradi va ariza holatini ko'radi.
   let signedIn = false;
   try {
-    const cookieStore = await cookies();
     const admin = createSupabaseAdminClient();
     const result = await signInWithUsername(
       { session: createSupabaseServerClient(cookieStore), limiter: createRateLimiter(admin), clientIp },

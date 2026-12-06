@@ -44,7 +44,7 @@ async function Institutions({ params }: { params: PageProps<"/[locale]/admin/ins
       </h1>
       <p className="mt-2 max-w-2xl text-muted">{t("intro")}</p>
 
-      <section aria-labelledby="institution-new" className="mt-8 rounded-2xl border border-line bg-surface p-5 sm:p-6">
+      <section aria-labelledby="institution-new" className="mt-8 card p-5 sm:p-6">
         <h2 id="institution-new" className="font-serif text-xl font-medium">
           {t("new")}
         </h2>
@@ -57,7 +57,7 @@ async function Institutions({ params }: { params: PageProps<"/[locale]/admin/ins
       {rows.length === 0 ? (
         <p className="mt-4 rounded-2xl border border-dashed border-line px-6 py-10 text-center text-muted">{t("empty")}</p>
       ) : (
-        <ul className="mt-4 divide-y divide-line rounded-2xl border border-line bg-surface">
+        <ul className="mt-4 divide-y divide-line card">
           {rows.map((row) => (
             <li key={row.id} className="grid gap-3 px-5 py-4 sm:grid-cols-[1fr_auto] sm:items-start sm:px-6">
               <div className="min-w-0">

@@ -75,7 +75,7 @@ export interface FakeAdminOptions {
   deleteUser?: { error: ServiceErrorShape | null };
   updateUserById?: { error: ServiceErrorShape | null };
   /** RPC nomi → javob. */
-  rpc?: Record<string, { data?: unknown; error?: { code?: string; message?: string } | null; status?: number }>;
+  rpc?: Record<string, { data?: unknown; error?: { code?: string; message?: string; hint?: string } | null; status?: number }>;
 }
 
 /** Maxfiy kalitli mijozning ro'yxatdan o'tishda ishlatiladigan qismi; chaqiruvlarni yozib boradi. */

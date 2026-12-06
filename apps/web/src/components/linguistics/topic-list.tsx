@@ -8,7 +8,7 @@ export async function TopicList({ topics }: { topics: Topic[] }) {
   return (
     <ol className="mt-4 grid gap-3">
       {topics.map((topic, index) => (
-        <li key={topic.lectureId} className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
+        <li key={topic.lectureId} className="card p-4 sm:p-5">
           <div className="flex items-start gap-4">
             <span
               aria-hidden="true"

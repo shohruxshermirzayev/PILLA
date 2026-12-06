@@ -10,6 +10,7 @@ export interface FormState<Field extends string = string> {
   code?: AuthErrorCode;
   fields?: Partial<Record<Field, string>>;
   retryAfterSeconds?: number;
+  attemptsLeft?: number;
   values?: Partial<Record<Field, string>>;
 }
 
@@ -31,6 +32,7 @@ export function stateFromFailure<Field extends string>(
     code: failure.code,
     fields: failure.fields,
     retryAfterSeconds: failure.retryAfterSeconds,
+    attemptsLeft: failure.attemptsLeft,
     values,
   };
 }

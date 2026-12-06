@@ -48,6 +48,19 @@ describe('admin_overview', () => {
     expect(JSON.stringify(v)).not.toMatch(/username|phone|first_name/);
   });
 
+  it("14 kunlik faollik Toshkent sanasi bo'yicha: seans vaqt mintaqasidan qat'i nazar oxirgi kun — Toshkentdagi bugun (20261207180000)", async () => {
+    const admin = await member('admin');
+    await db.query("insert into public.audit_logs (actor_id, action) values ($1, 'test.event')", [admin]);
+    const [today] = await db.query<{ d: string }>("select ((now() at time zone 'Asia/Tashkent')::date)::text as d");
+    // UTC−12 va UTC+14: kunning istalgan soatida ulardan kamida biri Toshkentdan boshqa sanada bo'ladi.
+    for (const zone of ['Etc/GMT+12', 'Pacific/Kiritimati']) {
+      await db.query(`set local timezone = '${zone}'`);
+      const v = await overview(admin);
+      expect(v.activity_14d.at(-1).day, zone).toBe(today!.d);
+      expect(v.activity_14d.at(-1).events, zone).toBeGreaterThanOrEqual(1);
+    }
+  });
+
   it('talaba, Expert va anonim foydalanuvchi uchun yopiq', async () => {
     for (const role of ['student', 'expert', null]) {
       const id = await member(role);

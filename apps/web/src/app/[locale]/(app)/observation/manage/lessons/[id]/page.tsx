@@ -122,7 +122,7 @@ async function EditLesson({
         </section>
 
         <div className="grid gap-8">
-          <section aria-labelledby="po-lesson-media" className="grid gap-5 rounded-2xl border border-line bg-surface p-4 sm:p-5">
+          <section aria-labelledby="po-lesson-media" className="grid gap-5 card p-4 sm:p-5">
             <h2 id="po-lesson-media" className="font-serif text-xl font-medium">
               {t("manage.mediaTitle")}
             </h2>
@@ -161,7 +161,7 @@ async function EditLesson({
             )}
           </section>
 
-          <section aria-labelledby="po-lesson-publish" className="grid gap-4 rounded-2xl border border-line bg-surface p-4 sm:p-5">
+          <section aria-labelledby="po-lesson-publish" className="grid gap-4 card p-4 sm:p-5">
             <h2 id="po-lesson-publish" className="font-serif text-xl font-medium">
               {t("manage.publishTitle")}
             </h2>

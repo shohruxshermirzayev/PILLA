@@ -59,7 +59,7 @@ async function Home({ params, searchParams }: { params: PageProps<"/[locale]/int
       ) : (
         <ul className="mt-10 grid gap-4">
           {lessons.map((lesson) => (
-            <li key={lesson.id} className="rounded-2xl border border-line bg-surface p-5">
+            <li key={lesson.id} className="card p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <h2 className="text-lg font-semibold">
                   <Link href={`/integration/${lesson.id}`} className="underline-offset-4 hover:underline">

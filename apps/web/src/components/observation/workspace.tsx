@@ -383,8 +383,8 @@ export function Workspace({
   const markers = useMemo(() => notes.map((note) => ({ id: note.id, at: note.atSeconds, label: note.body.slice(0, 80) })), [notes]);
 
   return (
-    // scroll-mt: Tab bilan o'tilganda fokuslangan element sayt sarlavhasi va saqlash paneli ostida qolmasin (WCAG 2.4.11).
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] lg:items-start [&_:is(a,button,input,select,summary,textarea)]:scroll-mt-36">
+    // scroll-mt: sarlavhani html scroll-padding-top hisobga oladi (--header-h); bu qo'shimcha — saqlash paneli balandligi (WCAG 2.4.11).
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] lg:items-start [&_:is(a,button,input,select,summary,textarea)]:scroll-mt-20">
       <div className="grid gap-4 lg:sticky lg:top-20">
         {videoSrc ? (
           <div className="grid gap-1.5">
@@ -413,7 +413,7 @@ export function Workspace({
       </div>
 
       <div className="grid gap-4">
-        <div className="sticky top-16 z-20 -mx-4 border-b border-line bg-bg/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border sm:px-5">
+        <div className="sticky top-(--header-h) z-20 -mx-4 border-b border-line bg-bg/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border sm:px-5">
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <div className="min-w-0">
               <p className="text-[0.95rem] font-medium">{t("progress", { done: complete, total: map.sections.length })}</p>
@@ -489,7 +489,7 @@ export function Workspace({
         />
 
         {editable && (
-          <section aria-labelledby="po-submit-title" className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
+          <section aria-labelledby="po-submit-title" className="card p-4 sm:p-5">
             <h2 id="po-submit-title" className="font-serif text-xl font-medium">
               {t("submitTitle")}
             </h2>

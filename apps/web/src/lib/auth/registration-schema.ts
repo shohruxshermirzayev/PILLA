@@ -48,6 +48,16 @@ const courseYearFromForm = (value: unknown) => {
   return /^\d+$/.test(trimmed) ? Number(trimmed) : Number.NaN;
 };
 
+
+/** Haqiqiy email manzili: kichik harfga keltiriladi, ≤ 254 belgi; texnik manzillar domeni emas (D-45). */
+export const emailAddress = z
+  .string({ error: "invalid" })
+  .trim()
+  .toLowerCase()
+  .max(254, { error: "too_long" })
+  .pipe(z.email({ error: "invalid" }))
+  .refine((value) => !value.endsWith(`@${AUTH_IDENTIFIER_DOMAIN}`), { error: "invalid" });
+
 const registrationSchema = z.object({
   username: z
     .string({ error: "required" })
@@ -92,18 +102,7 @@ const registrationSchema = z.object({
   ),
   birthDate: z.preprocess(blankToUndefined, z.iso.date({ error: "invalid" }).optional()),
   birthPlace: optionalText(2, 200),
-  email: z.preprocess(
-    blankToUndefined,
-    z
-      .string({ error: "invalid" })
-      .trim()
-      .toLowerCase()
-      .max(254, { error: "too_long" })
-      .pipe(z.email({ error: "invalid" }))
-      // Texnik manzillar domeni haqiqiy email bo'la olmaydi (D-45).
-      .refine((value) => !value.endsWith(`@${AUTH_IDENTIFIER_DOMAIN}`), { error: "invalid" })
-      .optional(),
-  ),
+  email: z.preprocess(blankToUndefined, emailAddress.optional()),
   locale: z.enum(LOCALES, { error: "invalid" }),
 });
 

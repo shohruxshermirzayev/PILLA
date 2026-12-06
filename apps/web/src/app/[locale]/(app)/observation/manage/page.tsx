@@ -85,7 +85,7 @@ async function Manage({ params }: { params: PageProps<"/[locale]/observation/man
 
       {orphans.ok && (
         // TD-7: biriktirilmay qolgan fayllar (faqat Admin). Tozalash — tugma bilan, avtomatik emas.
-        <section aria-labelledby="po-manage-orphans" className="mt-8 rounded-2xl border border-line bg-surface p-4 sm:p-5">
+        <section aria-labelledby="po-manage-orphans" className="mt-8 card p-4 sm:p-5">
           <h2 id="po-manage-orphans" className="font-serif text-xl font-medium">
             {t("manage.orphans.title")}
           </h2>
@@ -103,7 +103,7 @@ async function Manage({ params }: { params: PageProps<"/[locale]/observation/man
             <EmptyState>{t("manage.empty")}</EmptyState>
           </div>
         ) : (
-          <ul className="mt-3 divide-y divide-line rounded-2xl border border-line bg-surface">
+          <ul className="mt-3 divide-y divide-line card">
             {lessons.value.map((lesson) => (
               <li key={lesson.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
                 <div className="min-w-0">

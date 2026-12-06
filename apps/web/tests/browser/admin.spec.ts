@@ -2,6 +2,7 @@ import { totp } from "@pilla/supabase/test-support/api";
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import uz from "../../messages/uz.json";
 import { TestAccounts } from "./support/accounts";
+import { confirmEmail } from "./support/signup";
 import { expectNoAxeViolations, expectNoHorizontalScroll } from "./support/axe";
 
 /**
@@ -48,6 +49,7 @@ async function registerStudent(browser: Browser, label: string): Promise<{ page:
   const page = await (await browser.newContext()).newPage();
   const username = accounts.username(label);
   await page.goto("/uz/register");
+  await confirmEmail(page, accounts.email(label));
   await page.getByLabel(f.username.label, { exact: true }).fill(username);
   await page.getByLabel(f.password.label, { exact: true }).fill(accounts.password);
   await page.getByLabel(f.passwordConfirm.label, { exact: true }).fill(accounts.password);
