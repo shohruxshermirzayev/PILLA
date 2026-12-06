@@ -203,6 +203,8 @@ describe('L-1 yozma javoblar', () => {
         .query<{ name: string }>(
           `select n.nspname || '.' || p.proname as name from pg_proc p join pg_namespace n on n.oid = p.pronamespace
             where n.nspname in ('public', 'private') and (p.proname like 'lg_%essay%' or p.proname = 'lg_word_count')
+              -- keyingi migratsiyaniki (20261210100000, D-76) — bu rollback doirasiga kirmaydi
+              and p.proname <> 'lg_delete_essay_task'
            union all select 'table:' || c.relname from pg_class c where c.relname in ('lg_essays', 'lg_essay_tasks') and c.relkind = 'r'
            order by 1`,
         )
