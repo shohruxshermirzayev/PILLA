@@ -112,9 +112,11 @@ const EXPECTED_FUNCTION_GRANTS = [
   'anon: health()',
   // Admin portfoliosining ochiq sahifasi: faqat e'lon qilingan yutuqlar, xavfsiz ustunlar.
   'anon: published_portfolio_achievements()',
+  'authenticated: admin_analytics(date, date, text, jsonb)',
   'authenticated: admin_create_account(uuid, text, text, text, text, text, text, text)',
   'authenticated: admin_end_user_sessions(uuid)',
   'authenticated: admin_overview()',
+  'authenticated: admin_set_test_account(uuid, boolean)',
   'authenticated: anonymize_profile(uuid)',
   'authenticated: assign_expert(uuid, uuid, text, text)',
   'authenticated: can_manage_users()',
@@ -600,6 +602,8 @@ describe('standart himoya: RLS va ruxsatlar', () => {
        where n.nspname = 'private' and c.relkind in ('r', 'p') order by 1`,
     );
     expect(tables).toEqual([
+      { table_name: 'analytics_activity_days', rls: true },
+      { table_name: 'analytics_rollup_state', rls: true },
       { table_name: 'ch_uploads', rls: true },
       { table_name: 'email_tokens', rls: true },
       { table_name: 'known_devices', rls: true },

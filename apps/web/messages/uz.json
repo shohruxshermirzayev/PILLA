@@ -494,7 +494,7 @@
       "registrations": "Arizalar",
       "users": "Foydalanuvchilar",
       "portfolio": "Portfolio",
-      "overview": "Umumiy koʻrinish",
+      "overview": "Statistika va analitika",
       "institutions": "Muassasalar",
       "audit": "Audit jurnali",
       "messages": "Xabarlar"
@@ -587,7 +587,10 @@
           "recoverLink": "Parol oʻrnatish sahifasi",
           "another": "Yana hisob ochish"
         }
-      }
+      },
+      "markTest": "Sinov hisobi deb belgilash",
+      "unmarkTest": "Sinov belgisini olib tashlash",
+      "testBadge": "Sinov hisobi — statistikaga kirmaydi"
     },
     "statuses": {
       "pending": "Koʻrib chiqilmoqda",
@@ -607,24 +610,8 @@
       "assignmentFailed": "Biriktirib boʻlmadi: foydalanuvchi faol ekspert emas yoki bu biriktirish allaqachon bor."
     },
     "overview": {
-      "title": "Umumiy koʻrinish",
-      "generated": "Holat: {time}",
-      "usersTitle": "Foydalanuvchilar",
-      "activeUsers": "Faol foydalanuvchilar",
-      "testAccounts": "Sinov hisoblari: {count}",
-      "pending": "Koʻrib chiqilishi kerak",
-      "pendingHint": "Arizalar va qoʻshimcha maʼlumot kutilayotganlar",
-      "new7d": "Soʻnggi 7 kunda roʻyxatdan oʻtgan",
-      "active7d": "Soʻnggi 7 kunda faol",
-      "active7dHint": "Kamida bitta amal bajargan foydalanuvchilar",
-      "roles": "Talabalar: {students} · Expert: {experts} · Admin: {admins} · Bloklangan: {blocked}",
-      "activityTitle": "Soʻnggi 14 kun faolligi",
-      "activityHint": "Kunlik amallar soni (audit jurnali boʻyicha).",
-      "activityTable": "Kunlar boʻyicha jadval",
-      "day": "Kun",
-      "events": "Amallar",
-      "actors": "Foydalanuvchilar",
-      "modulesTitle": "Modullar",
+      "title": "Statistika va analitika",
+      "modulesTitle": "Modullarning hozirgi holati",
       "openModule": "Modulni ochish",
       "modules": {
         "observation": "P — Pedagogik kuzatuv",
@@ -660,10 +647,6 @@
         "messages7d": "Soʻnggi 7 kundagi xabarlar"
       },
       "paymentsNote": "Toʻlovlar: faqat haqiqiy toʻlangan buyurtmalar hisoblanadi; sinov rejimidagilar alohida koʻrsatiladi.",
-      "institutionsTitle": "Talabalar soni boʻyicha muassasalar (top 10)",
-      "institutionsEmpty": "Muassasaga biriktirilgan faol talaba hali yoʻq.",
-      "institution": "Muassasa",
-      "students": "Faol talabalar",
       "ai": {
         "title": "AI xizmati",
         "states": {
@@ -677,7 +660,8 @@
         "draftOff": "Faqat ekspert tasdiqlagan promptlar ishlatiladi.",
         "authMissing": "Ichki imzo siri xizmatda sozlanmagan — mentor soʻrovlari yopiq.",
         "note": "Holat tekshiruvi provayderga soʻrov yubormaydi va pul sarflamaydi. Kalitlar koʻrsatilmaydi."
-      }
+      },
+      "modulesIntro": "Holatlar boʻyicha jami sonlar, tanlangan davrdan qatʼi nazar. Batafsil koʻrish uchun modulni oching."
     },
     "audit": {
       "title": "Audit jurnali",
@@ -720,6 +704,181 @@
         "invalid": "Oʻzbekcha nom majburiy (2–200 belgi), boshqa tillar — 200 belgigacha.",
         "notFound": "Muassasa topilmadi yoki sizda ruxsat yoʻq.",
         "failed": "Saqlab boʻlmadi. Birozdan keyin qayta urinib koʻring."
+      }
+    },
+    "analytics": {
+      "title": "Statistika va analitika",
+      "periodLine": "Davr: {period}. Boʻlak: {bucket}.",
+      "sourceLine": "Manba: PILLA bazasidagi haqiqiy hisoblar. Oʻchirilgan, rad etilgan va sinov hisoblari hisobga olinmaydi (chiqarilgan sinov hisoblari: {excluded}). Hosil qilindi: {generated}.",
+      "source": "PILLA bazasi — haqiqiy hisoblar, sinov hisoblarisiz",
+      "table": "Jadval koʻrinishi",
+      "actions": {
+        "label": "Hisobot amallari",
+        "present": "Taqdimot rejimi",
+        "report": "Chop etish / PDF",
+        "csv": "CSV yuklab olish",
+        "xlsx": "Excel yuklab olish"
+      },
+      "filters": {
+        "label": "Filtrlar",
+        "period": "Davr",
+        "from": "Boshlanish sanasi",
+        "to": "Tugash sanasi",
+        "bucket": "Boʻlak",
+        "module": "Modul",
+        "institution": "Muassasa",
+        "faculty": "Fakultet",
+        "specialization": "Mutaxassislik",
+        "group": "Guruh",
+        "course": "Kurs",
+        "studyForm": "Taʼlim shakli",
+        "all": "Hammasi",
+        "apply": "Qoʻllash",
+        "reset": "Tozalash",
+        "customHint": "Sanalar faqat «Oʻz davri» tanlanganda ishlatiladi."
+      },
+      "presets": {
+        "7d": "Soʻnggi 7 kun",
+        "30d": "Soʻnggi 30 kun",
+        "90d": "Soʻnggi 90 kun",
+        "365d": "Soʻnggi 12 oy",
+        "all": "Butun davr",
+        "custom": "Oʻz davri"
+      },
+      "buckets": {
+        "auto": "Avtomatik",
+        "day": "kun",
+        "week": "hafta",
+        "month": "oy",
+        "year": "yil"
+      },
+      "modules": {
+        "observation": "P — Pedagogik kuzatuv",
+        "integration": "I — Integratsiyalashgan darslar",
+        "linguistics": "L-1 — Ona tili",
+        "projects": "L-2 — Loyihalar",
+        "practice": "A — Amaliyot"
+      },
+      "kpi": {
+        "total": "Jami foydalanuvchilar",
+        "totalHint": "Shundan faol hisoblar: {active}",
+        "newInPeriod": "Davrda qoʻshilgan",
+        "activeInPeriod": "Davrda faol",
+        "activeHint": "Kamida bir marta kirgan yoki amal bajargan",
+        "inactiveInPeriod": "Davrda nofaol",
+        "inactiveHint": "Davrda kirmagan va amal bajarmagan hisoblar",
+        "newToday": "Bugun qoʻshilgan",
+        "new7d": "Soʻnggi 7 kunda",
+        "new30d": "Soʻnggi 30 kunda",
+        "activeAccounts": "Faol hisoblar"
+      },
+      "series": {
+        "new": "Yangi foydalanuvchilar",
+        "total": "Jami foydalanuvchilar",
+        "active": "Faol foydalanuvchilar",
+        "allModules": "Barcha modullar"
+      },
+      "charts": {
+        "registrations": "Roʻyxatdan oʻtish dinamikasi",
+        "registrationsIntro": "Har bir {bucket}da qoʻshilgan yangi foydalanuvchilar soni.",
+        "growth": "Foydalanuvchilar oʻsishi",
+        "growthIntro": "Har bir boʻlak oxiridagi jami foydalanuvchilar soni.",
+        "active": "Faol foydalanuvchilar",
+        "activeIntro": "Har bir {bucket}da kirgan yoki amal bajargan foydalanuvchilar.",
+        "modules": "Modullar boʻyicha faollik",
+        "modulesIntro": "Modullardagi amallar soni: mashqlar, topshiriqlar, kuzatuvlar, loyihalar va hokazo.",
+        "tasks": "Topshiriqlar va testlar",
+        "tasksIntro": "Davrda bajarilgan mashqlar, topshirilgan testlar va topshiriqlar.",
+        "distribution": "Taqsimot",
+        "distributionIntro": "Hozirgi foydalanuvchilar fakultet, mutaxassislik, kurs va taʼlim shakli boʻyicha. Maʼlumoti koʻrsatilmaganlar: {count}.",
+        "portfolio": "Portfolio va loyihalar",
+        "portfolioIntro": "Holatlar boʻyicha jami; «davrda» — tanlangan davrda yaratilganlar."
+      },
+      "tasks": {
+        "exercises": "Bajarilgan mashqlar",
+        "exercisesCorrect": "Toʻgʻri javoblar",
+        "correctShare": "Toʻgʻri javoblar ulushi",
+        "tests": "Topshirilgan testlar",
+        "assignments": "Topshirilgan topshiriqlar",
+        "lectures": "Oʻqilgan maʼruzalar"
+      },
+      "distribution": {
+        "other": "Boshqalar",
+        "empty": "Maʼlumot yoʻq",
+        "courseLabel": "{course}-kurs",
+        "unspecified": "Koʻrsatilmagan"
+      },
+      "portfolio": {
+        "projects": "Loyihalar (holatlar boʻyicha)",
+        "projectsNew": "Davrda yaratilgan loyihalar",
+        "items": "Portfolio ishlari (holatlar boʻyicha)",
+        "itemsNew": "Davrda topshirilgan portfolio ishlari",
+        "competition": "Tanlov ishtirokchilari"
+      },
+      "projectStatuses": {
+        "draft": "Qoralama",
+        "submitted": "Koʻrib chiqishda",
+        "changes_requested": "Tuzatish soʻralgan",
+        "approved": "Tasdiqlangan",
+        "rejected": "Rad etilgan"
+      },
+      "portfolioStatuses": {
+        "draft": "Qoralama",
+        "submitted": "Topshirilgan",
+        "returned": "Qaytarilgan",
+        "accepted": "Qabul qilingan"
+      },
+      "present": {
+        "title": "Taqdimot",
+        "tagline": "Pedagogik amaliyot va taʼlim platformasi",
+        "heading": "PILLA platformasi raqamlarda",
+        "exit": "Taqdimotdan chiqish",
+        "fullscreen": "Toʻliq ekran",
+        "exitFullscreen": "Toʻliq ekrandan chiqish",
+        "students": "Foydalanuvchilar: {count}"
+      },
+      "report": {
+        "title": "Analitika hisoboti",
+        "heading": "PILLA statistika va analitika hisoboti",
+        "back": "Analitikaga qaytish",
+        "print": "Chop etish yoki PDF saqlash",
+        "kpis": "Asosiy koʻrsatkichlar",
+        "footer": "Hisobot PILLA bazasidagi haqiqiy maʼlumotlardan avtomatik tuzildi. Shaxsiy maʼlumotlar kiritilmagan."
+      },
+      "export": {
+        "sheets": {
+          "summary": "Umumiy",
+          "series": "Dinamika",
+          "modules": "Modullar",
+          "distribution": "Taqsimot",
+          "portfolio": "Portfolio"
+        },
+        "columns": {
+          "metric": "Koʻrsatkich",
+          "value": "Qiymat",
+          "start": "Boshlanish",
+          "end": "Tugash",
+          "module": "Modul",
+          "events": "Amallar",
+          "students": "Foydalanuvchilar",
+          "dimension": "Kesim",
+          "group": "Guruh",
+          "users": "Foydalanuvchilar"
+        },
+        "meta": {
+          "generated": "Hosil qilingan",
+          "period": "Davr",
+          "bucket": "Boʻlak",
+          "timezone": "Vaqt mintaqasi",
+          "filters": "Filtrlar",
+          "noFilters": "Filtrsiz",
+          "source": "Manba",
+          "excluded": "Chiqarilgan sinov hisoblari"
+        }
+      },
+      "errors": {
+        "invalid": "Davr yoki filtr notoʻgʻri: sanalarni tekshiring (boshlanish tugashdan oldin, davr 10 yildan oshmasin; kunlik boʻlak — 400 kungacha).",
+        "failed": "Statistikani yuklab boʻlmadi. Sahifani yangilang; takrorlansa, server jurnalini tekshiring."
       }
     }
   },
