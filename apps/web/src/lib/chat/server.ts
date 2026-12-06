@@ -42,7 +42,9 @@ export interface ThreadDetail {
   subject: string;
   status: ChatStatus;
   ownerId: string;
+  /** Familiya va ism (faqat ism qismlari; bo'sh bo'lsa — `ownerUsername` ko'rsatiladi). */
   ownerName: string;
+  ownerUsername: string;
   createdAt: string;
   lastMessageAt: string;
   messages: ChatMessage[];
@@ -188,7 +190,8 @@ export async function loadThread(session: SupabaseClient, id: string): Promise<L
       subject: String(thread.data.subject),
       status: thread.data.status === "closed" ? "closed" : "open",
       ownerId: String(thread.data.owner_id),
-      ownerName: ownerRow ? [ownerRow.last_name, ownerRow.first_name].filter(Boolean).join(" ") || String(ownerRow.username ?? "") : "",
+      ownerName: ownerRow ? [ownerRow.last_name, ownerRow.first_name].filter(Boolean).join(" ") : "",
+      ownerUsername: ownerRow ? String(ownerRow.username ?? "") : "",
       createdAt: String(thread.data.created_at),
       lastMessageAt: String(thread.data.last_message_at),
       truncated,

@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { loadMfaState, mfaSatisfied } from "@/lib/auth/mfa";
 import { EnvironmentError } from "@/lib/env";
 import { localizedName } from "@/lib/institutions";
+import { joinPersonName } from "@/lib/person-name";
 import { isStudyForm, type StudyForm } from "@/lib/study-forms";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -89,7 +90,7 @@ export async function loadApplications(
     return {
       id: String(row.id),
       username: text("username") ?? "",
-      fullName: [text("last_name"), text("first_name"), text("patronymic")].filter(Boolean).join(" "),
+      fullName: joinPersonName([text("last_name"), text("first_name"), text("patronymic")], locale),
       phone: text("phone"),
       email: text("email"),
       institution: (text("institution_id") && names.get(text("institution_id")!)) || text("institution_other"),
