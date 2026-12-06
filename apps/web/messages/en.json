@@ -2076,6 +2076,19 @@
         "answer": "Correct answer",
         "code": "Code"
       }
+    },
+    "open": {
+      "section": "Open section",
+      "topic": "Open topic",
+      "topicNamed": "Open topic: {title}",
+      "task": "Open task",
+      "taskNamed": "Open task: {title}",
+      "review": "Review",
+      "reviewNamed": "Review: {title}",
+      "result": "View result",
+      "resultNamed": "View result: {title}",
+      "edit": "Edit",
+      "editNamed": "Edit: {title}"
     }
   },
   "Projects": {

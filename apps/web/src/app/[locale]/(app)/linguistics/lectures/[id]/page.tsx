@@ -7,7 +7,7 @@ import { LectureBody } from "@/components/linguistics/lecture-body";
 import { ExerciseCard } from "@/components/linguistics/practice";
 import { TestCardView } from "@/components/linguistics/test-card";
 import { MarkTopicButton } from "@/components/linguistics/topic-status";
-import { LinguisticsNav, pageClass, sectionTitleClass, SourceNote, titleClass } from "@/components/linguistics/ui";
+import { BackLink, LinguisticsNav, pageClass, sectionTitleClass, SourceNote, titleClass } from "@/components/linguistics/ui";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { Link } from "@/i18n/navigation";
 import { loadTopicPage, requireLinguisticsUser } from "@/lib/linguistics/server";
@@ -53,9 +53,7 @@ async function LectureView({ params }: { params: PageProps<"/[locale]/linguistic
   return (
     <>
       <LinguisticsNav current={null} canEdit={access.canEdit} />
-      <Link href={`/linguistics/${lecture.section}`} className="text-sm text-muted underline-offset-4 hover:underline">
-        ← {t(`sections.${lecture.section}`)}
-      </Link>
+      <BackLink href={`/linguistics/${lecture.section}`}>{t(`sections.${lecture.section}`)}</BackLink>
       <article className="mt-3 max-w-[70ch]">
         <h1 className={titleClass}>{lecture.title}</h1>
         {topic && <p className="mt-3 text-sm text-muted">{topic.done ? t("topic.statusDone") : t("topic.statusTodo")}</p>}
@@ -113,7 +111,7 @@ async function LectureView({ params }: { params: PageProps<"/[locale]/linguistic
       {(previous || next) && (
         <nav aria-label={t("topic.sequence")} className="mt-10 grid gap-3 sm:grid-cols-2">
           {previous ? (
-            <Link href={`/linguistics/lectures/${previous.lectureId}`} className="rounded-2xl border border-line p-4 hover:border-muted/60">
+            <Link href={`/linguistics/lectures/${previous.lectureId}`} className="cursor-pointer rounded-2xl border border-line bg-surface p-4 transition-[border-color,background-color] duration-150 hover:border-primary hover:bg-surface-2 focus-visible:outline-offset-4">
               <span className="block text-sm text-muted">← {t("topic.previous")}</span>
               <span className="mt-1 block font-medium break-words">{previous.title}</span>
             </Link>
@@ -121,7 +119,7 @@ async function LectureView({ params }: { params: PageProps<"/[locale]/linguistic
             <span />
           )}
           {next && (
-            <Link href={`/linguistics/lectures/${next.lectureId}`} className="rounded-2xl border border-line p-4 text-right hover:border-muted/60">
+            <Link href={`/linguistics/lectures/${next.lectureId}`} className="cursor-pointer rounded-2xl border border-line bg-surface p-4 transition-[border-color,background-color] duration-150 hover:border-primary hover:bg-surface-2 focus-visible:outline-offset-4 text-right">
               <span className="block text-sm text-muted">{t("topic.next")} →</span>
               <span className="mt-1 block font-medium break-words">{next.title}</span>
             </Link>

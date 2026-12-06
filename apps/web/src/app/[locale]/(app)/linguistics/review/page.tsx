@@ -3,7 +3,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/auth/auth-page";
 import { EssayStatusBadge } from "@/components/linguistics/essays";
-import { LinguisticsNav, linkClass, Notice, pageClass, titleClass } from "@/components/linguistics/ui";
+import { LinguisticsNav, Notice, OpenLink, pageClass, titleClass } from "@/components/linguistics/ui";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { Link } from "@/i18n/navigation";
 import { loadEssayQueue } from "@/lib/linguistics/essays";
@@ -71,10 +71,8 @@ async function Queue({ params, searchParams }: { params: PageProps<"/[locale]/li
         <ul className="mt-6 grid gap-3">
           {items.map((item) => (
             <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3">
-              <span className="min-w-0">
-                <Link href={`/linguistics/review/${item.id}`} className={`break-words ${linkClass}`}>
-                  {item.studentName || t("essays.queue.unnamed")}
-                </Link>
+              <span className="min-w-0 flex-1">
+                <span className="font-medium break-words">{item.studentName || t("essays.queue.unnamed")}</span>
                 {item.groupName && <span className="text-sm text-muted"> · {item.groupName}</span>}
                 <span className="mt-0.5 block text-sm break-words text-muted">
                   {item.taskTitle} · {t("essays.attempt", { attempt: item.attempt })} · {t("essays.wordCount", { count: item.wordCount })}
@@ -83,6 +81,11 @@ async function Queue({ params, searchParams }: { params: PageProps<"/[locale]/li
               <span className="flex flex-wrap items-center gap-3 text-sm text-muted">
                 {format.dateTime(new Date(item.reviewedAt ?? item.submittedAt), { dateStyle: "medium", timeStyle: "short" })}
                 <EssayStatusBadge status={item.status} />
+                <OpenLink
+                  href={`/linguistics/review/${item.id}`}
+                  label={t("open.review")}
+                  name={t("open.reviewNamed", { title: `${item.studentName || t("essays.queue.unnamed")} — ${item.taskTitle}` })}
+                />
               </span>
             </li>
           ))}

@@ -2076,6 +2076,19 @@
         "answer": "Тўғри жавоб",
         "code": "Код"
       }
+    },
+    "open": {
+      "section": "Бўлимни очиш",
+      "topic": "Мавзуни очиш",
+      "topicNamed": "Мавзуни очиш: {title}",
+      "task": "Топшириқни очиш",
+      "taskNamed": "Топшириқни очиш: {title}",
+      "review": "Кўриб чиқиш",
+      "reviewNamed": "Кўриб чиқиш: {title}",
+      "result": "Натижани кўриш",
+      "resultNamed": "Натижани кўриш: {title}",
+      "edit": "Таҳрирлаш",
+      "editNamed": "Таҳрирлаш: {title}"
     }
   },
   "Projects": {
