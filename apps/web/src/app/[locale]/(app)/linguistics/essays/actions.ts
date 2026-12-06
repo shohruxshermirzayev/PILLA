@@ -81,7 +81,7 @@ export async function saveEssayTaskAction(previous: EssayActionState, formData: 
   return result;
 }
 
-/** Nashr, arxiv, qoralamaga qaytarish: faqat Admin (javobi bor topshiriq qoralamaga qaytmaydi). */
+/** Qoralama ↔ ekspert ko'rigi — har qanday muharrir; nashr, arxiv, nashrdan olish — faqat Admin (javobi bor topshiriq qoralamaga qaytmaydi). */
 export async function setEssayTaskStatusAction(previous: EssayActionState, formData: FormData): Promise<EssayActionState> {
   const id = formData.get("id");
   const next = formData.get("status");
@@ -92,6 +92,22 @@ export async function setEssayTaskStatusAction(previous: EssayActionState, formD
     refresh();
     return { attempt: previous.attempt + 1, saved: true };
   });
+}
+
+/** Hech qachon nashr qilinmagan, javobsiz qoralamani o'chirish (tarixi ham o'chadi). O'chirilgach — kontent boshqaruviga. */
+export async function deleteEssayTaskAction(previous: EssayActionState, formData: FormData): Promise<EssayActionState> {
+  const locale = localeOf(formData);
+  const id = formData.get("id");
+  if (!isUuid(id)) return { attempt: previous.attempt + 1, error: "invalid" };
+  let deleted = false;
+  const result = await guarded(previous, async () => {
+    const { error } = await (await session()).rpc("lg_delete_essay_task", { p_id: id });
+    if (error) return failure(previous, "task.delete", error);
+    deleted = true;
+    return { attempt: previous.attempt + 1 };
+  });
+  if (deleted) redirect(getPathname({ href: "/linguistics/manage?deleted=1", locale }));
+  return result;
 }
 
 /** Talaba javobi: so'z soni chegarasi shu yerda ham, bazada ham tekshiriladi. */

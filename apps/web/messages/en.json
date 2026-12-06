@@ -1718,19 +1718,6 @@
       "essays": "Written work",
       "review": "Review"
     },
-    "sections": {
-      "alphabet": "Alphabet and writing",
-      "phonetics": "Phonetics",
-      "orthography": "Orthoepy and spelling",
-      "lexicology": "Lexicology and phraseology",
-      "morphemics": "Morphemics",
-      "word_formation": "Word formation",
-      "morphology": "Morphology",
-      "syntax": "Syntax",
-      "punctuation": "Punctuation",
-      "text": "Text and speech culture",
-      "methodology": "Primary teaching methodology"
-    },
     "home": {
       "progress": "{mastered} of {published} exercises mastered",
       "lectures": "{count, plural, one {# lecture} other {# lectures}}",
@@ -1752,7 +1739,8 @@
       "exercisesEmpty": "This section has no exercises yet.",
       "back": "Sections",
       "topicsTitle": "Topics",
-      "testsTitle": "Section tests"
+      "testsTitle": "Section tests",
+      "archivedNote": "This section is archived — students cannot see it."
     },
     "exercise": {
       "difficulty": {
@@ -1807,14 +1795,19 @@
       "status": {
         "draft": "Draft",
         "published": "Published",
-        "archived": "Archived"
+        "archived": "Archived",
+        "review": "In expert review"
       },
       "edit": "Edit",
       "newTest": "New test",
       "tests": "Tests",
       "testsEmpty": "No tests yet.",
       "exerciseCount": "{count, plural, one {# exercise} other {# exercises}}",
-      "unlinked": "Exercises not linked to a topic"
+      "unlinked": "Exercises not linked to a topic",
+      "filterLabel": "Filter by status",
+      "filterAll": "All",
+      "filterEmpty": "No topics or exercises with this status.",
+      "subtopic": "Subtopic"
     },
     "form": {
       "back": "Content management",
@@ -1895,7 +1888,14 @@
       "fillKey": "Answers for the blanks",
       "fillKeyHint": "One line per blank, in order. Separate several correct answers with “/”.",
       "addTopicExercise": "Add an exercise to this topic",
-      "addTopicTest": "Add a test to this topic"
+      "addTopicTest": "Add a test to this topic",
+      "toReview": "Send for expert review",
+      "reviewNote": "\"In expert review\": the content has been sent to an expert and cannot be edited. This is not expert approval — approval is shown by the mark in the \"Expert review\" section. To edit, select \"Return to draft\".",
+      "parent": "Parent topic (optional)",
+      "noParent": "None — top-level topic",
+      "parentHint": "A subtopic is shown under its parent topic. Only top-level topics of this section can be chosen.",
+      "parentHasChildren": "This topic has subtopics, so it cannot be a subtopic itself.",
+      "addSubtopic": "Add subtopic"
     },
     "errors": {
       "unavailable": "The section isn't available right now. Please try again shortly.",
@@ -1933,7 +1933,10 @@
       "code": "The code is invalid or already used: capital Latin letters, digits, “-”, “_” (2–40 characters).",
       "lecture": "The topic was not found or belongs to another section.",
       "shared": "Pre- and post-test questions are not used in other tests. Choose another exercise.",
-      "testAudience": "Pre- and post-tests accept only exercises set to “Tests only”: a student could solve a section exercise in advance and learn its answer."
+      "testAudience": "Pre- and post-tests accept only exercises set to “Tests only”: a student could solve a section exercise in advance and learn its answer.",
+      "parent": "The parent must be a top-level topic in this section. A topic with subtopics cannot be a subtopic.",
+      "children": "This topic has subtopics. Delete them or move them to another topic first.",
+      "sectionArchived": "The section is archived — activate the section first."
     },
     "lecture": {
       "table": "Table",
@@ -2051,7 +2054,8 @@
       "doneNote": "The topic is marked as studied. You can redo its exercises and tests at any time.",
       "sequence": "Topic sequence",
       "previous": "Previous topic",
-      "next": "Next topic"
+      "next": "Next topic",
+      "subtopics": "Subtopics of \"{title}\""
     },
     "monitor": {
       "link": "Monitoring",
@@ -2193,7 +2197,8 @@
         "lecture": "The topic doesn't belong to this section.",
         "title": "The title must be 3–200 characters.",
         "prompt": "The task must be 10–4000 characters.",
-        "criteria": "Requirements must not exceed 4000 characters."
+        "criteria": "Requirements must not exceed 4000 characters.",
+        "sectionArchived": "The section is archived — activate the section first."
       }
     },
     "expertReview": {
@@ -2215,7 +2220,7 @@
     },
     "history": {
       "title": "Edit history",
-      "intro": "When a draft is edited, the full text of the previous version is kept here. Publishing and archiving are not listed — they don't change the text.",
+      "intro": "When a draft is edited, the full text of the previous version is kept here. A draft can be restored to any version. Publishing and archiving are not recorded here — the text does not change.",
       "empty": "Not edited yet — there are no earlier versions.",
       "unavailable": "The history couldn't be loaded. Refresh the page in a moment.",
       "version": "Revision {revision}",
@@ -2229,7 +2234,126 @@
       "fields": {
         "answer": "Correct answer",
         "code": "Code"
+      },
+      "restore": "Restore this version",
+      "restoreConfirmLabel": "Confirm restoring revision {revision}",
+      "restoreConfirm": "The text of revision {revision} will replace the current draft. The current text stays in the history and the expert mark is removed. Restore?",
+      "restoreYes": "Yes, restore",
+      "restoreCancel": "Cancel",
+      "restoring": "Restoring…",
+      "restoreStale": "This content was changed in another window. Refresh the page and try again.",
+      "restoreNotDraft": "Only a draft can be restored. Return the content to draft first.",
+      "restored": "The selected version was restored. The previous text is kept in the history."
+    },
+    "reorder": {
+      "up": "Move \"{title}\" up",
+      "down": "Move \"{title}\" down"
+    },
+    "sectionsAdmin": {
+      "link": "Manage sections",
+      "title": "Manage sections",
+      "intro": "Students see the sections in this order. An archived section is hidden from students; its content is kept. Only an empty section can be deleted.",
+      "new": "New section",
+      "editTitle": "Edit section",
+      "back": "Sections",
+      "saved": "Section saved.",
+      "empty": "No sections yet.",
+      "counts": "topics: {lectures} · exercises: {exercises} · tests: {tests} · written tasks: {essays}",
+      "publishedCount": "published: {count}",
+      "edit": "Edit",
+      "editNamed": "Edit section \"{title}\"",
+      "archive": "Archive",
+      "archiveNamed": "Archive section \"{title}\"",
+      "activate": "Activate",
+      "activateNamed": "Activate section \"{title}\"",
+      "delete": "Delete",
+      "deleteNamed": "Delete section \"{title}\"",
+      "deleteConfirm": "Section \"{title}\" will be deleted permanently. Continue?",
+      "deleteBlocked": "Cannot delete: the section has content. Archive it if it is no longer needed.",
+      "archiveBlocked": "Cannot archive: the section has published content ({count}). Return it to draft first.",
+      "activated": "Section activated.",
+      "archived": "Section archived.",
+      "archivedOption": "{title} (archived)",
+      "status": {
+        "active": "Active",
+        "archived": "Archived"
+      },
+      "languages": {
+        "uz": "Uzbek (Latin)",
+        "uz-Cyrl": "Uzbek (Cyrillic)",
+        "ru": "Russian",
+        "en": "English"
+      },
+      "form": {
+        "code": "Code",
+        "codeHint": "Used in the page address: lowercase Latin letters, digits and \"_\", starting with a letter (2–40 characters). It cannot be changed later.",
+        "codeFixed": "The code does not change — it is used in the page address and in the content.",
+        "position": "Position",
+        "title": "Name",
+        "titleHint": "The Uzbek (Latin) name is required. If a name is missing in another language, the Uzbek one is shown.",
+        "required": "required",
+        "description": "Description (optional)",
+        "descriptionHint": "Shown on the section page under the name. Up to 1000 characters per language.",
+        "save": "Save",
+        "create": "Create section",
+        "saving": "Saving…"
+      },
+      "errors": {
+        "code": "Invalid code: lowercase Latin letters, digits and \"_\", starting with a letter (2–40 characters).",
+        "codeTaken": "This code is taken — choose another one.",
+        "title": "Enter the Uzbek (Latin) name: 2–120 characters. Other languages: up to 120 characters.",
+        "description": "The description must not exceed 1000 characters in any language.",
+        "position": "The position must be between 0 and 999.",
+        "inUse": "The section has content and cannot be deleted. Archive it if it is no longer needed.",
+        "published": "The section has published content — return it to draft first.",
+        "notFound": "Not found or no access.",
+        "invalid": "Invalid data. Check the fields.",
+        "failed": "Not saved. Try again a little later."
       }
+    },
+    "media": {
+      "title": "Images and materials",
+      "openFull": "(open full size)",
+      "filesLabel": "Files to download",
+      "download": "Download",
+      "manageTitle": "Images and files",
+      "manageIntro": "Students see them after the topic text. PNG, JPEG, PDF, DOCX, PPTX or XLSX, up to 10 MB; up to 30 per topic.",
+      "readOnly": "Materials can only be changed while the topic is a draft. Move the topic back to draft first.",
+      "empty": "No images or files yet.",
+      "listLabel": "Topic materials",
+      "file": "File",
+      "fileHint": "Location and device data are removed from images when saved.",
+      "alt": "Image description",
+      "required": "required",
+      "altHint": "Describe what the image shows in a sentence or two so that blind students understand it too. Optional for files.",
+      "upload": "Upload",
+      "uploading": "Uploading…",
+      "uploaded": "Material added.",
+      "name": "Display name",
+      "save": "Save",
+      "cancel": "Cancel",
+      "saved": "Changes saved.",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleteConfirm": "Delete “{name}”? This can't be undone.",
+      "deleted": "Material deleted.",
+      "altMissing": "No description — add one.",
+      "errors": {
+        "notFound": "The topic or material wasn't found, or you don't have permission to change it.",
+        "notDraft": "The topic isn't a draft. Move it back to draft to change materials.",
+        "limit": "This topic has 30 materials, the maximum. Delete one to add another.",
+        "type": "This file type isn't accepted or the file is damaged. Upload PNG, JPEG, PDF, DOCX, PPTX or XLSX.",
+        "size": "The file is larger than 10 MB. Choose a smaller file.",
+        "name": "Check the file name: it can't be empty and its extension must match the file type.",
+        "alt": "Add an image description.",
+        "rateLimited": "Too many uploads. Try again a little later.",
+        "invalid": "The file wasn't accepted. Try uploading it again.",
+        "failed": "The service isn't responding. Try again a little later.",
+        "signedOut": "Your session has ended. Sign in again.",
+        "cancelled": "The upload was interrupted."
+      },
+      "choose": "Choose a file",
+      "noFile": "No file chosen"
     }
   },
   "Projects": {

@@ -5,12 +5,14 @@ import { Suspense } from "react";
 import { FormSkeleton } from "@/components/auth/auth-page";
 import { ExpertReviewPanel } from "@/components/linguistics/expert-review";
 import { RevisionHistory } from "@/components/linguistics/revision-history";
-import { ContentActions, LectureEditor } from "@/components/linguistics/editors";
+import { ContentActions, LectureEditor, ReviewStatusNote } from "@/components/linguistics/editors";
+import { MediaManager } from "@/components/linguistics/media-manager";
 import { LinguisticsNav, linkClass, Notice, pageClass, StatusBadge, titleClass } from "@/components/linguistics/ui";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { Link } from "@/i18n/navigation";
-import { loadLecture, requireLinguisticsUser } from "@/lib/linguistics/server";
-import { isSection, isUuid, PLACEHOLDER_ID } from "@/lib/linguistics/shared";
+import { loadLecture, loadLectureOptions, loadSectionCatalog, requireLinguisticsUser, sectionOptions } from "@/lib/linguistics/server";
+import { loadLectureMedia } from "@/lib/linguistics/media";
+import { isUuid, PLACEHOLDER_ID } from "@/lib/linguistics/shared";
 
 export function generateStaticParams() {
   return [{ id: "new" }, { id: PLACEHOLDER_ID }];
@@ -41,11 +43,23 @@ async function Editor({ params, searchParams }: { params: PageProps<"/[locale]/l
   const search = await searchParams;
   const isNew = id === "new";
   if (!isNew && !isUuid(id)) notFound();
-  const loaded = isNew ? null : await loadLecture(access.session, id);
-  if (loaded && !loaded.ok) return <LinguisticsUnavailable />;
+  const [loaded, options, catalog, media] = await Promise.all([
+    isNew ? null : loadLecture(access.session, id),
+    loadLectureOptions(access.session),
+    loadSectionCatalog(access.session, access.locale),
+    isNew ? [] : loadLectureMedia(access.session, id),
+  ]);
+  if ((loaded && !loaded.ok) || !options.ok || !catalog.ok) return <LinguisticsUnavailable />;
   const lecture = loaded && loaded.ok ? loaded.value : null;
   if (!isNew && !lecture) notFound();
   const readOnly = lecture !== null && lecture.status !== "draft";
+  const sections = sectionOptions(catalog.value);
+  // Yangi mavzu: bo'lim sahifadan berilgan bo'lsa (faol bo'lsa) — o'sha, aks holda birinchi faol bo'lim.
+  const active = sections.filter((section) => section.status === "active");
+  const presetSection = active.find((section) => section.code === search.section)?.code ?? active[0]?.code ?? "";
+  const hasChildren = lecture !== null && options.value.some((option) => option.parentId === lecture.id);
+  // «Kichik mavzu qo'shish» havolasidan: ota mavzu — shu bo'limdagi yuqori darajali mavzu bo'lsa.
+  const presetParent = isNew ? (options.value.find((option) => option.id === search.parent && option.parentId === null && option.section === presetSection)?.id ?? null) : null;
 
   return (
     <>
@@ -59,7 +73,8 @@ async function Editor({ params, searchParams }: { params: PageProps<"/[locale]/l
       </div>
       <div className="mt-6 grid gap-4">
         {search.created === "1" && <Notice>{t("form.created")}</Notice>}
-        {readOnly && <p className="text-muted">{t("form.readonly")}</p>}
+        {search.restored && <Notice>{t("history.restored")}</Notice>}
+        {lecture?.status === "review" ? <ReviewStatusNote /> : readOnly && <p className="text-muted">{t("form.readonly")}</p>}
         {lecture && (
           <p className="flex flex-wrap gap-x-6 gap-y-2">
             <Link href={`/linguistics/lectures/${lecture.id}`} className={linkClass}>
@@ -71,14 +86,22 @@ async function Editor({ params, searchParams }: { params: PageProps<"/[locale]/l
             <Link href={{ pathname: "/linguistics/manage/tests/new", query: { lecture: lecture.id, section: lecture.section } }} className={linkClass}>
               {t("form.addTopicTest")}
             </Link>
+            {lecture.parentId === null && (
+              <Link href={{ pathname: "/linguistics/manage/lectures/new", query: { section: lecture.section, parent: lecture.id } }} className={linkClass}>
+                {t("form.addSubtopic")}
+              </Link>
+            )}
           </p>
         )}
       </div>
       <div className="mt-6">
         <LectureEditor
-          key={lecture ? `${lecture.id}-${lecture.status}` : "new"}
+          key={lecture ? `${lecture.id}-${lecture.status}-${String(search.restored ?? "")}` : "new"}
           locale={access.locale}
           readOnly={readOnly}
+          sections={sections}
+          lectures={options.value}
+          hasChildren={hasChildren}
           values={
             lecture
               ? {
@@ -92,15 +115,21 @@ async function Editor({ params, searchParams }: { params: PageProps<"/[locale]/l
                   sourceType: lecture.sourceType,
                   sourceRef: lecture.sourceRef,
                   code: lecture.code,
+                  parentId: lecture.parentId,
                 }
-              : { section: isSection(search.section) ? search.section : "alphabet", title: "", body: "", position: 0, objective: "", sourceType: "expert", sourceRef: "", code: null }
+              : { section: presetSection, title: "", body: "", position: 0, objective: "", sourceType: "expert", sourceRef: "", code: null, parentId: presetParent }
           }
         />
       </div>
       {lecture && (
+        <div className="mt-10 border-t border-line pt-6">
+          <MediaManager lectureId={lecture.id} items={media} editable={lecture.status === "draft"} locale={access.locale} />
+        </div>
+      )}
+      {lecture && (
         <div className="mt-10 grid gap-6 border-t border-line pt-6">
           <ExpertReviewPanel kind="lecture" id={lecture.id} status={lecture.status} review={lecture.expertReview} userId={access.userId} isExpert={access.isExpert} />
-          <RevisionHistory session={access.session} kind="lecture" id={lecture.id} />
+          <RevisionHistory session={access.session} locale={access.locale} kind="lecture" id={lecture.id} restoreFrom={lecture.status === "draft" ? lecture.revision : null} />
           <ContentActions locale={access.locale} kind="lecture" id={lecture.id} status={lecture.status} canManage={access.canManage} canDelete={lecture.status === "draft" && lecture.firstPublishedAt === null} />
         </div>
       )}

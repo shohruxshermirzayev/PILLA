@@ -1,6 +1,9 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { loadLectureOptions, loadRevisionHistory, type RevisionKind } from "@/lib/linguistics/server";
+import { loadLectureOptions, loadRevisionHistory, loadSectionCatalog, type RevisionKind } from "@/lib/linguistics/server";
+import { sectionTitle } from "@/lib/linguistics/sections";
+import { isUuid } from "@/lib/linguistics/shared";
+import { RestoreRevisionButton } from "./revision-restore";
 
 /** Har tur uchun ko'rsatiladigan maydonlar (tartib bilan) va ularning yorlig'i (`Linguistics.*` kaliti). */
 const FIELDS: Record<RevisionKind, [string, string][]> = {
@@ -37,11 +40,21 @@ const FIELDS: Record<RevisionKind, [string, string][]> = {
     ["lecture_id", "form.lecture"],
     ["section", "form.section"],
   ],
+  test: [
+    ["title", "testForm.title"],
+    ["description", "testForm.description"],
+    ["purpose", "testForm.purpose"],
+    ["time_limit_minutes", "testForm.timeLimit"],
+    ["items", "testForm.items"],
+    ["section", "testForm.scope"],
+    ["lecture_id", "form.lecture"],
+    ["code", "history.fields.code"],
+  ],
 };
 
 /** Kod saqlanadigan maydonlar: qiymat shu `Linguistics.*` prefiksi ostidagi yorliq bilan ko'rsatiladi (xom kod emas). */
 const CODED: Record<string, string> = {
-  section: "sections",
+  purpose: "tests.purposes",
   source_type: "exercise.sources",
   kind: "form.kinds",
   audience: "form.audiences",
@@ -62,20 +75,44 @@ function display(value: unknown): { text: string; block: boolean } {
 /**
  * Tahrirlar tarixi (supabase/migrations/20261208130000_linguistic_revisions.sql): qoralama tahrirlanganda almashtirilgan
  * versiyaning to'liq mazmuni, kim yozgan va almashtirgan, o'sha versiyani ekspert ko'rganmi. Har versiyada keyingisida
- * o'zgargan maydonlar belgilanadi. Tiklash tugmasi yo'q: muharrir matnni ko'chirib, odatdagi saqlash bilan yozadi.
+ * o'zgargan maydonlar belgilanadi. Qoralamada muharrir istalgan versiyani tiklaydi (`lg_restore_revision`, tasdiq bilan;
+ * joriy versiya tarixga tushadi). Testda savollar ro'yxati — mashq matnlari bilan, tartib raqami bilan.
  */
-export async function RevisionHistory({ session, kind, id }: { session: SupabaseClient; kind: RevisionKind; id: string }) {
+export async function RevisionHistory({
+  session,
+  locale,
+  kind,
+  id,
+  restoreFrom,
+}: {
+  session: SupabaseClient;
+  locale: string;
+  kind: RevisionKind;
+  id: string;
+  /** Joriy reviziya — kontent qoralama bo'lsa (tiklash mumkin); aks holda `null`. */
+  restoreFrom: number | null;
+}) {
   const t = await getTranslations("Linguistics");
   const format = await getFormatter();
-  const loaded = await loadRevisionHistory(session, kind, id);
+  const [loaded, catalog] = await Promise.all([loadRevisionHistory(session, kind, id), loadSectionCatalog(session, locale)]);
+  const sections = catalog.ok ? catalog.value : [];
   const when = (value: string) => format.dateTime(new Date(value), { dateStyle: "medium", timeStyle: "short" });
   const label = (key: string) => t(key as Parameters<typeof t>[0]);
   // Mavzu (lecture_id) — identifikator o'rniga nomi; ro'yxat faqat tarixda mavzu maydoni bo'lsa yuklanadi.
   const needsLectures = loaded.ok && loaded.value.some((entry) => typeof entry.content.lecture_id === "string");
   const lectures = needsLectures ? await loadLectureOptions(session) : null;
   const lectureTitles = new Map(lectures?.ok ? lectures.value.map((lecture) => [lecture.id, lecture.title]) : []);
+  // Test savollari (mashq id'lari) — mashq matni bilan; o'qib bo'lmasa — id o'zi.
+  const itemIds = loaded.ok ? [...new Set(loaded.value.flatMap((entry) => (Array.isArray(entry.content.items) ? entry.content.items.filter(isUuid) : [])))] : [];
+  const prompts = itemIds.length > 0 ? await session.from("lg_exercises").select("id, prompt").in("id", itemIds) : null;
+  const promptOf = new Map(((prompts?.data ?? []) as { id: string; prompt: string }[]).map((row) => [String(row.id), String(row.prompt ?? "")]));
   const show = (key: string, value: unknown) => {
     if (key === "lecture_id" && typeof value === "string") return { text: lectureTitles.get(value) ?? t("history.unknown"), block: false };
+    if (key === "section" && typeof value === "string") return { text: sectionTitle(sections, value), block: false };
+    if (key === "items" && Array.isArray(value)) {
+      if (value.length === 0) return { text: "—", block: false };
+      return { text: value.map((item, index) => `${index + 1}. ${promptOf.get(String(item)) ?? String(item)}`).join("\n"), block: true };
+    }
     const prefix = CODED[key];
     if (prefix && (typeof value === "string" || typeof value === "number")) {
       const code = `${prefix}.${value}`;
@@ -118,6 +155,11 @@ export async function RevisionHistory({ session, kind, id }: { session: Supabase
                     <p>{t("history.replacedBy", { name: entry.replacedBy ?? t("history.unknown"), date: when(entry.replacedAt) })}</p>
                     {changedLabels.length > 0 && <p>{t("history.changed", { fields: changedLabels.join(", ") })}</p>}
                   </div>
+                  {restoreFrom !== null && (
+                    <div className="mt-3">
+                      <RestoreRevisionButton locale={locale} kind={kind} id={id} revision={entry.revision} current={restoreFrom} />
+                    </div>
+                  )}
                   <dl className="mt-3 grid gap-3">
                     {FIELDS[kind].map(([key, labelKey]) => {
                       const value = show(key, entry.content[key]);

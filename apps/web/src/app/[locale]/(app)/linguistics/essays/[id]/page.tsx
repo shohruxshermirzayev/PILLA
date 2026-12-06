@@ -9,7 +9,8 @@ import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { Link } from "@/i18n/navigation";
 import { type EssayAttempt, loadEssayTask } from "@/lib/linguistics/essays";
 import { canWriteEssay } from "@/lib/linguistics/essays-shared";
-import { requireLinguisticsUser } from "@/lib/linguistics/server";
+import { loadSectionCatalog, requireLinguisticsUser } from "@/lib/linguistics/server";
+import { sectionTitle } from "@/lib/linguistics/sections";
 import { isUuid, paragraphs, PLACEHOLDER_ID } from "@/lib/linguistics/shared";
 
 export function generateStaticParams() {
@@ -38,8 +39,8 @@ async function Essay({ params }: { params: PageProps<"/[locale]/linguistics/essa
   const access = await requireLinguisticsUser(requested);
   if ("unavailable" in access) return <LinguisticsUnavailable />;
   if (!isUuid(id)) notFound();
-  const loaded = await loadEssayTask(access.session, access.userId, id);
-  if (!loaded.ok) return <LinguisticsUnavailable />;
+  const [loaded, catalog] = await Promise.all([loadEssayTask(access.session, access.userId, id), loadSectionCatalog(access.session, access.locale)]);
+  if (!loaded.ok || !catalog.ok) return <LinguisticsUnavailable />;
   if (!loaded.value) notFound();
   const { task, attempts } = loaded.value;
   const t = await getTranslations("Linguistics");
@@ -52,7 +53,7 @@ async function Essay({ params }: { params: PageProps<"/[locale]/linguistics/essa
       <Link href="/linguistics/essays" className="text-sm text-muted underline-offset-4 hover:underline">
         ← {t("essays.back")}
       </Link>
-      <p className="mt-4 text-sm text-muted">{t(`sections.${task.section}`)}</p>
+      <p className="mt-4 text-sm text-muted">{sectionTitle(catalog.value, task.section)}</p>
       <h1 className={`mt-1 ${titleClass}`}>{task.title}</h1>
       {task.status !== "published" && (
         <div className="mt-4">

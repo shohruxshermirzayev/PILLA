@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { hasLocale, type Locale } from "next-intl";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
+import { cache } from "react";
 import { getPathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { loadMfaState, mfaSatisfied } from "@/lib/auth/mfa";
@@ -20,12 +21,12 @@ import {
   KINDS,
   type MatchOptions,
   type Section,
-  SECTIONS,
   SOURCE_TYPES,
   type SourceType,
   TEST_PURPOSES,
   type TestPurpose,
 } from "./shared";
+import { localizedText, type SectionOption, type SectionStatus } from "./sections";
 
 export { type LinguisticsError, mapDatabaseError } from "./shared";
 
@@ -112,6 +113,8 @@ export interface Lecture {
   sourceType: SourceType;
   sourceRef: string;
   code: string | null;
+  /** Ota mavzu (kichik mavzu bo'lsa). */
+  parentId: string | null;
   status: ContentStatus;
   revision: number;
   firstPublishedAt: string | null;
@@ -132,6 +135,8 @@ export interface Exercise {
   audience: Audience;
   lectureId: string | null;
   code: string | null;
+  /** Mavzu (yoki bo'lim) ichidagi tartib — Admin belgilaydi (`lg_reorder`). */
+  position: number;
   explanation: string;
   difficulty: 1 | 2 | 3;
   sourceType: SourceType;
@@ -144,16 +149,16 @@ export interface Exercise {
   updatedAt: string;
 }
 
-const LECTURE_COLUMNS = "id, section, title, body, position, objective, source_type, source_ref, code, status, revision, first_published_at, updated_at, expert_reviewed_by, expert_reviewed_at";
+const LECTURE_COLUMNS = "id, section, title, body, position, objective, source_type, source_ref, code, parent_id, status, revision, first_published_at, updated_at, expert_reviewed_by, expert_reviewed_at";
 // Izoh (`explanation`) jadvaldan o'qilmaydi (bazada ustun huquqi yo'q): talabaga — javobdan keyin `lg_answer` va
 // sinov natijasida, muharrirga — `lg_exercise_explanation` orqali.
-const PRACTICE_COLUMNS = "id, section, kind, prompt, options, difficulty, source_type, source_ref, audience, lecture_id, code, status, revision, first_published_at, updated_at, expert_reviewed_by, expert_reviewed_at";
+const PRACTICE_COLUMNS = "id, section, kind, prompt, options, difficulty, source_type, source_ref, audience, lecture_id, code, position, status, revision, first_published_at, updated_at, expert_reviewed_by, expert_reviewed_at";
 const EXERCISE_COLUMNS = PRACTICE_COLUMNS;
 
 function toLecture(row: Record<string, unknown>): Lecture {
   return {
     id: String(row.id),
-    section: isSection(row.section) ? row.section : "phonetics",
+    section: String(row.section ?? ""),
     title: String(row.title ?? ""),
     body: String(row.body ?? ""),
     position: Number(row.position ?? 0),
@@ -161,6 +166,7 @@ function toLecture(row: Record<string, unknown>): Lecture {
     sourceType: toSourceType(row.source_type),
     sourceRef: String(row.source_ref ?? ""),
     code: str(row.code),
+    parentId: str(row.parent_id),
     status: status(row.status),
     revision: Number(row.revision ?? 0),
     firstPublishedAt: str(row.first_published_at),
@@ -177,7 +183,7 @@ function toExercise(row: Record<string, unknown>): Exercise {
   const difficulty = Number(row.difficulty);
   return {
     id: String(row.id),
-    section: isSection(row.section) ? row.section : "phonetics",
+    section: String(row.section ?? ""),
     kind: toKind(row.kind),
     prompt: String(row.prompt ?? ""),
     options: (Array.isArray(row.options) ? row.options : []).map(String),
@@ -186,6 +192,7 @@ function toExercise(row: Record<string, unknown>): Exercise {
     audience: row.audience === "test" ? "test" : "practice",
     lectureId: str(row.lecture_id),
     code: str(row.code),
+    position: Number(row.position ?? 0),
     explanation: String(row.explanation ?? ""),
     difficulty: difficulty === 2 || difficulty === 3 ? difficulty : 1,
     sourceType: SOURCE_TYPES.includes(row.source_type as SourceType) ? (row.source_type as SourceType) : "expert",
@@ -216,6 +223,8 @@ export interface Topic {
   attempted: number;
   mastered: number;
   tests: number;
+  /** Ota mavzu (kichik mavzu bo'lsa); ro'yxatda kichik mavzu otasidan keyin keladi. */
+  parentId: string | null;
 }
 
 /** Barcha nashr qilingan mavzular — bo'limlar va tartib raqami bo'yicha (o'quv ketma-ketligi). */
@@ -225,10 +234,9 @@ export async function loadTopics(session: SupabaseClient): Promise<Loaded<Topic[
   return {
     ok: true,
     value: ((data ?? []) as Record<string, unknown>[])
-      .filter((row) => isSection(row.section))
       .map((row) => ({
         lectureId: String(row.lecture_id),
-        section: row.section as Section,
+        section: String(row.section ?? ""),
         title: String(row.title ?? ""),
         objective: String(row.objective ?? ""),
         done: row.done === true,
@@ -236,6 +244,7 @@ export async function loadTopics(session: SupabaseClient): Promise<Loaded<Topic[
         attempted: Number(row.attempted ?? 0),
         mastered: Number(row.mastered ?? 0),
         tests: Number(row.tests ?? 0),
+        parentId: str(row.parent_id),
       })),
   };
 }
@@ -270,7 +279,7 @@ export async function loadSection(session: SupabaseClient, section: Section): Pr
       .eq("status", "published")
       .eq("audience", "practice")
       .is("lecture_id", null)
-      .order("difficulty")
+      .order("position")
       .order("created_at"),
     loadTestCards(session),
   ]);
@@ -296,7 +305,7 @@ export async function loadTopicPage(
   if (!lecture.ok) return lecture;
   if (!lecture.value) return { ok: true, value: null };
   const [exercises, tests, topics] = await Promise.all([
-    session.from("lg_exercises").select(PRACTICE_COLUMNS).eq("lecture_id", id).eq("status", "published").eq("audience", "practice").order("difficulty").order("created_at"),
+    session.from("lg_exercises").select(PRACTICE_COLUMNS).eq("lecture_id", id).eq("status", "published").eq("audience", "practice").order("position").order("created_at"),
     loadTestCards(session),
     loadTopics(session),
   ]);
@@ -319,18 +328,22 @@ export interface LectureOption {
   section: Section;
   title: string;
   status: ContentStatus;
+  parentId: string | null;
 }
 
 /** Muharrirlar uchun mavzular ro'yxati (mashq va sinovni mavzuga bog'lash). */
 export async function loadLectureOptions(session: SupabaseClient): Promise<Loaded<LectureOption[]>> {
-  const { data, error } = await session.from("lg_lectures").select("id, section, title, status").order("section").order("position").order("created_at").limit(1000);
+  const { data, error } = await session.from("lg_lectures").select("id, section, title, status, parent_id").order("section").order("position").order("created_at").limit(1000);
   if (error) return failed("lecture.options", error);
   return {
     ok: true,
-    value: ((data ?? []) as Record<string, unknown>[])
-      .filter((row) => isSection(row.section))
-      .map((row) => ({ id: String(row.id), section: row.section as Section, title: String(row.title ?? ""), status: status(row.status) }))
-      .sort((a, b) => SECTIONS.indexOf(a.section) - SECTIONS.indexOf(b.section)),
+    value: ((data ?? []) as Record<string, unknown>[]).map((row) => ({
+      id: String(row.id),
+      section: String(row.section ?? ""),
+      title: String(row.title ?? ""),
+      status: status(row.status),
+      parentId: str(row.parent_id),
+    })),
   };
 }
 
@@ -361,7 +374,7 @@ export async function loadExerciseKey(session: SupabaseClient, id: string): Prom
 export async function loadManageList(session: SupabaseClient): Promise<Loaded<{ lectures: Lecture[]; exercises: Exercise[]; tests: TestSummary[] }>> {
   const [lectures, exercises, tests] = await Promise.all([
     session.from("lg_lectures").select(LECTURE_COLUMNS).order("section").order("position").order("created_at").limit(1000),
-    session.from("lg_exercises").select(EXERCISE_COLUMNS).order("section").order("created_at").limit(2000),
+    session.from("lg_exercises").select(EXERCISE_COLUMNS).order("section").order("position").order("created_at").limit(2000),
     session.from("lg_tests").select(TEST_COLUMNS).order("created_at", { ascending: false }).limit(500),
   ]);
   if (lectures.error) return failed("manage.lectures", lectures.error);
@@ -572,7 +585,7 @@ export async function loadAttempt(session: SupabaseClient, id: string): Promise<
       items: (Array.isArray(row.items) ? (row.items as Record<string, unknown>[]) : []).map((item) => ({
         exerciseId: String(item.exercise_id),
         position: Number(item.position ?? 0),
-        section: isSection(item.section) ? item.section : "phonetics",
+        section: String(item.section ?? ""),
         kind: toKind(item.kind),
         prompt: String(item.prompt ?? ""),
         options: (Array.isArray(item.options) ? item.options : []).map(String),
@@ -624,13 +637,12 @@ export async function loadTestEditor(
       exercises: ((exercises.data ?? []) as Record<string, unknown>[])
         .map((row) => ({
           id: String(row.id),
-          section: isSection(row.section) ? row.section : ("phonetics" as Section),
+          section: String(row.section ?? ""),
           kind: toKind(row.kind),
           prompt: String(row.prompt ?? ""),
           difficulty: toDifficulty(row.difficulty),
           audience: (row.audience === "test" ? "test" : "practice") as Audience,
-        }))
-        .sort((a, b) => SECTIONS.indexOf(a.section) - SECTIONS.indexOf(b.section)),
+        })),
       lectures: lectures.value,
     },
   };
@@ -659,7 +671,7 @@ export async function loadTestStats(session: SupabaseClient, id: string): Promis
       items: (Array.isArray(row.items) ? (row.items as Record<string, unknown>[]) : []).map((item) => ({
         exerciseId: String(item.exercise_id),
         position: Number(item.position ?? 0),
-        section: isSection(item.section) ? item.section : "phonetics",
+        section: String(item.section ?? ""),
         prompt: String(item.prompt ?? ""),
         answered: Number(item.answered ?? 0),
         correct: Number(item.correct ?? 0),
@@ -753,7 +765,7 @@ export async function loadAdminOverview(session: SupabaseClient): Promise<Loaded
   };
 }
 
-export type RevisionKind = "lecture" | "exercise" | "essay_task";
+export type RevisionKind = "lecture" | "exercise" | "essay_task" | "test";
 
 /** Kontentning oldingi versiyasi (`lg_revision_history`): to'liq mazmun, keyingi versiyada o'zgargan maydonlar, kim va qachon. */
 export interface RevisionEntry {
@@ -784,6 +796,85 @@ export async function loadRevisionHistory(session: SupabaseClient, kind: Revisio
       expertName: str(row.expert_name),
       replacedAt: String(row.replaced_at),
       replacedBy: str(row.replaced_by_name),
+    })),
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Bo'limlar katalogi (D-76).
+// ---------------------------------------------------------------------------------------------
+export interface SectionInfo extends SectionOption {
+  position: number;
+  description: string;
+}
+
+/**
+ * Bo'limlar katalogi — tartib bo'yicha, joriy tildagi nom va tavsif bilan (o'zbekchaga qaytadi). RLS: talabaga faqat
+ * faol bo'limlar, muharrirga arxivdagilari ham. So'rov ichida bir marta o'qiladi (React `cache`: bir seans va til uchun).
+ */
+export const loadSectionCatalog = cache(async (session: SupabaseClient, locale: string): Promise<Loaded<SectionInfo[]>> => {
+  const { data, error } = await session.from("lg_sections").select("code, position, title, description, status").order("position").order("code");
+  if (error) return failed("sections", error);
+  return {
+    ok: true,
+    value: ((data ?? []) as Record<string, unknown>[])
+      .filter((row) => isSection(row.code))
+      .map((row) => ({
+        code: String(row.code),
+        position: Number(row.position ?? 0),
+        title: localizedText(row.title, locale) || String(row.code),
+        description: localizedText(row.description, locale),
+        status: (row.status === "archived" ? "archived" : "active") as SectionStatus,
+      })),
+  };
+});
+
+/** Brauzer komponentlariga beriladigan qisqa shakl. */
+export const sectionOptions = (sections: readonly SectionInfo[]): SectionOption[] => sections.map(({ code, title, status }) => ({ code, title, status }));
+
+export interface ManagedSection {
+  code: string;
+  position: number;
+  title: Record<string, unknown>;
+  description: Record<string, unknown>;
+  status: SectionStatus;
+  lectures: number;
+  exercises: number;
+  tests: number;
+  essayTasks: number;
+  /** Chop etilgan kontent soni: bor bo'lsa, bo'lim arxivlanmaydi (bazada ham tekshiriladi). */
+  published: number;
+}
+
+/** Admin ro'yxati: barcha bo'limlar (arxiv bilan), kontent soni va chop etilganlari (faqat Admin — bazada tekshiriladi). */
+export async function loadSectionsManage(session: SupabaseClient): Promise<Loaded<ManagedSection[]>> {
+  const [list, ...published] = await Promise.all([
+    session.rpc("lg_sections_manage"),
+    ...(["lg_lectures", "lg_exercises", "lg_tests", "lg_essay_tasks"] as const).map((table) => session.from(table).select("section").eq("status", "published").limit(10000)),
+  ]);
+  if (list.error) return failed("sections.manage", list.error);
+  const counts = new Map<string, number>();
+  for (const result of published) {
+    if (result.error) return failed("sections.published", result.error);
+    for (const row of (result.data ?? []) as Record<string, unknown>[]) {
+      const code = String(row.section ?? "");
+      counts.set(code, (counts.get(code) ?? 0) + 1);
+    }
+  }
+  const object = (value: unknown) => (value && typeof value === "object" ? (value as Record<string, unknown>) : {});
+  return {
+    ok: true,
+    value: ((list.data ?? []) as Record<string, unknown>[]).map((row) => ({
+      code: String(row.code),
+      position: Number(row.sort_order ?? 0),
+      title: object(row.title),
+      description: object(row.description),
+      status: row.status === "archived" ? "archived" : "active",
+      lectures: Number(row.lectures ?? 0),
+      exercises: Number(row.exercises ?? 0),
+      tests: Number(row.tests ?? 0),
+      essayTasks: Number(row.essay_tasks ?? 0),
+      published: counts.get(String(row.code)) ?? 0,
     })),
   };
 }

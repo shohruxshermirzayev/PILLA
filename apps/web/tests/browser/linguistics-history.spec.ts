@@ -1,6 +1,7 @@
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import uz from "../../messages/uz.json";
 import { TestAccounts } from "./support/accounts";
+import { SECTION_TITLES } from "./support/linguistics";
 import { expectNoAxeViolations, expectNoHorizontalScroll } from "./support/axe";
 
 /**
@@ -85,7 +86,7 @@ test("Expert yozadi va ko'radi, Admin tahrirlaydi — tarixda eski matn, muallif
   await expect(revisions.first()).toContainText(H.changed.replace("{fields}", f.body));
   await expect(revisions.first()).toContainText(H.expertReviewed.split(":")[0]!);
   // Kodli maydonlar yorliq bilan: bo'lim nomi va manba turi, xom kod emas.
-  await expect(revisions.first()).toContainText(L.sections.morphology);
+  await expect(revisions.first()).toContainText(SECTION_TITLES.morphology);
   await expect(revisions.first()).not.toContainText("morphology");
   await expect(revisions.first()).toContainText(L.exercise.sources.expert);
   await expectNoAxeViolations(admin);
@@ -140,7 +141,7 @@ test("mashq tarixi: tur, bo'lim, qiyinlik va manba yorliq bilan, variantlar raqa
   await expect(revision).toHaveCount(1);
   await revision.first().locator("summary").click();
   await expect(revision.first()).toContainText(L.form.kinds.single);
-  await expect(revision.first()).toContainText(L.sections.phonetics);
+  await expect(revision.first()).toContainText(SECTION_TITLES.phonetics);
   await expect(revision.first()).toContainText(L.exercise.sources.expert);
   await expect(revision.first()).toContainText("1. b");
   await expect(revision.first()).toContainText("2. o");

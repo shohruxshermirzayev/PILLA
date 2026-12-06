@@ -2,7 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { type EssayStatus, isEssayStatus } from "./essays-shared";
 import { type ExpertReview, toExpertReview } from "./server";
-import { CONTENT_STATUSES, type ContentStatus, isSection, type Section, SECTIONS } from "./shared";
+import { CONTENT_STATUSES, type ContentStatus, type Section } from "./shared";
 
 /**
  * L-1 yozma javoblar — o'qish. Ruxsat bazada: topshiriq — nashr qilingani faol foydalanuvchiga, qoralama —
@@ -52,7 +52,7 @@ const ESSAY_COLUMNS = "id, attempt, body, word_count, status, submitted_at, revi
 function toTask(row: Record<string, unknown>): EssayTask {
   return {
     id: String(row.id),
-    section: isSection(row.section) ? row.section : "text",
+    section: String(row.section ?? ""),
     lectureId: str(row.lecture_id),
     title: String(row.title ?? ""),
     prompt: String(row.prompt ?? ""),
@@ -80,8 +80,6 @@ function toAttempt(row: Record<string, unknown>): EssayAttempt {
   };
 }
 
-const bySection = (a: EssayTask, b: EssayTask) => SECTIONS.indexOf(a.section) - SECTIONS.indexOf(b.section);
-
 export interface EssayTaskCard extends EssayTask {
   /** Talabaning oxirgi urinishi (yo'q — hali yozmagan). */
   latest: { attempt: number; status: EssayStatus } | null;
@@ -104,7 +102,6 @@ export async function loadEssayTasks(session: SupabaseClient, userId: string): P
     ok: true,
     value: ((tasks.data ?? []) as Record<string, unknown>[])
       .map(toTask)
-      .sort(bySection)
       .map((task) => ({ ...task, latest: latest.get(task.id) ?? null })),
   };
 }
@@ -125,7 +122,7 @@ export async function loadEssayTask(session: SupabaseClient, userId: string, id:
 export async function loadEssayManageList(session: SupabaseClient): Promise<Loaded<EssayTask[]>> {
   const { data, error } = await session.from("lg_essay_tasks").select(TASK_COLUMNS).order("updated_at", { ascending: false }).limit(500);
   if (error) return failed("manage", error);
-  return { ok: true, value: ((data ?? []) as Record<string, unknown>[]).map(toTask).sort(bySection) };
+  return { ok: true, value: ((data ?? []) as Record<string, unknown>[]).map(toTask) };
 }
 
 export async function loadEssayTaskForEdit(session: SupabaseClient, id: string): Promise<Loaded<{ task: EssayTask; answers: number } | null>> {
@@ -160,7 +157,7 @@ function toQueueItem(row: Record<string, unknown>): QueueItem {
     id: String(row.id),
     taskId: String(row.task_id),
     taskTitle: String(row.task_title ?? ""),
-    section: isSection(row.section) ? row.section : "text",
+    section: String(row.section ?? ""),
     studentId: String(row.student_id),
     studentName: name,
     groupName: str(row.group_name),

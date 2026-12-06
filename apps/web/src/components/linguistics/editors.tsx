@@ -5,6 +5,7 @@ import { type FormEvent, startTransition, useActionState, useEffect, useId, useR
 import {
   deleteContentAction,
   type LinguisticsActionState,
+  reorderAction,
   saveExerciseAction,
   saveLectureAction,
   setStatusAction,
@@ -19,14 +20,17 @@ import {
   isMatchOptions,
   KINDS,
   LIMITS,
-  SECTIONS,
+  moveItem,
+  nestTopics,
   type Section,
   SOURCE_TYPES,
   type SourceType,
   splitMatching,
   splitOrdering,
+  statusTransitions,
   wordsMarkup,
 } from "@/lib/linguistics/shared";
+import { type SectionOption, selectableSections } from "@/lib/linguistics/sections";
 import type { LectureOption } from "@/lib/linguistics/server";
 import { Notice, primaryButton, quietButton, smallButton } from "./ui";
 import { Textarea } from "@/components/forms/textarea";
@@ -111,6 +115,41 @@ function CodeField({ id, code, invalid }: { id: string; code: string | null; inv
   );
 }
 
+/**
+ * Bo'lim tanlash: katalog tartibida, faqat faol bo'limlar (arxivdagi bo'limga yozib bo'lmaydi); mavjud kontent arxivdagi
+ * bo'limda bo'lsa — u ham «arxivda» belgisi bilan qoladi.
+ */
+export function SectionSelect({
+  id,
+  sections,
+  value,
+  onChange,
+  invalid,
+  empty,
+  describedBy,
+}: {
+  id: string;
+  sections: readonly SectionOption[];
+  value: string;
+  onChange: (value: string) => void;
+  invalid: true | undefined;
+  /** Bo'sh tanlov yorlig'i (masalan, «umumiy nazorat»); berilmasa — bo'sh tanlov yo'q. */
+  empty?: string;
+  describedBy?: string;
+}) {
+  const t = useTranslations("Linguistics");
+  return (
+    <select id={id} name="section" value={value} onChange={(event) => onChange(event.target.value)} aria-describedby={describedBy} aria-invalid={invalid} className={`${inputClass} mt-2 h-12`}>
+      {empty !== undefined && <option value="">{empty}</option>}
+      {selectableSections(sections, value || null).map((section) => (
+        <option key={section.code} value={section.code}>
+          {section.status === "archived" ? t("sectionsAdmin.archivedOption", { title: section.title }) : section.title}
+        </option>
+      ))}
+    </select>
+  );
+}
+
 /** Mavzu tanlash: faqat tanlangan bo'lim mavzulari (bazada ham bo'lim mosligi tekshiriladi). */
 export function LectureSelect({
   id,
@@ -128,7 +167,8 @@ export function LectureSelect({
   hint: string;
 }) {
   const t = useTranslations("Linguistics");
-  const visible = lectures.filter((lecture) => section === null || lecture.section === section);
+  // Kichik mavzular otasidan keyin, «—» belgisi bilan.
+  const visible = nestTopics(lectures.filter((lecture) => section === null || lecture.section === section)).flatMap(({ item, children }) => [item, ...children]);
   return (
     <div>
       <label htmlFor={`${id}-lecture`} className="text-[0.95rem] font-medium">
@@ -138,7 +178,7 @@ export function LectureSelect({
         <option value="">{t("form.noLecture")}</option>
         {visible.map((lecture) => (
           <option key={lecture.id} value={lecture.id}>
-            {lecture.status === "published" ? lecture.title : t("form.lectureDraft", { title: lecture.title })}
+            {`${lecture.parentId ? "— " : ""}${lecture.status === "published" ? lecture.title : t("form.lectureDraft", { title: lecture.title })}`}
           </option>
         ))}
       </select>
@@ -160,13 +200,32 @@ export interface LectureValues {
   sourceType: SourceType;
   sourceRef: string;
   code: string | null;
+  parentId: string | null;
 }
 
-export function LectureEditor({ locale, values, readOnly }: { locale: string; values: LectureValues; readOnly: boolean }) {
+export function LectureEditor({
+  locale,
+  values,
+  readOnly,
+  sections,
+  lectures,
+  hasChildren,
+}: {
+  locale: string;
+  values: LectureValues;
+  readOnly: boolean;
+  sections: readonly SectionOption[];
+  /** Ota mavzu tanlash uchun mavzular (shu bo'limning yuqori darajalilari ko'rsatiladi). */
+  lectures: LectureOption[];
+  /** Kichik mavzulari bor mavzu o'zi kichik mavzu bo'la olmaydi. */
+  hasChildren: boolean;
+}) {
   const t = useTranslations("Linguistics");
   const id = useId();
   const [state, action, pending] = useActionState<LinguisticsActionState, FormData>(saveLectureAction, { attempt: 0 });
   const { ref, message, invalid } = useFormError(state);
+  const [section, setSection] = useState<Section>(values.section);
+  const parents = lectures.filter((lecture) => lecture.section === section && lecture.parentId === null && lecture.id !== values.id);
   // Eng yangi reviziya: saqlash natijasi yoki (holat o'zgargach) serverdagi qiymat.
   const revision = Math.max(state.revision ?? 0, values.revision ?? 0);
   return (
@@ -184,13 +243,7 @@ export function LectureEditor({ locale, values, readOnly }: { locale: string; va
             <label htmlFor={`${id}-section`} className="text-[0.95rem] font-medium">
               {t("form.section")}
             </label>
-            <select id={`${id}-section`} name="section" defaultValue={values.section} aria-invalid={invalid("section")} className={`${inputClass} mt-2 h-12`}>
-              {SECTIONS.map((section) => (
-                <option key={section} value={section}>
-                  {t(`sections.${section}`)}
-                </option>
-              ))}
-            </select>
+            <SectionSelect id={`${id}-section`} sections={sections} value={section} onChange={setSection} invalid={invalid("section")} />
           </div>
           <div>
             <label htmlFor={`${id}-position`} className="text-[0.95rem] font-medium">
@@ -204,6 +257,31 @@ export function LectureEditor({ locale, values, readOnly }: { locale: string; va
             {t("form.title")}
           </label>
           <input id={`${id}-title`} name="title" maxLength={LIMITS.title.max} defaultValue={values.title} aria-invalid={invalid("title")} className={`${inputClass} mt-2 h-12`} />
+        </div>
+        <div>
+          <label htmlFor={`${id}-parent`} className="text-[0.95rem] font-medium">
+            {t("form.parent")}
+          </label>
+          <select
+            key={section}
+            id={`${id}-parent`}
+            name="parent"
+            defaultValue={parents.some((lecture) => lecture.id === values.parentId) ? (values.parentId ?? "") : ""}
+            disabled={hasChildren}
+            aria-describedby={`${id}-parent-hint`}
+            aria-invalid={invalid("parent")}
+            className={`${inputClass} mt-2 h-12`}
+          >
+            <option value="">{t("form.noParent")}</option>
+            {parents.map((lecture) => (
+              <option key={lecture.id} value={lecture.id}>
+                {lecture.status === "published" ? lecture.title : t("form.lectureDraft", { title: lecture.title })}
+              </option>
+            ))}
+          </select>
+          <p id={`${id}-parent-hint`} className="mt-1 text-sm text-muted">
+            {hasChildren ? t("form.parentHasChildren") : t("form.parentHint")}
+          </p>
         </div>
         <div>
           <label htmlFor={`${id}-objective`} className="text-[0.95rem] font-medium">
@@ -255,7 +333,19 @@ export interface ExerciseValues {
   code: string | null;
 }
 
-export function ExerciseEditor({ locale, values, readOnly, lectures }: { locale: string; values: ExerciseValues; readOnly: boolean; lectures: LectureOption[] }) {
+export function ExerciseEditor({
+  locale,
+  values,
+  readOnly,
+  lectures,
+  sections,
+}: {
+  locale: string;
+  values: ExerciseValues;
+  readOnly: boolean;
+  lectures: LectureOption[];
+  sections: readonly SectionOption[];
+}) {
   const t = useTranslations("Linguistics");
   const id = useId();
   const [state, action, pending] = useActionState<LinguisticsActionState, FormData>(saveExerciseAction, { attempt: 0 });
@@ -305,13 +395,7 @@ export function ExerciseEditor({ locale, values, readOnly, lectures }: { locale:
             <label htmlFor={`${id}-section`} className="text-[0.95rem] font-medium">
               {t("form.section")}
             </label>
-            <select id={`${id}-section`} name="section" value={section} onChange={(event) => setSection(event.target.value as Section)} aria-invalid={invalid("section")} className={`${inputClass} mt-2 h-12`}>
-              {SECTIONS.map((item) => (
-                <option key={item} value={item}>
-                  {t(`sections.${item}`)}
-                </option>
-              ))}
-            </select>
+            <SectionSelect id={`${id}-section`} sections={sections} value={section} onChange={setSection} invalid={invalid("section")} />
           </div>
           <div>
             <label htmlFor={`${id}-kind`} className="text-[0.95rem] font-medium">
@@ -566,21 +650,7 @@ export function ContentActions({
   const t = useTranslations("Linguistics");
   const [statusState, statusAction, statusPending] = useActionState<LinguisticsActionState, FormData>(setStatusAction, { attempt: 0 });
   const [deleteState, deleteAction, deletePending] = useActionState<LinguisticsActionState, FormData>(deleteContentAction, { attempt: 0 });
-  const transitions: { next: ContentStatus; label: string }[] = canManage
-    ? status === "draft"
-      ? [{ next: "published", label: t("form.publish") }]
-      : status === "published"
-        ? [
-            { next: "draft", label: t("form.toDraft") },
-            { next: "archived", label: t("form.archive") },
-          ]
-        : kind === "test"
-          ? [
-              { next: "published", label: t("form.republish") },
-              { next: "draft", label: t("form.restore") },
-            ]
-          : [{ next: "draft", label: t("form.restore") }]
-    : [];
+  const transitions = statusTransitions(status, canManage, kind === "test").map((item) => ({ next: item.next, label: t(`form.${item.action}`) }));
   const error = statusState.error ?? deleteState.error;
   return (
     <div className="grid gap-3">
@@ -619,7 +689,48 @@ export function ContentActions({
           </form>
         )}
       </div>
-      {!canManage && status === "draft" && <p className="text-sm text-muted">{t("form.publishOnlyAdmin")}</p>}
+      {!canManage && (status === "draft" || status === "review") && <p className="text-sm text-muted">{t("form.publishOnlyAdmin")}</p>}
     </div>
+  );
+}
+
+/**
+ * «Ekspert ko'rigida» eslatmasi: kontent ekspertga yuborilgan, tahrirlanmaydi. Bu ekspert tasdig'i emas — tasdiq alohida
+ * «Ekspert ko'rigi» belgisida ko'rinadi.
+ */
+export function ReviewStatusNote() {
+  const t = useTranslations("Linguistics.form");
+  return <Notice tone="info">{t("reviewNote")}</Notice>;
+}
+
+/**
+ * Tartib tugmalari (faqat Admin): bandni bir pog'ona yuqoriga yoki pastga surish. Bazaga to'liq yangi tartib yuboriladi
+ * (`lg_reorder`); ro'yxat chegarasida tugma faol emas. Tugma nomi bandning nomi bilan (ekran o'quvchisi uchun).
+ */
+export function ReorderButtons({ kind, ids, index, label }: { kind: "section" | "lecture" | "exercise"; ids: string[]; index: number; label: string }) {
+  const t = useTranslations("Linguistics");
+  const [state, action, pending] = useActionState<LinguisticsActionState, FormData>(reorderAction, { attempt: 0 });
+  if (ids.length < 2) return null;
+  const moves = [
+    { key: "up" as const, order: moveItem(ids, index, -1), symbol: "↑" },
+    { key: "down" as const, order: moveItem(ids, index, 1), symbol: "↓" },
+  ];
+  return (
+    <span className="inline-flex flex-wrap items-center gap-1">
+      {moves.map((move) => (
+        <form key={move.key} onSubmit={submitWith(action)}>
+          <input type="hidden" name="kind" value={kind} />
+          {move.order?.map((item) => <input key={item} type="hidden" name="id" value={item} />)}
+          <button type="submit" disabled={!move.order || pending} aria-label={t(`reorder.${move.key}`, { title: label })} className={`${smallButton} min-w-11 px-3 disabled:opacity-40`}>
+            <span aria-hidden="true">{move.symbol}</span>
+          </button>
+        </form>
+      ))}
+      {state.error && (
+        <span role="alert" className="text-sm text-danger">
+          {t(`errors.${state.error}`)}
+        </span>
+      )}
+    </span>
   );
 }

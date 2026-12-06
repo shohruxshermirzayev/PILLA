@@ -7,6 +7,7 @@ import ru from "../../messages/ru.json";
 import uzCyrl from "../../messages/uz-Cyrl.json";
 import uz from "../../messages/uz.json";
 import { TestAccounts } from "./support/accounts";
+import { SECTION_TITLES } from "./support/linguistics";
 import { expectNoAxeViolations, expectNoHorizontalScroll } from "./support/axe";
 
 /**
@@ -76,7 +77,7 @@ test("Admin: ma'ruza va mashq tayyorlaydi (tekshiruv xatosi maydonda, kiritilgan
   await expect(admin).toHaveURL(/\/uz\/linguistics\/manage\/lectures\/[0-9a-f-]{36}\?created=1$/);
   await expect(admin.getByText(f.created)).toBeVisible();
   await admin.getByRole("button", { name: f.publish }).click();
-  await expect(admin.getByText(L.manage.status.published, { exact: true })).toBeVisible();
+  await expect(admin.getByText(L.manage.status.published, { exact: true }).filter({ visible: true })).toBeVisible();
   await expect(admin.getByText(f.readonly)).toBeVisible();
 
   // Mashq: avval «rasmiy ochiq material» manbasiz — xato, kiritilganlar joyida.
@@ -111,12 +112,12 @@ test("talaba: ma'ruzani o'qiydi; noto'g'ri javob — to'g'ri javob va izoh, xato
   const student = await signedIn(browser, studentName);
   await student.goto("/uz/linguistics");
   await expect(student.getByRole("heading", { level: 1, name: L.title })).toBeVisible();
-  const card = student.locator("main li").filter({ hasText: L.sections.phonetics });
+  const card = student.locator("main li").filter({ hasText: SECTION_TITLES.phonetics });
   await expect(card).toContainText(L.home.progress.replace("{mastered}", "0").replace("{published}", "1"));
   await expectNoAxeViolations(student);
 
-  await student.getByRole("link", { name: L.home.open.replace("{section}", L.sections.phonetics) }).click();
-  await expect(student.getByRole("heading", { level: 1, name: L.sections.phonetics })).toBeVisible();
+  await student.getByRole("link", { name: L.home.open.replace("{section}", SECTION_TITLES.phonetics) }).click();
+  await expect(student.getByRole("heading", { level: 1, name: SECTION_TITLES.phonetics })).toBeVisible();
   // Izoh javobdan oldin sahifada yo'q (faqat javobdan keyin serverdan keladi).
   expect(await student.content()).not.toContain("FAQAT-SINOV izohi");
   await student.getByRole("link", { name: lectureTitle() }).click();
@@ -147,7 +148,7 @@ test("talaba: ma'ruzani o'qiydi; noto'g'ri javob — to'g'ri javob va izoh, xato
   await student.goto("/uz/linguistics/mistakes");
   await expect(student.getByText(L.mistakes.empty)).toBeVisible();
   await student.goto("/uz/linguistics");
-  await expect(student.locator("main li").filter({ hasText: L.sections.phonetics })).toContainText(L.home.progress.replace("{mastered}", "1").replace("{published}", "1"));
+  await expect(student.locator("main li").filter({ hasText: SECTION_TITLES.phonetics })).toContainText(L.home.progress.replace("{mastered}", "1").replace("{published}", "1"));
   // Talaba boshqaruvga kirmaydi.
   await student.goto("/uz/linguistics/manage");
   await expect(student.getByRole("heading", { level: 1, name: uz.NotFound.title })).toBeVisible();
@@ -328,7 +329,7 @@ test("L-2, talaba: moslashtirish mashqi; «faqat sinov» savoli bo'limda yo'q; v
   test.setTimeout(120_000);
   const student = await signedIn(browser, studentName);
   await student.goto("/uz/linguistics/phonetics");
-  await expect(student.getByRole("heading", { level: 1, name: L.sections.phonetics })).toBeVisible();
+  await expect(student.getByRole("heading", { level: 1, name: SECTION_TITLES.phonetics })).toBeVisible();
   expect(await student.content()).not.toContain(testOnlyPrompt());
   const matching = exerciseCard(student, matchPrompt());
   await expect(matching.getByText(L.exercise.matchHint)).toBeVisible();
@@ -387,7 +388,7 @@ test("L-2, talaba: moslashtirish mashqi; «faqat sinov» savoli bo'limda yo'q; v
   await expect(student.getByText(MATCH_EXPLANATION)).toBeVisible();
   await expect(exerciseCard(student, testOnlyPrompt())).toContainText(T.unanswered);
   await expect(exerciseCard(student, testOnlyPrompt())).toContainText(L.exercise.correctAnswer.replace("{answer}", "b"));
-  await expect(student.getByText(T.recommend.replace("{sections}", L.sections.phonetics))).toBeVisible();
+  await expect(student.getByText(T.recommend.replace("{sections}", SECTION_TITLES.phonetics))).toBeVisible();
   await expectNoAxeViolations(student);
 
   // Dastlabki sinov — bir marta.
@@ -603,7 +604,7 @@ test("L-3, talaba: «Boshlash/Davom ettirish», mavzu sahifasi (maqsad, manba), 
   // Birinchi o'rganilmagan mavzu — o'quv tartibida birinchisi («Alifbo va yozuv» birinchi bo'lim).
   await expect(student.getByText(topicTitle())).toBeVisible();
   await expect(student.getByRole("link", { name: L.home.startTopic.replace("{title}", topicTitle()) })).toBeVisible();
-  await expect(student.locator("main li").filter({ hasText: L.sections.alphabet })).toContainText(L.home.topics.replace("{done}", "0").replace("{total}", "2"));
+  await expect(student.locator("main li").filter({ hasText: SECTION_TITLES.alphabet })).toContainText(L.home.topics.replace("{done}", "0").replace("{total}", "2"));
   await expectNoAxeViolations(student);
   await student.getByRole("link", { name: L.home.startTopic.replace("{title}", topicTitle()) }).click();
 
@@ -676,7 +677,7 @@ test("L-3, talaba: «Boshlash/Davom ettirish», mavzu sahifasi (maqsad, manba), 
   // Bosh sahifa: endi «Davom ettirish» — keyingi mavzu; bo'lim kartasida 1/2.
   await student.goto("/uz/linguistics");
   await expect(student.getByRole("link", { name: L.home.continueTopic.replace("{title}", topic2Title()) })).toBeVisible();
-  await expect(student.locator("main li").filter({ hasText: L.sections.alphabet })).toContainText(L.home.topics.replace("{done}", "1").replace("{total}", "2"));
+  await expect(student.locator("main li").filter({ hasText: SECTION_TITLES.alphabet })).toContainText(L.home.topics.replace("{done}", "1").replace("{total}", "2"));
   // Bo'lim sahifasi: mavzular holati bilan; sinovlar sahifasida mavzu testlari guruhi.
   await student.goto("/uz/linguistics/alphabet");
   const doneTopic = student.locator("main ol > li").filter({ hasText: topicTitle() });

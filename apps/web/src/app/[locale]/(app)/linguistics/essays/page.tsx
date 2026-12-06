@@ -7,8 +7,8 @@ import { LinguisticsNav, linkClass, pageClass, sectionTitleClass, titleClass } f
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { Link } from "@/i18n/navigation";
 import { loadEssayTasks } from "@/lib/linguistics/essays";
-import { requireLinguisticsUser } from "@/lib/linguistics/server";
-import { SECTIONS } from "@/lib/linguistics/shared";
+import { loadSectionCatalog, requireLinguisticsUser } from "@/lib/linguistics/server";
+import { groupBySection } from "@/lib/linguistics/sections";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -31,8 +31,8 @@ async function Essays({ params }: { params: PageProps<"/[locale]/linguistics/ess
   const { locale: requested } = await params;
   const access = await requireLinguisticsUser(requested);
   if ("unavailable" in access) return <LinguisticsUnavailable />;
-  const loaded = await loadEssayTasks(access.session, access.userId);
-  if (!loaded.ok) return <LinguisticsUnavailable />;
+  const [loaded, catalog] = await Promise.all([loadEssayTasks(access.session, access.userId), loadSectionCatalog(access.session, access.locale)]);
+  if (!loaded.ok || !catalog.ok) return <LinguisticsUnavailable />;
   const t = await getTranslations("Linguistics");
   const tasks = loaded.value;
 
@@ -52,13 +52,11 @@ async function Essays({ params }: { params: PageProps<"/[locale]/linguistics/ess
       {tasks.length === 0 ? (
         <p className="mt-10 rounded-2xl border border-dashed border-line px-5 py-6 text-center text-muted">{t("essays.empty")}</p>
       ) : (
-        SECTIONS.map((section) => {
-          const items = tasks.filter((task) => task.section === section);
-          if (items.length === 0) return null;
+        groupBySection(catalog.value, tasks, (task) => task.section).map(({ section, items }) => {
           return (
-            <section key={section} aria-labelledby={`lg-essays-${section}`} className="mt-10">
-              <h2 id={`lg-essays-${section}`} className={sectionTitleClass}>
-                {t(`sections.${section}`)}
+            <section key={section.code} aria-labelledby={`lg-essays-${section.code}`} className="mt-10">
+              <h2 id={`lg-essays-${section.code}`} className={sectionTitleClass}>
+                {section.title}
               </h2>
               <ul className="mt-4 grid gap-3">
                 {items.map((task) => (

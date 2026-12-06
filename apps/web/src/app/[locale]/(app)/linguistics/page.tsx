@@ -5,7 +5,8 @@ import { FormSkeleton } from "@/components/auth/auth-page";
 import { LinguisticsNav, pageClass, primaryButton, titleClass } from "@/components/linguistics/ui";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { Link } from "@/i18n/navigation";
-import { loadOverview, requireLinguisticsUser } from "@/lib/linguistics/server";
+import { loadOverview, loadSectionCatalog, requireLinguisticsUser } from "@/lib/linguistics/server";
+import { sectionTitle } from "@/lib/linguistics/sections";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -28,8 +29,9 @@ async function Home({ params }: { params: PageProps<"/[locale]/linguistics">["pa
   const { locale: requested } = await params;
   const access = await requireLinguisticsUser(requested);
   if ("unavailable" in access) return <LinguisticsUnavailable />;
-  const loaded = await loadOverview(access.session);
-  if (!loaded.ok) return <LinguisticsUnavailable />;
+  const [loaded, catalog] = await Promise.all([loadOverview(access.session), loadSectionCatalog(access.session, access.locale)]);
+  if (!loaded.ok || !catalog.ok) return <LinguisticsUnavailable />;
+  const sections = catalog.value;
   const t = await getTranslations("Linguistics");
   const { progress, topics } = loaded.value;
   const doneCount = topics.filter((topic) => topic.done).length;
@@ -49,7 +51,7 @@ async function Home({ params }: { params: PageProps<"/[locale]/linguistics">["pa
           {next ? (
             <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
-                <p className="text-sm text-muted">{t(`sections.${next.section}`)}</p>
+                <p className="text-sm text-muted">{sectionTitle(sections, next.section)}</p>
                 <p className="mt-1 text-lg font-semibold break-words">{next.title}</p>
               </div>
               <Link href={`/linguistics/lectures/${next.lectureId}`} className={`${primaryButton} shrink-0`} aria-label={t(doneCount > 0 ? "home.continueTopic" : "home.startTopic", { title: next.title })}>
@@ -63,7 +65,7 @@ async function Home({ params }: { params: PageProps<"/[locale]/linguistics">["pa
       )}
       <ul className="mt-10 grid gap-4 sm:grid-cols-2">
         {progress.map((item) => {
-          const name = t(`sections.${item.section}`);
+          const name = sectionTitle(sections, item.section);
           const sectionTopics = topics.filter((topic) => topic.section === item.section);
           const sectionDone = sectionTopics.filter((topic) => topic.done).length;
           const empty = item.published === 0 && sectionTopics.length === 0;

@@ -6,7 +6,8 @@ import { FormSkeleton } from "@/components/auth/auth-page";
 import { LinguisticsNav, pageClass, sectionTitleClass, titleClass } from "@/components/linguistics/ui";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { Link } from "@/i18n/navigation";
-import { loadAdminOverview, requireLinguisticsUser } from "@/lib/linguistics/server";
+import { loadAdminOverview, loadSectionCatalog, requireLinguisticsUser } from "@/lib/linguistics/server";
+import { sectionTitle } from "@/lib/linguistics/sections";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -34,8 +35,8 @@ async function Monitor({ params }: { params: PageProps<"/[locale]/linguistics/ma
   if ("unavailable" in access) return <LinguisticsUnavailable />;
   // Talabalar natijalari — shaxsiy ma'lumot: faqat Admin (bazada ham tekshiriladi).
   if (!access.canManage) notFound();
-  const loaded = await loadAdminOverview(access.session);
-  if (!loaded.ok) return <LinguisticsUnavailable />;
+  const [loaded, catalog] = await Promise.all([loadAdminOverview(access.session), loadSectionCatalog(access.session, access.locale)]);
+  if (!loaded.ok || !catalog.ok) return <LinguisticsUnavailable />;
   const t = await getTranslations("Linguistics");
   const format = await getFormatter();
   const { sections, totals, students } = loaded.value;
@@ -99,7 +100,7 @@ async function Monitor({ params }: { params: PageProps<"/[locale]/linguistics/ma
               {sections.map((row) => (
                 <tr key={row.section} className="border-t border-line">
                   <th scope="row" className="px-3 py-2 text-left font-medium">
-                    {t(`sections.${row.section}`)}
+                    {sectionTitle(catalog.value, row.section)}
                   </th>
                   <td className={cell}>{t("monitor.publishedDraft", { published: row.lecturesPublished, draft: row.lecturesDraft })}</td>
                   <td className={cell}>{t("monitor.publishedDraft", { published: row.exercisesPublished, draft: row.exercisesDraft })}</td>
