@@ -43,17 +43,22 @@ export function ModuleNav({ placement }: { placement: "header" | "menu" | "botto
               <Link
                 href={item.href}
                 aria-current={item.active ? "page" : undefined}
-                className="group relative flex h-10 items-center gap-1.5 rounded-lg px-2.5 text-[0.9375rem] font-medium whitespace-nowrap text-muted transition-[color,background-color,box-shadow] duration-200 ease-(--ease-silk) hover:bg-white/[0.07] hover:text-ink hover:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.06),0_0_18px_-8px_rgb(217_181_98/0.5)] aria-[current=page]:bg-white/[0.08] aria-[current=page]:text-ink xl:px-3"
+                className="group relative flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-medium whitespace-nowrap text-muted transition-[color,background-color,box-shadow] duration-200 ease-(--ease-silk) hover:bg-white/[0.07] hover:text-ink hover:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.06),0_0_18px_-8px_rgb(217_181_98/0.5)] aria-[current=page]:bg-white/[0.08] aria-[current=page]:text-ink xl:px-3 xl:text-[0.9375rem]"
               >
-                {item.letter && (
+                {item.letter ? (
                   <span aria-hidden="true" className="font-serif text-[1.0625rem] leading-none font-semibold text-gold-ink">
                     {item.letter}
                   </span>
+                ) : (
+                  // 1024–1279 px: bosh sahifa — belgi (nom ekran o'quvchi uchun), modullar nomlari to'liq sig'ishi uchun.
+                  <span aria-hidden="true" className="xl:hidden">
+                    <HomeIcon />
+                  </span>
                 )}
-                {item.label}
+                <span className={item.letter ? undefined : "sr-only xl:not-sr-only"}>{item.label}</span>
                 <span
                   aria-hidden="true"
-                  className="nav-indicator pointer-events-none absolute inset-x-2.5 -bottom-[0.8125rem] h-[3px] scale-x-0 rounded-t-full opacity-0 transition-[transform,opacity] duration-300 ease-(--ease-silk) group-aria-[current=page]:scale-x-100 group-aria-[current=page]:opacity-100 xl:inset-x-3"
+                  className="nav-indicator pointer-events-none absolute inset-x-2 -bottom-[0.8125rem] h-[3px] scale-x-0 rounded-t-full opacity-0 transition-[transform,opacity] duration-300 ease-(--ease-silk) group-aria-[current=page]:scale-x-100 group-aria-[current=page]:opacity-100 xl:inset-x-3"
                 />
               </Link>
             </li>
@@ -120,7 +125,7 @@ export function ModuleNav({ placement }: { placement: "header" | "menu" | "botto
   );
 }
 
-/** AI mentor: sarlavhaning o'ng tomonida doim qo'l ostida. Kompyuterda nomi bilan, tor ekranda — belgi (nom ekran o'quvchi uchun). */
+/** AI mentor: sarlavhaning o'ng tomonida doim qo'l ostida. Keng ekranda (≥ 1440 px) nomi bilan, torroqda — belgi (nom ekran o'quvchi uchun). */
 export function MentorLink() {
   const t = useTranslations("Nav");
   const pathname = usePathname();
@@ -128,14 +133,14 @@ export function MentorLink() {
     <Link
       href="/mentor"
       aria-current={isActive(pathname, "/mentor") ? "page" : undefined}
-      className="relative inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-firuza/35 bg-firuza/10 px-2.5 text-[0.9375rem] font-medium text-ink transition-[background-color,border-color,box-shadow] duration-200 hover:border-firuza/60 hover:bg-firuza/15 hover:shadow-[0_0_18px_-6px_var(--firuza)] aria-[current=page]:border-firuza/70 aria-[current=page]:bg-firuza/20 lg:h-10 lg:pr-4 lg:pl-3"
+      className="relative inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-firuza/35 bg-firuza/10 px-2.5 text-[0.9375rem] font-medium text-ink transition-[background-color,border-color,box-shadow] duration-200 hover:border-firuza/60 hover:bg-firuza/15 hover:shadow-[0_0_18px_-6px_var(--firuza)] aria-[current=page]:border-firuza/70 aria-[current=page]:bg-firuza/20 min-[90rem]:h-10 min-[90rem]:pr-4 min-[90rem]:pl-3"
     >
       <svg viewBox="0 0 24 24" className="h-5 w-5 text-firuza" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
         <path d="M12 3.5 13.8 9a1.5 1.5 0 0 0 1 1l5.7 1.9-5.7 1.9a1.5 1.5 0 0 0-1 1L12 20.5l-1.8-5.7a1.5 1.5 0 0 0-1-1L3.5 12l5.7-1.9a1.5 1.5 0 0 0 1-1z" />
         <path d="M19 3v3M17.5 4.5h3" />
       </svg>
-      <span className="sr-only lg:not-sr-only">{t("mentor")}</span>
-      <span aria-hidden="true" className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-success ring-2 ring-[#0d163c] lg:static lg:ring-0" />
+      <span className="sr-only min-[90rem]:not-sr-only">{t("mentor")}</span>
+      <span aria-hidden="true" className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-success ring-2 ring-[#0d163c] min-[90rem]:static min-[90rem]:ring-0" />
     </Link>
   );
 }
