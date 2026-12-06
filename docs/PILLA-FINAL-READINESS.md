@@ -35,6 +35,7 @@
 | 20 | L-1 kontent tarixi (D-74): oldingi versiya to'liq matni, muallif, ekspert belgisi, o'zgargan maydonlar | **bajarildi** (`feat/l1-revisions`: `ccc95a3`; PGlite 4, brauzer 1) |
 | 21 | AI mentor auditi: soxta provayder javobi ochiq belgilanadi; pullik provayder standartda o'chiq | **bajarildi** (`feat/ai-mentor-audit`: `56c912c`; jonli tekshiruv — lokal xizmat (fake) + brauzer) |
 | 22 | Admin statistika va analitika markazi (D-75): davr/bo'lak/7 filtr, KPI, o'sish, faollik, modullar, topshiriq va testlar, taqsimot, portfolio; taqdimot rejimi, chop etish/PDF hisoboti, CSV va Excel; sinov hisobi belgisi (audit bilan) — sinov hisoblari raqamlarga kirmaydi | **bajarildi lokalda** (`feat/admin-analytics`; PGlite 6, unit 11, brauzer `admin-analytics.spec` — raqamlar SQL bilan solishtiriladi; asosiy lokal bazaga migratsiya — egasi ruxsati bilan) |
+| 23 | L-1 kontentini Admin dasturchisiz boshqaradi (D-76): bo'limlar bazada (4 tilda nom, tartib, arxiv, bo'sh bo'limni o'chirish; arxivdagi bo'limda chop etilgan kontent bo'lmaydi), kichik mavzular, mavzu va mashq tartibi, «ekspert ko'rigida» holati, tarixdan bir tugma bilan tiklash (testlar ham), yozma topshiriq qoralamasini o'chirish, mavzu rasmlari va fayllari (yopiq bucket, EXIF olib tashlanadi, tavsif majburiy) | **bajarildi lokalda** (`feat/l1-admin-content`; PGlite 14 yangi (jami 834), unit 16 yangi (jami 538), brauzer 2 yangi spec (to'liq to'plam 122/123, 1 o'tkazildi); asosiy lokal bazaga 2 migratsiya — egasi ruxsati bilan) |
 
 ## 3.1. Foydalanuvchilar va ro'yxatdan o'tish
 
@@ -62,7 +63,7 @@
 | Portfolio va loyihalar moderatsiyasi | COMPLETE | `/admin/portfolio`, `/projects/manage` | — | — |
 | Foydalanuvchilar bilan muloqot | COMPLETE | `/messages` (3.8 ga qarang), Admin foydalanuvchiga o'zi yoza oladi | — | — |
 | Amaliyot jarayonini boshqarish | COMPLETE | `/practice/manage` | — | — |
-| Kontentni boshqarish | PARTIAL | P, L-1 boshqaruvi; L-1 Expert qoralama → Admin nashr; L-1 tahrirlar tarixi (D-74) | L-1 «ekspert ko'rigi» belgisi qo'shildi (13-ish): biriktirilgan Expert belgilaydi, tahrirda o'chadi, Admin ko'radi; P/I/A da ekspert tasdig'i — rubrikalar bilan (BLOCKED) | U2 |
+| Kontentni boshqarish | PARTIAL | P, L-1 boshqaruvi; L-1 Expert qoralama → Admin nashr; L-1 tahrirlar tarixi (D-74); **D-76:** L-1 bo'limlari, mavzu va kichik mavzular, nazariya, misollar, rasm va hujjatlar, mashqlar, testlar, javoblar, izohlar, tartib, qoralama/ko'rik/nashr/arxiv — hammasi Admin panelidan (23-ish) | L-1 «ekspert ko'rigi» belgisi qo'shildi (13-ish): biriktirilgan Expert belgilaydi, tahrirda o'chadi, Admin ko'radi; P/I/A da ekspert tasdig'i — rubrikalar bilan (BLOCKED) | U2 |
 | AI funksiyalarini boshqarish va monitoring | PARTIAL | `/admin/overview` → «AI xizmati»: ulanmagan / ishlamayapti / ishlayapti, provayder, qoralama promptlar yoqilganmi (`/ai/health`, pul sarflanmaydi); xizmat jurnali (har qadam: agent, model, kechikish, tokenlar — matnsiz), budjet/tezlik chegarasi | promptlarni Admin panelidan tasdiqlash oqimi (ekspert jarayoni bilan) | U2 |
 | Audit va tizim jurnallari | COMPLETE | `/admin/audit` (`audit_logs_masked`, amal bo'yicha filtr, keyset sahifalash) | tizim (server) jurnallari — hosting bilan | U3 |
 

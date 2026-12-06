@@ -10,7 +10,8 @@
 4. L-1 AI qoralamalarini ekspert ko'rigi ([../L1-EXPERT-REVIEW.md](../L1-EXPERT-REVIEW.md)); AI mentor promptlari tasdig'i.
 5. `main`/`develop` ga merge, deploy, production baza — faqat egasi qarori bilan.
 6. `feat/admin-analytics` (D-75) — ko'rib chiqish; preview'ga qo'shish va asosiy lokal bazaga `20261209100000` (zaxiradan keyin) — egasi ruxsati bilan.
-7. Claude: L-1 kontentini Admin to'liq boshqarishi (bo'limlar bazada, tiklash, media, tartib, ko'rik holati) — alohida branch.
+7. ✅ Claude: L-1 kontentini Admin to'liq boshqarishi — `feat/l1-admin-content` (D-76). Ko'rib chiqish; preview'ga qo'shish va asosiy lokal bazaga `20261210100000`, `20261210110000` (zaxiradan keyin) — egasi ruxsati bilan.
+8. Ekspert: L-1 qoralamalarini ko'rib chiqib, tekshirilgan manbani `source_ref` ga yozish; nashr — Admin.
 
 ## Tarix (2026-12-04)
 

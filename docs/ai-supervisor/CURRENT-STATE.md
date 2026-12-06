@@ -5,7 +5,22 @@
 
 **Yangilangan:** 2026-12-06 (+0500).
 
-## 2026-12-06 — Admin statistika va analitika markazi (eng so'nggi holat)
+## 2026-12-06 — L-1 kontentini Admin boshqaradi (eng so'nggi holat)
+
+- Branch `feat/l1-admin-content` (`feat/admin-analytics` ustida). D-76. Migratsiyalar `20261210100000_linguistic_admin_content`,
+  `20261210110000_linguistic_media` — faqat PGlite va iso bazada; **asosiy lokal bazaga qo'llanmagan** (egasi ruxsati kerak, avval zaxira).
+- Bo'limlar bazada (`lg_sections`, 11 ta ko'chirildi): `/linguistics/manage/sections` — 4 tilda nom/tavsif, tartib, arxiv, bo'sh
+  bo'limni o'chirish. Arxivdagi bo'limda chop etilgan kontent bo'lmaydi (bazada: arxivlash va chop etish to'siladi).
+- Kichik mavzular (bir daraja), mavzu/mashq/bo'lim tartibi (Admin), «ekspert ko'rigida» holati (ekspert tasdig'i emas),
+  tarixdan bir tugma bilan tiklash (testlar ham), yozma topshiriq qoralamasini o'chirish.
+- Mavzu rasmlari va fayllari: yopiq `lg-media` bucketi, `POST /api/linguistics/lectures/{id}/media`, `GET|PATCH|DELETE
+  /api/linguistics/media/{id}`; imzo/o'lcham/SHA-256 tekshiruvi, rasmdan EXIF/GPS/matn bo'laklari olib tashlanadi, rasm tavsifi
+  majburiy; ko'rinish mavzu bilan bir xil (RLS); 30 ta/mavzu, 60 ta/soat.
+- 11 yo'nalishdagi 55 AI mavzu va mashqlar qoralama holicha qoldi; manba havolasi qo'shilmadi (tekshirilmagan). Ekspert manbasi —
+  `source_type = expert` va `source_ref` maydoni (mavzu va mashq muharririda).
+- Ma'lum cheklov: DOCX/PPTX/XLSX ichidagi muallif metama'lumoti olib tashlanmaydi (chat va A moduli kabi).
+
+## 2026-12-06 — Admin statistika va analitika markazi
 
 - Branch `feat/admin-analytics` (`fix/l1-history-labels` ustida). D-75. Migratsiya `20261209100000_admin_analytics` —
   faqat PGlite va iso bazada; **asosiy lokal bazaga qo'llanmagan** (egasi ruxsati kerak, avval zaxira).
