@@ -4,13 +4,16 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/auth/auth-page";
 import { LectureBody } from "@/components/linguistics/lecture-body";
+import { LectureMedia } from "@/components/linguistics/lecture-media";
 import { ExerciseCard } from "@/components/linguistics/practice";
 import { TestCardView } from "@/components/linguistics/test-card";
 import { MarkTopicButton } from "@/components/linguistics/topic-status";
 import { BackLink, OpenLink, LinguisticsNav, pageClass, sectionTitleClass, SourceNote, titleClass } from "@/components/linguistics/ui";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { Link } from "@/i18n/navigation";
-import { loadTopicPage, requireLinguisticsUser } from "@/lib/linguistics/server";
+import { loadSectionCatalog, loadTopicPage, requireLinguisticsUser } from "@/lib/linguistics/server";
+import { loadLectureMedia } from "@/lib/linguistics/media";
+import { sectionTitle } from "@/lib/linguistics/sections";
 import { isUuid, PLACEHOLDER_ID } from "@/lib/linguistics/shared";
 import { OriginNote } from "@/components/linguistics/script";
 import { transliterate } from "@/lib/linguistics/scripts";
@@ -41,16 +44,18 @@ async function LectureView({ params }: { params: PageProps<"/[locale]/linguistic
   const access = await requireLinguisticsUser(requested);
   if ("unavailable" in access) return <LinguisticsUnavailable />;
   if (!isUuid(id)) notFound();
-  const loaded = await loadTopicPage(access.session, id);
-  if (!loaded.ok) return <LinguisticsUnavailable />;
+  const [loaded, catalog, media] = await Promise.all([loadTopicPage(access.session, id), loadSectionCatalog(access.session, access.locale), loadLectureMedia(access.session, id)]);
+  if (!loaded.ok || !catalog.ok) return <LinguisticsUnavailable />;
   if (!loaded.value) notFound();
+  // Talabaga ko'rinmaydigan (arxivdagi) bo'lim mavzusi ham «topilmadi»; muharrir ko'rib chiqishi mumkin.
+  if (!access.canEdit && !catalog.value.some((section) => section.code === loaded.value?.lecture.section && section.status === "active")) notFound();
   const { lecture, exercises, tests, topics, counterparts } = loaded.value;
-  // Tanlangan yozuvdagi nusxa (boshqa yozuvdagi mavzu ochilsa — havola yoki «hali tayyor emas»).
   // O'zbekcha interfeysda ma'ruza ichidagi yorliq — kontent yozuvida (asos — lotin matn, kerak bo'lsa o'giriladi).
   const exampleLabel =
     access.locale === "uz" || access.locale === "uz-Cyrl"
       ? transliterate((await getTranslations({ locale: "uz", namespace: "Linguistics.lecture" }))("example"), lecture.script)
       : undefined;
+  // Tanlangan yozuvdagi nusxa (boshqa yozuvdagi mavzu ochilsa — havola yoki «hali tayyor emas»).
   const chosen = lecture.script === access.script ? null : (counterparts.find((item) => item.script === access.script) ?? null);
   const t = await getTranslations("Linguistics");
   // Ketma-ketlik: barcha nashr qilingan mavzular o'quv tartibida (qoralama ko'rib chiqilayotganda — ro'yxatda yo'q).
@@ -62,7 +67,7 @@ async function LectureView({ params }: { params: PageProps<"/[locale]/linguistic
   return (
     <>
       <LinguisticsNav current={null} canEdit={access.canEdit} />
-      <BackLink href={`/linguistics/${lecture.section}`}>{t(`sections.${lecture.section}`)}</BackLink>
+      <BackLink href={`/linguistics/${lecture.section}`}>{sectionTitle(catalog.value, lecture.section)}</BackLink>
       {lecture.script !== access.script && (
         <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-line bg-surface-2 p-4 sm:flex-row sm:items-center sm:justify-between" data-testid="topic-script">
           <p className="text-sm text-muted">
@@ -87,6 +92,7 @@ async function LectureView({ params }: { params: PageProps<"/[locale]/linguistic
         <div className="mt-8">
           <LectureBody body={lecture.body} exampleLabel={exampleLabel} />
         </div>
+        <LectureMedia items={media} locale={access.locale} />
         <div className="mt-8">
           <SourceNote type={lecture.sourceType} reference={lecture.sourceRef} />
         </div>

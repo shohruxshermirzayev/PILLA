@@ -47,13 +47,13 @@ export function BackLink({ href, children }: { href: Href; children: ReactNode }
   );
 }
 
-const STATUS_DOT: Record<ContentStatus, string> = { draft: "bg-muted", published: "bg-success", archived: "bg-warning" };
+const STATUS_DOT: Record<ContentStatus, string> = { draft: "bg-muted", review: "bg-firuza", published: "bg-success", archived: "bg-warning" };
 
-/** Kontent holati: matn asosiy rangda (kontrast), holat rangi faqat nuqtada. */
+/** Kontent holati: matn asosiy rangda (kontrast), holat rangi faqat nuqtada. «Ekspert ko'rigida» — ekspert tasdig'i emas. */
 export function StatusBadge({ status }: { status: ContentStatus }) {
   const t = useTranslations("Linguistics.manage.status");
   return (
-    <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-sm text-ink">
+    <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-sm whitespace-nowrap text-ink">
       <span aria-hidden="true" className={`h-2 w-2 rounded-full ${STATUS_DOT[status]}`} />
       {t(status)}
     </span>

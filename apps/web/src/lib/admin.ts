@@ -115,6 +115,8 @@ export interface UserRow {
   fullName: string;
   status: string;
   roles: string[];
+  /** Sinov hisobi: analitikaga kirmaydi (`admin_set_test_account`). */
+  isTest: boolean;
 }
 
 /** Qidiruv so'zidan PostgREST filtri uchun xavfli belgilar olib tashlanadi. */
@@ -152,7 +154,7 @@ export async function loadUsers(
   const from = (page - 1) * USERS_PAGE_SIZE;
   let request = session
     .from("profiles")
-    .select("id, username, first_name, last_name, patronymic, status", { count: "exact" })
+    .select("id, username, first_name, last_name, patronymic, status, is_test_account", { count: "exact" })
     .neq("status", "deleted")
     // `id` — bir vaqtda yaratilgan hisoblar (masalan, guruh bilan import) sahifalar orasida takrorlanmasligi uchun.
     .order("created_at", { ascending: false })
@@ -195,6 +197,7 @@ export async function loadUsers(
       fullName: [row.last_name, row.first_name, row.patronymic].filter(Boolean).join(" "),
       status: String(row.status),
       roles: (byUser.get(String(row.id)) ?? []).sort(),
+      isTest: row.is_test_account === true,
     })),
   };
 }

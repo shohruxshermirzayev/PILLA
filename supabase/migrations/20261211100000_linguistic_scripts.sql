@@ -85,7 +85,7 @@ create index lg_essay_tasks_script_idx on public.lg_essay_tasks (script);
 -- Mashq jadvalida ustun darajasidagi huquq (izoh yopiq): yangi ustunlar alohida ochiladi.
 grant select (script, variant_of, origin) on public.lg_exercises to authenticated;
 
--- Tahrir tarixi: yozuv, variant havolasi va kelib chiqish — xizmat ma'lumoti, mazmun emas.
+-- Tahrir tarixi: yozuv, variant havolasi va kelib chiqish — xizmat ma'lumoti, mazmun emas (tartib — 20261210100000 dagidek).
 create or replace function private.lg_revision_content(p_row jsonb) returns jsonb
 language sql
 immutable
@@ -93,7 +93,7 @@ set search_path = ''
 as $$
   select p_row - array[
     'id', 'status', 'revision', 'created_by', 'updated_by', 'published_by', 'first_published_at', 'published_at',
-    'created_at', 'updated_at', 'expert_reviewed_by', 'expert_reviewed_at', 'script', 'variant_of', 'origin'
+    'created_at', 'updated_at', 'expert_reviewed_by', 'expert_reviewed_at', 'position', 'script', 'variant_of', 'origin'
   ];
 $$;
 
@@ -134,6 +134,14 @@ begin
     execute format('select script, section from public.%I where id = $1', tg_table_name) into v_base using new.variant_of;
     if v_base is null or v_base.script <> 'latn' or v_base.section is distinct from new.section then
       raise exception 'invalid' using errcode = '22023', hint = 'variant_of';
+    end if;
+  end if;
+
+  -- Kichik mavzu (20261210100000): ota mavzu shu yozuvda.
+  if tg_table_name = 'lg_lectures' and (to_jsonb(new) ->> 'parent_id') is not null then
+    select l.script into v_lecture_script from public.lg_lectures l where l.id = (to_jsonb(new) ->> 'parent_id')::uuid;
+    if found and v_lecture_script <> new.script then
+      raise exception 'invalid' using errcode = '22023', hint = 'parent';
     end if;
   end if;
 
@@ -182,15 +190,15 @@ create trigger lg_test_items_script before insert or update on public.lg_test_it
 -- Yangi qatorda: yozuv to'g'ri, variant faqat lotin bo'lmagan yozuvda, kelib chiqish — variantda manual/auto.
 -- Mavjud qatorni tahrirlashda yozuv o'zgarmaydi (boshqa yozuv berilsa — rad etiladi).
 -- ---------------------------------------------------------------------------------------------
-alter function public.lg_save_lecture(uuid, integer, text, text, text, integer, text, text, text, text) set schema private;
-alter function private.lg_save_lecture(uuid, integer, text, text, text, integer, text, text, text, text) rename to lg_save_lecture_core;
+alter function public.lg_save_lecture(uuid, integer, text, text, text, integer, text, text, text, text, uuid) set schema private;
+alter function private.lg_save_lecture(uuid, integer, text, text, text, integer, text, text, text, text, uuid) rename to lg_save_lecture_core;
 alter function public.lg_save_exercise(uuid, integer, text, text, text, jsonb, jsonb, text, integer, text, text, text, uuid, text) set schema private;
 alter function private.lg_save_exercise(uuid, integer, text, text, text, jsonb, jsonb, text, integer, text, text, text, uuid, text) rename to lg_save_exercise_core;
 alter function public.lg_save_test(uuid, integer, text, text, text, integer, uuid[], text, uuid, text) set schema private;
 alter function private.lg_save_test(uuid, integer, text, text, text, integer, uuid[], text, uuid, text) rename to lg_save_test_core;
 alter function public.lg_save_essay_task(uuid, integer, text, uuid, text, text, text, integer, integer) set schema private;
 alter function private.lg_save_essay_task(uuid, integer, text, uuid, text, text, text, integer, integer) rename to lg_save_essay_task_core;
-revoke all on function private.lg_save_lecture_core(uuid, integer, text, text, text, integer, text, text, text, text) from public, anon, authenticated;
+revoke all on function private.lg_save_lecture_core(uuid, integer, text, text, text, integer, text, text, text, text, uuid) from public, anon, authenticated;
 revoke all on function private.lg_save_exercise_core(uuid, integer, text, text, text, jsonb, jsonb, text, integer, text, text, text, uuid, text) from public, anon, authenticated;
 revoke all on function private.lg_save_test_core(uuid, integer, text, text, text, integer, uuid[], text, uuid, text) from public, anon, authenticated;
 revoke all on function private.lg_save_essay_task_core(uuid, integer, text, uuid, text, text, text, integer, integer) from public, anon, authenticated;
@@ -205,7 +213,7 @@ declare
 begin
   for v_fn in
     select * from (values
-      ('private.lg_save_lecture_core(uuid, integer, text, text, text, integer, text, text, text, text)', 'lg_lectures', 'l'),
+      ('private.lg_save_lecture_core(uuid, integer, text, text, text, integer, text, text, text, text, uuid)', 'lg_lectures', 'l'),
       ('private.lg_save_exercise_core(uuid, integer, text, text, text, jsonb, jsonb, text, integer, text, text, text, uuid, text)', 'lg_exercises', 'e'),
       ('private.lg_save_test_core(uuid, integer, text, text, text, integer, uuid[], text, uuid, text)', 'lg_tests', 't')
     ) as f(signature, tbl, alias)
@@ -221,6 +229,22 @@ begin
     end if;
     execute v_new;
   end loop;
+end;
+$$;
+
+-- Tartib (20261210100000, `lg_reorder`): bitta ro'yxat — bitta yozuv (yozuvlar tartibi aralashmaydi). Tana boshqa
+-- o'zgarmaydi; o'zgartirish matn bo'yicha, ikki aniq joyda, tekshiruv bilan.
+do $$
+declare
+  v_def text := pg_get_functiondef('public.lg_reorder(text, text[])'::regprocedure);
+  v_new text;
+begin
+  v_new := replace(v_def, 'count(distinct (l.section, l.parent_id))', 'count(distinct (l.section, l.parent_id, l.script))');
+  v_new := replace(v_new, 'count(distinct (e.section, e.lecture_id))', 'count(distinct (e.section, e.lecture_id, e.script))');
+  if v_new = v_def or position('l.script))' in v_new) = 0 or position('e.script))' in v_new) = 0 then
+    raise exception 'lg scripts: lg_reorder guruh tekshiruvi topilmadi';
+  end if;
+  execute v_new;
 end;
 $$;
 
@@ -279,6 +303,7 @@ create function public.lg_save_lecture(
   p_source_type text,
   p_source_ref text,
   p_code text,
+  p_parent uuid default null,
   p_script text default null,
   p_variant_of uuid default null,
   p_origin text default null
@@ -292,7 +317,7 @@ begin
     raise exception 'not found' using errcode = 'PL001';
   end if;
   perform private.lg_prepare_script('lg_lectures', p_id, p_script, p_variant_of, p_origin);
-  return query select * from private.lg_save_lecture_core(p_id, p_revision, p_section, p_title, p_body, p_position, p_objective, p_source_type, p_source_ref, p_code);
+  return query select * from private.lg_save_lecture_core(p_id, p_revision, p_section, p_title, p_body, p_position, p_objective, p_source_type, p_source_ref, p_code, p_parent);
   perform private.lg_reset_script();
 end;
 $$;
@@ -409,12 +434,12 @@ begin
 end;
 $$;
 
-revoke all on function public.lg_save_lecture(uuid, integer, text, text, text, integer, text, text, text, text, text, uuid, text) from public, anon;
+revoke all on function public.lg_save_lecture(uuid, integer, text, text, text, integer, text, text, text, text, uuid, text, uuid, text) from public, anon;
 revoke all on function public.lg_save_exercise(uuid, integer, text, text, text, jsonb, jsonb, text, integer, text, text, text, uuid, text, text, uuid, text) from public, anon;
 revoke all on function public.lg_save_test(uuid, integer, text, text, text, integer, uuid[], text, uuid, text, text, uuid, text) from public, anon;
 revoke all on function public.lg_save_essay_task(uuid, integer, text, uuid, text, text, text, integer, integer, text, uuid, text) from public, anon;
 revoke all on function public.lg_mark_variant_manual(text, uuid) from public, anon;
-grant execute on function public.lg_save_lecture(uuid, integer, text, text, text, integer, text, text, text, text, text, uuid, text) to authenticated;
+grant execute on function public.lg_save_lecture(uuid, integer, text, text, text, integer, text, text, text, text, uuid, text, uuid, text) to authenticated;
 grant execute on function public.lg_save_exercise(uuid, integer, text, text, text, jsonb, jsonb, text, integer, text, text, text, uuid, text, text, uuid, text) to authenticated;
 grant execute on function public.lg_save_test(uuid, integer, text, text, text, integer, uuid[], text, uuid, text, text, uuid, text) to authenticated;
 grant execute on function public.lg_save_essay_task(uuid, integer, text, uuid, text, text, text, integer, integer, text, uuid, text) to authenticated;
@@ -427,7 +452,7 @@ drop function public.lg_topics();
 create function public.lg_topics(p_script text default 'latn')
 returns table (
   lecture_id uuid, section text, title text, objective text, sort_order integer,
-  done boolean, exercises integer, attempted integer, mastered integer, tests integer
+  done boolean, exercises integer, attempted integer, mastered integer, tests integer, parent_id uuid
 )
 language sql
 stable
@@ -447,11 +472,14 @@ as $$
            where e.lecture_id = l.id and e.status = 'published' and e.audience = 'practice'),
          (select count(*)::integer from latest x join public.lg_exercises e on e.id = x.exercise_id
            where e.lecture_id = l.id and e.status = 'published' and e.audience = 'practice' and x.correct),
-         (select count(*)::integer from public.lg_tests t where t.lecture_id = l.id and t.status = 'published')
+         (select count(*)::integer from public.lg_tests t where t.lecture_id = l.id and t.status = 'published'),
+         l.parent_id
     from public.lg_lectures l
+    left join public.lg_lectures p on p.id = l.parent_id
     join unnest(private.lg_sections()) with ordinality as s(section, ord) on s.section = l.section
    where l.status = 'published' and l.script = p_script and (select private.is_active())
-   order by s.ord, l.position, l.created_at;
+   -- Kichik mavzu ota mavzusidan keyin (ota tartibida), o'z tartibi bilan (20261210100000 dagidek).
+   order by s.ord, coalesce(p.position, l.position), coalesce(p.created_at, l.created_at), coalesce(p.id, l.id), l.parent_id is not null, l.position, l.created_at;
 $$;
 
 drop function public.lg_progress();

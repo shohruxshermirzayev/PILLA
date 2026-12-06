@@ -2,7 +2,7 @@ import { accessV2 } from "@pilla/shared";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
-import { BlockForm, ExpertAssignments, RecoveryCodeForm, RoleForms } from "@/components/admin/admin-forms";
+import { BlockForm, ExpertAssignments, RecoveryCodeForm, RoleForms, TestAccountForm } from "@/components/admin/admin-forms";
 import { AdminNav } from "@/components/admin/admin-nav";
 import { FormSkeleton } from "@/components/auth/auth-page";
 import { inputClass } from "@/components/forms/fields";
@@ -188,6 +188,11 @@ async function Users({
                     <span className="text-sm text-muted">{user.username}</span>
                     {self && <span className="rounded-full bg-surface-2 px-2.5 py-0.5 text-sm">{t("users.you")}</span>}
                     <span className="rounded-full border border-line px-2.5 py-0.5 text-sm">{t(`statuses.${user.status as UserStatus}`)}</span>
+                    {user.isTest && (
+                      <span className="rounded-full border border-warning/50 px-2.5 py-0.5 text-sm" data-testid="test-account-badge">
+                        {t("users.testBadge")}
+                      </span>
+                    )}
                   </div>
                   {user.status === "active" && (
                     <RoleForms userId={user.id} roles={user.roles} assignable={[...accessV2.ROLES]} roleLabels={roleLabels} label={label} />
@@ -218,6 +223,7 @@ async function Users({
                     {(user.status === "active" || user.status === "blocked") && (
                       <BlockForm profileId={user.id} blocked={user.status === "blocked"} label={label} />
                     )}
+                    <TestAccountForm userId={user.id} isTest={user.isTest} label={label} />
                     {(user.status === "active" || user.status === "pending" || user.status === "info_requested") && (
                       <RecoveryCodeForm userId={user.id} label={label} />
                     )}

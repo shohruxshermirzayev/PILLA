@@ -47,7 +47,7 @@ export function ExpertReviewPanel({
             : t("notYet")}
         </span>
       </p>
-      {!review && !isExpert && status === "draft" && <p className="mt-2 text-sm text-muted">{t("adminHint")}</p>}
+      {!review && !isExpert && (status === "draft" || status === "review") && <p className="mt-2 text-sm text-muted">{t("adminHint")}</p>}
       {state.error && (
         <p role="alert" className="mt-2 text-[0.95rem] text-danger">
           {t(`errors.${state.error === "notFound" || state.error === "invalidState" ? state.error : "failed"}`)}

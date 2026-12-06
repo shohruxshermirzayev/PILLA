@@ -12,6 +12,7 @@ import {
   type ContentStatus,
   type ExerciseField,
   type ExerciseKind,
+  isSection,
   isUuid,
   KINDS,
   type LectureField,
@@ -26,6 +27,7 @@ import {
 } from "@/lib/linguistics/shared";
 import { SCRIPT_COOKIE } from "@/lib/linguistics/script-pref";
 import { isScript } from "@/lib/linguistics/scripts";
+import { mapSectionError, parseSectionForm, type SectionError } from "@/lib/linguistics/sections";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 /**
@@ -103,6 +105,7 @@ export async function saveLectureAction(previous: LinguisticsActionState, formDa
       p_source_ref: parsed.value.sourceRef,
       p_code: parsed.value.code,
       p_script: scriptOf(formData),
+      p_parent: parsed.value.parent,
     });
     if (error) return failure(previous, "lecture.save", error);
     const row = rowOf(data);
@@ -160,7 +163,7 @@ export type ContentKind = "lecture" | "exercise" | "test";
 const CONTENT_KINDS: readonly ContentKind[] = ["lecture", "exercise", "test"];
 const isContentKind = (value: unknown): value is ContentKind => CONTENT_KINDS.includes(value as ContentKind);
 
-/** Holat (nashr, qoralamaga qaytarish, arxiv): faqat Admin — bazada tekshiriladi. */
+/** Holat: qoralama ↔ ekspert ko'rigi — har qanday muharrir; nashr, nashrdan olish, arxiv — faqat Admin (bazada tekshiriladi). */
 export async function setStatusAction(previous: LinguisticsActionState, formData: FormData): Promise<LinguisticsActionState> {
   const id = formData.get("id");
   const kind = formData.get("kind");
@@ -385,4 +388,112 @@ export async function setScriptAction(formData: FormData): Promise<void> {
   if (!isScript(script)) return;
   (await cookies()).set(SCRIPT_COOKIE, script, { path: "/", sameSite: "lax", maxAge: 60 * 60 * 24 * 365, httpOnly: true, secure: process.env.NODE_ENV === "production" });
   refresh();
+}
+
+// ---------------------------------------------------------------------------------------------
+// Tartib, tarixdan tiklash va bo'limlar (D-76).
+// ---------------------------------------------------------------------------------------------
+const REORDER_KINDS = ["section", "lecture", "exercise"] as const;
+type ReorderKind = (typeof REORDER_KINDS)[number];
+
+/** Tartib: to'liq yangi ro'yxat (`id` maydonlari tartib bilan) — faqat Admin (bazada tekshiriladi). */
+export async function reorderAction(previous: LinguisticsActionState, formData: FormData): Promise<LinguisticsActionState> {
+  const kind = formData.get("kind");
+  const ids = formData.getAll("id").map(String);
+  if (!REORDER_KINDS.includes(kind as ReorderKind) || ids.length === 0 || ids.length > 999 || !ids.every(kind === "section" ? isSection : isUuid)) {
+    return { attempt: previous.attempt + 1, error: "invalid" };
+  }
+  return guarded(previous, async () => {
+    const { error } = await (await session()).rpc("lg_reorder", { p_kind: kind, p_ids: ids });
+    if (error) return failure(previous, "reorder", error);
+    refresh();
+    return { attempt: previous.attempt + 1, saved: true };
+  });
+}
+
+const RESTORE_KINDS = ["lecture", "exercise", "essay_task", "test"] as const;
+type RestoreKind = (typeof RESTORE_KINDS)[number];
+const EDITOR_PATHS: Record<RestoreKind, string> = { lecture: "lectures", exercise: "exercises", essay_task: "essays", test: "tests" };
+
+/**
+ * Tarixdagi versiyani tiklash (faqat qoralama; bazada odatdagi saqlash tekshiruvlari). Joriy versiya tarixga tushadi.
+ * Muharrir sahifasi `?restored=<reviziya>` bilan qayta ochiladi — forma tiklangan qiymatlar bilan yangidan chiziladi.
+ */
+export async function restoreRevisionAction(previous: LinguisticsActionState, formData: FormData): Promise<LinguisticsActionState> {
+  const locale = localeOf(formData);
+  const kind = formData.get("kind");
+  const id = formData.get("id");
+  const revision = Number(formData.get("revision"));
+  const current = Number(formData.get("current"));
+  if (!RESTORE_KINDS.includes(kind as RestoreKind) || !isUuid(id) || !Number.isInteger(revision) || !Number.isInteger(current)) return { attempt: previous.attempt + 1, error: "invalid" };
+  let restored: number | null = null;
+  const result = await guarded(previous, async () => {
+    const { data, error } = await (await session()).rpc("lg_restore_revision", { p_kind: kind, p_id: id, p_revision: revision, p_current: current });
+    if (error) return failure(previous, "restore", error);
+    if (typeof data !== "number") return { attempt: previous.attempt + 1, error: "failed" as const };
+    restored = data;
+    return { attempt: previous.attempt + 1, saved: true, revision: data };
+  });
+  if (restored !== null) redirect(getPathname({ href: `/linguistics/manage/${EDITOR_PATHS[kind as RestoreKind]}/${id}?restored=${restored}`, locale }));
+  return result;
+}
+
+export interface SectionActionState {
+  attempt: number;
+  error?: SectionError;
+  saved?: boolean;
+}
+
+function sectionFailure(previous: SectionActionState, scope: string, error: RpcError): SectionActionState {
+  const mapped = mapSectionError(error.code, error.hint);
+  if (mapped === "failed") console.error(`[pilla-web] linguistics.section.${scope}: ${error.code ?? "empty"}`);
+  return { attempt: previous.attempt + 1, error: mapped };
+}
+
+/** Bo'limni qo'shish yoki tahrirlash (kod faqat yaratishda) — faqat Admin. Saqlangach bo'limlar ro'yxatiga qaytadi. */
+export async function saveSectionAction(previous: SectionActionState, formData: FormData): Promise<SectionActionState> {
+  const locale = localeOf(formData);
+  const create = formData.get("create") === "true";
+  const parsed = parseSectionForm(formData);
+  if (!parsed.ok) return { attempt: previous.attempt + 1, error: parsed.field };
+  let saved = false;
+  const result = await guarded(previous, async () => {
+    const { error } = await (await session()).rpc("lg_save_section", {
+      p_code: parsed.value.code,
+      p_title: parsed.value.title,
+      p_description: parsed.value.description,
+      p_position: parsed.value.position,
+      p_create: create,
+    });
+    if (error) return sectionFailure(previous, "save", error);
+    saved = true;
+    return { attempt: previous.attempt + 1, saved: true };
+  });
+  if (saved) redirect(getPathname({ href: `/linguistics/manage/sections?saved=${parsed.value.code}`, locale }));
+  return result;
+}
+
+/** Arxivlash yoki faollashtirish. Chop etilgan kontenti bor bo'lim arxivlanmaydi (bazada tekshiriladi). */
+export async function setSectionStatusAction(previous: SectionActionState, formData: FormData): Promise<SectionActionState> {
+  const code = formData.get("code");
+  const next = formData.get("status");
+  if (!isSection(code) || (next !== "active" && next !== "archived")) return { attempt: previous.attempt + 1, error: "invalid" };
+  return guarded(previous, async () => {
+    const { error } = await (await session()).rpc("lg_set_section_status", { p_code: code, p_status: next });
+    if (error) return sectionFailure(previous, "status", error);
+    refresh();
+    return { attempt: previous.attempt + 1, saved: true };
+  });
+}
+
+/** Faqat bo'sh bo'lim o'chiriladi (kontent bo'lsa — baza rad etadi, sababi ko'rsatiladi). */
+export async function deleteSectionAction(previous: SectionActionState, formData: FormData): Promise<SectionActionState> {
+  const code = formData.get("code");
+  if (!isSection(code)) return { attempt: previous.attempt + 1, error: "invalid" };
+  return guarded(previous, async () => {
+    const { error } = await (await session()).rpc("lg_delete_section", { p_code: code });
+    if (error) return sectionFailure(previous, "delete", error);
+    refresh();
+    return { attempt: previous.attempt + 1, saved: true };
+  });
 }

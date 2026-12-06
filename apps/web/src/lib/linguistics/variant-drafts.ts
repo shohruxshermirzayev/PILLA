@@ -7,6 +7,7 @@ import { essayTaskVariant, exerciseVariant, lectureVariant, testVariant } from "
  * Mavzuning boshqa yozuvdagi avtomatik qoralamasi: mavzu (ma'ruza), unga biriktirilgan mashqlar (kaliti va izohi
  * bilan), mavzu testlari va yozma topshiriqlar. Hammasi muharrirning o'z seansi bilan saqlash funksiyalari orqali —
  * ruxsat, tekshiruv, audit va «bir asl nusxaga bitta variant» qoidasi bazada. Mavjud variantlar qayta yaratilmaydi.
+ * Kichik mavzu ota mavzusining variantiga biriktiriladi (ota varianti yo'q bo'lsa — avval u yaratiladi).
  * Testlar savolsiz yaratiladi: bazada testga faqat nashr qilingan mashq qo'shiladi (mutaxassis mashqlarni ko'rib,
  * Admin nashr qilgach, savollar qo'shiladi).
  */
@@ -22,7 +23,7 @@ export async function createAutoVariant(session: SupabaseClient, baseLectureId: 
   };
   const base = await session
     .from("lg_lectures")
-    .select("id, section, title, body, position, objective, source_type, source_ref, code, script, status")
+    .select("id, section, title, body, position, objective, source_type, source_ref, code, script, status, parent_id")
     .eq("id", baseLectureId)
     .maybeSingle();
   if (base.error) return fail("base", base.error);
@@ -34,6 +35,18 @@ export async function createAutoVariant(session: SupabaseClient, baseLectureId: 
   if (existing.error) return fail("lecture.existing", existing.error);
   let lectureId = existing.data ? String((existing.data as Row).id) : null;
   if (!lectureId) {
+    // Kichik mavzu: ota mavzuning shu yozuvdagi varianti (yo'q bo'lsa — avval o'sha qoralama yaratiladi).
+    let parent: string | null = null;
+    if (typeof lecture.parent_id === "string") {
+      const parentVariant = await session.from("lg_lectures").select("id").eq("variant_of", lecture.parent_id).eq("script", script).maybeSingle();
+      if (parentVariant.error) return fail("lecture.parent", parentVariant.error);
+      if (parentVariant.data) parent = String((parentVariant.data as Row).id);
+      else {
+        const created = await createAutoVariant(session, lecture.parent_id, script);
+        if (!created.ok) return created;
+        parent = created.lectureId;
+      }
+    }
     const text = lectureVariant({ title: String(lecture.title), body: String(lecture.body), objective: String(lecture.objective ?? "") }, script);
     const saved = await session.rpc("lg_save_lecture", {
       p_id: null,
@@ -46,6 +59,7 @@ export async function createAutoVariant(session: SupabaseClient, baseLectureId: 
       p_source_type: lecture.source_type,
       p_source_ref: lecture.source_ref ?? "",
       p_code: lecture.code ?? null,
+      p_parent: parent,
       p_script: script,
       p_variant_of: baseLectureId,
       p_origin: "auto",
@@ -62,6 +76,7 @@ export async function createAutoVariant(session: SupabaseClient, baseLectureId: 
     .eq("lecture_id", baseLectureId)
     .eq("script", "latn")
     .neq("status", "archived")
+    .order("position")
     .order("created_at");
   if (exercises.error) return fail("exercises", exercises.error);
   const baseExercises = (exercises.data ?? []) as Row[];

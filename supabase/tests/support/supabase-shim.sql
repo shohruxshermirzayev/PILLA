@@ -57,6 +57,16 @@ create table auth.sessions (
   ip inet
 );
 
+-- Auth jurnali (GoTrue): kirish, ro'yxatdan o'tish, seans yangilanishi — analitika faollikni shundan ham o'qiydi.
+-- Nom va turlar haqiqiy jadval bilan bir xil (`payload` — json).
+create table auth.audit_log_entries (
+  instance_id uuid,
+  id uuid not null primary key,
+  payload json,
+  created_at timestamptz,
+  ip_address varchar(64) not null default ''
+);
+
 -- Ikki bosqichli kirish omillari: TOTP ixtiyoriy (D-67) — rol huquqlari omil TASDIQLANGAN foydalanuvchida aal2 talab
 -- qiladi (`private.mfa_satisfied()`). Nom, tur va qiymatlar haqiqiy GoTrue jadvali bilan bir xil (kerakli ustunlar).
 create type auth.factor_type as enum ('totp', 'webauthn', 'phone', 'recovery_code');

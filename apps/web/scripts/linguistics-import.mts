@@ -178,9 +178,10 @@ if (signIn.error) {
   process.exit(1);
 }
 
-type Row = { id: string; status: string; revision: number; origin: string };
+type Row = { id: string; status: string; revision: number; origin: string; parent_id?: string | null };
 async function byCode(table: "lg_lectures" | "lg_exercises" | "lg_tests", code: string, script: Script): Promise<Row | null> {
-  const { data, error } = await session.from(table).select("id, status, revision, origin").eq("code", code).eq("script", script).maybeSingle();
+  const columns = table === "lg_lectures" ? "id, status, revision, origin, parent_id" : "id, status, revision, origin";
+  const { data, error } = await session.from(table).select(columns).eq("code", code).eq("script", script).maybeSingle();
   if (error) throw new Error(`${table} o'qilmadi (${error.code ?? "?"})`);
   return (data as Row | null) ?? null;
 }
@@ -233,6 +234,8 @@ for (const { name, pack, result, script, origin } of prepared) {
         p_source_ref: lecture.sourceRef,
         p_code: lecture.code,
         ...(await scriptParams("lg_lectures", topic.code, script, origin, existing)),
+        // Paketda kichik mavzu yo'q: Admin interfeysda belgilagan ota mavzu qayta importda saqlanadi.
+        p_parent: existing?.parent_id ?? null,
       });
       if (error) fail(topic.code, error);
       lectureId = rowOf(data).id;

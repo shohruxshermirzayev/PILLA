@@ -1,0 +1,20 @@
+-- 20261209100000_admin_analytics — orqaga qaytarish. `profiles.is_test_account` qiymatlari (avvaldan bor ustun) saqlanadi.
+drop function if exists public.admin_set_test_account(uuid, boolean);
+drop function if exists public.admin_analytics(date, date, text, jsonb);
+drop function if exists private.analytics_options(text);
+drop function if exists private.analytics_key(text);
+drop function if exists private.analytics_rollup();
+drop function if exists private.analytics_activity_source(timestamptz, timestamptz);
+drop table if exists private.analytics_rollup_state;
+drop table if exists private.analytics_activity_days;
+drop index if exists public.ch_messages_created_idx;
+drop index if exists public.pp_portfolio_items_submitted_idx;
+drop index if exists public.pp_submissions_submitted_idx;
+drop index if exists public.pj_projects_created_idx;
+drop index if exists public.il_lessons_submitted_idx;
+drop index if exists public.po_observations_submitted_idx;
+drop index if exists public.lg_essays_submitted_idx;
+drop index if exists public.lg_lecture_progress_completed_idx;
+drop index if exists public.lg_test_attempts_submitted_idx;
+drop index if exists public.lg_attempts_created_idx;
+drop index if exists public.profiles_created_idx;

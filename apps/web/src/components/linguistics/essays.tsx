@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { type FormEvent, startTransition, useActionState, useEffect, useId, useRef, useState } from "react";
 import {
+  deleteEssayTaskAction,
   type EssayActionState,
   reviewEssayAction,
   saveEssayTaskAction,
@@ -13,8 +14,9 @@ import { FormMessage, inputClass } from "@/components/forms/fields";
 import { Textarea } from "@/components/forms/textarea";
 import { countWords, ESSAY_DECISIONS, ESSAY_LIMITS, type EssayStatus } from "@/lib/linguistics/essays-shared";
 import type { LectureOption } from "@/lib/linguistics/server";
-import { type ContentStatus, type Section, SECTIONS } from "@/lib/linguistics/shared";
-import { LectureSelect } from "./editors";
+import type { SectionOption } from "@/lib/linguistics/sections";
+import { type ContentStatus, type Section, statusTransitions } from "@/lib/linguistics/shared";
+import { LectureSelect, SectionSelect } from "./editors";
 import { Notice, primaryButton, quietButton } from "./ui";
 import type { Script } from "@/lib/linguistics/scripts";
 
@@ -69,7 +71,19 @@ export interface EssayTaskValues {
 }
 
 /** Topshiriq muharriri (qoralama): Admin yoki biriktirilgan Expert. Nashr qilingan topshiriq faqat o'qiladi. */
-export function EssayTaskEditor({ locale, values, readOnly, lectures }: { locale: string; values: EssayTaskValues; readOnly: boolean; lectures: LectureOption[] }) {
+export function EssayTaskEditor({
+  locale,
+  values,
+  readOnly,
+  lectures,
+  sections,
+}: {
+  locale: string;
+  values: EssayTaskValues;
+  readOnly: boolean;
+  lectures: LectureOption[];
+  sections: readonly SectionOption[];
+}) {
   const t = useTranslations("Linguistics");
   const id = useId();
   const [state, action, pending] = useActionState<EssayActionState, FormData>(saveEssayTaskAction, { attempt: 0 });
@@ -92,20 +106,7 @@ export function EssayTaskEditor({ locale, values, readOnly, lectures }: { locale
             <label htmlFor={`${id}-section`} className={labelClass}>
               {t("form.section")}
             </label>
-            <select
-              id={`${id}-section`}
-              name="section"
-              value={section}
-              onChange={(event) => setSection(event.target.value as Section)}
-              aria-invalid={invalid("section")}
-              className={`${inputClass} mt-2 h-12`}
-            >
-              {SECTIONS.map((item) => (
-                <option key={item} value={item}>
-                  {t(`sections.${item}`)}
-                </option>
-              ))}
-            </select>
+            <SectionSelect id={`${id}-section`} sections={sections} value={section} onChange={setSection} invalid={invalid("section")} />
           </div>
           <LectureSelect id={id} section={section} lectures={lectures} value={values.lectureId} invalid={invalid("lecture")} hint={t("essays.form.lectureHint")} />
         </div>
@@ -205,28 +206,21 @@ export function EssayTaskEditor({ locale, values, readOnly, lectures }: { locale
   );
 }
 
-/** Holat tugmalari: faqat Admin (nashr, arxiv, qoralamaga qaytarish). Expert uchun — eslatma. */
-export function EssayTaskStatusActions({ id, status, canManage }: { id: string; status: ContentStatus; canManage: boolean }) {
+/**
+ * Holat tugmalari: qoralama ↔ ekspert ko'rigi — har qanday muharrir; nashr, arxiv, nashrdan olish — faqat Admin.
+ * Hech qachon nashr qilinmagan, javobsiz qoralamani o'chirish (tasdiq bilan) — ma'ruza va mashqdagidek.
+ */
+export function EssayTaskStatusActions({ locale, id, status, canManage, canDelete }: { locale: string; id: string; status: ContentStatus; canManage: boolean; canDelete: boolean }) {
   const t = useTranslations("Linguistics");
   const [state, action, pending] = useActionState<EssayActionState, FormData>(setEssayTaskStatusAction, { attempt: 0 });
-  const transitions: { next: ContentStatus; label: string }[] = !canManage
-    ? []
-    : status === "draft"
-      ? [{ next: "published", label: t("form.publish") }]
-      : status === "published"
-        ? [
-            { next: "draft", label: t("form.toDraft") },
-            { next: "archived", label: t("form.archive") },
-          ]
-        : [
-            { next: "published", label: t("form.republish") },
-            { next: "draft", label: t("form.restore") },
-          ];
+  const [deleteState, deleteAction, deletePending] = useActionState<EssayActionState, FormData>(deleteEssayTaskAction, { attempt: 0 });
+  const transitions = statusTransitions(status, canManage, true).map((item) => ({ next: item.next, label: t(`form.${item.action}`) }));
+  const error = state.error ?? deleteState.error;
   return (
     <div className="grid gap-3">
-      {state.error && (
+      {error && (
         <p role="alert" className="text-[0.95rem] text-danger">
-          {t(`essays.errors.${state.error}`)}
+          {t(`essays.errors.${error}`)}
         </p>
       )}
       {state.saved && !state.error && <Notice>{t("form.statusChanged")}</Notice>}
@@ -240,8 +234,24 @@ export function EssayTaskStatusActions({ id, status, canManage }: { id: string; 
             </button>
           </form>
         ))}
+        {canDelete && (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!window.confirm(t("form.deleteConfirm"))) return;
+              const data = new FormData(event.currentTarget);
+              startTransition(() => deleteAction(data));
+            }}
+          >
+            <input type="hidden" name="locale" value={locale} />
+            <input type="hidden" name="id" value={id} />
+            <button type="submit" disabled={deletePending} className={quietButton}>
+              {t("form.delete")}
+            </button>
+          </form>
+        )}
       </div>
-      {!canManage && status === "draft" && <p className="text-sm text-muted">{t("form.publishOnlyAdmin")}</p>}
+      {!canManage && (status === "draft" || status === "review") && <p className="text-sm text-muted">{t("form.publishOnlyAdmin")}</p>}
     </div>
   );
 }

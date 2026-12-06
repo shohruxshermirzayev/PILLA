@@ -8,6 +8,7 @@ import uzCyrl from "../../messages/uz-Cyrl.json";
 import uz from "../../messages/uz.json";
 import { TestAccounts } from "./support/accounts";
 import { expectNoAxeViolations, expectNoHorizontalScroll } from "./support/axe";
+import { SECTION_TITLES } from "./support/linguistics";
 
 /**
  * L moduli: o'quv yozuvlari — amaldagi lotin, kirill va yangi lotin (2027). Har bir yozuv alohida kontent: kontent
@@ -146,7 +147,7 @@ test("talaba: uch yozuv — ro'yxatlar, mavzu, mashqlar faqat tanlangan yozuvda;
 
   // Bosh sahifa: alifbo va fonetika — yangi lotinda; boshqa bo'limlarda «hali nashr qilinmagan».
   await student.goto("/uz/linguistics");
-  await expect(student.locator("main li").filter({ hasText: L.sections.morphology })).toContainText(S.notReady);
+  await expect(student.locator("main li").filter({ hasText: SECTION_TITLES.morphology })).toContainText(S.notReady);
   await expectNoAxeViolations(student);
   for (const width of [390, 360]) {
     await student.setViewportSize({ width, height: 800 });
