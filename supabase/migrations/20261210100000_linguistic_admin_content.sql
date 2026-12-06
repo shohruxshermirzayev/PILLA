@@ -99,7 +99,7 @@ revoke all on function private.lg_sections() from public;
 -- ---------------------------------------------------------------------------------------------------------------
 -- 2–3. Kichik mavzular va mashqlar tartibi
 -- ---------------------------------------------------------------------------------------------------------------
-alter table public.lg_lectures add column parent_id uuid references public.lg_lectures (id) on delete restrict,
+alter table public.lg_lectures add column parent_id uuid references public.lg_lectures (id),
   add constraint lg_lectures_parent_not_self check (parent_id is distinct from id);
 create index lg_lectures_parent_idx on public.lg_lectures (parent_id, position) where parent_id is not null;
 

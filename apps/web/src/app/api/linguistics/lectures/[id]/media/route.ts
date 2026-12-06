@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { EnvironmentError } from "@/lib/env";
 import { prepareUpload } from "@/lib/files/image-metadata";
 import { allowMediaRequest, MEDIA_RATE } from "@/lib/linguistics/media";
-import { cleanAlt, MEDIA_BUCKET, MEDIA_LIMITS, mapMediaError, mediaExtensionForMime, mediaMimeForFileName, mediaStatus } from "@/lib/linguistics/media-shared";
+import { cleanAlt, isImageMime, MEDIA_BUCKET, MEDIA_LIMITS, mapMediaError, mediaExtensionForMime, mediaMimeForFileName, mediaStatus } from "@/lib/linguistics/media-shared";
 import { isSameOrigin, json, NO_STORE } from "@/lib/observation/http";
 import { cleanFileName, isUuid } from "@/lib/practice/shared";
 import { inspectUpload, removeUnattached, uploadObject } from "@/lib/practice/storage";
@@ -14,8 +14,8 @@ type Context = { params: Promise<{ id: string }> };
 
 /**
  * POST /api/linguistics/lectures/{lectureId}/media — qoralama mavzuga rasm (PNG, JPEG) yoki fayl (PDF, DOCX, PPTX, XLSX),
- * 10 MB gacha. Tana — faylning o'zi. Sarlavhalar: `x-file-name` (URL-kodlangan asl nom), ixtiyoriy `x-alt` (URL-kodlangan
- * rasm tavsifi).
+ * 10 MB gacha. Tana — faylning o'zi. Sarlavhalar: `x-file-name` (URL-kodlangan asl nom), `x-alt` (URL-kodlangan rasm
+ * tavsifi; rasm uchun majburiy).
  *
  * Ishonch chegarasi (D-76): (1) `lg_media_reserve` foydalanuvchi nomidan — muharrir, mavzu qoralama, tur, o'lcham, son;
  * (2) oqim tekshiruvi (imzo, aniq o'lcham, SHA-256; rasmdan EXIF/GPS olib tashlanadi) va Storage'ga SERVER nomidan yozish;
@@ -46,6 +46,8 @@ export async function POST(request: NextRequest, { params }: Context): Promise<R
   const name = cleanFileName(rawName);
   if (!name || mediaMimeForFileName(name) !== contentType) return json({ error: "name" }, 400);
   const alt = cleanAlt(rawAlt);
+  // O'quv rasmi tavsifsiz bo'lmaydi: ekran o'quvchisi foydalanuvchisi ham mazmunini bilsin.
+  if (isImageMime(contentType) && !alt) return json({ error: "alt" }, 400);
   if (!request.body) return json({ error: "invalid" }, 400);
 
   try {

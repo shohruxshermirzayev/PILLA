@@ -45,6 +45,26 @@ describe('sinov hisoblarini tozalash', () => {
     expect(await db.query('select 1 from public.audit_logs where actor_id = $1', [id])).toEqual([]);
   });
 
+  it("L-1: sinov Admini yaratgan bo'lim, ota va kichik mavzu, material va band qilingan yo'l birga o'chadi; asosiy bo'limlar qoladi", async () => {
+    const admin = await createProfile(db, { status: 'active' });
+    await db.query("insert into public.lg_sections (code, position, title, created_by, updated_by) values ('sinov_bolim', 50, '{\"uz\": \"Sinov\"}', $1, $1)", [admin]);
+    await db.query("update public.lg_sections set updated_by = $1 where code = 'syntax'", [admin]);
+    const [parent] = await db.query<{ id: string }>("insert into public.lg_lectures (section, title, body, source_type, created_by, updated_by) values ('sinov_bolim', 'Ota mavzu', 'Matn.', 'ai', $1, $1) returning id", [admin]);
+    const [child] = await db.query<{ id: string }>("insert into public.lg_lectures (section, title, body, source_type, parent_id, created_by, updated_by) values ('sinov_bolim', 'Kichik mavzu', 'Matn.', 'ai', $2, $1, $1) returning id", [admin, parent!.id]);
+    await db.query(
+      "insert into public.lg_media (id, lecture_id, object_path, file_name, mime_type, size_bytes, sha256, uploaded_by) values (gen_random_uuid(), $1::uuid, $1::text || '/a.png', 'a.png', 'image/png', 10, repeat('a', 64), $2)",
+      [child!.id, admin],
+    );
+    await db.query("insert into private.lg_media_uploads (object_path, lecture_id, user_id, size_bytes) values ($1::text || '/b.png', $1::uuid, $2, 10)", [parent!.id, admin]);
+
+    await run([admin]);
+    expect(await profileCount(admin)).toBe(0);
+    expect(await db.query("select 1 from public.lg_sections where code = 'sinov_bolim'")).toEqual([]);
+    expect(await db.query('select 1 from public.lg_lectures where id = any($1::uuid[])', [[parent!.id, child!.id]])).toEqual([]);
+    expect(await db.query('select 1 from public.lg_media where lecture_id = $1', [child!.id])).toEqual([]);
+    expect(await db.query<{ n: number }>('select count(*)::int as n from public.lg_sections')).toEqual([{ n: 11 }]);
+  });
+
   it("A moduli: sinov Admini yaratgan davr, joy, talaba ishlari, fayl yozuvlari, izoh va baho birga o'chadi; boshqalar qoladi", async () => {
     const admin = await createProfile(db, { status: 'active' });
     const learner = await createProfile(db, { status: 'active' });

@@ -61,8 +61,8 @@ export async function GET(request: NextRequest, { params }: Context): Promise<Re
     return new Response(upstream.body, {
       status: 200,
       headers: {
-        // Material o'zgarmaydi (yangisi — yangi id), lekin ruxsat o'zgarishi mumkin: faqat brauzerda, qisqa muddat.
-        "Cache-Control": "private, max-age=300",
+        // Ruxsat o'zgarishi mumkin (mavzu nashrdan olinsa) — brauzer ham saqlamaydi, har safar bazadan tekshiriladi.
+        ...NO_STORE,
         "Content-Type": mime,
         ...(upstream.headers.get("content-length") ? { "Content-Length": upstream.headers.get("content-length")! } : {}),
         "Content-Disposition": disposition(row.file_name ?? "file", inline),
