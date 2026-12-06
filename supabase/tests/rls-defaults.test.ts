@@ -41,6 +41,7 @@ const EXPECTED_TABLE_GRANTS = [
   'authenticated: SELECT on lg_essays',
   'authenticated: SELECT on lg_lecture_progress',
   'authenticated: SELECT on lg_lectures',
+  'authenticated: SELECT on lg_media',
   // L-1 bo'limlari (D-76): faol bo'limlar — faol foydalanuvchilarga, arxivdagilari — muharrirga (RLS).
   'authenticated: SELECT on lg_sections',
   // L-2: sinovlar — nashr qilingani (tahrirlovchiga hammasi), o'z urinishlari va javoblari (RLS).
@@ -153,12 +154,14 @@ const EXPECTED_FUNCTION_GRANTS = [
   'authenticated: lg_delete_essay_task(uuid)',
   'authenticated: lg_delete_exercise(uuid)',
   'authenticated: lg_delete_lecture(uuid)',
+  'authenticated: lg_delete_media(uuid)',
   'authenticated: lg_delete_section(text)',
   'authenticated: lg_delete_test(uuid)',
   'authenticated: lg_essay_queue(text, integer, uuid)',
   'authenticated: lg_exercise_explanation(uuid)',
   'authenticated: lg_exercise_key(uuid)',
   'authenticated: lg_mark_lecture(uuid, boolean)',
+  'authenticated: lg_media_reserve(uuid, text, bigint)',
   'authenticated: lg_mistakes()',
   'authenticated: lg_my_attempts()',
   'authenticated: lg_progress()',
@@ -186,6 +189,7 @@ const EXPECTED_FUNCTION_GRANTS = [
   'authenticated: lg_test_stats(uuid)',
   'authenticated: lg_tests_overview()',
   'authenticated: lg_topics()',
+  'authenticated: lg_update_media(uuid, text, text)',
   'authenticated: list_my_security_events(integer)',
   'authenticated: list_my_sessions()',
   // Bosh sahifa progressi: faqat o'z sonlari, faol + MFA.
@@ -329,6 +333,8 @@ const EXPECTED_FUNCTION_GRANTS = [
   'service_role: health()',
   'service_role: issue_email_recovery(text)',
   'service_role: issue_email_verification(uuid)',
+  // L-1: server tekshirgan mavzu materialini ro'yxatga olish — faqat server.
+  'service_role: lg_attach_media(text, text, text, text, text, bigint)',
   'service_role: orphan_auth_user_id(text)',
   // L-2: to'lovni tasdiqlash, sinov to'lovi, qaytarish va sinov rejimi — faqat server.
   'service_role: pj_payment_confirm(uuid, text, text, integer, text)',
@@ -617,6 +623,7 @@ describe('standart himoya: RLS va ruxsatlar', () => {
       { table_name: 'ch_uploads', rls: true },
       { table_name: 'email_tokens', rls: true },
       { table_name: 'known_devices', rls: true },
+      { table_name: 'lg_media_uploads', rls: true },
       { table_name: 'pj_settings', rls: true },
       { table_name: 'pj_uploads', rls: true },
       { table_name: 'pp_settings', rls: true },
