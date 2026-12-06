@@ -7,11 +7,13 @@ import { LectureBody } from "@/components/linguistics/lecture-body";
 import { ExerciseCard } from "@/components/linguistics/practice";
 import { TestCardView } from "@/components/linguistics/test-card";
 import { MarkTopicButton } from "@/components/linguistics/topic-status";
-import { BackLink, LinguisticsNav, pageClass, sectionTitleClass, SourceNote, titleClass } from "@/components/linguistics/ui";
+import { BackLink, OpenLink, LinguisticsNav, pageClass, sectionTitleClass, SourceNote, titleClass } from "@/components/linguistics/ui";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { Link } from "@/i18n/navigation";
 import { loadTopicPage, requireLinguisticsUser } from "@/lib/linguistics/server";
 import { isUuid, PLACEHOLDER_ID } from "@/lib/linguistics/shared";
+import { OriginNote } from "@/components/linguistics/script";
+import { transliterate } from "@/lib/linguistics/scripts";
 
 export function generateStaticParams() {
   return [{ id: PLACEHOLDER_ID }];
@@ -42,7 +44,14 @@ async function LectureView({ params }: { params: PageProps<"/[locale]/linguistic
   const loaded = await loadTopicPage(access.session, id);
   if (!loaded.ok) return <LinguisticsUnavailable />;
   if (!loaded.value) notFound();
-  const { lecture, exercises, tests, topics } = loaded.value;
+  const { lecture, exercises, tests, topics, counterparts } = loaded.value;
+  // Tanlangan yozuvdagi nusxa (boshqa yozuvdagi mavzu ochilsa — havola yoki «hali tayyor emas»).
+  // O'zbekcha interfeysda ma'ruza ichidagi yorliq — kontent yozuvida (asos — lotin matn, kerak bo'lsa o'giriladi).
+  const exampleLabel =
+    access.locale === "uz" || access.locale === "uz-Cyrl"
+      ? transliterate((await getTranslations({ locale: "uz", namespace: "Linguistics.lecture" }))("example"), lecture.script)
+      : undefined;
+  const chosen = lecture.script === access.script ? null : (counterparts.find((item) => item.script === access.script) ?? null);
   const t = await getTranslations("Linguistics");
   // Ketma-ketlik: barcha nashr qilingan mavzular o'quv tartibida (qoralama ko'rib chiqilayotganda — ro'yxatda yo'q).
   const index = topics.findIndex((topic) => topic.lectureId === lecture.id);
@@ -54,8 +63,18 @@ async function LectureView({ params }: { params: PageProps<"/[locale]/linguistic
     <>
       <LinguisticsNav current={null} canEdit={access.canEdit} />
       <BackLink href={`/linguistics/${lecture.section}`}>{t(`sections.${lecture.section}`)}</BackLink>
-      <article className="mt-3 max-w-[70ch]">
+      {lecture.script !== access.script && (
+        <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-line bg-surface-2 p-4 sm:flex-row sm:items-center sm:justify-between" data-testid="topic-script">
+          <p className="text-sm text-muted">
+            {t("script.topicIn", { script: t(`script.name.${lecture.script}`) })}{" "}
+            {!chosen && t("script.missingIn", { script: t(`script.name.${access.script}`) })}
+          </p>
+          {chosen && <OpenLink href={`/linguistics/lectures/${chosen.id}`} label={t("script.openIn", { script: t(`script.name.${chosen.script}`) })} />}
+        </div>
+      )}
+      <article className="mt-3 max-w-[70ch]" lang={lecture.script === "cyrl" ? "uz-Cyrl" : "uz-Latn"}>
         <h1 className={titleClass}>{lecture.title}</h1>
+        <OriginNote origin={lecture.origin} />
         {topic && <p className="mt-3 text-sm text-muted">{topic.done ? t("topic.statusDone") : t("topic.statusTodo")}</p>}
         {lecture.objective && (
           <section aria-labelledby="lg-objective" className="mt-6 rounded-2xl border border-line bg-surface-2 p-5">
@@ -66,7 +85,7 @@ async function LectureView({ params }: { params: PageProps<"/[locale]/linguistic
           </section>
         )}
         <div className="mt-8">
-          <LectureBody body={lecture.body} />
+          <LectureBody body={lecture.body} exampleLabel={exampleLabel} />
         </div>
         <div className="mt-8">
           <SourceNote type={lecture.sourceType} reference={lecture.sourceRef} />

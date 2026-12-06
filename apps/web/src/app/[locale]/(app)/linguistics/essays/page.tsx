@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { FormSkeleton } from "@/components/auth/auth-page";
 import { EssayStatusBadge } from "@/components/linguistics/essays";
 import { LinguisticsNav, openButtonClass, OpenLink, pageClass, sectionTitleClass, titleClass } from "@/components/linguistics/ui";
+import { ScriptSwitcher } from "@/components/linguistics/script";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { Link } from "@/i18n/navigation";
 import { loadEssayTasks } from "@/lib/linguistics/essays";
@@ -31,7 +32,7 @@ async function Essays({ params }: { params: PageProps<"/[locale]/linguistics/ess
   const { locale: requested } = await params;
   const access = await requireLinguisticsUser(requested);
   if ("unavailable" in access) return <LinguisticsUnavailable />;
-  const loaded = await loadEssayTasks(access.session, access.userId);
+  const loaded = await loadEssayTasks(access.session, access.userId, access.script);
   if (!loaded.ok) return <LinguisticsUnavailable />;
   const t = await getTranslations("Linguistics");
   const tasks = loaded.value;
@@ -39,6 +40,7 @@ async function Essays({ params }: { params: PageProps<"/[locale]/linguistics/ess
   return (
     <>
       <LinguisticsNav current="essays" canEdit={access.canEdit} />
+      <ScriptSwitcher current={access.script} />
       <h1 className={titleClass}>{t("essays.title")}</h1>
       <p className="mt-3 max-w-[64ch] leading-relaxed text-muted">{t("essays.intro")}</p>
       {access.canEdit && (

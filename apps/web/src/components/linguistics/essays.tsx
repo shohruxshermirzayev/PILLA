@@ -16,6 +16,7 @@ import type { LectureOption } from "@/lib/linguistics/server";
 import { type ContentStatus, type Section, SECTIONS } from "@/lib/linguistics/shared";
 import { LectureSelect } from "./editors";
 import { Notice, primaryButton, quietButton } from "./ui";
+import type { Script } from "@/lib/linguistics/scripts";
 
 const textareaClass =
   "block w-full rounded-[10px] border border-line bg-surface px-4 py-3 text-base leading-relaxed text-ink transition-colors duration-150 placeholder:text-muted/70 hover:border-muted/60 aria-[invalid=true]:border-danger";
@@ -54,6 +55,8 @@ export function EssayStatusBadge({ status }: { status: EssayStatus }) {
 }
 
 export interface EssayTaskValues {
+  /** O\'quv yozuvi (yangi qatorda tanlanadi, keyin o\'zgarmaydi). */
+  script: Script;
   id?: string;
   revision?: number;
   section: Section;
@@ -78,6 +81,7 @@ export function EssayTaskEditor({ locale, values, readOnly, lectures }: { locale
       <input type="hidden" name="locale" value={locale} />
       {values.id && <input type="hidden" name="id" value={values.id} />}
       <input type="hidden" name="revision" value={revision} />
+      <input type="hidden" name="script" value={values.script} />
       <div ref={ref} tabIndex={-1} className="outline-none">
         {message && <FormMessage tone="error">{message}</FormMessage>}
         {state.saved && !state.error && <Notice>{t("form.saved")}</Notice>}

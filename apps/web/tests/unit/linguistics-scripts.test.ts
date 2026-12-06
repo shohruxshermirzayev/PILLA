@@ -55,3 +55,25 @@ describe("yordamchilar", () => {
     expect(normalizeAnswer("maʼno")).toBe(normalizeAnswer("ma'no"));
   });
 });
+
+describe("avtomatik variant qoralamasi", () => {
+  it("mashq: matnlar o'giriladi, indeksli javob va tuzilma saqlanadi", async () => {
+    const { exerciseVariant } = await import("@/lib/linguistics/variants");
+    const base = { prompt: "Qaysi soʻz toʻgʻri yozilgan?", options: ["shahar", "sahar"], explanation: "Sh — bitta tovush.", answer: 0, difficulty: 2 };
+    expect(exerciseVariant(base, "cyrl")).toEqual({ prompt: "Қайси сўз тўғри ёзилган?", options: ["шаҳар", "саҳар"], explanation: "Ш — битта товуш.", answer: 0, difficulty: 2 });
+    expect(exerciseVariant(base, "latn2027").options).toEqual(["şahar", "sahar"]);
+    const matching = { prompt: "Moslang", options: { left: ["choʻl"], right: ["gʻalla"] }, explanation: "", answer: [0] };
+    expect(exerciseVariant(matching, "latn2027")).toMatchObject({ options: { left: ["çöl"], right: ["ğalla"] }, answer: [0] });
+    const text = { prompt: "Yozing", options: { blanks: 1 }, explanation: "", answer: [["oʻqituvchi", "muallim"]] };
+    expect(exerciseVariant(text, "cyrl")).toMatchObject({ options: { blanks: 1 }, answer: [["ўқитувчи", "муаллим"]] });
+  });
+});
+
+describe("kirill: o'zlashma so'zlar", () => {
+  it("-ts- va -nsiya o'zlashmalari ц bilan", () => {
+    expect(toCyrillic("publitsistik uslub")).toBe("публицистик услуб");
+    expect(toCyrillic("Stansiyada funksiyalar")).toBe("Станцияда функциялар");
+    expect(toCyrillic("qayerda poyezd")).toBe("қаерда поезд");
+  });
+});
+

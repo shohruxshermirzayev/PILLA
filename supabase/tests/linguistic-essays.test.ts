@@ -221,6 +221,8 @@ describe('L-1 yozma javoblar', () => {
         }
       }
     };
+    // Keyingi migratsiya (yozuv variantlari) saqlash funksiyasini o'raydi — avval u qaytariladi.
+    await run('../rollback/20261211100000_linguistic_scripts.down.sql');
     const before = await objects();
     expect(before).toHaveLength(9);
     await run('../rollback/20261207160000_linguistic_essays.down.sql');

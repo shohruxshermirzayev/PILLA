@@ -5,7 +5,11 @@ import { parseLectureBody } from "@/lib/linguistics/shared";
  * Ma'ruza matni: sarlavhalar, xatboshilar, ro'yxatlar, tahlil algoritmi (tartibli qadamlar), jadval va ishlangan misol.
  * Matn HTML sifatida emas, React elementlari ichida oddiy matn holida chiqariladi (XSS yo'q).
  */
-export function LectureBody({ body }: { body: string }) {
+/**
+ * `exampleLabel` — «Ishlangan misol» belgisi kontent yozuvida (o'zbekcha interfeysda kirill yoki yangi lotin ma'ruza ichida
+ * lotin yorlig'i aralashmasligi uchun); berilmasa — interfeys tilida.
+ */
+export function LectureBody({ body, exampleLabel }: { body: string; exampleLabel?: string }) {
   const t = useTranslations("Linguistics.lecture");
   return (
     <div className="grid gap-5 text-[1.05rem] leading-relaxed">
@@ -65,8 +69,8 @@ export function LectureBody({ body }: { body: string }) {
             );
           case "example":
             return (
-              <aside key={index} aria-label={t("example")} className="rounded-xl border-s-4 border-thread bg-surface-2 px-5 py-4">
-                <p className="text-sm font-semibold text-muted">{t("example")}</p>
+              <aside key={index} aria-label={exampleLabel ?? t("example")} className="rounded-xl border-s-4 border-thread bg-surface-2 px-5 py-4">
+                <p className="text-sm font-semibold text-muted">{exampleLabel ?? t("example")}</p>
                 <p className="mt-2 whitespace-pre-line">{block.text}</p>
               </aside>
             );

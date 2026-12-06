@@ -31,11 +31,14 @@ import { AnswerInputs, type RawAnswer } from "./answer-inputs";
 import { LectureSelect } from "./editors";
 import { Notice, primaryButton, quietButton, SourceNote } from "./ui";
 import { Textarea } from "@/components/forms/textarea";
+import type { Script } from "@/lib/linguistics/scripts";
 
 const textareaClass =
   "block w-full rounded-[10px] border border-line bg-surface px-4 py-3 text-base text-ink transition-colors duration-150 placeholder:text-muted/70 hover:border-muted/60 aria-[invalid=true]:border-danger";
 
 export interface TestEditorValues {
+  /** O\'quv yozuvi (yangi qatorda tanlanadi, keyin o\'zgarmaydi). */
+  script: Script;
   id?: string;
   revision?: number;
   title: string;
@@ -96,6 +99,7 @@ export function TestEditor({
       <input type="hidden" name="locale" value={locale} />
       {values.id && <input type="hidden" name="id" value={values.id} />}
       <input type="hidden" name="revision" value={revision} />
+      <input type="hidden" name="script" value={values.script} />
       <div ref={errorRef} tabIndex={-1} className="outline-none">
         {state.error && <FormMessage tone="error">{t(`errors.${state.error}`)}</FormMessage>}
         {state.saved && !state.error && <Notice>{t("form.saved")}</Notice>}

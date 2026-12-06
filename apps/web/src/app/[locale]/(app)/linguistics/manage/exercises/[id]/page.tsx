@@ -10,6 +10,8 @@ import { BackLink, LinguisticsNav, Notice, pageClass, StatusBadge, titleClass } 
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { loadExercise, loadExerciseKey, loadLectureOptions, requireLinguisticsUser } from "@/lib/linguistics/server";
 import { isSection, isUuid, PLACEHOLDER_ID } from "@/lib/linguistics/shared";
+import { EditorScriptInfo } from "@/components/linguistics/script";
+import { isScript } from "@/lib/linguistics/scripts";
 
 export function generateStaticParams() {
   return [{ id: "new" }, { id: PLACEHOLDER_ID }];
@@ -40,11 +42,10 @@ async function Editor({ params, searchParams }: { params: PageProps<"/[locale]/l
   const search = await searchParams;
   const isNew = id === "new";
   if (!isNew && !isUuid(id)) notFound();
-  const [loaded, key, lectures] = await Promise.all([
-    isNew ? null : loadExercise(access.session, id),
-    isNew ? null : loadExerciseKey(access.session, id),
-    loadLectureOptions(access.session),
-  ]);
+  const [loaded, key] = await Promise.all([isNew ? null : loadExercise(access.session, id), isNew ? null : loadExerciseKey(access.session, id)]);
+  // Mavzu tanlash — faqat mashq yozuvidagi mavzular (yangi mashq — `?script=` yoki amaldagi lotin).
+  const script = (loaded && loaded.ok ? loaded.value?.script : null) ?? (isScript(search.script) ? search.script : "latn");
+  const lectures = await loadLectureOptions(access.session, script);
   if ((loaded && !loaded.ok) || (key && !key.ok) || !lectures.ok) return <LinguisticsUnavailable />;
   // Yangi mashq mavzu sahifasidan ochilsa — bo'lim va mavzu oldindan tanlanadi.
   const presetLecture = isNew && isUuid(search.lecture) ? (lectures.value.find((lecture) => lecture.id === search.lecture) ?? null) : null;
@@ -65,6 +66,7 @@ async function Editor({ params, searchParams }: { params: PageProps<"/[locale]/l
       </div>
       <div className="mt-6 grid gap-4">
         {search.created === "1" && <Notice>{t("form.created")}</Notice>}
+        <EditorScriptInfo script={script} origin={exercise?.origin ?? "original"} variantOf={exercise?.variantOf ?? null} kind="exercise" id={exercise?.id ?? null} />
         {readOnly && <p className="text-muted">{t("form.readonly")}</p>}
       </div>
       <div className="mt-6">
@@ -90,8 +92,10 @@ async function Editor({ params, searchParams }: { params: PageProps<"/[locale]/l
                   audience: exercise.audience,
                   lectureId: exercise.lectureId,
                   code: exercise.code,
+                  script,
                 }
               : {
+                  script,
                   section: presetSection,
                   kind: "single",
                   prompt: "",

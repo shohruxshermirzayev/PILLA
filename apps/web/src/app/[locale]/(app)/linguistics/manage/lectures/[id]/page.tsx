@@ -11,6 +11,8 @@ import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { Link } from "@/i18n/navigation";
 import { loadLecture, requireLinguisticsUser } from "@/lib/linguistics/server";
 import { isSection, isUuid, PLACEHOLDER_ID } from "@/lib/linguistics/shared";
+import { EditorScriptInfo } from "@/components/linguistics/script";
+import { isScript } from "@/lib/linguistics/scripts";
 
 export function generateStaticParams() {
   return [{ id: "new" }, { id: PLACEHOLDER_ID }];
@@ -46,6 +48,7 @@ async function Editor({ params, searchParams }: { params: PageProps<"/[locale]/l
   const lecture = loaded && loaded.ok ? loaded.value : null;
   if (!isNew && !lecture) notFound();
   const readOnly = lecture !== null && lecture.status !== "draft";
+  const script = lecture?.script ?? (isScript(search.script) ? search.script : "latn");
 
   return (
     <>
@@ -59,16 +62,18 @@ async function Editor({ params, searchParams }: { params: PageProps<"/[locale]/l
       </div>
       <div className="mt-6 grid gap-4">
         {search.created === "1" && <Notice>{t("form.created")}</Notice>}
+        {search.variant === "1" && <Notice>{t("script.coverage.created")}</Notice>}
+        <EditorScriptInfo script={script} origin={lecture?.origin ?? "original"} variantOf={lecture?.variantOf ?? null} kind="lecture" id={lecture?.id ?? null} />
         {readOnly && <p className="text-muted">{t("form.readonly")}</p>}
         {lecture && (
           <p className="flex flex-wrap gap-3">
             <Link href={`/linguistics/lectures/${lecture.id}`} className={openButtonClass}>
               {t("form.preview")}
             </Link>
-            <Link href={{ pathname: "/linguistics/manage/exercises/new", query: { lecture: lecture.id, section: lecture.section } }} className={openButtonClass}>
+            <Link href={{ pathname: "/linguistics/manage/exercises/new", query: { lecture: lecture.id, section: lecture.section, script: lecture.script } }} className={openButtonClass}>
               {t("form.addTopicExercise")}
             </Link>
-            <Link href={{ pathname: "/linguistics/manage/tests/new", query: { lecture: lecture.id, section: lecture.section } }} className={openButtonClass}>
+            <Link href={{ pathname: "/linguistics/manage/tests/new", query: { lecture: lecture.id, section: lecture.section, script: lecture.script } }} className={openButtonClass}>
               {t("form.addTopicTest")}
             </Link>
           </p>
@@ -92,8 +97,9 @@ async function Editor({ params, searchParams }: { params: PageProps<"/[locale]/l
                   sourceType: lecture.sourceType,
                   sourceRef: lecture.sourceRef,
                   code: lecture.code,
+                  script,
                 }
-              : { section: isSection(search.section) ? search.section : "alphabet", title: "", body: "", position: 0, objective: "", sourceType: "expert", sourceRef: "", code: null }
+              : { script, section: isSection(search.section) ? search.section : "alphabet", title: "", body: "", position: 0, objective: "", sourceType: "expert", sourceRef: "", code: null }
           }
         />
       </div>

@@ -30,6 +30,7 @@ import {
 import type { LectureOption } from "@/lib/linguistics/server";
 import { Notice, primaryButton, quietButton, smallButton } from "./ui";
 import { Textarea } from "@/components/forms/textarea";
+import type { Script } from "@/lib/linguistics/scripts";
 
 const textareaClass =
   "block w-full rounded-[10px] border border-line bg-surface px-4 py-3 text-base text-ink transition-colors duration-150 placeholder:text-muted/70 hover:border-muted/60 aria-[invalid=true]:border-danger";
@@ -150,6 +151,8 @@ export function LectureSelect({
 }
 
 export interface LectureValues {
+  /** O\'quv yozuvi (yangi qatorda tanlanadi, keyin o\'zgarmaydi). */
+  script: Script;
   id?: string;
   revision?: number;
   section: Section;
@@ -174,6 +177,7 @@ export function LectureEditor({ locale, values, readOnly }: { locale: string; va
       <input type="hidden" name="locale" value={locale} />
       {values.id && <input type="hidden" name="id" value={values.id} />}
       <input type="hidden" name="revision" value={revision} />
+      <input type="hidden" name="script" value={values.script} />
       <div ref={ref} tabIndex={-1} className="outline-none">
         {message && <FormMessage tone="error">{message}</FormMessage>}
         {state.saved && !state.error && <Notice>{t("form.saved")}</Notice>}
@@ -238,6 +242,8 @@ export function LectureEditor({ locale, values, readOnly }: { locale: string; va
 }
 
 export interface ExerciseValues {
+  /** O\'quv yozuvi (yangi qatorda tanlanadi, keyin o\'zgarmaydi). */
+  script: Script;
   id?: string;
   revision?: number;
   section: Section;
@@ -295,6 +301,7 @@ export function ExerciseEditor({ locale, values, readOnly, lectures }: { locale:
       <input type="hidden" name="locale" value={locale} />
       {values.id && <input type="hidden" name="id" value={values.id} />}
       <input type="hidden" name="revision" value={revision} />
+      <input type="hidden" name="script" value={values.script} />
       <div ref={ref} tabIndex={-1} className="outline-none">
         {message && <FormMessage tone="error">{message}</FormMessage>}
         {state.saved && !state.error && <Notice>{t("form.saved")}</Notice>}

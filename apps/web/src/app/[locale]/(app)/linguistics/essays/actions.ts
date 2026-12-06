@@ -10,6 +10,7 @@ import { EnvironmentError } from "@/lib/env";
 import { countWords, ESSAY_LIMITS, type EssayError, isEssayDecision, mapEssayError, parseEssayTaskForm } from "@/lib/linguistics/essays-shared";
 import { CONTENT_STATUSES, type ContentStatus, isUuid } from "@/lib/linguistics/shared";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isScript, type Script } from "@/lib/linguistics/scripts";
 
 /**
  * L-1 yozma javob amallari. Ruxsat, holat qoidalari va audit bazada; bu yerda faqat forma shakli tekshiriladi.
@@ -69,6 +70,7 @@ export async function saveEssayTaskAction(previous: EssayActionState, formData: 
       p_criteria: task.criteria,
       p_min_words: task.minWords,
       p_max_words: task.maxWords,
+      p_script: isScript(formData.get("script")) ? (formData.get("script") as Script) : "latn",
     });
     if (error) return failure(previous, "task.save", error);
     const row = (Array.isArray(data) ? data[0] : data) as { id?: string; revision?: number } | null;

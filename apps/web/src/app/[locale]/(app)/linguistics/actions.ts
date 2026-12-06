@@ -24,6 +24,8 @@ import {
   parseTestForm,
   type TestField,
 } from "@/lib/linguistics/shared";
+import { SCRIPT_COOKIE } from "@/lib/linguistics/script-pref";
+import { isScript } from "@/lib/linguistics/scripts";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 /**
@@ -72,6 +74,11 @@ async function guarded<T extends { attempt: number }>(previous: T, run: () => Pr
 }
 
 const revisionOf = (formData: FormData, id: string | null) => (id ? Number(formData.get("revision")) : null);
+/** O'quv yozuvi (forma). Bazada tekshiriladi: yangi qator shu yozuvda yaratiladi, tahrirda yozuv o'zgarmaydi. */
+const scriptOf = (formData: FormData) => {
+  const value = formData.get("script");
+  return isScript(value) ? value : "latn";
+};
 const rowOf = (data: unknown) => (Array.isArray(data) ? data[0] : data) as { id?: string; revision?: number } | null;
 
 export async function saveLectureAction(previous: LinguisticsActionState, formData: FormData): Promise<LinguisticsActionState> {
@@ -95,6 +102,7 @@ export async function saveLectureAction(previous: LinguisticsActionState, formDa
       p_source_type: parsed.value.sourceType,
       p_source_ref: parsed.value.sourceRef,
       p_code: parsed.value.code,
+      p_script: scriptOf(formData),
     });
     if (error) return failure(previous, "lecture.save", error);
     const row = rowOf(data);
@@ -134,6 +142,7 @@ export async function saveExerciseAction(previous: LinguisticsActionState, formD
       p_audience: exercise.audience,
       p_lecture: exercise.lecture,
       p_code: exercise.code,
+      p_script: scriptOf(formData),
     });
     if (error) return failure(previous, "exercise.save", error);
     const row = rowOf(data);
@@ -250,6 +259,7 @@ export async function saveTestAction(previous: LinguisticsActionState, formData:
       p_section: test.section,
       p_lecture: test.lecture,
       p_code: test.code,
+      p_script: scriptOf(formData),
     });
     if (error) return failure(previous, "test.save", error);
     const row = rowOf(data);
@@ -364,4 +374,15 @@ export async function setExpertReviewAction(previous: ExpertReviewState, formDat
     refresh();
     return { attempt: previous.attempt + 1, reviewed: reviewed === "true" };
   });
+}
+
+/**
+ * O'quv yozuvini tanlash (amaldagi lotin, kirill, yangi lotin): faqat ko'rsatiladigan kontentni tanlaydi, shu qurilmada
+ * saqlanadi. Joriy sahifa yangi yozuv bilan qayta chiziladi.
+ */
+export async function setScriptAction(formData: FormData): Promise<void> {
+  const script = formData.get("script");
+  if (!isScript(script)) return;
+  (await cookies()).set(SCRIPT_COOKIE, script, { path: "/", sameSite: "lax", maxAge: 60 * 60 * 24 * 365, httpOnly: true, secure: process.env.NODE_ENV === "production" });
+  refresh();
 }

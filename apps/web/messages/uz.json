@@ -1774,12 +1774,15 @@
       "description": "Tavsif 2000 belgidan oshmasin.",
       "purpose": "Sinov maqsadini tanlang.",
       "time_limit": "Vaqt chegarasi 1–300 daqiqa boʻlsin yoki boʻsh qoldiring.",
-      "items": "Savollar roʻyxati notoʻgʻri: 100 tagacha, faqat nashr qilingan mashqlar.",
+      "items": "Savollar roʻyxati notoʻgʻri: 100 tagacha, faqat shu yozuvdagi nashr qilingan mashqlar.",
       "objective": "Mavzu maqsadi 1000 belgidan oshmasin.",
       "code": "Kod notoʻgʻri yoki band: lotin bosh harflari, raqam, «-», «_» (2–40 belgi).",
-      "lecture": "Mavzu topilmadi yoki boshqa boʻlimga tegishli.",
+      "lecture": "Mavzu topilmadi yoki boshqa boʻlimga yoxud boshqa yozuvga tegishli.",
       "shared": "Dastlabki va yakuniy sinov savollari boshqa sinovlarda ishlatilmaydi — boshqa mashq tanlang.",
-      "testAudience": "Dastlabki va yakuniy sinovga faqat «Faqat sinovlarda» doirasidagi mashqlar qoʻshiladi — boʻlim mashqini talaba sinovdan oldin yechib, javobini bilib olishi mumkin."
+      "testAudience": "Dastlabki va yakuniy sinovga faqat «Faqat sinovlarda» doirasidagi mashqlar qoʻshiladi — boʻlim mashqini talaba sinovdan oldin yechib, javobini bilib olishi mumkin.",
+      "script": "Yozuv notoʻgʻri: saqlangan kontentning yozuvi oʻzgartirilmaydi.",
+      "variant_of": "Variant faqat lotin asl nusxadan va har bir yozuvda bittadan boʻladi.",
+      "origin": "Kontent kelib chiqishi notoʻgʻri."
     },
     "lecture": {
       "table": "Jadval",
@@ -2089,6 +2092,50 @@
       "resultNamed": "Natijani koʻrish: {title}",
       "edit": "Tahrirlash",
       "editNamed": "Tahrirlash: {title}"
+    },
+    "script": {
+      "label": "Oʻquv materiallari yozuvi",
+      "name": {
+        "latn": "Lotin (amaldagi)",
+        "cyrl": "Kirill",
+        "latn2027": "Yangi lotin (2027)"
+      },
+      "status": {
+        "cyrl": "Kirill yozuvidagi materiallar alohida tayyorlanadi: harflar, imlo qoidalari, mashqlar va testlar shu yozuvga moslangan. Natijalaringiz har bir yozuv uchun alohida hisoblanadi.",
+        "latn2027": "Yangi lotin alifbosi (Ö, Ğ, Ş, Ç): qonun {signed} sanada imzolangan, {inForce} dan kuchga kiradi va bosqichma-bosqich joriy etiladi. Rasmiy imlo qoidalari va harf nomlari hali eʼlon qilinmagan — materiallar qonundagi alifbo tarkibiga asoslangan va mutaxassis tekshiruvini talab qiladi."
+      },
+      "autoNote": "Bu material amaldagi lotin variantidan avtomatik oʻgirilgan va hali mutaxassis tomonidan tekshirilmagan.",
+      "manageTabs": "Yozuv boʻyicha",
+      "notReady": "Bu yozuvda hali materiallar nashr qilinmagan.",
+      "topicIn": "Bu mavzu «{script}» yozuvida.",
+      "openIn": "Ochish: {script}",
+      "missingIn": "«{script}» yozuvida bu mavzu hali nashr qilinmagan.",
+      "coverage": {
+        "link": "Yozuvlar qamrovi",
+        "title": "Yozuvlar qamrovi",
+        "intro": "Har bir lotin mavzu uchun kirill va yangi lotin variantlari holati. Avtomatik qoralama — boshlangʻich nusxa: uni mutaxassis tekshiradi, imlo va misollarni moslashtiradi, soʻng Admin nashr qiladi. Faqat bitta yozuvga xos dasturlar (masalan, kirill yoki yangi lotin alifbosini oʻrganish) shu yozuv roʻyxatida.",
+        "summary": "{kind}: kirill — {cyrl} / {total}, yangi lotin — {latn2027} / {total} (nashr qilingan: {cyrlPublished} va {latn2027Published})",
+        "topic": "Mavzu",
+        "missing": "Yoʻq",
+        "auto": "avtomatik",
+        "manual": "moslashtirilgan",
+        "create": "Avtomatik qoralama",
+        "createNamed": "Avtomatik qoralama: {script}, «{title}»",
+        "created": "Qoralama yaratildi: mavzu, uning mashqlari va testlari (testga savollar mashqlar nashr qilingach qoʻshiladi).",
+        "empty": "Lotin mavzular hali yoʻq.",
+        "edit": "Tahrirlash",
+        "editNamed": "{script} variantini tahrirlash: {title}"
+      },
+      "kind": {
+        "lecture": "Mavzular",
+        "exercise": "Mashqlar",
+        "test": "Testlar",
+        "essay_task": "Yozma topshiriqlar"
+      },
+      "markReviewed": "Mutaxassis moslashtirdi",
+      "markReviewedHint": "Avtomatik oʻgirilgan matn tekshirilib, imlo va misollar shu yozuvga moslashtirilgach belgilang. Talabaga «avtomatik» ogohlantirishi koʻrsatilmaydi.",
+      "editorScript": "Yozuv: {script}",
+      "variantOf": "Lotin asl nusxasi"
     }
   },
   "Projects": {
@@ -3491,7 +3538,9 @@
       "agents": "Javob berdi: {agents}",
       "cycles": "Tuzatish sikllari: {count}",
       "simulated": "Sinov javobi.",
-      "simulatedBody": "Bu matnni haqiqiy AI emas, ishlab chiqish uchun sinov provayderi qaytardi. Mazmuniga tayanmang."
+      "simulatedBody": "Bu matnni haqiqiy AI emas, ishlab chiqish uchun sinov provayderi qaytardi. Mazmuniga tayanmang.",
+      "scriptCyrl": "Javob siz tanlagan kirill yozuviga avtomatik oʻgirildi (Lingvistika moduli sozlamasi). Oʻzlashma soʻzlarda xato boʻlishi mumkin.",
+      "scriptLatn2027": "Javob siz tanlagan yangi lotin alifbosiga avtomatik oʻgirildi (Lingvistika moduli sozlamasi). Yangi alifboning rasmiy imlo qoidalari hali eʼlon qilinmagan."
     },
     "agents": {
       "orchestrator": "orkestrator",

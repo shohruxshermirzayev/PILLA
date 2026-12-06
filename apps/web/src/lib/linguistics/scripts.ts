@@ -35,8 +35,6 @@ export function defaultScriptFor(locale: string): Script {
 
 /** Oʻ / Gʻ belgisining barcha uchraydigan shakllari (to'g'ri ʻ, apostrof, teskari apostrof va h.k.). */
 const TURNED = "ʻ‘'`’";
-/** Tutuq belgisi (to'g'ri ʼ). */
-const TUTUQ = "ʼ";
 const LATIN_VOWELS = new Set(["a", "e", "i", "o", "u", "ö", "ў"]);
 
 /** So'z: harflar, oʻ/gʻ belgisi va tutuq (so'z ichida). */
@@ -139,6 +137,9 @@ const CYRILLIC_STEMS: [string, string][] = [
   ["aksent", "акцент"],
   ["protsess", "процесс"],
   ["prinsip", "принцип"],
+  ["publitsist", "публицист"],
+  ["funksiya", "функция"],
+  ["stansiya", "станция"],
 ];
 
 function stemException(lower: string): string | null {
