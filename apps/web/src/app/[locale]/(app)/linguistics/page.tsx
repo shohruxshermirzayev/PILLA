@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/auth/auth-page";
-import { LinguisticsNav, OpenLink, pageClass, primaryButton, titleClass } from "@/components/linguistics/ui";
+import { LinguisticsNav, pageClass, primaryButton, titleClass } from "@/components/linguistics/ui";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { Link } from "@/i18n/navigation";
 import { loadOverview, requireLinguisticsUser } from "@/lib/linguistics/server";
@@ -69,8 +69,12 @@ async function Home({ params }: { params: PageProps<"/[locale]/linguistics">["pa
           const empty = item.published === 0 && sectionTopics.length === 0;
           const share = item.published > 0 ? Math.round((item.mastered / item.published) * 100) : 0;
           return (
-            <li key={item.section} className="card flex flex-col p-5">
-              <h2 className="text-lg font-semibold">{name}</h2>
+            <li key={item.section} className="card p-5">
+              <h2 className="text-lg font-semibold">
+                <Link href={`/linguistics/${item.section}`} aria-label={t("home.open", { section: name })} className="underline-offset-4 hover:underline">
+                  {name}
+                </Link>
+              </h2>
               {empty ? (
                 <p className="mt-2 text-sm text-muted">{t("home.empty")}</p>
               ) : (
@@ -84,9 +88,6 @@ async function Home({ params }: { params: PageProps<"/[locale]/linguistics">["pa
                   </div>
                 </>
               )}
-              <div className="mt-auto pt-4">
-                <OpenLink href={`/linguistics/${item.section}`} label={t("open.section")} name={t("home.open", { section: name })} />
-              </div>
             </li>
           );
         })}

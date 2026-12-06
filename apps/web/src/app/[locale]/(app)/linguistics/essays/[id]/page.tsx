@@ -4,8 +4,9 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/auth/auth-page";
 import { EssayStatusBadge, EssayWriteForm } from "@/components/linguistics/essays";
-import { BackLink, LinguisticsNav, Notice, pageClass, sectionTitleClass, titleClass } from "@/components/linguistics/ui";
+import { LinguisticsNav, Notice, pageClass, sectionTitleClass, titleClass } from "@/components/linguistics/ui";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
+import { Link } from "@/i18n/navigation";
 import { type EssayAttempt, loadEssayTask } from "@/lib/linguistics/essays";
 import { canWriteEssay } from "@/lib/linguistics/essays-shared";
 import { requireLinguisticsUser } from "@/lib/linguistics/server";
@@ -48,9 +49,9 @@ async function Essay({ params }: { params: PageProps<"/[locale]/linguistics/essa
   return (
     <>
       <LinguisticsNav current="essays" canEdit={access.canEdit} />
-      <BackLink href="/linguistics/essays">
-        {t("essays.back")}
-      </BackLink>
+      <Link href="/linguistics/essays" className="text-sm text-muted underline-offset-4 hover:underline">
+        ← {t("essays.back")}
+      </Link>
       <p className="mt-4 text-sm text-muted">{t(`sections.${task.section}`)}</p>
       <h1 className={`mt-1 ${titleClass}`}>{task.title}</h1>
       {task.status !== "published" && (

@@ -1,7 +1,6 @@
 import { useTranslations } from "next-intl";
-import type { ComponentProps, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { SubNav } from "@/components/sub-nav";
-import { Link } from "@/i18n/navigation";
 import type { ContentStatus, SourceType } from "@/lib/linguistics/shared";
 
 /** L moduli sahifalarining umumiy ko'rinish qismlari (server va brauzer komponentlarida birdek ishlaydi). */
@@ -12,40 +11,6 @@ export const primaryButton = "btn btn-lg btn-primary disabled:cursor-wait";
 export const quietButton = "btn btn-lg btn-secondary";
 export const smallButton = "btn btn-quiet";
 export const linkClass = "font-medium text-primary underline-offset-4 hover:underline";
-
-/**
- * L modulidagi navigatsiya qoidasi: bo'lim, mavzu, topshiriq yoki natija NOMI oddiy matn — uni bosish hech qayerga olib
- * bormaydi. O'tish faqat chegarasi ko'rinadigan tugma (`OpenLink`, `BackLink`) orqali; tugmaning bosiladigan maydoni —
- * uning o'z chegarasi (kamida 44 px balandlik), kursor ko'rsatkichi, hover va fokus holati aniq.
- */
-export const openButtonClass =
-  "btn btn-quiet group/open shrink-0 cursor-pointer bg-surface hover:border-primary hover:bg-surface-2 active:scale-[0.98] motion-reduce:active:scale-100";
-
-type Href = ComponentProps<typeof Link>["href"];
-
-/** Aniq «ochish» tugmasi: ko'rinadigan matn (`label`) + ekran o'quvchisi uchun qaysi narsa ochilishi (`name`). */
-export function OpenLink({ href, label, name, className = "" }: { href: Href; label: string; name?: string; className?: string }) {
-  return (
-    <Link href={href} aria-label={name} className={`${openButtonClass} ${className}`}>
-      {label}
-      <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover/open:translate-x-0.5 motion-reduce:transition-none" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-        <path d="m9 6 6 6-6 6" />
-      </svg>
-    </Link>
-  );
-}
-
-/** Orqaga qaytish tugmasi (chegarali, ixcham). */
-export function BackLink({ href, children }: { href: Href; children: ReactNode }) {
-  return (
-    <Link href={href} className={`${openButtonClass} gap-1.5 px-3.5 text-sm text-muted hover:text-ink`}>
-      <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-        <path d="m15 6-6 6 6 6" />
-      </svg>
-      {children}
-    </Link>
-  );
-}
 
 const STATUS_DOT: Record<ContentStatus, string> = { draft: "bg-muted", published: "bg-success", archived: "bg-warning" };
 

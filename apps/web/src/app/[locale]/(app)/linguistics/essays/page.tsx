@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/auth/auth-page";
 import { EssayStatusBadge } from "@/components/linguistics/essays";
-import { LinguisticsNav, openButtonClass, OpenLink, pageClass, sectionTitleClass, titleClass } from "@/components/linguistics/ui";
+import { LinguisticsNav, linkClass, pageClass, sectionTitleClass, titleClass } from "@/components/linguistics/ui";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { Link } from "@/i18n/navigation";
 import { loadEssayTasks } from "@/lib/linguistics/essays";
@@ -42,8 +42,8 @@ async function Essays({ params }: { params: PageProps<"/[locale]/linguistics/ess
       <h1 className={titleClass}>{t("essays.title")}</h1>
       <p className="mt-3 max-w-[64ch] leading-relaxed text-muted">{t("essays.intro")}</p>
       {access.canEdit && (
-        <p className="mt-4">
-          <Link href="/linguistics/review" className={openButtonClass}>
+        <p className="mt-3 max-w-[64ch] text-muted">
+          <Link href="/linguistics/review" className={linkClass}>
             {t("essays.reviewLink")}
           </Link>
         </p>
@@ -63,14 +63,13 @@ async function Essays({ params }: { params: PageProps<"/[locale]/linguistics/ess
               <ul className="mt-4 grid gap-3">
                 {items.map((task) => (
                   <li key={task.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3">
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-medium break-words">{task.title}</span>
+                    <span className="min-w-0">
+                      <Link href={`/linguistics/essays/${task.id}`} className={`break-words ${linkClass}`}>
+                        {task.title}
+                      </Link>
                       <span className="mt-0.5 block text-sm text-muted">{t("essays.words", { min: task.minWords, max: task.maxWords })}</span>
                     </span>
-                    <span className="flex flex-wrap items-center gap-3">
-                      {task.latest ? <EssayStatusBadge status={task.latest.status} /> : <span className="text-sm text-muted">{t("essays.notStarted")}</span>}
-                      <OpenLink href={`/linguistics/essays/${task.id}`} label={t("open.task")} name={t("open.taskNamed", { title: task.title })} />
-                    </span>
+                    {task.latest ? <EssayStatusBadge status={task.latest.status} /> : <span className="text-sm text-muted">{t("essays.notStarted")}</span>}
                   </li>
                 ))}
               </ul>

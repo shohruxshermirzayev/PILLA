@@ -6,8 +6,9 @@ import { FormSkeleton } from "@/components/auth/auth-page";
 import { ExpertReviewPanel } from "@/components/linguistics/expert-review";
 import { RevisionHistory } from "@/components/linguistics/revision-history";
 import { ContentActions, ExerciseEditor } from "@/components/linguistics/editors";
-import { BackLink, LinguisticsNav, Notice, pageClass, StatusBadge, titleClass } from "@/components/linguistics/ui";
+import { LinguisticsNav, Notice, pageClass, StatusBadge, titleClass } from "@/components/linguistics/ui";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
+import { Link } from "@/i18n/navigation";
 import { loadExercise, loadExerciseKey, loadLectureOptions, requireLinguisticsUser } from "@/lib/linguistics/server";
 import { isSection, isUuid, PLACEHOLDER_ID } from "@/lib/linguistics/shared";
 
@@ -56,9 +57,9 @@ async function Editor({ params, searchParams }: { params: PageProps<"/[locale]/l
   return (
     <>
       <LinguisticsNav current="manage" canEdit />
-      <BackLink href="/linguistics/manage">
-        {t("form.back")}
-      </BackLink>
+      <Link href="/linguistics/manage" className="text-sm text-muted underline-offset-4 hover:underline">
+        ← {t("form.back")}
+      </Link>
       <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
         <h1 className={titleClass}>{isNew ? t("form.newExercise") : t("form.editExercise")}</h1>
         {exercise && <StatusBadge status={exercise.status} />}

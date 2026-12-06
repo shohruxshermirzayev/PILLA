@@ -10,6 +10,7 @@ import { Link } from "@/i18n/navigation";
 import { loadExpertAssignments, loadInstitutionOptions, loadUsers, parsePage, USER_STATUSES, type UserStatus } from "@/lib/admin";
 import { isStudyForm, STUDY_FORMS } from "@/lib/study-forms";
 import { AdminUnavailable, requireAdmin } from "../guard";
+import { localizePersonName } from "@/lib/person-name";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -179,12 +180,14 @@ async function Users({
         <ul className="mt-4 divide-y divide-line card">
           {result.items.map((user) => {
             const self = user.id === guard.access.userId;
-            const label = `${user.fullName} (${user.username})`;
+            // Ism interfeys tilida (faqat ko'rinish); foydalanuvchi nomi o'zgarmaydi.
+            const fullName = localizePersonName(user.fullName, guard.locale);
+            const label = `${fullName} (${user.username})`;
             return (
               <li key={user.id} className="grid gap-4 px-5 py-5 sm:grid-cols-[1fr_auto] sm:items-start sm:px-7">
                 <div className="grid gap-3">
                   <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                    <h2 className="font-semibold">{user.fullName}</h2>
+                    <h2 className="font-semibold">{fullName}</h2>
                     <span className="text-sm text-muted">{user.username}</span>
                     {self && <span className="rounded-full bg-surface-2 px-2.5 py-0.5 text-sm">{t("users.you")}</span>}
                     <span className="rounded-full border border-line px-2.5 py-0.5 text-sm">{t(`statuses.${user.status as UserStatus}`)}</span>

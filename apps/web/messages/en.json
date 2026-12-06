@@ -730,10 +730,10 @@
   },
   "Portfolio": {
     "owner": {
-      "name": "Djakbarova Mahliyo Ibraximjonovna",
+      "name": "Djakbarova Makhliyo Ibraximjonovna",
       "role": "Project lead",
       "position": "Associate Professor, Department of Primary Education Innovations, Faculty of Pedagogy, Namangan State Pedagogical Institute; Doctor of Philosophy (PhD) in Pedagogical Sciences",
-      "photoAlt": "Photo of Djakbarova Mahliyo Ibraximjonovna"
+      "photoAlt": "Photo of Djakbarova Makhliyo Ibraximjonovna"
     },
     "public": {
       "eyebrow": "Portfolio",
@@ -2076,19 +2076,6 @@
         "answer": "Correct answer",
         "code": "Code"
       }
-    },
-    "open": {
-      "section": "Open section",
-      "topic": "Open topic",
-      "topicNamed": "Open topic: {title}",
-      "task": "Open task",
-      "taskNamed": "Open task: {title}",
-      "review": "Review",
-      "reviewNamed": "Review: {title}",
-      "result": "View result",
-      "resultNamed": "View result: {title}",
-      "edit": "Edit",
-      "editNamed": "Edit: {title}"
     }
   },
   "Projects": {

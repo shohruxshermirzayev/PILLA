@@ -6,7 +6,7 @@ import { FormSkeleton } from "@/components/auth/auth-page";
 import { ExpertReviewPanel } from "@/components/linguistics/expert-review";
 import { RevisionHistory } from "@/components/linguistics/revision-history";
 import { EssayTaskEditor, EssayTaskStatusActions } from "@/components/linguistics/essays";
-import { BackLink, LinguisticsNav, Notice, openButtonClass, pageClass, StatusBadge, titleClass } from "@/components/linguistics/ui";
+import { LinguisticsNav, linkClass, Notice, pageClass, StatusBadge, titleClass } from "@/components/linguistics/ui";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { Link } from "@/i18n/navigation";
 import { loadEssayTaskForEdit } from "@/lib/linguistics/essays";
@@ -57,9 +57,9 @@ async function Editor({
   return (
     <>
       <LinguisticsNav current="manage" canEdit />
-      <BackLink href="/linguistics/manage">
-        {t("form.back")}
-      </BackLink>
+      <Link href="/linguistics/manage" className="text-sm text-muted underline-offset-4 hover:underline">
+        ← {t("form.back")}
+      </Link>
       <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
         <h1 className={titleClass}>{isNew ? t("essays.form.new") : t("essays.form.edit")}</h1>
         {task && <StatusBadge status={task.status} />}
@@ -70,7 +70,7 @@ async function Editor({
         {readOnly && <p className="text-muted">{t("essays.form.readonly")}</p>}
         {task && task.status !== "draft" && (
           <p>
-            <Link href={`/linguistics/essays/${task.id}`} className={openButtonClass}>
+            <Link href={`/linguistics/essays/${task.id}`} className={linkClass}>
               {t("essays.form.studentView")}
             </Link>
           </p>

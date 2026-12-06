@@ -35,7 +35,7 @@ async function Audit({ params, searchParams }: { params: PageProps<"/[locale]/ad
   const search = await searchParams;
   const action = parseActionFilter(search.action);
   const before = parseBefore(search.before);
-  const result = await loadAuditPage(guard.access.session, { action, before });
+  const result = await loadAuditPage(guard.access.session, { action, before }, guard.locale);
   if (!result.ok) return <AdminUnavailable />;
   const t = await getTranslations("Admin.audit");
   const format = await getFormatter();

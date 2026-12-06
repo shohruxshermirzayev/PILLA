@@ -3,8 +3,9 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/auth/auth-page";
 import { TestCardView } from "@/components/linguistics/test-card";
-import { LinguisticsNav, OpenLink, pageClass, sectionTitleClass, titleClass } from "@/components/linguistics/ui";
+import { LinguisticsNav, linkClass, pageClass, sectionTitleClass, titleClass } from "@/components/linguistics/ui";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
+import { Link } from "@/i18n/navigation";
 import { loadTestsHome, requireLinguisticsUser, type TestCard } from "@/lib/linguistics/server";
 import { SECTIONS } from "@/lib/linguistics/shared";
 
@@ -77,15 +78,14 @@ async function Tests({ params }: { params: PageProps<"/[locale]/linguistics/test
           <ul className="mt-4 grid gap-2">
             {attempts.map((attempt) => (
               <li key={attempt.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3">
-                <span className="min-w-0 flex-1 font-medium break-words">{attempt.testTitle}</span>
-                <span className="flex flex-wrap items-center gap-3 text-sm text-muted">
-                  <span>
-                    {format.dateTime(new Date(attempt.submittedAt), { dateStyle: "medium", timeStyle: "short" })} ·{" "}
-                    <span className="text-ink">
-                      {attempt.score !== null && attempt.total !== null ? t("tests.score", { score: attempt.score, total: attempt.total }) : t("tests.resultPending")}
-                    </span>
+                <Link href={`/linguistics/tests/attempts/${attempt.id}`} className={`min-w-0 break-words ${linkClass}`}>
+                  {attempt.testTitle}
+                </Link>
+                <span className="text-sm text-muted">
+                  {format.dateTime(new Date(attempt.submittedAt), { dateStyle: "medium", timeStyle: "short" })} ·{" "}
+                  <span className="text-ink">
+                    {attempt.score !== null && attempt.total !== null ? t("tests.score", { score: attempt.score, total: attempt.total }) : t("tests.resultPending")}
                   </span>
-                  <OpenLink href={`/linguistics/tests/attempts/${attempt.id}`} label={t("open.result")} name={t("open.resultNamed", { title: attempt.testTitle })} />
                 </span>
               </li>
             ))}

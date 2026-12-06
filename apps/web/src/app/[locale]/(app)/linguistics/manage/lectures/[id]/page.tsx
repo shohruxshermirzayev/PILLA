@@ -6,7 +6,7 @@ import { FormSkeleton } from "@/components/auth/auth-page";
 import { ExpertReviewPanel } from "@/components/linguistics/expert-review";
 import { RevisionHistory } from "@/components/linguistics/revision-history";
 import { ContentActions, LectureEditor } from "@/components/linguistics/editors";
-import { BackLink, LinguisticsNav, Notice, openButtonClass, pageClass, StatusBadge, titleClass } from "@/components/linguistics/ui";
+import { LinguisticsNav, linkClass, Notice, pageClass, StatusBadge, titleClass } from "@/components/linguistics/ui";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { Link } from "@/i18n/navigation";
 import { loadLecture, requireLinguisticsUser } from "@/lib/linguistics/server";
@@ -50,9 +50,9 @@ async function Editor({ params, searchParams }: { params: PageProps<"/[locale]/l
   return (
     <>
       <LinguisticsNav current="manage" canEdit />
-      <BackLink href="/linguistics/manage">
-        {t("form.back")}
-      </BackLink>
+      <Link href="/linguistics/manage" className="text-sm text-muted underline-offset-4 hover:underline">
+        ← {t("form.back")}
+      </Link>
       <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
         <h1 className={titleClass}>{isNew ? t("form.newLecture") : t("form.editLecture")}</h1>
         {lecture && <StatusBadge status={lecture.status} />}
@@ -61,14 +61,14 @@ async function Editor({ params, searchParams }: { params: PageProps<"/[locale]/l
         {search.created === "1" && <Notice>{t("form.created")}</Notice>}
         {readOnly && <p className="text-muted">{t("form.readonly")}</p>}
         {lecture && (
-          <p className="flex flex-wrap gap-3">
-            <Link href={`/linguistics/lectures/${lecture.id}`} className={openButtonClass}>
+          <p className="flex flex-wrap gap-x-6 gap-y-2">
+            <Link href={`/linguistics/lectures/${lecture.id}`} className={linkClass}>
               {t("form.preview")}
             </Link>
-            <Link href={{ pathname: "/linguistics/manage/exercises/new", query: { lecture: lecture.id, section: lecture.section } }} className={openButtonClass}>
+            <Link href={{ pathname: "/linguistics/manage/exercises/new", query: { lecture: lecture.id, section: lecture.section } }} className={linkClass}>
               {t("form.addTopicExercise")}
             </Link>
-            <Link href={{ pathname: "/linguistics/manage/tests/new", query: { lecture: lecture.id, section: lecture.section } }} className={openButtonClass}>
+            <Link href={{ pathname: "/linguistics/manage/tests/new", query: { lecture: lecture.id, section: lecture.section } }} className={linkClass}>
               {t("form.addTopicTest")}
             </Link>
           </p>

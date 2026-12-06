@@ -2076,19 +2076,6 @@
         "answer": "Toʻgʻri javob",
         "code": "Kod"
       }
-    },
-    "open": {
-      "section": "Boʻlimni ochish",
-      "topic": "Mavzuni ochish",
-      "topicNamed": "Mavzuni ochish: {title}",
-      "task": "Topshiriqni ochish",
-      "taskNamed": "Topshiriqni ochish: {title}",
-      "review": "Koʻrib chiqish",
-      "reviewNamed": "Koʻrib chiqish: {title}",
-      "result": "Natijani koʻrish",
-      "resultNamed": "Natijani koʻrish: {title}",
-      "edit": "Tahrirlash",
-      "editNamed": "Tahrirlash: {title}"
     }
   },
   "Projects": {

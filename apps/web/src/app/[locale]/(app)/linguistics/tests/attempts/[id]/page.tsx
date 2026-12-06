@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/auth/auth-page";
 import { TestRunner } from "@/components/linguistics/tests";
-import { BackLink, LinguisticsNav, openButtonClass, pageClass, quietButton, sectionTitleClass, SourceNote, titleClass } from "@/components/linguistics/ui";
+import { LinguisticsNav, linkClass, pageClass, quietButton, sectionTitleClass, SourceNote, titleClass } from "@/components/linguistics/ui";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { Link } from "@/i18n/navigation";
 import { type AttemptView, loadAttempt, requireLinguisticsUser } from "@/lib/linguistics/server";
@@ -45,9 +45,9 @@ async function AttemptPage({ params }: { params: PageProps<"/[locale]/linguistic
   return (
     <>
       <LinguisticsNav current="tests" canEdit={access.canEdit} />
-      <BackLink href="/linguistics/tests">
-        {t("tests.title")}
-      </BackLink>
+      <Link href="/linguistics/tests" className="text-sm text-muted underline-offset-4 hover:underline">
+        ← {t("tests.title")}
+      </Link>
       <h1 className={`mt-3 ${titleClass}`}>{attempt.title}</h1>
       <p className="mt-2 text-sm text-muted">
         {t(`tests.purposes.${attempt.purpose}`)} · {t("tests.items", { count: attempt.items.length })} ·{" "}
@@ -118,7 +118,7 @@ async function Result({ attempt }: { attempt: AttemptView }) {
                   </th>
                   <td className="px-4 py-2.5 tabular-nums">{t("tests.score", { score: row.correct, total: row.total })}</td>
                   <td className="px-4 py-2.5">
-                    <Link href={`/linguistics/${row.section}`} aria-label={t("tests.practiceSection", { section: t(`sections.${row.section}`) })} className={openButtonClass}>
+                    <Link href={`/linguistics/${row.section}`} aria-label={t("tests.practiceSection", { section: t(`sections.${row.section}`) })} className={linkClass}>
                       {t("tests.practiceColumn")}
                     </Link>
                   </td>

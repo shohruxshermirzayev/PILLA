@@ -11,6 +11,7 @@ import { loadThread, requireChatUser } from "@/lib/chat/server";
 import { deliveryState, isChatId } from "@/lib/chat/shared";
 import { PLACEHOLDER_ID } from "@/lib/practice/shared";
 import { hideMessage, sendMessage, setThreadStatus } from "../actions";
+import { localizePersonName } from "@/lib/person-name";
 
 /** Sahifa qobig'i oldindan tayyorlanadi (identifikator — namuna); suhbatning o'zi so'rov vaqtida o'qiladi. */
 export function generateStaticParams() {
@@ -55,7 +56,9 @@ async function Thread({ params }: { params: PageProps<"/[locale]/messages/[id]">
   const canWrite = !closed || access.isAdmin;
   // «Yuborildi / O'qildi» — faqat o'z oxirgi xabari ostida (har xabarda takrorlanmaydi).
   const lastMine = [...thread.messages].reverse().find((message) => message.authorId === access.userId && !message.hidden)?.id ?? null;
-  const authorLabel = (authorId: string) => (authorId === access.userId ? t("you") : authorId === thread.ownerId ? thread.ownerName || t("student") : t("adminTeam"));
+  // Murojaat egasining ismi interfeys tilida (faqat ko'rinish); ism bo'lmasa — foydalanuvchi nomi.
+  const ownerLabel = localizePersonName(thread.ownerName, access.locale) || thread.ownerUsername;
+  const authorLabel = (authorId: string) => (authorId === access.userId ? t("you") : authorId === thread.ownerId ? ownerLabel || t("student") : t("adminTeam"));
 
   return (
     <>
@@ -69,7 +72,7 @@ async function Thread({ params }: { params: PageProps<"/[locale]/messages/[id]">
           <h1 className={`${titleClass} break-words`}>{thread.subject}</h1>
           <p className="mt-2 flex flex-wrap items-center gap-2 text-[0.95rem] text-muted">
             <span className="rounded-full border border-line px-2.5 py-0.5 text-sm text-ink">{t(`statuses.${thread.status}`)}</span>
-            {access.isAdmin && !isOwner && <span>{thread.ownerName}</span>}
+            {access.isAdmin && !isOwner && <span>{ownerLabel}</span>}
             <span>{t("started", { date: format.dateTime(new Date(thread.createdAt), { dateStyle: "medium" }) })}</span>
           </p>
         </div>

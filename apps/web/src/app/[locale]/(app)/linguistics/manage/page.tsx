@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/auth/auth-page";
 import { ExpertReviewedMark } from "@/components/linguistics/expert-review";
-import { LinguisticsNav, Notice, OpenLink, pageClass, primaryButton, quietButton, sectionTitleClass, StatusBadge, titleClass } from "@/components/linguistics/ui";
+import { LinguisticsNav, Notice, pageClass, primaryButton, quietButton, sectionTitleClass, StatusBadge, titleClass } from "@/components/linguistics/ui";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { Link } from "@/i18n/navigation";
 import { loadEssayManageList } from "@/lib/linguistics/essays";
@@ -83,17 +83,16 @@ async function Manage({ params, searchParams }: { params: PageProps<"/[locale]/l
           <ul className="mt-4 grid gap-2">
             {tests.map((item) => (
               <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3">
-                <span className="min-w-0 flex-1 font-medium break-words">
+                <Link href={`/linguistics/manage/tests/${item.id}`} className="min-w-0 font-medium break-words underline-offset-4 hover:underline">
                   <Code value={item.code} />
                   {item.title}
-                </span>
+                </Link>
                 <span className="flex flex-wrap items-center gap-3 text-sm text-muted">
                   {item.lectureId ? t("tests.scopes.topic") : item.section ? t(`sections.${item.section}`) : t("tests.scopes.general")}
                   {" · "}
                   {t(`tests.purposes.${item.purpose}`)}
                   <StatusBadge status={item.status} />
                   {item.expertReview && <ExpertReviewedMark />}
-                  <OpenLink href={`/linguistics/manage/tests/${item.id}`} label={t("open.edit")} name={t("open.editNamed", { title: item.title })} />
                 </span>
               </li>
             ))}
@@ -110,12 +109,13 @@ async function Manage({ params, searchParams }: { params: PageProps<"/[locale]/l
           <ul className="mt-4 grid gap-2">
             {essays.value.map((item) => (
               <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3">
-                <span className="min-w-0 flex-1 font-medium break-words">{item.title}</span>
+                <Link href={`/linguistics/manage/essays/${item.id}`} className="min-w-0 font-medium break-words underline-offset-4 hover:underline">
+                  {item.title}
+                </Link>
                 <span className="flex flex-wrap items-center gap-3 text-sm text-muted">
                   {t(`sections.${item.section}`)}
                   <StatusBadge status={item.status} />
                   {item.expertReview && <ExpertReviewedMark />}
-                  <OpenLink href={`/linguistics/manage/essays/${item.id}`} label={t("open.edit")} name={t("open.editNamed", { title: item.title })} />
                 </span>
               </li>
             ))}
@@ -142,15 +142,14 @@ async function Manage({ params, searchParams }: { params: PageProps<"/[locale]/l
                   return (
                     <li key={item.id} className="rounded-xl border border-line bg-surface">
                       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-                        <span className="min-w-0 flex-1 font-medium break-words">
+                        <Link href={`/linguistics/manage/lectures/${item.id}`} className="min-w-0 font-medium break-words underline-offset-4 hover:underline">
                           <Code value={item.code} />
                           {t("manage.lectures")}: {item.title}
-                        </span>
+                        </Link>
                         <span className="flex flex-wrap items-center gap-3 text-sm text-muted">
                           {t("manage.exerciseCount", { count: linked.length })}
                           <StatusBadge status={item.status} />
-                          {item.expertReview && <ExpertReviewedMark />}
-                          <OpenLink href={`/linguistics/manage/lectures/${item.id}`} label={t("open.edit")} name={t("open.editNamed", { title: item.title })} />
+                  {item.expertReview && <ExpertReviewedMark />}
                         </span>
                       </div>
                       {linked.length > 0 && (
@@ -188,23 +187,19 @@ function Code({ value }: { value: string | null }) {
 
 async function ExerciseRow({ item, nested }: { item: Exercise; nested?: boolean }) {
   const t = await getTranslations("Linguistics");
-  const prompt = item.prompt.length > 90 ? `${item.prompt.slice(0, 90)}…` : item.prompt;
   return (
     <li className={`flex flex-wrap items-center justify-between gap-3 ${nested ? "py-2" : "rounded-xl border border-line bg-surface px-4 py-3"}`}>
-      <span className="min-w-0 flex-1 break-words">
+      <Link href={`/linguistics/manage/exercises/${item.id}`} className="min-w-0 break-words underline-offset-4 hover:underline">
         <Code value={item.code} />
-        {prompt}
+        {item.prompt.length > 90 ? `${item.prompt.slice(0, 90)}…` : item.prompt}
         <span className="text-sm text-muted">
           {" "}
           ({t(`form.kinds.${item.kind}`)}
           {item.audience === "test" && `, ${t("form.audiences.test")}`})
         </span>
-      </span>
-      <span className="flex flex-wrap items-center gap-3">
-        <StatusBadge status={item.status} />
-        {item.expertReview && <ExpertReviewedMark />}
-        <OpenLink href={`/linguistics/manage/exercises/${item.id}`} label={t("open.edit")} name={t("open.editNamed", { title: prompt })} />
-      </span>
+      </Link>
+      <StatusBadge status={item.status} />
+                  {item.expertReview && <ExpertReviewedMark />}
     </li>
   );
 }
