@@ -139,7 +139,8 @@ set search_path = ''
 as $$
   select coalesce(jsonb_agg(o.label order by o.label), '[]'::jsonb)
   from (
-    select mode() within group (order by btrim(v.value)) as label
+    -- Eng ko'p yozilgan shakl; teng bo'lsa — «C» tartibida birinchisi (taqsimotdagi nom bilan bir xil, muhitga bog'liq emas).
+    select mode() within group (order by btrim(v.value) collate "C") as label
     from (
       select case p_kind when 'faculty' then p.faculty_name when 'specialization' then p.specialization_name else p.group_name end as value
         from public.profiles p
@@ -303,10 +304,11 @@ begin
   ),
   dist as (
     select kind, label, n from (
-      select 'faculty'::text as kind, min(btrim(p.faculty_name)) as label, count(*) as n
+      -- Guruh nomi — eng ko'p yozilgan shakl (filtr ro'yxatidagi bilan bir xil); teng bo'lsa «C» tartibi (saralash qoidasidan qat'i nazar).
+      select 'faculty'::text as kind, mode() within group (order by btrim(p.faculty_name) collate "C") as label, count(*) as n
         from people p where private.analytics_key(p.faculty_name) is not null group by private.analytics_key(p.faculty_name)
       union all
-      select 'specialization', min(btrim(p.specialization_name)), count(*)
+      select 'specialization', mode() within group (order by btrim(p.specialization_name) collate "C"), count(*)
         from people p where private.analytics_key(p.specialization_name) is not null group by private.analytics_key(p.specialization_name)
       union all
       select 'course', p.course_year::text, count(*) from people p where p.course_year is not null group by p.course_year
@@ -374,10 +376,10 @@ begin
       'lectures', (select count(*) from events e where e.kind = 'lecture')
     ),
     'distribution', jsonb_build_object(
-      'faculty', coalesce((select jsonb_agg(jsonb_build_object('label', d.label, 'n', d.n) order by d.n desc, d.label) from dist d where d.kind = 'faculty'), '[]'::jsonb),
-      'specialization', coalesce((select jsonb_agg(jsonb_build_object('label', d.label, 'n', d.n) order by d.n desc, d.label) from dist d where d.kind = 'specialization'), '[]'::jsonb),
+      'faculty', coalesce((select jsonb_agg(jsonb_build_object('label', d.label, 'n', d.n) order by d.n desc, d.label collate "C") from dist d where d.kind = 'faculty'), '[]'::jsonb),
+      'specialization', coalesce((select jsonb_agg(jsonb_build_object('label', d.label, 'n', d.n) order by d.n desc, d.label collate "C") from dist d where d.kind = 'specialization'), '[]'::jsonb),
       'course', coalesce((select jsonb_agg(jsonb_build_object('label', d.label, 'n', d.n) order by d.label) from dist d where d.kind = 'course'), '[]'::jsonb),
-      'study_form', coalesce((select jsonb_agg(jsonb_build_object('label', d.label, 'n', d.n) order by d.n desc, d.label) from dist d where d.kind = 'study_form'), '[]'::jsonb),
+      'study_form', coalesce((select jsonb_agg(jsonb_build_object('label', d.label, 'n', d.n) order by d.n desc, d.label collate "C") from dist d where d.kind = 'study_form'), '[]'::jsonb),
       'institution', coalesce((
         select jsonb_agg(jsonb_build_object('id', i.id, 'name', i.name, 'n', c.n) order by c.n desc, i.id)
           from (select p.institution_id, count(*) as n from people p where p.institution_id is not null group by 1) c
