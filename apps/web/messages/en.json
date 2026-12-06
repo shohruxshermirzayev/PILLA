@@ -380,7 +380,6 @@
       "staffIntro": "Your account is approved and two-step sign-in is on.",
       "adminLink": "Applications and users",
       "expertPending": "Work from students assigned to you is in the review sections inside each module.",
-      "openModule": "Open",
       "progress": {
         "pedagogy": "Observations submitted: {submitted} / {available} · graded: {graded}",
         "integration": "Lesson plans: {lessons} · submitted: {submitted} · approved: {approved}",

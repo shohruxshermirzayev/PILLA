@@ -170,33 +170,49 @@ export function StudentHome({
         <h2 id="account-modules" className="font-serif text-2xl font-medium">
           {t("modulesTitle")}
         </h2>
+        {/*
+          Butun kartochka — bitta havola (ichida boshqa bosiladigan element yo'q): harf, nom yoki bo'sh joy — qayerini bosish
+          farqsiz. Havola nomi — kartochkadagi ko'rinadigan matn (modul nomi, keyin holat qatori; WCAG 2.5.3). Hover: biroz ko'tariladi,
+          chegara va fon oltin tomon yorishadi; bosilganda yumshoq «botadi»; harakatni kamaytirish sozlamasida faqat rang.
+        */}
         <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {MODULES.map((module) => (
-            <li key={module.code} className="card flex gap-4 p-5 lg:flex-col transition-[border-color,box-shadow] duration-150 hover:border-muted/50 hover:shadow-[0_18px_40px_-30px_rgb(var(--shadow)/0.45)]">
-              <span
-                aria-hidden="true"
-                className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-surface-2 font-serif text-[1.75rem] leading-none font-semibold text-gold-ink lg:h-16 lg:w-16 lg:text-[2.5rem]"
-              >
-                {module.letter}
-              </span>
-              <div className="min-w-0 flex-1">
-                <h3 className="leading-snug font-semibold">{tm(`${module.code}.name`)}</h3>
-                {progress && module.code in progress && <ProgressLine item={progress[module.code as keyof MyProgress]} />}
-                {module.code in MODULE_ROUTES ? (
-                  // Bir nechta «Ochish» havolasi: ekran o'quvchisi uchun modul nomi ham (ko'rinadigan matn nom boshida — WCAG 2.5.3).
+          {MODULES.map((module) => {
+            const href = module.code in MODULE_ROUTES ? MODULE_ROUTES[module.code as keyof typeof MODULE_ROUTES] : null;
+            const item = progress && module.code in progress ? progress[module.code as keyof MyProgress] : null;
+            const body = (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-surface-2 font-serif text-[2rem] leading-none font-semibold text-gold-ink transition-colors duration-200 group-hover:bg-[color-mix(in_srgb,var(--accent)_16%,var(--surface-2))] lg:h-16 lg:w-16 lg:text-[2.5rem]"
+                >
+                  {module.letter}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h3 className="leading-snug font-semibold">
+                    {tm(`${module.code}.name`)}
+                  </h3>
+                  <div>
+                    {item && <ProgressLine item={item} />}
+                    {!href && <p className="badge mt-1.5 text-muted">{t("soon")}</p>}
+                  </div>
+                </div>
+              </>
+            );
+            return (
+              <li key={module.code} className="flex">
+                {href ? (
                   <Link
-                    href={MODULE_ROUTES[module.code as keyof typeof MODULE_ROUTES]}
-                    aria-label={`${t("openModule")}: ${tm(`${module.code}.name`)}`}
-                    className="mt-1.5 inline-flex min-h-11 items-center text-[0.95rem] font-medium text-primary underline-offset-4 hover:underline"
+                    href={href}
+                    className="group card flex w-full cursor-pointer gap-4 p-5 transition-[transform,border-color,background-color,box-shadow] duration-200 ease-(--ease-silk) hover:-translate-y-1 hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] hover:bg-[color-mix(in_srgb,var(--accent)_5%,var(--surface))] hover:shadow-[0_18px_40px_-28px_rgb(var(--shadow)/0.55)] focus-visible:-translate-y-1 focus-visible:outline-offset-4 active:translate-y-0 active:scale-[0.985] active:shadow-none active:duration-100 motion-reduce:transform-none motion-reduce:transition-colors lg:flex-col"
                   >
-                    {t("openModule")}
+                    {body}
                   </Link>
                 ) : (
-                  <p className="badge mt-1.5 text-muted">{t("soon")}</p>
+                  <div className="card flex w-full gap-4 p-5 lg:flex-col">{body}</div>
                 )}
-              </div>
-            </li>
-          ))}
+              </li>
+            );
+          })}
         </ul>
       </section>
 

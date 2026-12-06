@@ -5,6 +5,7 @@ import uzCyrl from "../../messages/uz-Cyrl.json";
 import uz from "../../messages/uz.json";
 import { expectNoAxeViolations, expectNoHorizontalScroll } from "./support/axe";
 import { TestAccounts } from "./support/accounts";
+import { moduleCardName } from "./support/modules";
 
 /**
  * L-2 — Loyihalar moduli, haqiqiy brauzerda (yig'ilgan ilova + sinov Supabase):
@@ -67,7 +68,7 @@ test("talaba → Admin → katalog → sinov to'lovi → yuklab olish; statistik
 
   // Eslatma: Next.js avval ochilgan sahifani yashirin holatda saqlaydi — takrorlanadigan sahifalarda faqat ko'rinadigan element.
   // Hisob sahifasidagi modul kartochkasidan bo'limga.
-  await owner.getByRole("link", { name: `${uz.Account.home.openModule}: ${uz.Home.modules.projects.name}` }).click();
+  await owner.getByRole("link", { name: moduleCardName(uz.Home.modules.projects.name) }).click();
   await expect(owner).toHaveURL(/\/uz\/projects$/);
   await expect(owner.getByRole("heading", { level: 1, name: P.title })).toBeVisible();
   await expect(owner.getByText(P.home.empty)).toBeVisible();
