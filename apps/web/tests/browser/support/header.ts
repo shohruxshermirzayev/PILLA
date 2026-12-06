@@ -10,3 +10,4 @@ export async function signOutFromHeader(page: Page): Promise<void> {
   await header.getByRole("button", { name: new RegExp(`^(${uz.Nav.account}|${uz.Nav.menu})$`) }).click();
   await header.getByRole("button", { name: uz.Account.signOut }).click();
 }
+// sinov Sun Dec  6 13:24:15 +05 2026
