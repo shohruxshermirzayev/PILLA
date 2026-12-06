@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { Link } from "@/i18n/navigation";
+import { SubNav } from "@/components/sub-nav";
 import type { ContentStatus, SourceType } from "@/lib/linguistics/shared";
 
 /** L moduli sahifalarining umumiy ko'rinish qismlari (server va brauzer komponentlarida birdek ishlaydi). */
@@ -75,21 +75,5 @@ export function LinguisticsNav({ current, canEdit }: { current: LinguisticsNavKe
         ]
       : []),
   ];
-  return (
-    <nav aria-label={t("label")} className="mb-8 border-b border-line">
-      <ul className="flex flex-wrap gap-1">
-        {items.map((item) => (
-          <li key={item.key}>
-            <Link
-              href={item.href}
-              aria-current={current === item.key ? "page" : undefined}
-              className={`inline-flex min-h-11 items-center border-b-2 px-4 text-[0.95rem] ${current === item.key ? "border-thread font-medium text-ink" : "border-transparent text-muted hover:text-ink"}`}
-            >
-              {t(item.key)}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
+  return <SubNav label={t("label")} items={items.map((item) => ({ ...item, label: t(item.key) }))} current={current} />;
 }

@@ -27,7 +27,8 @@
       "projects": "Projects",
       "practice": "Practice"
     },
-    "mentor": "AI mentor"
+    "mentor": "AI mentor",
+    "menu": "Menu"
   },
   "Locale": {
     "label": "Language",
