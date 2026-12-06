@@ -6,8 +6,8 @@ import { TestCardView } from "@/components/linguistics/test-card";
 import { LinguisticsNav, OpenLink, pageClass, sectionTitleClass, titleClass } from "@/components/linguistics/ui";
 import { ScriptSwitcher } from "@/components/linguistics/script";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
-import { loadTestsHome, requireLinguisticsUser, type TestCard } from "@/lib/linguistics/server";
-import { SECTIONS } from "@/lib/linguistics/shared";
+import { loadSectionCatalog, loadTestsHome, requireLinguisticsUser, type TestCard } from "@/lib/linguistics/server";
+import { compareBySection, sectionTitle } from "@/lib/linguistics/sections";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -30,12 +30,14 @@ async function Tests({ params }: { params: PageProps<"/[locale]/linguistics/test
   const { locale: requested } = await params;
   const access = await requireLinguisticsUser(requested);
   if ("unavailable" in access) return <LinguisticsUnavailable />;
-  const loaded = await loadTestsHome(access.session, access.script);
-  if (!loaded.ok) return <LinguisticsUnavailable />;
+  const [loaded, catalog] = await Promise.all([loadTestsHome(access.session, access.script), loadSectionCatalog(access.session, access.locale)]);
+  if (!loaded.ok || !catalog.ok) return <LinguisticsUnavailable />;
+  const sections = catalog.value;
   const t = await getTranslations("Linguistics");
   const format = await getFormatter();
   const { tests, attempts } = loaded.value;
-  const bySection = (a: TestCard, b: TestCard) => SECTIONS.indexOf(a.section ?? "alphabet") - SECTIONS.indexOf(b.section ?? "alphabet");
+  const order = compareBySection(sections);
+  const bySection = (a: TestCard, b: TestCard) => order(a.section, b.section);
   // Doira bo'yicha: umumiy nazorat, bo'lim yakuniy testlari, mavzu testlari (bo'limlar tartibida).
   const groups = [
     { key: "general" as const, items: tests.filter((test) => test.section === null) },
@@ -61,7 +63,7 @@ async function Tests({ params }: { params: PageProps<"/[locale]/linguistics/test
               </h2>
               <ul className="mt-4 grid gap-4">
                 {group.items.map((test) => (
-                  <TestCardView key={test.id} test={test} locale={access.locale} headingLevel={3} showScope={group.key !== "general"} />
+                  <TestCardView key={test.id} test={test} locale={access.locale} headingLevel={3} showScope={group.key !== "general"} sectionLabel={sectionTitle(sections, test.section)} />
                 ))}
               </ul>
             </section>

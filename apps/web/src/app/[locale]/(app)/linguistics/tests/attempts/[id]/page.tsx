@@ -7,8 +7,9 @@ import { TestRunner } from "@/components/linguistics/tests";
 import { BackLink, LinguisticsNav, openButtonClass, pageClass, quietButton, sectionTitleClass, SourceNote, titleClass } from "@/components/linguistics/ui";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { Link } from "@/i18n/navigation";
-import { type AttemptView, loadAttempt, requireLinguisticsUser } from "@/lib/linguistics/server";
-import { answerText, displayPrompt, isUuid, PLACEHOLDER_ID, SECTIONS } from "@/lib/linguistics/shared";
+import { type AttemptView, loadAttempt, loadSectionCatalog, requireLinguisticsUser } from "@/lib/linguistics/server";
+import { groupBySection, type SectionOption, sectionTitle } from "@/lib/linguistics/sections";
+import { answerText, displayPrompt, isUuid, PLACEHOLDER_ID } from "@/lib/linguistics/shared";
 
 export function generateStaticParams() {
   return [{ id: PLACEHOLDER_ID }];
@@ -36,9 +37,10 @@ async function AttemptPage({ params }: { params: PageProps<"/[locale]/linguistic
   const access = await requireLinguisticsUser(requested);
   if ("unavailable" in access) return <LinguisticsUnavailable />;
   if (!isUuid(id)) notFound();
-  const loaded = await loadAttempt(access.session, id);
-  if (!loaded.ok) return <LinguisticsUnavailable />;
+  const [loaded, catalog] = await Promise.all([loadAttempt(access.session, id), loadSectionCatalog(access.session, access.locale)]);
+  if (!loaded.ok || !catalog.ok) return <LinguisticsUnavailable />;
   const attempt = loaded.value;
+  const sections = catalog.value;
   if (!attempt) notFound();
   const t = await getTranslations("Linguistics");
 
@@ -57,26 +59,31 @@ async function AttemptPage({ params }: { params: PageProps<"/[locale]/linguistic
         <>
           {attempt.description && <p className="mt-4 max-w-[70ch] leading-relaxed whitespace-pre-line">{attempt.description}</p>}
           <div className="mt-6">
-            <TestRunner attemptId={attempt.id} deadline={attempt.deadline} serverNow={attempt.now} items={attempt.items} />
+            <TestRunner attemptId={attempt.id} deadline={attempt.deadline} serverNow={attempt.now} items={attempt.items} sections={sections} />
           </div>
         </>
       ) : (
-        <Result attempt={attempt} />
+        <Result attempt={attempt} catalog={sections} />
       )}
     </>
   );
 }
 
-async function Result({ attempt }: { attempt: AttemptView }) {
+async function Result({ attempt, catalog }: { attempt: AttemptView; catalog: SectionOption[] }) {
   const t = await getTranslations("Linguistics");
-  if (attempt.resultHidden) return <HiddenResult attempt={attempt} />;
+  if (attempt.resultHidden) return <HiddenResult attempt={attempt} catalog={catalog} />;
   const score = attempt.score ?? 0;
   const total = attempt.total ?? attempt.items.length;
   const percent = total > 0 ? Math.round((score / total) * 100) : 0;
-  const sections = SECTIONS.map((section) => {
-    const items = attempt.items.filter((item) => item.section === section);
-    return { section, total: items.length, correct: items.filter((item) => item.correct).length };
-  }).filter((row) => row.total > 0);
+  // Bo'limlar katalog tartibida; katalogda yo'q (talabaga ko'rinmaydigan) bo'limga mashq havolasi berilmaydi.
+  const known = new Set(catalog.map((section) => section.code));
+  const sections = groupBySection(catalog, attempt.items, (item) => item.section).map(({ section, items }) => ({
+    section: section.code,
+    title: section.title,
+    open: known.has(section.code),
+    total: items.length,
+    correct: items.filter((item) => item.correct).length,
+  }));
   // Diagnostika: xato bo'lgan bo'limlar — eng zaifidan boshlab.
   const weak = sections.filter((row) => row.correct < row.total).sort((a, b) => a.correct / a.total - b.correct / b.total);
 
@@ -114,13 +121,15 @@ async function Result({ attempt }: { attempt: AttemptView }) {
               {sections.map((row) => (
                 <tr key={row.section} className="border-t border-line">
                   <th scope="row" className="px-4 py-2.5 font-medium">
-                    {t(`sections.${row.section}`)}
+                    {row.title}
                   </th>
                   <td className="px-4 py-2.5 tabular-nums">{t("tests.score", { score: row.correct, total: row.total })}</td>
                   <td className="px-4 py-2.5">
-                    <Link href={`/linguistics/${row.section}`} aria-label={t("tests.practiceSection", { section: t(`sections.${row.section}`) })} className={openButtonClass}>
-                      {t("tests.practiceColumn")}
-                    </Link>
+                    {row.open && (
+                      <Link href={`/linguistics/${row.section}`} aria-label={t("tests.practiceSection", { section: row.title })} className={openButtonClass}>
+                        {t("tests.practiceColumn")}
+                      </Link>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -128,7 +137,7 @@ async function Result({ attempt }: { attempt: AttemptView }) {
           </table>
         </div>
         {weak.length > 0 ? (
-          <p className="mt-4 max-w-[70ch] leading-relaxed">{t("tests.recommend", { sections: weak.map((row) => t(`sections.${row.section}`)).join(", ") })}</p>
+          <p className="mt-4 max-w-[70ch] leading-relaxed">{t("tests.recommend", { sections: weak.map((row) => row.title).join(", ") })}</p>
         ) : (
           <p className="mt-4 text-ink">{t("tests.allCorrect")}</p>
         )}
@@ -148,7 +157,7 @@ async function Result({ attempt }: { attempt: AttemptView }) {
                   className={`rounded-2xl border bg-surface p-5 sm:p-6 ${item.correct ? "border-[color-mix(in_srgb,var(--success)_55%,transparent)]" : "border-[color-mix(in_srgb,var(--danger)_45%,transparent)]"}`}
                 >
                   <p className="text-sm text-muted">
-                    {t("tests.question", { number: index + 1, total: attempt.items.length })} · {t(`sections.${item.section}`)}
+                    {t("tests.question", { number: index + 1, total: attempt.items.length })} · {sectionTitle(catalog, item.section)}
                   </p>
                   <h3 id={`lg-review-${index}`} className="mt-2 text-[1.05rem] leading-relaxed font-medium whitespace-pre-line">
                     {displayPrompt(item.kind, item.prompt)}
@@ -189,7 +198,7 @@ async function Result({ attempt }: { attempt: AttemptView }) {
  * belgisi, to'g'ri javob va izoh ko'rsatilmaydi (aks holda keyingi sinov javoblari oldindan ma'lum bo'ladi) — faqat
  * talabaning o'z javoblari.
  */
-async function HiddenResult({ attempt }: { attempt: AttemptView }) {
+async function HiddenResult({ attempt, catalog }: { attempt: AttemptView; catalog: SectionOption[] }) {
   const t = await getTranslations("Linguistics");
   return (
     <>
@@ -213,7 +222,7 @@ async function HiddenResult({ attempt }: { attempt: AttemptView }) {
               <li key={item.exerciseId}>
                 <article aria-labelledby={`lg-review-${index}`} className="card p-5 sm:p-6">
                   <p className="text-sm text-muted">
-                    {t("tests.question", { number: index + 1, total: attempt.items.length })} · {t(`sections.${item.section}`)}
+                    {t("tests.question", { number: index + 1, total: attempt.items.length })} · {sectionTitle(catalog, item.section)}
                   </p>
                   <h3 id={`lg-review-${index}`} className="mt-2 text-[1.05rem] leading-relaxed font-medium whitespace-pre-line">
                     {displayPrompt(item.kind, item.prompt)}

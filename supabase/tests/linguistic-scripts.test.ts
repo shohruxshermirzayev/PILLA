@@ -37,10 +37,10 @@ describe('L moduli: yozuv variantlari (lotin, kirill, yangi lotin)', () => {
     await as(admin, () => db.query('select public.assign_expert($1, $2, $3)', [expert, inst, MODULE]));
     return { admin, expert, student };
   };
-  type Variant = { script?: string | null; variantOf?: string | null; origin?: string | null };
+  type Variant = { script?: string | null; variantOf?: string | null; origin?: string | null; parent?: string | null };
   const saveLecture = (title: string, code: string | null, v: Variant = {}, id: string | null = null, revision: number | null = null) =>
     db
-      .query<{ id: string; revision: number }>('select * from public.lg_save_lecture($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)', [
+      .query<{ id: string; revision: number }>('select * from public.lg_save_lecture($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)', [
         id,
         revision,
         'alphabet',
@@ -51,6 +51,7 @@ describe('L moduli: yozuv variantlari (lotin, kirill, yangi lotin)', () => {
         'ai',
         '',
         code,
+        v.parent ?? null,
         v.script ?? null,
         v.variantOf ?? null,
         v.origin ?? null,
@@ -156,6 +157,27 @@ describe('L moduli: yozuv variantlari (lotin, kirill, yangi lotin)', () => {
     const items = await expectFailure(db, () => as(w.admin, () => saveTest([c.exLatn.id], c.cyrl.id, null, { script: 'cyrl' })));
     expect(items.hint).toBe('items');
     await expectFailure(db, () => as(w.admin, () => saveTest([c.exCyrl.id], null, null)));
+  });
+
+  it('kichik mavzu va tartib (20261210100000) yozuvlarni aralashtirmaydi', async () => {
+    const w = await world();
+    const c = await content(w);
+    // Ota mavzu — faqat shu yozuvda.
+    const parent = await expectFailure(db, () => as(w.admin, () => saveLecture('Kirill kichik mavzu', null, { script: 'cyrl', parent: c.latn.id })));
+    expect(parent.code).toBe(INVALID);
+    expect(parent.hint).toBe('parent');
+    const child = await as(w.admin, () => saveLecture('Kirill kichik mavzu', null, { script: 'cyrl', parent: c.cyrl.id }));
+    expect((await db.query<{ parent_id: string }>('select parent_id::text from public.lg_lectures where id = $1', [child.id]))[0]!.parent_id).toBe(c.cyrl.id);
+    // Tartib: bitta ro'yxatda turli yozuvdagi mavzular — rad etiladi; bitta yozuv — qabul qilinadi.
+    const reorder = (ids: string[]) => as(w.admin, () => db.query('select public.lg_reorder($1, $2)', ['lecture', ids]));
+    const mixed = await expectFailure(db, () => reorder([c.latn.id, c.cyrl.id]));
+    expect(mixed.hint).toBe('ids');
+    await reorder([c.cyrl.id]);
+    // Talaba ro'yxati ota mavzu ustunini qaytaradi (kichik mavzular daraxti).
+    const columns = await db.query<{ name: string }>(
+      "select unnest(proargnames) as name from pg_proc where oid = 'public.lg_topics(text)'::regprocedure",
+    );
+    expect(columns.map((x) => x.name)).toContain('parent_id');
   });
 
   it('talaba ro\'yxatlari tanlangan yozuv bo\'yicha; lotin progressi saqlanadi', async () => {

@@ -22,13 +22,13 @@ import {
   type LinguisticsError,
   normalizeAnswer,
   optionCount,
-  SECTIONS,
   type Section,
   TEST_PURPOSES,
   type TestPurpose,
 } from "@/lib/linguistics/shared";
+import { groupBySection, type SectionOption, sectionTitle } from "@/lib/linguistics/sections";
 import { AnswerInputs, type RawAnswer } from "./answer-inputs";
-import { LectureSelect } from "./editors";
+import { LectureSelect, SectionSelect } from "./editors";
 import { Notice, primaryButton, quietButton, SourceNote } from "./ui";
 import { Textarea } from "@/components/forms/textarea";
 import type { Script } from "@/lib/linguistics/scripts";
@@ -67,12 +67,14 @@ export function TestEditor({
   exercises,
   lectures,
   readOnly,
+  sections,
 }: {
   locale: string;
   values: TestEditorValues;
   exercises: PickerExercise[];
   lectures: LectureOption[];
   readOnly: boolean;
+  sections: readonly SectionOption[];
 }) {
   const t = useTranslations("Linguistics");
   const id = useId();
@@ -86,7 +88,7 @@ export function TestEditor({
   const invalid = (field: string) => (state.error === field ? true : undefined);
   // Eng yangi reviziya: saqlash natijasi yoki (holat o'zgargach) serverdagi qiymat.
   const revision = Math.max(state.revision ?? 0, values.revision ?? 0);
-  const bySection = SECTIONS.map((section) => ({ section, items: exercises.filter((exercise) => exercise.section === section) })).filter((group) => group.items.length > 0);
+  const bySection = groupBySection(sections, exercises, (exercise) => exercise.section);
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -158,14 +160,7 @@ export function TestEditor({
             <label htmlFor={`${id}-scope`} className="text-[0.95rem] font-medium">
               {t("testForm.scope")}
             </label>
-            <select id={`${id}-scope`} name="section" value={scope} onChange={(event) => setScope(event.target.value as Section | "")} aria-describedby={`${id}-scope-hint`} aria-invalid={invalid("section")} className={`${inputClass} mt-2 h-12`}>
-              <option value="">{t("testForm.scopeGeneral")}</option>
-              {SECTIONS.map((section) => (
-                <option key={section} value={section}>
-                  {t(`sections.${section}`)}
-                </option>
-              ))}
-            </select>
+            <SectionSelect id={`${id}-scope`} sections={sections} value={scope} onChange={setScope} empty={t("testForm.scopeGeneral")} describedBy={`${id}-scope-hint`} invalid={invalid("section")} />
             <p id={`${id}-scope-hint`} className="mt-1 text-sm text-muted">
               {t("testForm.scopeHint")}
             </p>
@@ -191,8 +186,8 @@ export function TestEditor({
             <p className="rounded-2xl border border-dashed border-line px-5 py-4 text-muted">{t("testForm.noExercises")}</p>
           ) : (
             bySection.map((group) => (
-              <fieldset key={group.section} className="rounded-2xl border border-line p-4">
-                <legend className="px-1 text-sm font-semibold">{t(`sections.${group.section}`)}</legend>
+              <fieldset key={group.section.code} className="rounded-2xl border border-line p-4">
+                <legend className="px-1 text-sm font-semibold">{group.section.title}</legend>
                 <ul className="grid gap-1">
                   {group.items.map((exercise) => (
                     <li key={exercise.id}>
@@ -298,7 +293,19 @@ const isAnswered = (item: AttemptItem, raw: RawAnswer) => {
  * Vaqtli sinovda qolgan vaqt server soatiga moslab ko'rsatiladi; vaqt tugaganda sinov o'zi yakunlanadi (server ham
  * muddatdan keyin javob qabul qilmaydi).
  */
-export function TestRunner({ attemptId, deadline, serverNow, items }: { attemptId: string; deadline: string | null; serverNow: string; items: AttemptItem[] }) {
+export function TestRunner({
+  attemptId,
+  deadline,
+  serverNow,
+  items,
+  sections,
+}: {
+  attemptId: string;
+  deadline: string | null;
+  serverNow: string;
+  items: AttemptItem[];
+  sections: readonly SectionOption[];
+}) {
   const t = useTranslations("Linguistics");
   const router = useRouter();
   const id = useId();
@@ -431,7 +438,7 @@ export function TestRunner({ attemptId, deadline, serverNow, items }: { attemptI
           <li key={item.exerciseId}>
             <article aria-labelledby={`${id}-q-${index}`} className="card p-5 sm:p-6">
               <p className="text-sm text-muted">
-                {t("tests.question", { number: index + 1, total: items.length })} · {t(`sections.${item.section}`)} · {t(`exercise.difficulty.${item.difficulty}`)}
+                {t("tests.question", { number: index + 1, total: items.length })} · {sectionTitle(sections, item.section)} · {t(`exercise.difficulty.${item.difficulty}`)}
               </p>
               <h2 id={`${id}-q-${index}`} className="mt-2 text-[1.05rem] leading-relaxed font-medium whitespace-pre-line">
                 {displayPrompt(item.kind, item.prompt)}

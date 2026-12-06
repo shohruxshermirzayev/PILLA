@@ -7,8 +7,8 @@ import { BackLink, LinguisticsNav, Notice, openButtonClass, pageClass, sectionTi
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { Link } from "@/i18n/navigation";
 import { VARIANT_SCRIPTS, type VariantScript } from "@/lib/linguistics/scripts";
-import { type CoverageKind, type CoverageRow, type CoverageVariant, loadScriptCoverage, requireLinguisticsUser } from "@/lib/linguistics/server";
-import { SECTIONS } from "@/lib/linguistics/shared";
+import { type CoverageKind, type CoverageRow, type CoverageVariant, loadScriptCoverage, loadSectionCatalog, requireLinguisticsUser, sectionOptions } from "@/lib/linguistics/server";
+import { compareBySection, sectionTitle } from "@/lib/linguistics/sections";
 import { createVariantAction } from "./actions";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -40,12 +40,14 @@ async function Coverage({
   const { locale: requested } = await params;
   const access = await requireLinguisticsUser(requested, "editor");
   if ("unavailable" in access) return <LinguisticsUnavailable />;
-  const loaded = await loadScriptCoverage(access.session);
-  if (!loaded.ok) return <LinguisticsUnavailable />;
+  const [loaded, catalog] = await Promise.all([loadScriptCoverage(access.session), loadSectionCatalog(access.session, access.locale)]);
+  if (!loaded.ok || !catalog.ok) return <LinguisticsUnavailable />;
+  const sections = sectionOptions(catalog.value);
+  const bySection = compareBySection(sections);
   const t = await getTranslations("Linguistics");
   const search = await searchParams;
   const rows = loaded.value;
-  const lectures = rows.filter((row) => row.kind === "lecture").sort((a, b) => SECTIONS.indexOf(a.section) - SECTIONS.indexOf(b.section) || (a.code ?? "").localeCompare(b.code ?? ""));
+  const lectures = rows.filter((row) => row.kind === "lecture").sort((a, b) => bySection(a.section, b.section) || (a.code ?? "").localeCompare(b.code ?? ""));
   const count = (kind: CoverageKind, pick: (row: CoverageRow) => CoverageVariant | null, published = false) =>
     rows.filter((row) => row.kind === kind && pick(row) && (!published || pick(row)?.status === "published")).length;
 
@@ -101,7 +103,7 @@ async function Coverage({
                   <tr key={row.baseId} className="border-t border-line align-top">
                     <th scope="row" className="px-4 py-3 font-normal">
                       <span className="block text-xs text-muted">
-                        {t(`sections.${row.section}`)}
+                        {sectionTitle(sections, row.section)}
                         {row.code ? ` · ${row.code}` : ""}
                       </span>
                       <span className="mt-1 block font-medium break-words">{row.title}</span>

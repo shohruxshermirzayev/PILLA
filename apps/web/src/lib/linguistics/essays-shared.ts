@@ -87,9 +87,10 @@ export type EssayError =
   | "body"
   | "feedback"
   | "decision"
+  | "sectionArchived"
   | EssayTaskField;
 
-const STATE_HINTS: Record<string, EssayError> = { stale: "stale", pending: "pending", accepted: "accepted", reviewed: "reviewed", has_answers: "hasAnswers" };
+const STATE_HINTS: Record<string, EssayError> = { stale: "stale", pending: "pending", accepted: "accepted", reviewed: "reviewed", has_answers: "hasAnswers", section_archived: "sectionArchived" };
 const FIELD_HINTS: readonly EssayError[] = ["section", "lecture", "title", "prompt", "criteria", "words", "body", "feedback", "decision"];
 
 /** Baza xato kodi → interfeys xatosi (sabab matni foydalanuvchiga chiqmaydi). */

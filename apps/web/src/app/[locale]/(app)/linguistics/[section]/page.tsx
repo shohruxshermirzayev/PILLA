@@ -6,14 +6,19 @@ import { FormSkeleton } from "@/components/auth/auth-page";
 import { ExerciseCard } from "@/components/linguistics/practice";
 import { TestCardView } from "@/components/linguistics/test-card";
 import { TopicList } from "@/components/linguistics/topic-list";
-import { BackLink, LinguisticsNav, pageClass, sectionTitleClass, titleClass } from "@/components/linguistics/ui";
+import { BackLink, LinguisticsNav, Notice, pageClass, sectionTitleClass, titleClass } from "@/components/linguistics/ui";
 import { ScriptSwitcher } from "@/components/linguistics/script";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
-import { loadSection, requireLinguisticsUser } from "@/lib/linguistics/server";
-import { isSection, SECTIONS } from "@/lib/linguistics/shared";
+import { loadSection, loadSectionCatalog, requireLinguisticsUser } from "@/lib/linguistics/server";
+import { isSection } from "@/lib/linguistics/shared";
 
+/**
+ * Bo'limlar bazada (Admin qo'shadi, arxivlaydi), yig'ishda baza yo'q: bitta namunaviy parametr — sahifa qobig'i
+ * tayyorlanadi, qolgan bo'limlar so'rov paytida chiziladi (`[id]` sahifalaridagi `PLACEHOLDER_ID` kabi). Bo'lim
+ * mavjudligi va faolligi so'rovda katalogdan tekshiriladi.
+ */
 export function generateStaticParams() {
-  return SECTIONS.map((section) => ({ section }));
+  return [{ section: "alphabet" }];
 }
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -38,8 +43,11 @@ async function SectionView({ params }: { params: PageProps<"/[locale]/linguistic
   const access = await requireLinguisticsUser(requested);
   if ("unavailable" in access) return <LinguisticsUnavailable />;
   if (!isSection(section)) notFound();
-  const loaded = await loadSection(access.session, section, access.script);
-  if (!loaded.ok) return <LinguisticsUnavailable />;
+  // Katalog RLS bilan: talabaga faqat faol bo'limlar — yo'q yoki arxivdagi bo'lim «topilmadi»; muharrir arxivdagini ham ko'radi.
+  const [catalog, loaded] = await Promise.all([loadSectionCatalog(access.session, access.locale), loadSection(access.session, section, access.script)]);
+  if (!catalog.ok || !loaded.ok) return <LinguisticsUnavailable />;
+  const info = catalog.value.find((item) => item.code === section);
+  if (!info || (info.status !== "active" && !access.canEdit)) notFound();
   const t = await getTranslations("Linguistics");
   const { topics, exercises, tests } = loaded.value;
   const done = topics.filter((topic) => topic.done).length;
@@ -51,7 +59,13 @@ async function SectionView({ params }: { params: PageProps<"/[locale]/linguistic
       <BackLink href="/linguistics">
         {t("section.back")}
       </BackLink>
-      <h1 className={`mt-3 ${titleClass}`}>{t(`sections.${section}`)}</h1>
+      <h1 className={`mt-3 ${titleClass}`}>{info.title}</h1>
+      {info.status === "archived" && (
+        <div className="mt-4">
+          <Notice tone="info">{t("section.archivedNote")}</Notice>
+        </div>
+      )}
+      {info.description && <p className="mt-3 max-w-[64ch] leading-relaxed whitespace-pre-line text-muted">{info.description}</p>}
       {topics.length > 0 && <p className="mt-3 text-muted">{t("home.topics", { done, total: topics.length })}</p>}
 
       <section aria-labelledby="lg-lectures" className="mt-10">

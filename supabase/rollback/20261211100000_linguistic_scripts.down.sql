@@ -6,6 +6,16 @@
 drop function if exists public.lg_script_coverage();
 drop function if exists public.lg_mark_variant_manual(text, uuid);
 
+-- Lotin bo'lmagan mavzuga biriktirilgan rasm/fayl (20261210110000) bo'lsa — to'xtaydi: fayl storage'da qolib ketmasligi
+-- uchun avval Admin interfeysida o'chiriladi (SQL storage obyektini o'chirmaydi).
+do $$
+begin
+  if exists (select 1 from public.lg_media m join public.lg_lectures l on l.id = m.lecture_id where l.script <> 'latn') then
+    raise exception 'lg scripts rollback: lotin bo''lmagan mavzularda rasm yoki fayl bor — avval ularni Admin interfeysida o''chiring';
+  end if;
+end;
+$$;
+
 -- Lotin bo'lmagan kontent va unga oid ma'lumot.
 delete from public.lg_test_answers a using public.lg_test_attempts t, public.lg_tests x
  where a.attempt_id = t.id and t.test_id = x.id and x.script <> 'latn';
@@ -24,9 +34,25 @@ delete from public.lg_lectures where script <> 'latn';
 delete from public.lg_revisions r
  where not exists (select 1 from public.lg_lectures l where l.id = r.entity_id)
    and not exists (select 1 from public.lg_exercises e where e.id = r.entity_id)
-   and not exists (select 1 from public.lg_essay_tasks t where t.id = r.entity_id);
+   and not exists (select 1 from public.lg_essay_tasks t where t.id = r.entity_id)
+   and not exists (select 1 from public.lg_tests t where t.id = r.entity_id);
 
--- Talaba ro'yxatlari: avvalgi (yozuvsiz) ko'rinish.
+-- Tartib: guruh tekshiruvi 20261210100000 dagi holatiga.
+do $$
+declare
+  v_def text := pg_get_functiondef('public.lg_reorder(text, text[])'::regprocedure);
+  v_new text;
+begin
+  v_new := replace(v_def, 'count(distinct (l.section, l.parent_id, l.script))', 'count(distinct (l.section, l.parent_id))');
+  v_new := replace(v_new, 'count(distinct (e.section, e.lecture_id, e.script))', 'count(distinct (e.section, e.lecture_id))');
+  if v_new = v_def then
+    raise exception 'lg scripts rollback: lg_reorder guruh tekshiruvi topilmadi';
+  end if;
+  execute v_new;
+end;
+$$;
+
+-- Talaba ro'yxatlari: avvalgi (yozuvsiz) ko'rinish (20261210100000 dagidek).
 drop function if exists public.lg_tests_overview(text);
 alter function private.lg_tests_overview_all() set schema public;
 alter function public.lg_tests_overview_all() rename to lg_tests_overview;
@@ -37,7 +63,7 @@ drop function if exists public.lg_topics(text);
 create function public.lg_topics()
 returns table (
   lecture_id uuid, section text, title text, objective text, sort_order integer,
-  done boolean, exercises integer, attempted integer, mastered integer, tests integer
+  done boolean, exercises integer, attempted integer, mastered integer, tests integer, parent_id uuid
 )
 language sql
 stable
@@ -57,11 +83,13 @@ as $$
            where e.lecture_id = l.id and e.status = 'published' and e.audience = 'practice'),
          (select count(*)::integer from latest x join public.lg_exercises e on e.id = x.exercise_id
            where e.lecture_id = l.id and e.status = 'published' and e.audience = 'practice' and x.correct),
-         (select count(*)::integer from public.lg_tests t where t.lecture_id = l.id and t.status = 'published')
+         (select count(*)::integer from public.lg_tests t where t.lecture_id = l.id and t.status = 'published'),
+         l.parent_id
     from public.lg_lectures l
+    left join public.lg_lectures p on p.id = l.parent_id
     join unnest(private.lg_sections()) with ordinality as s(section, ord) on s.section = l.section
    where l.status = 'published' and (select private.is_active())
-   order by s.ord, l.position, l.created_at;
+   order by s.ord, coalesce(p.position, l.position), coalesce(p.created_at, l.created_at), coalesce(p.id, l.id), l.parent_id is not null, l.position, l.created_at;
 $$;
 
 drop function if exists public.lg_progress(text);
@@ -140,7 +168,7 @@ grant execute on function public.lg_mistakes() to authenticated;
 grant execute on function public.lg_my_attempts() to authenticated;
 
 -- Saqlash funksiyalari: o'ram o'chadi, asosiy funksiya avvalgi nomi va joyiga qaytadi (kod tekshiruvi — butun jadval).
-drop function if exists public.lg_save_lecture(uuid, integer, text, text, text, integer, text, text, text, text, text, uuid, text);
+drop function if exists public.lg_save_lecture(uuid, integer, text, text, text, integer, text, text, text, text, uuid, text, uuid, text);
 drop function if exists public.lg_save_exercise(uuid, integer, text, text, text, jsonb, jsonb, text, integer, text, text, text, uuid, text, text, uuid, text);
 drop function if exists public.lg_save_test(uuid, integer, text, text, text, integer, uuid[], text, uuid, text, text, uuid, text);
 drop function if exists public.lg_save_essay_task(uuid, integer, text, uuid, text, text, text, integer, integer, text, uuid, text);
@@ -155,7 +183,7 @@ declare
 begin
   for v_fn in
     select * from (values
-      ('private.lg_save_lecture_core(uuid, integer, text, text, text, integer, text, text, text, text)', 'lg_lectures', 'l'),
+      ('private.lg_save_lecture_core(uuid, integer, text, text, text, integer, text, text, text, text, uuid)', 'lg_lectures', 'l'),
       ('private.lg_save_exercise_core(uuid, integer, text, text, text, jsonb, jsonb, text, integer, text, text, text, uuid, text)', 'lg_exercises', 'e'),
       ('private.lg_save_test_core(uuid, integer, text, text, text, integer, uuid[], text, uuid, text)', 'lg_tests', 't')
     ) as f(signature, tbl, alias)
@@ -174,15 +202,15 @@ begin
 end;
 $$;
 
-alter function private.lg_save_lecture_core(uuid, integer, text, text, text, integer, text, text, text, text) rename to lg_save_lecture;
-alter function private.lg_save_lecture(uuid, integer, text, text, text, integer, text, text, text, text) set schema public;
+alter function private.lg_save_lecture_core(uuid, integer, text, text, text, integer, text, text, text, text, uuid) rename to lg_save_lecture;
+alter function private.lg_save_lecture(uuid, integer, text, text, text, integer, text, text, text, text, uuid) set schema public;
 alter function private.lg_save_exercise_core(uuid, integer, text, text, text, jsonb, jsonb, text, integer, text, text, text, uuid, text) rename to lg_save_exercise;
 alter function private.lg_save_exercise(uuid, integer, text, text, text, jsonb, jsonb, text, integer, text, text, text, uuid, text) set schema public;
 alter function private.lg_save_test_core(uuid, integer, text, text, text, integer, uuid[], text, uuid, text) rename to lg_save_test;
 alter function private.lg_save_test(uuid, integer, text, text, text, integer, uuid[], text, uuid, text) set schema public;
 alter function private.lg_save_essay_task_core(uuid, integer, text, uuid, text, text, text, integer, integer) rename to lg_save_essay_task;
 alter function private.lg_save_essay_task(uuid, integer, text, uuid, text, text, text, integer, integer) set schema public;
-grant execute on function public.lg_save_lecture(uuid, integer, text, text, text, integer, text, text, text, text) to authenticated;
+grant execute on function public.lg_save_lecture(uuid, integer, text, text, text, integer, text, text, text, text, uuid) to authenticated;
 grant execute on function public.lg_save_exercise(uuid, integer, text, text, text, jsonb, jsonb, text, integer, text, text, text, uuid, text) to authenticated;
 grant execute on function public.lg_save_test(uuid, integer, text, text, text, integer, uuid[], text, uuid, text) to authenticated;
 grant execute on function public.lg_save_essay_task(uuid, integer, text, uuid, text, text, text, integer, integer) to authenticated;
@@ -203,7 +231,7 @@ set search_path = ''
 as $$
   select p_row - array[
     'id', 'status', 'revision', 'created_by', 'updated_by', 'published_by', 'first_published_at', 'published_at',
-    'created_at', 'updated_at', 'expert_reviewed_by', 'expert_reviewed_at'
+    'created_at', 'updated_at', 'expert_reviewed_by', 'expert_reviewed_at', 'position'
   ];
 $$;
 
