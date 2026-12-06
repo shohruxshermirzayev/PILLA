@@ -5,7 +5,21 @@
 
 **Yangilangan:** 2026-12-06 (+0500).
 
-## 2026-12-06 — Tungi direktiva (eng so'nggi holat)
+## 2026-12-06 (kunduzi) — Navigatsiya, profil, modul kartochkalari, avtomatik zaxira (eng so'nggi holat)
+
+- Ketma-ket branch'lar (`preview/p-i-local` `32cff85` ustida): `feat/glass-nav` (`1878661`, to'liq brauzer to'plami 119/1 skip)
+  → `feat/header-profile` (`543b458`, 120/1 skip) → `feat/module-cards` (`2c67036`). Hammasi GitHub'da; preview'ga merge — egasi ruxsati bilan.
+  - glass-nav: to'q lojuvard shisha sarlavha (yopishqoq, balandlik ≥ 30rem bo'lsa), modullar sarlavhada, oltin faol belgi,
+    1024 px da 4 tilda ham sig'adi; modul ichki navigatsiyasi umumiy `SubNav`.
+  - header-profile: avatar (bosh harflar — bazada rasm maydoni yo'q), ism, rol (bazadan, so'rov vaqtida), menyu: Mening profilim,
+    Shaxsiy ma'lumotlar (`/app#personal`), Hisob sozlamalari (`/app#security`), Tizimdan chiqish; `devIndicators: false`.
+  - module-cards: bosh sahifadagi P/I/L/L/A kartochkalari — butun yuza bitta havola, «Ochish» yo'q.
+- `feat/auto-backup` (`1aa003f`, preview ustida): launchd `uz.pilla.auto-sync` (5 daqiqa) — ishchi papkalar →
+  `backup/auto-sync` (`~/Dev/PILLA`) va `backup/auto-sync-koordinator`; `uz.pilla.db-backup` — kunlik lokal baza → `~/PILLA-backups`.
+  O'rnatilgan va amalda sinalgan. Doimiy qoida: [../development-workflow.md](../development-workflow.md); tiklash: [../RESTORE_FROM_GITHUB.md](../RESTORE_FROM_GITHUB.md).
+- `feat/l1-admin-content` CI run 240 (ID 47624059083) — 7/7 yashil.
+
+## 2026-12-06 — Tungi direktiva
 
 - Ketma-ket feature branchlar (har biri oldingisi ustida; eng uchi `feat/ai-mentor-audit` hammasini o'z ichiga oladi):
   `feat/design-system` (CI 226 ✅) → `feat/auth-email-otp` (CI 228 ✅) → `feat/admin-accounts` (CI 229 ✅) →
