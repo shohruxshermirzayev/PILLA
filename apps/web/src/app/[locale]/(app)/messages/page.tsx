@@ -11,7 +11,6 @@ import { parsePage } from "@/lib/admin";
 import { loadThreads, requireChatUser } from "@/lib/chat/server";
 import { CHAT_LIMITS, type ChatStatus, isChatId, isChatStatus } from "@/lib/chat/shared";
 import { startThread } from "./actions";
-import { joinPersonName, localizePersonName } from "@/lib/person-name";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -58,7 +57,7 @@ async function Messages({
   ]);
   if (!threads.ok) return <StatusPanel tone="stopped" title={t("title")} body={t("errors.unavailable")} />;
   const recipientName = recipient?.data
-    ? joinPersonName([recipient.data.last_name, recipient.data.first_name], access.locale) || String(recipient.data.username ?? "")
+    ? [recipient.data.last_name, recipient.data.first_name].filter(Boolean).join(" ") || String(recipient.data.username ?? "")
     : null;
   const { items, total } = threads.value;
   const pages = Math.max(1, Math.ceil(total / CHAT_LIMITS.pageSize));
@@ -147,7 +146,7 @@ async function Messages({
                         {format.dateTime(new Date(thread.lastMessageAt), { dateStyle: "medium", timeStyle: "short" })}
                       </time>
                     </span>
-                    {access.isAdmin && <span className="text-sm text-muted">{localizePersonName(thread.ownerName, access.locale) || thread.ownerUsername}</span>}
+                    {access.isAdmin && <span className="text-sm text-muted">{thread.ownerName || thread.ownerUsername}</span>}
                     <span className="flex flex-wrap items-center gap-2 text-[0.95rem] text-muted">
                       {thread.lastFromMe && <span>{t("you")}:</span>}
                       <span className="line-clamp-1 min-w-0 flex-1">{thread.lastPreview || t("fileOnly")}</span>

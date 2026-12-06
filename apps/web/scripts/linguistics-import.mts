@@ -36,7 +36,7 @@ const { values: args } = parseArgs({
 
 const dir = path.resolve(args.dir!);
 const files = readdirSync(dir)
-  .filter((name) => /^L-\d{2}\.json$/.test(name) && (!args.only || name === `${args.only}.json`))
+  .filter((name) => /^L-\d{2}[A-Z]?\.json$/.test(name) && (!args.only || name === `${args.only}.json`))
   .sort();
 if (files.length === 0) {
   console.error(`Paket topilmadi: ${dir}${args.only ? ` (${args.only})` : ""}`);

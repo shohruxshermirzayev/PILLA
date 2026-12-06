@@ -2,7 +2,6 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Locale } from "next-intl";
 import { localizedName } from "@/lib/institutions";
-import { joinPersonName } from "@/lib/person-name";
 
 /**
  * Admin konsoli: umumiy ko'rinish (dashboard), audit jurnali va muassasalar ma'lumotnomasi. O'qish Adminning o'z seansi
@@ -108,7 +107,6 @@ export function parseBefore(value: unknown): number | null {
 export async function loadAuditPage(
   session: SupabaseClient,
   filters: { action: string; before: number | null },
-  locale: Locale,
 ): Promise<Loaded<{ items: AuditEntry[]; next: number | null }>> {
   let query = session
     .from("audit_logs_masked")
@@ -130,8 +128,7 @@ export async function loadAuditPage(
     const profiles = await session.from("profiles").select("id, username, first_name, last_name").in("id", actorIds);
     if (profiles.error) return { ok: false };
     for (const row of profiles.data ?? []) {
-      // Ism interfeys tilida, foydalanuvchi nomi (login) o'zgarmaydi.
-      const full = joinPersonName([row.last_name, row.first_name], locale);
+      const full = [row.last_name, row.first_name].filter(Boolean).join(" ");
       names.set(String(row.id), full ? `${full} (${String(row.username)})` : String(row.username));
     }
   }

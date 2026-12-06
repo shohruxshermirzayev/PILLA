@@ -6,9 +6,8 @@ import { FormSkeleton } from "@/components/auth/auth-page";
 import { ExerciseCard } from "@/components/linguistics/practice";
 import { TestCardView } from "@/components/linguistics/test-card";
 import { TopicList } from "@/components/linguistics/topic-list";
-import { LinguisticsNav, pageClass, sectionTitleClass, titleClass } from "@/components/linguistics/ui";
+import { BackLink, LinguisticsNav, pageClass, sectionTitleClass, titleClass } from "@/components/linguistics/ui";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
-import { Link } from "@/i18n/navigation";
 import { loadSection, requireLinguisticsUser } from "@/lib/linguistics/server";
 import { isSection, SECTIONS } from "@/lib/linguistics/shared";
 
@@ -47,9 +46,9 @@ async function SectionView({ params }: { params: PageProps<"/[locale]/linguistic
   return (
     <>
       <LinguisticsNav current={null} canEdit={access.canEdit} />
-      <Link href="/linguistics" className="text-sm text-muted underline-offset-4 hover:underline">
-        ← {t("section.back")}
-      </Link>
+      <BackLink href="/linguistics">
+        {t("section.back")}
+      </BackLink>
       <h1 className={`mt-3 ${titleClass}`}>{t(`sections.${section}`)}</h1>
       {topics.length > 0 && <p className="mt-3 text-muted">{t("home.topics", { done, total: topics.length })}</p>}
 

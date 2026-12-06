@@ -1,10 +1,9 @@
 import { MODULES } from "@pilla/shared";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { formatUzPhone } from "@pilla/shared";
 import { Link } from "@/i18n/navigation";
 import type { AccountProfile } from "@/lib/account";
-import { joinPersonName, localizePersonName } from "@/lib/person-name";
 import type { RecentActivity } from "@/lib/progress";
 import { growthOf, type MyProgress, type NextStep } from "@/lib/progress-shared";
 import { DashboardToday } from "./dashboard-today";
@@ -67,11 +66,10 @@ export function ApplicationSummary({
   sectionId?: string;
 }) {
   const t = useTranslations("Account.summary");
-  const locale = useLocale();
   const tc = useTranslations("Auth.fields.courseYear");
   const tf = useTranslations("Auth.fields.studyForm.options");
   const rows: [string, string | null][] = [
-    [t("name"), joinPersonName([profile.lastName, profile.firstName, profile.patronymic], locale)],
+    [t("name"), [profile.lastName, profile.firstName, profile.patronymic].filter(Boolean).join(" ")],
     [t("username"), profile.username],
     [t("phone"), profile.phone ? formatUzPhone(profile.phone) : null],
     [t("institution"), institutionLabel],
@@ -119,7 +117,6 @@ export function StudentHome({
   activity?: RecentActivity | null;
 }) {
   const t = useTranslations("Account.home");
-  const locale = useLocale();
   const tm = useTranslations("Home.modules");
   const tmentor = useTranslations("Mentor.dashboard");
   const knownRoles = roles.filter((role): role is "student" | "expert" | "tech_admin" | "admin" =>
@@ -144,7 +141,7 @@ export function StudentHome({
         <div className={`grid gap-10 ${growth ? "lg:grid-cols-[1.1fr_1fr] lg:items-center" : ""}`}>
           <div className="min-w-0">
             <h1 id="account-greeting" className="font-serif text-[clamp(2rem,5vw,2.75rem)] leading-[1.1] font-medium break-words text-hero-ink">
-              {t("greeting", { name: localizePersonName(firstName, locale) })}
+              {t("greeting", { name: firstName })}
             </h1>
             {knownRoles.length > 0 && (
               <ul className="mt-4 flex flex-wrap gap-2">
