@@ -201,7 +201,8 @@ test("Admin tasdiqlagach talaba bosh sahifasini ko'radi", async ({ page }) => {
 
   await page.reload();
   await expect(page.getByRole("heading", { level: 1, name: "Xush kelibsiz, Aziza!" })).toBeVisible();
-  await expect(page.getByText(uz.Account.home.roles.student, { exact: true })).toBeVisible();
+  // Rol nishoni bosh sahifa mazmunida (sarlavhadagi profil ham rolni aytadi — u navigation.spec.ts da).
+  await expect(page.getByRole("main").getByText(uz.Account.home.roles.student, { exact: true })).toBeVisible();
   // Beshala modul ham ochiq (A qo'shilgach «Tez orada» belgisi qolmadi): har birida «Ochish» havolasi.
   for (const code of ["pedagogy", "integration", "linguistics", "projects", "practice"] as const) {
     await expect(page.getByRole("link", { name: `${uz.Account.home.openModule}: ${uz.Home.modules[code].name}` })).toBeVisible();

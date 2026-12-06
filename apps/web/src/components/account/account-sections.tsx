@@ -48,7 +48,23 @@ export function StatusPanel({
   );
 }
 
-export function ApplicationSummary({ profile, institutionLabel }: { profile: AccountProfile; institutionLabel: string | null }) {
+/**
+ * Ariza (shaxsiy) ma'lumotlari — faqat o'qish uchun. Ariza kutilayotganda «Ariza ma'lumotlari», tasdiqlangan hisobda
+ * «Shaxsiy ma'lumotlar» (`#personal`, sarlavhadagi profil menyusidan).
+ */
+export function ApplicationSummary({
+  profile,
+  institutionLabel,
+  title,
+  headingId = "application-summary",
+  sectionId,
+}: {
+  profile: AccountProfile;
+  institutionLabel: string | null;
+  title?: string;
+  headingId?: string;
+  sectionId?: string;
+}) {
   const t = useTranslations("Account.summary");
   const tc = useTranslations("Auth.fields.courseYear");
   const tf = useTranslations("Auth.fields.studyForm.options");
@@ -64,9 +80,9 @@ export function ApplicationSummary({ profile, institutionLabel }: { profile: Acc
     [t("group"), profile.groupName],
   ];
   return (
-    <section aria-labelledby="application-summary" className="mt-8">
-      <h2 id="application-summary" className="font-serif text-xl font-medium">
-        {t("title")}
+    <section id={sectionId} aria-labelledby={headingId} className="mt-8">
+      <h2 id={headingId} className="font-serif text-xl font-medium">
+        {title ?? t("title")}
       </h2>
       <dl className="mt-4 divide-y divide-line card">
         {rows

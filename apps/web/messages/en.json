@@ -28,7 +28,12 @@
       "practice": "Practice"
     },
     "mentor": "AI mentor",
-    "menu": "Menu"
+    "profile": {
+      "my": "My profile",
+      "personal": "Personal details",
+      "settings": "Account settings",
+      "signOut": "Sign out"
+    }
   },
   "Locale": {
     "label": "Language",
