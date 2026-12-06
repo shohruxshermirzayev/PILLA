@@ -5,7 +5,17 @@
 
 **Yangilangan:** 2026-12-06 (+0500).
 
-## 2026-12-06 (kunduzi) — Navigatsiya, profil, modul kartochkalari, avtomatik zaxira (eng so'nggi holat)
+## 2026-12-06 (kechqurun) — Preview'ga merge va Lingvistika navigatsiyasi (eng so'nggi holat)
+
+- Egasi ruxsati bilan («preview'ga shu tartibda merge qil») `feat/glass-nav` → `feat/header-profile` → `feat/module-cards`
+  `preview/p-i-local` ga merge qilindi (`7b5cc52`, `9c61c77`, `d574965`) va push qilindi (`32cff85..d574965`); CI #257 — 7/7 yashil.
+  `localhost:3000` (asosiy lokal baza) da talaba va admin bilan tekshirildi. DB migratsiyasi yo'q. `feat/auto-backup` preview'da EMAS.
+- `feat/linguistics-click-targets` (preview `d574965` ustida, preview'ga merge qilinMAGAN): L modulida bo'lim, mavzu, topshiriq,
+  natija nomlari endi oddiy matn — bosilganda sahifa ochilmaydi. O'tish faqat chegarali tugmalar orqali: `OpenLink`
+  («Boʻlimni ochish», «Mavzuni ochish», «Topshiriqni ochish», «Koʻrib chiqish», «Natijani koʻrish», «Tahrirlash») va `BackLink`
+  (`components/linguistics/ui.tsx`). Brauzer testi: 11 bo'lim, «Alifbo va yozuv» mavzusi, bo'sh joy bosish, Tab/Enter, 1920–360 px.
+
+## 2026-12-06 (kunduzi) — Navigatsiya, profil, modul kartochkalari, avtomatik zaxira
 
 - Ketma-ket branch'lar (`preview/p-i-local` `32cff85` ustida): `feat/glass-nav` (`1878661`, to'liq brauzer to'plami 119/1 skip)
   → `feat/header-profile` (`543b458`, 120/1 skip) → `feat/module-cards` (`2c67036`). Hammasi GitHub'da; preview'ga merge — egasi ruxsati bilan.

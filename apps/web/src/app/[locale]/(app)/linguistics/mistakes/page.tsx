@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/auth/auth-page";
-import { LinguisticsNav, linkClass, pageClass, titleClass } from "@/components/linguistics/ui";
+import { LinguisticsNav, openButtonClass, pageClass, titleClass } from "@/components/linguistics/ui";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { Link } from "@/i18n/navigation";
 import { loadMistakes, requireLinguisticsUser } from "@/lib/linguistics/server";
@@ -51,7 +51,7 @@ async function Mistakes({ params }: { params: PageProps<"/[locale]/linguistics/m
                 {format.dateTime(new Date(item.answeredAt), { dateStyle: "medium", timeStyle: "short" })}
               </p>
               <p className="mt-2 leading-relaxed whitespace-pre-line">{item.kind ? displayPrompt(item.kind, item.prompt) : item.prompt}</p>
-              <Link href={`${item.lectureId ? `/linguistics/lectures/${item.lectureId}` : `/linguistics/${item.section}`}#exercise-${item.exerciseId}`} className={`mt-3 inline-flex min-h-11 items-center ${linkClass}`}>
+              <Link href={`${item.lectureId ? `/linguistics/lectures/${item.lectureId}` : `/linguistics/${item.section}`}#exercise-${item.exerciseId}`} className={`mt-3 ${openButtonClass}`}>
                 {t("mistakes.retry")}
               </Link>
             </li>
