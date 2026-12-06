@@ -52,7 +52,7 @@ export function SiteHeader({ variant = "site" }: { variant?: "site" | "auth" | "
     return (
       <header className="nav-glass app-header">
         {skipLink}
-        <div className="mx-auto flex h-14 max-w-[90rem] items-center gap-2 px-4 sm:px-6 md:h-16 lg:gap-6 lg:px-8">
+        <div className="mx-auto flex h-14 max-w-[90rem] items-center gap-2 px-4 sm:px-6 md:h-16 lg:gap-4 lg:px-6 xl:gap-6 xl:px-8">
           {brand}
           <ModuleNav placement="header" />
           <div className="ml-auto flex items-center gap-1.5 sm:gap-2">

@@ -87,4 +87,16 @@ test("shisha sarlavha: modullar, faol bo'lim, yopishqoqlik, profil menyusi, 360 
     await expect(page.getByRole("banner").getByRole("link", { name: messages.mentor })).toBeVisible();
     await expectNoHorizontalScroll(page);
   }
+
+  // Eng tor kompyuter kengligida (1024 px) eng uzun nomli tillarda ham modullar o'ng tomondagi tugmalarga tegmaydi.
+  await page.setViewportSize({ width: 1024, height: 800 });
+  for (const locale of ["uz", "uz-Cyrl", "ru", "en"]) {
+    await page.goto(`/${locale}/projects`);
+    const gap = await page.evaluate(() => {
+      const items = [...document.querySelectorAll("header nav li")].filter((item) => (item as HTMLElement).offsetParent);
+      const lastRight = items.at(-1)!.getBoundingClientRect().right;
+      return document.querySelector("header .ml-auto")!.getBoundingClientRect().left - lastRight;
+    });
+    expect(gap, locale).toBeGreaterThanOrEqual(16);
+  }
 });
