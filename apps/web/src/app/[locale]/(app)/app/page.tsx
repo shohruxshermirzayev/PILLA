@@ -41,6 +41,7 @@ async function Account({ params }: { params: PageProps<"/[locale]/app">["params"
   const { locale: requested } = await params;
   const locale: Locale = hasLocale(routing.locales, requested) ? requested : routing.defaultLocale;
   const t = await getTranslations("Account");
+  const tn = await getTranslations("Nav.profile");
   const view = await loadAccount(locale);
 
   if (view.kind === "signed_out") redirect(getPathname({ href: "/login", locale }));
@@ -76,10 +77,23 @@ async function Account({ params }: { params: PageProps<"/[locale]/app">["params"
             steps={mine?.steps ?? null}
             activity={activity}
           />
-          {/* Xavfsizlik: parol va ikki bosqichli kirish — keng ekranda yonma-yon. */}
-          <div className="mt-12 grid gap-6 lg:grid-cols-2 lg:items-start [&>section]:mt-0">
-            <ChangePasswordForm />
-            {mfa?.enrolled ? <TotpEnabled /> : <TotpSetup />}
+          {/* Sarlavhadagi profil menyusi: «Shaxsiy ma'lumotlar» (#personal) va «Hisob sozlamalari» (#security). */}
+          <ApplicationSummary
+            profile={profile}
+            institutionLabel={institutionLabel}
+            title={tn("personal")}
+            headingId="personal-title"
+            sectionId="personal"
+          />
+          <div id="security" className="mt-12">
+            <h2 id="security-title" className="font-serif text-xl font-medium">
+              {tn("settings")}
+            </h2>
+            {/* Xavfsizlik: parol va ikki bosqichli kirish — keng ekranda yonma-yon. */}
+            <div className="mt-4 grid gap-6 lg:grid-cols-2 lg:items-start [&>section]:mt-0">
+              <ChangePasswordForm />
+              {mfa?.enrolled ? <TotpEnabled /> : <TotpSetup />}
+            </div>
           </div>
         </>
       );

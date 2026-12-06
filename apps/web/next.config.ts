@@ -7,6 +7,9 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // Server qaysi dasturda ishlayotganini sarlavhada oshkor qilmaydi.
   poweredByHeader: false,
+  // Ishlab chiqish rejimidagi Next.js belgisi (pastki chap burchakdagi «N») ko'rsatilmaydi: dizayn tekshiruvida
+  // sahifa elementlarini yopadi. Xato oynasi (overlay) o'z holicha ishlaydi; production yig'ishida belgi umuman yo'q.
+  devIndicators: false,
   // Rasm optimallashtirish faqat ochiq portfolio sahifa rasmlari uchun (`/api/portfolio/{id}/{reviziya}/{sahifa}`,
   // so'rov parametrlarisiz). Ichki so'rov cookie'siz ketadi, shuning uchun faqat e'lon qilingan hujjat rasmi
   // optimallashtiriladi. Kesh muddati rasm manzilining o'zi bilan bir xil (5 daqiqa): e'lon bekor qilinsa,
