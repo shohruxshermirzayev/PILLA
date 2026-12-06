@@ -3,6 +3,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/auth/auth-page";
 import { LinguisticsNav, openButtonClass, pageClass, titleClass } from "@/components/linguistics/ui";
+import { ScriptSwitcher } from "@/components/linguistics/script";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { Link } from "@/i18n/navigation";
 import { loadMistakes, requireLinguisticsUser } from "@/lib/linguistics/server";
@@ -29,7 +30,7 @@ async function Mistakes({ params }: { params: PageProps<"/[locale]/linguistics/m
   const { locale: requested } = await params;
   const access = await requireLinguisticsUser(requested);
   if ("unavailable" in access) return <LinguisticsUnavailable />;
-  const loaded = await loadMistakes(access.session);
+  const loaded = await loadMistakes(access.session, access.script);
   if (!loaded.ok) return <LinguisticsUnavailable />;
   const t = await getTranslations("Linguistics");
   const format = await getFormatter();
@@ -38,6 +39,7 @@ async function Mistakes({ params }: { params: PageProps<"/[locale]/linguistics/m
   return (
     <>
       <LinguisticsNav current="mistakes" canEdit={access.canEdit} />
+      <ScriptSwitcher current={access.script} />
       <h1 className={titleClass}>{t("mistakes.title")}</h1>
       <p className="mt-3 max-w-[64ch] leading-relaxed text-muted">{t("mistakes.intro")}</p>
       {items.length === 0 ? (

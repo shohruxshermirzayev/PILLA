@@ -12,6 +12,8 @@ import { Link } from "@/i18n/navigation";
 import { loadEssayTaskForEdit } from "@/lib/linguistics/essays";
 import { loadLectureOptions, requireLinguisticsUser } from "@/lib/linguistics/server";
 import { isSection, isUuid, PLACEHOLDER_ID } from "@/lib/linguistics/shared";
+import { EditorScriptInfo } from "@/components/linguistics/script";
+import { isScript } from "@/lib/linguistics/scripts";
 
 export function generateStaticParams() {
   return [{ id: "new" }, { id: PLACEHOLDER_ID }];
@@ -48,8 +50,11 @@ async function Editor({
   if (!isNew && !isUuid(id)) notFound();
   const t = await getTranslations("Linguistics");
   const search = await searchParams;
-  const [loaded, lectures] = await Promise.all([isNew ? Promise.resolve({ ok: true as const, value: null }) : loadEssayTaskForEdit(access.session, id), loadLectureOptions(access.session)]);
-  if (!loaded.ok || !lectures.ok) return <LinguisticsUnavailable />;
+  const loaded = isNew ? { ok: true as const, value: null } : await loadEssayTaskForEdit(access.session, id);
+  if (!loaded.ok) return <LinguisticsUnavailable />;
+  const script = loaded.value?.task.script ?? (isScript(search.script) ? search.script : "latn");
+  const lectures = await loadLectureOptions(access.session, script);
+  if (!lectures.ok) return <LinguisticsUnavailable />;
   if (!isNew && !loaded.value) notFound();
   const task = loaded.value?.task ?? null;
   const readOnly = task !== null && task.status !== "draft";
@@ -66,6 +71,7 @@ async function Editor({
       </div>
       <div className="mt-6 grid gap-4">
         {search.created === "1" && <Notice>{t("form.created")}</Notice>}
+        <EditorScriptInfo script={script} origin={task?.origin ?? "original"} variantOf={task?.variantOf ?? null} kind="essay_task" id={task?.id ?? null} />
         <p className="max-w-[64ch] text-sm text-muted">{t("essays.form.intro")}</p>
         {readOnly && <p className="text-muted">{t("essays.form.readonly")}</p>}
         {task && task.status !== "draft" && (
@@ -94,8 +100,9 @@ async function Editor({
                   criteria: task.criteria,
                   minWords: task.minWords,
                   maxWords: task.maxWords,
+                  script,
                 }
-              : { section: isSection(search.section) ? search.section : "text", lectureId: null, title: "", prompt: "", criteria: "", minWords: 50, maxWords: 600 }
+              : { script, section: isSection(search.section) ? search.section : "text", lectureId: null, title: "", prompt: "", criteria: "", minWords: 50, maxWords: 600 }
           }
         />
       </div>

@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/auth/auth-page";
 import { LinguisticsNav, OpenLink, pageClass, primaryButton, titleClass } from "@/components/linguistics/ui";
+import { ScriptSwitcher } from "@/components/linguistics/script";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { Link } from "@/i18n/navigation";
 import { loadOverview, requireLinguisticsUser } from "@/lib/linguistics/server";
@@ -28,7 +29,7 @@ async function Home({ params }: { params: PageProps<"/[locale]/linguistics">["pa
   const { locale: requested } = await params;
   const access = await requireLinguisticsUser(requested);
   if ("unavailable" in access) return <LinguisticsUnavailable />;
-  const loaded = await loadOverview(access.session);
+  const loaded = await loadOverview(access.session, access.script);
   if (!loaded.ok) return <LinguisticsUnavailable />;
   const t = await getTranslations("Linguistics");
   const { progress, topics } = loaded.value;
@@ -39,6 +40,7 @@ async function Home({ params }: { params: PageProps<"/[locale]/linguistics">["pa
   return (
     <>
       <LinguisticsNav current="home" canEdit={access.canEdit} />
+      <ScriptSwitcher current={access.script} />
       <h1 className={titleClass}>{t("title")}</h1>
       <p className="mt-3 max-w-[64ch] leading-relaxed text-muted">{t("intro")}</p>
       {topics.length > 0 && (
@@ -72,7 +74,7 @@ async function Home({ params }: { params: PageProps<"/[locale]/linguistics">["pa
             <li key={item.section} className="card flex flex-col p-5">
               <h2 className="text-lg font-semibold">{name}</h2>
               {empty ? (
-                <p className="mt-2 text-sm text-muted">{t("home.empty")}</p>
+                <p className="mt-2 text-sm text-muted">{access.script === "latn" ? t("home.empty") : t("script.notReady")}</p>
               ) : (
                 <>
                   <p className="mt-2 text-sm text-muted">

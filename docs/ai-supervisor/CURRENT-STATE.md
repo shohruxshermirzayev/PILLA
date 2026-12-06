@@ -5,7 +5,20 @@
 
 **Yangilangan:** 2026-12-06 (+0500).
 
-## 2026-12-06 (kechqurun) — Preview'ga merge va Lingvistika navigatsiyasi (eng so'nggi holat)
+## 2026-12-06 (kech) — L moduli: uch yozuvdagi o'quv mazmuni (eng so'nggi holat)
+
+- `feat/linguistics-scripts` (`feat/linguistics-click-targets` `e45b2bd` ustida, preview'ga merge qilinMAGAN):
+  lotin / kirill / yangi lotin — alohida o'quv materiallari (`script`, `variant_of`, `origin`), aralashmaslik bazada,
+  talaba yozuv tanlovi, Admin qamrov sahifasi va avtomatik qoralama, AI mentor javobi tanlangan yozuvda.
+  Batafsil: [../modules/linguistic-knowledge/SCRIPTS.md](../modules/linguistic-knowledge/SCRIPTS.md).
+- Kontent: L-01K (kirill alifbo, 5 mavzu), L-01Y (yangi alifbo, 6 mavzu, maqom ogohlantirishi bilan), 8 mavzu har ikki
+  yozuvda qo'lda moslashtirilgan; qolgan 42 mavzu — `--auto` bilan avtomatik qoralama (mutaxassis ko'rigi kerak).
+- Migratsiya `20261211100000_linguistic_scripts` — faqat PGlite va iso bazada. Iso bazada `feat/l1-admin-content`
+  migratsiyalari rollback qilingan (bo'sh `lg-media` bucket qolgan). Asosiy lokal baza, preview, production — tegilmagan.
+- Ziddiyat: `feat/l1-admin-content` birinchi merge qilinsa, bu migratsiya rebase qilinishi kerak (lg_save_lecture, lg_topics).
+- Testlar: PGlite 822 ✅, unit 523 ✅, lint (1 eski ogohlantirish), secret scan ✅, yangi brauzer spec 3/3 ✅.
+
+## 2026-12-06 (kechqurun) — Preview'ga merge va Lingvistika navigatsiyasi
 
 - Egasi ruxsati bilan («preview'ga shu tartibda merge qil») `feat/glass-nav` → `feat/header-profile` → `feat/module-cards`
   `preview/p-i-local` ga merge qilindi (`7b5cc52`, `9c61c77`, `d574965`) va push qilindi (`32cff85..d574965`); CI #257 — 7/7 yashil.

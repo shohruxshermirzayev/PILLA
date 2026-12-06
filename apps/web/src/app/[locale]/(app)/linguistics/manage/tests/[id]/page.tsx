@@ -10,6 +10,8 @@ import { BackLink, LinguisticsNav, Notice, pageClass, sectionTitleClass, StatusB
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { loadTestEditor, loadTestStats, requireLinguisticsUser, type TestStats } from "@/lib/linguistics/server";
 import { isSection, isUuid, PLACEHOLDER_ID } from "@/lib/linguistics/shared";
+import { EditorScriptInfo } from "@/components/linguistics/script";
+import { isScript } from "@/lib/linguistics/scripts";
 
 export function generateStaticParams() {
   return [{ id: "new" }, { id: PLACEHOLDER_ID }];
@@ -40,13 +42,14 @@ async function Editor({ params, searchParams }: { params: PageProps<"/[locale]/l
   const search = await searchParams;
   const isNew = id === "new";
   if (!isNew && !isUuid(id)) notFound();
-  const loaded = await loadTestEditor(access.session, isNew ? null : id);
+  const loaded = await loadTestEditor(access.session, isNew ? null : id, isScript(search.script) ? search.script : "latn");
   if (!loaded.ok) return <LinguisticsUnavailable />;
   const { test, items, exercises, lectures } = loaded.value;
   const presetLecture = isNew && isUuid(search.lecture) ? (lectures.find((lecture) => lecture.id === search.lecture) ?? null) : null;
   const presetSection = presetLecture?.section ?? (isSection(search.section) ? search.section : null);
   if (!isNew && !test) notFound();
   const readOnly = test !== null && test.status !== "draft";
+  const script = test?.script ?? (isScript(search.script) ? search.script : "latn");
   // Qoralama sinovdagi, lekin endi nashr qilinmagan mashqlar ro'yxatda yo'q — saqlanganda chiqib ketadi (ogohlantirish).
   const available = new Set(exercises.map((exercise) => exercise.id));
   const missing = items.filter((item) => !available.has(item)).length;
@@ -65,6 +68,7 @@ async function Editor({ params, searchParams }: { params: PageProps<"/[locale]/l
       </div>
       <div className="mt-6 grid gap-4">
         {search.created === "1" && <Notice>{t("form.created")}</Notice>}
+        <EditorScriptInfo script={script} origin={test?.origin ?? "original"} variantOf={test?.variantOf ?? null} kind="test" id={test?.id ?? null} />
         {readOnly && <p className="text-muted">{t("testForm.readonly")}</p>}
         {!readOnly && missing > 0 && <Notice tone="info">{t("testForm.missing", { count: missing })}</Notice>}
       </div>
@@ -88,8 +92,9 @@ async function Editor({ params, searchParams }: { params: PageProps<"/[locale]/l
                   section: test.section,
                   lectureId: test.lectureId,
                   code: test.code,
+                  script,
                 }
-              : { title: "", description: "", purpose: "practice", timeLimit: null, items: [], section: presetSection, lectureId: presetLecture?.id ?? null, code: null }
+              : { script, title: "", description: "", purpose: "practice", timeLimit: null, items: [], section: presetSection, lectureId: presetLecture?.id ?? null, code: null }
           }
         />
       </div>

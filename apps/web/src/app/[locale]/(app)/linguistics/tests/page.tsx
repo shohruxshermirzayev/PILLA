@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { FormSkeleton } from "@/components/auth/auth-page";
 import { TestCardView } from "@/components/linguistics/test-card";
 import { LinguisticsNav, OpenLink, pageClass, sectionTitleClass, titleClass } from "@/components/linguistics/ui";
+import { ScriptSwitcher } from "@/components/linguistics/script";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { loadTestsHome, requireLinguisticsUser, type TestCard } from "@/lib/linguistics/server";
 import { SECTIONS } from "@/lib/linguistics/shared";
@@ -29,7 +30,7 @@ async function Tests({ params }: { params: PageProps<"/[locale]/linguistics/test
   const { locale: requested } = await params;
   const access = await requireLinguisticsUser(requested);
   if ("unavailable" in access) return <LinguisticsUnavailable />;
-  const loaded = await loadTestsHome(access.session);
+  const loaded = await loadTestsHome(access.session, access.script);
   if (!loaded.ok) return <LinguisticsUnavailable />;
   const t = await getTranslations("Linguistics");
   const format = await getFormatter();
@@ -45,6 +46,7 @@ async function Tests({ params }: { params: PageProps<"/[locale]/linguistics/test
   return (
     <>
       <LinguisticsNav current="tests" canEdit={access.canEdit} />
+      <ScriptSwitcher current={access.script} />
       <h1 className={titleClass}>{t("tests.title")}</h1>
       <p className="mt-3 max-w-[64ch] leading-relaxed text-muted">{t("tests.intro")}</p>
 

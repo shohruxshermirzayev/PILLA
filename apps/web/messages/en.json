@@ -1774,12 +1774,15 @@
       "description": "The description must be 2000 characters or fewer.",
       "purpose": "Choose the purpose of the test.",
       "time_limit": "Set a time limit of 1–300 minutes, or leave it empty.",
-      "items": "Invalid question list: up to 100, published exercises only.",
+      "items": "Invalid question list: up to 100, published exercises in this script only.",
       "objective": "The topic goal must be at most 1000 characters.",
       "code": "The code is invalid or already used: capital Latin letters, digits, “-”, “_” (2–40 characters).",
-      "lecture": "The topic was not found or belongs to another section.",
+      "lecture": "The topic was not found or belongs to another section or script.",
       "shared": "Pre- and post-test questions are not used in other tests. Choose another exercise.",
-      "testAudience": "Pre- and post-tests accept only exercises set to “Tests only”: a student could solve a section exercise in advance and learn its answer."
+      "testAudience": "Pre- and post-tests accept only exercises set to “Tests only”: a student could solve a section exercise in advance and learn its answer.",
+      "script": "Invalid script: the script of saved content cannot be changed.",
+      "variant_of": "A version can only be made from a Latin original, one per script.",
+      "origin": "Invalid content origin."
     },
     "lecture": {
       "table": "Table",
@@ -2089,6 +2092,50 @@
       "resultNamed": "View result: {title}",
       "edit": "Edit",
       "editNamed": "Edit: {title}"
+    },
+    "script": {
+      "label": "Script of the learning materials",
+      "name": {
+        "latn": "Latin (current)",
+        "cyrl": "Cyrillic",
+        "latn2027": "New Latin (2027)"
+      },
+      "status": {
+        "cyrl": "Cyrillic materials are prepared separately: letters, spelling rules, exercises and tests follow this script. Your results are counted separately for each script.",
+        "latn2027": "New Latin alphabet (Ö, Ğ, Ş, Ç): the law was signed on {signed}, takes effect on {inForce} and is being introduced in stages. Official spelling rules and letter names have not been published yet — the materials follow the alphabet set out in the law and need review by a specialist."
+      },
+      "autoNote": "This material was converted automatically from the current Latin version and has not been reviewed by a specialist yet.",
+      "manageTabs": "By script",
+      "notReady": "No materials have been published in this script yet.",
+      "topicIn": "This topic is in the “{script}” script.",
+      "openIn": "Open: {script}",
+      "missingIn": "This topic has not been published in the “{script}” script yet.",
+      "coverage": {
+        "link": "Script coverage",
+        "title": "Script coverage",
+        "intro": "Status of the Cyrillic and New Latin versions of every Latin topic. An automatic draft is a starting point: a specialist reviews it and adapts spelling and examples, then an admin publishes it. Programmes that exist in one script only (for example, learning the Cyrillic or the New Latin alphabet) are listed under that script.",
+        "summary": "{kind}: Cyrillic — {cyrl} / {total}, New Latin — {latn2027} / {total} (published: {cyrlPublished} and {latn2027Published})",
+        "topic": "Topic",
+        "missing": "None",
+        "auto": "automatic",
+        "manual": "adapted",
+        "create": "Automatic draft",
+        "createNamed": "Automatic draft: {script}, “{title}”",
+        "created": "Draft created: the topic, its exercises and tests (questions are added to a test once the exercises are published).",
+        "empty": "There are no Latin topics yet.",
+        "edit": "Edit",
+        "editNamed": "Edit the {script} version: {title}"
+      },
+      "kind": {
+        "lecture": "Topics",
+        "exercise": "Exercises",
+        "test": "Tests",
+        "essay_task": "Writing tasks"
+      },
+      "markReviewed": "Adapted by a specialist",
+      "markReviewedHint": "Mark this once the automatically converted text has been checked and its spelling and examples fit this script. Students will no longer see the “automatic” note.",
+      "editorScript": "Script: {script}",
+      "variantOf": "Latin original"
     }
   },
   "Projects": {
@@ -3491,7 +3538,9 @@
       "agents": "Answered by: {agents}",
       "cycles": "Correction cycles: {count}",
       "simulated": "Test answer.",
-      "simulatedBody": "This text came from a test provider used in development, not from a real AI. Don't rely on its content."
+      "simulatedBody": "This text came from a test provider used in development, not from a real AI. Don't rely on its content.",
+      "scriptCyrl": "The answer was converted automatically to the Cyrillic script you chose (Linguistics module setting). Borrowed words may contain errors.",
+      "scriptLatn2027": "The answer was converted automatically to the New Latin alphabet you chose (Linguistics module setting). Official spelling rules for the new alphabet have not been published yet."
     },
     "agents": {
       "orchestrator": "orchestrator",

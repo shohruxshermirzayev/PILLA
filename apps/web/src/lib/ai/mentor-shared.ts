@@ -42,6 +42,11 @@ export interface MentorAnswer {
   gradeRequest: boolean;
   /** Javobni sinov (soxta) provayderi qaytargan — haqiqiy AI emas (`AI_ALLOW_FAKE_PROVIDER`, faqat ishlab chiqishda). */
   simulated: boolean;
+  /**
+   * Javob talaba tanlagan o'quv yozuviga (kirill yoki yangi lotin) avtomatik o'girilgan bo'lsa — o'sha yozuv. Xizmat
+   * javobni amaldagi lotinda qaytaradi; o'girish faqat o'zbekcha interfeysda (rus/ingliz matni o'girilmaydi).
+   */
+  script?: "cyrl" | "latn2027";
 }
 
 export type MentorOutcome = { ok: true; value: MentorAnswer } | { ok: false; reason: MentorFailure };

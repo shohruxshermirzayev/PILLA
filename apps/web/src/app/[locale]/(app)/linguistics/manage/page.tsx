@@ -9,6 +9,8 @@ import { Link } from "@/i18n/navigation";
 import { loadEssayManageList } from "@/lib/linguistics/essays";
 import { type Exercise, loadManageList, requireLinguisticsUser } from "@/lib/linguistics/server";
 import { SECTIONS } from "@/lib/linguistics/shared";
+import { ManageScriptTabs, ScriptStatus } from "@/components/linguistics/script";
+import { isScript } from "@/lib/linguistics/scripts";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -31,10 +33,12 @@ async function Manage({ params, searchParams }: { params: PageProps<"/[locale]/l
   const { locale: requested } = await params;
   const access = await requireLinguisticsUser(requested, "editor");
   if ("unavailable" in access) return <LinguisticsUnavailable />;
-  const [loaded, essays] = await Promise.all([loadManageList(access.session), loadEssayManageList(access.session)]);
+  const search = await searchParams;
+  // Ro'yxat bitta yozuv bo'yicha (yozuvlar aralashmaydi); standart — tanlangan o'quv yozuvi.
+  const script = isScript(search.script) ? search.script : access.script;
+  const [loaded, essays] = await Promise.all([loadManageList(access.session, script), loadEssayManageList(access.session, script)]);
   if (!loaded.ok || !essays.ok) return <LinguisticsUnavailable />;
   const t = await getTranslations("Linguistics");
-  const search = await searchParams;
   const { lectures, exercises, tests } = loaded.value;
   // Ekspert ko'rmagan qoralamalar (nashrdan oldin ko'rib chiqilishi kerak) — Admin va Expert uchun yo'l-yo'riq.
   const unreviewed = [...lectures, ...exercises, ...tests, ...essays.value].filter((item) => item.status === "draft" && !item.expertReview).length;
@@ -48,17 +52,20 @@ async function Manage({ params, searchParams }: { params: PageProps<"/[locale]/l
           <p className="mt-3 max-w-[64ch] leading-relaxed text-muted">{t("manage.intro")}</p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <Link href="/linguistics/manage/lectures/new" className={primaryButton}>
+          <Link href={{ pathname: "/linguistics/manage/lectures/new", query: { script } }} className={primaryButton}>
             {t("manage.newLecture")}
           </Link>
-          <Link href="/linguistics/manage/exercises/new" className={quietButton}>
+          <Link href={{ pathname: "/linguistics/manage/exercises/new", query: { script } }} className={quietButton}>
             {t("manage.newExercise")}
           </Link>
-          <Link href="/linguistics/manage/tests/new" className={quietButton}>
+          <Link href={{ pathname: "/linguistics/manage/tests/new", query: { script } }} className={quietButton}>
             {t("manage.newTest")}
           </Link>
-          <Link href="/linguistics/manage/essays/new" className={quietButton}>
+          <Link href={{ pathname: "/linguistics/manage/essays/new", query: { script } }} className={quietButton}>
             {t("essays.manage.new")}
+          </Link>
+          <Link href="/linguistics/manage/scripts" className={quietButton}>
+            {t("script.coverage.link")}
           </Link>
           {access.canManage && (
             <Link href="/linguistics/manage/progress" className={quietButton}>
@@ -67,6 +74,8 @@ async function Manage({ params, searchParams }: { params: PageProps<"/[locale]/l
           )}
         </div>
       </header>
+      <ManageScriptTabs current={script} href="/linguistics/manage" />
+      <ScriptStatus script={script} />
       {unreviewed > 0 && <p className="mt-4 text-sm text-muted">{t("expertReview.summary", { count: unreviewed })}</p>}
       {search.deleted === "1" && (
         <div className="mt-6">

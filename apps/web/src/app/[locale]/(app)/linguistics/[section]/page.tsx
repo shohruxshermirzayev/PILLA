@@ -7,6 +7,7 @@ import { ExerciseCard } from "@/components/linguistics/practice";
 import { TestCardView } from "@/components/linguistics/test-card";
 import { TopicList } from "@/components/linguistics/topic-list";
 import { BackLink, LinguisticsNav, pageClass, sectionTitleClass, titleClass } from "@/components/linguistics/ui";
+import { ScriptSwitcher } from "@/components/linguistics/script";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
 import { loadSection, requireLinguisticsUser } from "@/lib/linguistics/server";
 import { isSection, SECTIONS } from "@/lib/linguistics/shared";
@@ -37,7 +38,7 @@ async function SectionView({ params }: { params: PageProps<"/[locale]/linguistic
   const access = await requireLinguisticsUser(requested);
   if ("unavailable" in access) return <LinguisticsUnavailable />;
   if (!isSection(section)) notFound();
-  const loaded = await loadSection(access.session, section);
+  const loaded = await loadSection(access.session, section, access.script);
   if (!loaded.ok) return <LinguisticsUnavailable />;
   const t = await getTranslations("Linguistics");
   const { topics, exercises, tests } = loaded.value;
@@ -46,6 +47,7 @@ async function SectionView({ params }: { params: PageProps<"/[locale]/linguistic
   return (
     <>
       <LinguisticsNav current={null} canEdit={access.canEdit} />
+      <ScriptSwitcher current={access.script} />
       <BackLink href="/linguistics">
         {t("section.back")}
       </BackLink>
@@ -56,7 +58,7 @@ async function SectionView({ params }: { params: PageProps<"/[locale]/linguistic
         <h2 id="lg-lectures" className={sectionTitleClass}>
           {t("section.topicsTitle")}
         </h2>
-        {topics.length === 0 ? <p className="mt-4 text-muted">{t("section.lecturesEmpty")}</p> : <TopicList topics={topics} />}
+        {topics.length === 0 ? <p className="mt-4 text-muted">{access.script === "latn" ? t("section.lecturesEmpty") : t("script.notReady")}</p> : <TopicList topics={topics} />}
       </section>
 
       {tests.length > 0 && (
