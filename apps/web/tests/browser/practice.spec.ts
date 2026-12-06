@@ -145,7 +145,7 @@ test("Admin → talaba → rahbar → Admin: amaliyot to'liq yo'li, baho faqat i
 
   // --- Talaba: kundalik, dars, topshiriq, fayl, portfolio, hisobot ---
   const student = await signedIn(browser, studentName);
-  await student.getByRole("link", { name: `${uz.Account.home.openModule}: ${uz.Home.modules.practice.name}` }).click();
+  await student.getByRole("link", { name: uz.Home.modules.practice.name, exact: true }).click();
   await expect(student).toHaveURL(/\/uz\/practice$/);
   await expect(student.getByRole("heading", { level: 1, name: P.title })).toBeVisible();
   await expectNoAxeViolations(student);

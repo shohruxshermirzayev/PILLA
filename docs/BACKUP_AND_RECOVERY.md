@@ -28,9 +28,6 @@ Alohida joy O'zbekiston hududida bo'lishi kerak (D-26).
 |---|---|
 | `backup.sh <db> <storage yoki -> <papka>` | `pg_dump` (custom format; `public`, `private`, `auth`, `storage`, `supabase_migrations`, `extensions`), Storage fayllari (`storage.tar`), jadvallardagi aniq qatorlar soni (`rows.tsv`), `SHA256SUMS`. Faqat o'qiydi. `PILLA_BACKUP_GPG_RECIPIENT` berilsa — gpg bilan shifrlaydi va shifrlanmagan nusxani o'chiradi. Papka `umask 077`. |
 | `restore-drill.sh <db> <zaxira papkasi>` | Nazorat yig'indisini tekshiradi, nusxani o'sha klasterdagi **vaqtinchalik** bazaga tiklaydi (ruxsatlar bilan, superuser orqali), qatorlar sonini solishtiradi, vaqtinchalik bazani o'chiradi. Ishlayotgan bazaga tegmaydi; `…_iso` bo'lmagan konteynerda faqat `PILLA_DRILL_ALLOW=1` bilan. |
-| `auto-sync.sh` | Dasturchi kompyuteri: ishchi papkalar (commit qilinmagan ish bilan) → GitHub `backup/auto-sync*` branch'lari, har 5 daqiqa (launchd). Joriy branch va index'ga tegmaydi, maxfiy fayl/matnni o'tkazmaydi, faqat fast-forward push. [development-workflow.md](development-workflow.md) |
-| `db-backup-daily.sh` | Dasturchi kompyuteri: har kuni lokal baza + Storage → `~/PILLA-backups` (14 kun), `backup.sh` orqali. GitHub'ga emas. |
-| `install-auto-sync.sh install\|uninstall\|status` | Yuqoridagi ikkalasini macOS launchd'ga o'rnatadi (`uz.pilla.auto-sync`, `uz.pilla.db-backup`). |
 
 Birinchi sinov (2026-12-05, sinov steki `supabase_db_pilla_iso`): nusxa 3,5 MB + Storage 2 fayl; tiklash **7 s**,
 **78 jadval, 28 403 qator mos**. Storage arxivi tiklanishi (fayllarni yangi Storage'ga qaytarish) hali mashq qilinmagan —

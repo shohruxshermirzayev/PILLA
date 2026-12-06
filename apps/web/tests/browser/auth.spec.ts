@@ -4,6 +4,7 @@ import ru from "../../messages/ru.json";
 import cyrl from "../../messages/uz-Cyrl.json";
 import uz from "../../messages/uz.json";
 import { expectNoAxeViolations } from "./support/axe";
+import { signOutFromHeader } from "./support/header";
 import { TestAccounts } from "./support/accounts";
 import { confirmEmail, mailsTo, mailText, signupCode } from "./support/signup";
 
@@ -73,7 +74,7 @@ test("ro'yxatdan o'tish → ariza holati → chiqish → qayta kirish", async ({
   for (const cookie of session) expect(cookie).toMatchObject({ httpOnly: true, sameSite: "Lax", path: "/" });
   expect(await page.evaluate(() => document.cookie)).not.toContain("pilla-session");
 
-  await page.getByRole("button", { name: uz.Account.signOut }).click();
+  await signOutFromHeader(page);
   await expect(page).toHaveURL(/\/uz$/);
   expect((await page.context().cookies()).filter((cookie) => cookie.name.startsWith("pilla-session"))).toEqual([]);
 
@@ -200,10 +201,11 @@ test("Admin tasdiqlagach talaba bosh sahifasini ko'radi", async ({ page }) => {
 
   await page.reload();
   await expect(page.getByRole("heading", { level: 1, name: "Xush kelibsiz, Aziza!" })).toBeVisible();
-  await expect(page.getByText(uz.Account.home.roles.student, { exact: true })).toBeVisible();
-  // Beshala modul ham ochiq (A qo'shilgach «Tez orada» belgisi qolmadi): har birida «Ochish» havolasi.
+  // Rol nishoni bosh sahifa mazmunida (sarlavhadagi profil ham rolni aytadi — u navigation.spec.ts da).
+  await expect(page.getByRole("main").getByText(uz.Account.home.roles.student, { exact: true })).toBeVisible();
+  // Beshala modul ham ochiq (A qo'shilgach «Tez orada» belgisi qolmadi): har bir kartochka — modul nomli havola.
   for (const code of ["pedagogy", "integration", "linguistics", "projects", "practice"] as const) {
-    await expect(page.getByRole("link", { name: `${uz.Account.home.openModule}: ${uz.Home.modules[code].name}` })).toBeVisible();
+    await expect(page.getByRole("link", { name: uz.Home.modules[code].name, exact: true })).toBeVisible();
   }
   await expect(page.getByText(uz.Account.home.soon)).toHaveCount(0);
 });

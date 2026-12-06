@@ -67,7 +67,7 @@ test("talaba → Admin → katalog → sinov to'lovi → yuklab olish; statistik
 
   // Eslatma: Next.js avval ochilgan sahifani yashirin holatda saqlaydi — takrorlanadigan sahifalarda faqat ko'rinadigan element.
   // Hisob sahifasidagi modul kartochkasidan bo'limga.
-  await owner.getByRole("link", { name: `${uz.Account.home.openModule}: ${uz.Home.modules.projects.name}` }).click();
+  await owner.getByRole("link", { name: uz.Home.modules.projects.name, exact: true }).click();
   await expect(owner).toHaveURL(/\/uz\/projects$/);
   await expect(owner.getByRole("heading", { level: 1, name: P.title })).toBeVisible();
   await expect(owner.getByText(P.home.empty)).toBeVisible();
