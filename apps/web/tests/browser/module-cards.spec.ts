@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import uz from "../../messages/uz.json";
 import { expectNoAxeViolations, expectNoHorizontalScroll } from "./support/axe";
 import { TestAccounts } from "./support/accounts";
+import { moduleCardName } from "./support/modules";
 
 /**
  * Bosh sahifadagi P · I · L · L · A kartochkalari: butun to'rtburchak — bitta havola. Har bir kartochkaning matnsiz
@@ -38,7 +39,7 @@ test("modul kartochkalari: butun yuza bosiladi, klaviatura, bir xil balandlik, 3
   await expect(page).toHaveURL(/\/uz\/app$/);
 
   const section = page.getByRole("region", { name: uz.Account.home.modulesTitle });
-  const card = (code: (typeof MODULES)[number][0]) => section.getByRole("link", { name: uz.Home.modules[code].name, exact: true });
+  const card = (code: (typeof MODULES)[number][0]) => section.getByRole("link", { name: moduleCardName(uz.Home.modules[code].name) });
 
   // Tuzilish: 5 ta havola, har biri butun kartochka; ichida boshqa bosiladigan element yo'q; «Ochish» yo'q.
   await expect(section.getByRole("link")).toHaveCount(5);
@@ -53,15 +54,18 @@ test("modul kartochkalari: butun yuza bosiladi, klaviatura, bir xil balandlik, 3
   // Har bir kartochkaning matnsiz joylari (4 burchak va pastki o'rta), harf belgisi va nomi — hammasi o'sha modulga.
   for (const [code, path] of MODULES) {
     const url = at(path);
-    const box = (await card(code).boundingBox())!;
+    const { width, height } = (await card(code).boundingBox())!;
     const spots: [string, number, number][] = [
-      ["yuqori chap burchak", 6, 6],
-      ["yuqori o'ng burchak", box.width - 6, 6],
-      ["pastki chap burchak", 6, box.height - 6],
-      ["pastki o'ng burchak", box.width - 6, box.height - 6],
-      ["pastki o'rta", box.width / 2, box.height - 10],
+      // Burchaklar radiusi 20 px: 12 px ichkarida — kartochkaning ko'rinadigan chegarasi ichidagi eng chekka nuqta.
+      ["yuqori chap burchak", 12, 12],
+      ["yuqori o'ng burchak", width - 12, 12],
+      ["pastki chap burchak", 12, height - 12],
+      ["pastki o'ng burchak", width - 12, height - 12],
+      ["pastki o'rta", width / 2, height - 10],
     ];
     for (const [where, x, y] of spots) {
+      await card(code).scrollIntoViewIfNeeded();
+      const box = (await card(code).boundingBox())!;
       // Nuqtada aynan shu havola (yoki uning ichidagi bezak) turibdi — ustida boshqa element yo'q.
       const hit = await page.evaluate(([px, py]) => document.elementFromPoint(px!, py!)?.closest("a")?.getAttribute("href") ?? null, [box.x + x, box.y + y]);
       expect(hit, `${code}: ${where}`).toBe(path);
@@ -80,15 +84,14 @@ test("modul kartochkalari: butun yuza bosiladi, klaviatura, bir xil balandlik, 3
   }
 
   // Klaviatura: Tab bilan fokus, halqa ko'rinadi, Enter — ochadi.
-  await card("projects").focus();
+  await card("linguistics").focus();
+  await page.keyboard.press("Tab");
   await expect(card("projects")).toBeFocused();
   await expect(card("projects")).toHaveCSS("outline-style", "solid");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/uz\/projects$/);
   await page.goBack();
-  await card("integration").focus();
-  await page.keyboard.press("Tab");
-  await expect(card("linguistics")).toBeFocused();
+  await expect(page).toHaveURL(/\/uz\/app$/);
   await expectNoAxeViolations(page);
 
   // Telefon (360 px): kartochkalar to'liq kenglikda, gorizontal aylantirish yo'q, bosish ishlaydi.
@@ -99,7 +102,7 @@ test("modul kartochkalari: butun yuza bosiladi, klaviatura, bir xil balandlik, 3
     const url = at(path);
     const box = (await card(code).boundingBox())!;
     expect(box.height, code).toBeGreaterThanOrEqual(44);
-    await card(code).click({ position: { x: box.width - 8, y: box.height - 8 } });
+    await card(code).click({ position: { x: box.width - 12, y: box.height - 12 } });
     await expect(page).toHaveURL(url);
     await page.goBack();
     await expect(page).toHaveURL(/\/uz\/app$/);

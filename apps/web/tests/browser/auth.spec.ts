@@ -7,6 +7,7 @@ import { expectNoAxeViolations } from "./support/axe";
 import { signOutFromHeader } from "./support/header";
 import { TestAccounts } from "./support/accounts";
 import { confirmEmail, mailsTo, mailText, signupCode } from "./support/signup";
+import { moduleCardName } from "./support/modules";
 
 /**
  * Ro'yxatdan o'tish va kirish — haqiqiy brauzerda, yig'ilgan ilova va haqiqiy Supabase bilan.
@@ -205,7 +206,7 @@ test("Admin tasdiqlagach talaba bosh sahifasini ko'radi", async ({ page }) => {
   await expect(page.getByRole("main").getByText(uz.Account.home.roles.student, { exact: true })).toBeVisible();
   // Beshala modul ham ochiq (A qo'shilgach «Tez orada» belgisi qolmadi): har bir kartochka — modul nomli havola.
   for (const code of ["pedagogy", "integration", "linguistics", "projects", "practice"] as const) {
-    await expect(page.getByRole("link", { name: uz.Home.modules[code].name, exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: moduleCardName(uz.Home.modules[code].name) })).toBeVisible();
   }
   await expect(page.getByText(uz.Account.home.soon)).toHaveCount(0);
 });

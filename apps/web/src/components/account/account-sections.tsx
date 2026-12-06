@@ -172,15 +172,13 @@ export function StudentHome({
         </h2>
         {/*
           Butun kartochka — bitta havola (ichida boshqa bosiladigan element yo'q): harf, nom yoki bo'sh joy — qayerini bosish
-          farqsiz. Nomi — modul nomi (aria-labelledby), holat qatori — tavsif (aria-describedby). Hover: biroz ko'tariladi,
+          farqsiz. Havola nomi — kartochkadagi ko'rinadigan matn (modul nomi, keyin holat qatori; WCAG 2.5.3). Hover: biroz ko'tariladi,
           chegara va fon oltin tomon yorishadi; bosilganda yumshoq «botadi»; harakatni kamaytirish sozlamasida faqat rang.
         */}
         <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {MODULES.map((module) => {
             const href = module.code in MODULE_ROUTES ? MODULE_ROUTES[module.code as keyof typeof MODULE_ROUTES] : null;
             const item = progress && module.code in progress ? progress[module.code as keyof MyProgress] : null;
-            const nameId = `module-${module.code}-name`;
-            const detailId = `module-${module.code}-detail`;
             const body = (
               <>
                 <span
@@ -190,10 +188,10 @@ export function StudentHome({
                   {module.letter}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <h3 id={nameId} className="leading-snug font-semibold">
+                  <h3 className="leading-snug font-semibold">
                     {tm(`${module.code}.name`)}
                   </h3>
-                  <div id={detailId}>
+                  <div>
                     {item && <ProgressLine item={item} />}
                     {!href && <p className="badge mt-1.5 text-muted">{t("soon")}</p>}
                   </div>
@@ -205,8 +203,6 @@ export function StudentHome({
                 {href ? (
                   <Link
                     href={href}
-                    aria-labelledby={nameId}
-                    aria-describedby={item ? detailId : undefined}
                     className="group card flex w-full cursor-pointer gap-4 p-5 transition-[transform,border-color,background-color,box-shadow] duration-200 ease-(--ease-silk) hover:-translate-y-1 hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] hover:bg-[color-mix(in_srgb,var(--accent)_5%,var(--surface))] hover:shadow-[0_18px_40px_-28px_rgb(var(--shadow)/0.55)] focus-visible:-translate-y-1 focus-visible:outline-offset-4 active:translate-y-0 active:scale-[0.985] active:shadow-none active:duration-100 motion-reduce:transform-none motion-reduce:transition-colors lg:flex-col"
                   >
                     {body}
