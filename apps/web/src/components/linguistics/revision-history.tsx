@@ -1,6 +1,6 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { loadRevisionHistory, type RevisionKind } from "@/lib/linguistics/server";
+import { loadLectureOptions, loadRevisionHistory, type RevisionKind } from "@/lib/linguistics/server";
 
 /** Har tur uchun ko'rsatiladigan maydonlar (tartib bilan) va ularning yorlig'i (`Linguistics.*` kaliti). */
 const FIELDS: Record<RevisionKind, [string, string][]> = {
@@ -39,8 +39,21 @@ const FIELDS: Record<RevisionKind, [string, string][]> = {
   ],
 };
 
+/** Kod saqlanadigan maydonlar: qiymat shu `Linguistics.*` prefiksi ostidagi yorliq bilan ko'rsatiladi (xom kod emas). */
+const CODED: Record<string, string> = {
+  section: "sections",
+  source_type: "exercise.sources",
+  kind: "form.kinds",
+  audience: "form.audiences",
+  difficulty: "exercise.difficulty",
+};
+
 function display(value: unknown): { text: string; block: boolean } {
   if (value === null || value === undefined || value === "") return { text: "—", block: false };
+  // Variantlar (oddiy matnlar ro'yxati) — raqamlangan qatorlar; murakkab tuzilma JSON ko'rinishida qoladi.
+  if (Array.isArray(value) && value.length > 0 && value.every((item) => typeof item === "string")) {
+    return { text: value.map((item, index) => `${index + 1}. ${item}`).join("\n"), block: true };
+  }
   if (typeof value === "string") return { text: value, block: value.includes("\n") || value.length > 80 };
   if (typeof value === "number" || typeof value === "boolean") return { text: String(value), block: false };
   return { text: JSON.stringify(value, null, 2), block: true };
@@ -57,6 +70,19 @@ export async function RevisionHistory({ session, kind, id }: { session: Supabase
   const loaded = await loadRevisionHistory(session, kind, id);
   const when = (value: string) => format.dateTime(new Date(value), { dateStyle: "medium", timeStyle: "short" });
   const label = (key: string) => t(key as Parameters<typeof t>[0]);
+  // Mavzu (lecture_id) — identifikator o'rniga nomi; ro'yxat faqat tarixda mavzu maydoni bo'lsa yuklanadi.
+  const needsLectures = loaded.ok && loaded.value.some((entry) => typeof entry.content.lecture_id === "string");
+  const lectures = needsLectures ? await loadLectureOptions(session) : null;
+  const lectureTitles = new Map(lectures?.ok ? lectures.value.map((lecture) => [lecture.id, lecture.title]) : []);
+  const show = (key: string, value: unknown) => {
+    if (key === "lecture_id" && typeof value === "string") return { text: lectureTitles.get(value) ?? t("history.unknown"), block: false };
+    const prefix = CODED[key];
+    if (prefix && (typeof value === "string" || typeof value === "number")) {
+      const code = `${prefix}.${value}`;
+      if (t.has(code as Parameters<typeof t>[0])) return { text: label(code), block: false };
+    }
+    return display(value);
+  };
   const headingId = `lg-history-${id}`;
 
   return (
@@ -94,7 +120,7 @@ export async function RevisionHistory({ session, kind, id }: { session: Supabase
                   </div>
                   <dl className="mt-3 grid gap-3">
                     {FIELDS[kind].map(([key, labelKey]) => {
-                      const value = display(entry.content[key]);
+                      const value = show(key, entry.content[key]);
                       return (
                         <div key={key} className={changed.has(key) ? "border-l-2 border-firuza pl-3" : "pl-3.5"}>
                           <dt className="text-sm font-medium">
