@@ -8,6 +8,7 @@ import uzCyrl from "../../messages/uz-Cyrl.json";
 import uz from "../../messages/uz.json";
 import { TestAccounts } from "./support/accounts";
 import { expectNoAxeViolations, expectNoHorizontalScroll } from "./support/axe";
+import { moduleCardName } from "./support/modules";
 
 /**
  * L moduli — Lingvistik bilimlarni mustahkamlash (L-1), haqiqiy brauzerda: Admin ma'ruza va mashq tayyorlab nashr
@@ -724,7 +725,7 @@ test("L-3, monitoring: Admin talaba natijalarini ko'radi; Expert va talabaga yop
 
 test("telefon (360 px) 4 tilda: bo'limlar, bo'lim va xatolar daftari gorizontal aylanmaydi; hisob sahifasida L havolasi", async ({ browser }) => {
   const page = await signedIn(browser, studentName);
-  await expect(page.getByRole("link", { name: `${uz.Account.home.openModule}: ${uz.Home.modules.linguistics.name}` })).toBeVisible();
+  await expect(page.getByRole("link", { name: moduleCardName(uz.Home.modules.linguistics.name) })).toBeVisible();
   await page.setViewportSize({ width: 360, height: 780 });
   for (const [locale, messages] of [["uz", uz], ["uz-Cyrl", uzCyrl], ["ru", ru], ["en", en]] as const) {
     for (const path of ["/linguistics", "/linguistics/phonetics", "/linguistics/alphabet", "/linguistics/mistakes", "/linguistics/tests"]) {

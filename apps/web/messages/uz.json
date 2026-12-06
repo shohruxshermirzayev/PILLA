@@ -27,7 +27,13 @@
       "projects": "Loyihalar",
       "practice": "Amaliyot"
     },
-    "mentor": "AI mentor"
+    "mentor": "AI mentor",
+    "profile": {
+      "my": "Mening profilim",
+      "personal": "Shaxsiy maʼlumotlar",
+      "settings": "Hisob sozlamalari",
+      "signOut": "Tizimdan chiqish"
+    }
   },
   "Locale": {
     "label": "Til",
@@ -374,7 +380,6 @@
       "staffIntro": "Hisobingiz tasdiqlangan va ikki bosqichli kirish yoqilgan.",
       "adminLink": "Arizalar va foydalanuvchilar",
       "expertPending": "Sizga biriktirilgan talabalar ishlari modullar ichidagi «Koʻrib chiqish» boʻlimlarida.",
-      "openModule": "Ochish",
       "progress": {
         "pedagogy": "Topshirilgan kuzatuvlar: {submitted} / {available} · baholangan: {graded}",
         "integration": "Dars ishlanmalari: {lessons} · topshirilgan: {submitted} · tasdiqlangan: {approved}",
