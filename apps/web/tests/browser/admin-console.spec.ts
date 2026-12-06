@@ -7,7 +7,7 @@ import { expectNoAxeViolations, expectNoHorizontalScroll } from "./support/axe";
 import { TestAccounts } from "./support/accounts";
 
 /**
- * Admin konsoli, haqiqiy brauzerda: umumiy ko'rinish (sonlar, 14 kunlik faollik), muassasalar ma'lumotnomasi (qo'shish,
+ * Admin konsoli, haqiqiy brauzerda: statistika markazi (sonlar, grafiklar va jadval ko'rinishi), muassasalar ma'lumotnomasi (qo'shish,
  * takroriy nom rad etiladi, tahrirlash, arxivlash va qaytarish) va audit jurnali (shu amallar filtr bilan ko'rinadi).
  * Talaba Admin sahifalarini ocha olmaydi. Qulaylik (axe) va telefon ekrani (360 px, 4 til).
  */
@@ -51,14 +51,18 @@ test("Admin: umumiy ko'rinish, muassasalar va audit jurnali", async ({ browser }
   // --- Umumiy ko'rinish ---
   await admin.goto("/uz/admin/overview");
   await expect(admin.getByRole("heading", { level: 1, name: A.overview.title })).toBeVisible();
-  await expect(admin.getByText(A.overview.activeUsers, { exact: true })).toBeVisible();
+  // Statistika markazi: jami foydalanuvchilar raqami, davr va manba qatori (sinov hisoblari hisobga olinmaydi).
+  await expect(admin.getByTestId("kpi-total")).toContainText(A.analytics.kpi.total);
+  await expect(admin.getByTestId("kpi-total")).toContainText(/\d/);
+  await expect(admin.getByTestId("analytics-source")).toContainText(A.analytics.sourceLine.split("{excluded}")[0]!);
   await expect(admin.getByRole("heading", { level: 3, name: A.overview.modules.practice })).toBeVisible();
   await expect(admin.getByRole("heading", { level: 3, name: A.overview.modules.chat })).toBeVisible();
   // AI xizmati holati: sinov muhitida ulanmagan — buni ochiq aytadi.
   await expect(admin.getByRole("heading", { level: 2, name: A.overview.ai.title })).toBeVisible();
   await expect(admin.getByText(A.overview.ai.states.not_configured)).toBeVisible();
-  await admin.getByText(A.overview.activityTable).click();
-  await expect(admin.getByRole("columnheader", { name: A.overview.events })).toBeVisible();
+  const registrations = admin.getByRole("region", { name: A.analytics.charts.registrations, exact: true });
+  await registrations.getByText(A.analytics.table, { exact: true }).click();
+  await expect(registrations.getByRole("columnheader", { name: A.analytics.series.new })).toBeVisible();
   await expect(admin.getByRole("navigation", { name: A.nav.label }).getByRole("link", { name: A.nav.overview })).toHaveAttribute("aria-current", "page");
   await expectNoAxeViolations(admin);
 

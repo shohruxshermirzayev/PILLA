@@ -26,5 +26,8 @@
   "Projects.project.providerMissing": "Онлайн тўлов (Click, Payme) ҳали уланмаган. Юклаб олиш тўлов тизими улангандан кейин очилади.",
   "Projects.stats.noRealProvider": "Ҳақиқий тўлов тизими (Click, Payme) ҳали уланмаган: ҳақиқий даромад йўқ.",
   "Projects.payments.providers.click": "Click",
-  "Projects.payments.providers.payme": "Payme"
+  "Projects.payments.providers.payme": "Payme",
+  "Linguistics.media.manageIntro": "Талаба уларни мавзу матнидан кейин кўради. PNG, JPEG, PDF, DOCX, PPTX ёки XLSX, 10 MB гача; мавзуда 30 тагача.",
+  "Linguistics.media.errors.type": "Бу турдаги файл қабул қилинмайди ёки файл бузилган. PNG, JPEG, PDF, DOCX, PPTX ёки XLSX юкланг.",
+  "Linguistics.media.errors.size": "Файл 10 MB дан катта. Кичикроқ файл танланг."
 }

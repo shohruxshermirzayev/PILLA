@@ -3,11 +3,14 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { hasLocale, type Locale } from "next-intl";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
+import { cache } from "react";
 import { getPathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { loadMfaState, mfaSatisfied } from "@/lib/auth/mfa";
 import { EnvironmentError } from "@/lib/env";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
+import { resolveScript } from "./script-pref";
+import { isScript, type Script } from "./scripts";
 import {
   type Audience,
   CONTENT_STATUSES,
@@ -20,12 +23,12 @@ import {
   KINDS,
   type MatchOptions,
   type Section,
-  SECTIONS,
   SOURCE_TYPES,
   type SourceType,
   TEST_PURPOSES,
   type TestPurpose,
 } from "./shared";
+import { localizedText, type SectionOption, type SectionStatus } from "./sections";
 
 export { type LinguisticsError, mapDatabaseError } from "./shared";
 
@@ -43,6 +46,8 @@ export interface LinguisticsAccess {
   canManage: boolean;
   /** L moduliga biriktirilgan Expert: ekspert ko'rigi belgisini qo'yadi (bazada yana tekshiriladi). */
   isExpert: boolean;
+  /** Tanlangan o'quv yozuvi: talaba ro'yxatlari va mashqlar faqat shu yozuvda (yozuvlar aralashmaydi). */
+  script: Script;
 }
 
 export type LinguisticsGuard = LinguisticsAccess | { unavailable: true; locale: Locale };
@@ -82,7 +87,7 @@ export async function requireLinguisticsUser(requested: string, need: "member" |
   const isExpert = codes.includes("expert") && (assignments.data ?? []).length > 0;
   const canEdit = canManage || isExpert;
   if (need === "editor" && !canEdit) notFound();
-  return { locale, session, userId: String(userId), canEdit, canManage, isExpert };
+  return { locale, session, userId: String(userId), canEdit, canManage, isExpert, script: await resolveScript(locale) };
 }
 
 type Loaded<T> = { ok: true; value: T } | { ok: false };
@@ -94,6 +99,10 @@ function failed(scope: string, error: { code?: string | null } | null): { ok: fa
 
 const str = (value: unknown) => (typeof value === "string" ? value : null);
 const status = (value: unknown): ContentStatus => (CONTENT_STATUSES.includes(value as ContentStatus) ? (value as ContentStatus) : "draft");
+
+export type ContentOrigin = "original" | "manual" | "auto";
+export const toOrigin = (value: unknown): ContentOrigin => (value === "manual" || value === "auto" ? value : "original");
+export const toScript = (value: unknown): Script => (isScript(value) ? value : "latn");
 
 export interface ExpertReview {
   by: string;
@@ -112,12 +121,18 @@ export interface Lecture {
   sourceType: SourceType;
   sourceRef: string;
   code: string | null;
+  /** Ota mavzu (kichik mavzu bo'lsa). */
+  parentId: string | null;
   status: ContentStatus;
   revision: number;
   firstPublishedAt: string | null;
   /** Ekspert ko'rigi belgisi (biriktirilgan Expert; tahrirdan keyin o'chadi). */
   expertReview: ExpertReview | null;
   updatedAt: string;
+  /** Yozuv, lotin asl nusxaga havola (variant bo'lsa) va kelib chiqish (`auto` — avtomatik o'girilgan qoralama). */
+  script: Script;
+  variantOf: string | null;
+  origin: ContentOrigin;
 }
 
 export interface Exercise {
@@ -132,6 +147,8 @@ export interface Exercise {
   audience: Audience;
   lectureId: string | null;
   code: string | null;
+  /** Mavzu (yoki bo'lim) ichidagi tartib — Admin belgilaydi (`lg_reorder`). */
+  position: number;
   explanation: string;
   difficulty: 1 | 2 | 3;
   sourceType: SourceType;
@@ -142,18 +159,22 @@ export interface Exercise {
   /** Ekspert ko'rigi belgisi (biriktirilgan Expert; tahrirdan keyin o'chadi). */
   expertReview: ExpertReview | null;
   updatedAt: string;
+  /** Yozuv, lotin asl nusxaga havola (variant bo'lsa) va kelib chiqish (`auto` — avtomatik o'girilgan qoralama). */
+  script: Script;
+  variantOf: string | null;
+  origin: ContentOrigin;
 }
 
-const LECTURE_COLUMNS = "id, section, title, body, position, objective, source_type, source_ref, code, status, revision, first_published_at, updated_at, expert_reviewed_by, expert_reviewed_at";
+const LECTURE_COLUMNS = "id, section, title, body, position, objective, source_type, source_ref, code, parent_id, status, revision, first_published_at, updated_at, expert_reviewed_by, expert_reviewed_at, script, variant_of, origin";
 // Izoh (`explanation`) jadvaldan o'qilmaydi (bazada ustun huquqi yo'q): talabaga — javobdan keyin `lg_answer` va
 // sinov natijasida, muharrirga — `lg_exercise_explanation` orqali.
-const PRACTICE_COLUMNS = "id, section, kind, prompt, options, difficulty, source_type, source_ref, audience, lecture_id, code, status, revision, first_published_at, updated_at, expert_reviewed_by, expert_reviewed_at";
+const PRACTICE_COLUMNS = "id, section, kind, prompt, options, difficulty, source_type, source_ref, audience, lecture_id, code, position, status, revision, first_published_at, updated_at, expert_reviewed_by, expert_reviewed_at, script, variant_of, origin";
 const EXERCISE_COLUMNS = PRACTICE_COLUMNS;
 
 function toLecture(row: Record<string, unknown>): Lecture {
   return {
     id: String(row.id),
-    section: isSection(row.section) ? row.section : "phonetics",
+    section: String(row.section ?? ""),
     title: String(row.title ?? ""),
     body: String(row.body ?? ""),
     position: Number(row.position ?? 0),
@@ -161,11 +182,15 @@ function toLecture(row: Record<string, unknown>): Lecture {
     sourceType: toSourceType(row.source_type),
     sourceRef: String(row.source_ref ?? ""),
     code: str(row.code),
+    parentId: str(row.parent_id),
     status: status(row.status),
     revision: Number(row.revision ?? 0),
     firstPublishedAt: str(row.first_published_at),
     expertReview: toExpertReview(row),
     updatedAt: String(row.updated_at ?? ""),
+    script: toScript(row.script),
+    variantOf: str(row.variant_of),
+    origin: toOrigin(row.origin),
   };
 }
 
@@ -177,7 +202,7 @@ function toExercise(row: Record<string, unknown>): Exercise {
   const difficulty = Number(row.difficulty);
   return {
     id: String(row.id),
-    section: isSection(row.section) ? row.section : "phonetics",
+    section: String(row.section ?? ""),
     kind: toKind(row.kind),
     prompt: String(row.prompt ?? ""),
     options: (Array.isArray(row.options) ? row.options : []).map(String),
@@ -186,6 +211,7 @@ function toExercise(row: Record<string, unknown>): Exercise {
     audience: row.audience === "test" ? "test" : "practice",
     lectureId: str(row.lecture_id),
     code: str(row.code),
+    position: Number(row.position ?? 0),
     explanation: String(row.explanation ?? ""),
     difficulty: difficulty === 2 || difficulty === 3 ? difficulty : 1,
     sourceType: SOURCE_TYPES.includes(row.source_type as SourceType) ? (row.source_type as SourceType) : "expert",
@@ -195,6 +221,9 @@ function toExercise(row: Record<string, unknown>): Exercise {
     firstPublishedAt: str(row.first_published_at),
     expertReview: toExpertReview(row),
     updatedAt: String(row.updated_at ?? ""),
+    script: toScript(row.script),
+    variantOf: str(row.variant_of),
+    origin: toOrigin(row.origin),
   };
 }
 
@@ -216,19 +245,20 @@ export interface Topic {
   attempted: number;
   mastered: number;
   tests: number;
+  /** Ota mavzu (kichik mavzu bo'lsa); ro'yxatda kichik mavzu otasidan keyin keladi. */
+  parentId: string | null;
 }
 
 /** Barcha nashr qilingan mavzular — bo'limlar va tartib raqami bo'yicha (o'quv ketma-ketligi). */
-export async function loadTopics(session: SupabaseClient): Promise<Loaded<Topic[]>> {
-  const { data, error } = await session.rpc("lg_topics");
+export async function loadTopics(session: SupabaseClient, script: Script): Promise<Loaded<Topic[]>> {
+  const { data, error } = await session.rpc("lg_topics", { p_script: script });
   if (error) return failed("topics", error);
   return {
     ok: true,
     value: ((data ?? []) as Record<string, unknown>[])
-      .filter((row) => isSection(row.section))
       .map((row) => ({
         lectureId: String(row.lecture_id),
-        section: row.section as Section,
+        section: String(row.section ?? ""),
         title: String(row.title ?? ""),
         objective: String(row.objective ?? ""),
         done: row.done === true,
@@ -236,13 +266,14 @@ export async function loadTopics(session: SupabaseClient): Promise<Loaded<Topic[
         attempted: Number(row.attempted ?? 0),
         mastered: Number(row.mastered ?? 0),
         tests: Number(row.tests ?? 0),
+        parentId: str(row.parent_id),
       })),
   };
 }
 
 /** Bo'limlar bo'yicha o'zlashtirish (tartib bilan) va mavzular (o'rganilganlari bilan). */
-export async function loadOverview(session: SupabaseClient): Promise<Loaded<{ progress: SectionProgress[]; topics: Topic[] }>> {
-  const [progress, topics] = await Promise.all([session.rpc("lg_progress"), loadTopics(session)]);
+export async function loadOverview(session: SupabaseClient, script: Script): Promise<Loaded<{ progress: SectionProgress[]; topics: Topic[] }>> {
+  const [progress, topics] = await Promise.all([session.rpc("lg_progress", { p_script: script }), loadTopics(session, script)]);
   if (progress.error) return failed("progress", progress.error);
   if (!topics.ok) return topics;
   const rows = ((progress.data ?? []) as Record<string, unknown>[]).filter((row) => isSection(row.section));
@@ -259,20 +290,25 @@ export async function loadOverview(session: SupabaseClient): Promise<Loaded<{ pr
  * Bo'lim: mavzular (holati bilan), mavzuga bog'lanmagan mashqlar va bo'lim testlari (talaba ko'rinishi). Mavzuga bog'langan
  * mashqlar mavzu sahifasida.
  */
-export async function loadSection(session: SupabaseClient, section: Section): Promise<Loaded<{ topics: Topic[]; exercises: Exercise[]; tests: TestCard[] }>> {
+export async function loadSection(
+  session: SupabaseClient,
+  section: Section,
+  script: Script,
+): Promise<Loaded<{ topics: Topic[]; exercises: Exercise[]; tests: TestCard[] }>> {
   const [topics, exercises, tests] = await Promise.all([
-    loadTopics(session),
+    loadTopics(session, script),
     // «Faqat sinov» mashqlari bo'lim sahifasida yo'q (talabaga RLS ham bermaydi; tahrirlovchi uchun shu filtr).
     session
       .from("lg_exercises")
       .select(PRACTICE_COLUMNS)
       .eq("section", section)
+      .eq("script", script)
       .eq("status", "published")
       .eq("audience", "practice")
       .is("lecture_id", null)
-      .order("difficulty")
+      .order("position")
       .order("created_at"),
-    loadTestCards(session),
+    loadTestCards(session, script),
   ]);
   if (!topics.ok) return topics;
   if (exercises.error) return failed("section.exercises", exercises.error);
@@ -291,15 +327,23 @@ export async function loadSection(session: SupabaseClient, section: Section): Pr
 export async function loadTopicPage(
   session: SupabaseClient,
   id: string,
-): Promise<Loaded<{ lecture: Lecture; exercises: Exercise[]; tests: TestCard[]; topics: Topic[] } | null>> {
+): Promise<Loaded<{ lecture: Lecture; exercises: Exercise[]; tests: TestCard[]; topics: Topic[]; counterparts: Counterpart[] } | null>> {
   const lecture = await loadLecture(session, id);
   if (!lecture.ok) return lecture;
   if (!lecture.value) return { ok: true, value: null };
-  const [exercises, tests, topics] = await Promise.all([
-    session.from("lg_exercises").select(PRACTICE_COLUMNS).eq("lecture_id", id).eq("status", "published").eq("audience", "practice").order("difficulty").order("created_at"),
-    loadTestCards(session),
-    loadTopics(session),
+  // Mavzu sahifasi — mavzuning o'z yozuvida (ketma-ketlik ham shu yozuvdagi mavzular bo'yicha).
+  const script = lecture.value.script;
+  const base = lecture.value.variantOf ?? (script === "latn" ? id : null);
+  const [exercises, tests, topics, siblings] = await Promise.all([
+    session.from("lg_exercises").select(PRACTICE_COLUMNS).eq("lecture_id", id).eq("status", "published").eq("audience", "practice").order("position").order("created_at"),
+    loadTestCards(session, script),
+    loadTopics(session, script),
+    // Shu mavzuning boshqa yozuvlardagi nashr qilingan nusxalari (asl lotin va uning variantlari).
+    base && isUuid(base)
+      ? session.from("lg_lectures").select("id, script").eq("status", "published").or(`id.eq.${base},variant_of.eq.${base}`)
+      : Promise.resolve({ data: [], error: null }),
   ]);
+  if (siblings.error) return failed("topic.siblings", siblings.error);
   if (exercises.error) return failed("topic.exercises", exercises.error);
   if (!tests.ok) return tests;
   if (!topics.ok) return topics;
@@ -310,8 +354,17 @@ export async function loadTopicPage(
       exercises: ((exercises.data ?? []) as Record<string, unknown>[]).map(toExercise),
       tests: tests.value.filter((test) => test.lectureId === id),
       topics: topics.value,
+      counterparts: ((siblings.data ?? []) as Record<string, unknown>[])
+        .map((row) => ({ id: String(row.id), script: toScript(row.script) }))
+        .filter((row) => row.id !== id),
     },
   };
+}
+
+/** Mavzuning boshqa yozuvdagi nashr qilingan nusxasi. */
+export interface Counterpart {
+  id: string;
+  script: Script;
 }
 
 export interface LectureOption {
@@ -319,18 +372,31 @@ export interface LectureOption {
   section: Section;
   title: string;
   status: ContentStatus;
+  parentId: string | null;
 }
 
 /** Muharrirlar uchun mavzular ro'yxati (mashq va sinovni mavzuga bog'lash). */
-export async function loadLectureOptions(session: SupabaseClient): Promise<Loaded<LectureOption[]>> {
-  const { data, error } = await session.from("lg_lectures").select("id, section, title, status").order("section").order("position").order("created_at").limit(1000);
+/**
+ * Mavzu tanlash ro'yxati — berilgan yozuvdagi mavzular (mashq/sinov boshqa yozuvdagi mavzuga biriktirilmaydi).
+ * Yozuvsiz — barcha yozuvlar (faqat nom ko'rsatish uchun: tahrir tarixidagi mavzu nomi).
+ */
+export async function loadLectureOptions(session: SupabaseClient, script?: Script): Promise<Loaded<LectureOption[]>> {
+  const base = session.from("lg_lectures").select("id, section, title, status, parent_id");
+  const { data, error } = await (script ? base.eq("script", script) : base)
+    .order("section")
+    .order("position")
+    .order("created_at")
+    .limit(1000);
   if (error) return failed("lecture.options", error);
   return {
     ok: true,
-    value: ((data ?? []) as Record<string, unknown>[])
-      .filter((row) => isSection(row.section))
-      .map((row) => ({ id: String(row.id), section: row.section as Section, title: String(row.title ?? ""), status: status(row.status) }))
-      .sort((a, b) => SECTIONS.indexOf(a.section) - SECTIONS.indexOf(b.section)),
+    value: ((data ?? []) as Record<string, unknown>[]).map((row) => ({
+      id: String(row.id),
+      section: String(row.section ?? ""),
+      title: String(row.title ?? ""),
+      status: status(row.status),
+      parentId: str(row.parent_id),
+    })),
   };
 }
 
@@ -358,11 +424,14 @@ export async function loadExerciseKey(session: SupabaseClient, id: string): Prom
 }
 
 /** Boshqaruv: barcha holatdagi kontent va sinovlar (RLS: tahrirlovchiga qoralamalar ham). */
-export async function loadManageList(session: SupabaseClient): Promise<Loaded<{ lectures: Lecture[]; exercises: Exercise[]; tests: TestSummary[] }>> {
+export async function loadManageList(
+  session: SupabaseClient,
+  script: Script,
+): Promise<Loaded<{ lectures: Lecture[]; exercises: Exercise[]; tests: TestSummary[] }>> {
   const [lectures, exercises, tests] = await Promise.all([
-    session.from("lg_lectures").select(LECTURE_COLUMNS).order("section").order("position").order("created_at").limit(1000),
-    session.from("lg_exercises").select(EXERCISE_COLUMNS).order("section").order("created_at").limit(2000),
-    session.from("lg_tests").select(TEST_COLUMNS).order("created_at", { ascending: false }).limit(500),
+    session.from("lg_lectures").select(LECTURE_COLUMNS).eq("script", script).order("section").order("position").order("created_at").limit(1000),
+    session.from("lg_exercises").select(EXERCISE_COLUMNS).eq("script", script).order("section").order("position").order("created_at").limit(2000),
+    session.from("lg_tests").select(TEST_COLUMNS).eq("script", script).order("created_at", { ascending: false }).limit(500),
   ]);
   if (lectures.error) return failed("manage.lectures", lectures.error);
   if (exercises.error) return failed("manage.exercises", exercises.error);
@@ -394,9 +463,12 @@ export interface TestSummary {
   section: Section | null;
   lectureId: string | null;
   code: string | null;
+  script: Script;
+  variantOf: string | null;
+  origin: ContentOrigin;
 }
 
-const TEST_COLUMNS = "id, title, description, purpose, time_limit_minutes, status, revision, first_published_at, section, lecture_id, code, expert_reviewed_by, expert_reviewed_at";
+const TEST_COLUMNS = "id, title, description, purpose, time_limit_minutes, status, revision, first_published_at, section, lecture_id, code, expert_reviewed_by, expert_reviewed_at, script, variant_of, origin";
 const toPurpose = (value: unknown): TestPurpose => (TEST_PURPOSES.includes(value as TestPurpose) ? (value as TestPurpose) : "practice");
 const toLimit = (value: unknown): number | null => (typeof value === "number" && Number.isInteger(value) ? value : null);
 
@@ -414,6 +486,9 @@ function toTest(row: Record<string, unknown>): TestSummary {
     section: isSection(row.section) ? row.section : null,
     lectureId: str(row.lecture_id),
     code: str(row.code),
+    script: toScript(row.script),
+    variantOf: str(row.variant_of),
+    origin: toOrigin(row.origin),
   };
 }
 
@@ -449,8 +524,8 @@ export interface AttemptSummary {
  * Talaba uchun sinovlar: nashr qilinganlari (o'z holati bilan) va yakunlangan urinishlari. Avval ro'yxat funksiyasi
  * chaqiriladi — u vaqti tugagan urinishlarni yakunlaydi, shundan keyin natijalar o'qiladi.
  */
-async function loadTestCards(session: SupabaseClient): Promise<Loaded<TestCard[]>> {
-  const overview = await session.rpc("lg_tests_overview");
+async function loadTestCards(session: SupabaseClient, script: Script): Promise<Loaded<TestCard[]>> {
+  const overview = await session.rpc("lg_tests_overview", { p_script: script });
   if (overview.error) return failed("tests.overview", overview.error);
   return {
     ok: true,
@@ -473,11 +548,11 @@ async function loadTestCards(session: SupabaseClient): Promise<Loaded<TestCard[]
   };
 }
 
-export async function loadTestsHome(session: SupabaseClient): Promise<Loaded<{ tests: TestCard[]; attempts: AttemptSummary[] }>> {
-  const overview = await loadTestCards(session);
+export async function loadTestsHome(session: SupabaseClient, script: Script): Promise<Loaded<{ tests: TestCard[]; attempts: AttemptSummary[] }>> {
+  const overview = await loadTestCards(session, script);
   if (!overview.ok) return overview;
   // Ball jadvaldan o'qilmaydi (bazada ustun huquqi yo'q): funksiya yashirin natijani niqoblaydi.
-  const attempts = await session.rpc("lg_my_attempts");
+  const attempts = await session.rpc("lg_my_attempts", { p_script: script });
   if (attempts.error) return failed("tests.attempts", attempts.error);
   return {
     ok: true,
@@ -572,7 +647,7 @@ export async function loadAttempt(session: SupabaseClient, id: string): Promise<
       items: (Array.isArray(row.items) ? (row.items as Record<string, unknown>[]) : []).map((item) => ({
         exerciseId: String(item.exercise_id),
         position: Number(item.position ?? 0),
-        section: isSection(item.section) ? item.section : "phonetics",
+        section: String(item.section ?? ""),
         kind: toKind(item.kind),
         prompt: String(item.prompt ?? ""),
         options: (Array.isArray(item.options) ? item.options : []).map(String),
@@ -605,14 +680,25 @@ export interface PickableExercise {
 export async function loadTestEditor(
   session: SupabaseClient,
   id: string | null,
+  requestedScript: Script,
 ): Promise<Loaded<{ test: TestSummary | null; items: string[]; exercises: PickableExercise[]; lectures: LectureOption[] }>> {
-  const [test, items, exercises, lectures] = await Promise.all([
-    id ? session.from("lg_tests").select(TEST_COLUMNS).eq("id", id).maybeSingle() : Promise.resolve({ data: null, error: null }),
-    id ? session.from("lg_test_items").select("exercise_id, position").eq("test_id", id).order("position") : Promise.resolve({ data: [], error: null }),
-    session.from("lg_exercises").select("id, section, kind, prompt, difficulty, audience").eq("status", "published").order("section").order("difficulty").order("created_at").limit(2000),
-    loadLectureOptions(session),
-  ]);
+  const test = id ? await session.from("lg_tests").select(TEST_COLUMNS).eq("id", id).maybeSingle() : { data: null, error: null };
   if (test.error) return failed("tests.editor", test.error);
+  // Sinov savollari va mavzusi — faqat sinov yozuvida (bazada ham tekshiriladi).
+  const script = test.data ? toScript((test.data as Record<string, unknown>).script) : requestedScript;
+  const [items, exercises, lectures] = await Promise.all([
+    id ? session.from("lg_test_items").select("exercise_id, position").eq("test_id", id).order("position") : Promise.resolve({ data: [], error: null }),
+    session
+      .from("lg_exercises")
+      .select("id, section, kind, prompt, difficulty, audience")
+      .eq("status", "published")
+      .eq("script", script)
+      .order("section")
+      .order("difficulty")
+      .order("created_at")
+      .limit(2000),
+    loadLectureOptions(session, script),
+  ]);
   if (!lectures.ok) return lectures;
   if (items.error) return failed("tests.items", items.error);
   if (exercises.error) return failed("tests.exercises", exercises.error);
@@ -624,13 +710,12 @@ export async function loadTestEditor(
       exercises: ((exercises.data ?? []) as Record<string, unknown>[])
         .map((row) => ({
           id: String(row.id),
-          section: isSection(row.section) ? row.section : ("phonetics" as Section),
+          section: String(row.section ?? ""),
           kind: toKind(row.kind),
           prompt: String(row.prompt ?? ""),
           difficulty: toDifficulty(row.difficulty),
           audience: (row.audience === "test" ? "test" : "practice") as Audience,
-        }))
-        .sort((a, b) => SECTIONS.indexOf(a.section) - SECTIONS.indexOf(b.section)),
+        })),
       lectures: lectures.value,
     },
   };
@@ -659,7 +744,7 @@ export async function loadTestStats(session: SupabaseClient, id: string): Promis
       items: (Array.isArray(row.items) ? (row.items as Record<string, unknown>[]) : []).map((item) => ({
         exerciseId: String(item.exercise_id),
         position: Number(item.position ?? 0),
-        section: isSection(item.section) ? item.section : "phonetics",
+        section: String(item.section ?? ""),
         prompt: String(item.prompt ?? ""),
         answered: Number(item.answered ?? 0),
         correct: Number(item.correct ?? 0),
@@ -679,8 +764,8 @@ export interface Mistake {
 }
 
 /** Xatolar daftari: oxirgi javobi noto'g'ri bo'lgan mashqlar (to'g'ri javob berilgach daftardan chiqadi). */
-export async function loadMistakes(session: SupabaseClient): Promise<Loaded<Mistake[]>> {
-  const { data, error } = await session.rpc("lg_mistakes");
+export async function loadMistakes(session: SupabaseClient, script: Script): Promise<Loaded<Mistake[]>> {
+  const { data, error } = await session.rpc("lg_mistakes", { p_script: script });
   if (error) return failed("mistakes", error);
   const rows = ((data ?? []) as Record<string, unknown>[]).filter((row) => isSection(row.section));
   // Mashq qayerda qayta ishlanadi: mavzuga bog'langan bo'lsa — mavzu sahifasida, aks holda bo'lim sahifasida.
@@ -753,7 +838,7 @@ export async function loadAdminOverview(session: SupabaseClient): Promise<Loaded
   };
 }
 
-export type RevisionKind = "lecture" | "exercise" | "essay_task";
+export type RevisionKind = "lecture" | "exercise" | "essay_task" | "test";
 
 /** Kontentning oldingi versiyasi (`lg_revision_history`): to'liq mazmun, keyingi versiyada o'zgargan maydonlar, kim va qachon. */
 export interface RevisionEntry {
@@ -784,6 +869,130 @@ export async function loadRevisionHistory(session: SupabaseClient, kind: Revisio
       expertName: str(row.expert_name),
       replacedAt: String(row.replaced_at),
       replacedBy: str(row.replaced_by_name),
+    })),
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Yozuv variantlari: qamrov (muharrir).
+// ---------------------------------------------------------------------------------------------
+export type CoverageKind = "lecture" | "exercise" | "test" | "essay_task";
+export interface CoverageVariant {
+  id: string;
+  status: ContentStatus;
+  origin: ContentOrigin;
+}
+export interface CoverageRow {
+  kind: CoverageKind;
+  baseId: string;
+  section: Section;
+  code: string | null;
+  title: string;
+  baseStatus: ContentStatus;
+  cyrl: CoverageVariant | null;
+  latn2027: CoverageVariant | null;
+}
+
+const COVERAGE_KINDS: readonly CoverageKind[] = ["lecture", "exercise", "test", "essay_task"];
+
+/** Har bir lotin asl nusxa (arxivdagidan tashqari) uchun kirill va yangi lotin variantlari holati. */
+export async function loadScriptCoverage(session: SupabaseClient): Promise<Loaded<CoverageRow[]>> {
+  const { data, error } = await session.rpc("lg_script_coverage");
+  if (error) return failed("coverage", error);
+  const variant = (id: unknown, state: unknown, origin: unknown): CoverageVariant | null =>
+    typeof id === "string" ? { id, status: status(state), origin: toOrigin(origin) } : null;
+  return {
+    ok: true,
+    value: ((data ?? []) as Record<string, unknown>[])
+      .filter((row) => COVERAGE_KINDS.includes(row.kind as CoverageKind) && isSection(row.section))
+      .map((row) => ({
+        kind: row.kind as CoverageKind,
+        baseId: String(row.base_id),
+        section: row.section as Section,
+        code: str(row.code),
+        title: String(row.title ?? ""),
+        baseStatus: status(row.base_status),
+        cyrl: variant(row.cyrl_id, row.cyrl_status, row.cyrl_origin),
+        latn2027: variant(row.latn2027_id, row.latn2027_status, row.latn2027_origin),
+      })),
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Bo'limlar katalogi (D-76).
+// ---------------------------------------------------------------------------------------------
+export interface SectionInfo extends SectionOption {
+  position: number;
+  description: string;
+}
+
+/**
+ * Bo'limlar katalogi — tartib bo'yicha, joriy tildagi nom va tavsif bilan (o'zbekchaga qaytadi). RLS: talabaga faqat
+ * faol bo'limlar, muharrirga arxivdagilari ham. So'rov ichida bir marta o'qiladi (React `cache`: bir seans va til uchun).
+ */
+export const loadSectionCatalog = cache(async (session: SupabaseClient, locale: string): Promise<Loaded<SectionInfo[]>> => {
+  const { data, error } = await session.from("lg_sections").select("code, position, title, description, status").order("position").order("code");
+  if (error) return failed("sections", error);
+  return {
+    ok: true,
+    value: ((data ?? []) as Record<string, unknown>[])
+      .filter((row) => isSection(row.code))
+      .map((row) => ({
+        code: String(row.code),
+        position: Number(row.position ?? 0),
+        title: localizedText(row.title, locale) || String(row.code),
+        description: localizedText(row.description, locale),
+        status: (row.status === "archived" ? "archived" : "active") as SectionStatus,
+      })),
+  };
+});
+
+/** Brauzer komponentlariga beriladigan qisqa shakl. */
+export const sectionOptions = (sections: readonly SectionInfo[]): SectionOption[] => sections.map(({ code, title, status }) => ({ code, title, status }));
+
+export interface ManagedSection {
+  code: string;
+  position: number;
+  title: Record<string, unknown>;
+  description: Record<string, unknown>;
+  status: SectionStatus;
+  lectures: number;
+  exercises: number;
+  tests: number;
+  essayTasks: number;
+  /** Chop etilgan kontent soni: bor bo'lsa, bo'lim arxivlanmaydi (bazada ham tekshiriladi). */
+  published: number;
+}
+
+/** Admin ro'yxati: barcha bo'limlar (arxiv bilan), kontent soni va chop etilganlari (faqat Admin — bazada tekshiriladi). */
+export async function loadSectionsManage(session: SupabaseClient): Promise<Loaded<ManagedSection[]>> {
+  const [list, ...published] = await Promise.all([
+    session.rpc("lg_sections_manage"),
+    ...(["lg_lectures", "lg_exercises", "lg_tests", "lg_essay_tasks"] as const).map((table) => session.from(table).select("section").eq("status", "published").limit(10000)),
+  ]);
+  if (list.error) return failed("sections.manage", list.error);
+  const counts = new Map<string, number>();
+  for (const result of published) {
+    if (result.error) return failed("sections.published", result.error);
+    for (const row of (result.data ?? []) as Record<string, unknown>[]) {
+      const code = String(row.section ?? "");
+      counts.set(code, (counts.get(code) ?? 0) + 1);
+    }
+  }
+  const object = (value: unknown) => (value && typeof value === "object" ? (value as Record<string, unknown>) : {});
+  return {
+    ok: true,
+    value: ((list.data ?? []) as Record<string, unknown>[]).map((row) => ({
+      code: String(row.code),
+      position: Number(row.sort_order ?? 0),
+      title: object(row.title),
+      description: object(row.description),
+      status: row.status === "archived" ? "archived" : "active",
+      lectures: Number(row.lectures ?? 0),
+      exercises: Number(row.exercises ?? 0),
+      tests: Number(row.tests ?? 0),
+      essayTasks: Number(row.essay_tasks ?? 0),
+      published: counts.get(String(row.code)) ?? 0,
     })),
   };
 }

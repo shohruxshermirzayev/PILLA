@@ -499,7 +499,7 @@
       "registrations": "Applications",
       "users": "Users",
       "portfolio": "Portfolio",
-      "overview": "Overview",
+      "overview": "Statistics & analytics",
       "institutions": "Institutions",
       "audit": "Audit log",
       "messages": "Messages"
@@ -592,7 +592,10 @@
           "recoverLink": "Password setup page",
           "another": "Create another"
         }
-      }
+      },
+      "markTest": "Mark as test account",
+      "unmarkTest": "Remove test mark",
+      "testBadge": "Test account — excluded from statistics"
     },
     "statuses": {
       "pending": "Under review",
@@ -612,24 +615,8 @@
       "assignmentFailed": "Couldn't assign: the user isn't an active expert, or this assignment already exists."
     },
     "overview": {
-      "title": "Overview",
-      "generated": "As of {time}",
-      "usersTitle": "Users",
-      "activeUsers": "Active users",
-      "testAccounts": "Test accounts: {count}",
-      "pending": "Awaiting review",
-      "pendingHint": "Applications and requests for more information",
-      "new7d": "Registered in the last 7 days",
-      "active7d": "Active in the last 7 days",
-      "active7dHint": "Users who performed at least one action",
-      "roles": "Students: {students} · Experts: {experts} · Admins: {admins} · Blocked: {blocked}",
-      "activityTitle": "Activity over the last 14 days",
-      "activityHint": "Actions per day (from the audit log).",
-      "activityTable": "Table by day",
-      "day": "Day",
-      "events": "Actions",
-      "actors": "Users",
-      "modulesTitle": "Modules",
+      "title": "Statistics and analytics",
+      "modulesTitle": "Current state of modules",
       "openModule": "Open module",
       "modules": {
         "observation": "P — Pedagogical observation",
@@ -665,10 +652,6 @@
         "messages7d": "Messages in the last 7 days"
       },
       "paymentsNote": "Payments: only orders actually paid are counted; test-mode orders are shown separately.",
-      "institutionsTitle": "Institutions by number of students (top 10)",
-      "institutionsEmpty": "No active students are linked to an institution yet.",
-      "institution": "Institution",
-      "students": "Active students",
       "ai": {
         "title": "AI service",
         "states": {
@@ -682,7 +665,8 @@
         "draftOff": "Only expert-approved prompts are used.",
         "authMissing": "The internal signing secret is not set in the service — mentor requests are closed.",
         "note": "The status check sends nothing to the provider and costs nothing. Keys are never shown."
-      }
+      },
+      "modulesIntro": "Totals by status, regardless of the selected period. Open a module for details."
     },
     "audit": {
       "title": "Audit log",
@@ -725,6 +709,181 @@
         "invalid": "The Uzbek name is required (2–200 characters); others up to 200.",
         "notFound": "Institution not found, or you don't have permission.",
         "failed": "Couldn't save. Try again shortly."
+      }
+    },
+    "analytics": {
+      "title": "Statistics and analytics",
+      "periodLine": "Period: {period}. Step: {bucket}.",
+      "sourceLine": "Source: real accounts in the PILLA database. Deleted, rejected and test accounts are not counted (test accounts excluded: {excluded}). Generated: {generated}.",
+      "source": "PILLA database — real accounts, test accounts excluded",
+      "table": "Table view",
+      "actions": {
+        "label": "Report actions",
+        "present": "Presentation mode",
+        "report": "Print / PDF",
+        "csv": "Download CSV",
+        "xlsx": "Download Excel"
+      },
+      "filters": {
+        "label": "Filters",
+        "period": "Period",
+        "from": "Start date",
+        "to": "End date",
+        "bucket": "Step",
+        "module": "Module",
+        "institution": "Institution",
+        "faculty": "Faculty",
+        "specialization": "Specialization",
+        "group": "Group",
+        "course": "Year of study",
+        "studyForm": "Mode of study",
+        "all": "All",
+        "apply": "Apply",
+        "reset": "Reset",
+        "customHint": "Dates are used only when “Custom period” is selected."
+      },
+      "presets": {
+        "7d": "Last 7 days",
+        "30d": "Last 30 days",
+        "90d": "Last 90 days",
+        "365d": "Last 12 months",
+        "all": "All time",
+        "custom": "Custom period"
+      },
+      "buckets": {
+        "auto": "Automatic",
+        "day": "day",
+        "week": "week",
+        "month": "month",
+        "year": "year"
+      },
+      "modules": {
+        "observation": "P — Pedagogical observation",
+        "integration": "I — Integrated lessons",
+        "linguistics": "L-1 — Mother tongue",
+        "projects": "L-2 — Projects",
+        "practice": "A — Practice"
+      },
+      "kpi": {
+        "total": "Total users",
+        "totalHint": "Active accounts among them: {active}",
+        "newInPeriod": "Added in period",
+        "activeInPeriod": "Active in period",
+        "activeHint": "Signed in or did something at least once",
+        "inactiveInPeriod": "Inactive in period",
+        "inactiveHint": "No sign-in and no actions in the period",
+        "newToday": "Added today",
+        "new7d": "Last 7 days",
+        "new30d": "Last 30 days",
+        "activeAccounts": "Active accounts"
+      },
+      "series": {
+        "new": "New users",
+        "total": "Total users",
+        "active": "Active users",
+        "allModules": "All modules"
+      },
+      "charts": {
+        "registrations": "Registrations over time",
+        "registrationsIntro": "New users added per {bucket}.",
+        "growth": "User growth",
+        "growthIntro": "Total users at the end of each step.",
+        "active": "Active users",
+        "activeIntro": "Users who signed in or did something per {bucket}.",
+        "modules": "Activity by module",
+        "modulesIntro": "Number of actions in each module: exercises, assignments, observations, projects and so on.",
+        "tasks": "Assignments and tests",
+        "tasksIntro": "Exercises done, tests and assignments submitted in the period.",
+        "distribution": "Distribution",
+        "distributionIntro": "Current users by faculty, specialization, year and mode of study. Not specified: {count}.",
+        "portfolio": "Portfolio and projects",
+        "portfolioIntro": "Totals by status; “in period” means created in the selected period."
+      },
+      "tasks": {
+        "exercises": "Exercises done",
+        "exercisesCorrect": "Correct answers",
+        "correctShare": "Share of correct answers",
+        "tests": "Tests submitted",
+        "assignments": "Assignments submitted",
+        "lectures": "Lectures completed"
+      },
+      "distribution": {
+        "other": "Other",
+        "empty": "No data",
+        "courseLabel": "Year {course}",
+        "unspecified": "Not specified"
+      },
+      "portfolio": {
+        "projects": "Projects (by status)",
+        "projectsNew": "Projects created in period",
+        "items": "Portfolio items (by status)",
+        "itemsNew": "Portfolio items submitted in period",
+        "competition": "Competition entries"
+      },
+      "projectStatuses": {
+        "draft": "Draft",
+        "submitted": "Under review",
+        "changes_requested": "Changes requested",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
+      "portfolioStatuses": {
+        "draft": "Draft",
+        "submitted": "Submitted",
+        "returned": "Returned",
+        "accepted": "Accepted"
+      },
+      "present": {
+        "title": "Presentation",
+        "tagline": "Teaching practice and learning platform",
+        "heading": "The PILLA platform in numbers",
+        "exit": "Exit presentation",
+        "fullscreen": "Full screen",
+        "exitFullscreen": "Exit full screen",
+        "students": "Users: {count}"
+      },
+      "report": {
+        "title": "Analytics report",
+        "heading": "PILLA statistics and analytics report",
+        "back": "Back to analytics",
+        "print": "Print or save as PDF",
+        "kpis": "Key figures",
+        "footer": "Generated automatically from real data in the PILLA database. No personal data is included."
+      },
+      "export": {
+        "sheets": {
+          "summary": "Summary",
+          "series": "Over time",
+          "modules": "Modules",
+          "distribution": "Distribution",
+          "portfolio": "Portfolio"
+        },
+        "columns": {
+          "metric": "Metric",
+          "value": "Value",
+          "start": "Start",
+          "end": "End",
+          "module": "Module",
+          "events": "Actions",
+          "students": "Users",
+          "dimension": "Dimension",
+          "group": "Group",
+          "users": "Users"
+        },
+        "meta": {
+          "generated": "Generated",
+          "period": "Period",
+          "bucket": "Step",
+          "timezone": "Time zone",
+          "filters": "Filters",
+          "noFilters": "No filters",
+          "source": "Source",
+          "excluded": "Test accounts excluded"
+        }
+      },
+      "errors": {
+        "invalid": "Invalid period or filter: check the dates (start before end, at most 10 years; daily step up to 400 days).",
+        "failed": "Couldn't load the statistics. Refresh the page; if it happens again, check the server log."
       }
     }
   },
@@ -1564,19 +1723,6 @@
       "essays": "Written work",
       "review": "Review"
     },
-    "sections": {
-      "alphabet": "Alphabet and writing",
-      "phonetics": "Phonetics",
-      "orthography": "Orthoepy and spelling",
-      "lexicology": "Lexicology and phraseology",
-      "morphemics": "Morphemics",
-      "word_formation": "Word formation",
-      "morphology": "Morphology",
-      "syntax": "Syntax",
-      "punctuation": "Punctuation",
-      "text": "Text and speech culture",
-      "methodology": "Primary teaching methodology"
-    },
     "home": {
       "progress": "{mastered} of {published} exercises mastered",
       "lectures": "{count, plural, one {# lecture} other {# lectures}}",
@@ -1598,7 +1744,8 @@
       "exercisesEmpty": "This section has no exercises yet.",
       "back": "Sections",
       "topicsTitle": "Topics",
-      "testsTitle": "Section tests"
+      "testsTitle": "Section tests",
+      "archivedNote": "This section is archived — students cannot see it."
     },
     "exercise": {
       "difficulty": {
@@ -1653,14 +1800,19 @@
       "status": {
         "draft": "Draft",
         "published": "Published",
-        "archived": "Archived"
+        "archived": "Archived",
+        "review": "In expert review"
       },
       "edit": "Edit",
       "newTest": "New test",
       "tests": "Tests",
       "testsEmpty": "No tests yet.",
       "exerciseCount": "{count, plural, one {# exercise} other {# exercises}}",
-      "unlinked": "Exercises not linked to a topic"
+      "unlinked": "Exercises not linked to a topic",
+      "filterEmpty": "No topics or exercises with this status.",
+      "filterAll": "All",
+      "subtopic": "Subtopic",
+      "filterLabel": "Filter by status"
     },
     "form": {
       "back": "Content management",
@@ -1741,7 +1893,14 @@
       "fillKey": "Answers for the blanks",
       "fillKeyHint": "One line per blank, in order. Separate several correct answers with “/”.",
       "addTopicExercise": "Add an exercise to this topic",
-      "addTopicTest": "Add a test to this topic"
+      "addTopicTest": "Add a test to this topic",
+      "parent": "Parent topic (optional)",
+      "addSubtopic": "Add subtopic",
+      "parentHasChildren": "This topic has subtopics, so it cannot be a subtopic itself.",
+      "noParent": "None — top-level topic",
+      "toReview": "Send for expert review",
+      "reviewNote": "\"In expert review\": the content has been sent to an expert and cannot be edited. This is not expert approval — approval is shown by the mark in the \"Expert review\" section. To edit, select \"Return to draft\".",
+      "parentHint": "A subtopic is shown under its parent topic. Only top-level topics of this section can be chosen."
     },
     "errors": {
       "unavailable": "The section isn't available right now. Please try again shortly.",
@@ -1774,12 +1933,18 @@
       "description": "The description must be 2000 characters or fewer.",
       "purpose": "Choose the purpose of the test.",
       "time_limit": "Set a time limit of 1–300 minutes, or leave it empty.",
-      "items": "Invalid question list: up to 100, published exercises only.",
+      "items": "Invalid question list: up to 100, published exercises in this script only.",
       "objective": "The topic goal must be at most 1000 characters.",
       "code": "The code is invalid or already used: capital Latin letters, digits, “-”, “_” (2–40 characters).",
-      "lecture": "The topic was not found or belongs to another section.",
+      "lecture": "The topic was not found or belongs to another section or script.",
       "shared": "Pre- and post-test questions are not used in other tests. Choose another exercise.",
-      "testAudience": "Pre- and post-tests accept only exercises set to “Tests only”: a student could solve a section exercise in advance and learn its answer."
+      "testAudience": "Pre- and post-tests accept only exercises set to “Tests only”: a student could solve a section exercise in advance and learn its answer.",
+      "script": "Invalid script: the script of saved content cannot be changed.",
+      "variant_of": "A version can only be made from a Latin original, one per script.",
+      "origin": "Invalid content origin.",
+      "parent": "The parent must be a top-level topic in this section. A topic with subtopics cannot be a subtopic.",
+      "sectionArchived": "The section is archived — activate the section first.",
+      "children": "This topic has subtopics. Delete them or move them to another topic first."
     },
     "lecture": {
       "table": "Table",
@@ -1897,7 +2062,8 @@
       "doneNote": "The topic is marked as studied. You can redo its exercises and tests at any time.",
       "sequence": "Topic sequence",
       "previous": "Previous topic",
-      "next": "Next topic"
+      "next": "Next topic",
+      "subtopics": "Subtopics of \"{title}\""
     },
     "monitor": {
       "link": "Monitoring",
@@ -2039,7 +2205,8 @@
         "lecture": "The topic doesn't belong to this section.",
         "title": "The title must be 3–200 characters.",
         "prompt": "The task must be 10–4000 characters.",
-        "criteria": "Requirements must not exceed 4000 characters."
+        "criteria": "Requirements must not exceed 4000 characters.",
+        "sectionArchived": "The section is archived — activate the section first."
       }
     },
     "expertReview": {
@@ -2061,7 +2228,7 @@
     },
     "history": {
       "title": "Edit history",
-      "intro": "When a draft is edited, the full text of the previous version is kept here. Publishing and archiving are not listed — they don't change the text.",
+      "intro": "When a draft is edited, the full text of the previous version is kept here. A draft can be restored to any version. Publishing and archiving are not recorded here — the text does not change.",
       "empty": "Not edited yet — there are no earlier versions.",
       "unavailable": "The history couldn't be loaded. Refresh the page in a moment.",
       "version": "Revision {revision}",
@@ -2075,6 +2242,182 @@
       "fields": {
         "answer": "Correct answer",
         "code": "Code"
+      },
+      "restoreStale": "This content was changed in another window. Refresh the page and try again.",
+      "restoreConfirmLabel": "Confirm restoring revision {revision}",
+      "restoreCancel": "Cancel",
+      "restoreConfirm": "The text of revision {revision} will replace the current draft. The current text stays in the history and the expert mark is removed. Restore?",
+      "restoreYes": "Yes, restore",
+      "restoring": "Restoring…",
+      "restore": "Restore this version",
+      "restoreNotDraft": "Only a draft can be restored. Return the content to draft first.",
+      "restored": "The selected version was restored. The previous text is kept in the history."
+    },
+    "open": {
+      "section": "Open section",
+      "topic": "Open topic",
+      "topicNamed": "Open topic: {title}",
+      "task": "Open task",
+      "taskNamed": "Open task: {title}",
+      "review": "Review",
+      "reviewNamed": "Review: {title}",
+      "result": "View result",
+      "resultNamed": "View result: {title}",
+      "edit": "Edit",
+      "editNamed": "Edit: {title}"
+    },
+    "script": {
+      "label": "Script of the learning materials",
+      "name": {
+        "latn": "Latin (current)",
+        "cyrl": "Cyrillic",
+        "latn2027": "New Latin (2027)"
+      },
+      "status": {
+        "cyrl": "Cyrillic materials are prepared separately: letters, spelling rules, exercises and tests follow this script. Your results are counted separately for each script.",
+        "latn2027": "New Latin alphabet (Ö, Ğ, Ş, Ç): the law was signed on {signed}, takes effect on {inForce} and is being introduced in stages. Official spelling rules and letter names have not been published yet — the materials follow the alphabet set out in the law and need review by a specialist."
+      },
+      "autoNote": "This material was converted automatically from the current Latin version and has not been reviewed by a specialist yet.",
+      "manageTabs": "By script",
+      "notReady": "No materials have been published in this script yet.",
+      "topicIn": "This topic is in the “{script}” script.",
+      "openIn": "Open: {script}",
+      "missingIn": "This topic has not been published in the “{script}” script yet.",
+      "coverage": {
+        "link": "Script coverage",
+        "title": "Script coverage",
+        "intro": "Status of the Cyrillic and New Latin versions of every Latin topic. An automatic draft is a starting point: a specialist reviews it and adapts spelling and examples, then an admin publishes it. Programmes that exist in one script only (for example, learning the Cyrillic or the New Latin alphabet) are listed under that script.",
+        "summary": "{kind}: Cyrillic — {cyrl} / {total}, New Latin — {latn2027} / {total} (published: {cyrlPublished} and {latn2027Published})",
+        "topic": "Topic",
+        "missing": "None",
+        "auto": "automatic",
+        "manual": "adapted",
+        "create": "Automatic draft",
+        "createNamed": "Automatic draft: {script}, “{title}”",
+        "created": "Draft created: the topic, its exercises and tests (questions are added to a test once the exercises are published).",
+        "empty": "There are no Latin topics yet.",
+        "edit": "Edit",
+        "editNamed": "Edit the {script} version: {title}"
+      },
+      "kind": {
+        "lecture": "Topics",
+        "exercise": "Exercises",
+        "test": "Tests",
+        "essay_task": "Writing tasks"
+      },
+      "markReviewed": "Adapted by a specialist",
+      "markReviewedHint": "Mark this once the automatically converted text has been checked and its spelling and examples fit this script. Students will no longer see the “automatic” note.",
+      "editorScript": "Script: {script}",
+      "variantOf": "Latin original"
+    },
+    "reorder": {
+      "up": "Move \"{title}\" up",
+      "down": "Move \"{title}\" down"
+    },
+    "media": {
+      "title": "Images and materials",
+      "openFull": "(open full size)",
+      "filesLabel": "Files to download",
+      "download": "Download",
+      "manageTitle": "Images and files",
+      "manageIntro": "Students see them after the topic text. PNG, JPEG, PDF, DOCX, PPTX or XLSX, up to 10 MB; up to 30 per topic.",
+      "readOnly": "Materials can only be changed while the topic is a draft. Move the topic back to draft first.",
+      "empty": "No images or files yet.",
+      "listLabel": "Topic materials",
+      "file": "File",
+      "fileHint": "Location and device data are removed from images when saved.",
+      "alt": "Image description",
+      "required": "required",
+      "altHint": "Describe what the image shows in a sentence or two so that blind students understand it too. Optional for files.",
+      "upload": "Upload",
+      "uploading": "Uploading…",
+      "uploaded": "Material added.",
+      "name": "Display name",
+      "save": "Save",
+      "cancel": "Cancel",
+      "saved": "Changes saved.",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleteConfirm": "Delete “{name}”? This can't be undone.",
+      "deleted": "Material deleted.",
+      "altMissing": "No description — add one.",
+      "errors": {
+        "notFound": "The topic or material wasn't found, or you don't have permission to change it.",
+        "notDraft": "The topic isn't a draft. Move it back to draft to change materials.",
+        "limit": "This topic has 30 materials, the maximum. Delete one to add another.",
+        "type": "This file type isn't accepted or the file is damaged. Upload PNG, JPEG, PDF, DOCX, PPTX or XLSX.",
+        "size": "The file is larger than 10 MB. Choose a smaller file.",
+        "name": "Check the file name: it can't be empty and its extension must match the file type.",
+        "alt": "Add an image description.",
+        "rateLimited": "Too many uploads. Try again a little later.",
+        "invalid": "The file wasn't accepted. Try uploading it again.",
+        "failed": "The service isn't responding. Try again a little later.",
+        "signedOut": "Your session has ended. Sign in again.",
+        "cancelled": "The upload was interrupted."
+      },
+      "choose": "Choose a file",
+      "noFile": "No file chosen"
+    },
+    "sectionsAdmin": {
+      "link": "Manage sections",
+      "title": "Manage sections",
+      "intro": "Students see the sections in this order. An archived section is hidden from students; its content is kept. Only an empty section can be deleted.",
+      "new": "New section",
+      "editTitle": "Edit section",
+      "back": "Sections",
+      "saved": "Section saved.",
+      "empty": "No sections yet.",
+      "counts": "topics: {lectures} · exercises: {exercises} · tests: {tests} · written tasks: {essays}",
+      "publishedCount": "published: {count}",
+      "edit": "Edit",
+      "editNamed": "Edit section \"{title}\"",
+      "archive": "Archive",
+      "archiveNamed": "Archive section \"{title}\"",
+      "activate": "Activate",
+      "activateNamed": "Activate section \"{title}\"",
+      "delete": "Delete",
+      "deleteNamed": "Delete section \"{title}\"",
+      "deleteConfirm": "Section \"{title}\" will be deleted permanently. Continue?",
+      "deleteBlocked": "Cannot delete: the section has content. Archive it if it is no longer needed.",
+      "archiveBlocked": "Cannot archive: the section has published content ({count}). Return it to draft first.",
+      "activated": "Section activated.",
+      "archived": "Section archived.",
+      "archivedOption": "{title} (archived)",
+      "status": {
+        "active": "Active",
+        "archived": "Archived"
+      },
+      "languages": {
+        "uz": "Uzbek (Latin)",
+        "uz-Cyrl": "Uzbek (Cyrillic)",
+        "ru": "Russian",
+        "en": "English"
+      },
+      "form": {
+        "code": "Code",
+        "codeHint": "Used in the page address: lowercase Latin letters, digits and \"_\", starting with a letter (2–40 characters). It cannot be changed later.",
+        "codeFixed": "The code does not change — it is used in the page address and in the content.",
+        "position": "Position",
+        "title": "Name",
+        "titleHint": "The Uzbek (Latin) name is required. If a name is missing in another language, the Uzbek one is shown.",
+        "required": "required",
+        "description": "Description (optional)",
+        "descriptionHint": "Shown on the section page under the name. Up to 1000 characters per language.",
+        "save": "Save",
+        "create": "Create section",
+        "saving": "Saving…"
+      },
+      "errors": {
+        "code": "Invalid code: lowercase Latin letters, digits and \"_\", starting with a letter (2–40 characters).",
+        "codeTaken": "This code is taken — choose another one.",
+        "title": "Enter the Uzbek (Latin) name: 2–120 characters. Other languages: up to 120 characters.",
+        "description": "The description must not exceed 1000 characters in any language.",
+        "position": "The position must be between 0 and 999.",
+        "inUse": "The section has content and cannot be deleted. Archive it if it is no longer needed.",
+        "published": "The section has published content — return it to draft first.",
+        "notFound": "Not found or no access.",
+        "invalid": "Invalid data. Check the fields.",
+        "failed": "Not saved. Try again a little later."
       }
     }
   },
@@ -3478,7 +3821,9 @@
       "agents": "Answered by: {agents}",
       "cycles": "Correction cycles: {count}",
       "simulated": "Test answer.",
-      "simulatedBody": "This text came from a test provider used in development, not from a real AI. Don't rely on its content."
+      "simulatedBody": "This text came from a test provider used in development, not from a real AI. Don't rely on its content.",
+      "scriptCyrl": "The answer was converted automatically to the Cyrillic script you chose (Linguistics module setting). Borrowed words may contain errors.",
+      "scriptLatn2027": "The answer was converted automatically to the New Latin alphabet you chose (Linguistics module setting). Official spelling rules for the new alphabet have not been published yet."
     },
     "agents": {
       "orchestrator": "orchestrator",

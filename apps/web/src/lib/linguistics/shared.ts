@@ -6,10 +6,14 @@ import { z } from "zod";
  * 20261205110000_linguistic_tests.sql: sinovlar; 20261205120000_linguistic_topics.sql: `private.lg_sections`, `lg_options_valid`,
  * `lg_answer_valid`, kod qoidasi); baza yakuniy tekshiruvchi.
  */
-/** Bo'limlar o'quv tartibida (L-3: alifbo, matn va nutq madaniyati, boshlang'ich ta'lim metodikasi qo'shildi). */
-export const SECTIONS = ["alphabet", "phonetics", "orthography", "lexicology", "morphemics", "word_formation", "morphology", "syntax", "punctuation", "text", "methodology"] as const;
-export type Section = (typeof SECTIONS)[number];
-export const isSection = (value: unknown): value is Section => typeof value === "string" && (SECTIONS as readonly string[]).includes(value);
+/**
+ * Bo'lim kodi. Bo'limlar ro'yxati bazada (`lg_sections`, 20261210100000_linguistic_admin_content.sql): Admin qo'shadi,
+ * tartiblaydi, arxivlaydi. Bu yerda faqat kod shakli tekshiriladi (bazadagi CHECK bilan bir xil); bo'lim mavjudligi va
+ * faolligini baza tekshiradi. Nomi va tartibi — `loadSectionCatalog` (server) orqali.
+ */
+export const SECTION_CODE_PATTERN = /^[a-z][a-z0-9_]{1,39}$/;
+export type Section = string;
+export const isSection = (value: unknown): value is Section => typeof value === "string" && SECTION_CODE_PATTERN.test(value);
 
 /** Manba belgisi. AI yoki ekspert savoli hech qachon «rasmiy» deb belgilanmaydi (MODULE_SPECIFICATIONS, L). */
 export const SOURCE_TYPES = ["official_open", "licensed", "expert", "ai"] as const;
@@ -53,8 +57,15 @@ export const TEST_PURPOSES = ["practice", "diagnostic", "pre", "post"] as const;
 export type TestPurpose = (typeof TEST_PURPOSES)[number];
 export const ONCE_PURPOSES: readonly TestPurpose[] = ["pre", "post"];
 
-export const CONTENT_STATUSES = ["draft", "published", "archived"] as const;
+/**
+ * Kontent holati. `review` — «ekspert ko'rigida»: qoralama ekspertga ko'rish uchun yuborilgan (tahrirlanmaydi, talabaga
+ * ko'rinmaydi). Bu ekspert tasdig'i emas — tasdiq alohida `expert_reviewed_*` belgisi. Qoralama ↔ ko'rik — har qanday
+ * muharrir; nashr, nashrdan olish va arxiv — faqat Admin (bazada tekshiriladi).
+ */
+export const CONTENT_STATUSES = ["draft", "review", "published", "archived"] as const;
 export type ContentStatus = (typeof CONTENT_STATUSES)[number];
+/** Matnni faqat qoralamada tahrirlash mumkin (ko'rikdagi kontent avval qoralamaga qaytariladi). */
+export const isEditableStatus = (status: ContentStatus) => status === "draft";
 
 export const LIMITS = {
   title: { min: 3, max: 200 },
@@ -106,8 +117,10 @@ export interface LectureFields {
   sourceType: SourceType;
   sourceRef: string;
   code: string | null;
+  /** Ota mavzu (kichik mavzu uchun): shu bo'limdagi yuqori darajali mavzu — bazada tekshiriladi. */
+  parent: string | null;
 }
-export type LectureField = "section" | "title" | "body" | "position" | "objective" | "source_type" | "source_ref" | "code";
+export type LectureField = "section" | "title" | "body" | "position" | "objective" | "source_type" | "source_ref" | "code" | "parent";
 
 export interface ExerciseFields {
   section: Section;
@@ -165,9 +178,21 @@ export function parseLectureForm(formData: FormData): { ok: true; value: Lecture
   if (!source.ok) return { ok: false, field: source.field };
   const code = parseCode(formData.get("code"));
   if (code === false) return { ok: false, field: "code" };
+  const parentValue = String(formData.get("parent") ?? "");
+  if (parentValue !== "" && !isUuid(parentValue)) return { ok: false, field: "parent" };
   return {
     ok: true,
-    value: { section, title: title.data, body: body.data, position: position.data, objective: objective.data, sourceType: source.sourceType, sourceRef: source.sourceRef, code },
+    value: {
+      section,
+      title: title.data,
+      body: body.data,
+      position: position.data,
+      objective: objective.data,
+      sourceType: source.sourceType,
+      sourceRef: source.sourceRef,
+      code,
+      parent: parentValue === "" ? null : parentValue,
+    },
   };
 }
 
@@ -536,7 +561,23 @@ export const isUuid = (value: unknown): value is string => typeof value === "str
 /** `[id]` sahifalarini yig'ishda tayyorlash uchun namunaviy parametr (mavjud yozuv emas). */
 export const PLACEHOLDER_ID = "00000000-0000-0000-0000-000000000000";
 
-export type LinguisticsError = "notFound" | "invalidState" | "stale" | "invalid" | "rate" | "failed" | "inTest" | "once" | "expired" | "submitted" | "itemsState" | "attempts" | "shared" | "testAudience";
+export type LinguisticsError =
+  | "notFound"
+  | "invalidState"
+  | "stale"
+  | "invalid"
+  | "rate"
+  | "failed"
+  | "inTest"
+  | "once"
+  | "expired"
+  | "submitted"
+  | "itemsState"
+  | "attempts"
+  | "shared"
+  | "testAudience"
+  | "children"
+  | "sectionArchived";
 
 /** PL002 hint'lari (bazadagi holat sabablari) → interfeys xatosi. */
 const STATE_HINTS: Record<string, LinguisticsError> = {
@@ -550,6 +591,8 @@ const STATE_HINTS: Record<string, LinguisticsError> = {
   attempts: "attempts",
   shared: "shared",
   test_audience: "testAudience",
+  children: "children",
+  section_archived: "sectionArchived",
 };
 
 /** Baza xato kodi → interfeys xatosi (sabab matni foydalanuvchiga chiqmaydi). */
@@ -580,4 +623,50 @@ export function answerText(shape: { kind: ExerciseKind; options: string[]; match
   }
   if (Array.isArray(value)) return value.map(String).join(" / ");
   return typeof value === "string" ? value : "";
+}
+
+/**
+ * Ro'yxatda bir bandni yuqoriga (`-1`) yoki pastga (`1`) surish: yangi tartib yoki chegarada — `null`.
+ * Tartib bazaga to'liq ro'yxat sifatida yuboriladi (`lg_reorder`).
+ */
+export function moveItem<T>(items: readonly T[], index: number, delta: -1 | 1): T[] | null {
+  const target = index + delta;
+  if (!Number.isInteger(index) || index < 0 || index >= items.length || target < 0 || target >= items.length) return null;
+  const next = [...items];
+  [next[index], next[target]] = [next[target]!, next[index]!];
+  return next;
+}
+
+/**
+ * Mavzular daraxti (bir daraja): yuqori darajali mavzular berilgan tartibda, har birining ostida kichik mavzulari
+ * (berilgan tartibda). Otasi ro'yxatda yo'q kichik mavzu (masalan, ota hali nashr qilinmagan) yuqori darajada ko'rsatiladi.
+ */
+export function nestTopics<T extends { id: string; parentId: string | null }>(items: readonly T[]): { item: T; children: T[] }[] {
+  const ids = new Set(items.map((item) => item.id));
+  const roots = items.filter((item) => item.parentId === null || !ids.has(item.parentId));
+  const rootIds = new Set(roots.map((item) => item.id));
+  return roots.map((item) => ({ item, children: items.filter((child) => child.parentId === item.id && !rootIds.has(child.id)) }));
+}
+
+export type StatusAction = "publish" | "toReview" | "toDraft" | "archive" | "republish" | "restore";
+
+/**
+ * Holat tugmalari (bazadagi o'tishlar bilan bir xil): qoralama → ko'rik va ko'rik → qoralama — har qanday muharrir;
+ * nashr (qoralama yoki ko'rikdan), nashrdan olish, arxiv va arxivdan qaytarish — faqat Admin. `republish` — arxivdan
+ * to'g'ridan-to'g'ri qayta nashr (sinov va yozma topshiriqda bor).
+ */
+export function statusTransitions(status: ContentStatus, canManage: boolean, republish: boolean): { next: ContentStatus; action: StatusAction }[] {
+  const admin: { next: ContentStatus; action: StatusAction }[] = !canManage
+    ? []
+    : status === "draft" || status === "review"
+      ? [{ next: "published", action: "publish" }]
+      : status === "published"
+        ? [
+            { next: "draft", action: "toDraft" },
+            { next: "archived", action: "archive" },
+          ]
+        : [...(republish ? [{ next: "published" as const, action: "republish" as const }] : []), { next: "draft", action: "restore" }];
+  const editor: { next: ContentStatus; action: StatusAction }[] =
+    status === "draft" ? [{ next: "review", action: "toReview" }] : status === "review" ? [{ next: "draft", action: "toDraft" }] : [];
+  return [...admin, ...editor];
 }

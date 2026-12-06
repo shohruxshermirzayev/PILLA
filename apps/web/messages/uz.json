@@ -499,7 +499,7 @@
       "registrations": "Arizalar",
       "users": "Foydalanuvchilar",
       "portfolio": "Portfolio",
-      "overview": "Umumiy koʻrinish",
+      "overview": "Statistika va analitika",
       "institutions": "Muassasalar",
       "audit": "Audit jurnali",
       "messages": "Xabarlar"
@@ -592,7 +592,10 @@
           "recoverLink": "Parol oʻrnatish sahifasi",
           "another": "Yana hisob ochish"
         }
-      }
+      },
+      "markTest": "Sinov hisobi deb belgilash",
+      "unmarkTest": "Sinov belgisini olib tashlash",
+      "testBadge": "Sinov hisobi — statistikaga kirmaydi"
     },
     "statuses": {
       "pending": "Koʻrib chiqilmoqda",
@@ -612,24 +615,8 @@
       "assignmentFailed": "Biriktirib boʻlmadi: foydalanuvchi faol ekspert emas yoki bu biriktirish allaqachon bor."
     },
     "overview": {
-      "title": "Umumiy koʻrinish",
-      "generated": "Holat: {time}",
-      "usersTitle": "Foydalanuvchilar",
-      "activeUsers": "Faol foydalanuvchilar",
-      "testAccounts": "Sinov hisoblari: {count}",
-      "pending": "Koʻrib chiqilishi kerak",
-      "pendingHint": "Arizalar va qoʻshimcha maʼlumot kutilayotganlar",
-      "new7d": "Soʻnggi 7 kunda roʻyxatdan oʻtgan",
-      "active7d": "Soʻnggi 7 kunda faol",
-      "active7dHint": "Kamida bitta amal bajargan foydalanuvchilar",
-      "roles": "Talabalar: {students} · Expert: {experts} · Admin: {admins} · Bloklangan: {blocked}",
-      "activityTitle": "Soʻnggi 14 kun faolligi",
-      "activityHint": "Kunlik amallar soni (audit jurnali boʻyicha).",
-      "activityTable": "Kunlar boʻyicha jadval",
-      "day": "Kun",
-      "events": "Amallar",
-      "actors": "Foydalanuvchilar",
-      "modulesTitle": "Modullar",
+      "title": "Statistika va analitika",
+      "modulesTitle": "Modullarning hozirgi holati",
       "openModule": "Modulni ochish",
       "modules": {
         "observation": "P — Pedagogik kuzatuv",
@@ -665,10 +652,6 @@
         "messages7d": "Soʻnggi 7 kundagi xabarlar"
       },
       "paymentsNote": "Toʻlovlar: faqat haqiqiy toʻlangan buyurtmalar hisoblanadi; sinov rejimidagilar alohida koʻrsatiladi.",
-      "institutionsTitle": "Talabalar soni boʻyicha muassasalar (top 10)",
-      "institutionsEmpty": "Muassasaga biriktirilgan faol talaba hali yoʻq.",
-      "institution": "Muassasa",
-      "students": "Faol talabalar",
       "ai": {
         "title": "AI xizmati",
         "states": {
@@ -682,7 +665,8 @@
         "draftOff": "Faqat ekspert tasdiqlagan promptlar ishlatiladi.",
         "authMissing": "Ichki imzo siri xizmatda sozlanmagan — mentor soʻrovlari yopiq.",
         "note": "Holat tekshiruvi provayderga soʻrov yubormaydi va pul sarflamaydi. Kalitlar koʻrsatilmaydi."
-      }
+      },
+      "modulesIntro": "Holatlar boʻyicha jami sonlar, tanlangan davrdan qatʼi nazar. Batafsil koʻrish uchun modulni oching."
     },
     "audit": {
       "title": "Audit jurnali",
@@ -725,6 +709,181 @@
         "invalid": "Oʻzbekcha nom majburiy (2–200 belgi), boshqa tillar — 200 belgigacha.",
         "notFound": "Muassasa topilmadi yoki sizda ruxsat yoʻq.",
         "failed": "Saqlab boʻlmadi. Birozdan keyin qayta urinib koʻring."
+      }
+    },
+    "analytics": {
+      "title": "Statistika va analitika",
+      "periodLine": "Davr: {period}. Boʻlak: {bucket}.",
+      "sourceLine": "Manba: PILLA bazasidagi haqiqiy hisoblar. Oʻchirilgan, rad etilgan va sinov hisoblari hisobga olinmaydi (chiqarilgan sinov hisoblari: {excluded}). Hosil qilindi: {generated}.",
+      "source": "PILLA bazasi — haqiqiy hisoblar, sinov hisoblarisiz",
+      "table": "Jadval koʻrinishi",
+      "actions": {
+        "label": "Hisobot amallari",
+        "present": "Taqdimot rejimi",
+        "report": "Chop etish / PDF",
+        "csv": "CSV yuklab olish",
+        "xlsx": "Excel yuklab olish"
+      },
+      "filters": {
+        "label": "Filtrlar",
+        "period": "Davr",
+        "from": "Boshlanish sanasi",
+        "to": "Tugash sanasi",
+        "bucket": "Boʻlak",
+        "module": "Modul",
+        "institution": "Muassasa",
+        "faculty": "Fakultet",
+        "specialization": "Mutaxassislik",
+        "group": "Guruh",
+        "course": "Kurs",
+        "studyForm": "Taʼlim shakli",
+        "all": "Hammasi",
+        "apply": "Qoʻllash",
+        "reset": "Tozalash",
+        "customHint": "Sanalar faqat «Oʻz davri» tanlanganda ishlatiladi."
+      },
+      "presets": {
+        "7d": "Soʻnggi 7 kun",
+        "30d": "Soʻnggi 30 kun",
+        "90d": "Soʻnggi 90 kun",
+        "365d": "Soʻnggi 12 oy",
+        "all": "Butun davr",
+        "custom": "Oʻz davri"
+      },
+      "buckets": {
+        "auto": "Avtomatik",
+        "day": "kun",
+        "week": "hafta",
+        "month": "oy",
+        "year": "yil"
+      },
+      "modules": {
+        "observation": "P — Pedagogik kuzatuv",
+        "integration": "I — Integratsiyalashgan darslar",
+        "linguistics": "L-1 — Ona tili",
+        "projects": "L-2 — Loyihalar",
+        "practice": "A — Amaliyot"
+      },
+      "kpi": {
+        "total": "Jami foydalanuvchilar",
+        "totalHint": "Shundan faol hisoblar: {active}",
+        "newInPeriod": "Davrda qoʻshilgan",
+        "activeInPeriod": "Davrda faol",
+        "activeHint": "Kamida bir marta kirgan yoki amal bajargan",
+        "inactiveInPeriod": "Davrda nofaol",
+        "inactiveHint": "Davrda kirmagan va amal bajarmagan hisoblar",
+        "newToday": "Bugun qoʻshilgan",
+        "new7d": "Soʻnggi 7 kunda",
+        "new30d": "Soʻnggi 30 kunda",
+        "activeAccounts": "Faol hisoblar"
+      },
+      "series": {
+        "new": "Yangi foydalanuvchilar",
+        "total": "Jami foydalanuvchilar",
+        "active": "Faol foydalanuvchilar",
+        "allModules": "Barcha modullar"
+      },
+      "charts": {
+        "registrations": "Roʻyxatdan oʻtish dinamikasi",
+        "registrationsIntro": "Har bir {bucket}da qoʻshilgan yangi foydalanuvchilar soni.",
+        "growth": "Foydalanuvchilar oʻsishi",
+        "growthIntro": "Har bir boʻlak oxiridagi jami foydalanuvchilar soni.",
+        "active": "Faol foydalanuvchilar",
+        "activeIntro": "Har bir {bucket}da kirgan yoki amal bajargan foydalanuvchilar.",
+        "modules": "Modullar boʻyicha faollik",
+        "modulesIntro": "Modullardagi amallar soni: mashqlar, topshiriqlar, kuzatuvlar, loyihalar va hokazo.",
+        "tasks": "Topshiriqlar va testlar",
+        "tasksIntro": "Davrda bajarilgan mashqlar, topshirilgan testlar va topshiriqlar.",
+        "distribution": "Taqsimot",
+        "distributionIntro": "Hozirgi foydalanuvchilar fakultet, mutaxassislik, kurs va taʼlim shakli boʻyicha. Maʼlumoti koʻrsatilmaganlar: {count}.",
+        "portfolio": "Portfolio va loyihalar",
+        "portfolioIntro": "Holatlar boʻyicha jami; «davrda» — tanlangan davrda yaratilganlar."
+      },
+      "tasks": {
+        "exercises": "Bajarilgan mashqlar",
+        "exercisesCorrect": "Toʻgʻri javoblar",
+        "correctShare": "Toʻgʻri javoblar ulushi",
+        "tests": "Topshirilgan testlar",
+        "assignments": "Topshirilgan topshiriqlar",
+        "lectures": "Oʻqilgan maʼruzalar"
+      },
+      "distribution": {
+        "other": "Boshqalar",
+        "empty": "Maʼlumot yoʻq",
+        "courseLabel": "{course}-kurs",
+        "unspecified": "Koʻrsatilmagan"
+      },
+      "portfolio": {
+        "projects": "Loyihalar (holatlar boʻyicha)",
+        "projectsNew": "Davrda yaratilgan loyihalar",
+        "items": "Portfolio ishlari (holatlar boʻyicha)",
+        "itemsNew": "Davrda topshirilgan portfolio ishlari",
+        "competition": "Tanlov ishtirokchilari"
+      },
+      "projectStatuses": {
+        "draft": "Qoralama",
+        "submitted": "Koʻrib chiqishda",
+        "changes_requested": "Tuzatish soʻralgan",
+        "approved": "Tasdiqlangan",
+        "rejected": "Rad etilgan"
+      },
+      "portfolioStatuses": {
+        "draft": "Qoralama",
+        "submitted": "Topshirilgan",
+        "returned": "Qaytarilgan",
+        "accepted": "Qabul qilingan"
+      },
+      "present": {
+        "title": "Taqdimot",
+        "tagline": "Pedagogik amaliyot va taʼlim platformasi",
+        "heading": "PILLA platformasi raqamlarda",
+        "exit": "Taqdimotdan chiqish",
+        "fullscreen": "Toʻliq ekran",
+        "exitFullscreen": "Toʻliq ekrandan chiqish",
+        "students": "Foydalanuvchilar: {count}"
+      },
+      "report": {
+        "title": "Analitika hisoboti",
+        "heading": "PILLA statistika va analitika hisoboti",
+        "back": "Analitikaga qaytish",
+        "print": "Chop etish yoki PDF saqlash",
+        "kpis": "Asosiy koʻrsatkichlar",
+        "footer": "Hisobot PILLA bazasidagi haqiqiy maʼlumotlardan avtomatik tuzildi. Shaxsiy maʼlumotlar kiritilmagan."
+      },
+      "export": {
+        "sheets": {
+          "summary": "Umumiy",
+          "series": "Dinamika",
+          "modules": "Modullar",
+          "distribution": "Taqsimot",
+          "portfolio": "Portfolio"
+        },
+        "columns": {
+          "metric": "Koʻrsatkich",
+          "value": "Qiymat",
+          "start": "Boshlanish",
+          "end": "Tugash",
+          "module": "Modul",
+          "events": "Amallar",
+          "students": "Foydalanuvchilar",
+          "dimension": "Kesim",
+          "group": "Guruh",
+          "users": "Foydalanuvchilar"
+        },
+        "meta": {
+          "generated": "Hosil qilingan",
+          "period": "Davr",
+          "bucket": "Boʻlak",
+          "timezone": "Vaqt mintaqasi",
+          "filters": "Filtrlar",
+          "noFilters": "Filtrsiz",
+          "source": "Manba",
+          "excluded": "Chiqarilgan sinov hisoblari"
+        }
+      },
+      "errors": {
+        "invalid": "Davr yoki filtr notoʻgʻri: sanalarni tekshiring (boshlanish tugashdan oldin, davr 10 yildan oshmasin; kunlik boʻlak — 400 kungacha).",
+        "failed": "Statistikani yuklab boʻlmadi. Sahifani yangilang; takrorlansa, server jurnalini tekshiring."
       }
     }
   },
@@ -1564,19 +1723,6 @@
       "essays": "Yozma ishlar",
       "review": "Koʻrib chiqish"
     },
-    "sections": {
-      "alphabet": "Alifbo va yozuv",
-      "phonetics": "Fonetika",
-      "orthography": "Orfoepiya va imlo",
-      "lexicology": "Leksikologiya va frazeologiya",
-      "morphemics": "Morfemika",
-      "word_formation": "Soʻz yasalishi",
-      "morphology": "Morfologiya",
-      "syntax": "Sintaksis",
-      "punctuation": "Punktuatsiya",
-      "text": "Matn va nutq madaniyati",
-      "methodology": "Boshlangʻich taʼlim metodikasi"
-    },
     "home": {
       "progress": "{mastered} / {published} mashq oʻzlashtirilgan",
       "lectures": "{count, plural, other {# ta maʼruza}}",
@@ -1598,7 +1744,8 @@
       "exercisesEmpty": "Bu boʻlimda hali mashq yoʻq.",
       "back": "Boʻlimlar",
       "topicsTitle": "Mavzular",
-      "testsTitle": "Boʻlim yakuniy testlari"
+      "testsTitle": "Boʻlim yakuniy testlari",
+      "archivedNote": "Bu boʻlim arxivda — talabalarga koʻrinmaydi."
     },
     "exercise": {
       "difficulty": {
@@ -1653,14 +1800,19 @@
       "status": {
         "draft": "Qoralama",
         "published": "Nashr qilingan",
-        "archived": "Arxivda"
+        "archived": "Arxivda",
+        "review": "Ekspert koʻrigida"
       },
       "edit": "Tahrirlash",
       "newTest": "Yangi sinov",
       "tests": "Sinovlar",
       "testsEmpty": "Hali sinov yoʻq.",
       "exerciseCount": "{count, plural, other {# ta mashq}}",
-      "unlinked": "Mavzuga bogʻlanmagan mashqlar"
+      "unlinked": "Mavzuga bogʻlanmagan mashqlar",
+      "filterEmpty": "Bu holatda mavzu va mashq yoʻq.",
+      "filterAll": "Hammasi",
+      "subtopic": "Kichik mavzu",
+      "filterLabel": "Holat boʻyicha tanlash"
     },
     "form": {
       "back": "Kontent boshqaruvi",
@@ -1741,7 +1893,14 @@
       "fillKey": "Boʻsh joylar javoblari",
       "fillKeyHint": "Har bir boʻsh joy uchun bitta qator, tartib bilan. Bir nechta toʻgʻri javobni «/» bilan ajrating.",
       "addTopicExercise": "Mavzuga mashq qoʻshish",
-      "addTopicTest": "Mavzuga test qoʻshish"
+      "addTopicTest": "Mavzuga test qoʻshish",
+      "parent": "Ota mavzu (ixtiyoriy)",
+      "addSubtopic": "Kichik mavzu qoʻshish",
+      "parentHasChildren": "Bu mavzuning kichik mavzulari bor, shuning uchun u oʻzi kichik mavzu boʻla olmaydi.",
+      "noParent": "Yoʻq — yuqori darajadagi mavzu",
+      "toReview": "Ekspert koʻrigiga yuborish",
+      "reviewNote": "«Ekspert koʻrigida»: kontent ekspertga koʻrish uchun yuborilgan va tahrirlanmaydi. Bu ekspert tasdigʻi emas — tasdiq «Ekspert koʻrigi» boʻlimidagi belgida koʻrinadi. Tahrirlash uchun «Qoralamaga qaytarish» tugmasini bosing.",
+      "parentHint": "Kichik mavzu ota mavzu ostida koʻrsatiladi. Faqat shu boʻlimning yuqori darajadagi mavzularini tanlash mumkin."
     },
     "errors": {
       "unavailable": "Boʻlim hozir ochilmadi. Birozdan keyin qayta urinib koʻring.",
@@ -1774,12 +1933,18 @@
       "description": "Tavsif 2000 belgidan oshmasin.",
       "purpose": "Sinov maqsadini tanlang.",
       "time_limit": "Vaqt chegarasi 1–300 daqiqa boʻlsin yoki boʻsh qoldiring.",
-      "items": "Savollar roʻyxati notoʻgʻri: 100 tagacha, faqat nashr qilingan mashqlar.",
+      "items": "Savollar roʻyxati notoʻgʻri: 100 tagacha, faqat shu yozuvdagi nashr qilingan mashqlar.",
       "objective": "Mavzu maqsadi 1000 belgidan oshmasin.",
       "code": "Kod notoʻgʻri yoki band: lotin bosh harflari, raqam, «-», «_» (2–40 belgi).",
-      "lecture": "Mavzu topilmadi yoki boshqa boʻlimga tegishli.",
+      "lecture": "Mavzu topilmadi yoki boshqa boʻlimga yoxud boshqa yozuvga tegishli.",
       "shared": "Dastlabki va yakuniy sinov savollari boshqa sinovlarda ishlatilmaydi — boshqa mashq tanlang.",
-      "testAudience": "Dastlabki va yakuniy sinovga faqat «Faqat sinovlarda» doirasidagi mashqlar qoʻshiladi — boʻlim mashqini talaba sinovdan oldin yechib, javobini bilib olishi mumkin."
+      "testAudience": "Dastlabki va yakuniy sinovga faqat «Faqat sinovlarda» doirasidagi mashqlar qoʻshiladi — boʻlim mashqini talaba sinovdan oldin yechib, javobini bilib olishi mumkin.",
+      "script": "Yozuv notoʻgʻri: saqlangan kontentning yozuvi oʻzgartirilmaydi.",
+      "variant_of": "Variant faqat lotin asl nusxadan va har bir yozuvda bittadan boʻladi.",
+      "origin": "Kontent kelib chiqishi notoʻgʻri.",
+      "parent": "Ota mavzu shu boʻlimdagi yuqori darajadagi mavzu boʻlishi kerak. Kichik mavzulari bor mavzu oʻzi kichik mavzu boʻla olmaydi.",
+      "sectionArchived": "Boʻlim arxivda — avval boʻlimni faollashtiring.",
+      "children": "Bu mavzuning kichik mavzulari bor. Avval ularni oʻchiring yoki boshqa mavzuga oʻtkazing."
     },
     "lecture": {
       "table": "Jadval",
@@ -1897,7 +2062,8 @@
       "doneNote": "Mavzu oʻrganilgan deb belgilandi. Mashq va testlarni istalgan vaqtda qayta ishlashingiz mumkin.",
       "sequence": "Mavzular ketma-ketligi",
       "previous": "Oldingi mavzu",
-      "next": "Keyingi mavzu"
+      "next": "Keyingi mavzu",
+      "subtopics": "«{title}» kichik mavzulari"
     },
     "monitor": {
       "link": "Monitoring",
@@ -2039,7 +2205,8 @@
         "lecture": "Mavzu shu boʻlimga tegishli emas.",
         "title": "Nomi 3–200 belgi boʻlsin.",
         "prompt": "Topshiriq sharti 10–4000 belgi boʻlsin.",
-        "criteria": "Talablar 4000 belgidan oshmasin."
+        "criteria": "Talablar 4000 belgidan oshmasin.",
+        "sectionArchived": "Boʻlim arxivda — avval boʻlimni faollashtiring."
       }
     },
     "expertReview": {
@@ -2061,7 +2228,7 @@
     },
     "history": {
       "title": "Tahrirlar tarixi",
-      "intro": "Qoralama tahrirlanganda oldingi versiyaning toʻliq matni shu yerda saqlanadi. Nashr va arxivga oʻtkazish bu yerga yozilmaydi — matn oʻzgarmaydi.",
+      "intro": "Qoralama tahrirlanganda oldingi versiyaning toʻliq matni shu yerda saqlanadi. Qoralamada istalgan versiyani tiklash mumkin. Nashr va arxivga oʻtkazish bu yerga yozilmaydi — matn oʻzgarmaydi.",
       "empty": "Hali tahrirlanmagan — oldingi versiya yoʻq.",
       "unavailable": "Tarixni yuklab boʻlmadi. Sahifani birozdan keyin yangilang.",
       "version": "{revision}-reviziya",
@@ -2075,6 +2242,182 @@
       "fields": {
         "answer": "Toʻgʻri javob",
         "code": "Kod"
+      },
+      "restoreStale": "Bu kontent boshqa oynada oʻzgargan. Sahifani yangilang va qayta urinib koʻring.",
+      "restoreConfirmLabel": "{revision}-reviziyani tiklashni tasdiqlash",
+      "restoreCancel": "Bekor qilish",
+      "restoreConfirm": "{revision}-reviziya matni joriy qoralama oʻrniga yoziladi. Joriy matn tarixda saqlanadi, ekspert belgisi oʻchadi. Tiklaysizmi?",
+      "restoreYes": "Ha, tiklash",
+      "restoring": "Tiklanmoqda…",
+      "restore": "Shu versiyani tiklash",
+      "restoreNotDraft": "Faqat qoralamani tiklash mumkin. Avval kontentni qoralamaga qaytaring.",
+      "restored": "Tanlangan versiya tiklandi. Oldingi matn tarixda saqlandi."
+    },
+    "open": {
+      "section": "Boʻlimni ochish",
+      "topic": "Mavzuni ochish",
+      "topicNamed": "Mavzuni ochish: {title}",
+      "task": "Topshiriqni ochish",
+      "taskNamed": "Topshiriqni ochish: {title}",
+      "review": "Koʻrib chiqish",
+      "reviewNamed": "Koʻrib chiqish: {title}",
+      "result": "Natijani koʻrish",
+      "resultNamed": "Natijani koʻrish: {title}",
+      "edit": "Tahrirlash",
+      "editNamed": "Tahrirlash: {title}"
+    },
+    "script": {
+      "label": "Oʻquv materiallari yozuvi",
+      "name": {
+        "latn": "Lotin (amaldagi)",
+        "cyrl": "Kirill",
+        "latn2027": "Yangi lotin (2027)"
+      },
+      "status": {
+        "cyrl": "Kirill yozuvidagi materiallar alohida tayyorlanadi: harflar, imlo qoidalari, mashqlar va testlar shu yozuvga moslangan. Natijalaringiz har bir yozuv uchun alohida hisoblanadi.",
+        "latn2027": "Yangi lotin alifbosi (Ö, Ğ, Ş, Ç): qonun {signed} sanada imzolangan, {inForce} dan kuchga kiradi va bosqichma-bosqich joriy etiladi. Rasmiy imlo qoidalari va harf nomlari hali eʼlon qilinmagan — materiallar qonundagi alifbo tarkibiga asoslangan va mutaxassis tekshiruvini talab qiladi."
+      },
+      "autoNote": "Bu material amaldagi lotin variantidan avtomatik oʻgirilgan va hali mutaxassis tomonidan tekshirilmagan.",
+      "manageTabs": "Yozuv boʻyicha",
+      "notReady": "Bu yozuvda hali materiallar nashr qilinmagan.",
+      "topicIn": "Bu mavzu «{script}» yozuvida.",
+      "openIn": "Ochish: {script}",
+      "missingIn": "«{script}» yozuvida bu mavzu hali nashr qilinmagan.",
+      "coverage": {
+        "link": "Yozuvlar qamrovi",
+        "title": "Yozuvlar qamrovi",
+        "intro": "Har bir lotin mavzu uchun kirill va yangi lotin variantlari holati. Avtomatik qoralama — boshlangʻich nusxa: uni mutaxassis tekshiradi, imlo va misollarni moslashtiradi, soʻng Admin nashr qiladi. Faqat bitta yozuvga xos dasturlar (masalan, kirill yoki yangi lotin alifbosini oʻrganish) shu yozuv roʻyxatida.",
+        "summary": "{kind}: kirill — {cyrl} / {total}, yangi lotin — {latn2027} / {total} (nashr qilingan: {cyrlPublished} va {latn2027Published})",
+        "topic": "Mavzu",
+        "missing": "Yoʻq",
+        "auto": "avtomatik",
+        "manual": "moslashtirilgan",
+        "create": "Avtomatik qoralama",
+        "createNamed": "Avtomatik qoralama: {script}, «{title}»",
+        "created": "Qoralama yaratildi: mavzu, uning mashqlari va testlari (testga savollar mashqlar nashr qilingach qoʻshiladi).",
+        "empty": "Lotin mavzular hali yoʻq.",
+        "edit": "Tahrirlash",
+        "editNamed": "{script} variantini tahrirlash: {title}"
+      },
+      "kind": {
+        "lecture": "Mavzular",
+        "exercise": "Mashqlar",
+        "test": "Testlar",
+        "essay_task": "Yozma topshiriqlar"
+      },
+      "markReviewed": "Mutaxassis moslashtirdi",
+      "markReviewedHint": "Avtomatik oʻgirilgan matn tekshirilib, imlo va misollar shu yozuvga moslashtirilgach belgilang. Talabaga «avtomatik» ogohlantirishi koʻrsatilmaydi.",
+      "editorScript": "Yozuv: {script}",
+      "variantOf": "Lotin asl nusxasi"
+    },
+    "reorder": {
+      "up": "«{title}» — yuqoriga surish",
+      "down": "«{title}» — pastga surish"
+    },
+    "media": {
+      "title": "Rasmlar va materiallar",
+      "openFull": "(toʻliq oʻlchamda ochish)",
+      "filesLabel": "Yuklab olinadigan fayllar",
+      "download": "Yuklab olish",
+      "manageTitle": "Rasmlar va fayllar",
+      "manageIntro": "Talaba ularni mavzu matnidan keyin koʻradi. PNG, JPEG, PDF, DOCX, PPTX yoki XLSX, 10 MB gacha; mavzuda 30 tagacha.",
+      "readOnly": "Materiallarni faqat qoralama mavzuda oʻzgartirish mumkin. Avval mavzuni qoralamaga qaytaring.",
+      "empty": "Hali rasm yoki fayl yoʻq.",
+      "listLabel": "Mavzu materiallari",
+      "file": "Fayl",
+      "fileHint": "Rasmdagi joylashuv va qurilma maʼlumoti saqlashda olib tashlanadi.",
+      "alt": "Rasm tavsifi",
+      "required": "majburiy",
+      "altHint": "Rasmda nima borligini bir-ikki gapda yozing — koʻrmaydigan talaba ham tushunsin. Fayl uchun ixtiyoriy.",
+      "upload": "Yuklash",
+      "uploading": "Yuklanmoqda…",
+      "uploaded": "Material qoʻshildi.",
+      "name": "Koʻrinadigan nomi",
+      "save": "Saqlash",
+      "cancel": "Bekor qilish",
+      "saved": "Oʻzgarishlar saqlandi.",
+      "edit": "Tahrirlash",
+      "delete": "Oʻchirish",
+      "deleteConfirm": "«{name}» oʻchirilsinmi? Uni qaytarib boʻlmaydi.",
+      "deleted": "Material oʻchirildi.",
+      "altMissing": "Tavsif yoʻq — qoʻshing.",
+      "errors": {
+        "notFound": "Mavzu yoki material topilmadi yoki uni oʻzgartirishga ruxsatingiz yoʻq.",
+        "notDraft": "Mavzu qoralama emas. Materiallarni oʻzgartirish uchun avval uni qoralamaga qaytaring.",
+        "limit": "Mavzuda 30 ta material bor — bu eng koʻpi. Yangisini qoʻshish uchun keraksizini oʻchiring.",
+        "type": "Bu turdagi fayl qabul qilinmaydi yoki fayl buzilgan. PNG, JPEG, PDF, DOCX, PPTX yoki XLSX yuklang.",
+        "size": "Fayl 10 MB dan katta. Kichikroq fayl tanlang.",
+        "name": "Fayl nomini tekshiring: u boʻsh boʻlmasin va kengaytmasi turiga mos kelsin.",
+        "alt": "Rasm tavsifini yozing.",
+        "rateLimited": "Juda koʻp yuklash. Birozdan keyin qayta urinib koʻring.",
+        "invalid": "Fayl qabul qilinmadi. Qaytadan yuklab koʻring.",
+        "failed": "Xizmat hozir javob bermayapti. Birozdan keyin qayta urinib koʻring.",
+        "signedOut": "Seans tugagan. Qayta kiring.",
+        "cancelled": "Yuklash toʻxtatildi."
+      },
+      "choose": "Fayl tanlash",
+      "noFile": "Fayl tanlanmagan"
+    },
+    "sectionsAdmin": {
+      "link": "Boʻlimlarni boshqarish",
+      "title": "Boʻlimlarni boshqarish",
+      "intro": "Boʻlimlar talabalarga shu tartibda koʻrinadi. Arxivdagi boʻlim talabalarga koʻrinmaydi, kontenti saqlanadi. Faqat boʻsh boʻlimni oʻchirish mumkin.",
+      "new": "Yangi boʻlim",
+      "editTitle": "Boʻlimni tahrirlash",
+      "back": "Boʻlimlar",
+      "saved": "Boʻlim saqlandi.",
+      "empty": "Hali boʻlim yoʻq.",
+      "counts": "mavzular: {lectures} · mashqlar: {exercises} · testlar: {tests} · yozma topshiriqlar: {essays}",
+      "publishedCount": "nashr qilingan: {count}",
+      "edit": "Tahrirlash",
+      "editNamed": "«{title}» boʻlimini tahrirlash",
+      "archive": "Arxivlash",
+      "archiveNamed": "«{title}» boʻlimini arxivlash",
+      "activate": "Faollashtirish",
+      "activateNamed": "«{title}» boʻlimini faollashtirish",
+      "delete": "Oʻchirish",
+      "deleteNamed": "«{title}» boʻlimini oʻchirish",
+      "deleteConfirm": "«{title}» boʻlimi butunlay oʻchiriladi. Davom etilsinmi?",
+      "deleteBlocked": "Oʻchirib boʻlmaydi: boʻlimda kontent bor. Kerak boʻlmasa, arxivlang.",
+      "archiveBlocked": "Arxivlab boʻlmaydi: boʻlimda nashr qilingan kontent bor ({count}). Avval uni qoralamaga qaytaring.",
+      "activated": "Boʻlim faollashtirildi.",
+      "archived": "Boʻlim arxivlandi.",
+      "archivedOption": "{title} (arxivda)",
+      "status": {
+        "active": "Faol",
+        "archived": "Arxivda"
+      },
+      "languages": {
+        "uz": "Oʻzbekcha (lotin)",
+        "uz-Cyrl": "Oʻzbekcha (kirill)",
+        "ru": "Ruscha",
+        "en": "Inglizcha"
+      },
+      "form": {
+        "code": "Kod",
+        "codeHint": "Sahifa manzilida koʻrinadi: lotin kichik harflari, raqam va «_», harf bilan boshlanadi (2–40 belgi). Keyin oʻzgartirib boʻlmaydi.",
+        "codeFixed": "Kod oʻzgarmaydi — u sahifa manzilida va kontentda ishlatiladi.",
+        "position": "Tartib raqami",
+        "title": "Nomi",
+        "titleHint": "Oʻzbekcha (lotin) nom majburiy. Boshqa tilda nom boʻlmasa, oʻzbekchasi koʻrsatiladi.",
+        "required": "majburiy",
+        "description": "Tavsif (ixtiyoriy)",
+        "descriptionHint": "Boʻlim sahifasida nom ostida koʻrinadi. Har bir tilda 1000 belgigacha.",
+        "save": "Saqlash",
+        "create": "Boʻlimni yaratish",
+        "saving": "Saqlanmoqda…"
+      },
+      "errors": {
+        "code": "Kod notoʻgʻri: lotin kichik harflari, raqam va «_», harf bilan boshlanadi (2–40 belgi).",
+        "codeTaken": "Bu kod band — boshqa kod tanlang.",
+        "title": "Oʻzbekcha (lotin) nomni yozing: 2–120 belgi. Boshqa tillarda ham 120 belgigacha.",
+        "description": "Tavsif har bir tilda 1000 belgidan oshmasin.",
+        "position": "Tartib raqami 0–999 oraligʻida boʻlsin.",
+        "inUse": "Boʻlimda kontent bor — oʻchirib boʻlmaydi. Kerak boʻlmasa, arxivlang.",
+        "published": "Boʻlimda nashr qilingan kontent bor — avval uni qoralamaga qaytaring.",
+        "notFound": "Topilmadi yoki ruxsat yoʻq.",
+        "invalid": "Maʼlumotlar notoʻgʻri. Maydonlarni tekshiring.",
+        "failed": "Saqlanmadi. Birozdan keyin qayta urinib koʻring."
       }
     }
   },
@@ -3478,7 +3821,9 @@
       "agents": "Javob berdi: {agents}",
       "cycles": "Tuzatish sikllari: {count}",
       "simulated": "Sinov javobi.",
-      "simulatedBody": "Bu matnni haqiqiy AI emas, ishlab chiqish uchun sinov provayderi qaytardi. Mazmuniga tayanmang."
+      "simulatedBody": "Bu matnni haqiqiy AI emas, ishlab chiqish uchun sinov provayderi qaytardi. Mazmuniga tayanmang.",
+      "scriptCyrl": "Javob siz tanlagan kirill yozuviga avtomatik oʻgirildi (Lingvistika moduli sozlamasi). Oʻzlashma soʻzlarda xato boʻlishi mumkin.",
+      "scriptLatn2027": "Javob siz tanlagan yangi lotin alifbosiga avtomatik oʻgirildi (Lingvistika moduli sozlamasi). Yangi alifboning rasmiy imlo qoidalari hali eʼlon qilinmagan."
     },
     "agents": {
       "orchestrator": "orkestrator",

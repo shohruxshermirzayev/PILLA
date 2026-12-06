@@ -1,8 +1,9 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { type EssayStatus, isEssayStatus } from "./essays-shared";
-import { type ExpertReview, toExpertReview } from "./server";
-import { CONTENT_STATUSES, type ContentStatus, isSection, type Section, SECTIONS } from "./shared";
+import type { Script } from "./scripts";
+import { type ContentOrigin, type ExpertReview, toExpertReview, toOrigin, toScript } from "./server";
+import { CONTENT_STATUSES, type ContentStatus, type Section } from "./shared";
 
 /**
  * L-1 yozma javoblar — o'qish. Ruxsat bazada: topshiriq — nashr qilingani faol foydalanuvchiga, qoralama —
@@ -33,6 +34,9 @@ export interface EssayTask {
   publishedAt: string | null;
   updatedAt: string;
   expertReview: ExpertReview | null;
+  script: Script;
+  variantOf: string | null;
+  origin: ContentOrigin;
 }
 
 export interface EssayAttempt {
@@ -46,13 +50,13 @@ export interface EssayAttempt {
   feedback: string | null;
 }
 
-const TASK_COLUMNS = "id, section, lecture_id, title, prompt, criteria, min_words, max_words, status, revision, published_at, updated_at, expert_reviewed_by, expert_reviewed_at";
+const TASK_COLUMNS = "id, section, lecture_id, title, prompt, criteria, min_words, max_words, status, revision, published_at, updated_at, expert_reviewed_by, expert_reviewed_at, script, variant_of, origin";
 const ESSAY_COLUMNS = "id, attempt, body, word_count, status, submitted_at, reviewed_at, feedback";
 
 function toTask(row: Record<string, unknown>): EssayTask {
   return {
     id: String(row.id),
-    section: isSection(row.section) ? row.section : "text",
+    section: String(row.section ?? ""),
     lectureId: str(row.lecture_id),
     title: String(row.title ?? ""),
     prompt: String(row.prompt ?? ""),
@@ -64,6 +68,9 @@ function toTask(row: Record<string, unknown>): EssayTask {
     publishedAt: str(row.published_at),
     updatedAt: String(row.updated_at ?? ""),
     expertReview: toExpertReview(row),
+    script: toScript(row.script),
+    variantOf: str(row.variant_of),
+    origin: toOrigin(row.origin),
   };
 }
 
@@ -80,17 +87,15 @@ function toAttempt(row: Record<string, unknown>): EssayAttempt {
   };
 }
 
-const bySection = (a: EssayTask, b: EssayTask) => SECTIONS.indexOf(a.section) - SECTIONS.indexOf(b.section);
-
 export interface EssayTaskCard extends EssayTask {
   /** Talabaning oxirgi urinishi (yo'q — hali yozmagan). */
   latest: { attempt: number; status: EssayStatus } | null;
 }
 
 /** Talaba uchun: nashr qilingan topshiriqlar va har biri bo'yicha o'z oxirgi holati. */
-export async function loadEssayTasks(session: SupabaseClient, userId: string): Promise<Loaded<EssayTaskCard[]>> {
+export async function loadEssayTasks(session: SupabaseClient, userId: string, script: Script): Promise<Loaded<EssayTaskCard[]>> {
   const [tasks, essays] = await Promise.all([
-    session.from("lg_essay_tasks").select(TASK_COLUMNS).eq("status", "published").order("published_at", { ascending: true }).limit(500),
+    session.from("lg_essay_tasks").select(TASK_COLUMNS).eq("status", "published").eq("script", script).order("published_at", { ascending: true }).limit(500),
     session.from("lg_essays").select("task_id, attempt, status").eq("student_id", userId).order("attempt", { ascending: false }).limit(2000),
   ]);
   if (tasks.error) return failed("tasks", tasks.error);
@@ -104,7 +109,6 @@ export async function loadEssayTasks(session: SupabaseClient, userId: string): P
     ok: true,
     value: ((tasks.data ?? []) as Record<string, unknown>[])
       .map(toTask)
-      .sort(bySection)
       .map((task) => ({ ...task, latest: latest.get(task.id) ?? null })),
   };
 }
@@ -122,10 +126,10 @@ export async function loadEssayTask(session: SupabaseClient, userId: string, id:
 }
 
 /** Muharrirlar uchun barcha topshiriqlar (qoralamalar ham). */
-export async function loadEssayManageList(session: SupabaseClient): Promise<Loaded<EssayTask[]>> {
-  const { data, error } = await session.from("lg_essay_tasks").select(TASK_COLUMNS).order("updated_at", { ascending: false }).limit(500);
+export async function loadEssayManageList(session: SupabaseClient, script: Script): Promise<Loaded<EssayTask[]>> {
+  const { data, error } = await session.from("lg_essay_tasks").select(TASK_COLUMNS).eq("script", script).order("updated_at", { ascending: false }).limit(500);
   if (error) return failed("manage", error);
-  return { ok: true, value: ((data ?? []) as Record<string, unknown>[]).map(toTask).sort(bySection) };
+  return { ok: true, value: ((data ?? []) as Record<string, unknown>[]).map(toTask) };
 }
 
 export async function loadEssayTaskForEdit(session: SupabaseClient, id: string): Promise<Loaded<{ task: EssayTask; answers: number } | null>> {
@@ -160,7 +164,7 @@ function toQueueItem(row: Record<string, unknown>): QueueItem {
     id: String(row.id),
     taskId: String(row.task_id),
     taskTitle: String(row.task_title ?? ""),
-    section: isSection(row.section) ? row.section : "text",
+    section: String(row.section ?? ""),
     studentId: String(row.student_id),
     studentName: name,
     groupName: str(row.group_name),

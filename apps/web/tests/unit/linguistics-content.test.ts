@@ -2,7 +2,9 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { exerciseEntries, type ExamsFile, type Pack, prepareExams, preparePack } from "@/lib/linguistics/content-pack";
-import { SECTIONS } from "@/lib/linguistics/shared";
+// Bo'limlar bazada (D-76): paketlar boshlang'ich katalogdagi 11 bo'limni o'quv tartibida qamraydi.
+const migration = readFileSync(path.join(__dirname, "../../../../supabase/migrations/20261210100000_linguistic_admin_content.sql"), "utf8");
+const SECTIONS = [...migration.match(/insert into public\.lg_sections \(code, position, title\) values([\s\S]*?);\n/)![1]!.matchAll(/\('([a-z_]+)', \d+,/g)].map((m) => m[1]!);
 
 /**
  * L moduli kontent paketi (content/linguistics): har bir mavzu, mashq va test muharrir formasining qoidalaridan o'tadi,
@@ -15,6 +17,7 @@ const packs = files.map((name) => ({ name, pack: JSON.parse(readFileSync(path.jo
 
 describe("L kontent paketi", () => {
   it("11 bo'lim, o'quv tartibida, fayl raqami bo'lim tartibiga mos", () => {
+    expect(SECTIONS).toHaveLength(11);
     expect(packs.map(({ pack }) => pack.section)).toEqual([...SECTIONS]);
     for (const { name, pack } of packs) expect(name).toBe(`L-${pack.number}.json`);
     for (const [index, { pack }] of packs.entries()) expect(pack.number).toBe(String(index + 1).padStart(2, "0"));

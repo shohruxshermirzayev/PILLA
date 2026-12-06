@@ -24,7 +24,7 @@ import {
   parseLectureBody,
   parseLectureForm,
   parseTestForm,
-  SECTIONS,
+  SECTION_CODE_PATTERN,
   SOURCE_TYPES,
   splitMatching,
   TEST_PURPOSES,
@@ -71,10 +71,17 @@ describe("L moduli: ro'yxatlar migratsiya bilan bir xil", () => {
   });
   // L-3 bo'limlar ro'yxatini (11 ta) va mashq turlarini (7 ta) qayta belgilaydi — eng oxirgi ta'rif amal qiladi.
   const l3 = readFileSync(path.join(__dirname, "../../../../supabase/migrations/20261205120000_linguistic_topics.sql"), "utf8");
-  it("bo'limlar va mashq turlari (L-3)", () => {
+  // D-76: bo'limlar bazada (`lg_sections`) — L-3 dagi 11 bo'lim aynan shu tartibda ko'chirilgan, kod shakli bir xil.
+  const d76 = readFileSync(path.join(__dirname, "../../../../supabase/migrations/20261210100000_linguistic_admin_content.sql"), "utf8");
+  it("bo'limlar va mashq turlari (L-3 → D-76)", () => {
     const sections = [...l3.match(/function private\.lg_sections\(\)[\s\S]*?array\[([^\]]+)\]/)![1]!.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
-    expect(sections).toEqual([...SECTIONS]);
-    expect(SECTIONS).toHaveLength(11);
+    const seeded = [...d76.match(/insert into public\.lg_sections \(code, position, title\) values([\s\S]*?);\n/)![1]!.matchAll(/\('([a-z_]+)', (\d+),/g)];
+    expect(sections).toHaveLength(11);
+    expect(seeded.map((m) => m[1])).toEqual(sections);
+    expect(seeded.map((m) => Number(m[2]))).toEqual(sections.map((_, index) => index + 1));
+    for (const code of sections) expect(isSection(code), code).toBe(true);
+    // Kod shakli bazadagi CHECK bilan aynan bir xil.
+    expect(d76.match(/code text primary key constraint lg_sections_code check \(code ~ '([^']+)'\)/)![1]).toBe(SECTION_CODE_PATTERN.source);
     const kinds = [...l3.match(/add constraint lg_exercises_kind check \(kind in \(([^)]+)\)/)![1]!.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
     expect(kinds).toEqual([...KINDS]);
   });
@@ -92,11 +99,14 @@ describe("L moduli: ma'ruza formasi", () => {
     expect(parseLectureForm(form([["section", "syntax"], ["title", " Gap "], ["body", "Matn"], ["position", "3"]]))).toEqual({
       ok: true,
       // L-3: mavzu maydonlari standart qiymatlar bilan (maqsad bo'sh, manba — ekspert, kod yo'q).
-      value: { section: "syntax", title: "Gap", body: "Matn", position: 3, objective: "", sourceType: "expert", sourceRef: "", code: null },
+      value: { section: "syntax", title: "Gap", body: "Matn", position: 3, objective: "", sourceType: "expert", sourceRef: "", code: null, parent: null },
     });
   });
   it("noto'g'ri bo'lim, qisqa nom, bo'sh matn, tartib chegarasi", () => {
-    expect(parseLectureForm(form([["section", "grammar"], ["title", "Gap"], ["body", "x"]]))).toEqual({ ok: false, field: "section" });
+    // Bo'lim kodi shakli tekshiriladi (bo'lim mavjudligini baza tekshiradi).
+    expect(parseLectureForm(form([["section", "Grammar"], ["title", "Gap"], ["body", "x"]]))).toEqual({ ok: false, field: "section" });
+    expect(parseLectureForm(form([["section", "1grammar"], ["title", "Gap"], ["body", "x"]]))).toEqual({ ok: false, field: "section" });
+    expect(parseLectureForm(form([["title", "Gap"], ["body", "x"]]))).toEqual({ ok: false, field: "section" });
     expect(parseLectureForm(form([["section", "syntax"], ["title", "ab"], ["body", "x"]]))).toEqual({ ok: false, field: "title" });
     expect(parseLectureForm(form([["section", "syntax"], ["title", "Gap"], ["body", "   "]]))).toEqual({ ok: false, field: "body" });
     expect(parseLectureForm(form([["section", "syntax"], ["title", "Gap"], ["body", "x"], ["position", "1000"]]))).toEqual({ ok: false, field: "position" });
@@ -149,7 +159,9 @@ describe("L moduli: talaba javobi va yordamchilar", () => {
     expect(["in_test", "once", "expired", "submitted", "items", "attempts"].map((hint) => mapDatabaseError("PL002", hint))).toEqual(["inTest", "once", "expired", "submitted", "itemsState", "attempts"]);
     expect(mapDatabaseError("PL002", "boshqa")).toBe("invalidState");
     expect(isSection("punctuation")).toBe(true);
-    expect(isSection("grammar")).toBe(false);
+    // Yangi bo'lim kodi (Admin qo'shgan) ham to'g'ri; noto'g'ri shakl — yo'q.
+    expect(isSection("grammar")).toBe(true);
+    for (const bad of ["Grammar", "g", "1abc", "ab-c", "ab c", "", `a${"b".repeat(40)}`, null, 3]) expect(isSection(bad), String(bad)).toBe(false);
   });
 });
 
@@ -252,8 +264,13 @@ describe("L-3: mavzu maydonlari", () => {
     const parsed = parseLectureForm(form([...LECTURE, ["objective", " Maqsad. "], ["source_type", "ai"], ["source_ref", ""], ["code", "L-01-01"]]));
     expect(parsed).toEqual({
       ok: true,
-      value: { section: "alphabet", title: "Alifbo tarixi", body: "Matn.", position: 1, objective: "Maqsad.", sourceType: "ai", sourceRef: "", code: "L-01-01" },
+      value: { section: "alphabet", title: "Alifbo tarixi", body: "Matn.", position: 1, objective: "Maqsad.", sourceType: "ai", sourceRef: "", code: "L-01-01", parent: null },
     });
+    // Kichik mavzu: ota — uuid (mavjudligi va bo'limi bazada tekshiriladi); noto'g'ri shakl — `parent` xatosi.
+    const parent = "3f2a1b4c-5d6e-4f70-8a9b-0c1d2e3f4a5b";
+    const child = parseLectureForm(form([...LECTURE, ["parent", parent]]));
+    expect(child.ok && child.value.parent).toBe(parent);
+    expect(parseLectureForm(form([...LECTURE, ["parent", "ota"]]))).toEqual({ ok: false, field: "parent" });
     const plain = parseLectureForm(form(LECTURE));
     expect(plain.ok && plain.value.sourceType).toBe("expert");
     expect(plain.ok && plain.value.code).toBeNull();

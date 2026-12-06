@@ -1,0 +1,436 @@
+{
+  "section": "orthography",
+  "number": "03",
+  "script": "latn2027",
+  "origin": "manual",
+  "note": "AI qoralama (source_type: ai). Yangi özbek lotin alifbosi varianti (latn2027), qisman paket: faqat yozuvga boğliq mavzular. Ekspert tekşiruvi va Admin tasdiğisiz naşr qilinmaydi; importer faqat qoralama yaratadi.",
+  "topics": [
+    {
+      "code": "L-03-01",
+      "position": 1,
+      "title": "Talaffuz va yozuv: söz oxiridagi undoşlar, tutuq belgisi",
+      "objective": "Talaba talaffuz bilan yozuv farq qiladigan holatlarni aniqlaydi, söz oxiridagi jarangli undoşlarni hamda tutuq belgisini töğri yozadi va yangi alifboda tutuq belgisini ö, ğ harflaridan farqlaydi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "Maqomi: yangi alifbo 2027-yil 22-apreldan kuçga kiradi; yangi imlo qoidalari hali rasmiy eʼlon qilinmagan. Bu material AI qoralamasi — ekspert tekşiruvidan ötişi kerak.\n\n## Kiriş\n\nOrfoepiya — töğri talaffuz meʼyorlari, imlo (orfografiya) — töğri yoziş qoidalari. Ular har doim ham bir xil emas: söz bir xil talaffuz qilinadi, lekin boşqaça yoziladi.\n\n## Nazariya\n\nAyrim sözlar oxiridagi jarangli undoş jarangsiz talaffuz qilinadi, lekin yozuvda jarangli harf saqlanadi: kitob [kitop], ozod [ozot], ğarb [ğarp].\n\nTutuq belgisi (ʼ) yangi alifboda saqlanadi. U asosan arab tilidan özlaşgan sözlarda yoziladi: maʼno, taʼlim, sanʼat, eʼtibor, şeʼr. Tutuq belgisi maʼnoni farqlaşi mumkin: şeʼr (nazmiy asar) — şer (yirtqiç hayvon).\n\nEski lotin yozuvida apostrofga öxşaş belgi ikki xil vazifada kelardi: oʻ, gʻ harflari tarkibida va alohida tutuq belgisi sifatida. Yangi alifboda ö va ğ — diakritik belgili alohida harflar, ularda apostrof yöq. Yangi alifboda apostrofga öxşaş yagona belgi — tutuq (ʼ). Şuning uçun endi «bu belgi harfning qismimi yoki tutuqmi?» degan çalkaşlik yöqoladi.\n\n| Eski lotin yozuvida | Yangi alifboda | Nima özgardi |\n|---|---|---|\n| oʻ, gʻ (harf + ʻ belgisi) | ö, ğ | bitta harf, apostrof yöq |\n| maʼno, sanʼat (tutuq ʼ) | maʼno, sanʼat | özgarmaydi |\n| sheʼr | şeʼr | sh örniga ş; tutuq saqlanadi |\n\nTutuq belgisining yangi imlo qoidalaridagi batafsil yoziliş qoidalari — rasmiy qoida kutilmoqda; bu materialda tutuq belgisi amaldagi yozilişdagi kabi berilgan (maʼno, taʼlim).\n\n## Qoidalar va misollar\n\n| Söz | Talaffuz | Yozilişi |\n|---|---|---|\n| kitob | [kitop] | kitob |\n| ozod | [ozot] | ozod |\n| ğarb | [ğarp] | ğarb |\n| maʼlum | [ma:lum] | maʼlum |\n\n1. Sözga unli bilan boşlanadigan qöşimça qöşing: kitob — kitobi, ğarb — ğarbiy.\n2. Qöşimça qöşilganda eşitiladigan undoşni yozing.\n\n> «Ozo_» sözini tekşiriş: ozodlik — d eşitiladi, demak «ozod» deb yoziladi.\n\n## Tekşiruv savollari\n\n- Orfoepiya va imlo qanday farqlanadi?\n- Söz oxiridagi undoşni qanday tekşiriş mumkin?\n- Tutuq belgisi qaysi sözlarda uçraydi?\n- Yangi alifboda tutuq belgisi ö va ğ harflaridan qanday farq qiladi?\n\n## Amaliy topşiriq\n\nÖquvçilar daftaridan talaffuzga qarab notöğri yozilgan beşta sözni toping va töğri şaklini tekşiriş usuli bilan izohlang. Ularga tutuq belgisi bor ikki sözni (masalan, şeʼr, taʼlim) qöşing va öquvçilarga tutuq belgisi ö, ğ harflarining qismi emasligini tuşuntiring.\n\n## Köp uçraydigan xatolar\n\n- «kitop», «ozot», «ğarp» deb yoziş.\n- Tutuq belgisini tuşirib qoldiriş yoki notöğri joyga qöyiş: «malum», «malʼum».\n- Eski yozuv odatini saqlaş: «sheʼr» (yangi alifboda şeʼr), «toʻgʻri» (yangi alifboda töğri).\n\n## Keyingi mavzu\n\nKeyingi mavzuda «Sözlarni satrdan satrga köçiriş qoidalari» örganiladi.",
+      "exercises": [
+        {
+          "code": "L-03-01-Q01",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "Talaffuzi [kitop] bölgan sözni töğri yozing: kito___. Talaffuzi [ozot] bölgan söz: ozo___.",
+          "blanks": [
+            [
+              "b"
+            ],
+            [
+              "d"
+            ]
+          ],
+          "difficulty": 1,
+          "explanation": "Qöşimça qöşib tekşiramiz: kitobi, ozodlik. Demak, kitob, ozod."
+        },
+        {
+          "code": "L-03-01-Q02",
+          "audience": "practice",
+          "kind": "text",
+          "prompt": "Talaffuzi [ğarp] bölgan sözni yangi alifboda töğri yozing.",
+          "accepted": [
+            "ğarb"
+          ],
+          "difficulty": 1,
+          "explanation": "Ğarbiy sözida b eşitiladi, şuning uçun «ğarb» deb yoziladi. Yangi alifboda [ğ] tovuşi bitta harf — ğ bilan yoziladi (eski yozuvdagi «gʻarb» emas)."
+        },
+        {
+          "code": "L-03-01-Q03",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Yangi alifboda töğri yozilgan sözlarni belgilang.",
+          "markup": "*maʼno* malʼum *şeʼr* sheʼr *sanʼat* taʼlimʼ",
+          "difficulty": 2,
+          "explanation": "Töğri: maʼno, şeʼr, sanʼat. «Malʼum» emas — maʼlum; «sheʼr» — eski yozuv şakli, yangi alifboda şeʼr; «taʼlimʼ» emas — taʼlim."
+        }
+      ],
+      "test": {
+        "code": "L-03-01-T01",
+        "title": "Mavzu testi: Talaffuz va yozuv: söz oxiridagi undoşlar, tutuq belgisi",
+        "description": "Mavzu böyiça qisqa test. Natija — platformadagi maşq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-03-01-Q01",
+          "L-03-01-Q02",
+          "L-03-01-Q03"
+        ]
+      }
+    },
+    {
+      "code": "L-03-02",
+      "position": 2,
+      "title": "Sözlarni satrdan satrga köçiriş qoidalari",
+      "objective": "Talaba sözlarni böğin asosida satrdan satrga töğri köçiradi, bir harfli böğin, yangi alifbodagi ş, ç, ö, ğ harflari, tutuq belgisi va qisqartirilgan ismlar bilan boğliq köçiriş qoidalarini qöllay oladi hamda ng böyiça rasmiy qoida hali kutilayotganini biladi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "Maqomi: yangi alifbo 2027-yil 22-apreldan kuçga kiradi; yangi imlo qoidalari hali rasmiy eʼlon qilinmagan. Bu material AI qoralamasi — ekspert tekşiruvidan ötişi kerak.\n\n## Kiriş\n\nDaftarga yozayotgan öquvçi satr oxiriga yetganda sözni bölib, qolganini keyingi satrga köçiradi. Notöğri köçiriş (masalan, «ki-çik» örniga «kiç-ik») öqişni qiyinlaştiradi va imlo xatosi hisoblanadi.\n\n## Nazariya\n\nSözlar satrdan satrga böğinlab köçiriladi: ki-tob, mak-tab, öquv-çi. Köçirişda quyidagilarga amal qilinadi:\n\n1. Bir harfdan iborat böğin satr oxirida qoldirilmaydi va yangi satrga köçirilmaydi: «aka», «ona», «öğil» sözlari bölinmaydi; «abadiy» sözi faqat «aba-diy» tarzida köçiriladi.\n2. Yangi alifboda ş, ç, ö, ğ — har biri bitta harf, bitta harf esa bölinmaydi: pi-şiq, ki-çik, öquv-çi, boğ-ça. Eski yozuvdagi «sh va ch harf birikmalari bölinmaydi», «oʻ va gʻ dagi belgi harfdan ajratilmaydi» degan alohida qoidalar yangi alifboda kerak bölmaydi.\n3. ng — rasmiy qoida kutilmoqda. Tong, ming kabi sözlarda ng bitta tovuşni bildiradi, lekin yangi alifboda alohida birlik emas — n va g harflari bilan yoziladi. Köçirişda n va g ni ajratiş mumkinmi, yöqmi — yangi imlo qoidalarida hali eʼlon qilinmagan. Rasmiy qoida çiqqunça ehtiyotkor yöl: ng ni ajratmaslik (tong-da), şubhali holatda sözni butunliça yangi satrga ötkaziş. Bu rasmiy qoida emas, vaqtinçalik amaliy tavsiya.\n4. Tutuq belgisi özidan oldingi harf bilan birga qoladi: maʼ-no.\n5. Ism va otasining ismidan olingan boş harflar familiyadan ajratilmaydi: A. Qodiriy bir satrda yoziladi.\n\n1, 4 va 5-qoidalar amaldagi imlo amaliyotiga asoslangan; yangi imlo qoidalari eʼlon qilingaç ular bilan soliştirib çiqiş kerak.\n\n| Söz | Eski yozuvda köçiriş | Yangi alifboda köçiriş | Izoh |\n|---|---|---|---|\n| kiçik | ki-chik (ch bölinmaydi) | ki-çik | ç — bitta harf |\n| öquvçi | oʻquv-chi | öquv-çi | ö — bitta harf, bir harfli böğin |\n\n## Qoidalar va misollar\n\n| Söz | Töğri | Notöğri |\n|---|---|---|\n| kitob | ki-tob | kit-ob |\n| kiçik | ki-çik | kiç-ik |\n| aka | köçirilmaydi | a-ka |\n| öquvçi | öquv-çi | ö-quvçi |\n| maʼno | maʼ-no | ma-ʼno |\n| A. Qodiriy | bir satrda | A. / Qodiriy |\n\n> Köp böğinli sözni turli joydan böliş mumkin: ku-tubxona, kutub-xona, kutubxo-na. Muhimi — böğin çegarasida böliş va bir harfli böğin qoldirmaslik.\n\n> Yangi alifboda harf va böğin sanaş osonlaşadi: «kiçik» — beş harf, ikki böğin (ki-çik).\n\n## Tekşiruv savollari\n\n- Söz satrdan satrga qanday asosda köçiriladi?\n- Nima uçun «aka» sözini köçirib bölmaydi?\n- Nega yangi alifboda «sh va ch bölinmaydi» degan alohida qoida kerak emas?\n- ng qatnaşgan sözlarni köçiriş böyiça qaysi masala hali rasmiy hal qilinmagan?\n- Tutuq belgisi köçirişda qaysi satrda qoladi?\n\n## Amaliy topşiriq\n\nÖquvçilar uçun «Töğri köçir» kartoçkasini tuzing: 8 ta söz tanlang (kamida bittasida ş yoki ç, bittasida ö yoki ğ, bittasida tutuq belgisi bölsin, bittasi bir harfli böğin bilan boşlansin) va har biri uçun barça töğri köçiriş variantlarini yozing. ng qatnaşgan sözlarni kartoçkaga kiritmang — ular böyiça rasmiy qoida kutilmoqda.\n\n## Köp uçraydigan xatolar\n\n- Böğin çegarasini buziş: «kiç-ik», «piş-iq», «kit-ob».\n- Bir harfli böğinni satrda qoldiriş yoki köçiriş: «o-na», «ö-quvçi».\n- Tutuq belgisini keyingi satrga ötkaziş: «ma-ʼno».\n- Eski yozuv odati: sözni eski şaklda yozib köçiriş, masalan «oʻquv-chi» (yangi alifboda öquv-çi).\n\n## Keyingi mavzu\n\nKeyingi mavzuda qöşimçalarning yozilişi örganiladi.",
+      "exercises": [
+        {
+          "code": "L-03-02-Q01",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "«Boğça» sözi satrdan satrga qanday köçiriladi?",
+          "options": [
+            "bo-ğça",
+            "boğ-ça",
+            "boğç-a",
+            "b-oğça"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 1,
+          "explanation": "Ğ va ç — alohida harflar. Ikki unli orasidagi ikki undoş böğin çegarasida bölinadi: boğ-ça."
+        },
+        {
+          "code": "L-03-02-Q02",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi sözni satrdan satrga köçirib bölmaydi?",
+          "options": [
+            "öğil",
+            "bola",
+            "kitob",
+            "daftar"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 1,
+          "explanation": "Ö-ğil: birinçi böğin bir harfdan (ö) iborat, uni satrda qoldirib ham, köçirib ham bölmaydi. Bo-la, ki-tob, daf-tar köçiriladi."
+        },
+        {
+          "code": "L-03-02-Q03",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Töğri köçirilgan variantlarni belgilang.",
+          "options": [
+            "ki-çik",
+            "kiç-ik",
+            "pi-şiq",
+            "piş-iq",
+            "mak-tab",
+            "ma-ktab"
+          ],
+          "correct": [
+            0,
+            2,
+            4
+          ],
+          "difficulty": 2,
+          "explanation": "Ikki unli orasidagi bitta undoş keyingi böğinga ötadi: ki-çik, pi-şiq (ç va ş — bitta harf). Ikki undoş böğin çegarasida bölinadi: mak-tab."
+        },
+        {
+          "code": "L-03-02-Q04",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Satrdan satrga köçirib bölmaydigan sözlarni belgilang.",
+          "markup": "*ona* kitob *öğil* maktab *uka* qalam",
+          "difficulty": 2,
+          "explanation": "O-na, ö-ğil, u-ka — bir harfli böğin bor va söz ikki böğinli, şuning uçun köçirilmaydi. Ki-tob, mak-tab, qa-lam köçiriladi."
+        },
+        {
+          "code": "L-03-02-Q05",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Xato köçirişni buzilgan qoidaga moslang.",
+          "pairs": [
+            [
+              "oʻquv-chi",
+              "yangi alifbo örniga eski yozuv şakli işlatilgan"
+            ],
+            [
+              "o-na",
+              "bir harfli böğin qoldirilgan"
+            ],
+            [
+              "ma-ʼno",
+              "tutuq belgisi oldingi harfdan ajratilgan"
+            ],
+            [
+              "kit-ob",
+              "böğin çegarasi buzilgan"
+            ]
+          ],
+          "distractors": [
+            "söz böğinga bölinmagan"
+          ],
+          "difficulty": 2,
+          "explanation": "Oʻquv-chi — eski yozuv şakli, yangi alifboda öquv-çi; o-na — o bir harfli böğin; ma-ʼno — tutuq belgisi oldingi harf bilan qolişi kerak; kit-ob — töğrisi ki-tob."
+        },
+        {
+          "code": "L-03-02-Q06",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "«Öquvçi» sözini köçirişning yagona töğri variantini yozing: ___-___.",
+          "blanks": [
+            [
+              "öquv"
+            ],
+            [
+              "çi"
+            ]
+          ],
+          "difficulty": 3,
+          "explanation": "Böğinlar: ö-quv-çi. Bir harfli «ö» böğini satrda qoldirilmaydi, şuning uçun faqat öquv-çi."
+        },
+        {
+          "code": "L-03-02-Q07",
+          "audience": "practice",
+          "kind": "text",
+          "prompt": "«Eşitdi» sözini köçirişning yagona töğri variantini çiziqça bilan yozing.",
+          "accepted": [
+            "eşit-di"
+          ],
+          "difficulty": 3,
+          "explanation": "Böğinlar: e-şit-di. «E» bir harfli böğin, uni satrda qoldirib bölmaydi, şuning uçun eşit-di. Ş — bitta harf, u bölinmaydi."
+        },
+        {
+          "code": "L-03-02-Q08",
+          "audience": "test",
+          "kind": "single",
+          "prompt": "«Maʼno» sözi qanday köçiriladi?",
+          "options": [
+            "ma-ʼno",
+            "maʼ-no",
+            "m-aʼno",
+            "maʼn-o"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 2,
+          "explanation": "Tutuq belgisi özidan oldingi harf bilan birga qoladi: maʼ-no."
+        },
+        {
+          "code": "L-03-02-Q09",
+          "audience": "test",
+          "kind": "multiple",
+          "prompt": "Köçiriş qoidasi buzilgan variantlarni belgilang.",
+          "options": [
+            "ö-quvçi",
+            "kutub-xona",
+            "A. | Qodiriy (boş harf bir satrda, familiya keyingi satrda)",
+            "mak-tab",
+            "piş-iq",
+            "bo-la"
+          ],
+          "correct": [
+            0,
+            2,
+            4
+          ],
+          "difficulty": 3,
+          "explanation": "Ö-quvçi — bir harfli böğin qoldirilgan; boş harf familiyadan ajratilgan; piş-iq — böğin çegarasi buzilgan (töğrisi pi-şiq). Kutub-xona, mak-tab, bo-la — töğri."
+        }
+      ],
+      "test": {
+        "code": "L-03-02-T01",
+        "title": "Mavzu testi: Sözlarni satrdan satrga köçiriş qoidalari",
+        "description": "Mavzu böyiça qisqa test. Natija — platformadagi maşq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-03-02-Q01",
+          "L-03-02-Q02",
+          "L-03-02-Q03",
+          "L-03-02-Q04",
+          "L-03-02-Q05",
+          "L-03-02-Q06",
+          "L-03-02-Q07",
+          "L-03-02-Q08",
+          "L-03-02-Q09"
+        ]
+      }
+    },
+    {
+      "code": "L-03-05",
+      "position": 5,
+      "title": "Imlo xatolarini topiş va tuzatiş (umumlaştiruvçi mavzu)",
+      "objective": "Talaba matndagi imlo xatolarini topadi, har bir xatoni tegişli qoida bilan izohlaydi, yangi alifboga ötişda uçraydigan xatolarni (eski va yangi yozuvni aralaştiriş, diakritik belgini tuşirib qoldiriş) ajratadi va öquvçi yozma işini tekşirişda xatolarni turlarga ajratib tahlil qila oladi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "Maqomi: yangi alifbo 2027-yil 22-apreldan kuçga kiradi; yangi imlo qoidalari hali rasmiy eʼlon qilinmagan. Bu material AI qoralamasi — ekspert tekşiruvidan ötişi kerak.\n\n## Kiriş\n\nBoşlanğiç sinf öqituvçisi har kuni öquvçi daftarini tekşiradi. Xatoni şunçaki tuzatiş yetarli emas: uning sababini — qaysi qoida buzilganini aniqlaş va öquvçiga tuşuntiriş kerak. Yangi alifboga ötiş davrida yana bir xato turi qöşiladi: harflarning eski va yangi şakllarini aralaştiriş.\n\n## Nazariya\n\nBu bölimda örganilgan imlo qoidalarini jamlaymiz:\n\n1. Söz oxiridagi jarangli undoş: kitob, ozod (tekşiriş: kitobi, ozodlik).\n2. Tutuq belgisi: maʼno, sanʼat, taʼlim.\n3. Satrdan satrga köçiriş: ki-çik, öquv-çi.\n4. Qöşimçalar: maktabga, qişloqqa, ketdi, onasi.\n5. Tovuş tuşişi va almaşişi: burni, yuragi.\n6. Qöşma va juft sözlar: ota-ona, toşbaqa, olib keldi.\n7. Yangi alifbo harflari: ş, ç, ö, ğ — har biri bitta harf, diakritik belgisi bilan yoziladi.\n\nYangi alifboga ötişda uçraydigan xatolar:\n\n- Diakritik belgini tuşirib qoldiriş: «kicik» (kiçik), «togri» (töğri). Belgi tuşsa, baʼzan boşqa mavjud söz hosil böladi: şahar — sahar, toş — tos, öt — ot.\n- Eski va yangi yozuvni aralaştiriş: «oʻquvçi», «shahar», «toʻğri».\n\nXatoni tahlil qiliş tartibi: xatoni topiş → töğri şaklini yoziş → buzilgan qoidani aytiş → tekşiriş usulini körsatiş.\n\n## Qoidalar va misollar\n\n| Xato | Töğri | Buzilgan qoida |\n|---|---|---|\n| kitop | kitob | söz oxiridagi jarangli undoş |\n| malum | maʼlum | tutuq belgisi |\n| maktabka | maktabga | -ga qöşimçasining yozilişi |\n| ketti | ketdi | -di qöşimçasining yozilişi |\n| buruni | burni | tovuş tuşişi |\n| yuraki | yuragi | k — g almaşişi |\n| ota ona | ota-ona | juft söz çiziqça bilan yoziladi |\n| olibkeldi | olib keldi | kömakçi feʼlli birikma ajratib yoziladi |\n| kicik | kiçik | ç harfining diakritik belgisi tuşib qolgan |\n| sahar («şahar» maʼnosida) | şahar | ş harfining diakritik belgisi tuşib qolgan |\n| oʻquvçi | öquvçi | eski va yangi yozuv aralaşgan |\n| toshbaqa | toşbaqa | eski yozuvdagi sh işlatilgan |\n\n> Öquvçi daftarida xatoning ostiga çizib, çetiga qoida raqamini yoziş öquvçini öz xatosini mustaqil tuzatişga örgatadi.\n\n> Belgisi tuşib qolgan harf mavjud sözni hosil qilsa (şahar — sahar), xatoni faqat gap mazmuniga qarab aniqlaş mumkin. Bunday juftlarni öquvçilarga alohida körsating.\n\n## Tekşiruv savollari\n\n- Imlo xatosini tahlil qiliş qanday bosqiçlardan iborat?\n- Talaffuzga ergaşiş natijasida qanday xatolar paydo böladi?\n- Qaysi xatolarni qöşimça qöşib tekşiriş mumkin?\n- Yangi alifboga ötişda qanday xato turlari paydo böladi?\n\n## Amaliy topşiriq\n\n2–4-sinf öquvçisining yozma işidan (yoki özingiz tuzgan 60–80 sözli matndan) imlo xatolarini toping, ularni «xato — töğri — qoida» jadvaliga yozing va eng köp uçragan xato turi böyiça qisqa takrorlaş maşqini tuzing. Yangi alifboga ötiş xatolarini (eski yozuv şakli, tuşib qolgan diakritik belgi) jadvalda alohida guruhga ajrating.\n\n## Köp uçraydigan xatolar\n\n- Xatoni tuzatib, sababini izohlamaslik.\n- Bir neçta qoidaga tegişli xatolarni bitta qoida bilan izohlaş.\n- Oğzaki talaffuzni yozuv namunasi deb örgatiş.\n- Eski yozuv şaklini faqat «xato» deb belgilab, harfning yangi şaklini (sh — ş, oʻ — ö) körsatmaslik.\n\n## Keyingi mavzu\n\nKeyingi bölimda söz maʼnosi bilan boğliq hodisalar — leksikologiya va frazeologiya örganiladi.",
+      "exercises": [
+        {
+          "code": "L-03-05-Q01",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Imlo xatosi bor sözlarni belgilang.",
+          "markup": "Ukam *kitop* *oʻqib* *maktabka* bordi",
+          "difficulty": 1,
+          "explanation": "Töğrisi: kitob (kitobi — b eşitiladi), öqib (yangi alifboda oʻ örniga ö), maktabga (b bilan tugagan sözga -ga qöşiladi)."
+        },
+        {
+          "code": "L-03-05-Q02",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi söz yangi alifboda töğri yozilgan?",
+          "options": [
+            "sheʼr",
+            "şeʼr",
+            "şerʼ",
+            "seʼr"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 1,
+          "explanation": "Töğrisi: şeʼr — [ş] tovuşi ş harfi bilan, tutuq belgisi e dan keyin. «Sheʼr» — eski yozuv şakli; «şerʼ» — tutuq notöğri joyda; «seʼr» — ş harfining belgisi tuşib qolgan."
+        },
+        {
+          "code": "L-03-05-Q03",
+          "audience": "practice",
+          "kind": "ordering",
+          "prompt": "Imlo xatosini tahlil qiliş bosqiçlarini mavzuda berilgan tartibda joylaştiring.",
+          "items": [
+            "Xatoni topiş",
+            "Töğri şaklini yoziş",
+            "Buzilgan qoidani aytiş",
+            "Tekşiriş usulini körsatiş"
+          ],
+          "difficulty": 1,
+          "explanation": "Avval xato topiladi, söng töğri şakli yoziladi, buzilgan qoida aytiladi va tekşiriş usuli körsatiladi."
+        },
+        {
+          "code": "L-03-05-Q04",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Xatoni buzilgan qoidaga moslang.",
+          "pairs": [
+            [
+              "ozot",
+              "söz oxiridagi jarangli undoş"
+            ],
+            [
+              "ketti",
+              "-di qöşimçasining yozilişi"
+            ],
+            [
+              "oğizi",
+              "tovuş tuşişi"
+            ],
+            [
+              "aka uka",
+              "juft söz çiziqça bilan yoziladi"
+            ],
+            [
+              "kicik",
+              "harfning diakritik belgisi tuşib qolgan"
+            ]
+          ],
+          "distractors": [
+            "boş harf qoidasi"
+          ],
+          "difficulty": 2,
+          "explanation": "Ozot → ozod, ketti → ketdi, oğizi → oğzi, aka uka → aka-uka, kicik → kiçik."
+        },
+        {
+          "code": "L-03-05-Q05",
+          "audience": "practice",
+          "kind": "text",
+          "prompt": "«Oğizim» sözining töğri şaklini yozing.",
+          "accepted": [
+            "oğzim"
+          ],
+          "difficulty": 2,
+          "explanation": "Oğiz söziga unli bilan boşlanadigan qöşimça qöşilganda ikkinçi böğindagi i tuşadi: oğzim. Ğ — bitta harf, belgisi bilan yoziladi."
+        },
+        {
+          "code": "L-03-05-Q06",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "Gapdagi xato sözlarni töğri şaklda yozing: «Biz qişloqga borib, ota onamizni koʻrdik.» Töğri şakllar: ___, ___, ___.",
+          "blanks": [
+            [
+              "qişloqqa"
+            ],
+            [
+              "ota-onamizni"
+            ],
+            [
+              "kördik"
+            ]
+          ],
+          "difficulty": 2,
+          "explanation": "Q bilan tugagan sözga -qa qöşiladi: qişloqqa. Juft söz çiziqça bilan yoziladi: ota-onamizni. «Koʻrdik» — eski yozuv şakli, yangi alifboda kördik."
+        },
+        {
+          "code": "L-03-05-Q07",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Faqat töğri yozilgan sözlardan tuzilgan qatorlarni belgilang.",
+          "options": [
+            "kitob, maʼno, ketdi",
+            "ozod, taʼlim, olib keldi",
+            "kitop, maʼno, ketdi",
+            "ota-ona, burni, maktabka",
+            "yuragi, sanʼat, ön beş",
+            "şahar, kiçik, oʻquvçi",
+            "töğri, işçi, şeʼr"
+          ],
+          "correct": [
+            0,
+            1,
+            4,
+            6
+          ],
+          "difficulty": 3,
+          "explanation": "Uçinçi qatorda «kitop» (kitob), törtinçi qatorda «maktabka» (maktabga), oltinçi qatorda «oʻquvçi» (öquvçi — eski va yangi yozuv aralaşgan) xato. Qolgan qatorlar töğri."
+        },
+        {
+          "code": "L-03-05-Q08",
+          "audience": "test",
+          "kind": "single",
+          "prompt": "«Heçkim kelmadi» gapidagi xato qaysi qoidaga tegişli?",
+          "options": [
+            "har, heç bilan kelgan birikmalar ajratib yoziladi",
+            "söz oxiridagi jarangli undoş",
+            "tutuq belgisi",
+            "boş harf qoidasi"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 2,
+          "explanation": "Töğrisi: «Heç kim kelmadi». Heç sözi bilan kelgan birikmalar ajratib yoziladi."
+        },
+        {
+          "code": "L-03-05-Q09",
+          "audience": "test",
+          "kind": "text",
+          "prompt": "Gapda neçta imlo xatosi bor? «Öğilim ertalab maktabka ketti.» Javobni raqam bilan yozing.",
+          "accepted": [
+            "3",
+            "uç"
+          ],
+          "difficulty": 3,
+          "explanation": "Uçta xato: öğilim → öğlim (tovuş tuşişi), maktabka → maktabga, ketti → ketdi."
+        }
+      ],
+      "test": {
+        "code": "L-03-05-T01",
+        "title": "Mavzu testi: Imlo xatolarini topiş va tuzatiş (umumlaştiruvçi mavzu)",
+        "description": "Mavzu böyiça qisqa test. Natija — platformadagi maşq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-03-05-Q01",
+          "L-03-05-Q02",
+          "L-03-05-Q03",
+          "L-03-05-Q04",
+          "L-03-05-Q05",
+          "L-03-05-Q06",
+          "L-03-05-Q07",
+          "L-03-05-Q08",
+          "L-03-05-Q09"
+        ]
+      }
+    }
+  ]
+}

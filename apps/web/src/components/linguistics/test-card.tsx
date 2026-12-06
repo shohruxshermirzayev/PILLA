@@ -6,7 +6,20 @@ import { StartTestButton } from "./tests";
 import { primaryButton } from "./ui";
 
 /** Sinov kartasi: maqsad, savollar soni, vaqt, oxirgi natija va boshlash / davom ettirish / qayta topshirish. */
-export async function TestCardView({ test, locale, headingLevel = 2, showScope = false }: { test: TestCard; locale: string; headingLevel?: 2 | 3; showScope?: boolean }) {
+export async function TestCardView({
+  test,
+  locale,
+  headingLevel = 2,
+  showScope = false,
+  sectionLabel,
+}: {
+  test: TestCard;
+  locale: string;
+  headingLevel?: 2 | 3;
+  showScope?: boolean;
+  /** Bo'lim nomi (katalogdan) — doira ko'rsatilganda. */
+  sectionLabel?: string;
+}) {
   const t = await getTranslations("Linguistics");
   const once = ONCE_PURPOSES.includes(test.purpose);
   const Heading = headingLevel === 2 ? "h2" : "h3";
@@ -16,7 +29,7 @@ export async function TestCardView({ test, locale, headingLevel = 2, showScope =
       <p className="mt-1 text-sm text-muted">
         {showScope && (
           <>
-            {test.lectureTitle ? t("tests.scopeTopic", { title: test.lectureTitle }) : test.section ? t("tests.scopeSection", { section: t(`sections.${test.section}`) }) : t("tests.scopes.general")}
+            {test.lectureTitle ? t("tests.scopeTopic", { title: test.lectureTitle }) : test.section ? t("tests.scopeSection", { section: sectionLabel ?? test.section }) : t("tests.scopes.general")}
             {" · "}
           </>
         )}

@@ -7,6 +7,7 @@ import ru from "../../messages/ru.json";
 import uzCyrl from "../../messages/uz-Cyrl.json";
 import uz from "../../messages/uz.json";
 import { TestAccounts } from "./support/accounts";
+import { SECTION_TITLES } from "./support/linguistics";
 import { expectNoAxeViolations, expectNoHorizontalScroll } from "./support/axe";
 import { moduleCardName } from "./support/modules";
 
@@ -77,7 +78,7 @@ test("Admin: ma'ruza va mashq tayyorlaydi (tekshiruv xatosi maydonda, kiritilgan
   await expect(admin).toHaveURL(/\/uz\/linguistics\/manage\/lectures\/[0-9a-f-]{36}\?created=1$/);
   await expect(admin.getByText(f.created)).toBeVisible();
   await admin.getByRole("button", { name: f.publish }).click();
-  await expect(admin.getByText(L.manage.status.published, { exact: true })).toBeVisible();
+  await expect(admin.getByText(L.manage.status.published, { exact: true }).filter({ visible: true })).toBeVisible();
   await expect(admin.getByText(f.readonly)).toBeVisible();
 
   // Mashq: avval «rasmiy ochiq material» manbasiz — xato, kiritilganlar joyida.
@@ -112,12 +113,12 @@ test("talaba: ma'ruzani o'qiydi; noto'g'ri javob — to'g'ri javob va izoh, xato
   const student = await signedIn(browser, studentName);
   await student.goto("/uz/linguistics");
   await expect(student.getByRole("heading", { level: 1, name: L.title })).toBeVisible();
-  const card = student.locator("main li").filter({ hasText: L.sections.phonetics });
+  const card = student.locator("main li").filter({ hasText: SECTION_TITLES.phonetics });
   await expect(card).toContainText(L.home.progress.replace("{mastered}", "0").replace("{published}", "1"));
   await expectNoAxeViolations(student);
 
-  await student.getByRole("link", { name: L.home.open.replace("{section}", L.sections.phonetics) }).click();
-  await expect(student.getByRole("heading", { level: 1, name: L.sections.phonetics })).toBeVisible();
+  await student.getByRole("link", { name: L.home.open.replace("{section}", SECTION_TITLES.phonetics) }).click();
+  await expect(student.getByRole("heading", { level: 1, name: SECTION_TITLES.phonetics })).toBeVisible();
   // Izoh javobdan oldin sahifada yo'q (faqat javobdan keyin serverdan keladi).
   expect(await student.content()).not.toContain("FAQAT-SINOV izohi");
   await student.getByRole("link", { name: lectureTitle() }).click();
@@ -148,7 +149,7 @@ test("talaba: ma'ruzani o'qiydi; noto'g'ri javob — to'g'ri javob va izoh, xato
   await student.goto("/uz/linguistics/mistakes");
   await expect(student.getByText(L.mistakes.empty)).toBeVisible();
   await student.goto("/uz/linguistics");
-  await expect(student.locator("main li").filter({ hasText: L.sections.phonetics })).toContainText(L.home.progress.replace("{mastered}", "1").replace("{published}", "1"));
+  await expect(student.locator("main li").filter({ hasText: SECTION_TITLES.phonetics })).toContainText(L.home.progress.replace("{mastered}", "1").replace("{published}", "1"));
   // Talaba boshqaruvga kirmaydi.
   await student.goto("/uz/linguistics/manage");
   await expect(student.getByRole("heading", { level: 1, name: uz.NotFound.title })).toBeVisible();
@@ -322,14 +323,17 @@ test("L-2, Admin: belgili ma'ruza (jadval, algoritm, ishlangan misol), moslashti
   await expect(admin.getByText(tf.readonly).filter({ visible: true })).toBeVisible();
   await admin.goto("/uz/linguistics/manage");
   await expect(admin.locator("main li").filter({ hasText: diagTitle() })).toContainText(T.purposes.diagnostic);
-  await expect(admin.getByRole("link", { name: new RegExp(escape(testOnlyPrompt())) })).toContainText(f.audiences.test);
+  // Mashq qatori: matni oddiy matn, ochish — alohida «Tahrirlash» tugmasi (eng ichki ro'yxat elementi).
+  const testOnlyRow = admin.getByRole("listitem").filter({ has: admin.getByRole("link", { name: new RegExp(escape(testOnlyPrompt())) }) }).filter({ hasNot: admin.getByRole("listitem") });
+  await expect(testOnlyRow).toContainText(f.audiences.test);
+  await expect(testOnlyRow.getByRole("link")).toHaveText(L.open.edit);
 });
 
 test("L-2, talaba: moslashtirish mashqi; «faqat sinov» savoli bo'limda yo'q; vaqtli sinov — avtomatik saqlash, ochiq sinovdagi mashq bloklanadi, natija va izohlar", async ({ browser }) => {
   test.setTimeout(120_000);
   const student = await signedIn(browser, studentName);
   await student.goto("/uz/linguistics/phonetics");
-  await expect(student.getByRole("heading", { level: 1, name: L.sections.phonetics })).toBeVisible();
+  await expect(student.getByRole("heading", { level: 1, name: SECTION_TITLES.phonetics })).toBeVisible();
   expect(await student.content()).not.toContain(testOnlyPrompt());
   const matching = exerciseCard(student, matchPrompt());
   await expect(matching.getByText(L.exercise.matchHint)).toBeVisible();
@@ -388,7 +392,7 @@ test("L-2, talaba: moslashtirish mashqi; «faqat sinov» savoli bo'limda yo'q; v
   await expect(student.getByText(MATCH_EXPLANATION)).toBeVisible();
   await expect(exerciseCard(student, testOnlyPrompt())).toContainText(T.unanswered);
   await expect(exerciseCard(student, testOnlyPrompt())).toContainText(L.exercise.correctAnswer.replace("{answer}", "b"));
-  await expect(student.getByText(T.recommend.replace("{sections}", L.sections.phonetics))).toBeVisible();
+  await expect(student.getByText(T.recommend.replace("{sections}", SECTION_TITLES.phonetics))).toBeVisible();
   await expectNoAxeViolations(student);
 
   // Dastlabki sinov — bir marta.
@@ -604,7 +608,7 @@ test("L-3, talaba: «Boshlash/Davom ettirish», mavzu sahifasi (maqsad, manba), 
   // Birinchi o'rganilmagan mavzu — o'quv tartibida birinchisi («Alifbo va yozuv» birinchi bo'lim).
   await expect(student.getByText(topicTitle())).toBeVisible();
   await expect(student.getByRole("link", { name: L.home.startTopic.replace("{title}", topicTitle()) })).toBeVisible();
-  await expect(student.locator("main li").filter({ hasText: L.sections.alphabet })).toContainText(L.home.topics.replace("{done}", "0").replace("{total}", "2"));
+  await expect(student.locator("main li").filter({ hasText: SECTION_TITLES.alphabet })).toContainText(L.home.topics.replace("{done}", "0").replace("{total}", "2"));
   await expectNoAxeViolations(student);
   await student.getByRole("link", { name: L.home.startTopic.replace("{title}", topicTitle()) }).click();
 
@@ -677,7 +681,7 @@ test("L-3, talaba: «Boshlash/Davom ettirish», mavzu sahifasi (maqsad, manba), 
   // Bosh sahifa: endi «Davom ettirish» — keyingi mavzu; bo'lim kartasida 1/2.
   await student.goto("/uz/linguistics");
   await expect(student.getByRole("link", { name: L.home.continueTopic.replace("{title}", topic2Title()) })).toBeVisible();
-  await expect(student.locator("main li").filter({ hasText: L.sections.alphabet })).toContainText(L.home.topics.replace("{done}", "1").replace("{total}", "2"));
+  await expect(student.locator("main li").filter({ hasText: SECTION_TITLES.alphabet })).toContainText(L.home.topics.replace("{done}", "1").replace("{total}", "2"));
   // Bo'lim sahifasi: mavzular holati bilan; sinovlar sahifasida mavzu testlari guruhi.
   await student.goto("/uz/linguistics/alphabet");
   const doneTopic = student.locator("main ol > li").filter({ hasText: topicTitle() });
@@ -913,4 +917,143 @@ test("kontent paketi: importer qoralama yaratadi (idempotent, nashr qilmaydi), A
   await expectNoAxeViolations(student);
   await student.setViewportSize({ width: 360, height: 780 });
   await expectNoHorizontalScroll(student);
+});
+
+/** Bosilgandan keyin sahifa o'zgarmaganini tekshiradi (mijoz tomonidagi o'tish ham sekin bo'lishi mumkin — biroz kutiladi). */
+async function expectStays(page: Page, url: RegExp) {
+  await page.waitForTimeout(700);
+  await expect(page).toHaveURL(url);
+}
+
+/** Element ichidagi nuqtani (chetidan `inset` px) bosadi va o'sha nuqtada havola yo'qligini tasdiqlaydi. */
+async function clickBlank(page: Page, target: ReturnType<Page["locator"]>, at: "top-left" | "top-right" | "right-middle", inset = 14) {
+  await target.scrollIntoViewIfNeeded();
+  const box = (await target.boundingBox())!;
+  const x = at === "top-left" ? box.x + inset : box.x + box.width - inset;
+  const y = at === "right-middle" ? box.y + box.height / 2 : box.y + inset;
+  const hit = await page.evaluate(([px, py]) => document.elementFromPoint(px!, py!)?.closest("a, button")?.outerHTML ?? null, [x, y]);
+  expect(hit, `${at}: bu nuqtada havola yoki tugma bo'lmasligi kerak`).toBeNull();
+  await page.mouse.click(x, y);
+}
+
+test("L navigatsiyasi: bo'lim va mavzu nomi, matn va bo'sh joy bosilganda sahifa ochilmaydi — faqat chegarali tugma (Tab/Enter, 1920–360 px)", async ({ browser }) => {
+  test.setTimeout(240_000);
+  const pack = JSON.parse(readFileSync(path.join(__dirname, "../../../../content/linguistics/L-01.json"), "utf8")) as { topics: { code: string; title: string; objective: string }[] };
+  const topic = pack.topics[0]!;
+  const [lecture] = await accounts.query<{ id: string; section: string }>("select id::text, section from public.lg_lectures where code = $1", [topic.code]);
+  expect(lecture!.section).toBe("alphabet");
+  const student = await signedIn(browser, studentName);
+  const home = /\/uz\/linguistics$/;
+  const sectionUrl = /\/uz\/linguistics\/alphabet$/;
+
+  // 1) Bosh sahifa: barcha 11 bo'lim — nom oddiy sarlavha, kartochkada bitta havola: «Bo'limni ochish» tugmasi.
+  await student.goto("/uz/linguistics");
+  const cards = student.locator("main ul > li.card");
+  await expect(cards).toHaveCount(Object.keys(SECTION_TITLES).length);
+  for (const [index, section] of (Object.keys(SECTION_TITLES) as (keyof typeof SECTION_TITLES)[]).entries()) {
+    const card = cards.nth(index);
+    const name = SECTION_TITLES[section];
+    await expect(card.getByRole("heading", { level: 2, name, exact: true })).toBeVisible();
+    await expect(card.getByRole("heading").getByRole("link")).toHaveCount(0);
+    await expect(card.getByRole("link")).toHaveCount(1);
+    await expect(card.getByRole("link")).toHaveAccessibleName(L.home.open.replace("{section}", name));
+    await expect(card.getByRole("link")).toHaveText(L.open.section);
+  }
+  const alphabet = cards.filter({ has: student.getByRole("heading", { name: SECTION_TITLES.alphabet, exact: true }) });
+  await alphabet.getByRole("heading").click();
+  await expectStays(student, home);
+  await alphabet.getByText(L.home.topics.split(":")[0]!).click();
+  await expectStays(student, home);
+  for (const at of ["top-left", "top-right", "right-middle"] as const) {
+    await clickBlank(student, alphabet, at);
+    await expectStays(student, home);
+  }
+  // Tugma: chegarasi ko'rinadi, kursor — ko'rsatkich, balandligi ≥ 44 px.
+  const sectionButton = alphabet.getByRole("link");
+  const style = await sectionButton.evaluate((element) => {
+    const css = getComputedStyle(element);
+    return { border: css.borderTopStyle, width: parseFloat(css.borderTopWidth), cursor: css.cursor, height: element.getBoundingClientRect().height };
+  });
+  expect(style).toMatchObject({ border: "solid", cursor: "pointer" });
+  expect(style.width).toBeGreaterThanOrEqual(1);
+  expect(style.height).toBeGreaterThanOrEqual(44);
+  await expectNoAxeViolations(student);
+  await sectionButton.click();
+  await expect(student).toHaveURL(sectionUrl);
+
+  // 2) «Alifbo va yozuv» bo'limi: mavzu nomi, maqsadi, holati va bo'sh joy — sahifa ochilmaydi; faqat «Mavzuni ochish».
+  await expect(student.getByRole("heading", { level: 1, name: SECTION_TITLES.alphabet })).toBeVisible();
+  const topicCard = student.locator("main ol > li").filter({ hasText: topic.title });
+  await expect(topicCard.getByRole("heading", { level: 3, name: topic.title })).toBeVisible();
+  await expect(topicCard.getByRole("link")).toHaveCount(1);
+  const topicButton = topicCard.getByRole("link", { name: L.open.topicNamed.replace("{title}", topic.title) });
+  await expect(topicButton).toHaveText(L.open.topic);
+  await topicCard.getByRole("heading").click();
+  await expectStays(student, sectionUrl);
+  await topicCard.getByText(topic.objective).click();
+  await expectStays(student, sectionUrl);
+  await topicCard.getByText(new RegExp(`^(${escape(L.topic.statusTodo)}|${escape(L.topic.statusDone)})$`)).click();
+  await expectStays(student, sectionUrl);
+  for (const at of ["top-left", "top-right"] as const) {
+    await clickBlank(student, topicCard, at);
+    await expectStays(student, sectionUrl);
+  }
+  await expectNoAxeViolations(student);
+
+  // 3) Klaviatura: «Bo'limlar» tugmasidan Tab bilan «Mavzuni ochish»ga yetiladi (nom va matn fokuslanmaydi), fokus halqasi
+  // ko'rinadi, Enter mavzuni ochadi.
+  // «Bo'limlar» nomli havola bo'lim menyusida ham bor — bu yerda sahifadagi chegarali «orqaga» tugmasi.
+  const back = student.getByRole("main").locator('a.btn[href="/uz/linguistics"]');
+  await expect(back).toHaveAccessibleName(L.section.back);
+  await back.focus();
+  const focusable: string[] = [];
+  for (let step = 0; step < 6; step += 1) {
+    await student.keyboard.press("Tab");
+    const label = await student.evaluate(() => document.activeElement?.getAttribute("aria-label") ?? document.activeElement?.textContent?.trim() ?? "");
+    focusable.push(label);
+    if (label === L.open.topicNamed.replace("{title}", topic.title)) break;
+  }
+  expect(focusable.at(-1)).toBe(L.open.topicNamed.replace("{title}", topic.title));
+  expect(focusable).not.toContain(topic.title);
+  expect(await topicButton.evaluate((element) => getComputedStyle(element).outlineStyle)).not.toBe("none");
+  await student.keyboard.press("Enter");
+  await expect(student).toHaveURL(new RegExp(`/uz/linguistics/lectures/${lecture!.id}$`));
+  await expect(student.getByRole("heading", { level: 1, name: topic.title })).toBeVisible();
+  // Mavzu sahifasidan bo'limga — chegarali «orqaga» tugmasi.
+  await student.getByRole("link", { name: SECTION_TITLES.alphabet, exact: true }).click();
+  await expect(student).toHaveURL(sectionUrl);
+
+  // 4) Ekran kengliklari: gorizontal aylantirish yo'q, tugmalar ko'rinadi va ekranga sig'adi; tugma bosilganda ochiladi.
+  for (const width of [1920, 1440, 1024, 768, 390, 360]) {
+    await student.setViewportSize({ width, height: 900 });
+    await student.goto("/uz/linguistics");
+    await expectNoHorizontalScroll(student);
+    const button = alphabet.getByRole("link");
+    await button.scrollIntoViewIfNeeded();
+    const box = (await button.boundingBox())!;
+    expect(box.x, `${width}px`).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width, `${width}px`).toBeLessThanOrEqual(width);
+    expect(box.height, `${width}px`).toBeGreaterThanOrEqual(44);
+    await alphabet.getByRole("heading").click();
+    await expectStays(student, home);
+    await button.click();
+    await expect(student).toHaveURL(sectionUrl);
+    await expectNoHorizontalScroll(student);
+    await topicCard.getByRole("heading").click();
+    await expectStays(student, sectionUrl);
+    const open = (await topicButton.boundingBox())!;
+    expect(open.x + open.width, `${width}px`).toBeLessThanOrEqual(width);
+    expect(open.height, `${width}px`).toBeGreaterThanOrEqual(44);
+  }
+  await topicButton.click();
+  await expect(student).toHaveURL(new RegExp(`/uz/linguistics/lectures/${lecture!.id}$`));
+
+  // 5) Kontent boshqaruvi (Admin): mavzu nomi oddiy matn, ochish — «Tahrirlash» tugmasi.
+  const admin = await signedIn(browser, adminName);
+  await admin.goto("/uz/linguistics/manage");
+  const row = admin.getByRole("listitem").filter({ has: admin.getByRole("link", { name: L.open.editNamed.replace("{title}", topic.title) }) }).first();
+  await row.getByText(topic.title).click();
+  await expectStays(admin, /\/uz\/linguistics\/manage$/);
+  await row.getByRole("link", { name: L.open.editNamed.replace("{title}", topic.title) }).click();
+  await expect(admin).toHaveURL(new RegExp(`/uz/linguistics/manage/lectures/${lecture!.id}$`));
 });

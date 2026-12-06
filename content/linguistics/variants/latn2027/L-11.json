@@ -1,0 +1,324 @@
+{
+  "section": "methodology",
+  "number": "11",
+  "script": "latn2027",
+  "origin": "manual",
+  "note": "AI qoralama (source_type: ai). Yangi özbek lotin alifbosi varianti (latn2027), qisman paket: faqat yozuvga boğliq mavzular. Ekspert tekşiruvi va Admin tasdiğisiz naşr qilinmaydi; importer faqat qoralama yaratadi.",
+  "topics": [
+    {
+      "code": "L-11-02",
+      "position": 2,
+      "title": "Savod örgatiş davrlari: tayyorgarlik, alifbe va alifbedan keyingi davr",
+      "objective": "Talaba savod örgatişning uç davri vazifalarini farqlaydi, har bir davr uçun mos maşq tanlay oladi va alifbe davrida yangi alifbodagi Ğ, Ş, Ç, Ö harflarini örgatişni rejalaştira oladi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "Maqomi: yangi alifbo 2027-yil 22-apreldan kuçga kiradi; yangi imlo qoidalari hali rasmiy eʼlon qilinmagan. Bu material AI qoralamasi — ekspert tekşiruvidan ötişi kerak.\n\n## Kiriş\n\nOldingi mavzuda tovuş tahlili va sintezi körib çiqildi. Savod örgatiş 1-sinfda bir neçta davrga bölib olib boriladi; har bir davrning öz vazifasi va maşq turlari bor. Yangi alifboda tört harf diakritik belgi bilan yoziladi, şuning uçun alifbe davrida ularni örgatişga alohida eʼtibor kerak.\n\n## Nazariya\n\nTayyorgarlik (alifbegaça) davri — öquvçilarni nutq, gap, söz, böğin va tovuş tuşunçalari bilan amaliy taniştiriş, tovuş tahliliga örgatiş, qölni yozuvga tayyorlaş (töğri ötiriş, ruçka uşlaş, çiziq va harf elementlarini yoziş). Bu davrda bolalar nutqi va tayyorgarlik darajasi ham aniqlanadi.\n\nAlifbe (asosiy) davri — tovuş va harflar bilan tanişiş, böğinlab va sözlab öqiş, harflarni yoziş va ularni böğin hamda sözda ulab yoziş.\n\nAlifbedan keyingi davr — öqiş va yoziş malakasini mustahkamlaş, kiçik matnlar ustida işlaş, öquvçilarni ona tili va öqiş darslariga tayyorlaş.\n\nYangi alifbo 28 harf va tutuq belgisidan (ʼ) iborat: A B D E F G Ğ H I J K L M N O Ö P Q R S Ş Ç T U V X Y Z. Ulardan törttasi diakritik (qöşimça) belgili harflar:\n\n| Harf | Tovuş | Belgi | Belgining joyi | Misol |\n|---|---|---|---|---|\n| Ğ ğ | [ğ] | yoyça (breve) | harf ustida | toğ, ğoz |\n| Ş ş | [ş] | ilmoqça (sedil) | harf ostida | toş, şox |\n| Ç ç | [ç] | ilmoqça (sedil) | harf ostida | çöl, uç |\n| Ö ö | [ö] | ikki nuqta (umlaut) | harf ustida | öt, köl |\n\nBu harflarning rasmiy nomlari hali eʼlon qilinmagan, şuning uçun bu materialda harf tovuşi bilan ataladi («ş harfi»). Belgilarning özbekça nomlari (yoyça, ilmoqça, ikki nuqta) — tavsifiy atamalar, rasmiy nom emas.\n\nAlifbe davrida bu harflarni örgatişda:\n\n1. Avval tovuş: [ş] tovuşini sözdan eşitib ajratiş (toş, şox), keyin harf bilan taniştiriş.\n2. Harfni yaxlit körsatiş: s va ilmoqça birga — bitta harf ş. Belgi bezak emas, harfning qismi.\n3. Taqqoslaş: belgisiz va belgili harf sözni özgartiradi: toş — tos, öt — ot.\n4. Ç harfi uçun: alifboda alohida C harfi yöq, şuning uçun Ç ni boşqa harfdan «yasalgan» deb emas, yaxlit harf sifatida örgatgan maʼqul.\n\nYangi alifboda ng alohida birlik emas: tong, ming sözlarida u n va g harflari bilan yoziladi. Ng ni alifbe davrining qaysi bosqiçida va qanday örgatiş — rasmiy dastur va qoida kutilmoqda. Harflarni qaysi tartibda örgatiş darslik va dastur bilan belgilanadi; yangi alifbo uçun bu tartibni ekspert tasdiqlaşi kerak.\n\n## Qoidalar va misollar\n\n| Davr | Asosiy vazifa | Maşq namunasi |\n|---|---|---|\n| Tayyorgarlik | gap, söz, böğin, tovuşni ajratiş; qölni yozuvga tayyorlaş | gapni sözlarga ajratiş, harf elementlarini yoziş |\n| Alifbe | harflarni örganiş, öqiş va yoziş | yangi harf qatnaşgan böğin va sözlarni öqiş; ş — s, ö — o kabi harflarni taqqoslaş |\n| Alifbedan keyingi | öqiş va yozişni mustahkamlaş | kiçik matnni öqib, savollarga javob beriş |\n\n> Tayyorgarlik davri maşqi: «Ona» sözini böğinlarga ajrating (o-na), birinçi tovuşni ayting (o). Harf hali yozilmaydi — tovuş eşitib ajratiladi.\n\n> Alifbe davri maşqi: «toş» va «tos» sözlarini öqing va har birini mos rasm bilan boğlang. Ş harfidagi belgi tuşib qolsa, boşqa söz hosil böladi.\n\n## Tekşiruv savollari\n\n- Tayyorgarlik davrida nima uçun harf örgatilmaydi?\n- Alifbe davrining asosiy vazifasi nima?\n- Ğ, Ş, Ç, Ö harflarini örgatişda qanday taqqoslaş maşqlari foydali?\n- Alifbedan keyingi davr keyingi darslarga qanday tayyorlaydi?\n\n## Amaliy topşiriq\n\nHar bir davr uçun bittadan 5 daqiqalik maşq tuzing. Alifbe davri maşqi ğ, ş, ç yoki ö harflaridan birini örgatişga bağişlansin. Maşq qaysi davrga tegişli ekanini va qanday könikmani rivojlantirişini qisqa izohlang.\n\n## Köp uçraydigan xatolar\n\n- Tayyorgarlik davrini qisqartirib, tovuş tahliliga tayyor bölmagan bolalarga harf örgatişni boşlaş.\n- Alifbe davrida faqat öqişga eʼtibor berib, yozuvni orqada qoldiriş.\n- Diakritik belgini harfdan alohida «bezak» deb tuşuntiriş: ş, ç, ö, ğ — belgisi bilan birga bitta harf.\n- Alifbedan keyingi davrda yangi harf örgatişni davom ettiriş örniga mustahkamlaş işini eʼtiborsiz qoldiriş.\n\n## Keyingi mavzu\n\nKeyingi mavzuda öqiş texnikasi va ifodali öqiş örganiladi.",
+      "exercises": [
+        {
+          "code": "L-11-02-Q01",
+          "audience": "practice",
+          "kind": "ordering",
+          "prompt": "Savod örgatiş davrlarini tartib bilan joylaştiring.",
+          "items": [
+            "Tayyorgarlik (alifbegaça) davri",
+            "Alifbe davri",
+            "Alifbedan keyingi davr"
+          ],
+          "difficulty": 1,
+          "explanation": "Avval tayyorgarlik (alifbegaça) davri, söng alifbe davri, oxirida alifbedan keyingi davr keladi."
+        },
+        {
+          "code": "L-11-02-Q02",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Harf elementlarini (tayoqça, ilmoq, oval) yoziş asosan qaysi davrda boşlanadi?",
+          "options": [
+            "tayyorgarlik davri",
+            "alifbe davri",
+            "alifbedan keyingi davr",
+            "2-sinfda"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 1,
+          "explanation": "Qölni yozuvga tayyorlaş, çiziq va harf elementlarini yoziş tayyorgarlik davrining vazifasi."
+        },
+        {
+          "code": "L-11-02-Q03",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Maşqni u asosan qöllanadigan davrga moslang.",
+          "pairs": [
+            [
+              "Gapni sözlarga, sözni böğinlarga ajratiş; harf elementlarini yoziş",
+              "tayyorgarlik davri"
+            ],
+            [
+              "Ş harfi bilan tanişib, u qatnaşgan böğinlarni öqiş",
+              "alifbe davri"
+            ],
+            [
+              "Kiçik matnni mustaqil öqib, mazmuni böyiça savollarga javob beriş",
+              "alifbedan keyingi davr"
+            ]
+          ],
+          "difficulty": 2,
+          "explanation": "Gapni sözga, sözni böğinga ajratiş va harf elementlari — tayyorgarlik; yangi harf (masalan, ş) — alifbe; matn bilan işlaş — alifbedan keyingi davr."
+        },
+        {
+          "code": "L-11-02-Q04",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Alifbe davrining asosiy vazifasi qaysi?",
+          "options": [
+            "Harflarni örganiş, böğinlab öqiş va yozişga örgatiş",
+            "Inşo yozişga örgatiş",
+            "Söz turkumlarini örganiş",
+            "Faqat oğzaki nutqni östiriş"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 2,
+          "explanation": "Alifbe davrida tovuş va harflar örganiladi, böğinlab öqiş va harflarni yoziş şakllantiriladi."
+        },
+        {
+          "code": "L-11-02-Q05",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Tayyorgarlik davri vazifalarini tanlang.",
+          "options": [
+            "Gap, söz, böğin, tovuş tuşunçalari bilan taniştiriş",
+            "Qölni yozuvga tayyorlaş",
+            "Qöşma gaplarni tahlil qiliş",
+            "Öquvçilar nutqi va tayyorgarlik darajasini aniqlaş"
+          ],
+          "correct": [
+            0,
+            1,
+            3
+          ],
+          "difficulty": 2,
+          "explanation": "Tayyorgarlik davrida asosiy tuşunçalar bilan taniştiriş, qölni yozuvga tayyorlaş va bolalar tayyorgarligini aniqlaş amalga oşiriladi. Qöşma gap tahlili bu davrga xos emas."
+        },
+        {
+          "code": "L-11-02-Q06",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "Böş joylarni töldiring: Savod örgatişda butunni qismlarga ajratiş ___, qismlardan butun tuziş ___ deyiladi.",
+          "blanks": [
+            [
+              "tahlil",
+              "analiz"
+            ],
+            [
+              "sintez"
+            ]
+          ],
+          "difficulty": 2,
+          "explanation": "Butunni qismlarga ajratiş — tahlil (analiz), qismlardan butun tuziş — sintez."
+        },
+        {
+          "code": "L-11-02-Q07",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Böğin tahlili uçun berilgan sözlardan ikki böğinli sözlarni belgilang.",
+          "markup": "*ona* şox *qöşiq* kitobxon *bola*",
+          "difficulty": 2,
+          "explanation": "O-na, qö-şiq, bo-la — ikki böğin; şox — bir böğin; ki-tob-xon — uç böğin. Böğinlar soni unlilar soniga teng."
+        },
+        {
+          "code": "L-11-02-Q08",
+          "audience": "practice",
+          "kind": "text",
+          "prompt": "Savod örgatişning birinçi davri yana qanday nomlanadi? (bir söz, «...gaça» şaklida)",
+          "accepted": [
+            "alifbegaça",
+            "alifbegaça davr",
+            "alifbegaça davri"
+          ],
+          "difficulty": 3,
+          "explanation": "Tayyorgarlik davri harflar örganilişidan oldin keladi, şuning uçun alifbegaça davr deb ham ataladi."
+        }
+      ],
+      "test": {
+        "code": "L-11-02-T01",
+        "title": "Mavzu testi: Savod örgatiş davrlari: tayyorgarlik, alifbe va alifbedan keyingi davr",
+        "description": "Mavzu böyiça qisqa test. Natija — platformadagi maşq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-11-02-Q01",
+          "L-11-02-Q02",
+          "L-11-02-Q03",
+          "L-11-02-Q04",
+          "L-11-02-Q05",
+          "L-11-02-Q06",
+          "L-11-02-Q07",
+          "L-11-02-Q08"
+        ]
+      }
+    },
+    {
+      "code": "L-11-04",
+      "position": 4,
+      "title": "Yozuv malakasi, husnixat va diktant turlari",
+      "objective": "Talaba yozuvning gigiyenik talablarini va husnixat işini tuşuntiradi, yangi alifbodagi Ğ, Ş, Ç, Ö harflarini qöl bilan yozişni örgatişni rejalaştiradi, yozma iş turlarini (köçirib yoziş, diktant) maqsadiga köra tanlay oladi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "Maqomi: yangi alifbo 2027-yil 22-apreldan kuçga kiradi; yangi imlo qoidalari hali rasmiy eʼlon qilinmagan. Bu material AI qoralamasi — ekspert tekşiruvidan ötişi kerak.\n\n## Kiriş\n\nYozuv malakasining ikki tomoni bor: grafik tomoni (harflarni töğri va çiroyli yoziş) va imlo tomoni (sözlarni töğri yoziş). Boşlanğiç sinf öqituvçisi ikkalasini birga rivojlantiradi. Yangi alifboda diakritik belgili harflar bölgani uçun grafik tomonga yangi talab qöşiladi: belgini töğri şaklda va töğri joyga qöyiş.\n\n## Nazariya\n\nYozişning gigiyenik talablari: gavda tik, kökrak stolga tegmaydi, ikki oyoq polga tiraladi; daftar qiya qöyiladi; ruçka boş, körsatkiç va örta barmoq bilan uşlanadi (örta barmoq tayanç böladi); önaqay öquvçi uçun yoruğlik çap tomondan tuşadi.\n\nHusnixat — harflarni töğri şaklda, bir xil qiyalik va ölçamda yoziş hamda ularni töğri ulaş. Harflar elementlardan (tayoqça, ilmoqli tayoqça, oval) tuziladi.\n\nDiakritik belgili harflarni qöl bilan yoziş. Yangi harflarning rasmiy yozma (qöl yozuvi) namunalari bu materialda keltirilmagan; quyidagi tavsiyalar umumiy husnixat tamoyillariga asoslangan va ekspert tekşiruvini talab qiladi.\n\n| Harf | Qanday yoziladi | Uçraydigan xato |\n|---|---|---|\n| Ö ö | o (O) yoziladi, ustiga yonma-yon ikkita nuqta qöyiladi | nuqtalar bitta çiziqqa aylanadi yoki bitta nuqta qoladi |\n| Ğ ğ | g (G) yoziladi, ustiga uçlari yuqoriga qaragan kiçik yoyça qöyiladi | yoyça örniga nuqta, tekis çiziqça yoki «v» şaklidagi burçak |\n| Ş ş | s (S) yoziladi, pastki qismiga kiçik ilmoqça (dumça) qöşiladi | ilmoqça tuşib qoladi yoki harfdan ajralib vergulga öxşaydi |\n| Ç ç | c şaklidagi harf yoziladi, pastki qismiga ilmoqça qöşiladi | ilmoqça tuşib qoladi; alifboda C harfi yöqligini unutiş |\n\nBelgi qaçon qöyiladi? i harfining nuqtasi kabi, ö nuqtalari va ğ yoyçasini harf (yoki söz) ulab yozib bölingaç qöyiş tavsiya etiladi. Ş va ç dagi ilmoqçani harfning davomi sifatida yoziş mumkin. Bu — tavsiya; rasmiy yozma harf namunalari çiqqaç ularga moslaş kerak.\n\nYozma iş turlari: köçirib yoziş (yozma yoki bosma matndan) va diktantlar. Diktant turlari:\n\n- Köriş diktanti — matn avval körib, tahlil qilinadi, söng körsatmasdan yozdiriladi.\n- Ogohlantiruvçi diktant — qiyin sözlar imlosi yozişdan oldin tahlil qilinadi.\n- Izohli diktant — yozilgan sözlar imlosi qoida asosida tuşuntiriladi.\n- Tanlab diktant — matndan faqat maʼlum qoidaga oid sözlar yoziladi.\n- Xotira diktanti — yod olingan matn kitobga qaramasdan yoziladi.\n- Nazorat diktanti — bilimni tekşiriş uçun mustaqil yoziladi.\n\n## Qoidalar va misollar\n\n1. Harf namunasini körsatiş va uning elementlarini tahlil qiliş.\n2. Öqituvçining doskada harfni yozib körsatişi.\n3. Öquvçilarning harfni havoda yoki qoralamada maşq qilişi.\n4. Harfni daftarga yoziş va böğin, söz tarkibida ulab yoziş.\n\nDiakritik belgili harfda 1-bosqiçda asos şakl va belgi alohida tahlil qilinadi (s + ilmoqça), 4-bosqiçda esa ular bitta harf sifatida yoziladi (ş).\n\n> Tanlab diktant: «Örik gulladi. Boğ köm-kök böldi.» matnidan faqat «ö» harfi qatnaşgan sözlar yoziladi: örik, köm-kök, böldi.\n\n> Taqqoslaş maşqi: «toş — tos», «öt — ot» juftlarini yozdiriş. Belgi tuşib qolsa söz boşqa maʼnoni bildiradi, şuning uçun yozib bölgaç belgilarni tekşiriş odatini şakllantiring.\n\n## Tekşiruv savollari\n\n- Yozişning qaysi gigiyenik talablarini bilasiz?\n- Ğ, Ş, Ç, Ö harflaridagi belgilar qayerga va qanday qöyiladi?\n- Köriş diktanti va ogohlantiruvçi diktant qanday farqlanadi?\n- Qaysi diktant öquvçi bilimini tekşiriş uçun ötkaziladi?\n\n## Amaliy topşiriq\n\nBitta imlo qoidasi (masalan, söz oxiridagi jarangli undoş yoki ş harfining yozilişi) böyiça ikki xil diktant matni tuzing: köriş diktanti va tanlab diktant. Har biri uçun ötkaziş bosqiçlarini yozing. Qöşimça: Ğ, Ş, Ç, Ö harflaridan biri uçun 5 daqiqalik husnixat maşqi rejasini tuzing.\n\n## Köp uçraydigan xatolar\n\n- Yozişdan oldin ötiriş va ruçka uşlaşni tekşirmaslik.\n- Husnixat işini faqat köçirib yozişga aylantirib, harf elementlari tahlilini taşlab ketiş.\n- Diakritik belgini tuşirib qoldiriş: «toş» örniga «tos», «öt» örniga «ot».\n- Ğ ustidagi yoyçani nuqta yoki «v» şaklidagi belgi bilan almaştiriş.\n- Qoida hali mustahkamlanmagan bölsa ham darhol nazorat diktanti ötkaziş.\n\n## Keyingi mavzu\n\nKeyingi mavzuda grammatika-imlo örgatiş, nutq östiriş va öquvçi natijalarini baholaş örganiladi.",
+      "exercises": [
+        {
+          "code": "L-11-04-Q01",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Ruçka qaysi barmoqlar bilan uşlanadi?",
+          "options": [
+            "boş, körsatkiç va örta barmoq",
+            "faqat boş barmoq va kaft",
+            "tört barmoq",
+            "körsatkiç va nomsiz barmoq"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 1,
+          "explanation": "Ruçka boş, körsatkiç va örta barmoq bilan uşlanadi; örta barmoq tayanç vazifasini bajaradi."
+        },
+        {
+          "code": "L-11-04-Q02",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Yozişning gigiyenik talablarini tanlang.",
+          "options": [
+            "Gavda tik, kökrak stolga tegmaydi",
+            "Ikki oyoq polga tiraladi",
+            "Önaqay öquvçi uçun yoruğlik çap tomondan tuşadi",
+            "Daftar közga imkon qadar yaqin tutiladi"
+          ],
+          "correct": [
+            0,
+            1,
+            2
+          ],
+          "difficulty": 2,
+          "explanation": "Gavda tik, oyoqlar polda, yoruğlik önaqay bola uçun çapdan tuşişi kerak. Daftarni közga juda yaqin tutiş körişga zarar."
+        },
+        {
+          "code": "L-11-04-Q03",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Harflarni töğri şaklda, bir xil qiyalik va ölçamda çiroyli yoziş nima deyiladi?",
+          "options": [
+            "husnixat",
+            "imlo",
+            "diktant",
+            "bayon"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 1,
+          "explanation": "Bu — husnixat. Imlo sözni töğri yozişga, diktant va bayon yozma iş turlariga tegişli."
+        },
+        {
+          "code": "L-11-04-Q04",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Diktant turini uning tavsifiga moslang.",
+          "pairs": [
+            [
+              "köriş diktanti",
+              "Matn avval körib, tahlil qilinadi, söng körsatmasdan yozdiriladi"
+            ],
+            [
+              "izohli diktant",
+              "Yozilgan sözlar imlosi qoida asosida tuşuntiriladi"
+            ],
+            [
+              "tanlab diktant",
+              "Matndan faqat maʼlum qoidaga oid sözlar yoziladi"
+            ],
+            [
+              "nazorat diktanti",
+              "Öquvçilar bilimini tekşiriş uçun mustaqil yoziladi"
+            ]
+          ],
+          "distractors": [
+            "Matn namunadan köçirib yoziladi"
+          ],
+          "difficulty": 2,
+          "explanation": "Köriş diktanti — avval körib tahlil; izohli — imlo tuşuntiriladi; tanlab — faqat qoidaga oid sözlar; nazorat — bilimni tekşiriş."
+        },
+        {
+          "code": "L-11-04-Q05",
+          "audience": "practice",
+          "kind": "ordering",
+          "prompt": "Yangi harfni (masalan, ş) yozişga örgatiş bosqiçlarini tartiblang.",
+          "items": [
+            "Harf namunasini körsatiş va elementlarini tahlil qiliş",
+            "Öqituvçining doskada harfni yozib körsatişi",
+            "Öquvçilarning harfni havoda yoki qoralamada maşq qilişi",
+            "Harfni daftarga yoziş va söz tarkibida ulab yoziş"
+          ],
+          "difficulty": 2,
+          "explanation": "Avval harf namunasi va elementlari (ş uçun s şakli va ilmoqça) tahlil qilinadi, öqituvçi yozib körsatadi, öquvçilar havoda yoki qoralamada maşq qiladi, söng daftarga yozadi."
+        },
+        {
+          "code": "L-11-04-Q06",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Tanlab diktant: matndan faqat «ö» harfi qatnaşgan sözlarni belgilang.",
+          "markup": "*Örik* gulladi. Boğ *köm-kök* *böldi.*",
+          "difficulty": 1,
+          "explanation": "«Örik», «köm-kök», «böldi» sözlarida ö harfi bor. «Boğ» sözida o va ğ harflari bor, ö yöq."
+        },
+        {
+          "code": "L-11-04-Q07",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qiyin sözlar imlosi yozişdan oldin tahlil qilinadigan diktant qaysi?",
+          "options": [
+            "ogohlantiruvçi diktant",
+            "nazorat diktanti",
+            "xotira diktanti",
+            "tanlab diktant"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 2,
+          "explanation": "Ogohlantiruvçi diktantda xatoning oldini oliş uçun qiyin sözlar oldindan tahlil qilinadi."
+        },
+        {
+          "code": "L-11-04-Q08",
+          "audience": "practice",
+          "kind": "text",
+          "prompt": "Öquvçi yod olgan matnini kitobga qaramasdan yozadi. Bu qanday diktant? (ikki söz)",
+          "accepted": [
+            "xotira diktanti",
+            "öz-öziga diktant"
+          ],
+          "difficulty": 3,
+          "explanation": "Yod olingan matnni xotiradan yoziş — xotira diktanti (öz-öziga diktant deb ham ataladi)."
+        }
+      ],
+      "test": {
+        "code": "L-11-04-T01",
+        "title": "Mavzu testi: Yozuv malakasi, husnixat va diktant turlari",
+        "description": "Mavzu böyiça qisqa test. Natija — platformadagi maşq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-11-04-Q01",
+          "L-11-04-Q02",
+          "L-11-04-Q03",
+          "L-11-04-Q04",
+          "L-11-04-Q05",
+          "L-11-04-Q06",
+          "L-11-04-Q07",
+          "L-11-04-Q08"
+        ]
+      }
+    }
+  ]
+}

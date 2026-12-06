@@ -4,13 +4,15 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/auth/auth-page";
 import { ExpertReviewPanel } from "@/components/linguistics/expert-review";
-import { ContentActions } from "@/components/linguistics/editors";
+import { ContentActions, ReviewStatusNote } from "@/components/linguistics/editors";
+import { RevisionHistory } from "@/components/linguistics/revision-history";
 import { TestEditor } from "@/components/linguistics/tests";
-import { LinguisticsNav, Notice, pageClass, sectionTitleClass, StatusBadge, titleClass } from "@/components/linguistics/ui";
+import { BackLink, LinguisticsNav, Notice, pageClass, sectionTitleClass, StatusBadge, titleClass } from "@/components/linguistics/ui";
 import { LinguisticsUnavailable } from "@/components/linguistics/unavailable";
-import { Link } from "@/i18n/navigation";
-import { loadTestEditor, loadTestStats, requireLinguisticsUser, type TestStats } from "@/lib/linguistics/server";
-import { isSection, isUuid, PLACEHOLDER_ID } from "@/lib/linguistics/shared";
+import { loadSectionCatalog, loadTestEditor, loadTestStats, requireLinguisticsUser, sectionOptions, type TestStats } from "@/lib/linguistics/server";
+import { isUuid, PLACEHOLDER_ID } from "@/lib/linguistics/shared";
+import { EditorScriptInfo } from "@/components/linguistics/script";
+import { isScript } from "@/lib/linguistics/scripts";
 
 export function generateStaticParams() {
   return [{ id: "new" }, { id: PLACEHOLDER_ID }];
@@ -41,13 +43,18 @@ async function Editor({ params, searchParams }: { params: PageProps<"/[locale]/l
   const search = await searchParams;
   const isNew = id === "new";
   if (!isNew && !isUuid(id)) notFound();
-  const loaded = await loadTestEditor(access.session, isNew ? null : id);
-  if (!loaded.ok) return <LinguisticsUnavailable />;
+  const [loaded, catalog] = await Promise.all([
+    loadTestEditor(access.session, isNew ? null : id, isScript(search.script) ? search.script : "latn"),
+    loadSectionCatalog(access.session, access.locale),
+  ]);
+  if (!loaded.ok || !catalog.ok) return <LinguisticsUnavailable />;
+  const sections = sectionOptions(catalog.value);
   const { test, items, exercises, lectures } = loaded.value;
   const presetLecture = isNew && isUuid(search.lecture) ? (lectures.find((lecture) => lecture.id === search.lecture) ?? null) : null;
-  const presetSection = presetLecture?.section ?? (isSection(search.section) ? search.section : null);
+  const presetSection = presetLecture?.section ?? sections.find((section) => section.status === "active" && section.code === search.section)?.code ?? null;
   if (!isNew && !test) notFound();
   const readOnly = test !== null && test.status !== "draft";
+  const script = test?.script ?? (isScript(search.script) ? search.script : "latn");
   // Qoralama sinovdagi, lekin endi nashr qilinmagan mashqlar ro'yxatda yo'q — saqlanganda chiqib ketadi (ogohlantirish).
   const available = new Set(exercises.map((exercise) => exercise.id));
   const missing = items.filter((item) => !available.has(item)).length;
@@ -57,23 +64,26 @@ async function Editor({ params, searchParams }: { params: PageProps<"/[locale]/l
   return (
     <>
       <LinguisticsNav current="manage" canEdit />
-      <Link href="/linguistics/manage" className="text-sm text-muted underline-offset-4 hover:underline">
-        ← {t("form.back")}
-      </Link>
+      <BackLink href="/linguistics/manage">
+        {t("form.back")}
+      </BackLink>
       <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
         <h1 className={titleClass}>{isNew ? t("testForm.newTest") : t("testForm.editTest")}</h1>
         {test && <StatusBadge status={test.status} />}
       </div>
       <div className="mt-6 grid gap-4">
         {search.created === "1" && <Notice>{t("form.created")}</Notice>}
-        {readOnly && <p className="text-muted">{t("testForm.readonly")}</p>}
+        <EditorScriptInfo script={script} origin={test?.origin ?? "original"} variantOf={test?.variantOf ?? null} kind="test" id={test?.id ?? null} />
+        {search.restored && <Notice>{t("history.restored")}</Notice>}
+        {test?.status === "review" ? <ReviewStatusNote /> : readOnly && <p className="text-muted">{t("testForm.readonly")}</p>}
         {!readOnly && missing > 0 && <Notice tone="info">{t("testForm.missing", { count: missing })}</Notice>}
       </div>
       <div className="mt-6">
         <TestEditor
-          key={test ? `${test.id}-${test.status}` : "new"}
+          key={test ? `${test.id}-${test.status}-${String(search.restored ?? "")}` : "new"}
           locale={access.locale}
           readOnly={readOnly}
+          sections={sections}
           exercises={readOnly ? exercises.filter((exercise) => items.includes(exercise.id)) : exercises}
           lectures={lectures}
           values={
@@ -89,14 +99,16 @@ async function Editor({ params, searchParams }: { params: PageProps<"/[locale]/l
                   section: test.section,
                   lectureId: test.lectureId,
                   code: test.code,
+                  script,
                 }
-              : { title: "", description: "", purpose: "practice", timeLimit: null, items: [], section: presetSection, lectureId: presetLecture?.id ?? null, code: null }
+              : { script, title: "", description: "", purpose: "practice", timeLimit: null, items: [], section: presetSection, lectureId: presetLecture?.id ?? null, code: null }
           }
         />
       </div>
       {test && (
         <div className="mt-10 grid gap-6 border-t border-line pt-6">
           <ExpertReviewPanel kind="test" id={test.id} status={test.status} review={test.expertReview} userId={access.userId} isExpert={access.isExpert} />
+          <RevisionHistory session={access.session} locale={access.locale} kind="test" id={test.id} restoreFrom={test.status === "draft" ? test.revision : null} />
           <ContentActions locale={access.locale} kind="test" id={test.id} status={test.status} canManage={access.canManage} canDelete={test.status === "draft" && test.firstPublishedAt === null} />
         </div>
       )}

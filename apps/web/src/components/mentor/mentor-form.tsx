@@ -91,6 +91,7 @@ function MentorResult({ value }: { value: Extract<MentorState, { status: "done" 
         )}
         {value.gradeRequest && <li className="rounded-xl border border-line px-4 py-3">{t("result.noGrades")}</li>}
         {!value.grounded && <li className="rounded-xl border border-line px-4 py-3">{t("result.unsourced")}</li>}
+        {value.script && <li className="rounded-xl border border-line px-4 py-3">{t(value.script === "cyrl" ? "result.scriptCyrl" : "result.scriptLatn2027")}</li>}
       </ul>
       <div className="mt-6 text-[1.05rem] leading-relaxed whitespace-pre-line [overflow-wrap:anywhere]">{value.answer}</div>
       {value.unsourcedClaims.length > 0 && (

@@ -1,0 +1,464 @@
+{
+  "section": "phonetics",
+  "number": "02",
+  "script": "latn2027",
+  "origin": "manual",
+  "note": "AI qoralama (source_type: ai). Yangi özbek lotin alifbosi varianti (latn2027), qisman paket: faqat yozuvga boğliq mavzular. Ekspert tekşiruvi va Admin tasdiğisiz naşr qilinmaydi; importer faqat qoralama yaratadi.",
+  "topics": [
+    {
+      "code": "L-02-01",
+      "position": 1,
+      "title": "Unli va undoş tovuşlar",
+      "objective": "Talaba unli va undoş tovuşlarni farqlaydi, unlilarni lablanişiga köra, undoşlarni jarangli–jarangsizligiga köra guruhlay oladi va yangi alifboda tovuş bilan harf munosabatini tuşuntiradi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "Maqomi: yangi alifbo 2027-yil 22-apreldan kuçga kiradi; yangi imlo qoidalari hali rasmiy eʼlon qilinmagan. Bu material AI qoralamasi — ekspert tekşiruvidan ötişi kerak.\n\n## Kiriş\n\nSavod örgatiş tovuşdan boşlanadi. Öqituvçi tovuşlarni töğri tasniflay olsa, öquvçining talaffuz va imlo xatolarini tez aniqlaydi. Yangi alifboda ayrim tovuşlarni bildiradigan harflar özgardi, şuning uçun tovuş va harf munosabatini qayta körib çiqiş kerak.\n\n## Nazariya\n\nUnli tovuş hosil bölganda havo oğiz böşliğida tösiqqa uçramaydi. Özbek adabiy tilida oltita unli tovuş bor: i, e, a, o, u, ö.\n\nUndoş tovuş hosil bölganda havo yölida tösiq böladi. Undoşlar ovoz iştirokiga köra jarangli va jarangsizga bölinadi.\n\nTovuşni eşitamiz va aytamiz, harfni köramiz va yozamiz: harf — tovuşning yozuvdagi belgisi. Amaldagi (eski) lotin yozuvida tört tovuş ikki belgi bilan yozilar edi. Yangi alifboda ularning har biri bitta harf bilan beriladi:\n\n| Tovuş | Eski lotin yozuvida | Yangi alifboda |\n|---|---|---|\n| [ş] | sh — ikki harf | ş — bitta harf |\n| [ç] | ch — ikki harf | ç — bitta harf |\n| [ö] | oʻ — harf va belgi | ö — bitta harf |\n| [ğ] | gʻ — harf va belgi | ğ — bitta harf |\n\nDemak, yangi alifboda ş, ç, ö, ğ — bitta tovuşga bitta harf. «ng» esa yangi alifboda alohida birlik emas: u n va g harflari bilan yoziladi (tong, ming), lekin bu sözlarda bitta undoş tovuşni bildiradi. Şuning uçun «tovuş ≠ harf» holatini tuşuntirişda endi asosiy misol — ng.\n\n## Qoidalar va misollar\n\n| Belgi | Unlilar |\n|---|---|\n| Lablanmagan | i, e, a |\n| Lablangan | u, ö, o |\n\n| Jarangli | Jarangsiz juft |\n|---|---|\n| b | p |\n| d | t |\n| z | s |\n| g | k |\n\n> «Bola» sözi: b — undoş, o — unli, l — undoş, a — unli. Ikki unli — ikki böğin: bo-la.\n\n> «Şör» sözi: ş — undoş, ö — unli, r — undoş. Uç tovuş — uç harf.\n\n> «Tong» sözi: t — undoş, o — unli, ng — bitta undoş tovuş. Uç tovuş, lekin tört harf.\n\n## Tekşiruv savollari\n\n- Unli va undoş tovuş hosil bölişida qanday farq bor?\n- Lablangan unlilarni ayting.\n- Jarangli va jarangsiz undoşlarga juft misollar keltiring.\n- Nega yangi alifboda ş va ç bittadan harf hisoblanadi?\n- «Tong» sözida neçta tovuş va neçta harf bor?\n\n## Amaliy topşiriq\n\n1-sinf öquvçisi uçun «bobo» va «popo» kabi sözlar orqali b–p tovuşlarini farqlaşga 3 daqiqalik maşq tuzing. Şunday maşqni ö–o (öt – ot) va ş–s (toş – tos) juftlari uçun ham tuzing: yangi alifboda harf belgisi tuşib qolsa, söz boşqa maʼnoni bildiradi.\n\n## Köp uçraydigan xatolar\n\n- Harf va tovuşni aralaştiriş: ng — ikki harf (n + g), lekin bitta tovuş.\n- Eski yozuv odati bilan ş, ç, ö, ğ ni ikki belgi deb sanaş: yangi alifboda ularning har biri bitta harf.\n- Söz oxirida jarangsiz talaffuz qilingan undoşni şunday yoziş (bu imlo mavzusida köriladi).\n\n## Keyingi mavzu\n\nKeyingi mavzuda «Böğin: böğinga ajratiş va böğin turlari» örganiladi.",
+      "exercises": [
+        {
+          "code": "L-02-01-Q01",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi harf unli tovuşni bildiradi?",
+          "options": [
+            "b",
+            "ö",
+            "k",
+            "ş"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 1,
+          "explanation": "Ö — unli tovuş. B, k, ş — undoş tovuşlarni bildiradi. Yangi alifboda ş — bitta harf (eski yozuvdagi sh örnida)."
+        },
+        {
+          "code": "L-02-01-Q02",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Lablangan unlilarni belgilang.",
+          "options": [
+            "i",
+            "u",
+            "a",
+            "ö",
+            "e",
+            "o"
+          ],
+          "correct": [
+            1,
+            3,
+            5
+          ],
+          "difficulty": 2,
+          "explanation": "Lablangan unlilar: u, ö, o. I, e, a — lablanmagan."
+        },
+        {
+          "code": "L-02-01-Q03",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Jarangli undoşga uning jarangsiz juftini moslang.",
+          "pairs": [
+            [
+              "b",
+              "p"
+            ],
+            [
+              "d",
+              "t"
+            ],
+            [
+              "z",
+              "s"
+            ]
+          ],
+          "distractors": [
+            "m"
+          ],
+          "difficulty": 2,
+          "explanation": "Juftlar: b–p, d–t, z–s. M sonor undoş, jarangsiz jufti yöq."
+        }
+      ],
+      "test": {
+        "code": "L-02-01-T01",
+        "title": "Mavzu testi: Unli va undoş tovuşlar",
+        "description": "Mavzu böyiça qisqa test. Natija — platformadagi maşq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-02-01-Q01",
+          "L-02-01-Q02",
+          "L-02-01-Q03"
+        ]
+      }
+    },
+    {
+      "code": "L-02-02",
+      "position": 2,
+      "title": "Böğin: böğinga ajratiş va böğin turlari",
+      "objective": "Talaba sözlarni böğinlarga töğri ajratadi, böğinlar sonini unlilar soni orqali aniqlaydi, oçiq va yopiq böğinlarni farqlay oladi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "Maqomi: yangi alifbo 2027-yil 22-apreldan kuçga kiradi; yangi imlo qoidalari hali rasmiy eʼlon qilinmagan. Bu material AI qoralamasi — ekspert tekşiruvidan ötişi kerak.\n\n## Kiriş\n\nBöğinlab öqiş savod örgatişning asosiy bosqiçi. Öquvçi sözni böğinlarga ajrata olsa, uni tez va töğri öqiydi, keyinçalik satrdan satrga töğri köçiradi.\n\n## Nazariya\n\nBöğin — bir havo zarbi bilan aytiladigan tovuş yoki tovuşlar birikmasi. Har bir böğinda bitta unli böladi, şuning uçun sözda neçta unli bölsa, şunça böğin böladi: bo-la (2), ki-tob (2), ö-quv-çi (3).\n\nUnli bilan tugagan böğin — oçiq böğin: «bo-la» sözida ikkala böğin oçiq. Undoş bilan tugagan böğin — yopiq böğin: «non», «ki-tob» sözidagi «tob».\n\nBöğin bitta unlidan ham iborat bölişi mumkin: o-na, a-ka.\n\nYangi alifboda ö — bitta unli harf, ş, ç, ğ — bittadan undoş harf. Şuning uçun böğinga ajratişda ular boşqa unli va undoşlar kabi bitta harf sifatida hisoblanadi.\n\n## Qoidalar va misollar\n\n| Söz | Böğinlar | Soni | Böğin turi |\n|---|---|---|---|\n| ona | o-na | 2 | ikkalasi oçiq |\n| maktab | mak-tab | 2 | ikkalasi yopiq |\n| kitob | ki-tob | 2 | oçiq + yopiq |\n| kiçik | ki-çik | 2 | oçiq + yopiq |\n| öquvçi | ö-quv-çi | 3 | oçiq + yopiq + oçiq |\n| oila | o-i-la | 3 | uçalasi oçiq |\n\n- Ikki unli orasidagi bitta undoş keyingi böğinga ötadi: ki-tob, bo-la.\n- Ikki unli orasida ikki undoş kelsa, biri oldingi, biri keyingi böğinga ötadi: mak-tab, daf-tar.\n- Ş va ç — bittadan harf va bittadan undoş, şuning uçun ular ham ana şu umumiy qoidaga böysunadi: ki-çik, pi-şiq (ikki unli orasida bitta undoş), quv-çi (ikki undoş: v va ç). Eski lotin yozuvida bu tovuşlar ikki harf bilan yozilgani uçun ularni bölib yubormaslik alohida qoida edi; yangi alifboda bunday alohida qoida kerak emas.\n- Yangi alifboda ikki harf bilan yoziladigan bitta tovuş faqat ng (tong, ming). Uning böğinga ajratiş va köçirişdagi maqomi yangi imlo qoidalarida belgilanadi — qoidalar hali rasmiy eʼlon qilinmagan, şuning uçun bu mavzu maşqlarida ng qatnaşgan sözlar berilmadi.\n\n> «Öquvçi» sözida uçta unli bor: ö, u, i. Demak, uç böğin: ö-quv-çi.\n\n## Tekşiruv savollari\n\n- Sözdagi böğinlar sonini qanday tez aniqlaş mumkin?\n- Oçiq va yopiq böğinga misol keltiring.\n- Nima uçun «ki-çik» deb ajratiladi, «kiç-ik» emas?\n\n## Amaliy topşiriq\n\n1-sinf uçun qarsak bilan böğin sanaş maşqini tuzing: 8 ta söz tanlang (bir, ikki va uç böğinli; kamida ikkitasida ş yoki ç bölsin), har bir söz uçun böğinlarni va ularning turini (oçiq yoki yopiq) jadvalga yozing.\n\n## Köp uçraydigan xatolar\n\n- Böğinlarni unlilarga qarab emas, harflar soniga qarab ajratiş.\n- Ikki unli orasidagi ş yoki ç ni oldingi böğinda qoldiriş: «kiç-ik», «piş-iq» (töğrisi: ki-çik, pi-şiq — bitta undoş keyingi böğinga ötadi).\n- Eski yozuv odati bilan ş, ç ni ikki harf deb hisoblab, ikki undoş qoidasini qöllaş.\n- Böğin turini uning boşidagi tovuşga qarab aniqlaş (böğin turi oxirgi tovuşga qarab aniqlanadi).\n\n## Keyingi mavzu\n\nKeyingi mavzuda urğu va uning sözdagi örni örganiladi.",
+      "exercises": [
+        {
+          "code": "L-02-02-Q01",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "«Daftar» sözi neçta böğindan iborat?",
+          "options": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 1,
+          "explanation": "Daftar sözida ikkita unli bor (a, a), demak, ikki böğin: daf-tar."
+        },
+        {
+          "code": "L-02-02-Q02",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi söz böğinlarga töğri ajratilgan?",
+          "options": [
+            "ki-tob",
+            "kit-ob",
+            "k-itob",
+            "kito-b"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 1,
+          "explanation": "Ikki unli orasidagi bitta undoş keyingi böğinga ötadi: ki-tob."
+        },
+        {
+          "code": "L-02-02-Q03",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "Sözni böğinlar soniga moslang.",
+          "pairs": [
+            [
+              "non",
+              "1 böğin"
+            ],
+            [
+              "qalam",
+              "2 böğin"
+            ],
+            [
+              "öquvçi",
+              "3 böğin"
+            ],
+            [
+              "kutubxona",
+              "4 böğin"
+            ]
+          ],
+          "distractors": [
+            "5 böğin"
+          ],
+          "difficulty": 2,
+          "explanation": "Böğinlar soni unlilar soniga teng: non (1), qa-lam (2), ö-quv-çi (3), ku-tub-xo-na (4)."
+        },
+        {
+          "code": "L-02-02-Q04",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "«Maktab» sözini böğinlarga ajrating: ___-___.",
+          "blanks": [
+            [
+              "mak"
+            ],
+            [
+              "tab"
+            ]
+          ],
+          "difficulty": 2,
+          "explanation": "Ikki unli orasida ikki undoş (k, t) bor: biri oldingi, biri keyingi böğinga ötadi — mak-tab."
+        },
+        {
+          "code": "L-02-02-Q05",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Faqat oçiq böğinlardan tuzilgan sözlarni belgilang.",
+          "markup": "*bola* kitob *ona* maktab *oila* daftar *bobo* qalam",
+          "difficulty": 2,
+          "explanation": "Bo-la, o-na, o-i-la, bo-bo — barça böğinlar unli bilan tugaydi. Ki-tob, mak-tab, daf-tar, qa-lam sözlarida yopiq böğin bor."
+        },
+        {
+          "code": "L-02-02-Q06",
+          "audience": "practice",
+          "kind": "text",
+          "prompt": "«Kutubxonaçi» sözida neçta böğin bor? Javobni raqam bilan yozing.",
+          "accepted": [
+            "5",
+            "beş"
+          ],
+          "difficulty": 3,
+          "explanation": "Unlilar: u, u, o, a, i — beşta. Böğinlar: ku-tub-xo-na-çi (ç — bitta undoş, u oxirgi böğinni boşlaydi)."
+        },
+        {
+          "code": "L-02-02-Q07",
+          "audience": "practice",
+          "kind": "ordering",
+          "prompt": "«Öquvçilar» sözining böğinlarini töğri tartibda joylaştiring.",
+          "items": [
+            "ö",
+            "quv",
+            "çi",
+            "lar"
+          ],
+          "difficulty": 2,
+          "explanation": "Öquvçilar: ö-quv-çi-lar — törtta unli, törtta böğin."
+        },
+        {
+          "code": "L-02-02-Q08",
+          "audience": "test",
+          "kind": "single",
+          "prompt": "Qaysi sözdagi barça böğinlar yopiq?",
+          "options": [
+            "maktab",
+            "kitob",
+            "ona",
+            "öquvçi"
+          ],
+          "correct": [
+            0
+          ],
+          "difficulty": 2,
+          "explanation": "Mak-tab: ikkala böğin undoş bilan tugaydi. Ki-tob, o-na, ö-quv-çi sözlarida oçiq böğin bor."
+        },
+        {
+          "code": "L-02-02-Q09",
+          "audience": "test",
+          "kind": "multiple",
+          "prompt": "Ikkinçi böğini yopiq bölgan sözlarni belgilang.",
+          "options": [
+            "kitob",
+            "bola",
+            "öquvçi",
+            "oila",
+            "kutubxona",
+            "daraxt"
+          ],
+          "correct": [
+            0,
+            2,
+            4,
+            5
+          ],
+          "difficulty": 3,
+          "explanation": "Ki-tob (tob), ö-quv-çi (quv), ku-tub-xo-na (tub), da-raxt (raxt) — ikkinçi böğin undoş bilan tugaydi. Bo-la (la) va o-i-la (i) — oçiq."
+        }
+      ],
+      "test": {
+        "code": "L-02-02-T01",
+        "title": "Mavzu testi: Böğin: böğinga ajratiş va böğin turlari",
+        "description": "Mavzu böyiça qisqa test. Natija — platformadagi maşq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-02-02-Q01",
+          "L-02-02-Q02",
+          "L-02-02-Q03",
+          "L-02-02-Q04",
+          "L-02-02-Q05",
+          "L-02-02-Q06",
+          "L-02-02-Q07",
+          "L-02-02-Q08",
+          "L-02-02-Q09"
+        ]
+      }
+    },
+    {
+      "code": "L-02-05",
+      "position": 5,
+      "title": "Sözning fonetik tahlili",
+      "objective": "Talaba sözni fonetik jihatdan töliq tahlil qiladi: böğinlar, urğu, unli va undoşlar, jarangli va jarangsiz undoşlar, harf va tovuşlar sonini aniqlaydi hamda tahlilni öquvçiga namuna sifatida körsata oladi.",
+      "source_type": "ai",
+      "source_ref": "",
+      "body": "Maqomi: yangi alifbo 2027-yil 22-apreldan kuçga kiradi; yangi imlo qoidalari hali rasmiy eʼlon qilinmagan. Bu material AI qoralamasi — ekspert tekşiruvidan ötişi kerak.\n\n## Kiriş\n\nFonetik tahlil fonetika bölimida örganilganlarni birlaştiradi. Boşlanğiç sinfda tovuş-harf tahlili deyarli har kuni bajariladi, şuning uçun öqituvçi uni tartib bilan va xatosiz körsata olişi kerak. Yangi alifboda harf va tovuşlarni sanaş natijasi ayrim sözlarda eski lotin yozuvidagidan farq qiladi — tahlilda buni hisobga oliş kerak.\n\n## Nazariya\n\nFonetik tahlil tartibi:\n\n1. Sözni böğinlarga ajratiş va böğinlar turini aytiş.\n2. Urğuli böğinni aniqlaş.\n3. Har bir tovuşni tavsiflaş: unli yoki undoş; undoş bölsa — jarangli yoki jarangsiz.\n4. Harf va tovuşlarni sanaş.\n5. Talaffuz va yozuv farqini körsatiş.\n\nJarangsiz undoşlar: p, f, k, q, s, t, ş, ç, x, h. Jarangli undoşlar: b, v, g, ğ, d, j, z, şuningdek sonor undoşlar m, n, ng, l, r, y.\n\nHarf va tovuşlarni sanaş (4-bosqiç):\n\n- Yangi alifboda ş, ç, ö, ğ — har biri bitta harf va bitta tovuş. Eski lotin yozuvida ular ikki belgi bilan yozilgani uçun bu sözlarda harflar tovuşlardan köp sanalar edi; yangi alifboda bunday emas.\n- Ikki harf bitta tovuşni bildiradigan holat — ng (tong, ming): n + g — ikki harf, lekin bitta sonor undoş tovuş. Yangi imlo qoidalarida ng qanday izohlanişi hali rasmiy eʼlon qilinmagan.\n\n## Qoidalar va misollar\n\nNamuna: «maktab»\n\n| Bosqiç | Natija |\n|---|---|\n| Böğinlar | mak-tab (2 ta, ikkalasi yopiq) |\n| Urğu | oxirgi böğinda: mak-**tab** |\n| Unlilar | a, a |\n| Undoşlar | m (jarangli), k (jarangsiz), t (jarangsiz), b (jarangli) |\n| Harf va tovuş | 6 harf, 6 tovuş |\n| Talaffuz va yozuv | oxirgi b [p] kabi talaffuz qilinadi, yozuvda b saqlanadi |\n\nNamuna: «şoir» — şo-ir (2 böğin: birinçisi oçiq, ikkinçisi yopiq); 4 harf, 4 tovuş (ş — bitta harf); unlilar: o, i; undoşlar: ş (jarangsiz), r (jarangli).\n\nNamuna: «tong» — 1 böğin (yopiq); 4 harf (t, o, n, g), 3 tovuş (t, o, ng); unli: o; undoşlar: t (jarangsiz), ng (sonor, jarangli).\n\n> Tahlilni doskada jadval şaklida bajariş öquvçilarga bosqiçlarni eslab qolişga yordam beradi.\n\n## Tekşiruv savollari\n\n- Fonetik tahlil qanday bosqiçlardan iborat?\n- Jarangsiz undoşlarni sanab bering.\n- Nima uçun yangi alifboda «şoir» sözida harflar soni tovuşlar soniga teng, «tong» sözida esa harflar tovuşlardan köp?\n\n## Amaliy topşiriq\n\n4-sinf uçun ikki sözning («çöntak» va «daraxt») fonetik tahlil namunasini jadval şaklida tayyorlang; harf va tovuşlarni yangi alifbo böyiça sanang. Öquvçilar mustaqil tahlil qilişi uçun yana uçta söz tanlang (kamida bittasida ş, ç, ö yoki ğ bölsin) va javob kalitini yozing.\n\n## Köp uçraydigan xatolar\n\n- Harf va tovuş sonini aralaştiriş: yangi alifboda ş, ç, ö, ğ — bitta harf, bitta tovuş; ng — ikki harf, bitta tovuş.\n- Eski yozuv odati bilan ş, ç, ö, ğ ni ikki harf deb sanaş: «şoir» sözida 5 emas, 4 harf.\n- Sonor undoşlarni (m, n, l, r, y) jarangsiz deb hisoblaş.\n- Söz oxiridagi jarangli undoşning [p], [t] kabi talaffuz qilinişini izohlamaslik yoki uni yozuvda ham özgartiriş.\n\n## Keyingi mavzu\n\nKeyingi bölimda talaffuz va yozuv örtasidagi farqlar — orfoepiya va imlo örganiladi.",
+      "exercises": [
+        {
+          "code": "L-02-05-Q01",
+          "audience": "practice",
+          "kind": "single",
+          "prompt": "Qaysi undoş jarangsiz?",
+          "options": [
+            "b",
+            "d",
+            "ş",
+            "m"
+          ],
+          "correct": [
+            2
+          ],
+          "difficulty": 1,
+          "explanation": "Ş — jarangsiz undoş. B, d — jarangli, m — sonor (jarangli) undoş."
+        },
+        {
+          "code": "L-02-05-Q02",
+          "audience": "practice",
+          "kind": "ordering",
+          "prompt": "Fonetik tahlil bosqiçlarini mavzuda berilgan tartibda joylaştiring.",
+          "items": [
+            "Sözni böğinlarga ajratiş",
+            "Urğuli böğinni aniqlaş",
+            "Har bir tovuşni tavsiflaş",
+            "Harf va tovuşlarni sanaş",
+            "Talaffuz va yozuv farqini körsatiş"
+          ],
+          "difficulty": 1,
+          "explanation": "Tahlil böğindan boşlanadi, söng urğu, tovuşlar tavsifi, sanaş va talaffuz–yozuv farqi keladi."
+        },
+        {
+          "code": "L-02-05-Q03",
+          "audience": "practice",
+          "kind": "multiple",
+          "prompt": "Jarangsiz undoşlarni belgilang.",
+          "options": [
+            "p",
+            "z",
+            "x",
+            "l",
+            "ç",
+            "g",
+            "h"
+          ],
+          "correct": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "difficulty": 2,
+          "explanation": "P, x, ç, h — jarangsiz. Z, g — jarangli, l — sonor (jarangli) undoş."
+        },
+        {
+          "code": "L-02-05-Q04",
+          "audience": "practice",
+          "kind": "fill",
+          "prompt": "«Şoir» sözida ___ ta harf, ___ ta tovuş va ___ ta böğin bor. Javobni raqam bilan yozing.",
+          "blanks": [
+            [
+              "4",
+              "tört"
+            ],
+            [
+              "4",
+              "tört"
+            ],
+            [
+              "2",
+              "ikki"
+            ]
+          ],
+          "difficulty": 2,
+          "explanation": "Harflar: ş, o, i, r (4). Tovuşlar: ş, o, i, r (4) — yangi alifboda ş bitta harf, şuning uçun harf va tovuş soni teng. Böğinlar: şo-ir (2)."
+        },
+        {
+          "code": "L-02-05-Q05",
+          "audience": "practice",
+          "kind": "matching",
+          "prompt": "«Daraxt» sözidagi tovuşni uning tavsifiga moslang.",
+          "pairs": [
+            [
+              "d",
+              "jarangli undoş"
+            ],
+            [
+              "a",
+              "unli"
+            ],
+            [
+              "x",
+              "jarangsiz undoş"
+            ],
+            [
+              "t",
+              "jarangsiz undoş"
+            ]
+          ],
+          "distractors": [
+            "harf birikmasi"
+          ],
+          "difficulty": 2,
+          "explanation": "D — jarangli undoş, a — unli, x va t — jarangsiz undoşlar. Bu sözda harf birikmasi yöq."
+        },
+        {
+          "code": "L-02-05-Q06",
+          "audience": "practice",
+          "kind": "text",
+          "prompt": "«Çöntak» sözida neçta jarangsiz undoş tovuş bor? Javobni raqam bilan yozing.",
+          "accepted": [
+            "3",
+            "uç"
+          ],
+          "difficulty": 3,
+          "explanation": "Çöntak: ç (jarangsiz), ö (unli), n (sonor, jarangli), t (jarangsiz), a (unli), k (jarangsiz) — 3 ta jarangsiz undoş."
+        },
+        {
+          "code": "L-02-05-Q07",
+          "audience": "practice",
+          "kind": "words",
+          "prompt": "Faqat unlilar va jarangli undoşlardan tuzilgan sözlarni belgilang.",
+          "markup": "*bola* kitob *ona* daftar *olma* toş *yomğir*",
+          "difficulty": 3,
+          "explanation": "Bola, ona, olma, yomğir — jarangsiz undoş yöq. Kitob (k, t), daftar (f, t), toş (t, ş) sözlarida jarangsiz undoş bor."
+        },
+        {
+          "code": "L-02-05-Q08",
+          "audience": "test",
+          "kind": "single",
+          "prompt": "Qaysi sözda harflar soni tovuşlar sonidan köp?",
+          "options": [
+            "daraxt",
+            "tong",
+            "kitob",
+            "bola"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 2,
+          "explanation": "Tong: 4 harf (t, o, n, g), 3 tovuş (t, o, ng) — ng ikki harf bilan yoziladi, lekin bitta tovuşni bildiradi. Qolgan sözlarda harf va tovuş soni teng."
+        },
+        {
+          "code": "L-02-05-Q09",
+          "audience": "test",
+          "kind": "single",
+          "prompt": "«Öquvçi» sözi haqidagi qaysi hukm töğri?",
+          "options": [
+            "4 böğin, 6 harf, 6 tovuş",
+            "3 böğin, 6 harf, 6 tovuş",
+            "3 böğin, 7 harf, 6 tovuş",
+            "2 böğin, 6 harf, 6 tovuş"
+          ],
+          "correct": [
+            1
+          ],
+          "difficulty": 3,
+          "explanation": "Ö-quv-çi — 3 böğin. Harflar ham, tovuşlar ham 6 ta: ö, q, u, v, ç, i. «7 harf» — ö yoki ç ni eski yozuvdagidek ikki belgi deb sanaş xatosi."
+        }
+      ],
+      "test": {
+        "code": "L-02-05-T01",
+        "title": "Mavzu testi: Sözning fonetik tahlili",
+        "description": "Mavzu böyiça qisqa test. Natija — platformadagi maşq natijasi, rasmiy baho emas.",
+        "purpose": "practice",
+        "items": [
+          "L-02-05-Q01",
+          "L-02-05-Q02",
+          "L-02-05-Q03",
+          "L-02-05-Q04",
+          "L-02-05-Q05",
+          "L-02-05-Q06",
+          "L-02-05-Q07",
+          "L-02-05-Q08",
+          "L-02-05-Q09"
+        ]
+      }
+    }
+  ]
+}
