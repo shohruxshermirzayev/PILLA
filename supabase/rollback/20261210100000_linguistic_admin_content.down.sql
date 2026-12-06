@@ -565,6 +565,13 @@ grant execute on function public.lg_save_lecture(uuid, integer, text, text, text
 drop index public.lg_lectures_parent_idx;
 alter table public.lg_lectures drop constraint lg_lectures_parent_not_self, drop column parent_id;
 
+-- Arxivdagi bo'limga chop etish taqiqi
+drop trigger lg_lectures_section_active on public.lg_lectures;
+drop trigger lg_exercises_section_active on public.lg_exercises;
+drop trigger lg_tests_section_active on public.lg_tests;
+drop trigger lg_essay_tasks_section_active on public.lg_essay_tasks;
+drop function private.lg_section_publish_guard();
+
 -- Mashqlar tartibi
 drop trigger lg_exercises_position on public.lg_exercises;
 drop function private.lg_exercise_position();

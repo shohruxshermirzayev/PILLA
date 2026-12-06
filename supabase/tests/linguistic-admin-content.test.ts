@@ -108,6 +108,26 @@ describe("L-1 kontentini Admin boshqaradi", () => {
     expect(actions.map((r) => r.action)).toEqual(['linguistics.section_created', 'linguistics.section_status', 'linguistics.section_deleted']);
   });
 
+  it("arxivdagi bo'limda chop etilgan kontent bo'lmaydi: chop etilgani bor bo'lim arxivlanmaydi, arxivdagisiga chop etilmaydi", async () => {
+    const w = await world();
+    await as(w.admin, () => db.query('select public.lg_save_section($1, $2, $3, $4, true)', ['adabiyot', { uz: 'Adabiyot' }, {}, 12]));
+    const lecture = await as(w.expert, () => saveLecture(null, null, 'Badiiy matn', 'Matn.', { section: 'adabiyot' }));
+    await as(w.admin, () => setStatus('lecture', lecture.id, 'published'));
+    // Talabaga ko'rinish faqat «published» holatiga qaraydi — shuning uchun arxivlashdan oldin kontent qoralamaga qaytadi.
+    await fails(() => as(w.admin, () => db.query("select public.lg_set_section_status('adabiyot', 'archived')")), STATE, 'published');
+    expect(one(await db.query<{ status: string }>("select status from public.lg_sections where code = 'adabiyot'")).status).toBe('active');
+    await as(w.admin, () => setStatus('lecture', lecture.id, 'draft'));
+    await as(w.admin, () => db.query("select public.lg_set_section_status('adabiyot', 'archived')"));
+    expect(await as(w.student, () => db.query('select 1 from public.lg_lectures where id = $1', [lecture.id]))).toHaveLength(0);
+    // Arxivdagi bo'limga chop etib bo'lmaydi — na funksiya orqali, na jadvalga to'g'ridan-to'g'ri.
+    await fails(() => as(w.admin, () => setStatus('lecture', lecture.id, 'published')), STATE, 'section_archived');
+    await fails(() => db.query("update public.lg_lectures set status = 'published', published_at = now() where id = $1", [lecture.id]), STATE, 'section_archived');
+    // Bo'lim qayta faollashsa — chop etiladi.
+    await as(w.admin, () => db.query("select public.lg_set_section_status('adabiyot', 'active')"));
+    await as(w.admin, () => setStatus('lecture', lecture.id, 'published'));
+    expect(await as(w.student, () => db.query('select 1 from public.lg_lectures where id = $1', [lecture.id]))).toHaveLength(1);
+  });
+
   it("kichik mavzular: ota — shu bo'limdagi yuqori darajali mavzu; bir daraja; ota o'chirilmaydi; talaba ro'yxatida otadan keyin", async () => {
     const w = await world();
     const parent = await as(w.expert, () => saveLecture(null, null, 'Unlilar', 'Matn.', { position: 1 }));

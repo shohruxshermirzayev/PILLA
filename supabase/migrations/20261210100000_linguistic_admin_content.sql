@@ -136,6 +136,34 @@ revoke all on function private.lg_exercise_position() from public;
 create trigger lg_exercises_position before insert on public.lg_exercises
   for each row execute function private.lg_exercise_position();
 
+-- Arxivdagi bo'limda chop etilgan kontent bo'lmaydi. Talabaga ko'rinish (RLS) va javob berish (lg_answer, lg_start_test,
+-- lg_submit_essay, lg_mark_lecture) faqat «published» holatiga qaraydi, shuning uchun bu qoida bazaning o'zida saqlanadi:
+-- arxivdagi bo'limga chop etib bo'lmaydi, chop etilgan kontenti bor bo'limni arxivlab bo'lmaydi (lg_set_section_status).
+-- «for share» — bir vaqtda arxivlash va chop etish poygasida ikkinchisi birinchisining natijasini ko'radi.
+create function private.lg_section_publish_guard() returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.status = 'published' and new.section is not null then
+    perform 1 from public.lg_sections s where s.code = new.section and s.status = 'active' for share;
+    if not found then
+      raise exception 'invalid state' using errcode = 'PL002', hint = 'section_archived';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+revoke all on function private.lg_section_publish_guard() from public;
+create trigger lg_lectures_section_active before insert or update of status, section on public.lg_lectures
+  for each row execute function private.lg_section_publish_guard();
+create trigger lg_exercises_section_active before insert or update of status, section on public.lg_exercises
+  for each row execute function private.lg_section_publish_guard();
+create trigger lg_tests_section_active before insert or update of status, section on public.lg_tests
+  for each row execute function private.lg_section_publish_guard();
+create trigger lg_essay_tasks_section_active before insert or update of status, section on public.lg_essay_tasks
+  for each row execute function private.lg_section_publish_guard();
+
 -- Tartib (position) matn emas: tarixga yozilmaydi.
 create or replace function private.lg_revision_content(p_row jsonb) returns jsonb
 language sql
@@ -909,6 +937,14 @@ begin
   update public.lg_sections s set status = p_status, updated_by = (select auth.uid()), updated_at = now() where s.code = p_code;
   if not found then
     raise exception 'not found' using errcode = 'PL001';
+  end if;
+  -- Chop etilgan kontent qolsa arxivlanmaydi: avval uni qoralamaga qaytaring yoki arxivlang (talabaga ko'rinib qolmasin).
+  if p_status = 'archived' and (
+       exists (select 1 from public.lg_lectures l where l.section = p_code and l.status = 'published')
+    or exists (select 1 from public.lg_exercises e where e.section = p_code and e.status = 'published')
+    or exists (select 1 from public.lg_tests t where t.section = p_code and t.status = 'published')
+    or exists (select 1 from public.lg_essay_tasks t where t.section = p_code and t.status = 'published')) then
+    raise exception 'invalid state' using errcode = 'PL002', hint = 'published';
   end if;
   perform private.audit('linguistics.section_status', 'lg_section', p_code, jsonb_build_object('status', p_status));
 end;
