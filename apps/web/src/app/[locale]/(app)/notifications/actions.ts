@@ -25,7 +25,7 @@ async function session() {
     const { data } = await client.auth.getClaims();
     const subject = data?.claims?.sub ? String(data.claims.sub) : null;
     if (!subject) return null;
-    if (!allowNotificationsRequest(NOTIFICATIONS_RATE.write, subject).ok) return null;
+    if (!(await allowNotificationsRequest(NOTIFICATIONS_RATE.write, subject)).ok) return null;
     return client;
   } catch (error) {
     if (!(error instanceof EnvironmentError)) throw error;

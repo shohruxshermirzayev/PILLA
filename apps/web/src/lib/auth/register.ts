@@ -1,6 +1,7 @@
 import { authIdentifier, DATABASE_ERRORS } from "@pilla/shared";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { RATE_LIMITS, type RateLimiter, RateLimitUnavailableError, secondsUntilWindowEnds } from "./rate-limit";
+import { TERMS_VERSION } from "../legal";
 import { parseRegistration, type Registration, type RegistrationField } from "./registration-schema";
 import { type AuthResult, fail, logAuthError, succeed } from "./result";
 import { signupTicketEmail } from "./signup-email";
@@ -91,6 +92,7 @@ export async function registerAccount(
     p_locale: registration.locale,
     p_study_form: registration.studyForm,
     p_signup_ticket: signupTicket,
+    p_terms_version: TERMS_VERSION,
   });
   if (!error) return succeed({ userId, username: registration.username });
 

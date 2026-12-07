@@ -28,7 +28,7 @@ export async function GET(request: NextRequest, { params }: Context): Promise<Re
     const { data: claims } = await session.auth.getClaims();
     const userId = claims?.claims?.sub;
     if (!userId) return json({ error: "signedOut" }, 401);
-    const allowed = allowChatRequest(CHAT_RATE.download, String(userId));
+    const allowed = await allowChatRequest(CHAT_RATE.download, String(userId));
     if (!allowed.ok) return Response.json({ error: "rateLimited" }, { status: 429, headers: { ...NO_STORE, "Retry-After": String(Math.ceil(allowed.retryAfterMs / 1000)) } });
 
     const { data, error } = await session.rpc("ch_file_for_download", { p_file: fileId.toLowerCase() });

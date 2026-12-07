@@ -4,10 +4,12 @@ import { AuthPage } from "@/components/auth/auth-page";
 import { LoginForm } from "@/components/auth/login-form";
 import { RegisteredNotice } from "@/components/auth/registered-notice";
 import { Link } from "@/i18n/navigation";
+import { pageAlternates } from "@/lib/seo";
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/[locale]/login">): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getTranslations();
-  return { title: `${t("Auth.login.metaTitle")} — ${t("Common.brand")}` };
+  return { title: `${t("Auth.login.metaTitle")} — ${t("Common.brand")}`, alternates: pageAlternates(locale, "/login") };
 }
 
 /**

@@ -150,6 +150,7 @@ describe("ariza email chiptasi bilan", () => {
     studyForm: "full_time",
     email: "boshqa@example.uz",
     locale: "uz",
+    termsAccepted: "on",
   };
   beforeEach(() => void vi.spyOn(console, "error").mockImplementation(() => undefined));
   afterEach(() => vi.restoreAllMocks());

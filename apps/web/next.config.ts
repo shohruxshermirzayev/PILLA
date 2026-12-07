@@ -1,8 +1,19 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { securityHeaders } from "./src/lib/security-headers";
 
+/**
+ * Server konteyneri uchun yig'ish (`apps/web/Dockerfile`, `NEXT_OUTPUT_STANDALONE=1`): `.next/standalone` papkasida faqat
+ * ishga tushirish uchun kerakli fayllar va paketlar bo'ladi (to'liq `node_modules` siz). Monorepo bo'lgani uchun
+ * kuzatish ildizi — repozitoriy ildizi (`@pilla/shared` kabi ichki paketlar ham kiradi). Lokal ishlab chiqish, CI va
+ * brauzer testlari odatdagi `next start` bilan ishlaydi — ular uchun bu yoqilmaydi.
+ */
+const standalone: Pick<NextConfig, "output" | "outputFileTracingRoot"> =
+  process.env.NEXT_OUTPUT_STANDALONE === "1" ? { output: "standalone", outputFileTracingRoot: path.resolve(process.cwd(), "../..") } : {};
+
 const nextConfig: NextConfig = {
+  ...standalone,
   cacheComponents: true,
   partialPrefetching: true,
   // Server qaysi dasturda ishlayotganini sarlavhada oshkor qilmaydi.

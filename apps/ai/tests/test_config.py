@@ -9,6 +9,9 @@ from pilla_ai.gateway import ProviderGateway
 from pilla_ai.registry import build_gateway, provider_states
 
 KEY = "sk-test-FAQAT-SINOV-UCHUN-0123456789"
+# Pullik provayderlar faqat aniq ruxsat bilan (config.PAID_PROVIDERS); Gemini ixtiyoriy model bilan — paid
+# tarifda.
+PAID = {"AI_ALLOW_PAID_PROVIDERS": "true", "AI_GEMINI_TIER": "paid"}
 
 
 def test_hech_narsa_berilmasa_xizmat_ishga_tushadi_lekin_tayyor_emas() -> None:
@@ -30,7 +33,7 @@ def test_bosh_qiymat_berilmagan_deb_hisoblanadi() -> None:
 
 
 def test_claude_uchun_kalit_yetarli_standart_model_bor() -> None:
-    settings = load_settings({"AI_PRIMARY_PROVIDER": "claude", "ANTHROPIC_API_KEY": KEY})
+    settings = load_settings({"AI_PRIMARY_PROVIDER": "claude", "ANTHROPIC_API_KEY": KEY, **PAID})
     assert settings.claude_model == "claude-opus-5-5"
     assert provider_states(settings)["claude"] == "configured"
     assert isinstance(build_gateway(settings), ProviderGateway)
@@ -44,10 +47,12 @@ def test_openai_va_gemini_uchun_model_nomi_ham_majburiy(
     provider: str, key_name: str, model_name: str
 ) -> None:
     with pytest.raises(SettingsError) as error:
-        load_settings({"AI_PRIMARY_PROVIDER": provider, key_name: KEY})
+        load_settings({"AI_PRIMARY_PROVIDER": provider, key_name: KEY, **PAID})
     assert error.value.variables == ["AI_PRIMARY_PROVIDER"]
 
-    settings = load_settings({"AI_PRIMARY_PROVIDER": provider, key_name: KEY, model_name: "sinov-modeli"})
+    settings = load_settings(
+        {"AI_PRIMARY_PROVIDER": provider, key_name: KEY, model_name: "sinov-modeli", **PAID}
+    )
     assert provider_states(settings)[provider] == "configured"
     assert isinstance(build_gateway(settings), ProviderGateway)
 
@@ -80,6 +85,7 @@ def test_asosiy_va_zaxira_provayder() -> None:
             "AI_GEMINI_MODEL": "sinov-modeli",
             "AI_TIMEOUT_SECONDS": "30",
             "AI_MAX_RETRIES": "1",
+            **PAID,
         }
     )
     assert (settings.primary_provider, settings.fallback_provider) == ("claude", "gemini")
@@ -113,6 +119,6 @@ def test_notogri_qiymat_rad_etiladi_xabarda_faqat_nom(name: str, value: str) -> 
 
 
 def test_kalit_chop_etilganda_korinmaydi() -> None:
-    settings = load_settings({"AI_PRIMARY_PROVIDER": "claude", "ANTHROPIC_API_KEY": KEY})
+    settings = load_settings({"AI_PRIMARY_PROVIDER": "claude", "ANTHROPIC_API_KEY": KEY, **PAID})
     for text in (repr(settings), str(settings), settings.model_dump_json()):
         assert KEY not in text

@@ -2,6 +2,26 @@
 
 **Yangilangan:** 2026-12-04 (Q-1: repetitsiya, xavflar, tartib). Claude bu amallarni bajarishga urindi (egasi ruxsat bergan), lekin Claude Code'ning avtomatik xavfsizlik tekshiruvi asosiy bazani o'zgartiradigan buyruqlarni rad etdi. Zaxira tayyor va tekshirilgan — quyidagi buyruqlarni terminalda o'zingiz bajaring (yoki Claude Code sozlamalarida shu buyruqlarga ruxsat qoidasi qo'shing).
 
+## Production bloklovchilari (2026-12-07, `feat/production-readiness`)
+
+Kod tomoni staging uchun tayyorlangan; quyidagilar faqat egasi (yoki egasi ruxsati) bilan bajariladi. Maxfiy qiymatlar
+faqat serverdagi `/opt/pilla/.env.production` ga yoziladi — chatga, repoga, tiketga emas.
+
+| # | Bloklovchi | Kim / nima | Hujjat |
+|---|---|---|---|
+| 1 | Server (O'zbekiston, D-26), domen, DNS | Egasi sotib oladi; ≥4 vCPU, 8 GB RAM, 160 GB+ disk, kanal ≥100 Mbit/s | DEPLOY-RUNBOOK.md, CAPACITY-2000.md |
+| 2 | Gmail App Password (`SMTP_*`) | Egasi serverga kiritadi; real Gmail bilan sinov qilinmagan (faqat Mailpit) | EMAIL-GMAIL.md |
+| 3 | Gemini API kaliti, billing'siz loyiha, `AI_GLOBAL_*` limitlari | Egasi; real Gemini bilan sinov qilinmagan | AI-GEMINI-FREE.md |
+| 4 | Tashqi zaxira joyi, `age` kaliti, healthchecks (zaxira + jurnal ogohlantirishi) | Egasi; real tashqi provayder bilan sinalmagan | BACKUP.md, MONITORING.md |
+| 5 | Birinchi Admin TOTP, keyin `staff_mfa_required` ni yoqish | Egasi | ADMIN-MFA.md |
+| 6 | Production bazaga 57 migratsiya (`migrate.sh --apply`; avval `--dry-run`) | Faqat egasi ruxsati bilan | DEPLOY-RUNBOOK.md |
+| 7 | Yurist: Maxfiylik siyosati, Shartlar, rozilik, saqlash muddatlari, Gmail/Gemini transchegaraviy uzatish, video va biometrik savol | Egasi yuristga beradi | ../legal/README.md, ../legal/AI-PRIVACY-AND-PERSONAL-DATA.md |
+| 8 | ClamAV profili (+1.5 GB RAM) yoqiladimi | Egasi qarori | UPLOAD-SECURITY.md |
+| 9 | `feat/production-readiness` → preview/main merge va deploy | Faqat egasi ruxsati bilan | — |
+| 10 | Staging'da yuklama o'lchovi (hozircha faqat hisob-kitob) | Server bo'lgach | CAPACITY-2000.md §5 |
+| 11 | `~/Dev/PILLA/apps/api/.env` ruxsati 644 → `chmod 600` | Egasi (lokal) | SECURITY-REVIEW-2026-12-07.md |
+| 12 | CI'ga `pip-audit` qo'shish (Python bog'liqliklari tekshirilmagan) | Keyingi vazifa | SECURITY-REVIEW-2026-12-07.md |
+
 ## 0. Zaxira (bajarilgan, 2026-12-03)
 
 `/Users/macbook/Dev/PILLA-backups/2026-12-03-before-q1/` — `postgres.dump` (butun asosiy lokal baza, `pg_dump -Fc`), `globals.sql` (rollar), `storage.tgz` (Storage fayllari, 29 ta), `SHA256SUMS`.

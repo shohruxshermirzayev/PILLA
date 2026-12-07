@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { type LimitRule, SlidingWindowLimiter } from "@/lib/observation/rate-limit";
 import type { MediaItem } from "./media-shared";
+import { type LimitOutcome, takeLimit } from "@/lib/rate-limit/shared";
 
 const MINUTE = 60_000;
 /** Server xotirasidagi qo'shimcha to'siq (asosiy chegara bazada: soatiga 60 ta yuklash, mavzuda 30 ta material). */
@@ -14,8 +15,8 @@ export const MEDIA_RATE = {
 const holder = globalThis as unknown as { __pillaMediaLimiter?: SlidingWindowLimiter };
 const limiter = (holder.__pillaMediaLimiter ??= new SlidingWindowLimiter());
 
-export function allowMediaRequest(rule: LimitRule, subject: string): { ok: true } | { ok: false; retryAfterMs: number } {
-  const result = limiter.take(rule, subject);
+export async function allowMediaRequest(rule: LimitRule, subject: string): Promise<LimitOutcome> {
+  const result = await takeLimit(rule, subject, limiter);
   if (!result.ok) console.error(`[pilla-web] linguistics.media.rate_limited: ${rule.name}`);
   return result;
 }

@@ -332,6 +332,11 @@ class Mentor:
             agent: self._registry.for_call(agent, allow_draft=self._allow_draft) for agent in MENTOR_AGENTS
         }
 
+    def max_calls(self) -> int:
+        """Bitta savolga provayderga ko'pi bilan nechta chaqiruv (qayta urinishsiz): yo'naltirish,
+        mutaxassislar, tuzatishlar, har tsiklning auditi va audit qayta so'rovi."""
+        return 1 + MAX_AGENTS + self._max_cycles + 2 * (self._max_cycles + 1)
+
     def reserve_tokens(self, body: MentorBody, prompts: dict[TaskKind, PromptVersion] | None = None) -> int:
         """Eng ko'p sarf: yo'naltirish, 2 mutaxassis, tuzatishlar, har tsikl auditi va qayta so'rovi — chiqish
         VA kirish. Har qadam savol, ilova va manbalarni (hamda oldingi qoralamalarni) qayta yuboradi, shuning

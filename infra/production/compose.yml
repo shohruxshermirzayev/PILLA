@@ -1,0 +1,365 @@
+# PILLA — ishchi/sinov serveri: minimal xizmatlar to'plami (docs/deploy/DEPLOY-RUNBOOK.md).
+#
+#   docker compose -f infra/production/compose.yml --env-file /opt/pilla/.env.production up -d --build
+#
+# Tarkib (faqat keraklilari):
+#   caddy    — yagona ochiq kirish: 80/443, HTTPS (Let's Encrypt), web'ga proksi.
+#   gateway  — ichki Supabase shlyuzi (Caddy, :8000): /auth/v1, /rest/v1, /storage/v1. Faqat ichki tarmoqda.
+#   web      — Next.js (standalone). Barcha sahifa va API shu yerda.
+#   ai       — AI xizmati (FastAPI, Gemini Free). Faqat ichki tarmoqda.
+#   db       — PostgreSQL 17 (Supabase tasviri: rollar, auth/storage sxemalari).
+#   auth     — Supabase Auth (GoTrue): parol, sessiya, TOTP.
+#   rest     — PostgREST: baza funksiyalari va RLS ostidagi jadvallar.
+#   storage  — Supabase Storage (fayllar diskda, `storage-data` volume).
+#   migrate  — bir martalik: migratsiyalarni qo'llash (faqat aniq buyruq bilan, profil `ops`).
+#   backup   — bir martalik: shifrlangan zaxira (systemd taymer, profil `ops`; docs/deploy/BACKUP.md).
+#   clamav   — ixtiyoriy antivirus (profil `antivirus`; docs/deploy/UPLOAD-SECURITY.md).
+#
+# YO'Q (ataylab): NestJS (apps/api — ishchi serverda ishlatilmaydi), Realtime, Studio, Analytics, Edge Functions,
+# imgproxy, Kong, Redis, MinIO. Brauzer Supabase'ga to'g'ridan-to'g'ri murojaat qilmaydi — faqat web serveri.
+#
+# Hech bir ichki xizmat porti tashqariga chiqarilmagan: tashqarida faqat Caddy (80, 443).
+# Versiyalar lokal Supabase CLI to'plami bilan bir xil (migratsiyalar va testlar shu versiyalarda o'tgan).
+
+name: pilla
+
+x-restart: &restart
+  restart: unless-stopped
+
+x-logging: &logging
+  logging:
+    driver: json-file
+    options:
+      max-size: "20m"
+      max-file: "5"
+
+services:
+  caddy:
+    <<: [*restart, *logging]
+    image: caddy:2.10-alpine
+    depends_on:
+      web:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      PILLA_DOMAIN: ${PILLA_DOMAIN:?PILLA_DOMAIN berilmagan}
+      ACME_EMAIL: ${ACME_EMAIL:?ACME_EMAIL berilmagan}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [edge, internal]
+    mem_limit: 256m
+
+  gateway:
+    <<: [*restart, *logging]
+    image: caddy:2.10-alpine
+    volumes:
+      - ./gateway.Caddyfile:/etc/caddy/Caddyfile:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8000/auth/v1/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    depends_on:
+      auth:
+        condition: service_healthy
+      rest:
+        condition: service_healthy
+      storage:
+        condition: service_healthy
+    networks: [internal]
+    mem_limit: 128m
+
+  web:
+    <<: [*restart, *logging]
+    build:
+      context: ../..
+      dockerfile: apps/web/Dockerfile
+      # Oldindan tayyorlanadigan sahifalar (robots.txt, sitemap, kanonik manzillar) uchun; sir emas.
+      args:
+        SITE_URL: https://${PILLA_DOMAIN}
+        DEPLOY_ENV: ${DEPLOY_ENV}
+    image: pilla-web:${PILLA_VERSION:-local}
+    depends_on:
+      gateway:
+        condition: service_healthy
+    environment:
+      DEPLOY_ENV: ${DEPLOY_ENV:?DEPLOY_ENV berilmagan (production yoki staging)}
+      SITE_URL: https://${PILLA_DOMAIN}
+      SUPABASE_URL: http://gateway:8000
+      SUPABASE_PUBLISHABLE_KEY: ${ANON_KEY:?ANON_KEY berilmagan}
+      SUPABASE_SECRET_KEY: ${SERVICE_ROLE_KEY:?SERVICE_ROLE_KEY berilmagan}
+      # Caddy — yagona proksi. Oldida CDN bo'lsa 2 (va Caddyfile'da trusted_proxies).
+      TRUSTED_PROXY_COUNT: ${TRUSTED_PROXY_COUNT:?TRUSTED_PROXY_COUNT aniq berilishi shart}
+      # Bitta web nusxasi: xotiradagi hisob to'g'ri. Nusxalar ko'paytirilsa — `database` (lib/rate-limit/shared.ts).
+      WEB_REPLICAS: "1"
+      RATE_LIMIT_STORE: ${RATE_LIMIT_STORE:-memory}
+      AI_SERVICE_URL: http://ai:8000
+      AI_INTERNAL_SECRET: ${AI_INTERNAL_SECRET:?AI_INTERNAL_SECRET berilmagan}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-}
+      SMTP_SECURE: ${SMTP_SECURE:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      CLAMAV_HOST: ${CLAMAV_HOST:-}
+      CLAMAV_PORT: ${CLAMAV_PORT:-}
+    networks: [internal, egress]
+    mem_limit: 1536m
+
+  ai:
+    <<: [*restart, *logging]
+    build:
+      context: ../..
+      dockerfile: apps/ai/Dockerfile
+    image: pilla-ai:${PILLA_VERSION:-local}
+    environment:
+      AI_INTERNAL_SECRET: ${AI_INTERNAL_SECRET:?AI_INTERNAL_SECRET berilmagan}
+      # Faqat bepul Gemini (docs/deploy/AI-GEMINI-FREE.md). Pullik provayder — egasining alohida ruxsati bilan.
+      AI_ALLOW_PAID_PROVIDERS: "false"
+      AI_PRIMARY_PROVIDER: ${AI_PRIMARY_PROVIDER:-}
+      AI_FALLBACK_PROVIDER: ""
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      AI_GEMINI_TIER: free
+      AI_GEMINI_MODEL: ${AI_GEMINI_MODEL:-gemini-3.5-flash-lite}
+      AI_PII_SCRUB_ENABLED: "true"
+      AI_ALLOW_DRAFT_PROMPTS: "false"
+      AI_RATE_LIMIT_PER_MINUTE: ${AI_RATE_LIMIT_PER_MINUTE:-3}
+      AI_DAILY_TOKEN_BUDGET: ${AI_DAILY_TOKEN_BUDGET:-50000}
+      AI_GLOBAL_REQUESTS_PER_MINUTE: ${AI_GLOBAL_REQUESTS_PER_MINUTE:-}
+      AI_GLOBAL_DAILY_REQUESTS: ${AI_GLOBAL_DAILY_REQUESTS:-}
+    volumes:
+      - ai-data:/data
+    networks: [internal, egress]
+    mem_limit: 384m
+
+  db:
+    <<: [*restart, *logging]
+    image: public.ecr.aws/supabase/postgres:17.12.0.002
+    environment:
+      POSTGRES_HOST: /var/run/postgresql
+      POSTGRES_PORT: "5432"
+      PGPORT: "5432"
+      POSTGRES_DB: postgres
+      PGDATABASE: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD berilmagan}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET berilmagan}
+      JWT_EXP: "3600"
+    command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf", "-c", "log_min_messages=fatal"]
+    volumes:
+      - ./db/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro
+      - ./db/jwt.sql:/docker-entrypoint-initdb.d/init-scripts/99-jwt.sql:ro
+      - db-data:/var/lib/postgresql/data
+      - db-config:/etc/postgresql-custom
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [internal]
+    shm_size: 256m
+    mem_limit: 2g
+
+  auth:
+    <<: [*restart, *logging]
+    image: public.ecr.aws/supabase/gotrue:v2.198.0
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: "9999"
+      API_EXTERNAL_URL: https://${PILLA_DOMAIN}/auth/v1
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      GOTRUE_DB_MAX_POOL_SIZE: "10"
+      GOTRUE_SITE_URL: https://${PILLA_DOMAIN}
+      GOTRUE_URI_ALLOW_LIST: ""
+      # Ochiq ro'yxatdan o'tish o'chiq: hisoblarni server (maxfiy kalit bilan) yaratadi (D-31).
+      GOTRUE_DISABLE_SIGNUP: "true"
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_EXTERNAL_PHONE_ENABLED: "false"
+      GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED: "false"
+      GOTRUE_SECURITY_MANUAL_LINKING_ENABLED: "false"
+      # Auth o'zi xat yubormaydi: tasdiqlash va tiklash xatlarini web ilova yuboradi (docs/deploy/EMAIL-GMAIL.md).
+      GOTRUE_MAILER_AUTOCONFIRM: "false"
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_EXP: "3600"
+      GOTRUE_JWT_SECRET: ${JWT_SECRET}
+      GOTRUE_PASSWORD_MIN_LENGTH: "10"
+      GOTRUE_SECURITY_REFRESH_TOKEN_ROTATION_ENABLED: "true"
+      GOTRUE_SECURITY_REFRESH_TOKEN_REUSE_INTERVAL: "10"
+      GOTRUE_MFA_TOTP_ENROLL_ENABLED: "true"
+      GOTRUE_MFA_TOTP_VERIFY_ENABLED: "true"
+      GOTRUE_MFA_PHONE_ENROLL_ENABLED: "false"
+      GOTRUE_MFA_PHONE_VERIFY_ENABLED: "false"
+      GOTRUE_MFA_MAX_ENROLLED_FACTORS: "10"
+      GOTRUE_LOG_LEVEL: warn
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:9999/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [internal]
+    mem_limit: 256m
+
+  rest:
+    <<: [*restart, *logging]
+    image: public.ecr.aws/supabase/postgrest:v16.6
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${POSTGRES_PASSWORD}@db:5432/postgres
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_DB_MAX_ROWS: "1000"
+      PGRST_DB_EXTRA_SEARCH_PATH: public
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+      PGRST_DB_USE_LEGACY_GUCS: "false"
+      PGRST_APP_SETTINGS_JWT_SECRET: ${JWT_SECRET}
+      PGRST_APP_SETTINGS_JWT_EXP: "3600"
+      PGRST_ADMIN_SERVER_PORT: "3001"
+      # `postgrest --ready` sog'liq tekshiruvi admin serveriga localhost orqali murojaat qiladi.
+      PGRST_ADMIN_SERVER_HOST: localhost
+    command: ["postgrest"]
+    healthcheck:
+      test: ["CMD", "postgrest", "--ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [internal]
+    mem_limit: 256m
+
+  storage:
+    <<: [*restart, *logging]
+    image: public.ecr.aws/supabase/storage-api:v1.98.8
+    depends_on:
+      db:
+        condition: service_healthy
+      rest:
+        condition: service_started
+    environment:
+      ANON_KEY: ${ANON_KEY}
+      SERVICE_KEY: ${SERVICE_ROLE_KEY}
+      AUTH_JWT_SECRET: ${JWT_SECRET}
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+      POSTGREST_URL: http://rest:3000
+      DATABASE_URL: postgres://supabase_storage_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      STORAGE_BACKEND: file
+      FILE_STORAGE_BACKEND_PATH: /var/lib/storage
+      TENANT_ID: stub
+      REGION: stub
+      GLOBAL_S3_BUCKET: stub
+      # Eng katta bucket chegarasi — kuzatuv (P) dars videosi, 2 GiB (observation-media); har bir bucket o'z
+      # chegarasini bazada saqlaydi (chat 10 MB, loyiha 20 MB, amaliyot 50 MB).
+      FILE_SIZE_LIMIT: "2147483648"
+      UPLOAD_SIGNED_URL_EXPIRATION_TIME: "7200"
+      ENABLE_IMAGE_TRANSFORMATION: "false"
+      S3_PROTOCOL_ENABLED: "false"
+      REQUEST_ALLOW_X_FORWARDED_PATH: "true"
+    volumes:
+      - storage-data:/var/lib/storage
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:5000/status"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks: [internal]
+    mem_limit: 512m
+
+  migrate:
+    profiles: [ops]
+    image: public.ecr.aws/supabase/postgres:17.12.0.002
+    depends_on:
+      auth:
+        condition: service_healthy
+      storage:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGUSER: postgres
+      PGDATABASE: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    entrypoint: ["bash", "/work/tools/deploy/migrate.sh"]
+    command: ["--dry-run"]
+    volumes:
+      - ../../tools/deploy/migrate.sh:/work/tools/deploy/migrate.sh:ro
+      - ../../supabase/migrations:/work/supabase/migrations:ro
+    networks: [internal]
+
+  backup:
+    profiles: [ops]
+    build:
+      context: ../..
+      dockerfile: infra/backup/Dockerfile
+    image: pilla-backup:${PILLA_VERSION:-local}
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGUSER: postgres
+      PGDATABASE: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PILLA_BACKUP_AGE_RECIPIENTS: ${PILLA_BACKUP_AGE_RECIPIENTS:?PILLA_BACKUP_AGE_RECIPIENTS berilmagan}
+      PILLA_BACKUP_REMOTE: ${PILLA_BACKUP_REMOTE:?PILLA_BACKUP_REMOTE berilmagan}
+      PILLA_BACKUP_HEALTHCHECK_URL: ${PILLA_BACKUP_HEALTHCHECK_URL:-}
+      PILLA_BACKUP_STORAGE_DIR: /storage
+      PILLA_BACKUP_DIR: /work/out
+      PILLA_BACKUP_KEEP_LOCAL: ${PILLA_BACKUP_KEEP_LOCAL:-2}
+      RCLONE_CONFIG_OFFSITE_TYPE: ${RCLONE_CONFIG_OFFSITE_TYPE:-}
+      RCLONE_CONFIG_OFFSITE_PROVIDER: ${RCLONE_CONFIG_OFFSITE_PROVIDER:-}
+      RCLONE_CONFIG_OFFSITE_ENDPOINT: ${RCLONE_CONFIG_OFFSITE_ENDPOINT:-}
+      RCLONE_CONFIG_OFFSITE_REGION: ${RCLONE_CONFIG_OFFSITE_REGION:-}
+      RCLONE_CONFIG_OFFSITE_ACCESS_KEY_ID: ${RCLONE_CONFIG_OFFSITE_ACCESS_KEY_ID:-}
+      RCLONE_CONFIG_OFFSITE_SECRET_ACCESS_KEY: ${RCLONE_CONFIG_OFFSITE_SECRET_ACCESS_KEY:-}
+      TZ: Asia/Tashkent
+    volumes:
+      - storage-data:/storage:ro
+      - backup-work:/work/out
+    networks: [internal, egress]
+
+  clamav:
+    <<: [*restart, *logging]
+    profiles: [antivirus]
+    image: clamav/clamav:1.4
+    volumes:
+      - clamav-db:/var/lib/clamav
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 60s
+      timeout: 10s
+      retries: 5
+      start_period: 5m
+    networks: [internal, egress]
+    mem_limit: 1536m
+
+networks:
+  # Tashqi dunyo bilan faqat Caddy (80/443).
+  edge: {}
+  # Ichki xizmatlar: Internetga chiqish yo'q.
+  internal:
+    internal: true
+  # Internetga chiqishi kerak bo'lganlar: web (Gmail SMTP), ai (Gemini API), backup (tashqi saqlash), clamav (imzolar).
+  egress: {}
+
+volumes:
+  caddy-data: {}
+  caddy-config: {}
+  db-data: {}
+  db-config: {}
+  storage-data: {}
+  ai-data: {}
+  backup-work: {}
+  clamav-db: {}

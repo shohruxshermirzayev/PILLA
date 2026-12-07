@@ -9,7 +9,7 @@ import { routing } from "@/i18n/routing";
 import { type FormState, formText, stateFromFailure } from "@/lib/auth/form-state";
 import { parseResubmission, RESUBMISSION_FIELDS, type ResubmissionField } from "@/lib/auth/registration-schema";
 import { logAuthError } from "@/lib/auth/result";
-import { startTotpEnrollment, type TotpEnrollment, verifyTotpCode } from "@/lib/auth/mfa";
+import { issueRecoveryCodes, recoverWithCode, startTotpEnrollment, type TotpEnrollment, verifyTotpCode } from "@/lib/auth/mfa";
 import { CHANGE_PASSWORD_FIELDS, changePassword, type ChangePasswordField } from "@/lib/auth/change-password";
 import { createRateLimiter, RATE_LIMITS, RateLimitUnavailableError, secondsUntilWindowEnds } from "@/lib/auth/rate-limit";
 import { EnvironmentError } from "@/lib/env";
@@ -105,6 +105,8 @@ export interface TotpState {
   enrollment?: TotpEnrollment;
   error?: "invalid" | "format" | "RATE_LIMITED" | "UNAVAILABLE";
   retryAfterSeconds?: number;
+  /** Yangi tiklash kodlari: faqat shu javobda, bir marta ko'rsatiladi (bazada faqat xeshi). */
+  recoveryCodes?: string[];
 }
 
 export async function startTotpAction(previous: TotpState): Promise<TotpState> {
@@ -157,6 +159,62 @@ export async function verifyTotpAction(previous: TotpState, formData: FormData):
     return next({ error: "UNAVAILABLE" });
   }
   redirect(getPathname({ href: "/app", locale }));
+}
+
+/**
+ * Tiklash kodlarini yaratish (TOTP yoqilgach — alohida qadam) yoki qayta yaratish: faqat TOTP bilan tasdiqlangan (aal2)
+ * seansda. Eski kodlar bekor bo'ladi. Alohida qadam, chunki TOTP tasdiqlanganda seans cookie'si yangilanib sahifa qayta
+ * chiziladi — shu javobdagi kodlar ekranda qolmasdi.
+ */
+export async function regenerateRecoveryCodesAction(previous: TotpState): Promise<TotpState> {
+  const next = (extra: Omit<TotpState, "attempt">): TotpState => ({ attempt: previous.attempt + 1, ...extra });
+  try {
+    const session = createSupabaseServerClient(await cookies());
+    const { data } = await session.auth.getClaims();
+    const userId = data?.claims?.sub;
+    if (!userId || data?.claims?.aal !== "aal2") return next({ error: "UNAVAILABLE" });
+    const codes = await issueRecoveryCodes(createSupabaseAdminClient(), userId);
+    return codes ? next({ recoveryCodes: codes }) : next({ error: "UNAVAILABLE" });
+  } catch (error) {
+    if (!(error instanceof EnvironmentError)) throw error;
+    console.error(`[pilla-web] ${error.message}`);
+    return next({ error: "UNAVAILABLE" });
+  }
+}
+
+/**
+ * TOTP qurilmasi yo'qolgan: kirishda (parol bilan kirilgan, kod kiritilmagan seans) tiklash kodi. To'g'ri bo'lsa TOTP
+ * o'chiriladi, barcha seanslar tugatiladi va foydalanuvchi qayta kiradi (bayroq yoqilgan bo'lsa TOTP'ni darhol qayta
+ * sozlaydi). Terib topishdan himoya — TOTP kodi bilan umumiy hisob chegarasi.
+ */
+export async function recoverMfaAction(previous: TotpState, formData: FormData): Promise<TotpState> {
+  const locale = localeFrom(formData);
+  const code = formText(formData, "recoveryCode");
+  const next = (extra: Omit<TotpState, "attempt">): TotpState => ({ attempt: previous.attempt + 1, ...extra });
+  if (!/^[0-9a-f]{16}$/i.test(code.replace(/[\s-]/g, ""))) return next({ error: "format" });
+  try {
+    const session = createSupabaseServerClient(await cookies());
+    const { data } = await session.auth.getClaims();
+    const userId = data?.claims?.sub;
+    if (!userId) redirect(getPathname({ href: "/login", locale }));
+
+    const admin = createSupabaseAdminClient();
+    const attempts = await createRateLimiter(admin).record(RATE_LIMITS.mfaAccount, userId);
+    if (attempts > RATE_LIMITS.mfaAccount.limit) {
+      return next({ error: "RATE_LIMITED", retryAfterSeconds: secondsUntilWindowEnds(RATE_LIMITS.mfaAccount) });
+    }
+    const result = await recoverWithCode(admin, userId, code);
+    if (result === "invalid") return next({ error: "invalid" });
+    if (result === "unavailable") return next({ error: "UNAVAILABLE" });
+    // Seanslar bazada tugatildi; brauzerdagi cookie ham tozalanadi.
+    await session.auth.signOut({ scope: "local" }).catch(() => undefined);
+  } catch (error) {
+    if (error instanceof RateLimitUnavailableError) return next({ error: "UNAVAILABLE" });
+    if (!(error instanceof EnvironmentError)) throw error;
+    console.error(`[pilla-web] ${error.message}`);
+    return next({ error: "UNAVAILABLE" });
+  }
+  redirect(`${getPathname({ href: "/login", locale })}?mfaReset=1`);
 }
 
 // ---------------------------------------------------------------------------------------------

@@ -14,7 +14,23 @@ import { latinToCyrillic } from '@pilla/shared';
 const KEEP_KEYS = ['Common.brand', 'Common.tagline', 'Locale.uz', 'Locale.uz-Cyrl', 'Locale.ru', 'Locale.en'];
 
 // Brend va xalqaro qisqartmalar: kirill matnida ham lotincha yoziladi ("AI mentor" → "AI ментор").
-const PROTECTED = ['PILLA', 'AI'];
+// Xizmat va format nomlari hamda cookie nomlari (Maxfiylik siyosatida) ham o'zgarmaydi.
+const PROTECTED = [
+  'PILLA',
+  'AI',
+  'Google',
+  'Gemini',
+  'Gmail',
+  'API',
+  'HTTPS',
+  'Office',
+  'NEXT_LOCALE',
+  'pilla-session',
+  'pilla-signup',
+  'pilla_lg_script',
+  'cookie',
+  'Cookie',
+];
 // Faqat alohida so'z sifatida: boshqa so'z ichidagi harflar ketma-ketligiga tegilmaydi.
 const protectedPattern = new RegExp(`\\b(${PROTECTED.map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b`, 'g');
 

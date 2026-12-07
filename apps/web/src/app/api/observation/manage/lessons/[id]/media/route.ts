@@ -43,7 +43,7 @@ export async function POST(request: NextRequest, { params }: Context): Promise<R
     const userId = data?.claims?.sub;
     // Seans tugagan: Admin'ga qayta kirishni aytish (dars mavjudligi hali tekshirilmagan — hech narsa oshkor bo'lmaydi).
     if (!userId) return json({ error: "signedOut" }, 401);
-    const allowed = allowObservationRequest(OBSERVATION_LIMITS.upload, String(userId));
+    const allowed = await allowObservationRequest(OBSERVATION_LIMITS.upload, String(userId));
     if (!allowed.ok) return Response.json({ error: "rateLimited" }, { status: 429, headers: { ...NO_STORE, "Retry-After": String(Math.ceil(allowed.retryAfterMs / 1000)) } });
     const caps = await loadCapabilities(session, String(userId));
     if (!caps?.canEdit) return new Response(null, { status: 404, headers: NO_STORE });
@@ -52,6 +52,10 @@ export async function POST(request: NextRequest, { params }: Context): Promise<R
     // Muqova rasmi: metama'lumot (GPS joylashuv, qurilma, muallif) olib tashlanadi; video — oqim holida.
     const prepared = await prepareUpload(extension, request.body, length);
     if (prepared === "tooLarge") return json({ error: "tooLarge" }, 413);
+    // Makrosli hujjat yoki virus: foydalanuvchiga «bu turdagi fayl qabul qilinmaydi»; sabab — server jurnalida.
+    if (prepared === "blocked") return json({ error: "type" }, 415);
+    // Antivirus yoqilgan, lekin javob bermadi: tekshirilmagan fayl saqlanmaydi.
+    if (prepared === "scanUnavailable") return json({ error: "uploadFailed" }, 503);
     if (!prepared) return request.signal.aborted ? json({ error: "cancelled" }, 499) : json({ error: "type" }, 415);
     const uploaded = await uploadObject(session, path, prepared.body.pipeThrough(signatureGuard(kind, prepared.size)), contentType, prepared.size, request.signal);
     // Admin «Bekor qilish» bosdi yoki aloqa uzildi: fayl darsga biriktirilmaydi. Aks holda bekor qilingan, lekin

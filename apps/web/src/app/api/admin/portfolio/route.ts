@@ -16,6 +16,9 @@ import { parseAchievementFields, readPdfUpload } from "@/lib/portfolio/shared";
  */
 export async function POST(request: NextRequest): Promise<Response> {
   if (!isSameOrigin(request)) return new Response(null, { status: 403, headers: NO_STORE });
+  // Avval Admin seansi: kirmagan so'rovning tanasi (fayl) umuman o'qilmaydi.
+  const access = await adminSession();
+  if (!access) return new Response(null, { status: 404, headers: NO_STORE });
 
   let formData: FormData | null = null;
   try {
@@ -25,9 +28,6 @@ export async function POST(request: NextRequest): Promise<Response> {
   }
   const locale = formLocale(formData);
   const back = (error: string) => redirect(`/${locale}/admin/portfolio?error=${error}`);
-
-  const access = await adminSession();
-  if (!access) return new Response(null, { status: 404, headers: NO_STORE });
   if (!formData) return back("failed");
 
   const fields = parseAchievementFields(formData);

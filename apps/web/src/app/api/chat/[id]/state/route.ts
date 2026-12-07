@@ -22,7 +22,7 @@ export async function GET(_request: NextRequest, { params }: Context): Promise<R
     const { data: claims } = await session.auth.getClaims();
     const userId = claims?.claims?.sub;
     if (!userId) return json({ error: "signedOut" }, 401);
-    if (!allowChatRequest(CHAT_RATE.poll, `t:${String(userId)}`).ok) return json({ error: "rateLimited" }, 429);
+    if (!(await allowChatRequest(CHAT_RATE.poll, `t:${String(userId)}`)).ok) return json({ error: "rateLimited" }, 429);
     const [{ data, error }, receipt] = await Promise.all([
       session.from("ch_threads").select("status, last_message_at").eq("id", id.toLowerCase()).maybeSingle(),
       session.rpc("ch_read_receipt", { p_thread: id.toLowerCase() }),
@@ -48,7 +48,7 @@ export async function POST(request: NextRequest, { params }: Context): Promise<R
     const { data: claims } = await session.auth.getClaims();
     const userId = claims?.claims?.sub;
     if (!userId) return json({ error: "signedOut" }, 401);
-    if (!allowChatRequest(CHAT_RATE.poll, `r:${String(userId)}`).ok) return json({ error: "rateLimited" }, 429);
+    if (!(await allowChatRequest(CHAT_RATE.poll, `r:${String(userId)}`)).ok) return json({ error: "rateLimited" }, 429);
     const { error } = await session.rpc("ch_mark_read", { p_thread: id.toLowerCase() });
     if (error) return error.code === "PL001" ? new Response(null, { status: 404, headers: NO_STORE }) : json({ error: "failed" }, 503);
     return json({ ok: true });
