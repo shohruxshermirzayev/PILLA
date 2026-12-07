@@ -254,8 +254,9 @@ services:
       TENANT_ID: stub
       REGION: stub
       GLOBAL_S3_BUCKET: stub
-      # Eng katta bucket chegarasi — kuzatuv videosi (500 MiB); har bir bucket o'z chegarasini bazada saqlaydi.
-      FILE_SIZE_LIMIT: "524288000"
+      # Eng katta bucket chegarasi — kuzatuv (P) dars videosi, 2 GiB (observation-media); har bir bucket o'z
+      # chegarasini bazada saqlaydi (chat 10 MB, loyiha 20 MB, amaliyot 50 MB, maxfiy video 500 MB).
+      FILE_SIZE_LIMIT: "2147483648"
       UPLOAD_SIGNED_URL_EXPIRATION_TIME: "7200"
       ENABLE_IMAGE_TRANSFORMATION: "false"
       S3_PROTOCOL_ENABLED: "false"

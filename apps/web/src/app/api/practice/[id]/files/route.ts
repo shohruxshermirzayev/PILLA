@@ -79,6 +79,10 @@ export async function POST(request: NextRequest, { params }: Context): Promise<R
     // Rasm: metama'lumot (GPS joylashuv, qurilma, muallif) olib tashlanadi; hajm va xesh — tozalangan fayl bo'yicha.
     const prepared = await prepareUpload(ext, request.body, length);
     if (prepared === "tooLarge") return json({ error: "tooLarge" }, 413);
+    // Makrosli hujjat yoki virus: foydalanuvchiga «bu turdagi fayl qabul qilinmaydi»; sabab — server jurnalida.
+    if (prepared === "blocked") return json({ error: "type" }, 415);
+    // Antivirus yoqilgan, lekin javob bermadi: tekshirilmagan fayl saqlanmaydi.
+    if (prepared === "scanUnavailable") return json({ error: "uploadFailed" }, 503);
     if (!prepared) return request.signal.aborted ? json({ error: "cancelled" }, 499) : json({ error: "type" }, 415);
     const inspected = inspectUpload(ext, prepared.size);
     const uploaded = await uploadObject(path, prepared.body.pipeThrough(inspected.stream), contentType, prepared.size, request.signal);

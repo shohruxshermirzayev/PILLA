@@ -80,7 +80,7 @@ jobs:
       - name: "Himoya: veb-server testlari soni"
         run: |
           pnpm --filter @pilla/web test --reporter=default --reporter=github-actions --reporter=json --outputFile.json="$RUNNER_TEMP/web-report.json"
-          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-report.json" 585 "veb-server (birlik)"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-report.json" 594 "veb-server (birlik)"
           pnpm --filter @pilla/web test:e2e --reporter=default --reporter=github-actions --reporter=json --outputFile.json="$RUNNER_TEMP/web-e2e-report.json"
           node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-e2e-report.json" 61 "veb-server (yig'ilgan server)"
 
