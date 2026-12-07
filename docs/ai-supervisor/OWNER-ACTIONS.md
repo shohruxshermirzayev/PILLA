@@ -20,7 +20,7 @@ faqat serverdagi `/opt/pilla/.env.production` ga yoziladi — chatga, repoga, ti
 | 9 | `feat/production-readiness` → preview/main merge va deploy | Faqat egasi ruxsati bilan | — |
 | 10 | Staging'da yuklama o'lchovi (hozircha faqat hisob-kitob) | Server bo'lgach | CAPACITY-2000.md §5 |
 | 11 | `~/Dev/PILLA/apps/api/.env` ruxsati 644 → `chmod 600` | Egasi (lokal) | SECURITY-REVIEW-2026-12-07.md |
-| 12 | CI'ga `pip-audit` qo'shish (Python bog'liqliklari tekshirilmagan) | Keyingi vazifa | SECURITY-REVIEW-2026-12-07.md |
+| 12 | ~~CI'ga `pip-audit` qo'shish~~ — bajarildi (2026-12-07, `feat/production-readiness`; ma'lum zaiflik yo'q) | Yopilgan | SECURITY-REVIEW-2026-12-07.md |
 
 ## 0. Zaxira (bajarilgan, 2026-12-03)
 

@@ -119,8 +119,10 @@ Haqiqiy kalit topilmadi.
   * `minimatch` 11.0.6–11.0.9 (`eslint-config-next`): past. `overrides` bilan 11.0.10 ga ko'tarildi.
   * `esbuild` ≤0.24.2 (`apps/api` → `drizzle-kit`): o'rtacha, faqat dev-server. `apps/api` ishchi serverga
     chiqmaydi.
-* **Python (`apps/ai`).** Barcha versiyalar qotirilgan (`requirements-lock.txt`). Avtomatik audit vositasi
-  (`pip-audit`) o'rnatilmagan, shuning uchun bu yerda **tekshirilmagan**. Tavsiya: CI'ga `pip-audit` qo'shish.
+* **Python (`apps/ai`).** Barcha versiyalar qotirilgan (`requirements-lock.txt`). 2026-12-07 da `pip-audit 2.10.1`
+  bilan tekshirildi (`-r requirements-lock.txt --no-deps`, alohida venv): qotirilgan paketlarda **ma'lum zaiflik
+  topilmadi**. Bu natija faqat shu sanadagi PyPI/OSV bazasiga tegishli; shu sababli tekshiruv CI'ning `ai` ishiga
+  qo'shildi — yangi zaiflik e'lon qilinsa, CI qizaradi.
 
 ## 5. Shu tekshiruvda o'zgartirilgan
 

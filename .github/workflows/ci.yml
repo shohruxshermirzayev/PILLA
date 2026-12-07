@@ -409,7 +409,7 @@ jobs:
     # M6: Python AI xizmati (apps/ai). Tarmoq va kalit kerak emas: provayderlar o'rnida lokal soxta serverlar.
     name: AI xizmati (Python)
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: apps/ai
@@ -433,6 +433,14 @@ jobs:
         run: |
           pytest --junitxml="$RUNNER_TEMP/ai-junit.xml"
           python ../../tools/ci/assert-junit-count.py "$RUNNER_TEMP/ai-junit.xml" 380 "AI xizmati"
+
+      # Python bog'liqliklarining ma'lum zaifliklari (PyPI/OSV ma'lumotlar bazasi). Vosita alohida muhitda: xizmatning
+      # qotirilgan paketlari o'zgarmaydi. Yangi zaiflik e'lon qilinsa, CI qizaradi — requirements-lock.txt yangilanadi.
+      - name: Bog'liqliklar auditi (pip-audit)
+        run: |
+          python -m venv "$RUNNER_TEMP/pip-audit"
+          "$RUNNER_TEMP/pip-audit/bin/pip" install --quiet pip-audit==2.10.1
+          "$RUNNER_TEMP/pip-audit/bin/pip-audit" -r requirements-lock.txt --no-deps --disable-pip --progress-spinner off
 
       - name: Ishga tushirish sinovi
         run: bash ../../tools/ci/ai-smoke.sh
