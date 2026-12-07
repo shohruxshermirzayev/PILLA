@@ -27,8 +27,14 @@ const compose = ({ link, username }: { link: string; username: string }) => ({ t
 
 describe("email orqali tiklash: havola so'rash", () => {
   let logged: string[];
+  /** Javobdan keyin bajariladigan vazifalar (serverda `after()`); test ularni javob qaytgandan keyin o'zi ishga tushiradi. */
+  let deferred: (() => Promise<void>)[];
+  const flush = async () => {
+    for (const task of deferred.splice(0)) await task();
+  };
   beforeEach(() => {
     logged = [];
+    deferred = [];
     vi.spyOn(console, "error").mockImplementation((...args: unknown[]) => void logged.push(args.join(" ")));
   });
   afterEach(() => vi.restoreAllMocks());
@@ -41,6 +47,7 @@ describe("email orqali tiklash: havola so'rash", () => {
     siteUrl: SITE,
     locale: "uz",
     compose,
+    defer: (task: () => Promise<void>) => void deferred.push(task),
   });
 
   it("tasdiqlangan emailli hisob: havola faqat SITE_URL dan, token # qismida, xat egasining emailiga", async () => {
@@ -51,6 +58,9 @@ describe("email orqali tiklash: havola so'rash", () => {
     const result = await requestEmailRecovery(deps(admin, mail), { identifier: "  Aziza_K " });
     expect(result).toEqual({ ok: true, value: { sent: true } });
     expect(admin.calls[0]).toMatchObject({ method: "rpc:issue_email_recovery", args: { p_identifier: "aziza_k" } });
+    // Xat javob qaytgandan keyin yuboriladi.
+    expect(mail.sent).toEqual([]);
+    await flush();
     expect(mail.sent).toEqual([{ to: "aziza@example.uz", subject: "tiklash", text: `aziza_k ${SITE}/uz/recover/email#token=${TOKEN}` }]);
     expect(logged.join("\n")).not.toContain(TOKEN);
   });
@@ -59,6 +69,7 @@ describe("email orqali tiklash: havola so'rash", () => {
     const admin = fakeAdminClient({ rpc: { issue_email_recovery: { data: [] } } });
     const mail = fakeMail();
     expect(await requestEmailRecovery(deps(admin, mail), { identifier: "yoq@example.uz" })).toEqual({ ok: true, value: { sent: true } });
+    expect(deferred).toEqual([]);
     expect(mail.sent).toEqual([]);
   });
 
@@ -69,13 +80,25 @@ describe("email orqali tiklash: havola so'rash", () => {
     expect(admin.calls).toEqual([]);
   });
 
-  it("xat yuborilmadi (SMTP xatosi): UNAVAILABLE, jurnalda faqat texnik kod", async () => {
+  it("xat yuborilmadi (SMTP xatosi): javob baribir bir xil (hisob oshkor bo'lmaydi), jurnalda faqat texnik kod", async () => {
     const admin = fakeAdminClient({
       rpc: { issue_email_recovery: { data: [{ token: TOKEN, email: "aziza@example.uz" }] }, email_recovery_username: { data: "aziza_k" } },
     });
     const result = await requestEmailRecovery(deps(admin, fakeMail({ fail: true })), { identifier: "aziza_k" });
-    expect(result).toEqual({ ok: false, code: "UNAVAILABLE" });
+    expect(result).toEqual({ ok: true, value: { sent: true } });
+    await flush();
     expect(logged).toEqual(["[pilla-web] auth.email_recovery.mail_failed code=ECONNECTION"]);
+  });
+
+  it("username topilmadi (token shu orada eskirgan): fon vazifasi xat yubormaydi, tashlamaydi", async () => {
+    const admin = fakeAdminClient({
+      rpc: { issue_email_recovery: { data: [{ token: TOKEN, email: "aziza@example.uz" }] }, email_recovery_username: { data: null } },
+    });
+    const mail = fakeMail();
+    expect(await requestEmailRecovery(deps(admin, mail), { identifier: "aziza_k" })).toEqual({ ok: true, value: { sent: true } });
+    await flush();
+    expect(mail.sent).toEqual([]);
+    expect(logged).toEqual(["[pilla-web] auth.email_recovery.lookup code=missing"]);
   });
 
   it("bo'sh qiymat — maydon xatosi; chegaralar: IP va hisob bo'yicha, hisob bor-yo'qligidan qat'i nazar", async () => {

@@ -58,9 +58,11 @@ describe.skipIf(!config || !smtpReady)("email orqali tiklash: haqiqiy Supabase +
     return { id, username, email };
   };
 
-  const request = (identifier: string) => {
+  /** Javobdan keyin bajariladigan xat yuborish (serverda `after()`): test javobni olgach uni kutib oladi. */
+  const request = async (identifier: string) => {
     const admin = createSupabaseAdminClient();
-    return lib.requestEmailRecovery(
+    const deferred: (() => Promise<void>)[] = [];
+    const result = await lib.requestEmailRecovery(
       {
         admin,
         limiter: createRateLimiter(admin),
@@ -69,9 +71,12 @@ describe.skipIf(!config || !smtpReady)("email orqali tiklash: haqiqiy Supabase +
         siteUrl: SITE,
         locale: "uz",
         compose: ({ link, username }) => ({ to: "", subject: "PILLA: parolni tiklash", text: `${username}\n${link}` }),
+        defer: (task) => void deferred.push(task),
       },
       { identifier },
     );
+    for (const task of deferred) await task();
+    return result;
   };
   const complete = (token: string, password = newPassword) => {
     const admin = createSupabaseAdminClient();

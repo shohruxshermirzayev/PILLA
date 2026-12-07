@@ -38,6 +38,12 @@ export interface EmailRecoveryRequestDeps {
   siteUrl: string | null;
   locale: string;
   compose: (data: { link: string; username: string }) => MailMessage | Promise<MailMessage>;
+  /**
+   * Xatni javobdan KEYIN yuborish (serverda Next.js `after()`). Javob mazmuni ham, vaqti ham hisob bor-yo'qligiga
+   * va SMTP holatiga bog'liq bo'lmasligi uchun: aks holda «xat yuborilmadi» xatosi yoki sekin javob faqat mavjud
+   * hisoblarda chiqib, kim ro'yxatda borligini oshkor qilardi.
+   */
+  defer: (task: () => Promise<void>) => void;
 }
 
 /** Hisoblagich: chegaraga yetilgan bo'lsa xato, ishlamasa — amal bajarilmaydi. `null` — davom etish mumkin. */
@@ -83,22 +89,33 @@ export async function requestEmailRecovery(
     return fail("UNAVAILABLE");
   }
   const row = (Array.isArray(data) ? data[0] : null) as { token: string; email: string } | null;
-  if (!row) return succeed({ sent: true });
-
-  const { data: username, error: lookupError } = await deps.admin.rpc("email_recovery_username", { p_token: row.token });
-  if (lookupError || typeof username !== "string") {
-    logAuthError("email_recovery.lookup", { code: lookupError?.code });
-    return fail("UNAVAILABLE");
+  if (row) {
+    const { mailer, siteUrl } = deps;
+    deps.defer(() => deliverRecoveryMail(deps.admin, mailer, deps.compose, emailRecoveryLink(siteUrl, deps.locale, row.token), row));
   }
-  const message = await deps.compose({ link: emailRecoveryLink(deps.siteUrl, deps.locale, row.token), username });
-  try {
-    await deps.mailer.send({ ...message, to: row.email });
-  } catch (mailError) {
-    // Faqat texnik kod: manzil, token va xat matni jurnalga tushmaydi.
-    logAuthError("email_recovery.mail_failed", { code: (mailError as { code?: string }).code ?? "send" });
-    return fail("UNAVAILABLE");
-  }
+  // Hisob bor-yo'qligidan va xat taqdiridan qat'i nazar bir xil javob.
   return succeed({ sent: true });
+}
+
+/** Fon vazifasi: xatoni faqat texnik kod bilan jurnalga yozadi (manzil, token va xat matni tushmaydi), tashlamaydi. */
+async function deliverRecoveryMail(
+  admin: SupabaseClient,
+  mailer: Mailer,
+  compose: EmailRecoveryRequestDeps["compose"],
+  link: string,
+  row: { token: string; email: string },
+): Promise<void> {
+  try {
+    const { data: username, error } = await admin.rpc("email_recovery_username", { p_token: row.token });
+    if (error || typeof username !== "string") {
+      logAuthError("email_recovery.lookup", { code: error?.code ?? "missing" });
+      return;
+    }
+    const message = await compose({ link, username });
+    await mailer.send({ ...message, to: row.email });
+  } catch (mailError) {
+    logAuthError("email_recovery.mail_failed", { code: (mailError as { code?: string }).code ?? "send" });
+  }
 }
 
 export interface EmailRecoveryCompleteDeps {

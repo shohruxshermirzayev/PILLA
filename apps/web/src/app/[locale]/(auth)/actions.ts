@@ -3,6 +3,7 @@
 import { hasLocale, type Locale } from "next-intl";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { getPathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { type FormState, formText, stateFromFailure } from "@/lib/auth/form-state";
@@ -231,6 +232,7 @@ export async function emailRecoveryRequestAction(
         siteUrl: ready ? (serverEnv().SITE_URL ?? null) : null,
         locale,
         compose: (data) => composeRecoveryMail(locale, data),
+        defer: after,
       },
       { identifier },
     );
