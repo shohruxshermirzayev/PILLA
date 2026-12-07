@@ -136,7 +136,8 @@
       "registerLink": "Register",
       "registered": "Your application has been sent. Now sign in with your username and password.",
       "forgotLink": "Forgot your password?",
-      "recovered": "Password updated. Sign in with your new password."
+      "recovered": "Password updated. Sign in with your new password.",
+      "mfaReset": "Two-step sign-in was turned off and all sessions were ended. Sign in with your password and set it up again."
     },
     "fields": {
       "username": {
@@ -514,6 +515,28 @@
     "enabled": {
       "title": "Two-step sign-in is on",
       "body": "When you sign in, you’ll enter the code from your authenticator app together with your password."
+    },
+    "required": {
+      "title": "Two-step sign-in is required",
+      "body": "Two-step sign-in (TOTP) is required for administrator and expert accounts. Management sections stay closed until you set it up."
+    },
+    "recovery": {
+      "title": "Recovery codes",
+      "body": "If you lose your phone, you can sign in with one of these codes. Each code works once. Store them somewhere safe (for example, a password manager) — they will not be shown again.",
+      "remaining": "Codes left: {count}",
+      "regenerate": "Create new codes",
+      "regenerating": "Creating…",
+      "regenerateHint": "Creating new codes makes the old ones stop working.",
+      "done": "I have saved the codes",
+      "useTitle": "Lost your phone?",
+      "useBody": "Enter a recovery code. Two-step sign-in will be turned off and all sessions ended; sign in again and set it up anew.",
+      "codeLabel": "Recovery code",
+      "submit": "Sign in with a recovery code",
+      "pending": "Checking…",
+      "invalid": "The recovery code is wrong or has already been used.",
+      "format": "The code has 16 characters (for example, 1a2b-3c4d-5e6f-7a8b).",
+      "missing": "Recovery codes have not been created yet. If you lose your phone you will not be able to sign in — create them now.",
+      "create": "Create recovery codes"
     }
   },
   "Admin": {

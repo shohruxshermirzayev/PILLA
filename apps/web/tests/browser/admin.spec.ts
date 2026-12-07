@@ -95,6 +95,12 @@ test("TOTP ixtiyoriy (D-67): Admin TOTP'siz Admin bo'limiga kiradi va hisob sahi
   await page.getByLabel(uz.Mfa.code.label, { exact: true }).fill(await freshCode());
   await page.getByRole("button", { name: uz.Mfa.setup.submit }).click();
   await expect(page.getByRole("heading", { level: 2, name: uz.Mfa.enabled.title })).toBeVisible();
+  // Tiklash kodlari hali yo'q: ogohlantirish; yaratilgach bir marta ko'rsatiladi.
+  await expect(page.getByText(uz.Mfa.recovery.missing)).toBeVisible();
+  await page.getByRole("button", { name: uz.Mfa.recovery.create }).click();
+  await expect(page.getByTestId("mfa-recovery-codes").locator("li")).toHaveCount(10);
+  await page.getByRole("button", { name: uz.Mfa.recovery.done }).click();
+  await expect(page.getByText(uz.Mfa.recovery.remaining.replace("{count}", "10"))).toBeVisible();
   await expect(page.getByRole("link", { name: uz.Account.home.adminLink })).toBeVisible();
   await expect(page.getByText(uz.Account.home.staffIntro)).toBeVisible();
 });

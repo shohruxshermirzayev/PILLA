@@ -17,7 +17,9 @@ export function RegisteredNotice() {
     subscribe,
     () => {
       const query = new URLSearchParams(window.location.search);
-      return query.get("registered") === "1" ? "registered" : query.get("recovered") === "1" ? "recovered" : null;
+      if (query.get("registered") === "1") return "registered";
+      if (query.get("recovered") === "1") return "recovered";
+      return query.get("mfaReset") === "1" ? "mfaReset" : null;
     },
     () => null,
   );

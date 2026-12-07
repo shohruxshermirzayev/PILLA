@@ -136,7 +136,8 @@
       "registerLink": "Roʻyxatdan oʻtish",
       "registered": "Arizangiz yuborildi. Endi foydalanuvchi nomi va parol bilan kiring.",
       "forgotLink": "Parolni unutdingizmi?",
-      "recovered": "Parol yangilandi. Yangi parol bilan kiring."
+      "recovered": "Parol yangilandi. Yangi parol bilan kiring.",
+      "mfaReset": "Ikki bosqichli kirish oʻchirildi va barcha seanslar tugatildi. Parol bilan qayta kiring va uni yangidan sozlang."
     },
     "fields": {
       "username": {
@@ -514,6 +515,28 @@
     "enabled": {
       "title": "Ikki bosqichli kirish yoqilgan",
       "body": "Kirishda parol bilan birga autentifikator ilovasidagi kod soʻraladi."
+    },
+    "required": {
+      "title": "Ikki bosqichli kirish majburiy",
+      "body": "Administrator va ekspert hisoblari uchun ikki bosqichli kirish (TOTP) majburiy. Uni sozlamaguningizcha boshqaruv boʻlimlari yopiq."
+    },
+    "recovery": {
+      "title": "Tiklash kodlari",
+      "body": "Telefoningiz yoʻqolsa, shu kodlardan biri bilan kira olasiz. Har bir kod bir marta ishlaydi. Ularni xavfsiz joyda (masalan, parollar menejerida) saqlang — kodlar qayta koʻrsatilmaydi.",
+      "remaining": "Qolgan kodlar: {count}",
+      "regenerate": "Yangi kodlar yaratish",
+      "regenerating": "Yaratilmoqda…",
+      "regenerateHint": "Yangi kodlar yaratilsa, eskilari ishlamay qoladi.",
+      "done": "Kodlarni saqladim",
+      "useTitle": "Telefoningiz yoʻqmi?",
+      "useBody": "Tiklash kodini kiriting. Ikki bosqichli kirish oʻchiriladi, barcha seanslar tugatiladi va siz qayta kirib uni yangidan sozlaysiz.",
+      "codeLabel": "Tiklash kodi",
+      "submit": "Tiklash kodi bilan kirish",
+      "pending": "Tekshirilmoqda…",
+      "invalid": "Tiklash kodi notoʻgʻri yoki allaqachon ishlatilgan.",
+      "format": "Kod 16 ta belgidan iborat (masalan, 1a2b-3c4d-5e6f-7a8b).",
+      "missing": "Tiklash kodlari hali yaratilmagan. Telefoningiz yoʻqolsa hisobga kira olmaysiz — hozir yarating.",
+      "create": "Tiklash kodlarini yaratish"
     }
   },
   "Admin": {
