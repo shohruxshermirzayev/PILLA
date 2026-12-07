@@ -299,9 +299,7 @@
         "identifierHint": "Works only with an email verified during registration.",
         "submit": "Send link",
         "pending": "Sending…",
-        "sent": "If the details belong to an account with a verified email, a link has been sent. Check your inbox (and the Spam folder). The link is valid for 1 hour.",
-        "disabled": "Email recovery is not configured on this server yet. Ask an administrator for a one-time recovery code (below).",
-        "checking": "Checking…"
+        "sent": "If the details belong to an account with a verified email, a link has been sent. Check your inbox (and the Spam folder). The link is valid for 1 hour."
       },
       "code": {
         "title": "With an administrator code",

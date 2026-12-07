@@ -299,9 +299,7 @@
         "identifierHint": "Faqat roʻyxatdan oʻtishda tasdiqlangan email bilan ishlaydi.",
         "submit": "Havolani yuborish",
         "pending": "Yuborilmoqda…",
-        "sent": "Agar kiritilgan maʼlumot tasdiqlangan emailli hisobga tegishli boʻlsa, havola yuborildi. Pochtangizni (va «Spam» papkasini) tekshiring. Havola 1 soat amal qiladi.",
-        "disabled": "Email orqali tiklash bu serverda hali sozlanmagan. Administratordan bir martalik tiklash kodini soʻrang (pastda).",
-        "checking": "Tekshirilmoqda…"
+        "sent": "Agar kiritilgan maʼlumot tasdiqlangan emailli hisobga tegishli boʻlsa, havola yuborildi. Pochtangizni (va «Spam» papkasini) tekshiring. Havola 1 soat amal qiladi."
       },
       "code": {
         "title": "Administrator kodi bilan",

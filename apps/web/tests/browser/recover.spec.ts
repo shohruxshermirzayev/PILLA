@@ -11,7 +11,6 @@ import { expectNoAxeViolations, expectNoHorizontalScroll } from "./support/axe";
  * Parolni tiklash (D-56) — haqiqiy brauzerda, yig'ilgan ilova va haqiqiy Supabase bilan.
  * Admin kodni yaratadi (Admin interfeysi `admin.spec.ts` da sinaladi), foydalanuvchi kod bilan parolni o'zi o'rnatadi.
  */
-const f = uz.Auth.fields;
 const r = uz.Auth.recover;
 let accounts: TestAccounts;
 
