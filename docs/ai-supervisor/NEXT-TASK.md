@@ -4,7 +4,8 @@
 
 ## 2026-12-07 — `feat/production-readiness`: egasi qarori kutilmoqda
 
-1. Branch'ni ko'rib chiqish. preview/main ga merge — faqat egasi ruxsati bilan.
+1. ✅ `preview/p-i-local` ga merge (`3e93457`, `b025422`; egasi ruxsati, CI yashil). `main`/`develop` ga merge va deploy —
+   faqat egasi ruxsati bilan.
 2. Staging server, domen, maxfiy sozlamalar — [OWNER-ACTIONS.md](OWNER-ACTIONS.md) «Production bloklovchilari».
 3. Yurist: Maxfiylik siyosati va Shartlar loyihasi, transchegaraviy uzatish (Gmail, Gemini) —
    [../legal/AI-PRIVACY-AND-PERSONAL-DATA.md](../legal/AI-PRIVACY-AND-PERSONAL-DATA.md).
