@@ -14,11 +14,19 @@ import { parseSignupEmail, requestSignupCode, verifySignupCode } from "@/lib/aut
 import type { SignupField, SignupState } from "@/lib/auth/signup-state";
 import { createMailer, mailConfigured } from "@/lib/email/mailer";
 import { composeSignupMail } from "@/lib/email/signup-mail";
+import { composeRecoveryMail } from "@/lib/email/recovery-mail";
+import {
+  completeEmailRecovery,
+  EMAIL_RECOVERY_COMPLETE_FIELDS,
+  type EmailRecoveryCompleteField,
+  type EmailRecoveryRequestField,
+  requestEmailRecovery,
+} from "@/lib/auth/email-recovery";
 import { clientIpFromHeaders } from "@/lib/auth/request";
 import type { AuthFailure } from "@/lib/auth/result";
 import { RECOVER_FIELDS, type RecoverField, recoverPassword } from "@/lib/auth/recover";
 import { type SignInField, signInWithUsername } from "@/lib/auth/sign-in";
-import { EnvironmentError } from "@/lib/env";
+import { EnvironmentError, serverEnv } from "@/lib/env";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -199,6 +207,53 @@ export async function recoverAction(previous: FormState<RecoverField>, formData:
     if (!result.ok) return stateFromFailure(previous, result, values);
   } catch (error) {
     return unavailable(previous, values, error);
+  }
+  redirect(getPathname({ href: { pathname: "/login", query: { recovered: "1" } }, locale }));
+}
+
+/** Email orqali tiklash havolasini so'rash. Muvaffaqiyatda bir xil javob: hisob bor-yo'qligi oshkor qilinmaydi. */
+export async function emailRecoveryRequestAction(
+  previous: FormState<EmailRecoveryRequestField> & { sent?: boolean },
+  formData: FormData,
+): Promise<FormState<EmailRecoveryRequestField> & { sent?: boolean }> {
+  const locale = localeFrom(formData);
+  const identifier = formText(formData, "identifier");
+  const values = { identifier };
+  try {
+    const admin = createSupabaseAdminClient();
+    const ready = mailConfigured() && Boolean(serverEnv().SITE_URL);
+    const result = await requestEmailRecovery(
+      {
+        admin,
+        limiter: createRateLimiter(admin),
+        clientIp: clientIpFromHeaders(await headers()),
+        mailer: ready ? createMailer() : null,
+        siteUrl: ready ? (serverEnv().SITE_URL ?? null) : null,
+        locale,
+        compose: (data) => composeRecoveryMail(locale, data),
+      },
+      { identifier },
+    );
+    if (!result.ok) return stateFromFailure(previous, result, values);
+    return { attempt: previous.attempt + 1, sent: true };
+  } catch (error) {
+    return unavailable(previous, values, error);
+  }
+}
+
+/** Havoladagi token bilan yangi parol o'rnatish. Muvaffaqiyatda kirish sahifasiga: eski seanslar tugagan. */
+export async function emailRecoveryCompleteAction(
+  previous: FormState<EmailRecoveryCompleteField>,
+  formData: FormData,
+): Promise<FormState<EmailRecoveryCompleteField>> {
+  const locale = localeFrom(formData);
+  const raw: Record<string, string> = Object.fromEntries(EMAIL_RECOVERY_COMPLETE_FIELDS.map((field) => [field, formText(formData, field)]));
+  try {
+    const admin = createSupabaseAdminClient();
+    const result = await completeEmailRecovery({ admin, limiter: createRateLimiter(admin), clientIp: clientIpFromHeaders(await headers()) }, raw);
+    if (!result.ok) return stateFromFailure(previous, result, {});
+  } catch (error) {
+    return unavailable(previous, {}, error);
   }
   redirect(getPathname({ href: { pathname: "/login", query: { recovered: "1" } }, locale }));
 }

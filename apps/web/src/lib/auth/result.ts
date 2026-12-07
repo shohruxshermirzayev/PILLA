@@ -16,6 +16,10 @@ export const AUTH_ERROR_CODES = [
   "INVALID_RECOVERY",
   /** Ro'yxatdan o'tish uchun email tasdiqlanmagan yoki tasdiq muddati (30 daqiqa) o'tgan: email qadami qaytadan. */
   "EMAIL_NOT_VERIFIED",
+  /** Email'dagi tiklash havolasi yaroqsiz: noto'g'ri, eskirgan (1 soat), ishlatilgan yoki yangisi so'ralgan. */
+  "RECOVERY_LINK_INVALID",
+  /** Email orqali amal (tiklash xati) bu serverda o'chiq: pochta yoki sayt manzili sozlanmagan. Xat yuborilmagan. */
+  "EMAIL_UNAVAILABLE",
   /** Urinishlar chegarasiga yetildi: `retryAfterSeconds` dan keyin qayta urinish mumkin. */
   "RATE_LIMITED",
   /** Bog'liq xizmat (baza, Auth) javob bermayapti: keyinroq qayta urinish kerak. */

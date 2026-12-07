@@ -174,6 +174,46 @@ describe('email tokenlari', () => {
     });
   });
 
+  describe('tiklash tokeni egasi (email_recovery_username)', () => {
+    const usernameFor = (token: string | null) =>
+      asServer(() =>
+        callFunction<{ result: string | null }>(db, 'email_recovery_username', { p_token: 'text' }, { p_token: token }),
+      ).then((r) => r[0]!.result);
+
+    it("amal qiladigan token uchun username; tokenni ishlatmaydi (keyin consume ishlaydi)", async () => {
+      const user = await account({ verified: true });
+      const [row] = await issueRecovery(user.email);
+      expect(await usernameFor(row!.token)).toBe(user.username);
+      expect(await usernameFor(row!.token)).toBe(user.username);
+      expect(await consume(row!.token)).toBe(user.id);
+      expect(await usernameFor(row!.token)).toBeNull();
+    });
+
+    it("null: noto'g'ri shakl, noma'lum, eskirgan, bekor qilingan token, email o'zgargan yoki tasdiq olib tashlangan", async () => {
+      for (const token of [null, '', 'abc', 'Z'.repeat(64), '0'.repeat(64)]) expect(await usernameFor(token), String(token)).toBeNull();
+
+      const expired = await account({ verified: true });
+      const [e] = await issueRecovery(expired.username);
+      await db.query("update private.email_tokens set created_at = now() - interval '2 hours', expires_at = now() - interval '1 hour' where user_id = $1", [expired.id]);
+      expect(await usernameFor(e!.token)).toBeNull();
+
+      const revoked = await account({ verified: true });
+      const [first] = await issueRecovery(revoked.username);
+      await issueRecovery(revoked.username);
+      expect(await usernameFor(first!.token)).toBeNull();
+
+      const changed = await account({ verified: true });
+      const [c] = await issueRecovery(changed.username);
+      await db.query("update public.profiles set email = 'boshqa-' || email where id = $1", [changed.id]);
+      expect(await usernameFor(c!.token)).toBeNull();
+
+      const unverified = await account({ verified: true });
+      const [u] = await issueRecovery(unverified.username);
+      await db.query('update public.profiles set email_verified_at = null where id = $1', [unverified.id]);
+      expect(await usernameFor(u!.token)).toBeNull();
+    });
+  });
+
   describe('tiklash tokeni (issue_email_recovery)', () => {
     it("username yoki email bilan beriladi; 1 soat amal qiladi; hodisa yoziladi", async () => {
       const user = await account({ verified: true });
@@ -273,6 +313,7 @@ describe('email tokenlari', () => {
         "select public.confirm_email('a')",
         "select public.consume_email_recovery('a')",
         "select public.email_token_valid('a', 'verify')",
+        "select public.email_recovery_username('a')",
       ];
       for (const sql of calls) {
         const failure = await expectFailure(db, () =>

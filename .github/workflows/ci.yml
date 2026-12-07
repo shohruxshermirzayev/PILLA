@@ -348,8 +348,10 @@ jobs:
           pnpm --filter @pilla/supabase test --reporter=default --reporter=github-actions --reporter=json --outputFile.json="$RUNNER_TEMP/supabase-report.json"
           node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/supabase-report.json" 803 "Supabase sxemasi va rollar (haqiqiy Supabase)"
           # Veb-serverning kirish qismi (ro'yxatdan o'tish, kirish, chiqish, seansni yangilash) haqiqiy Auth bilan.
+          # Email orqali tiklash: xat haqiqiy SMTP bilan lokal Mailpit'ga ketadi (tashqariga chiqmaydi).
+          export SMTP_HOST=127.0.0.1 SMTP_PORT=54325 SMTP_SECURE=off SMTP_FROM="PILLA <no-reply@pilla.test>" MAILPIT_URL=http://127.0.0.1:54324
           pnpm --filter @pilla/web test:integration --reporter=default --reporter=github-actions --reporter=json --outputFile.json="$RUNNER_TEMP/web-integration-report.json"
-          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-integration-report.json" 32 "veb-server va haqiqiy Supabase"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-integration-report.json" 36 "veb-server va haqiqiy Supabase"
 
       # Butun zanjir: Next.js /api/health → Supabase API shlyuzi → REST xizmati → baza (M5).
       - name: Yig'ish (veb-ilova)
@@ -372,7 +374,7 @@ jobs:
           # Email kodi: lokal Mailpit (supabase/config.jsonc → local_smtp), xat tashqariga chiqmaydi.
           export SMTP_HOST=127.0.0.1 SMTP_PORT=54325 SMTP_SECURE=off SMTP_FROM="PILLA <no-reply@pilla.test>" MAILPIT_URL=http://127.0.0.1:54324
           pnpm --filter @pilla/web test:browser
-          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/browser-report.json" 101 "brauzer testlari"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/browser-report.json" 103 "brauzer testlari"
 
       - name: Brauzer testlari natijasi (xato bo'lsa)
         if: failure()

@@ -59,6 +59,8 @@ export default defineConfig({
       SMTP_PORT: process.env.SMTP_PORT ?? "",
       SMTP_SECURE: process.env.SMTP_SECURE ?? "",
       SMTP_FROM: process.env.SMTP_FROM ?? "",
+      // Xatlardagi havolalar (parolni tiklash) faqat shu manzildan yasaladi.
+      SITE_URL: process.env.SITE_URL ?? baseURL,
     },
   },
 });
