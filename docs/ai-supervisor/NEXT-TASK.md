@@ -1,6 +1,13 @@
 # NEXT-TASK
 
-**Yangilangan:** 2026-12-06 (+0500).
+**Yangilangan:** 2026-12-07 (+0500).
+
+## 2026-12-07 — `feat/production-readiness`: egasi qarori kutilmoqda
+
+1. Branch'ni ko'rib chiqish. preview/main ga merge — faqat egasi ruxsati bilan.
+2. Staging server, domen, maxfiy sozlamalar — [OWNER-ACTIONS.md](OWNER-ACTIONS.md) «Production bloklovchilari».
+3. Yurist: Maxfiylik siyosati va Shartlar loyihasi, transchegaraviy uzatish (Gmail, Gemini) —
+   [../legal/AI-PRIVACY-AND-PERSONAL-DATA.md](../legal/AI-PRIVACY-AND-PERSONAL-DATA.md).
 
 ## 2026-12-06 — egasi qarori kutilmoqda
 
