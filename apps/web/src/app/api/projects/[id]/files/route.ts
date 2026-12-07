@@ -52,7 +52,7 @@ export async function POST(request: NextRequest, { params }: Context): Promise<R
     const { data } = await session.auth.getClaims();
     const userId = data?.claims?.sub;
     if (!userId) return json({ error: "signedOut" }, 401);
-    const allowed = allowProjectsRequest(PROJECT_LIMITS.upload, String(userId));
+    const allowed = await allowProjectsRequest(PROJECT_LIMITS.upload, String(userId));
     if (!allowed.ok) return Response.json({ error: "rateLimited" }, { status: 429, headers: { ...NO_STORE, "Retry-After": String(Math.ceil(allowed.retryAfterMs / 1000)) } });
 
     // Ruxsat faylni qabul qilishdan OLDIN: muallif emas, holat qulflangan, yuklash o'chiq yoki chegarada — tana o'qilmaydi.

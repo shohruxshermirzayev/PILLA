@@ -79,7 +79,7 @@ async function userSession(): Promise<SupabaseClient | null> {
 async function rpc(name: string, args: Record<string, unknown>, rule: Rule = PROJECT_LIMITS.edit): Promise<RpcResult> {
   const session = await userSession();
   if (!session) return { ok: false, error: "failed" };
-  if (!allowProjectsRequest(rule, await sessionSubject(session)).ok) return { ok: false, error: "rateLimited" };
+  if (!(await allowProjectsRequest(rule, await sessionSubject(session))).ok) return { ok: false, error: "rateLimited" };
   const { data, error } = await session.rpc(name, args);
   if (error) {
     const { data: claims } = await session.auth.getClaims();
@@ -325,7 +325,7 @@ export async function testPaymentAction(previous: ProjectActionState, formData: 
   const { data: claims } = await session.auth.getClaims();
   const userId = claims?.claims?.sub;
   if (!userId) return next(previous, { error: "signedOut" });
-  if (!allowProjectsRequest(PROJECT_LIMITS.payment, String(userId)).ok) return next(previous, { error: "rateLimited" });
+  if (!(await allowProjectsRequest(PROJECT_LIMITS.payment, String(userId))).ok) return next(previous, { error: "rateLimited" });
   let status: string;
   try {
     const { data, error } = await createSupabaseAdminClient().rpc("pj_test_payment_complete", { p_order: orderId, p_user: String(userId), p_outcome: outcome });

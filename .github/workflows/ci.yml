@@ -80,7 +80,7 @@ jobs:
       - name: "Himoya: veb-server testlari soni"
         run: |
           pnpm --filter @pilla/web test --reporter=default --reporter=github-actions --reporter=json --outputFile.json="$RUNNER_TEMP/web-report.json"
-          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-report.json" 569 "veb-server (birlik)"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-report.json" 585 "veb-server (birlik)"
           pnpm --filter @pilla/web test:e2e --reporter=default --reporter=github-actions --reporter=json --outputFile.json="$RUNNER_TEMP/web-e2e-report.json"
           node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-e2e-report.json" 61 "veb-server (yig'ilgan server)"
 
@@ -115,6 +115,10 @@ jobs:
       # Zaxira nusxalarini saqlash siyosati (7 kunlik, 4 haftalik, 12 oylik): o'chiriladigan nusxalar to'g'ri tanlanadi.
       - name: "Zaxira: saqlash siyosati"
         run: bash tools/backup/retention.test.sh
+      - name: "Kuzatuv: xatolar signali"
+        run: bash tools/deploy/log-alert.test.sh
+      - name: "Joylash: migratsiya skripti sintaksisi"
+        run: bash -n tools/deploy/migrate.sh
 
   postgres:
     # Xuddi shu testlar ishchi muhitdagidek haqiqiy PostgreSQL serveri ustida (D-25).
@@ -428,7 +432,28 @@ jobs:
       - name: Testlar
         run: |
           pytest --junitxml="$RUNNER_TEMP/ai-junit.xml"
-          python ../../tools/ci/assert-junit-count.py "$RUNNER_TEMP/ai-junit.xml" 378 "AI xizmati"
+          python ../../tools/ci/assert-junit-count.py "$RUNNER_TEMP/ai-junit.xml" 380 "AI xizmati"
 
       - name: Ishga tushirish sinovi
         run: bash ../../tools/ci/ai-smoke.sh
+
+  production-stack:
+    # Ishchi to'plam (infra/production/compose.yml): web va ai tasvirlari yig'iladi, toza self-hosted Supabase'ga barcha
+    # migratsiyalar qo'llanadi, ilova sog'lomligi va ishga tushishdagi sozlama tekshiruvi ko'riladi (docs/deploy/DEPLOY-RUNBOOK.md).
+    name: "Joylash: ishchi to'plam (Docker)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+
+      - name: Caddy sozlamalari
+        run: |
+          docker run --rm -v "$PWD/infra/production:/w:ro" -e PILLA_DOMAIN=pilla.example -e ACME_EMAIL=ops@pilla.example \
+            caddy:2.10-alpine sh -c 'caddy validate --config /w/Caddyfile && caddy validate --config /w/gateway.Caddyfile'
+
+      - name: To'plam sinovi
+        run: bash tools/ci/production-stack-smoke.sh

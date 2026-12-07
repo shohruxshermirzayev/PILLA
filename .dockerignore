@@ -1,0 +1,23 @@
+# Docker yig'ish konteksti: faqat manba kod. Maxfiy fayllar, yig'ish natijalari va lokal ma'lumot kirmaydi.
+**/node_modules
+**/.next
+**/dist
+**/coverage
+**/*.tsbuildinfo
+**/test-results
+**/playwright-report
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/.env
+**/.env.*
+!.env.example
+**/*.log
+.git
+.scratch
+.data
+content-inbox
+supabase/.temp
+supabase/.branches
+supabase/signing_keys.json

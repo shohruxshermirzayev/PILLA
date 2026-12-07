@@ -1,0 +1,65 @@
+# PILLA — Caddy: yagona ochiq kirish, HTTPS (Let's Encrypt avtomatik). Ichki Supabase shlyuzi — gateway.Caddyfile.
+# docs/deploy/DEPLOY-RUNBOOK.md. O'zgaruvchilar compose.yml dan: PILLA_DOMAIN, ACME_EMAIL.
+{
+	email {$ACME_EMAIL}
+	servers {
+		# Sarlavhalarni sekin yuborib ulanishni band qilishga (slowloris) qarshi.
+		timeouts {
+			read_header 10s
+			idle 2m
+		}
+	}
+}
+
+# Ochiq sayt: faqat web (Next.js). Supabase, AI va baza tashqariga ochilmaydi.
+{$PILLA_DOMAIN} {
+	encode zstd gzip
+
+	# Caddy tashqaridan kelgan X-Forwarded-For'ni ishonchsiz deb tashlab, o'zi mijoz IP'sini yozadi:
+	# web konteynerida TRUSTED_PROXY_COUNT=1 (Caddy oldida CDN bo'lsa — 2 va bu yerda trusted_proxies).
+	reverse_proxy web:3000 {
+		header_down -Server
+		header_down -X-Powered-By
+		header_down -Via
+	}
+
+	# Eng katta ruxsat etilgan fayl — kuzatuv videosi (500 MiB, `video_upload_settings`); har bir yo'lning o'z chegarasi
+	# web ilovada va bazada. Bu — undan kattasini umuman qabul qilmaslik.
+	request_body {
+		max_size 520MB
+	}
+
+	header {
+		-Server
+		-Via
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	}
+
+	# Kirish jurnali: JSON. Caddy Cookie va Authorization sarlavhalarini sukut bo'yicha yashiradi; bu yerda ular umuman
+	# olib tashlanadi, IP oxirgi okteti nollanadi. Parol tiklash tokeni URL'ning # qismida — serverga kelmaydi.
+	log {
+		output stdout
+		format filter {
+			wrap json
+			fields {
+				request>headers>Cookie delete
+				request>headers>Authorization delete
+				request>headers>X-Pilla-Signature delete
+				resp_headers>Set-Cookie delete
+				request>remote_ip ip_mask {
+					ipv4 24
+					ipv6 48
+				}
+				request>client_ip ip_mask {
+					ipv4 24
+					ipv6 48
+				}
+			}
+		}
+	}
+}
+
+# www → asosiy domen.
+www.{$PILLA_DOMAIN} {
+	redir https://{$PILLA_DOMAIN}{uri} permanent
+}

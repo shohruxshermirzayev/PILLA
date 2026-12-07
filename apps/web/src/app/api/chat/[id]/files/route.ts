@@ -56,7 +56,7 @@ export async function POST(request: NextRequest, { params }: Context): Promise<R
     const { data } = await session.auth.getClaims();
     const userId = data?.claims?.sub;
     if (!userId) return json({ error: "signedOut" }, 401);
-    const allowed = allowChatRequest(CHAT_RATE.upload, String(userId));
+    const allowed = await allowChatRequest(CHAT_RATE.upload, String(userId));
     if (!allowed.ok) return Response.json({ error: "rateLimited" }, { status: 429, headers: { ...NO_STORE, "Retry-After": String(Math.ceil(allowed.retryAfterMs / 1000)) } });
 
     const permitted = await session.rpc("ch_can_upload", { p_thread: id, p_size: length });

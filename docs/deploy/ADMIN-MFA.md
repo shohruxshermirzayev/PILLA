@@ -54,5 +54,10 @@ Bayroq yoqilganda hech kim qulflanib qolmaydi: TOTP sozlash Supabase Auth API or
 ## Hamma kodlar ham, telefon ham yo'qolsa
 
 Boshqa Admin yoki baza egasi foydalanuvchi TOTP omilini o'chiradi: Supabase Studio → Authentication → foydalanuvchi →
-MFA factors → Delete. Shundan keyin foydalanuvchi parol bilan kirib, TOTP'ni qayta sozlaydi. Bu amal qilinganda
+MFA factors → Delete. Studio'siz serverda (infra/production/compose.yml — Studio yo'q) baza orqali, foydalanuvchi id'si
+bilan:
+```bash
+docker compose -f infra/production/compose.yml --env-file /opt/pilla/.env.production exec db \
+  psql -U postgres -c "delete from auth.mfa_factors where user_id = '<uuid>'; delete from auth.sessions where user_id = '<uuid>';"
+``` Shundan keyin foydalanuvchi parol bilan kirib, TOTP'ni qayta sozlaydi. Bu amal qilinganda
 foydalanuvchining shaxsini boshqa kanal orqali tasdiqlang.

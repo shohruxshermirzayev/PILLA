@@ -26,7 +26,7 @@ export async function saveAnswers(observationId: string, answers: Answers, at: n
     if (!(error instanceof EnvironmentError)) throw error;
     return { ok: false, error: "failed" };
   }
-  if (!allowObservationRequest(OBSERVATION_LIMITS.save, await sessionSubject(session)).ok) return { ok: false, error: "rateLimited" };
+  if (!(await allowObservationRequest(OBSERVATION_LIMITS.save, await sessionSubject(session))).ok) return { ok: false, error: "rateLimited" };
   // Xarita darsdan olinadi (RLS: talaba faqat o'z kuzatuvini va e'lon qilingan darsni ko'radi).
   const { data: row, error } = await session.from("po_observations").select("lesson_id, po_lessons(map_id)").eq("id", observationId).maybeSingle();
   if (error) return { ok: false, error: (await isSignedOut(session)) ? "signedOut" : "failed" };

@@ -1,0 +1,26 @@
+# PILLA — ichki Supabase shlyuzi (`gateway` konteyneri, compose.yml). Faqat `internal` tarmog'ida, port tashqariga
+# chiqarilmaydi, HTTPS kerak emas (tarmoq ichida). Kong o'rnida: faqat yo'l bo'yicha yo'naltirish.
+# Brauzer Supabase'ga to'g'ridan-to'g'ri murojaat qilmaydi: barcha so'rovlar web serveridan.
+# Kalitni (JWT) PostgREST, GoTrue va Storage o'zlari tekshiradi.
+{
+	auto_https off
+	admin off
+}
+
+:8000 {
+	handle_path /auth/v1/* {
+		reverse_proxy auth:9999
+	}
+	handle_path /rest/v1/* {
+		reverse_proxy rest:3000
+	}
+	handle_path /storage/v1/* {
+		reverse_proxy storage:5000
+	}
+	handle {
+		respond 404
+	}
+	log {
+		output discard
+	}
+}

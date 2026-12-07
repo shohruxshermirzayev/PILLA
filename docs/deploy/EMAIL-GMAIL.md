@@ -32,8 +32,10 @@ SMTP_FROM=PILLA <pilla.platforma@gmail.com>
 SITE_URL=https://<domen>
 ```
 
-5. `web` konteynerini qayta ishga tushiring va tekshiring: `pnpm --filter @pilla/web check:deploy-env` (yoki konteyner
-   jurnalida «Pochta sozlamasi to'liq emas» yozuvi yo'qligi), keyin o'z emailingiz bilan «Parolni tiklash → Email orqali».
+5. `web` konteynerini qayta ishga tushiring va jurnalni tekshiring: `docker compose ... logs web | grep deploy_check` da
+   `MAIL_…` yoki `SMTP_MISSING` bo'lmasligi kerak (chala Gmail sozlamasi bilan ishchi web konteyneri umuman ishga tushmaydi).
+   Repo nusxasidan ham tekshirish mumkin: `pnpm --filter @pilla/web check:deploy-env`. So'ng o'z emailingiz bilan
+   «Parolni tiklash → Email orqali».
 
 ## Himoyalar (kodda)
 

@@ -12,6 +12,7 @@ import sys
 import uvicorn
 
 from .config import SettingsError, load_settings
+from .logjson import uvicorn_log_config
 from .main import create_app
 
 
@@ -27,6 +28,8 @@ def main() -> None:
         port=int(os.environ.get("AI_PORT", "8000")),
         server_header=False,
         access_log=False,
+        # Konteynerda `LOG_FORMAT=json`: bitta qatorli JSON jurnal (logjson.py).
+        **({"log_config": uvicorn_log_config()} if os.environ.get("LOG_FORMAT") == "json" else {}),
     )
 
 

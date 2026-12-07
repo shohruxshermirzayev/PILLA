@@ -10,6 +10,7 @@ import { EnvironmentError } from "@/lib/env";
 import { type LimitRule, SlidingWindowLimiter } from "@/lib/observation/rate-limit";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { CHAT_LIMITS, type ChatStatus } from "./shared";
+import { type LimitOutcome, takeLimit } from "@/lib/rate-limit/shared";
 
 /**
  * Ichki chat o'qish so'rovlari: foydalanuvchining o'z seansi bilan (RLS — egasi o'zinikini, Admin hammasini ko'radi).
@@ -103,9 +104,9 @@ export const CHAT_RATE = {
 const holder = globalThis as unknown as { __pillaChatLimiter?: SlidingWindowLimiter };
 const limiter = (holder.__pillaChatLimiter ??= new SlidingWindowLimiter());
 
-export function allowChatRequest(rule: LimitRule, subject: string | null): { ok: true } | { ok: false; retryAfterMs: number } {
+export async function allowChatRequest(rule: LimitRule, subject: string | null): Promise<LimitOutcome> {
   if (!subject) return { ok: true };
-  const result = limiter.take(rule, subject);
+  const result = await takeLimit(rule, subject, limiter);
   if (!result.ok) console.error(`[pilla-web] chat.rate_limited: ${rule.name}`);
   return result;
 }

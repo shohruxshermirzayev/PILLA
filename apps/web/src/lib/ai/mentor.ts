@@ -2,6 +2,7 @@ import "server-only";
 import { serverEnv } from "@/lib/env";
 import { type LimitRule, SlidingWindowLimiter } from "@/lib/observation/rate-limit";
 import { type AiHealth, type MentorLevel, type MentorOutcome, parseAiHealth, parseMentorReply } from "./mentor-shared";
+import { takeLimit } from "@/lib/rate-limit/shared";
 import { aiRequestHeaders } from "./signing";
 
 const PATH = "/ai/mentor";
@@ -30,7 +31,7 @@ export async function askMentor(userId: string, question: string, level: MentorL
   const env = serverEnv();
   if (!env.AI_SERVICE_URL || !env.AI_INTERNAL_SECRET) return { ok: false, reason: "not_configured" };
   for (const rule of [MENTOR_RATE.minute, MENTOR_RATE.hour]) {
-    if (!limiter.take(rule, userId).ok) return { ok: false, reason: "limited" };
+    if (!(await takeLimit(rule, userId, limiter)).ok) return { ok: false, reason: "limited" };
   }
   const body = JSON.stringify({ question, level });
   const headers = aiRequestHeaders({ secret: env.AI_INTERNAL_SECRET, method: "POST", path: PATH, query: "", userId, body });

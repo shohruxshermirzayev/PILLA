@@ -60,7 +60,7 @@ export async function POST(request: NextRequest, { params }: Context): Promise<R
     const { data } = await session.auth.getClaims();
     const userId = data?.claims?.sub;
     if (!userId) return json({ error: "signedOut" }, 401);
-    const allowed = allowPracticeRequest(PRACTICE_LIMITS.upload, String(userId));
+    const allowed = await allowPracticeRequest(PRACTICE_LIMITS.upload, String(userId));
     if (!allowed.ok) return Response.json({ error: "rateLimited" }, { status: 429, headers: { ...NO_STORE, "Retry-After": String(Math.ceil(allowed.retryAfterMs / 1000)) } });
 
     // Ruxsat tanani o'qishdan OLDIN (foydalanuvchi tokeni bilan — service_role'da bu funksiya har doim false).

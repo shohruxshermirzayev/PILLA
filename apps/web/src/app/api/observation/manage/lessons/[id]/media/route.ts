@@ -43,7 +43,7 @@ export async function POST(request: NextRequest, { params }: Context): Promise<R
     const userId = data?.claims?.sub;
     // Seans tugagan: Admin'ga qayta kirishni aytish (dars mavjudligi hali tekshirilmagan — hech narsa oshkor bo'lmaydi).
     if (!userId) return json({ error: "signedOut" }, 401);
-    const allowed = allowObservationRequest(OBSERVATION_LIMITS.upload, String(userId));
+    const allowed = await allowObservationRequest(OBSERVATION_LIMITS.upload, String(userId));
     if (!allowed.ok) return Response.json({ error: "rateLimited" }, { status: 429, headers: { ...NO_STORE, "Retry-After": String(Math.ceil(allowed.retryAfterMs / 1000)) } });
     const caps = await loadCapabilities(session, String(userId));
     if (!caps?.canEdit) return new Response(null, { status: 404, headers: NO_STORE });

@@ -24,8 +24,8 @@ async function signedIn(): Promise<{ session: Awaited<ReturnType<typeof getSupab
   return { session, userId: String(userId) };
 }
 
-function limited(rule: (typeof MEDIA_RATE)[keyof typeof MEDIA_RATE], userId: string): Response | null {
-  const allowed = allowMediaRequest(rule, userId);
+async function limited(rule: (typeof MEDIA_RATE)[keyof typeof MEDIA_RATE], userId: string): Promise<Response | null> {
+  const allowed = await allowMediaRequest(rule, userId);
   return allowed.ok ? null : Response.json({ error: "rateLimited" }, { status: 429, headers: { ...NO_STORE, "Retry-After": String(Math.ceil(allowed.retryAfterMs / 1000)) } });
 }
 
@@ -48,7 +48,7 @@ export async function GET(request: NextRequest, { params }: Context): Promise<Re
   try {
     const auth = await signedIn();
     if (auth instanceof Response) return auth;
-    const blocked = limited(MEDIA_RATE.download, auth.userId);
+    const blocked = await limited(MEDIA_RATE.download, auth.userId);
     if (blocked) return blocked;
     const { data, error } = await auth.session.from("lg_media").select("object_path, file_name, mime_type").eq("id", mediaId.toLowerCase()).maybeSingle();
     if (error) console.error(`[pilla-web] linguistics.media.download: ${String(error.code).slice(0, 40)}`);
@@ -95,7 +95,7 @@ export async function PATCH(request: NextRequest, { params }: Context): Promise<
   try {
     const auth = await signedIn();
     if (auth instanceof Response) return auth;
-    const blocked = limited(MEDIA_RATE.write, auth.userId);
+    const blocked = await limited(MEDIA_RATE.write, auth.userId);
     if (blocked) return blocked;
     const { error } = await auth.session.rpc("lg_update_media", { p_id: mediaId.toLowerCase(), p_name: name, p_alt: alt });
     if (error) {
@@ -118,7 +118,7 @@ export async function DELETE(request: NextRequest, { params }: Context): Promise
   try {
     const auth = await signedIn();
     if (auth instanceof Response) return auth;
-    const blocked = limited(MEDIA_RATE.write, auth.userId);
+    const blocked = await limited(MEDIA_RATE.write, auth.userId);
     if (blocked) return blocked;
     const { data, error } = await auth.session.rpc("lg_delete_media", { p_id: mediaId.toLowerCase() });
     if (error) {
