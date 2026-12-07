@@ -7,8 +7,8 @@ const good: Record<string, string> = {
   NODE_ENV: "production",
   SUPABASE_URL: "http://gateway:8000",
   SUPABASE_PUBLISHABLE_KEY: "sb_publishable_example_000000",
-  // Qisqa namuna: maxfiy kalit skaneri (tools/ci/scan-secrets.mjs) haqiqiy uzunlikdagi qiymatni kalit deb hisoblaydi.
-  SUPABASE_SECRET_KEY: "sb_secret_example",
+  // Boshqa testlardagi umumiy namuna: maxfiy kalit skaneri (tools/ci/scan-secrets.mjs) uni kalit deb hisoblamaydi.
+  SUPABASE_SECRET_KEY: "sb_secret_namuna_kalit_0123456789",
   SITE_URL: "https://pilla.example",
   TRUSTED_PROXY_COUNT: "1",
   SMTP_HOST: "smtp.gmail.com",
