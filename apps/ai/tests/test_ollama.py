@@ -196,13 +196,19 @@ def test_qoralama_promptlar_faqat_lokal_provayder_bilan() -> None:
     assert ok.allow_draft_prompts is True
     for env in (
         {"AI_ALLOW_DRAFT_PROMPTS": "true"},  # provayder yo'q
-        {"AI_ALLOW_DRAFT_PROMPTS": "true", "AI_PRIMARY_PROVIDER": "claude", "ANTHROPIC_API_KEY": key},
+        {
+            "AI_ALLOW_DRAFT_PROMPTS": "true",
+            "AI_PRIMARY_PROVIDER": "claude",
+            "ANTHROPIC_API_KEY": key,
+            "AI_ALLOW_PAID_PROVIDERS": "true",
+        },
         {  # zaxira to'lovli provayder bo'lsa ham yo'q
             "AI_ALLOW_DRAFT_PROMPTS": "true",
             "AI_PRIMARY_PROVIDER": "ollama",
             "AI_OLLAMA_MODEL": "m",
             "AI_FALLBACK_PROVIDER": "claude",
             "ANTHROPIC_API_KEY": key,
+            "AI_ALLOW_PAID_PROVIDERS": "true",
         },
     ):
         with pytest.raises(SettingsError) as error:

@@ -3814,7 +3814,7 @@
     },
     "fields": {
       "question": "Question",
-      "questionHint": "Do not include personal data (phone, address, other people's names).",
+      "questionHint": "Your question may be sent to an external AI service: do not include personal data (names, phone, address, grades, health details).",
       "level": "Explanation level"
     },
     "levels": {
@@ -3830,6 +3830,7 @@
       "not_configured": "AI mentor is not connected yet.",
       "not_approved": "The AI mentor instructions are waiting for expert approval. You can ask questions once they are approved.",
       "limited": "Too many questions. Try again in a moment.",
+      "quota": "Today's free AI request limit has been reached. It resets at about 12:00–13:00 Tashkent time — please try again after that.",
       "unavailable": "AI mentor could not answer right now. Try again later.",
       "invalid": "The AI service returned an unreadable answer. Try again later."
     },

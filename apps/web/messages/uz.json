@@ -3814,7 +3814,7 @@
     },
     "fields": {
       "question": "Savol",
-      "questionHint": "Shaxsiy maʼlumot (telefon, manzil, boshqa odamlarning ismi) yozmang.",
+      "questionHint": "Savol tashqi AI xizmatiga yuborilishi mumkin: shaxsiy maʼlumot (ism, telefon, manzil, baholar, sogʻliq haqida) yozmang.",
       "level": "Tushuntirish darajasi"
     },
     "levels": {
@@ -3830,6 +3830,7 @@
       "not_configured": "AI mentor hozircha ulanmagan.",
       "not_approved": "AI mentor koʻrsatmalari ekspert tasdigʻini kutmoqda. Tasdiqlangach savol berish mumkin boʻladi.",
       "limited": "Juda koʻp savol berildi. Birozdan keyin qayta urinib koʻring.",
+      "quota": "Bugungi bepul AI soʻrovlari limiti tugadi. Limit Toshkent vaqti bilan taxminan 12:00–13:00 da yangilanadi — shundan keyin qayta urinib koʻring.",
       "unavailable": "AI mentor hozir javob bera olmadi. Keyinroq qayta urinib koʻring.",
       "invalid": "AI xizmatidan tushunarsiz javob keldi. Keyinroq qayta urinib koʻring."
     },

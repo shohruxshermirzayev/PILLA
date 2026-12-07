@@ -26,7 +26,7 @@ from .gateway import AllProvidersFailed, GatewayResult, ProviderGateway, StreamI
 from .internal_auth import Caller
 from .limits import LimitExceeded, Reservation, UsageGuard
 from .pii import Scrubbed, StreamRestorer, scrub_request
-from .providers.base import ChatMessage, GenerateRequest, TextDelta
+from .providers.base import ChatMessage, ErrorKind, GenerateRequest, TextDelta
 from .sources import MAX_SOURCES, Source, check_citations, sources_instruction
 
 MAX_MESSAGES = 50
@@ -102,6 +102,15 @@ def _result_payload(
     }
 
 
+def provider_failure(kind: str) -> HTTPException:
+    """Provayder javob bermadi. Provayder kvotasi tugagan (429) bo'lsa — alohida, tushunarli kod:
+    foydalanuvchiga
+    «bepul AI limiti tugadi, keyinroq urinib ko'ring» deyiladi (umumiy «xizmat ishlamayapti» emas)."""
+    if kind == ErrorKind.RATE_LIMITED.value:
+        return HTTPException(status_code=429, detail="ai_quota_exhausted")
+    return HTTPException(status_code=502, detail="provider_unavailable")
+
+
 def _limit_error(error: LimitExceeded) -> HTTPException:
     headers = {"Retry-After": str(error.retry_after)} if error.retry_after else None
     return HTTPException(status_code=429, detail=error.kind, headers=headers)
@@ -146,12 +155,12 @@ def register(app: FastAPI) -> None:
         try:
             outcome = await gw.generate(request)
         except AllProvidersFailed as error:
-            g.release(reservation)
-            raise HTTPException(status_code=502, detail="provider_unavailable") from error
+            g.release(reservation, calls_used=len(error.attempts))
+            raise provider_failure(error.kind.value) from error
         except BaseException:
             g.release(reservation)  # uzilish/bekor qilish: band qilingan miqdor qaytariladi
             raise
-        cost = g.record(caller.user_id, outcome.result.usage, reservation)
+        cost = g.record(caller.user_id, outcome.result.usage, reservation, calls_used=len(outcome.attempts))
         return JSONResponse(_result_payload(outcome, cost, state, scrub_on, body.sources))
 
     @router.post("/ai/generate/stream")
@@ -161,18 +170,20 @@ def register(app: FastAPI) -> None:
         scrub_on = state is not None
         events = gw.stream(request).__aiter__()
         restorer = StreamRestorer(state) if state else None
+        calls_used: int | None = None
         # Birinchi hodisani oqim boshlanishidan oldin olamiz: provayder umuman javob bermasa, to'g'ri
         # HTTP xato qaytadi (oqim boshlangach status o'zgarmaydi).
         try:
             first = await events.__anext__()
         except AllProvidersFailed as error:
-            g.release(reservation)
-            raise HTTPException(status_code=502, detail="provider_unavailable") from error
+            g.release(reservation, calls_used=len(error.attempts))
+            raise provider_failure(error.kind.value) from error
         except BaseException:
             g.release(reservation)
             raise
 
         async def sse() -> AsyncIterator[bytes]:
+            nonlocal calls_used
             event: Any = first
             settled = False
             try:
@@ -182,7 +193,9 @@ def register(app: FastAPI) -> None:
                         if text:
                             yield _sse("delta", {"text": text})
                     else:
-                        cost = g.record(caller.user_id, event.result.usage, reservation)
+                        cost = g.record(
+                            caller.user_id, event.result.usage, reservation, calls_used=len(event.attempts)
+                        )
                         settled = True
                         tail = restorer.flush() if restorer else ""
                         if tail:
@@ -190,14 +203,15 @@ def register(app: FastAPI) -> None:
                         yield _sse("done", _result_payload(event, cost, state, scrub_on, body.sources))
                         return
                     event = await events.__anext__()
-            except (StreamInterrupted, AllProvidersFailed):
+            except (StreamInterrupted, AllProvidersFailed) as error:
+                calls_used = len(error.attempts)
                 # Qisman javob to'liq deb ko'rsatilmaydi: "done" yuborilmaydi, boshqa model javobi ulanmaydi.
                 yield _sse("error", {"kind": "stream_interrupted", "official": False})
             finally:
                 if not settled:
                     # Oqim uzildi yoki mijoz ketdi: qisman sarf hisobga olinmaydi (README'dagi cheklov);
                     # band qilingan miqdor qaytariladi, tezlik chegarasidagi urinish saqlanadi.
-                    g.release(reservation)
+                    g.release(reservation, calls_used=calls_used)
                 await events.aclose()  # type: ignore[attr-defined]
 
         return StreamingResponse(
