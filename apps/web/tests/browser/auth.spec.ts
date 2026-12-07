@@ -145,11 +145,14 @@ test("rozilik belgilanmasa ariza qabul qilinmaydi; belgilangach versiya profilga
   await expect(page.getByLabel(f.groupName.label, { exact: true })).toHaveValue("BT-21");
   expect(await accounts.status(username)).toBeUndefined();
 
-  // Hujjatlar havolalari mavjud sahifalarga olib boradi (yangi oynada).
+  // Hujjatlar havolalari mavjud sahifalarga olib boradi: formada — yangi oynada, sayt pastki qismida — oddiy havola.
+  const hint = page.locator("#register-termsAccepted-hint");
+  const footer = page.getByRole("navigation", { name: uz.Footer.legal });
   for (const [name, path] of [[f.termsAccepted.privacy, "/uz/privacy"], [f.termsAccepted.terms, "/uz/terms"]] as const) {
-    const link = page.getByRole("link", { name, exact: true });
+    const link = hint.getByRole("link", { name, exact: true });
     await expect(link).toHaveAttribute("href", path);
     await expect(link).toHaveAttribute("target", "_blank");
+    await expect(footer.getByRole("link", { name, exact: true })).toHaveAttribute("href", path);
     expect((await page.request.get(path)).status()).toBe(200);
   }
 
