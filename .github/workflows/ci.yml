@@ -446,9 +446,11 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # Faqat Node (maxfiy qiymatlar generatori uchun): pnpm kerak emas, shuning uchun avtomatik pnpm keshi o'chiq.
       - uses: actions/setup-node@v5
         with:
           node-version-file: .node-version
+          package-manager-cache: false
 
       - name: Caddy sozlamalari
         run: |
