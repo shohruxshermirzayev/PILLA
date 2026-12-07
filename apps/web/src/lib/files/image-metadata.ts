@@ -1,3 +1,6 @@
+import { clamConfig, scanBytes, type ScanResult } from "./antivirus";
+import { cleanOoxml, isOoxmlKind } from "./ooxml-metadata";
+
 /**
  * Rasm metama'lumotlarini olib tashlash (EXIF/XMP/IPTC, matn bo'laklari): GPS joylashuv, qurilma, muallif, sana va
  * izohlar saqlanmaydi. Talabalar maktab amaliyotidan (bolalar ham bor) rasm yuklaydi — joylashuv oshkor bo'lmasligi kerak.
@@ -249,22 +252,73 @@ export const isImageKind = (ext: string): ext is ImageKind => ext === "jpg" || e
 /** Rasm uchun yuqori chegara: tozalash uchun rasm xotirada to'liq o'qiladi, shuning uchun hajm cheklanadi. */
 export const IMAGE_MAX_BYTES = 20 * 1024 * 1024;
 
+/** Office hujjati va PDF uchun yuqori chegara (tozalash/antivirus uchun xotirada to'liq o'qiladi; bucket chegarasi ham 50 MB). */
+export const DOCUMENT_MAX_BYTES = 50 * 1024 * 1024;
+
+export type PreparedUpload = { body: ReadableStream<Uint8Array>; size: number };
+
+export interface PrepareUploadDeps {
+  scan: (bytes: Uint8Array) => Promise<ScanResult>;
+  /** Antivirus sozlanganmi (`CLAMAV_HOST`): sozlanmagan bo'lsa PDF oqim holida o'tadi. */
+  scanning: boolean;
+  log: (message: string) => void;
+}
+
+const defaultDeps = (): PrepareUploadDeps => ({
+  scan: (bytes) => scanBytes(bytes),
+  scanning: clamConfig() !== null,
+  log: (message) => console.error(`[pilla-web] ${message}`),
+});
+
 /**
- * Yuklash tanasini tayyorlash: rasm (jpg/png/webp) to'liq o'qiladi va metama'lumotdan tozalanadi, boshqa turlar
- * oqim holida o'tadi. `"tooLarge"` — rasm {@link IMAGE_MAX_BYTES} dan katta (o'qishdan oldin tekshiriladi);
- * `null` — tana e'lon qilingan hajmga mos emas, ulanish uzildi yoki rasm tuzilishi buzuq.
+ * Yuklash tanasini tayyorlash (docs/deploy/UPLOAD-SECURITY.md):
+ * - rasm (jpg/png/webp) — to'liq o'qiladi, metama'lumotdan (GPS, qurilma, muallif) tozalanadi;
+ * - Office (docx/pptx/xlsx) — to'liq o'qiladi, hujjat xususiyatlari (muallif, tashkilot, vaqtlar) tozalanadi,
+ *   makrosli hujjat rad etiladi (`"blocked"`);
+ * - PDF — antivirus yoqilgan bo'lsa to'liq o'qiladi, aks holda oqim holida;
+ * - video (mp4) — doim oqim holida (antivirus tekshiruvisiz: 500 MB gacha; tur imzosi saqlashda tekshiriladi).
+ * Antivirus (`CLAMAV_HOST`) yoqilgan bo'lsa o'qilgan fayl tekshiriladi: virus — `"blocked"`, xizmat javob bermadi —
+ * `"scanUnavailable"` (fayl qabul qilinmaydi).
+ * `"tooLarge"` — xotirada o'qiladigan tur uchun chegaradan katta (o'qishdan oldin); `null` — tana e'lon qilingan hajmga
+ * mos emas, ulanish uzildi yoki fayl tuzilishi buzuq.
  */
 export async function prepareUpload(
   ext: string,
   body: ReadableStream<Uint8Array>,
   length: number,
-): Promise<{ body: ReadableStream<Uint8Array>; size: number } | "tooLarge" | null> {
-  if (!isImageKind(ext)) return { body, size: length };
-  if (length > IMAGE_MAX_BYTES) {
+  deps: PrepareUploadDeps = defaultDeps(),
+): Promise<PreparedUpload | "tooLarge" | "blocked" | "scanUnavailable" | null> {
+  const image = isImageKind(ext);
+  const office = isOoxmlKind(ext);
+  const buffered = image || office || (ext === "pdf" && deps.scanning);
+  if (!buffered) return { body, size: length };
+  if (length > (image ? IMAGE_MAX_BYTES : DOCUMENT_MAX_BYTES)) {
     await body.cancel().catch(() => undefined);
     return "tooLarge";
   }
   const raw = await readExactly(body, length);
-  const clean = raw && stripImageMetadata(ext, raw);
-  return clean ? { body: streamOf(clean), size: clean.byteLength } : null;
+  if (!raw) return null;
+  let clean: Uint8Array | null = raw;
+  if (image) clean = stripImageMetadata(ext, raw);
+  else if (office) {
+    const result = cleanOoxml(raw);
+    if (result === "macro") {
+      deps.log(`upload.blocked reason=macro ext=${ext}`);
+      return "blocked";
+    }
+    clean = result;
+  }
+  if (!clean) return null;
+  if (deps.scanning) {
+    const verdict = await deps.scan(clean);
+    if (verdict === "infected") {
+      deps.log(`upload.blocked reason=malware ext=${ext}`);
+      return "blocked";
+    }
+    if (verdict !== "clean") {
+      deps.log(`upload.scan_unavailable ext=${ext}`);
+      return "scanUnavailable";
+    }
+  }
+  return { body: streamOf(clean), size: clean.byteLength };
 }

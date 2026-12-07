@@ -42,6 +42,7 @@ const CREATE_REGISTRATION = {
   p_email: 'text',
   p_locale: 'text',
   p_study_form: 'text',
+  p_terms_version: 'text',
 } as const;
 
 const RESUBMIT_REGISTRATION = {
@@ -502,6 +503,53 @@ describe("ro'yxatdan o'tish va hisoblarni boshqarish", () => {
       expect(await auditOf(application.id)).toEqual([
         { action: 'registrations.submitted', actor_id: application.id, metadata: {} },
       ]);
+    });
+
+    it("shartlarga rozilik versiyasi va vaqti saqlanadi; auditga versiya yoziladi", async () => {
+      const application = await submit({ p_terms_version: ' 2026-12-07-draft ' });
+      const [row] = await db.query<{ terms_version: string; accepted: boolean }>(
+        'select terms_version, terms_accepted_at is not null and terms_accepted_at <= now() as accepted from public.profiles where id = $1',
+        [application.id],
+      );
+      expect(row).toEqual({ terms_version: '2026-12-07-draft', accepted: true });
+      expect(await auditOf(application.id)).toEqual([
+        { action: 'registrations.submitted', actor_id: application.id, metadata: { terms_version: '2026-12-07-draft' } },
+      ]);
+    });
+
+    it("rozilik versiyasisiz (eski chaqiruv, bo'sh satr) ikkala ustun null", async () => {
+      const blank = await submit({ p_terms_version: '  ' });
+      const omitted = await submit();
+      const rows = await db.query<{ terms_version: string | null; terms_accepted_at: string | null }>(
+        'select terms_version, terms_accepted_at::text from public.profiles where id = any($1::uuid[])',
+        [[blank.id, omitted.id]],
+      );
+      expect(rows).toEqual([
+        { terms_version: null, terms_accepted_at: null },
+        { terms_version: null, terms_accepted_at: null },
+      ]);
+    });
+
+    it.each(['draft', '2026-12-07-Draft', '07-12-2026', '2026-12-07-'])(
+      "noto'g'ri rozilik versiyasi rad etiladi (23514): %s",
+      async (version) => {
+        const application = validApplication({ p_terms_version: version });
+        const id = await createAuthUser(db, authIdentifier(application.p_username));
+        const failure = await expectFailure(db, () =>
+          asRole(db, { role: 'service_role' }, () =>
+            callFunction(db, 'create_registration', CREATE_REGISTRATION, { p_user_id: id, ...application }),
+          ),
+        );
+        expect(failure.code).toBe(SQLSTATE.checkViolation);
+      },
+    );
+
+    it("jadval cheklovi: versiya va vaqt faqat birga bo'ladi", async () => {
+      const application = await submit();
+      const failure = await expectFailure(db, () =>
+        db.query("update public.profiles set terms_version = '2026-12-07' where id = $1", [application.id]),
+      );
+      expect(failure.code).toBe(SQLSTATE.checkViolation);
     });
 
     it("ariza egasi kirgach faqat o'z arizasini ko'radi", async () => {
@@ -1335,7 +1383,8 @@ describe("ro'yxatdan o'tish va hisoblarni boshqarish", () => {
       expect(after.map((row) => row.signature.split('(')[0])).toEqual(['create_registration', 'normalize_study_form', 'resubmit_registration']);
       expect(await hasColumn()).toBe(true);
 
-      // Yangiroq migratsiya (email kodi, create_registration ning 18 argumentli ko'rinishi) avval qaytariladi: tartib teskari.
+      // Yangiroq migratsiyalar (shartlarga rozilik — 19 argument, email kodi — 18 argument) avval qaytariladi: tartib teskari.
+      for (const statement of statements('../rollback/20261212120000_terms_consent.down.sql')) await db.query(statement);
       for (const statement of statements('../rollback/20261208100000_signup_email_codes.down.sql')) await db.query(statement);
       for (const statement of statements('../rollback/20261207110000_profile_study_form.down.sql')) await db.query(statement);
       expect(await hasColumn()).toBe(false);
@@ -1353,6 +1402,7 @@ describe("ro'yxatdan o'tish va hisoblarni boshqarish", () => {
 
       for (const statement of statements('../migrations/20261207110000_profile_study_form.sql')) await db.query(statement);
       for (const statement of statements('../migrations/20261208100000_signup_email_codes.sql')) await db.query(statement);
+      for (const statement of statements('../migrations/20261212120000_terms_consent.sql')) await db.query(statement);
       expect(await hasColumn()).toBe(true);
       expect(await signatures()).toEqual(after);
     });

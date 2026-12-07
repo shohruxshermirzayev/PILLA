@@ -1,5 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { type LimitOutcome, takeLimit } from "@/lib/rate-limit/shared";
 
 /**
  * P moduli so'rovlari chegarasi (TD-9): kirgan foydalanuvchi bo'yicha, server xotirasida, sirpanuvchi oyna bilan.
@@ -118,9 +119,9 @@ export async function sessionSubject(session: SupabaseClient): Promise<string | 
 }
 
 /** Foydalanuvchi uchun so'rovni hisoblash. Seans yo'q bo'lsa cheklanmaydi (so'rov baribir rad etiladi). */
-export function allowObservationRequest(rule: LimitRule, subject: string | null): { ok: true } | { ok: false; retryAfterMs: number } {
+export async function allowObservationRequest(rule: LimitRule, subject: string | null): Promise<LimitOutcome> {
   if (!subject) return { ok: true };
-  const result = limiter.take(rule, subject);
+  const result = await takeLimit(rule, subject, limiter);
   if (!result.ok) console.error(`[pilla-web] observation.rate_limited: ${rule.name}`);
   return result;
 }

@@ -7,6 +7,7 @@ import { expectNoAxeViolations } from "./support/axe";
 import { signOutFromHeader } from "./support/header";
 import { TestAccounts } from "./support/accounts";
 import { confirmEmail, mailsTo, mailText, signupCode } from "./support/signup";
+import { TERMS_VERSION } from "../../src/lib/legal";
 import { moduleCardName } from "./support/modules";
 
 /**
@@ -40,6 +41,7 @@ async function register(page: Page, username: string, overrides: { group?: strin
   await page.getByLabel(f.studyForm.label, { exact: true }).selectOption(overrides.studyForm ?? "full_time");
   await page.getByLabel(f.courseYear.label, { exact: true }).selectOption("2");
   await page.getByLabel(f.groupName.label, { exact: true }).fill(overrides.group ?? "BT-21");
+  await page.getByLabel(f.termsAccepted.label, { exact: true }).check();
   await page.getByRole("button", { name: uz.Auth.register.submit }).click();
   await expect(page).toHaveURL(/\/uz\/app$/);
 }
@@ -110,6 +112,57 @@ test("bo'sh forma: xabar o'zbekcha, birinchi xatoli maydon belgilanadi va fokus 
   const studyForm = page.getByLabel(f.studyForm.label, { exact: true });
   await expect(studyForm).toHaveAttribute("aria-invalid", "true");
   await expect(page.getByText(uz.Auth.fieldErrors.studyForm.required)).toBeVisible();
+  // Shartlarga rozilik majburiy: belgilanmasa o'z xatosi, katakcha xato matniga bog'langan.
+  const terms = page.getByLabel(f.termsAccepted.label, { exact: true });
+  await expect(terms).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByText(uz.Auth.fieldErrors.termsAccepted.required)).toBeVisible();
+  expect(((await terms.getAttribute("aria-describedby")) ?? "").split(" ")).toContain("register-termsAccepted-error");
+});
+
+test("rozilik belgilanmasa ariza qabul qilinmaydi; belgilangach versiya profilga yoziladi; hujjatlar ochiladi", async ({ page }) => {
+  const username = accounts.username("terms");
+  await page.goto("/uz/register");
+  await confirmEmail(page, emailFor(username));
+  await page.getByLabel(f.username.label, { exact: true }).fill(username);
+  await page.getByLabel(f.password.label, { exact: true }).fill(accounts.password);
+  await page.getByLabel(f.passwordConfirm.label, { exact: true }).fill(accounts.password);
+  await page.getByLabel(f.lastName.label, { exact: true }).fill("Karimova");
+  await page.getByLabel(f.firstName.label, { exact: true }).fill("Aziza");
+  await page.getByLabel(f.patronymic.label, { exact: true }).fill("Anvar qizi");
+  await page.getByLabel(f.phone.label, { exact: true }).fill(accounts.phone());
+  await page.getByLabel(f.institution.label, { exact: true }).selectOption({ label: "Namangan davlat universiteti" });
+  await page.getByLabel(f.facultyName.label, { exact: true }).fill("Pedagogika fakulteti");
+  await page.getByLabel(f.specializationName.label, { exact: true }).fill("Boshlangʻich taʼlim");
+  await page.getByLabel(f.studyForm.label, { exact: true }).selectOption("full_time");
+  await page.getByLabel(f.courseYear.label, { exact: true }).selectOption("2");
+  await page.getByLabel(f.groupName.label, { exact: true }).fill("BT-21");
+  await page.getByRole("button", { name: uz.Auth.register.submit }).click();
+
+  const terms = page.getByLabel(f.termsAccepted.label, { exact: true });
+  await expect(page.getByText(uz.Auth.fieldErrors.termsAccepted.required)).toBeVisible();
+  await expect(terms).toBeFocused();
+  await expect(terms).not.toBeChecked();
+  await expect(page.getByLabel(f.groupName.label, { exact: true })).toHaveValue("BT-21");
+  expect(await accounts.status(username)).toBeUndefined();
+
+  // Hujjatlar havolalari mavjud sahifalarga olib boradi (yangi oynada).
+  for (const [name, path] of [[f.termsAccepted.privacy, "/uz/privacy"], [f.termsAccepted.terms, "/uz/terms"]] as const) {
+    const link = page.getByRole("link", { name, exact: true });
+    await expect(link).toHaveAttribute("href", path);
+    await expect(link).toHaveAttribute("target", "_blank");
+    expect((await page.request.get(path)).status()).toBe(200);
+  }
+
+  await page.getByLabel(f.password.label, { exact: true }).fill(accounts.password);
+  await page.getByLabel(f.passwordConfirm.label, { exact: true }).fill(accounts.password);
+  await terms.check();
+  await page.getByRole("button", { name: uz.Auth.register.submit }).click();
+  await expect(page.getByRole("heading", { level: 1, name: uz.Account.status.pending.title })).toBeVisible();
+  const [profile] = await accounts.query<{ terms_version: string; accepted: boolean }>(
+    "select terms_version, terms_accepted_at is not null as accepted from public.profiles where username = $1",
+    [username],
+  );
+  expect(profile).toEqual({ terms_version: TERMS_VERSION, accepted: true });
 });
 
 test("noto'g'ri qiymatlardan keyin kiritilganlar saqlanadi; parol javobga ham, formaga ham qaytmaydi", async ({ page }) => {
@@ -390,6 +443,7 @@ test.describe("email kodi", () => {
     await page.getByLabel(f.studyForm.label, { exact: true }).selectOption("full_time");
     await page.getByLabel(f.courseYear.label, { exact: true }).selectOption("2");
     await page.getByLabel(f.groupName.label, { exact: true }).fill("BT-21");
+    await page.getByLabel(f.termsAccepted.label, { exact: true }).check();
     await page.getByRole("button", { name: uz.Auth.register.submit }).click();
     await expect(page.getByRole("alert").filter({ hasText: uz.Auth.errors.EMAIL_NOT_VERIFIED })).toBeVisible();
     await expect(page.getByLabel(f.email.label, { exact: true })).toBeVisible();

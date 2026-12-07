@@ -63,6 +63,7 @@ async function registerStudent(browser: Browser, label: string): Promise<{ page:
   await page.getByLabel(f.studyForm.label, { exact: true }).selectOption("full_time");
   await page.getByLabel(f.courseYear.label, { exact: true }).selectOption("2");
   await page.getByLabel(f.groupName.label, { exact: true }).fill("BT-21");
+  await page.getByLabel(f.termsAccepted.label, { exact: true }).check();
   await page.getByRole("button", { name: uz.Auth.register.submit }).click();
   await expect(page.getByRole("heading", { level: 1, name: uz.Account.status.pending.title })).toBeVisible();
   return { page, username };
@@ -95,6 +96,12 @@ test("TOTP ixtiyoriy (D-67): Admin TOTP'siz Admin bo'limiga kiradi va hisob sahi
   await page.getByLabel(uz.Mfa.code.label, { exact: true }).fill(await freshCode());
   await page.getByRole("button", { name: uz.Mfa.setup.submit }).click();
   await expect(page.getByRole("heading", { level: 2, name: uz.Mfa.enabled.title })).toBeVisible();
+  // Tiklash kodlari hali yo'q: ogohlantirish; yaratilgach bir marta ko'rsatiladi.
+  await expect(page.getByText(uz.Mfa.recovery.missing)).toBeVisible();
+  await page.getByRole("button", { name: uz.Mfa.recovery.create }).click();
+  await expect(page.getByTestId("mfa-recovery-codes").locator("li")).toHaveCount(10);
+  await page.getByRole("button", { name: uz.Mfa.recovery.done }).click();
+  await expect(page.getByText(uz.Mfa.recovery.remaining.replace("{count}", "10"))).toBeVisible();
   await expect(page.getByRole("link", { name: uz.Account.home.adminLink })).toBeVisible();
   await expect(page.getByText(uz.Account.home.staffIntro)).toBeVisible();
 });

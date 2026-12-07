@@ -42,7 +42,7 @@ async function rpc(name: string, args: Record<string, unknown>): Promise<RpcResu
   const { data: claims } = await session.auth.getClaims();
   const subject = claims?.claims?.sub ? String(claims.claims.sub) : null;
   if (!subject) return { ok: false, error: "signedOut" };
-  if (!allowChatRequest(CHAT_RATE.write, subject).ok) return { ok: false, error: "rateLimited" };
+  if (!(await allowChatRequest(CHAT_RATE.write, subject)).ok) return { ok: false, error: "rateLimited" };
   const { data, error } = await session.rpc(name, args);
   if (error) {
     const mapped = mapChatError(error.code, error.hint);

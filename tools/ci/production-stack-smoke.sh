@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# Ishchi to'plam sinovi (infra/production/compose.yml): tasvirlar yig'iladi, toza baza ko'tariladi, migratsiyalar
+# qo'llanadi va ilova sog'lomligi tekshiriladi. Caddy (HTTPS, domen) bu sinovga kirmaydi — u alohida
+# `caddy validate` bilan tekshiriladi. Sirlar har safar tasodifiy (tools/deploy/generate-secrets.mjs), sinov tugagach
+# to'plam va volume'lar o'chiriladi.
+#
+#   bash tools/ci/production-stack-smoke.sh
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+
+work="$(mktemp -d "${PILLA_SMOKE_TMP:-${TMPDIR:-/tmp}}/pilla-smoke.XXXXXX")"
+env_file="$work/env"
+project="pilla-smoke-$$"
+compose=(docker compose)
+docker compose version >/dev/null 2>&1 || compose=(docker-compose)
+dc() { "${compose[@]}" -p "$project" -f infra/production/compose.yml --env-file "$env_file" "$@"; }
+cleanup() {
+  local code=$?
+  if (( code != 0 )); then dc ps -a || true; dc logs --no-color --tail 40 web ai auth storage gateway || true; fi
+  dc --profile ops down -v --remove-orphans >/dev/null 2>&1 || true
+  rm -rf "$work"
+  exit "$code"
+}
+trap cleanup EXIT
+
+node tools/deploy/generate-secrets.mjs "$env_file" >/dev/null
+cat >> "$env_file" <<'ENV'
+DEPLOY_ENV=staging
+PILLA_DOMAIN=pilla.example
+ACME_EMAIL=ops@pilla.example
+TRUSTED_PROXY_COUNT=1
+RATE_LIMIT_STORE=database
+PILLA_BACKUP_AGE_RECIPIENTS=sinov-uchun-kalit-emas
+PILLA_BACKUP_REMOTE=offsite:pilla-backups
+ENV
+
+echo "== compose config"
+dc --profile ops --profile antivirus config -q
+
+echo "== tasvirlar"
+# Lokal takroriy sinovda: PILLA_SMOKE_SKIP_BUILD=1 — mavjud pilla-web:local va pilla-ai:local ishlatiladi.
+[[ "${PILLA_SMOKE_SKIP_BUILD:-}" == "1" ]] || dc build web ai
+
+echo "== baza va Supabase"
+dc up -d --wait db auth rest storage gateway
+
+echo "== migratsiyalar"
+dc --profile ops run --rm migrate --apply
+dc --profile ops run --rm migrate | tee "$work/migrate.txt"
+grep -q "qo'llanmagan: 0" "$work/migrate.txt"
+
+echo "== ilova"
+dc up -d --wait web ai
+health="$(dc exec -T web node -e "fetch('http://127.0.0.1:3000/api/health').then(async r=>{console.log(r.status, await r.text())})")"
+echo "$health"
+grep -q '^200 .*"database":"up"' <<<"$health"
+dc exec -T ai python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/ai/health').status==200 else 1)"
+
+# Ishga tushishdagi sozlama tekshiruvi: xato yo'q, xodimlar TOTP bayrog'i haqida ogohlantirish bor (baza ulangan).
+logs="$(dc logs --no-color --no-log-prefix web)"
+if grep -q 'deploy_check \[error\]' <<<"$logs"; then echo "deploy_check xatosi"; exit 1; fi
+grep -q 'STAFF_MFA_NOT_REQUIRED' <<<"$logs"
+# Jurnal JSON ko'rinishida.
+grep -m1 '^{"ts":' <<<"$logs" >/dev/null
+
+echo "== tashqi port: faqat caddy (bu sinovda ishga tushirilmagan) — boshqa xizmatda port yo'q"
+if dc ps --format '{{.Service}} {{.Publishers}}' | grep -v '^caddy' | grep -qE '[0-9]+->'; then echo "ichki xizmat porti ochiq"; exit 1; fi
+
+echo "OK: ishchi to'plam sinovi o'tdi"

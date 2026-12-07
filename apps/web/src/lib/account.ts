@@ -53,6 +53,7 @@ export type AccountView =
       institutionLabel: string | null;
       /** Ikki bosqichli kirish holati (faqat tasdiqlangan hisob uchun). */
       mfa: MfaState | null;
+      recoveryCodesLeft: number | null;
     };
 
 const PROFILE_COLUMNS =
@@ -118,13 +119,17 @@ export async function loadAccount(locale: Locale): Promise<AccountView> {
   ]);
 
   const roleCodes = (roles?.data ?? []).map((role) => String(role.role_code));
+  const mfa = profile.status === "active" ? await loadMfaState(supabase, roleCodes, aal) : null;
+  // Tiklash kodlari soni (kodlarning o'zi emas): faqat TOTP yoqilgan va kod bilan kirilgan seansda ko'rsatiladi.
+  const codesLeft = mfa?.enrolled && mfa.verified ? await supabase.rpc("my_mfa_recovery_codes_remaining") : null;
   return {
     kind: "ready",
     profile,
     review: review.data ? { decision: String(review.data.decision), reason: review.data.reason ?? null } : null,
     roles: roleCodes,
     institutionLabel: institution?.data ? localizedName(institution.data.name, locale) : profile.institutionOther,
-    mfa: profile.status === "active" ? await loadMfaState(supabase, roleCodes, aal) : null,
+    mfa,
+    recoveryCodesLeft: codesLeft && !codesLeft.error && typeof codesLeft.data === "number" ? codesLeft.data : null,
   };
 }
 

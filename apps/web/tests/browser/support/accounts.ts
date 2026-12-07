@@ -85,6 +85,14 @@ export class TestAccounts {
     await this.database.query("update public.profiles set email = $2, email_verified_at = now() where id = $1", [userId, email]);
   }
 
+  /**
+   * Bazadagi `staff_mfa_required` bayrog'i (butun sinov bazasi uchun umumiy). Testlar ketma-ket ishlaydi (workers: 1);
+   * yoqqan test uni albatta qaytarib o'chiradi.
+   */
+  async setStaffMfaRequired(enabled: boolean): Promise<void> {
+    await this.database.query("update private.security_flags set enabled = $1 where name = 'staff_mfa_required'", [enabled]);
+  }
+
   /** Admin nomidan (aal2 seans) parolni tiklash kodi: ilova bajaradigan yo'lning aynan o'zi. */
   async recoveryCode(username: string): Promise<string> {
     await this.admin();

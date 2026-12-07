@@ -1,5 +1,6 @@
 import "server-only";
 import { type LimitRule, SlidingWindowLimiter } from "@/lib/observation/rate-limit";
+import { type LimitOutcome, takeLimit } from "@/lib/rate-limit/shared";
 
 export { sessionSubject } from "@/lib/observation/rate-limit";
 
@@ -25,9 +26,9 @@ export const PRACTICE_LIMITS = {
 const holder = globalThis as unknown as { __pillaPracticeLimiter?: SlidingWindowLimiter };
 const limiter = (holder.__pillaPracticeLimiter ??= new SlidingWindowLimiter());
 
-export function allowPracticeRequest(rule: LimitRule, subject: string | null): { ok: true } | { ok: false; retryAfterMs: number } {
+export async function allowPracticeRequest(rule: LimitRule, subject: string | null): Promise<LimitOutcome> {
   if (!subject) return { ok: true };
-  const result = limiter.take(rule, subject);
+  const result = await takeLimit(rule, subject, limiter);
   if (!result.ok) console.error(`[pilla-web] practice.rate_limited: ${rule.name}`);
   return result;
 }

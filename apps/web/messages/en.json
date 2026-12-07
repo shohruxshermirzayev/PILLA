@@ -102,7 +102,8 @@
   },
   "Footer": {
     "rights": "© PILLA. All rights reserved.",
-    "status": "The platform is under development."
+    "status": "The platform is under development.",
+    "legal": "Legal documents"
   },
   "NotFound": {
     "title": "Page not found",
@@ -136,7 +137,8 @@
       "registerLink": "Register",
       "registered": "Your application has been sent. Now sign in with your username and password.",
       "forgotLink": "Forgot your password?",
-      "recovered": "Password updated. Sign in with your new password."
+      "recovered": "Password updated. Sign in with your new password.",
+      "mfaReset": "Two-step sign-in was turned off and all sessions were ended. Sign in with your password and set it up again."
     },
     "fields": {
       "username": {
@@ -213,6 +215,12 @@
       "code": {
         "label": "Recovery code",
         "hint": "The code from an administrator: XXXX-XXXX-XXXX. It works once and is valid for 24 hours."
+      },
+      "termsAccepted": {
+        "label": "I have read and agree to the Privacy Policy and the Terms of Use",
+        "hint": "Please read these documents before you submit (they open in a new window):",
+        "privacy": "Privacy Policy",
+        "terms": "Terms of Use"
       }
     },
     "fieldErrors": {
@@ -270,6 +278,9 @@
         "invalid": "The code has 6 digits.",
         "expired": "The code has expired. Request a new code.",
         "locked": "No attempts left. Request a new code."
+      },
+      "termsAccepted": {
+        "required": "To submit your application, accept the Privacy Policy and the Terms of Use"
       }
     },
     "errors": {
@@ -298,9 +309,7 @@
         "identifierHint": "Works only with an email verified during registration.",
         "submit": "Send link",
         "pending": "Sending…",
-        "sent": "If the details belong to an account with a verified email, a link has been sent. Check your inbox (and the Spam folder). The link is valid for 1 hour.",
-        "disabled": "Email recovery is not configured on this server yet. Ask an administrator for a one-time recovery code (below).",
-        "checking": "Checking…"
+        "sent": "If the details belong to an account with a verified email, a link has been sent. Check your inbox (and the Spam folder). The link is valid for 1 hour."
       },
       "code": {
         "title": "With an administrator code",
@@ -401,7 +410,7 @@
         "tech_admin": "Technical administrator",
         "admin": "Administrator"
       },
-      "staffIntro": "Your account is approved and two-step sign-in is on.",
+      "staffIntro": "Your account is approved.",
       "adminLink": "Applications and users",
       "expertPending": "Work from students assigned to you is in the review sections inside each module.",
       "progress": {
@@ -514,6 +523,28 @@
     "enabled": {
       "title": "Two-step sign-in is on",
       "body": "When you sign in, you’ll enter the code from your authenticator app together with your password."
+    },
+    "required": {
+      "title": "Two-step sign-in is required",
+      "body": "Two-step sign-in (TOTP) is required for administrator and expert accounts. Management sections stay closed until you set it up."
+    },
+    "recovery": {
+      "title": "Recovery codes",
+      "body": "If you lose your phone, you can sign in with one of these codes. Each code works once. Store them somewhere safe (for example, a password manager) — they will not be shown again.",
+      "remaining": "Codes left: {count}",
+      "regenerate": "Create new codes",
+      "regenerating": "Creating…",
+      "regenerateHint": "Creating new codes makes the old ones stop working.",
+      "done": "I have saved the codes",
+      "useTitle": "Lost your phone?",
+      "useBody": "Enter a recovery code. Two-step sign-in will be turned off and all sessions ended; sign in again and set it up anew.",
+      "codeLabel": "Recovery code",
+      "submit": "Sign in with a recovery code",
+      "pending": "Checking…",
+      "invalid": "The recovery code is wrong or has already been used.",
+      "format": "The code has 16 characters (for example, 1a2b-3c4d-5e6f-7a8b).",
+      "missing": "Recovery codes have not been created yet. If you lose your phone you will not be able to sign in — create them now.",
+      "create": "Create recovery codes"
     }
   },
   "Admin": {
@@ -3882,6 +3913,99 @@
     "recovery": {
       "subject": "PILLA: password reset",
       "body": "Hello,\n\nA password reset was requested for the account “{username}” on the PILLA platform. Open this link to set a new password:\n\n{link}\n\nThe link is valid for 1 hour and works only once. Do not share it: PILLA staff will never ask for this link or your password.\n\nIf you did not request a reset, ignore this email — your password will not change."
+    }
+  },
+  "Legal": {
+    "draftNotice": "This document is a draft (version {version}). It has not yet been reviewed by a lawyer, and the operator's official details have not been added. The version will change when the final text is published.",
+    "versionLabel": "Version: {version}",
+    "otherDocument": "See also:",
+    "footerPrivacy": "Privacy Policy",
+    "footerTerms": "Terms of Use",
+    "privacy": {
+      "metaTitle": "Privacy Policy",
+      "title": "Privacy Policy",
+      "description": "What personal data the PILLA platform collects, why it uses it, who it is shared with and how it is protected.",
+      "sections": {
+        "operator": {
+          "title": "1. Who is responsible",
+          "body": "Your data is processed by the team of the PILLA education and research platform. The operator's official name, address and contact details will be given here in the final text."
+        },
+        "collected": {
+          "title": "2. What data we collect",
+          "body": "When you register:\n- username and password (the password is never stored in plain text, only its hash);\n- last name, first name, patronymic, phone number;\n- educational institution, faculty, programme, year, group and study form;\n- optional: date and place of birth, email address.\n\nWhen you use the platform:\n- exercise answers, test results, essays, projects, portfolio, practice and observation notes, messages and notifications;\n- files you upload (images, PDF, Office documents, video);\n- security log: sign-in time, IP address and browser details, important actions (for example, approving an application)."
+        },
+        "purposes": {
+          "title": "3. Why we use it",
+          "body": "- To create your account and let an administrator review your application.\n- To run the learning modules: results, feedback, mentor and expert review.\n- Aggregated statistics for administrators (test accounts are excluded).\n- Security: protecting accounts, detecting abuse, limiting the number of requests.\n- If you gave an email address: sending verification and password recovery codes.\n\nYour data is not used for advertising and is not sold. Rules for using data in academic research have not been approved yet; until they are, data is not shared for research."
+        },
+        "access": {
+          "title": "4. Who can see your data",
+          "body": "Each user sees their own data. Administrators, experts and mentors see only the data they need for their role; this is enforced by access rules in the database. Portfolio achievements appear on a public page only once they are published."
+        },
+        "processors": {
+          "title": "5. Third-party services",
+          "body": "- Email: verification and recovery codes are sent through Google (Gmail) mail servers. Google sees your email address and the message text.\n- AI mentor: the question you type is sent to the free tier of the Google Gemini API. Names, phone numbers and email addresses are replaced automatically, but this is not full anonymisation. On the free tier Google may use the text to improve its products, and people may read it. Do not include personal information (names, phone numbers, addresses, grades, health) in your question. Your profile, grades, essays and files are not sent to the AI service.\n- Server and backups: the main database and files are planned to be stored on a server in Uzbekistan. The hosting provider and the location of backups will be listed here before launch.\n\nGoogle services may process data outside Uzbekistan. Whether such transfers comply with the law is currently under legal review."
+        },
+        "cookies": {
+          "title": "6. Cookies and browser storage",
+          "body": "We use only the cookies the platform needs to work:\n- pilla-session — keeps you signed in;\n- pilla-signup — email verification during registration (short-lived);\n- NEXT_LOCALE and pilla_lg_script — your chosen language and script.\n\nBrowser storage keeps your theme (light or dark) and some interface settings. No advertising or tracking cookies and no external analytics services are used."
+        },
+        "retention": {
+          "title": "7. How long we keep data",
+          "body": "Exact retention periods have not been approved yet. For now, account data is kept until the account is deleted. Encrypted backups are kept for up to 12 months, so deleted data may remain in a backup for that period. Final periods will be listed here."
+        },
+        "security": {
+          "title": "8. Protection",
+          "body": "Connections are encrypted with HTTPS. Administrator accounts are protected with two-step verification. Access to data is restricted by role in the database. Office documents with macros are not accepted; metadata (such as location or author) is removed from images and Office documents. Backups are encrypted and stored in a separate location. Web server logs hide part of the IP address."
+        },
+        "rights": {
+          "title": "9. Your rights",
+          "body": "You can view your data and ask for incorrect data to be corrected or for your account to be deleted. To do so, contact an administrator. The full list of rights under the law and the request procedure will be given in the final text."
+        },
+        "changes": {
+          "title": "10. Changes",
+          "body": "If this document changes, its version is updated. We keep a record of which version you agreed to and when."
+        }
+      }
+    },
+    "terms": {
+      "metaTitle": "Terms of Use",
+      "title": "Terms of Use",
+      "description": "Rules for using the PILLA platform: account, acceptable use, content, the AI mentor and limits of liability.",
+      "sections": {
+        "service": {
+          "title": "1. About the platform",
+          "body": "PILLA is an education and research platform for primary education students and teachers. The platform is still in development: some features may change or be temporarily unavailable."
+        },
+        "account": {
+          "title": "2. Your account",
+          "body": "- Give accurate information about yourself when you register.\n- Your account becomes active after an administrator approves it.\n- Do not share your password. If you think someone else has used your account, tell an administrator straight away."
+        },
+        "use": {
+          "title": "3. What is not allowed",
+          "body": "- Posting other people's personal data without their consent.\n- Uploading unlawful or offensive material, or material that infringes copyright.\n- Uploading malware or documents with macros (documents with macros are not accepted).\n- Trying to get around the platform's protection or to access another account."
+        },
+        "content": {
+          "title": "4. Material you upload",
+          "body": "Material you create and upload remains yours. You allow the platform to store it and show it to the roles that need it for learning (administrator, expert, mentor). Publishing material in a public portfolio is a separate action."
+        },
+        "ai": {
+          "title": "5. AI mentor",
+          "body": "AI mentor answers are generated automatically and may be wrong. They do not replace the opinion of a teacher or specialist. Your question may be sent to an external AI service, so do not include personal information in it (see section 5 of the Privacy Policy). When the free limit runs out, the AI mentor may be unavailable until the next day."
+        },
+        "suspension": {
+          "title": "6. Restricting accounts",
+          "body": "If these terms are broken, an administrator may temporarily restrict or block the account."
+        },
+        "liability": {
+          "title": "7. Liability",
+          "body": "The platform is provided “as is”. Limits of liability and the dispute resolution procedure will be set out in the final text, agreed with a lawyer."
+        },
+        "changes": {
+          "title": "8. Changes",
+          "body": "If these terms change, the version is updated. We keep a record of which version you agreed to."
+        }
+      }
     }
   }
 }

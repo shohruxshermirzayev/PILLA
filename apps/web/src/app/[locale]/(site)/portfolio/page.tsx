@@ -3,18 +3,10 @@ import Image from "next/image";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { Link } from "@/i18n/navigation";
-import { routing } from "@/i18n/routing";
 import { ownerPhoto, publishedAchievements } from "@/lib/portfolio/public";
 import type { PublicAchievement } from "@/lib/portfolio/server";
 import { groupBySection, pageImageUrl, type PortfolioSection } from "@/lib/portfolio/shared";
-
-/** Har bir til uchun shu sahifaning manzili (qidiruv tizimlari tilni to'g'ri tanlashi uchun). */
-function languageAlternates(path: string) {
-  return {
-    ...Object.fromEntries(routing.locales.map((locale) => [locale, `/${locale}${path}`])),
-    "x-default": `/${routing.defaultLocale}${path}`,
-  };
-}
+import { pageAlternates } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/portfolio">): Promise<Metadata> {
   const { locale } = await params;
@@ -24,7 +16,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/portfoli
   return {
     title: `${title} — ${t("Common.brand")}`,
     description,
-    alternates: { canonical: `/${locale}/portfolio`, languages: languageAlternates("/portfolio") },
+    alternates: pageAlternates(locale, "/portfolio"),
     openGraph: { type: "profile", title, description, locale, siteName: t("Common.brand") },
   };
 }

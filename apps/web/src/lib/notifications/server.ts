@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireChatUser } from "@/lib/chat/server";
 import { type LimitRule, SlidingWindowLimiter } from "@/lib/observation/rate-limit";
 import { isSafeNotificationLink, NOTIFICATION_LIMITS } from "./shared";
+import { type LimitOutcome, takeLimit } from "@/lib/rate-limit/shared";
 
 /**
  * Bildirishnomalar: foydalanuvchining o'z seansi bilan (baza funksiyalari faqat o'zinikini qaytaradi — RLS va
@@ -32,9 +33,9 @@ export const NOTIFICATIONS_RATE = {
 const holder = globalThis as unknown as { __pillaNotificationsLimiter?: SlidingWindowLimiter };
 const limiter = (holder.__pillaNotificationsLimiter ??= new SlidingWindowLimiter());
 
-export function allowNotificationsRequest(rule: LimitRule, subject: string | null): { ok: true } | { ok: false; retryAfterMs: number } {
+export async function allowNotificationsRequest(rule: LimitRule, subject: string | null): Promise<LimitOutcome> {
   if (!subject) return { ok: true };
-  const result = limiter.take(rule, subject);
+  const result = await takeLimit(rule, subject, limiter);
   if (!result.ok) console.error(`[pilla-web] notifications.rate_limited: ${rule.name}`);
   return result;
 }

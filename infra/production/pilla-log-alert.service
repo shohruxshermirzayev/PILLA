@@ -1,0 +1,14 @@
+# Xatolar signali (docs/deploy/MONITORING.md). O'rnatish:
+#   sudo cp infra/production/pilla-log-alert.{service,timer} /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now pilla-log-alert.timer
+# PILLA_ALERT_URL /opt/pilla/.env.production da (healthchecks.io «check», davri 5 daqiqa, kutish 10 daqiqa).
+[Unit]
+Description=PILLA xatolar signali (web va ai jurnallari)
+Wants=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/pilla
+EnvironmentFile=/opt/pilla/.env.production
+ExecStart=/opt/pilla/tools/deploy/log-alert.sh

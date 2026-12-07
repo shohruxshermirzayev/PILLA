@@ -1,0 +1,16 @@
+# Har kecha zaxira (docs/deploy/BACKUP.md). O'rnatish:
+#   sudo cp infra/backup/pilla-backup.{service,timer} /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now pilla-backup.timer
+# Ishni qo'lda tekshirish: sudo systemctl start pilla-backup.service && journalctl -u pilla-backup -n 50
+[Unit]
+Description=PILLA shifrlangan zaxira (PostgreSQL + Storage) va serverdan tashqariga nusxa
+Wants=network-online.target docker.service
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/pilla
+ExecStart=/usr/bin/docker compose -f infra/production/compose.yml --env-file /opt/pilla/.env.production run --rm backup
+# Zaxira ishlayotganda boshqa yuklamaga kam ta'sir qilsin.
+Nice=10
+IOSchedulingClass=idle

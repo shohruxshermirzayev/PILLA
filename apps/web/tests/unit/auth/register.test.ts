@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RATE_LIMITS } from "@/lib/auth/rate-limit";
 import { registerAccount } from "@/lib/auth/register";
+import { TERMS_VERSION } from "@/lib/legal";
 import { fakeAdminClient, fakeLimiter } from "../../support/fake-auth";
 
 const USER_ID = "0191d2f0-7b5e-7c1a-9f3e-0123456789ab";
@@ -26,6 +27,7 @@ const form = (overrides: Record<string, unknown> = {}): Record<string, unknown> 
   birthPlace: "",
   email: "Aziza@Example.uz",
   locale: "ru",
+  termsAccepted: "on",
   ...overrides,
 });
 
@@ -71,6 +73,7 @@ describe("ro'yxatdan o'tkazish", () => {
           p_locale: "ru",
           p_study_form: "evening",
           p_signup_ticket: null,
+          p_terms_version: TERMS_VERSION,
         },
       },
     ]);

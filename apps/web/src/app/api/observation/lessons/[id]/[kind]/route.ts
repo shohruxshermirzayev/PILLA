@@ -26,7 +26,7 @@ export async function GET(request: NextRequest, { params }: Context): Promise<Re
     const session = await getSupabaseServerClient();
     const { data } = await session.auth.getClaims();
     if (!data?.claims?.sub) return notFound;
-    const allowed = allowObservationRequest(OBSERVATION_LIMITS.media, String(data.claims.sub));
+    const allowed = await allowObservationRequest(OBSERVATION_LIMITS.media, String(data.claims.sub));
     if (!allowed.ok) return new Response(null, { status: 429, headers: { "Cache-Control": "no-store", "Retry-After": String(Math.ceil(allowed.retryAfterMs / 1000)) } });
     const paths = await loadLessonMediaPaths(session, id);
     const path = kind === "video" ? paths?.video : paths?.poster;

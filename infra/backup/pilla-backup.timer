@@ -1,0 +1,10 @@
+[Unit]
+Description=PILLA zaxirasi — har kecha (Toshkent vaqti bilan 03:15)
+
+[Timer]
+OnCalendar=*-*-* 03:15:00 Asia/Tashkent
+RandomizedDelaySec=10min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

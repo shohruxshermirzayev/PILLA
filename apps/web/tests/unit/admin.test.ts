@@ -50,6 +50,10 @@ describe("ikki bosqichli kirish", () => {
     expect(mfaSatisfied({ enrolled: false, verified: false })).toBe(true);
     expect(mfaSatisfied({ enrolled: true, verified: false })).toBe(false);
     expect(mfaSatisfied({ enrolled: true, verified: true })).toBe(true);
+    // `staff_mfa_required` yoqilgan xodim: TOTP yoqmaguncha shart bajarilmaydi (baza ham huquq bermaydi).
+    expect(mfaSatisfied({ enrolled: false, verified: false, required: true })).toBe(false);
+    expect(mfaSatisfied({ enrolled: true, verified: false, required: true })).toBe(false);
+    expect(mfaSatisfied({ enrolled: true, verified: true, required: true })).toBe(true);
   });
 
   it("QR kod SVG matni rasm manziliga aylantiriladi; tayyor manzil o'zgarmaydi", () => {

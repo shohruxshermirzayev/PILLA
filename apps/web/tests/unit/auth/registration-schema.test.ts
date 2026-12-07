@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseRegistration, todayInTashkent } from "@/lib/auth/registration-schema";
+import { parseRegistration, RESUBMISSION_FIELDS, todayInTashkent } from "@/lib/auth/registration-schema";
 
 const TODAY = "2026-11-30";
 
@@ -23,6 +23,7 @@ const valid = (overrides: Record<string, unknown> = {}): Record<string, unknown>
   birthPlace: "",
   email: "",
   locale: "uz",
+  termsAccepted: "on",
   ...overrides,
 });
 
@@ -67,6 +68,7 @@ describe("ro'yxatdan o'tish formasi sxemasi", () => {
         birthPlace: "Namangan shahri",
         email: "aziza.karimova@example.uz",
         locale: "uz-Cyrl",
+        termsAccepted: true,
       },
     });
   });
@@ -101,6 +103,7 @@ describe("ro'yxatdan o'tish formasi sxemasi", () => {
       groupName: "required",
       studyForm: "required",
       locale: "invalid",
+      termsAccepted: "required",
     });
   });
 
@@ -251,6 +254,7 @@ describe("ro'yxatdan o'tish formasi sxemasi", () => {
       birthPlace: 5,
       email: 5,
       locale: 5,
+      termsAccepted: true,
     });
     expect(Object.keys(fields).sort()).toEqual(
       [
@@ -271,6 +275,7 @@ describe("ro'yxatdan o'tish formasi sxemasi", () => {
         "phone",
         "specializationName",
         "studyForm",
+        "termsAccepted",
         "username",
       ].sort(),
     );
@@ -298,10 +303,19 @@ describe("ro'yxatdan o'tish formasi sxemasi", () => {
           "phone",
           "specializationName",
           "studyForm",
+          "termsAccepted",
           "username",
         ].sort(),
       );
     }
+  });
+
+  it.each([undefined, "", "off", "true", true, "on "])("shartlarga rozilik belgilanmasa (%j) xato: majburiy", (termsAccepted) => {
+    expect(fieldsOf(valid({ termsAccepted }))).toEqual({ termsAccepted: "required" });
+  });
+
+  it("qayta yuborishda rozilik so'ralmaydi: u ro'yxatdan o'tishda berilgan", () => {
+    expect(RESUBMISSION_FIELDS).not.toContain("termsAccepted");
   });
 
   it.each(["full_time", "part_time", "evening"] as const)("ta'lim shakli %j qabul qilinadi", (studyForm) => {

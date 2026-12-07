@@ -98,6 +98,7 @@ test("hisob sahifasi — ariza ko'rib chiqilmoqda", async ({ page }) => {
   await page.getByLabel(f.studyForm.label, { exact: true }).selectOption("part_time");
   await page.getByLabel(f.courseYear.label, { exact: true }).selectOption("3");
   await page.getByLabel(f.groupName.label, { exact: true }).fill("BT-31");
+  await page.getByLabel(f.termsAccepted.label, { exact: true }).check();
   await page.getByRole("button", { name: uz.Auth.register.submit }).click();
   await expect(page.getByRole("heading", { level: 1, name: uz.Account.status.pending.title })).toBeVisible();
   await audit(page);
