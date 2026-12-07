@@ -30,6 +30,19 @@ const PROTECTED = [
   'pilla_lg_script',
   'cookie',
   'Cookie',
+  // Fayl formatlari va klaviatura tugmalari: kirillchaga o'girilsa «ДОCХ», «Cтрл» kabi aralash yozuv chiqardi.
+  'PDF',
+  'DOCX',
+  'PPTX',
+  'XLSX',
+  'PNG',
+  'JPG',
+  'JPEG',
+  'WebP',
+  'MP4',
+  'Ctrl',
+  'Cmd',
+  'Enter',
 ];
 // Faqat alohida so'z sifatida: boshqa so'z ichidagi harflar ketma-ketligiga tegilmaydi.
 const protectedPattern = new RegExp(`\\b(${PROTECTED.map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b`, 'g');
