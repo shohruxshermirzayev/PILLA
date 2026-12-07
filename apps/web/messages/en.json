@@ -279,16 +279,40 @@
       "UNAVAILABLE": "The service is temporarily unavailable. Try again a little later.",
       "INTERNAL": "Something unexpected went wrong. Try again.",
       "INVALID_RECOVERY": "The username or recovery code is wrong, or the code has expired. Ask an administrator for a new code.",
-      "EMAIL_NOT_VERIFIED": "The email confirmation has expired (30 minutes). Confirm your email again; you will need to fill in the form again."
+      "EMAIL_NOT_VERIFIED": "The email confirmation has expired (30 minutes). Confirm your email again; you will need to fill in the form again.",
+      "EMAIL_UNAVAILABLE": "Email recovery is not configured on this server — no email was sent. Ask an administrator for a recovery code.",
+      "RECOVERY_LINK_INVALID": "This link is invalid or has expired (links are valid for 1 hour and work once). Request a new link."
     },
     "recover": {
       "metaTitle": "Password recovery",
       "title": "Recover your password",
-      "intro": "If you forgot your password, ask an administrator for a one-time recovery code and set a new password with it.",
+      "intro": "You can reset your password in two ways: get a link sent to your verified email, or use a one-time code from an administrator.",
       "newPassword": "New password",
       "submit": "Update password",
       "pending": "Updating…",
-      "backToLogin": "Back to sign in"
+      "backToLogin": "Back to sign in",
+      "email": {
+        "title": "By email",
+        "intro": "Enter your username or verified email. If an account is found, we will email a link that is valid for 1 hour.",
+        "identifier": "Username or email",
+        "identifierHint": "Works only with an email verified during registration.",
+        "submit": "Send link",
+        "pending": "Sending…",
+        "sent": "If the details belong to an account with a verified email, a link has been sent. Check your inbox (and the Spam folder). The link is valid for 1 hour.",
+        "disabled": "Email recovery is not configured on this server yet. Ask an administrator for a one-time recovery code (below).",
+        "checking": "Checking…"
+      },
+      "code": {
+        "title": "With an administrator code",
+        "intro": "If you have no email or it is not verified, ask an administrator for a one-time recovery code."
+      },
+      "link": {
+        "metaTitle": "Set a new password",
+        "title": "Set a new password",
+        "intro": "Enter a new password. Once it changes, sessions on all devices are signed out.",
+        "requestNew": "Request a new link",
+        "checking": "Checking the link…"
+      }
     },
     "shell": {
       "title": "From silkworm to butterfly",
@@ -3850,9 +3874,13 @@
       },
       "taken": {
         "subject": "PILLA: an account with this email already exists",
-        "body": "Hello!\n\nSomeone (possibly you) tried to register on PILLA with this email. An account with this email already exists, so no confirmation code was sent.\n\nSign in with your username. If you have forgotten your password, ask an administrator for a recovery code.\n\nIf this wasn't you, ignore this email: nothing has changed in your account.",
+        "body": "Hello!\n\nSomeone (possibly you) tried to register on PILLA with this email. An account with this email already exists, so no confirmation code was sent.\n\nSign in with your username. If you have forgotten your password, you can request a link to this email on the “Reset password” page.\n\nIf this wasn't you, ignore this email: nothing has changed in your account.",
         "link": "Sign-in page: {url}"
       }
+    },
+    "recovery": {
+      "subject": "PILLA: password reset",
+      "body": "Hello,\n\nA password reset was requested for the account “{username}” on the PILLA platform. Open this link to set a new password:\n\n{link}\n\nThe link is valid for 1 hour and works only once. Do not share it: PILLA staff will never ask for this link or your password.\n\nIf you did not request a reset, ignore this email — your password will not change."
     }
   }
 }

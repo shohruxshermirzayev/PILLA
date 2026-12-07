@@ -279,16 +279,40 @@
       "UNAVAILABLE": "Xizmat vaqtincha ishlamayapti. Birozdan keyin qayta urinib koʻring.",
       "INTERNAL": "Kutilmagan xato yuz berdi. Qayta urinib koʻring.",
       "INVALID_RECOVERY": "Foydalanuvchi nomi yoki tiklash kodi notoʻgʻri, yoki kod eskirgan. Administratordan yangi kod soʻrang.",
-      "EMAIL_NOT_VERIFIED": "Email tasdigʻi muddati tugadi (30 daqiqa). Emailni qayta tasdiqlang — kiritgan maʼlumotlaringizni qaytadan yozishingiz kerak boʻladi."
+      "EMAIL_NOT_VERIFIED": "Email tasdigʻi muddati tugadi (30 daqiqa). Emailni qayta tasdiqlang — kiritgan maʼlumotlaringizni qaytadan yozishingiz kerak boʻladi.",
+      "EMAIL_UNAVAILABLE": "Email orqali tiklash bu serverda sozlanmagan — xat yuborilmadi. Administratordan tiklash kodini soʻrang.",
+      "RECOVERY_LINK_INVALID": "Havola yaroqsiz yoki muddati oʻtgan (havola 1 soat amal qiladi va bir marta ishlaydi). Yangi havola soʻrang."
     },
     "recover": {
       "metaTitle": "Parolni tiklash",
       "title": "Parolni tiklash",
-      "intro": "Parolingizni unutgan boʻlsangiz, administratordan bir martalik tiklash kodini soʻrang. Kod bilan yangi parol oʻrnating.",
+      "intro": "Parolni ikki yoʻl bilan tiklash mumkin: tasdiqlangan emailingizga havola olish yoki administrator bergan bir martalik kod bilan.",
       "newPassword": "Yangi parol",
       "submit": "Parolni yangilash",
       "pending": "Yangilanmoqda…",
-      "backToLogin": "Kirish sahifasiga qaytish"
+      "backToLogin": "Kirish sahifasiga qaytish",
+      "email": {
+        "title": "Email orqali",
+        "intro": "Foydalanuvchi nomingiz yoki tasdiqlangan emailingizni kiriting. Hisob topilsa, emailga 1 soat amal qiladigan havola yuboriladi.",
+        "identifier": "Foydalanuvchi nomi yoki email",
+        "identifierHint": "Faqat roʻyxatdan oʻtishda tasdiqlangan email bilan ishlaydi.",
+        "submit": "Havolani yuborish",
+        "pending": "Yuborilmoqda…",
+        "sent": "Agar kiritilgan maʼlumot tasdiqlangan emailli hisobga tegishli boʻlsa, havola yuborildi. Pochtangizni (va «Spam» papkasini) tekshiring. Havola 1 soat amal qiladi.",
+        "disabled": "Email orqali tiklash bu serverda hali sozlanmagan. Administratordan bir martalik tiklash kodini soʻrang (pastda).",
+        "checking": "Tekshirilmoqda…"
+      },
+      "code": {
+        "title": "Administrator kodi bilan",
+        "intro": "Emailingiz boʻlmasa yoki tasdiqlanmagan boʻlsa, administratordan bir martalik tiklash kodini soʻrang."
+      },
+      "link": {
+        "metaTitle": "Yangi parol oʻrnatish",
+        "title": "Yangi parol oʻrnatish",
+        "intro": "Yangi parolni kiriting. Parol oʻzgargach, barcha qurilmalardagi seanslar tugatiladi.",
+        "requestNew": "Yangi havola soʻrash",
+        "checking": "Havola tekshirilmoqda…"
+      }
     },
     "shell": {
       "title": "Qurtdan kapalakkacha",
@@ -3850,9 +3874,13 @@
       },
       "taken": {
         "subject": "PILLA: bu email bilan hisob mavjud",
-        "body": "Assalomu alaykum!\n\nKimdir (ehtimol, siz) PILLA platformasida shu email bilan roʻyxatdan oʻtmoqchi boʻldi. Bu email bilan hisob allaqachon mavjud, shuning uchun tasdiqlash kodi yuborilmadi.\n\nHisobingizga foydalanuvchi nomingiz bilan kiring. Parolni unutgan boʻlsangiz, administratordan tiklash kodini soʻrang.\n\nAgar bu siz boʻlmasangiz, xatni eʼtiborsiz qoldiring: hisobingizda hech narsa oʻzgarmadi.",
+        "body": "Assalomu alaykum!\n\nKimdir (ehtimol, siz) PILLA platformasida shu email bilan roʻyxatdan oʻtmoqchi boʻldi. Bu email bilan hisob allaqachon mavjud, shuning uchun tasdiqlash kodi yuborilmadi.\n\nHisobingizga foydalanuvchi nomingiz bilan kiring. Parolni unutgan boʻlsangiz, «Parolni tiklash» sahifasida emailingizga havola soʻrashingiz mumkin.\n\nAgar bu siz boʻlmasangiz, xatni eʼtiborsiz qoldiring: hisobingizda hech narsa oʻzgarmadi.",
         "link": "Kirish sahifasi: {url}"
       }
+    },
+    "recovery": {
+      "subject": "PILLA: parolni tiklash",
+      "body": "Assalomu alaykum!\n\nPILLA platformasidagi «{username}» hisobi uchun parolni tiklash soʻraldi. Yangi parol oʻrnatish uchun havolani oching:\n\n{link}\n\nHavola 1 soat amal qiladi va faqat bir marta ishlaydi. Uni hech kimga bermang: PILLA xodimlari havola yoki parolingizni hech qachon soʻramaydi.\n\nAgar siz tiklashni soʻramagan boʻlsangiz, bu xatni eʼtiborsiz qoldiring — parolingiz oʻzgarmaydi."
     }
   }
 }

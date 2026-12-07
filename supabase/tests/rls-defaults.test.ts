@@ -333,6 +333,8 @@ const EXPECTED_FUNCTION_GRANTS = [
   'service_role: consume_email_recovery(text)',
   'service_role: consume_recovery_code(text, text)',
   'service_role: create_registration(uuid, text, text, text, text, text, uuid, text, text, text, smallint, text, date, text, text, text, text, text)',
+  // Email tiklash havolasi: token amal qilsa username (yangi parolni tokenni yoqmasdan tekshirish uchun).
+  'service_role: email_recovery_username(text)',
   'service_role: email_token_valid(text, text)',
   'service_role: health()',
   'service_role: issue_email_recovery(text)',

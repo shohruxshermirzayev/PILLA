@@ -37,6 +37,8 @@ export function useAuthMessages() {
       case "INVALID_CREDENTIALS":
       case "INVALID_RECOVERY":
       case "EMAIL_NOT_VERIFIED":
+      case "EMAIL_UNAVAILABLE":
+      case "RECOVERY_LINK_INVALID":
       case "UNAVAILABLE":
       case "INTERNAL":
         return errors(state.code);
