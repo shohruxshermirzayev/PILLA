@@ -12,7 +12,7 @@ from .body_limit import BodyLimitMiddleware
 from .config import Settings, load_settings
 from .generate import register as register_generate
 from .internal_auth import make_dependency
-from .limits import UsageGuard
+from .limits import InMemoryUsageStore, SqliteUsageStore, UsageGuard
 from .mentor.endpoint import register as register_mentor
 from .registry import build_gateway, provider_states
 from .tasks import default_registry
@@ -28,7 +28,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Himoyalangan manzillar `Depends(app.state.require_caller)` bilan ulanadi.
     secret = settings.internal_secret.get_secret_value() if settings.internal_secret else None
     app.state.require_caller = make_dependency(secret)
-    app.state.usage_guard = UsageGuard(settings.limits(), pricing=settings.pricing())
+    store = SqliteUsageStore(settings.usage_db_path) if settings.usage_db_path else InMemoryUsageStore()
+    app.state.usage_guard = UsageGuard(settings.limits(), store, pricing=settings.pricing())
     # Promptlar ro'yxati (versiyali). Hozir joy egallovchi va qoralamalar; tasdiqlanganini Expert beradi.
     app.state.prompt_registry = default_registry()
     register_generate(app)
@@ -53,6 +54,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "fallback": settings.fallback_provider,
             # Mentor qoralama (Expert tasdiqlamagan) promptlar bilan ishlayaptimi: UI "sinov rejimi" deydi.
             "draft_prompts_allowed": settings.allow_draft_prompts,
+            # Gemini Free tanlangan (bepul tarif: kunlik kvota cheklangan). Pullik provayder ruxsati bormi.
+            "gemini_tier": settings.gemini_tier if "gemini" in settings.selected_providers() else None,
+            "paid_providers_allowed": settings.allow_paid_providers,
         }
 
     return app

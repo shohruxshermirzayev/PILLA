@@ -6,6 +6,7 @@ from typing import Literal, get_args
 
 from .config import ProviderName, Settings
 from .gateway import CallLog, ProviderGateway
+from .limits import CallCounter
 from .providers.base import Provider
 from .providers.claude import ClaudeProvider
 from .providers.fake import FakeProvider
@@ -68,5 +69,8 @@ def build_gateway(settings: Settings, log: CallLog | None = None) -> ProviderGat
         build_provider(settings.fallback_provider, settings) if settings.fallback_provider else None,
         timeout=settings.timeout_seconds,
         max_retries=settings.max_retries,
-        log=log,
+        # Har bir provayder chaqiruvi joriy so'rov hisoblagichiga (Gemini Free kunlik kvotasi chaqiruvlar
+        # bo'yicha hisoblanadi).
+        log=log or CallCounter(),
+        retry_rate_limited=not settings.gemini_free_selected(),
     )

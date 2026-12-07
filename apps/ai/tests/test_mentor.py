@@ -539,3 +539,21 @@ def test_budjet_katta_ilovaning_kirish_tokenlarini_ham_band_qiladi() -> None:
     assert response.status_code == 429 and response.json() == {"detail": "budget_exceeded"}
     assert fake.calls == []
     assert post(http, small).status_code == 200
+
+
+# ------------------------------------------------------------------------------------- kunlik kvota
+
+
+def test_mentor_har_bir_provayder_chaqiruvini_kunlik_kvotaga_yozadi() -> None:
+    from datetime import UTC, datetime
+
+    from pilla_ai.limits import CallCounter, pacific_day
+
+    fake = FakeProvider(replies=[route("linguistics"), answer("Ot predmet nomini bildiradi."), ACCEPT])
+    http = make(fake, extra_env={"AI_GLOBAL_DAILY_REQUESTS": "100"})
+    app = http.app
+    app.state.gateway = ProviderGateway(fake, log=CallCounter(), backoff=lambda _: 0, sleep=no_sleep)
+    assert post(http).status_code == 200
+    day, _ = pacific_day(datetime.now(UTC).timestamp())
+    # Bitta savol — uchta chaqiruv (yo'naltirish, javob, audit): kvotadan 1 emas, 3 ta yeydi.
+    assert app.state.usage_guard._store.requests_on("*", day) == len(fake.calls) == 3

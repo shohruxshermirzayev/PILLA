@@ -32,6 +32,17 @@ ProviderName = Literal["claude", "openai", "gemini", "ollama", "fake"]
 #: (qoralama) promptlarga faqat shular bilan ruxsat beriladi (`AI_ALLOW_DRAFT_PROMPTS`).
 LOCAL_PROVIDERS: frozenset[str] = frozenset({"ollama", "fake"})
 
+#: Har so'rovi pul turadigan provayderlar. Gemini `AI_GEMINI_TIER=paid` bo'lsa ham shu guruhga kiradi.
+#: Ular faqat egasining aniq ruxsati bilan (`AI_ALLOW_PAID_PROVIDERS=true`) yoqiladi — standart holatda xizmat
+#: pullik provayder bilan ishga tushmaydi va zaxira sifatida ham ularga avtomatik o'tilmaydi.
+PAID_PROVIDERS: frozenset[str] = frozenset({"claude", "openai"})
+
+#: Gemini API Free tarifida kirish va chiqish tokenlari «Free of charge» deb ko'rsatilgan barqaror (Stable)
+#: modellar. Manba: aistudio.google.com/docs/pricing va /docs/models (ai.google.dev dan yo'naltiriladi),
+#: 2026-12-07 da tekshirilgan. Google ro'yxatni o'zgartirishi mumkin: yangi model qo'shishdan oldin narxlar
+#: sahifasini qayta tekshiring.
+GEMINI_FREE_MODELS: frozenset[str] = frozenset({"gemini-3.5-flash-lite", "gemini-3.6-flash"})
+
 #: Muhit o'zgaruvchisi nomi → sozlama maydoni.
 ENV_NAMES = {
     "AI_PRIMARY_PROVIDER": "primary_provider",
@@ -42,6 +53,8 @@ ENV_NAMES = {
     "AI_CLAUDE_MODEL": "claude_model",
     "AI_OPENAI_MODEL": "openai_model",
     "AI_GEMINI_MODEL": "gemini_model",
+    "AI_GEMINI_TIER": "gemini_tier",
+    "AI_ALLOW_PAID_PROVIDERS": "allow_paid_providers",
     "AI_OLLAMA_URL": "ollama_url",
     "AI_OLLAMA_MODEL": "ollama_model",
     "AI_OLLAMA_THINK": "ollama_think",
@@ -53,6 +66,9 @@ ENV_NAMES = {
     "AI_MAX_BODY_BYTES": "max_body_bytes",
     "AI_PII_SCRUB_ENABLED": "pii_scrub_enabled",
     "AI_RATE_LIMIT_PER_MINUTE": "rate_limit_per_minute",
+    "AI_GLOBAL_REQUESTS_PER_MINUTE": "global_requests_per_minute",
+    "AI_GLOBAL_DAILY_REQUESTS": "global_daily_requests",
+    "AI_USAGE_DB_PATH": "usage_db_path",
     "AI_DAILY_TOKEN_BUDGET": "daily_token_budget",
     "AI_DAILY_COST_BUDGET_USD": "daily_cost_budget_usd",
     "AI_PRICE_INPUT_PER_MTOK_USD": "price_input_per_mtok_usd",
@@ -86,6 +102,15 @@ class Settings(BaseModel):
     # OpenAI va Gemini uchun standart model yo'q: nom sozlamada aniq ko'rsatiladi.
     openai_model: str | None = None
     gemini_model: str | None = None
+    # Gemini tarifi. "free" (standart): faqat GEMINI_FREE_MODELS, shaxsiy ma'lumotni almashtirish majburiy,
+    # umumiy
+    # kunlik va daqiqalik chegara majburiy. "paid" — pullik provayder (AI_ALLOW_PAID_PROVIDERS kerak).
+    # Eslatma: tarifni Google loyihaning billing holatiga qarab belgilaydi; kod buni tekshira olmaydi. Free
+    # uchun
+    # kalit Cloud Billing ulanmagan loyihadan olinadi (docs/deploy/AI-GEMINI-FREE.md).
+    gemini_tier: Literal["free", "paid"] = "free"
+    # Pullik provayderlarga (claude, openai, gemini paid) ruxsat. Standart o'chiq.
+    allow_paid_providers: bool = False
 
     # Ollama: lokal, bepul, kalitsiz. Model nomi majburiy (standart yo'q): qaysi model yuklab olinganini
     # faqat shu kompyuter egasi biladi. `think`: "off" (standart, toza javob), "on" yoki "auto"
@@ -129,6 +154,15 @@ class Settings(BaseModel):
     # Foydalanuvchi bo'yicha chegaralar; berilmasa shu chegara yo'q. Narxlarni egasi beradi (kodda yo'q).
     rate_limit_per_minute: int | None = Field(default=None, gt=0)
     daily_token_budget: int | None = Field(default=None, gt=0)
+    # Butun xizmat bo'yicha (hamma foydalanuvchilar birga) chegaralar: Gemini Free kvotasi loyiha bo'yicha
+    # hisoblanadi, shuning uchun foydalanuvchi chegarasining o'zi yetmaydi. Kunlik hisob Google kabi Tinch
+    # okeani
+    # vaqti bilan yarim tunda yangilanadi.
+    global_requests_per_minute: int | None = Field(default=None, gt=0)
+    global_daily_requests: int | None = Field(default=None, gt=0)
+    # Hisoblagichlar fayli (SQLite): qayta ishga tushganda kunlik hisob nolga tushmasligi uchun. Bo'sh bo'lsa
+    # xotirada (bitta jarayon, qayta ishga tushishda tozalanadi) — faqat lokal ishlab chiqish uchun.
+    usage_db_path: str | None = None
     daily_cost_budget_usd: Decimal | None = Field(default=None, gt=0)
     price_input_per_mtok_usd: Decimal | None = Field(default=None, ge=0)
     price_output_per_mtok_usd: Decimal | None = Field(default=None, ge=0)
@@ -139,7 +173,22 @@ class Settings(BaseModel):
         return Pricing(self.price_input_per_mtok_usd, self.price_output_per_mtok_usd)
 
     def limits(self) -> Limits:
-        return Limits(self.rate_limit_per_minute, self.daily_token_budget, self.daily_cost_budget_usd)
+        return Limits(
+            self.rate_limit_per_minute,
+            self.daily_token_budget,
+            self.daily_cost_budget_usd,
+            global_requests_per_minute=self.global_requests_per_minute,
+            global_daily_requests=self.global_daily_requests,
+        )
+
+    def selected_providers(self) -> set[str]:
+        return {name for name in (self.primary_provider, self.fallback_provider) if name is not None}
+
+    def is_paid(self, name: str) -> bool:
+        return name in PAID_PROVIDERS or (name == "gemini" and self.gemini_tier == "paid")
+
+    def gemini_free_selected(self) -> bool:
+        return "gemini" in self.selected_providers() and self.gemini_tier == "free"
 
     def configured(self, name: ProviderName) -> bool:
         """Provayderni ishlatish uchun kerakli hamma narsa (kalit, model) berilganmi."""
@@ -171,6 +220,33 @@ class Settings(BaseModel):
             name = getattr(self, field)
             if name is not None and not self.configured(name):
                 raise ValueError(f"{field}: tanlangan provayder uchun kalit yoki model berilmagan")
+        return self
+
+    @model_validator(mode="after")
+    def _paid_providers_need_explicit_permission(self) -> Settings:
+        """Pullik provayder (asosiy yoki zaxira) faqat egasining aniq ruxsati bilan: avtomatik pullikka
+        o'tish yo'q."""
+        for field in ("primary_provider", "fallback_provider"):
+            name = getattr(self, field)
+            if name is not None and self.is_paid(name) and not self.allow_paid_providers:
+                raise ValueError(f"{field}: pullik provayder; AI_ALLOW_PAID_PROVIDERS=true berilmagan")
+        return self
+
+    @model_validator(mode="after")
+    def _gemini_free_guards(self) -> Settings:
+        """Gemini Free: bepul model, shaxsiy ma'lumot almashtiriladi, umumiy kvota chegaralari qo'yilgan."""
+        if not self.gemini_free_selected():
+            return self
+        if self.gemini_model not in GEMINI_FREE_MODELS:
+            raise ValueError("gemini_model: Free tarifda tasdiqlangan model emas (GEMINI_FREE_MODELS)")
+        if not self.pii_scrub_enabled:
+            raise ValueError("pii_scrub_enabled: Gemini Free bilan majburiy (AI_PII_SCRUB_ENABLED=true)")
+        if self.global_daily_requests is None:
+            raise ValueError("global_daily_requests: Gemini Free bilan majburiy")
+        if self.global_requests_per_minute is None:
+            raise ValueError("global_requests_per_minute: Gemini Free bilan majburiy")
+        if self.rate_limit_per_minute is None:
+            raise ValueError("rate_limit_per_minute: Gemini Free bilan majburiy")
         return self
 
     @model_validator(mode="after")
