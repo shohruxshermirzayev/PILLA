@@ -6,7 +6,7 @@ import { Suspense } from "react";
 import { ApplicationSummary, StatusPanel, StudentHome } from "@/components/account/account-sections";
 import { ChangePasswordForm } from "@/components/account/change-password-form";
 import { ResubmitForm } from "@/components/account/resubmit-form";
-import { TotpEnabled, TotpSetup, TotpVerify } from "@/components/account/totp";
+import { TotpEnabled, TotpRequired, TotpSetup, TotpVerify } from "@/components/account/totp";
 import { FormSkeleton } from "@/components/auth/auth-page";
 import { redirect } from "next/navigation";
 import { getPathname } from "@/i18n/navigation";
@@ -61,11 +61,15 @@ async function Account({ params }: { params: PageProps<"/[locale]/app">["params"
     );
   }
 
-  const { profile, review, roles, institutionLabel, mfa } = view;
+  const { profile, review, roles, institutionLabel, mfa, recoveryCodesLeft } = view;
   switch (profile.status) {
     case "active":
       // TOTP ixtiyoriy (D-67). Yoqilgan bo'lsa — kod kiritilmaguncha hisob ochilmaydi (bazada ham rol huquqlari yo'q).
       if (mfa && !mfaSatisfied(mfa) && mfa.factorId) return <TotpVerify factorId={mfa.factorId} />;
+      // Xodim uchun TOTP majburiy (staff_mfa_required) va hali yoqilmagan: avval sozlash, boshqa hech narsa.
+      if (mfa?.required && !mfa.enrolled) return <TotpRequired />;
+      // TOTP majburiy xodim: tiklash kodlari yaratilmaguncha — shu qadam (telefon yo'qolsa qulflanib qolmaslik uchun).
+      if (mfa?.required && mfa.verified && recoveryCodesLeft === 0) return <TotpEnabled recoveryCodesLeft={0} />;
       const [mine, activity] = await Promise.all([roles.includes("student") ? loadMyProgress() : null, loadRecentActivity()]);
       return (
         <>
@@ -92,7 +96,7 @@ async function Account({ params }: { params: PageProps<"/[locale]/app">["params"
             {/* Xavfsizlik: parol va ikki bosqichli kirish — keng ekranda yonma-yon. */}
             <div className="mt-4 grid gap-6 lg:grid-cols-2 lg:items-start [&>section]:mt-0">
               <ChangePasswordForm />
-              {mfa?.enrolled ? <TotpEnabled /> : <TotpSetup />}
+              {mfa?.enrolled ? <TotpEnabled recoveryCodesLeft={recoveryCodesLeft} /> : <TotpSetup />}
             </div>
           </div>
         </>

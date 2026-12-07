@@ -14,8 +14,9 @@ from fastapi import APIRouter, Depends, FastAPI, HTTPException
 from fastapi.responses import JSONResponse
 
 from ..gateway import ProviderGateway
+from ..generate import provider_failure
 from ..internal_auth import Caller
-from ..limits import LimitExceeded, UsageGuard
+from ..limits import CallCount, LimitExceeded, UsageGuard, counting_calls
 from ..pii import Scrubbed, scrub_text
 from ..tasks import PromptNotApproved
 from .orchestrator import Mentor, MentorFailed
@@ -68,27 +69,32 @@ def register(app: FastAPI) -> None:
 
         guard: UsageGuard = app.state.usage_guard
         try:
-            reservation = guard.check(caller.user_id, reserve_tokens=runner.reserve_tokens(body, prompts))
+            reservation = guard.check(
+                caller.user_id, reserve_tokens=runner.reserve_tokens(body, prompts), calls=runner.max_calls()
+            )
         except LimitExceeded as error:
             headers = {"Retry-After": str(error.retry_after)} if error.retry_after else None
             raise HTTPException(status_code=429, detail=error.kind, headers=headers) from None
 
+        # Provayderga ketgan har bir chaqiruv (agentlar, audit, qayta urinishlar) — kunlik kvota hisobi uchun.
+        calls = CallCount()
         state: Scrubbed | None = None
         if settings.pii_scrub_enabled:
             body, state = _scrub(body)
         try:
-            result = await runner.run(body, prompts)
+            with counting_calls(calls):
+                result = await runner.run(body, prompts)
         except MentorFailed as error:
             # Bajarilgan qadamlar haqiqatan sarflangan: budjetga yoziladi; qolgani qaytariladi.
             if error.usage.input_tokens or error.usage.output_tokens:
-                guard.record(caller.user_id, error.usage, reservation)
+                guard.record(caller.user_id, error.usage, reservation, calls_used=calls.value)
             else:
-                guard.release(reservation)
-            raise HTTPException(status_code=502, detail="provider_unavailable") from error
+                guard.release(reservation, calls_used=calls.value)
+            raise provider_failure(error.kind) from error
         except BaseException:
-            guard.release(reservation)
+            guard.release(reservation, calls_used=calls.value)
             raise
-        cost = guard.record(caller.user_id, result.usage, reservation)
+        cost = guard.record(caller.user_id, result.usage, reservation, calls_used=calls.value)
         restore = state.restore if state else (lambda text: text)
         return JSONResponse(result.payload(cost, restore=restore, scrub_on=state is not None))
 

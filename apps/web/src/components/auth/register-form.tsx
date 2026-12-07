@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { type RefObject, useActionState, useEffect, useRef, useState } from "react";
 import { signupAction } from "@/app/[locale]/(auth)/actions";
+import { Link } from "@/i18n/navigation";
 import { describedBy, FieldFrame, FormMessage, SubmitButton, TextField } from "@/components/forms/fields";
 import { initialSignupState, type SignupField, type SignupStage, type SignupState } from "@/lib/auth/signup-state";
 import { todayInTashkent } from "@/lib/dates";
@@ -32,6 +33,7 @@ const FIELD_ORDER: SignupField[] = [
   "studyForm",
   "courseYear",
   "groupName",
+  "termsAccepted",
 ];
 
 const ID_PREFIX = "register";
@@ -97,6 +99,7 @@ export function RegisterForm() {
 function fieldElementId(field: SignupField, hasInstitutions: boolean): string {
   if (field === "email") return `${ID_PREFIX}-signup-email`;
   if (field === "code") return `${ID_PREFIX}-signup-code`;
+  if (field === "termsAccepted") return `${ID_PREFIX}-termsAccepted`;
   return profileFieldElementId(ID_PREFIX, field, hasInstitutions);
 }
 
@@ -325,10 +328,53 @@ function DetailsStep({
           today={today}
         />
 
+        <TermsConsent checked={values.termsAccepted === "on"} error={errors.termsAccepted} />
+
         <div className="border-t border-line pt-8">
           <SubmitButton pending={pending} label={t("register.submit")} pendingLabel={t("register.pending")} />
         </div>
       </form>
+    </div>
+  );
+}
+
+/**
+ * Maxfiylik siyosati va Foydalanish shartlariga rozilik (majburiy; server ham tekshiradi). Havolalar yorliqdan
+ * tashqarida: ularni bosish katakchani o'zgartirmaydi; yangi oynada ochiladi, kiritilgan ma'lumot yo'qolmaydi.
+ */
+function TermsConsent({ checked, error }: { checked: boolean; error?: string }) {
+  const t = useTranslations("Auth.fields.termsAccepted");
+  const id = `${ID_PREFIX}-termsAccepted`;
+  return (
+    <div className="grid gap-2">
+      <p id={`${id}-hint`} className="text-sm leading-snug text-muted">
+        {t("hint")}{" "}
+        <Link href="/privacy" target="_blank" className="font-medium text-ink underline decoration-thread decoration-2 underline-offset-4">
+          {t("privacy")}
+        </Link>
+        {" · "}
+        <Link href="/terms" target="_blank" className="font-medium text-ink underline decoration-thread decoration-2 underline-offset-4">
+          {t("terms")}
+        </Link>
+      </p>
+      <label htmlFor={id} className="flex items-start gap-3 text-[0.95rem] font-medium">
+        <input
+          id={id}
+          type="checkbox"
+          name="termsAccepted"
+          defaultChecked={checked}
+          required
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy(id, { hint: "hint", error })}
+          className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--primary)]"
+        />
+        <span>{t("label")}</span>
+      </label>
+      {error && (
+        <p id={`${id}-error`} className="text-sm leading-snug text-danger">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

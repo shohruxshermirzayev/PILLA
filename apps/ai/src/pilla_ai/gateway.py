@@ -92,13 +92,23 @@ class ProviderGateway:
         backoff: Callable[[int], float] = default_backoff,
         sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
         log: CallLog | None = None,
+        retry_rate_limited: bool = True,
     ) -> None:
+        # False — provayder «kvota tugadi» (429) desa qayta urinilmaydi: Gemini Free'da muvaffaqiyatsiz
+        # so'rov ham
+        # kunlik kvotadan yeydi, qayta urinish faqat kvotani tezroq tugatadi.
+        self._retry_rate_limited = retry_rate_limited
         self._providers = [primary] if fallback is None else [primary, fallback]
         self._timeout = timeout
         self._max_retries = max_retries
         self._backoff = backoff
         self._sleep = sleep
         self._log = log
+
+    def _should_retry(self, error: ProviderError) -> bool:
+        if error.kind is ErrorKind.RATE_LIMITED and not self._retry_rate_limited:
+            return False
+        return error.retryable
 
     def _record(self, attempts: list[Attempt], attempt: Attempt) -> None:
         attempts.append(attempt)
@@ -149,7 +159,7 @@ class ProviderGateway:
                     self._record(attempts, self._success(request, result, started))
                     return GatewayResult(result=result, fallback_used=index > 0, attempts=tuple(attempts))
                 self._record(attempts, self._failure(provider, request, last, started))
-                if not last.retryable:
+                if not self._should_retry(last):
                     break
             if last is None or last.kind not in FALLBACK_ELIGIBLE:
                 break
@@ -202,7 +212,7 @@ class ProviderGateway:
                     aclose = getattr(iterator, "aclose", None)
                     if aclose is not None:
                         await aclose()
-                if not last.retryable:
+                if not self._should_retry(last):
                     break
             if last is None or last.kind not in FALLBACK_ELIGIBLE:
                 break

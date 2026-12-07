@@ -26,7 +26,8 @@ export const MENTOR_AGENTS = [
 ] as const;
 export type MentorAgent = (typeof MENTOR_AGENTS)[number];
 
-export type MentorFailure = "not_configured" | "not_approved" | "limited" | "unavailable" | "invalid";
+/** `quota` — bepul AI tarifining (Gemini Free) umumiy kunlik kvotasi tugagan: foydalanuvchining o'z chegarasi emas. */
+export type MentorFailure = "not_configured" | "not_approved" | "limited" | "quota" | "unavailable" | "invalid";
 
 export interface MentorAnswer {
   answer: string;
@@ -58,7 +59,7 @@ const strings = (value: unknown, limit = 20): string[] =>
 export function parseMentorReply(status: number, body: unknown): MentorOutcome {
   const detail = body !== null && typeof body === "object" ? (body as Record<string, unknown>).detail : undefined;
   if (status === 503) return { ok: false, reason: detail === "prompt_not_approved" ? "not_approved" : "unavailable" };
-  if (status === 429) return { ok: false, reason: "limited" };
+  if (status === 429) return { ok: false, reason: detail === "ai_quota_exhausted" ? "quota" : "limited" };
   if (status !== 200) return { ok: false, reason: status === 422 ? "invalid" : "unavailable" };
   if (body === null || typeof body !== "object") return { ok: false, reason: "invalid" };
   const data = body as Record<string, unknown>;

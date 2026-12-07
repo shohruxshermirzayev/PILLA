@@ -33,6 +33,11 @@ const serverEnvSchema = z.object({
    */
   TRUSTED_PROXY_COUNT: optional(z.coerce.number().int().min(0).max(5)),
   /**
+   * Modullar so'rov chegarasi hisobi (`lib/rate-limit/shared.ts`): `memory` (standart) — har bir `web` jarayoni o'z
+   * xotirasida, faqat bitta nusxa uchun to'g'ri; `database` — bazada, bir nechta `web` nusxasi uchun shart.
+   */
+  RATE_LIMIT_STORE: optional(z.enum(["memory", "database"])),
+  /**
    * Seans cookie'sining doirasi (faqat lokal va sinov muhitlari). Berilsa cookie nomi `pilla-<doira>-session`,
    * berilmasa `pilla-session`. Bir brauzerda bir nechta lokal Supabase (asosiy va sinov steki) bilan ishlaganda
    * bir muhitning seansi ikkinchisiga o'tmaydi. Ishchi serverda berilmaydi.
@@ -74,10 +79,13 @@ export type ServerEnv = z.infer<typeof serverEnvSchema>;
 
 /** Muhit noto'g'ri sozlangan. Xabarda faqat o'zgaruvchi nomlari bo'ladi, qiymatlar hech qachon. */
 export class EnvironmentError extends Error {
-  constructor(readonly variables: string[]) {
+  readonly variables: string[];
+
+  constructor(variables: string[]) {
     super(
       `Muhit o'zgaruvchilari berilmagan yoki noto'g'ri: ${variables.join(", ")}. Namuna: repozitoriy ildizidagi .env.example.`,
     );
+    this.variables = variables;
     this.name = "EnvironmentError";
   }
 }

@@ -45,7 +45,7 @@ export async function GET(request: NextRequest, { params }: Context): Promise<Re
     const { data: claims } = await session.auth.getClaims();
     const userId = claims?.claims?.sub;
     if (!userId) return json({ error: "signedOut" }, 401);
-    const allowed = allowPracticeRequest(PRACTICE_LIMITS.export, String(userId));
+    const allowed = await allowPracticeRequest(PRACTICE_LIMITS.export, String(userId));
     if (!allowed.ok) return Response.json({ error: "rateLimited" }, { status: 429, headers: { ...NO_STORE, "Retry-After": String(Math.ceil(allowed.retryAfterMs / 1000)) } });
     const stats = await loadStats(session, periodId, true);
     if (!stats.ok) return json({ error: "failed" }, 503);

@@ -77,6 +77,7 @@ describe.skipIf(!config)("kirish va ro'yxatdan o'tish: haqiqiy Supabase bilan", 
     birthPlace: "",
     email: "",
     locale: "uz",
+    termsAccepted: "on",
     ...overrides,
   });
 

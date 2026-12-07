@@ -10,6 +10,9 @@ import { stripImageMetadata } from "@/lib/files/image-metadata";
  */
 export async function POST(request: NextRequest): Promise<Response> {
   if (!isSameOrigin(request)) return new Response(null, { status: 403, headers: NO_STORE });
+  // Avval Admin seansi: kirmagan so'rovning tanasi (fayl) umuman o'qilmaydi.
+  const access = await adminSession();
+  if (!access) return new Response(null, { status: 404, headers: NO_STORE });
   let formData: FormData | null = null;
   try {
     formData = await request.formData();
@@ -18,8 +21,6 @@ export async function POST(request: NextRequest): Promise<Response> {
   }
   const locale = formLocale(formData);
   const back = (query: string) => redirect(`/${locale}/admin/portfolio?${query}#owner-photo`);
-  const access = await adminSession();
-  if (!access) return new Response(null, { status: 404, headers: NO_STORE });
   if (!formData) return back("photoError=failed");
   const bucket = access.session.storage.from(PROFILE_BUCKET);
 

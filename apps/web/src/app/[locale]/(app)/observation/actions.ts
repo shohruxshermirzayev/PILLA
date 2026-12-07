@@ -39,7 +39,7 @@ async function rpc(name: string, args: Record<string, unknown>): Promise<Rpc> {
     console.error(`[pilla-web] ${error.message}`);
     return { ok: false, error: "failed" };
   }
-  if (!allowObservationRequest(ruleForFunction(name), await sessionSubject(session)).ok) return { ok: false, error: "rateLimited" };
+  if (!(await allowObservationRequest(ruleForFunction(name), await sessionSubject(session))).ok) return { ok: false, error: "rateLimited" };
   const { data, error } = await session.rpc(name, args);
   if (error) {
     if (await isSignedOut(session)) return { ok: false, error: "signedOut" };

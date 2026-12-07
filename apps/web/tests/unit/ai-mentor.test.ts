@@ -71,6 +71,8 @@ describe("parseMentorReply", () => {
     expect(parseMentorReply(503, { detail: "prompt_not_approved" })).toEqual({ ok: false, reason: "not_approved" });
     expect(parseMentorReply(503, { detail: "ai_not_ready" })).toEqual({ ok: false, reason: "unavailable" });
     expect(parseMentorReply(429, { detail: "budget_exceeded" })).toEqual({ ok: false, reason: "limited" });
+    // Bepul AI tarifining umumiy kunlik kvotasi tugagan — alohida, tushunarli xabar.
+    expect(parseMentorReply(429, { detail: "ai_quota_exhausted" })).toEqual({ ok: false, reason: "quota" });
     expect(parseMentorReply(502, { detail: "provider_unavailable" })).toEqual({ ok: false, reason: "unavailable" });
     expect(parseMentorReply(401, null)).toEqual({ ok: false, reason: "unavailable" });
     expect(parseMentorReply(422, { detail: [] })).toEqual({ ok: false, reason: "invalid" });

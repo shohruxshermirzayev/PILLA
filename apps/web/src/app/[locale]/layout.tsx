@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import localFont from "next/font/local";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
+import { indexingAllowed, siteUrl } from "@/lib/seo";
 import { themeScript } from "@/lib/theme";
 import "../globals.css";
 
@@ -36,11 +37,18 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getTranslations("Metadata");
+  const brand = (await getTranslations("Common"))("brand");
   return {
+    // Nisbiy manzillar (kanonik, hreflang, OG) shu asosga qo'shiladi. SITE_URL yig'ish vaqtida beriladi (src/lib/seo.ts).
+    metadataBase: siteUrl(),
     title: t("title"),
     description: t("description"),
+    openGraph: { type: "website", siteName: brand, title: t("title"), description: t("description"), locale },
+    // Staging va lokal nusxa qidiruv tizimiga kirmaydi (robots.txt ham yopadi).
+    robots: indexingAllowed() ? undefined : { index: false, follow: false },
   };
 }
 

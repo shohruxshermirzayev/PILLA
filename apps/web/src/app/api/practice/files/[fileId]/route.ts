@@ -29,7 +29,7 @@ export async function GET(request: NextRequest, { params }: Context): Promise<Re
     const { data: claims } = await session.auth.getClaims();
     const userId = claims?.claims?.sub;
     if (!userId) return json({ error: "signedOut" }, 401);
-    const allowed = allowPracticeRequest(PRACTICE_LIMITS.download, String(userId));
+    const allowed = await allowPracticeRequest(PRACTICE_LIMITS.download, String(userId));
     if (!allowed.ok) return Response.json({ error: "rateLimited" }, { status: 429, headers: { ...NO_STORE, "Retry-After": String(Math.ceil(allowed.retryAfterMs / 1000)) } });
 
     const { data, error } = await session.from("pp_files").select("object_path, file_name, mime_type").eq("id", fileId).is("removed_at", null).maybeSingle();

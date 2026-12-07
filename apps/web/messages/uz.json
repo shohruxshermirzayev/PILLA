@@ -102,7 +102,8 @@
   },
   "Footer": {
     "rights": "© PILLA. Barcha huquqlar himoyalangan.",
-    "status": "Platforma ishlab chiqilmoqda."
+    "status": "Platforma ishlab chiqilmoqda.",
+    "legal": "Huquqiy hujjatlar"
   },
   "NotFound": {
     "title": "Sahifa topilmadi",
@@ -136,7 +137,8 @@
       "registerLink": "Roʻyxatdan oʻtish",
       "registered": "Arizangiz yuborildi. Endi foydalanuvchi nomi va parol bilan kiring.",
       "forgotLink": "Parolni unutdingizmi?",
-      "recovered": "Parol yangilandi. Yangi parol bilan kiring."
+      "recovered": "Parol yangilandi. Yangi parol bilan kiring.",
+      "mfaReset": "Ikki bosqichli kirish oʻchirildi va barcha seanslar tugatildi. Parol bilan qayta kiring va uni yangidan sozlang."
     },
     "fields": {
       "username": {
@@ -213,6 +215,12 @@
       "code": {
         "label": "Tiklash kodi",
         "hint": "Administrator bergan kod: XXXX-XXXX-XXXX. U bir marta ishlaydi va 24 soat amal qiladi."
+      },
+      "termsAccepted": {
+        "label": "Maxfiylik siyosati va Foydalanish shartlari bilan tanishdim va ularga roziman",
+        "hint": "Arizani yuborishdan oldin hujjatlarni oʻqing (yangi oynada ochiladi):",
+        "privacy": "Maxfiylik siyosati",
+        "terms": "Foydalanish shartlari"
       }
     },
     "fieldErrors": {
@@ -270,6 +278,9 @@
         "invalid": "Kod 6 ta raqamdan iborat.",
         "expired": "Kod muddati oʻtgan. Yangi kod soʻrang.",
         "locked": "Urinishlar tugadi. Yangi kod soʻrang."
+      },
+      "termsAccepted": {
+        "required": "Ariza yuborish uchun Maxfiylik siyosati va Foydalanish shartlariga rozilik bering"
       }
     },
     "errors": {
@@ -279,16 +290,38 @@
       "UNAVAILABLE": "Xizmat vaqtincha ishlamayapti. Birozdan keyin qayta urinib koʻring.",
       "INTERNAL": "Kutilmagan xato yuz berdi. Qayta urinib koʻring.",
       "INVALID_RECOVERY": "Foydalanuvchi nomi yoki tiklash kodi notoʻgʻri, yoki kod eskirgan. Administratordan yangi kod soʻrang.",
-      "EMAIL_NOT_VERIFIED": "Email tasdigʻi muddati tugadi (30 daqiqa). Emailni qayta tasdiqlang — kiritgan maʼlumotlaringizni qaytadan yozishingiz kerak boʻladi."
+      "EMAIL_NOT_VERIFIED": "Email tasdigʻi muddati tugadi (30 daqiqa). Emailni qayta tasdiqlang — kiritgan maʼlumotlaringizni qaytadan yozishingiz kerak boʻladi.",
+      "EMAIL_UNAVAILABLE": "Email orqali tiklash bu serverda sozlanmagan — xat yuborilmadi. Administratordan tiklash kodini soʻrang.",
+      "RECOVERY_LINK_INVALID": "Havola yaroqsiz yoki muddati oʻtgan (havola 1 soat amal qiladi va bir marta ishlaydi). Yangi havola soʻrang."
     },
     "recover": {
       "metaTitle": "Parolni tiklash",
       "title": "Parolni tiklash",
-      "intro": "Parolingizni unutgan boʻlsangiz, administratordan bir martalik tiklash kodini soʻrang. Kod bilan yangi parol oʻrnating.",
+      "intro": "Parolni ikki yoʻl bilan tiklash mumkin: tasdiqlangan emailingizga havola olish yoki administrator bergan bir martalik kod bilan.",
       "newPassword": "Yangi parol",
       "submit": "Parolni yangilash",
       "pending": "Yangilanmoqda…",
-      "backToLogin": "Kirish sahifasiga qaytish"
+      "backToLogin": "Kirish sahifasiga qaytish",
+      "email": {
+        "title": "Email orqali",
+        "intro": "Foydalanuvchi nomingiz yoki tasdiqlangan emailingizni kiriting. Hisob topilsa, emailga 1 soat amal qiladigan havola yuboriladi.",
+        "identifier": "Foydalanuvchi nomi yoki email",
+        "identifierHint": "Faqat roʻyxatdan oʻtishda tasdiqlangan email bilan ishlaydi.",
+        "submit": "Havolani yuborish",
+        "pending": "Yuborilmoqda…",
+        "sent": "Agar kiritilgan maʼlumot tasdiqlangan emailli hisobga tegishli boʻlsa, havola yuborildi. Pochtangizni (va «Spam» papkasini) tekshiring. Havola 1 soat amal qiladi."
+      },
+      "code": {
+        "title": "Administrator kodi bilan",
+        "intro": "Emailingiz boʻlmasa yoki tasdiqlanmagan boʻlsa, administratordan bir martalik tiklash kodini soʻrang."
+      },
+      "link": {
+        "metaTitle": "Yangi parol oʻrnatish",
+        "title": "Yangi parol oʻrnatish",
+        "intro": "Yangi parolni kiriting. Parol oʻzgargach, barcha qurilmalardagi seanslar tugatiladi.",
+        "requestNew": "Yangi havola soʻrash",
+        "checking": "Havola tekshirilmoqda…"
+      }
     },
     "shell": {
       "title": "Qurtdan kapalakkacha",
@@ -377,7 +410,7 @@
         "tech_admin": "Texnik administrator",
         "admin": "Administrator"
       },
-      "staffIntro": "Hisobingiz tasdiqlangan va ikki bosqichli kirish yoqilgan.",
+      "staffIntro": "Hisobingiz tasdiqlangan.",
       "adminLink": "Arizalar va foydalanuvchilar",
       "expertPending": "Sizga biriktirilgan talabalar ishlari modullar ichidagi «Koʻrib chiqish» boʻlimlarida.",
       "progress": {
@@ -490,6 +523,28 @@
     "enabled": {
       "title": "Ikki bosqichli kirish yoqilgan",
       "body": "Kirishda parol bilan birga autentifikator ilovasidagi kod soʻraladi."
+    },
+    "required": {
+      "title": "Ikki bosqichli kirish majburiy",
+      "body": "Administrator va ekspert hisoblari uchun ikki bosqichli kirish (TOTP) majburiy. Uni sozlamaguningizcha boshqaruv boʻlimlari yopiq."
+    },
+    "recovery": {
+      "title": "Tiklash kodlari",
+      "body": "Telefoningiz yoʻqolsa, shu kodlardan biri bilan kira olasiz. Har bir kod bir marta ishlaydi. Ularni xavfsiz joyda (masalan, parollar menejerida) saqlang — kodlar qayta koʻrsatilmaydi.",
+      "remaining": "Qolgan kodlar: {count}",
+      "regenerate": "Yangi kodlar yaratish",
+      "regenerating": "Yaratilmoqda…",
+      "regenerateHint": "Yangi kodlar yaratilsa, eskilari ishlamay qoladi.",
+      "done": "Kodlarni saqladim",
+      "useTitle": "Telefoningiz yoʻqmi?",
+      "useBody": "Tiklash kodini kiriting. Ikki bosqichli kirish oʻchiriladi, barcha seanslar tugatiladi va siz qayta kirib uni yangidan sozlaysiz.",
+      "codeLabel": "Tiklash kodi",
+      "submit": "Tiklash kodi bilan kirish",
+      "pending": "Tekshirilmoqda…",
+      "invalid": "Tiklash kodi notoʻgʻri yoki allaqachon ishlatilgan.",
+      "format": "Kod 16 ta belgidan iborat (masalan, 1a2b-3c4d-5e6f-7a8b).",
+      "missing": "Tiklash kodlari hali yaratilmagan. Telefoningiz yoʻqolsa hisobga kira olmaysiz — hozir yarating.",
+      "create": "Tiklash kodlarini yaratish"
     }
   },
   "Admin": {
@@ -3790,7 +3845,7 @@
     },
     "fields": {
       "question": "Savol",
-      "questionHint": "Shaxsiy maʼlumot (telefon, manzil, boshqa odamlarning ismi) yozmang.",
+      "questionHint": "Savol tashqi AI xizmatiga yuborilishi mumkin: shaxsiy maʼlumot (ism, telefon, manzil, baholar, sogʻliq haqida) yozmang.",
       "level": "Tushuntirish darajasi"
     },
     "levels": {
@@ -3806,6 +3861,7 @@
       "not_configured": "AI mentor hozircha ulanmagan.",
       "not_approved": "AI mentor koʻrsatmalari ekspert tasdigʻini kutmoqda. Tasdiqlangach savol berish mumkin boʻladi.",
       "limited": "Juda koʻp savol berildi. Birozdan keyin qayta urinib koʻring.",
+      "quota": "Bugungi bepul AI soʻrovlari limiti tugadi. Limit Toshkent vaqti bilan taxminan 12:00–13:00 da yangilanadi — shundan keyin qayta urinib koʻring.",
       "unavailable": "AI mentor hozir javob bera olmadi. Keyinroq qayta urinib koʻring.",
       "invalid": "AI xizmatidan tushunarsiz javob keldi. Keyinroq qayta urinib koʻring."
     },
@@ -3850,8 +3906,105 @@
       },
       "taken": {
         "subject": "PILLA: bu email bilan hisob mavjud",
-        "body": "Assalomu alaykum!\n\nKimdir (ehtimol, siz) PILLA platformasida shu email bilan roʻyxatdan oʻtmoqchi boʻldi. Bu email bilan hisob allaqachon mavjud, shuning uchun tasdiqlash kodi yuborilmadi.\n\nHisobingizga foydalanuvchi nomingiz bilan kiring. Parolni unutgan boʻlsangiz, administratordan tiklash kodini soʻrang.\n\nAgar bu siz boʻlmasangiz, xatni eʼtiborsiz qoldiring: hisobingizda hech narsa oʻzgarmadi.",
+        "body": "Assalomu alaykum!\n\nKimdir (ehtimol, siz) PILLA platformasida shu email bilan roʻyxatdan oʻtmoqchi boʻldi. Bu email bilan hisob allaqachon mavjud, shuning uchun tasdiqlash kodi yuborilmadi.\n\nHisobingizga foydalanuvchi nomingiz bilan kiring. Parolni unutgan boʻlsangiz, «Parolni tiklash» sahifasida emailingizga havola soʻrashingiz mumkin.\n\nAgar bu siz boʻlmasangiz, xatni eʼtiborsiz qoldiring: hisobingizda hech narsa oʻzgarmadi.",
         "link": "Kirish sahifasi: {url}"
+      }
+    },
+    "recovery": {
+      "subject": "PILLA: parolni tiklash",
+      "body": "Assalomu alaykum!\n\nPILLA platformasidagi «{username}» hisobi uchun parolni tiklash soʻraldi. Yangi parol oʻrnatish uchun havolani oching:\n\n{link}\n\nHavola 1 soat amal qiladi va faqat bir marta ishlaydi. Uni hech kimga bermang: PILLA xodimlari havola yoki parolingizni hech qachon soʻramaydi.\n\nAgar siz tiklashni soʻramagan boʻlsangiz, bu xatni eʼtiborsiz qoldiring — parolingiz oʻzgarmaydi."
+    }
+  },
+  "Legal": {
+    "draftNotice": "Bu hujjat loyiha (versiya {version}). U hali yurist tomonidan tekshirilmagan va operatorning rasmiy maʼlumotlari kiritilmagan. Yakuniy matn eʼlon qilinganda versiya yangilanadi.",
+    "versionLabel": "Versiya: {version}",
+    "otherDocument": "Shuningdek qarang:",
+    "footerPrivacy": "Maxfiylik siyosati",
+    "footerTerms": "Foydalanish shartlari",
+    "privacy": {
+      "metaTitle": "Maxfiylik siyosati",
+      "title": "Maxfiylik siyosati",
+      "description": "PILLA platformasi qanday shaxsiy maʼlumotlarni yigʻadi, nima uchun ishlatadi, kimga uzatadi va qanday himoya qiladi.",
+      "sections": {
+        "operator": {
+          "title": "1. Kim javobgar",
+          "body": "Maʼlumotlarni PILLA taʼlim va tadqiqot platformasi jamoasi qayta ishlaydi. Operatorning rasmiy nomi, manzili va murojaat uchun aloqa maʼlumotlari yakuniy matnda shu yerda koʻrsatiladi."
+        },
+        "collected": {
+          "title": "2. Qanday maʼlumotlar yigʻiladi",
+          "body": "Roʻyxatdan oʻtishda:\n- foydalanuvchi nomi va parol (parol ochiq holda saqlanmaydi, faqat xeshi saqlanadi);\n- familiya, ism, otasining ismi, telefon raqami;\n- taʼlim muassasasi, fakultet, yoʻnalish, kurs, guruh va taʼlim shakli;\n- ixtiyoriy: tugʻilgan sana va joy, email manzil.\n\nPlatformadan foydalanganda:\n- topshiriq javoblari, test natijalari, insholar, loyihalar, portfolio, amaliyot va kuzatuv qaydlari, xabarlar va bildirishnomalar;\n- siz yuklagan fayllar (rasm, PDF, Office hujjatlari, video);\n- xavfsizlik jurnali: kirish vaqti, IP manzil va brauzer maʼlumoti, muhim amallar (masalan, arizani tasdiqlash)."
+        },
+        "purposes": {
+          "title": "3. Nima uchun ishlatiladi",
+          "body": "- Hisob yaratish va arizani administrator koʻrib chiqishi uchun.\n- Oʻquv modullarini ishlatish: natijalar, fikr-mulohaza, mentor va ekspert koʻrib chiqishi.\n- Administrator uchun umumlashtirilgan statistika (sinov hisoblari hisobga olinmaydi).\n- Xavfsizlik: hisobni himoya qilish, suiisteʼmolni aniqlash, soʻrovlar sonini cheklash.\n- Email koʻrsatilgan boʻlsa: tasdiqlash va parolni tiklash kodlarini yuborish.\n\nMaʼlumotlar reklama uchun ishlatilmaydi va sotilmaydi. Maʼlumotlardan ilmiy tadqiqotda foydalanish qoidalari hali tasdiqlanmagan; ular tasdiqlanmaguncha maʼlumotlar tadqiqotga berilmaydi."
+        },
+        "access": {
+          "title": "4. Maʼlumotlarni kim koʻradi",
+          "body": "Har bir foydalanuvchi oʻz maʼlumotlarini koʻradi. Administrator, ekspert va mentor faqat oʻz vazifasi uchun kerakli maʼlumotlarni koʻradi. Bu bazadagi kirish qoidalari bilan cheklangan. Portfolio yutuqlari faqat eʼlon qilinganda ochiq sahifada koʻrinadi."
+        },
+        "processors": {
+          "title": "5. Uchinchi tomon xizmatlari",
+          "body": "- Email: tasdiqlash va tiklash kodlari Google (Gmail) pochta serverlari orqali yuboriladi. Google email manzilingiz va xat matnini koʻradi.\n- AI mentor: siz yozgan savol Google Gemini API ning bepul tarifiga yuboriladi. Ism, telefon va email avtomatik almashtiriladi, lekin bu toʻliq anonimlashtirish emas. Google bepul tarifdagi matnlarni oʻz mahsulotlarini yaxshilashda ishlatishi va ularni inson oʻqishi mumkin. Shuning uchun savolga shaxsiy maʼlumot (ism, telefon, manzil, baholar, sogʻliq) yozmang. Profil, baholar, insholar va fayllar AI xizmatiga yuborilmaydi.\n- Server va zaxira nusxalar: asosiy maʼlumotlar bazasi va fayllarni Oʻzbekistondagi serverda saqlash rejalashtirilgan. Xosting provayderi va zaxira nusxalar joylashuvi ishga tushirishdan oldin shu yerda koʻrsatiladi.\n\nGoogle xizmatlari maʼlumotni Oʻzbekistondan tashqarida qayta ishlashi mumkin. Bunday uzatishning qonunchilikka muvofiqligi hozir huquqiy jihatdan baholanmoqda."
+        },
+        "cookies": {
+          "title": "6. Cookie fayllar va brauzer xotirasi",
+          "body": "Faqat platforma ishlashi uchun kerakli cookie fayllar ishlatiladi:\n- pilla-session — tizimga kirganingizni eslab qolish;\n- pilla-signup — roʻyxatdan oʻtishda emailni tasdiqlash (qisqa muddatli);\n- NEXT_LOCALE va pilla_lg_script — tanlangan til va yozuv.\n\nBrauzer xotirasida mavzu (yorugʻ yoki qorongʻi) va baʼzi interfeys sozlamalari saqlanadi. Reklama yoki kuzatuv cookie fayllari va tashqi analitika xizmatlari ishlatilmaydi."
+        },
+        "retention": {
+          "title": "7. Qancha vaqt saqlanadi",
+          "body": "Aniq saqlash muddatlari hali tasdiqlanmagan. Hozir hisob maʼlumotlari hisob oʻchirilguncha saqlanadi. Shifrlangan zaxira nusxalar 12 oygacha saqlanadi, shuning uchun oʻchirilgan maʼlumot shu muddat davomida zaxira nusxada qolishi mumkin. Yakuniy muddatlar shu yerda koʻrsatiladi."
+        },
+        "security": {
+          "title": "8. Himoya",
+          "body": "Ulanish HTTPS orqali shifrlanadi. Administrator hisoblari ikki bosqichli tasdiqlash bilan himoyalanadi. Maʼlumotlarga kirish bazada rollar boʻyicha cheklangan. Makrosli Office hujjatlari qabul qilinmaydi; rasm va Office hujjatlaridan metamaʼlumotlar (masalan, joylashuv yoki muallif) olib tashlanadi. Zaxira nusxalar shifrlanib, boshqa joyda saqlanadi. Veb-server jurnallarida IP manzilning bir qismi yashiriladi."
+        },
+        "rights": {
+          "title": "9. Huquqlaringiz",
+          "body": "Siz oʻz maʼlumotlaringizni koʻrishingiz, notoʻgʻrisini tuzatishni va hisobingizni oʻchirishni soʻrashingiz mumkin. Buning uchun administratorga murojaat qiling. Qonunchilikda nazarda tutilgan huquqlarning toʻliq roʻyxati va murojaat tartibi yakuniy matnda koʻrsatiladi."
+        },
+        "changes": {
+          "title": "10. Oʻzgarishlar",
+          "body": "Hujjat oʻzgarsa, uning versiyasi yangilanadi. Siz qaysi versiyaga rozilik berganingiz va qachon berganingiz saqlanadi."
+        }
+      }
+    },
+    "terms": {
+      "metaTitle": "Foydalanish shartlari",
+      "title": "Foydalanish shartlari",
+      "description": "PILLA platformasidan foydalanish qoidalari: hisob, ruxsat etilgan foydalanish, kontent, AI mentor va javobgarlik chegaralari.",
+      "sections": {
+        "service": {
+          "title": "1. Platforma haqida",
+          "body": "PILLA — boshlangʻich taʼlim yoʻnalishi talabalari va oʻqituvchilari uchun taʼlim va tadqiqot platformasi. Platforma ishlab chiqilmoqda: baʼzi imkoniyatlar oʻzgarishi yoki vaqtincha ishlamasligi mumkin."
+        },
+        "account": {
+          "title": "2. Hisob",
+          "body": "- Roʻyxatdan oʻtishda oʻzingiz haqingizda toʻgʻri maʼlumot bering.\n- Hisob administrator tasdiqlagandan keyin faollashadi.\n- Parolingizni hech kimga bermang. Hisobingizdan boshqa odam foydalangan deb oʻylasangiz, darhol administratorga xabar bering."
+        },
+        "use": {
+          "title": "3. Ruxsat etilmagan harakatlar",
+          "body": "- Boshqa odamlarning shaxsiy maʼlumotlarini ularning roziligisiz joylash.\n- Qonunga zid, haqoratli yoki mualliflik huquqini buzadigan materiallar yuklash.\n- Zararli dasturlar yoki makrosli hujjatlar yuklash (makrosli hujjatlar qabul qilinmaydi).\n- Platforma himoyasini chetlab oʻtishga yoki boshqa hisobga kirishga urinish."
+        },
+        "content": {
+          "title": "4. Siz yuklagan materiallar",
+          "body": "Siz yaratgan va yuklagan materiallar sizniki boʻlib qoladi. Ularni saqlash va oʻquv jarayoni uchun kerakli rollarga (administrator, ekspert, mentor) koʻrsatishga ruxsat berasiz. Materialni ochiq portfolioda eʼlon qilish alohida amal bilan bajariladi."
+        },
+        "ai": {
+          "title": "5. AI mentor",
+          "body": "AI mentor javoblari avtomatik yaratiladi va xato boʻlishi mumkin. Ular oʻqituvchi yoki mutaxassis fikrining oʻrnini bosmaydi. Savolingiz tashqi AI xizmatiga yuborilishi mumkin, shuning uchun unga shaxsiy maʼlumot yozmang (Maxfiylik siyosatining 5-boʻlimi). Bepul limit tugaganda AI mentor ertasi kungacha ishlamasligi mumkin."
+        },
+        "suspension": {
+          "title": "6. Hisobni cheklash",
+          "body": "Ushbu shartlar buzilsa, administrator hisobni vaqtincha cheklashi yoki bloklashi mumkin."
+        },
+        "liability": {
+          "title": "7. Javobgarlik",
+          "body": "Platforma “boricha” taqdim etiladi. Javobgarlik chegaralari va nizolarni hal qilish tartibi yakuniy matnda yurist bilan kelishilgan holda koʻrsatiladi."
+        },
+        "changes": {
+          "title": "8. Oʻzgarishlar",
+          "body": "Shartlar oʻzgarsa, versiya yangilanadi. Siz qaysi versiyaga rozilik berganingiz saqlanadi."
+        }
       }
     }
   }

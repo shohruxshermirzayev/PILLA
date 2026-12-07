@@ -40,6 +40,11 @@ export async function GET(_request: NextRequest, { params }: Context): Promise<R
 export async function POST(request: NextRequest, { params }: Context): Promise<Response> {
   if (!isSameOrigin(request)) return new Response(null, { status: 403, headers: NO_STORE });
   const { id } = await params;
+  const notFound = new Response(null, { status: 404, headers: NO_STORE });
+  // Avval Admin seansi: kirmagan so'rovning tanasi (fayl) umuman o'qilmaydi.
+  if (!isUuid(id)) return notFound;
+  const access = await adminSession();
+  if (!access) return notFound;
   let formData: FormData | null = null;
   try {
     formData = await request.formData();
@@ -47,13 +52,8 @@ export async function POST(request: NextRequest, { params }: Context): Promise<R
     // Tana forma emas.
   }
   const locale = formLocale(formData);
-  const notFound = new Response(null, { status: 404, headers: NO_STORE });
-  if (!isUuid(id)) return notFound;
   const page = `/${locale}/admin/portfolio/${id}`;
   const back = (error: string) => redirect(`${page}?error=${error}`);
-
-  const access = await adminSession();
-  if (!access) return notFound;
   if (!formData) return back("failed");
   const file = await readPdfUpload(formData.get("file"));
   if (!file.ok) return back(file.error);

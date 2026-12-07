@@ -196,6 +196,7 @@ const EXPECTED_FUNCTION_GRANTS = [
   'authenticated: lg_update_media(uuid, text, text)',
   'authenticated: list_my_security_events(integer)',
   'authenticated: list_my_sessions()',
+  'authenticated: my_mfa_recovery_codes_remaining()',
   // Bosh sahifa progressi: faqat o'z sonlari, faol + MFA.
   'authenticated: my_progress()',
   'authenticated: notifications_list(integer, uuid)',
@@ -321,6 +322,8 @@ const EXPECTED_FUNCTION_GRANTS = [
   'authenticated: set_practice_document_settings(boolean, bigint, integer)',
   'authenticated: set_profile_blocked(uuid, boolean, text)',
   'authenticated: set_video_upload_settings(boolean, bigint, integer, bigint)',
+  // Xodimlar uchun TOTP majburiyligi bayrog'i (UI sozlashga yo'naltiradi; himoya — private.mfa_satisfied()).
+  'authenticated: staff_mfa_required()',
   'authenticated: submit_school_evaluation(text, text, text, bigint)',
   'authenticated: update_institution(uuid, jsonb)',
   'authenticated: update_portfolio_achievement(uuid, text, text, text, date, text, integer, text)',
@@ -331,12 +334,16 @@ const EXPECTED_FUNCTION_GRANTS = [
   'service_role: ch_attach_file(uuid, text, text, text, text, bigint, uuid, text)',
   'service_role: confirm_email(text)',
   'service_role: consume_email_recovery(text)',
+  'service_role: consume_mfa_recovery_code(uuid, text)',
   'service_role: consume_recovery_code(text, text)',
-  'service_role: create_registration(uuid, text, text, text, text, text, uuid, text, text, text, smallint, text, date, text, text, text, text, text)',
+  'service_role: create_registration(uuid, text, text, text, text, text, uuid, text, text, text, smallint, text, date, text, text, text, text, text, text)',
+  // Email tiklash havolasi: token amal qilsa username (yangi parolni tokenni yoqmasdan tekshirish uchun).
+  'service_role: email_recovery_username(text)',
   'service_role: email_token_valid(text, text)',
   'service_role: health()',
   'service_role: issue_email_recovery(text)',
   'service_role: issue_email_verification(uuid)',
+  'service_role: issue_mfa_recovery_codes(uuid)',
   // L-1: server tekshirgan mavzu materialini ro'yxatga olish — faqat server.
   'service_role: lg_attach_media(text, text, text, text, text, bigint)',
   'service_role: orphan_auth_user_id(text)',
@@ -354,10 +361,12 @@ const EXPECTED_FUNCTION_GRANTS = [
   'service_role: record_security_event(uuid, text, text, text, text, jsonb)',
   'service_role: register_device(uuid, text, text, text)',
   'service_role: revoke_user_sessions(uuid)',
+  'service_role: set_staff_mfa_required(boolean)',
   // Ro'yxatdan o'tishda email kodi va chiptasi — faqat server.
   'service_role: signup_email_issue(text)',
   'service_role: signup_email_verify(text, text)',
   'service_role: signup_ticket_email(text)',
+  'service_role: staff_mfa_required()',
   'service_role: username_available(text)',
 ];
 
@@ -631,6 +640,7 @@ describe('standart himoya: RLS va ruxsatlar', () => {
       { table_name: 'email_tokens', rls: true },
       { table_name: 'known_devices', rls: true },
       { table_name: 'lg_media_uploads', rls: true },
+      { table_name: 'mfa_recovery_codes', rls: true },
       { table_name: 'pj_settings', rls: true },
       { table_name: 'pj_uploads', rls: true },
       { table_name: 'pp_settings', rls: true },
@@ -638,6 +648,7 @@ describe('standart himoya: RLS va ruxsatlar', () => {
       { table_name: 'practice_document_settings', rls: true },
       { table_name: 'rate_limits', rls: true },
       { table_name: 'recovery_codes', rls: true },
+      { table_name: 'security_flags', rls: true },
       { table_name: 'signup_email_codes', rls: true },
       { table_name: 'video_upload_settings', rls: true },
     ]);

@@ -55,7 +55,7 @@ export async function POST(request: NextRequest, { params }: Context): Promise<R
     const { data } = await session.auth.getClaims();
     const userId = data?.claims?.sub;
     if (!userId) return json({ error: "signedOut" }, 401);
-    const allowed = allowMediaRequest(MEDIA_RATE.upload, String(userId));
+    const allowed = await allowMediaRequest(MEDIA_RATE.upload, String(userId));
     if (!allowed.ok) return Response.json({ error: "rateLimited" }, { status: 429, headers: { ...NO_STORE, "Retry-After": String(Math.ceil(allowed.retryAfterMs / 1000)) } });
 
     // 1) Ruxsat va yo'l — foydalanuvchi nomidan (e'lon qilingan hajm bilan; tozalangan rasm undan katta bo'lmaydi).
@@ -71,6 +71,10 @@ export async function POST(request: NextRequest, { params }: Context): Promise<R
     // 2) Tekshirish va yozish — server nomidan.
     const prepared = await prepareUpload(ext, request.body, length);
     if (prepared === "tooLarge") return json({ error: "size" }, 413);
+    // Makrosli hujjat yoki virus: foydalanuvchiga «bu turdagi fayl qabul qilinmaydi»; sabab — server jurnalida.
+    if (prepared === "blocked") return json({ error: "type" }, 415);
+    // Antivirus yoqilgan, lekin javob bermadi: tekshirilmagan fayl saqlanmaydi.
+    if (prepared === "scanUnavailable") return json({ error: "failed" }, 503);
     if (!prepared) return request.signal.aborted ? json({ error: "cancelled" }, 499) : json({ error: "type" }, 415);
     const inspected = inspectUpload(ext, prepared.size);
     const uploaded = await uploadObject(path, prepared.body.pipeThrough(inspected.stream), contentType, prepared.size, request.signal, MEDIA_BUCKET);

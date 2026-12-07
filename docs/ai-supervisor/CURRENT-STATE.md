@@ -3,7 +3,22 @@
 > Bu fayl ChatGPT nazoratchisi va keyingi Claude Code sessiyasi uchun. Maxfiy qiymatlar yozilmaydi.
 > Ziddiyat bo'lsa Git, kod va testlarning haqiqiy holati asosiy hisoblanadi.
 
-**Yangilangan:** 2026-12-06 (+0500).
+**Yangilangan:** 2026-12-07 (+0500).
+
+## 2026-12-07 — Production'ga tayyorlash: `feat/production-readiness` (eng so'nggi holat)
+
+- Branch `feat/production-readiness` (worktree PILLA-KOORDINATOR), preview/main'ga merge qilinMAGAN, deploy yo'q.
+  Commitlar: `0b3b7d7`, `1ac10e1` (Gmail SMTP), `c4b250d` (Gemini Free), `3e67e43` (admin TOTP), `7087f88` (zaxira),
+  `851e4fd`, `540f4b2` (Docker/Caddy/monitoring), `5fdd748` (yuklash xavfsizligi), `d64fde9`, `e3e2f83` (CI tuzatish),
+  `cf28024` (Caddy tana chegarasi, portfolio auth tartibi), `5a23d7e` (rozilik, Maxfiylik/Shartlar loyihasi, SEO),
+  `eb9645c` (huquqiy va sig'im hujjatlari).
+- Yangi migratsiyalar faqat PGlite va iso bazada: `20261212110000_staff_mfa_required`, `20261212120000_terms_consent`.
+  Asosiy lokal baza va production — tegilmagan.
+- Testlar (2026-12-07, lokal): unit 611, PGlite 858 (+31 skip), web integratsiya 36, web e2e 61, AI 380 (+1 skip),
+  to'liq brauzer 134 / 1 skip. CI `cf28024` — yashil (production-stack bilan).
+- Hujjatlar: `docs/deploy/` (DEPLOY-RUNBOOK, MONITORING, BACKUP, ADMIN-MFA, EMAIL-GMAIL, AI-GEMINI-FREE, UPLOAD-SECURITY,
+  SECURITY-REVIEW-2026-12-07, CAPACITY-2000), `docs/legal/` (README, AI-PRIVACY-AND-PERSONAL-DATA).
+- Production bloklovchilari va egasi amallari: [OWNER-ACTIONS.md](OWNER-ACTIONS.md) yuqori bo'limi.
 
 ## 2026-12-06 (tun) — Integratsiya: uch yozuv + L-1 admin kontenti (eng so'nggi holat)
 

@@ -59,7 +59,7 @@ async function userSession(): Promise<SupabaseClient | null> {
 async function rpc(name: string, args: Record<string, unknown>, rule: Rule = PRACTICE_LIMITS.edit): Promise<RpcResult> {
   const session = await userSession();
   if (!session) return { ok: false, error: "failed" };
-  if (!allowPracticeRequest(rule, await sessionSubject(session)).ok) return { ok: false, error: "rateLimited" };
+  if (!(await allowPracticeRequest(rule, await sessionSubject(session))).ok) return { ok: false, error: "rateLimited" };
   const { data, error } = await session.rpc(name, args);
   if (error) {
     const { data: claims } = await session.auth.getClaims();

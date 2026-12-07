@@ -104,6 +104,8 @@ const registrationSchema = z.object({
   birthPlace: optionalText(2, 200),
   email: z.preprocess(blankToUndefined, emailAddress.optional()),
   locale: z.enum(LOCALES, { error: "invalid" }),
+  // Maxfiylik siyosati va Foydalanish shartlariga rozilik: belgilanmagan katakcha formada umuman yuborilmaydi.
+  termsAccepted: z.literal("on", { error: "required" }),
 });
 
 export const REGISTRATION_FIELDS = [
@@ -125,6 +127,7 @@ export const REGISTRATION_FIELDS = [
   "birthPlace",
   "email",
   "locale",
+  "termsAccepted",
 ] as const;
 
 export type RegistrationField = (typeof REGISTRATION_FIELDS)[number];
@@ -148,6 +151,8 @@ export interface Registration {
   birthPlace: string | null;
   email: string | null;
   locale: (typeof LOCALES)[number];
+  /** Rozilik berildi (aks holda ariza qabul qilinmaydi); versiya — `TERMS_VERSION`. */
+  termsAccepted: true;
 }
 
 export type ParsedRegistration =
@@ -217,6 +222,7 @@ export function parseRegistration(raw: Record<string, unknown>, today: string = 
       birthPlace: value.birthPlace ?? null,
       email: value.email ?? null,
       locale: value.locale,
+      termsAccepted: true,
     },
   };
 }
