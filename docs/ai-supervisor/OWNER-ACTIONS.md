@@ -17,7 +17,7 @@ faqat serverdagi `/opt/pilla/.env.production` ga yoziladi — chatga, repoga, ti
 | 6 | Production bazaga 57 migratsiya (`migrate.sh --apply`; avval `--dry-run`) | Faqat egasi ruxsati bilan | DEPLOY-RUNBOOK.md |
 | 7 | Yurist: Maxfiylik siyosati, Shartlar, rozilik, saqlash muddatlari, Gmail/Gemini transchegaraviy uzatish, video va biometrik savol | Egasi yuristga beradi | ../legal/README.md, ../legal/AI-PRIVACY-AND-PERSONAL-DATA.md |
 | 8 | ClamAV profili (+1.5 GB RAM) yoqiladimi | Egasi qarori | UPLOAD-SECURITY.md |
-| 9 | `feat/production-readiness` → preview/main merge va deploy | Faqat egasi ruxsati bilan | — |
+| 9 | `feat/production-readiness` → preview ✅ (`b025422`); main merge va deploy | Faqat egasi ruxsati bilan | — |
 | 10 | Staging'da yuklama o'lchovi (hozircha faqat hisob-kitob) | Server bo'lgach | CAPACITY-2000.md §5 |
 | 11 | `~/Dev/PILLA/apps/api/.env` ruxsati 644 → `chmod 600` | Egasi (lokal) | SECURITY-REVIEW-2026-12-07.md |
 | 12 | ~~CI'ga `pip-audit` qo'shish~~ — bajarildi (2026-12-07, `feat/production-readiness`; ma'lum zaiflik yo'q) | Yopilgan | SECURITY-REVIEW-2026-12-07.md |
