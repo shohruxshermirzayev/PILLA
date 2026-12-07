@@ -23,10 +23,16 @@
 		header_down -Via
 	}
 
-	# Eng katta ruxsat etilgan fayl — kuzatuv (P) dars videosi, 2 GiB (`MAX_VIDEO_BYTES`, observation-media bucket);
-	# har bir yo'lning o'z chegarasi web ilovada va bazada. Bu — undan kattasini umuman qabul qilmaslik.
-	request_body {
+	# So'rov tanasi chegarasi (kirishdan oldin ham amal qiladi). Har bir yo'lning aniq chegarasi web ilovada va bazada;
+	# bu — undan kattasini umuman qabul qilmaslik. Katta chegara faqat kuzatuv (P) dars videosi yo'lida: 2 GiB
+	# (`MAX_VIDEO_BYTES`, observation-media bucket). Qolgan barcha yo'llar: 60 MB (eng kattasi — 50 MB hujjat/video).
+	@lesson_video path /api/observation/manage/lessons/*/media
+	@other_requests not path /api/observation/manage/lessons/*/media
+	request_body @lesson_video {
 		max_size 2100MB
+	}
+	request_body @other_requests {
+		max_size 60MB
 	}
 
 	header {

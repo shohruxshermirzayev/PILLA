@@ -126,7 +126,9 @@ Haqiqiy kalit topilmadi.
 
 * Office hujjatlari metama'lumotini tozalash va makrosli hujjatni rad etish.
 * Antivirus (ClamAV) ulanishi.
-* Kuzatuv videosi uchun Caddy va Storage chegaralari 2 GB ga moslandi.
+* Kuzatuv videosi uchun Caddy va Storage chegaralari 2 GB ga moslandi. Caddy'da 2 GB faqat video yo'liga; qolgan
+  yo'llar 60 MB (kirishsiz katta so'rov bilan xotirani to'ldirishning oldi olinadi; sinovda 70 MB → 413).
+* Admin portfolio yuklash yo'llari tanani Admin seansi tekshirilgandan keyin o'qiydi.
 * HSTS bir xil qiymatga keltirildi.
 * `Via` sarlavhasi olib tashlandi.
 * Dev bog'liqliklar `overrides` bilan yangilandi. Qayta tekshiruv (`pnpm audit`): kritik va yuqori zaiflik yo'q; 3 ta

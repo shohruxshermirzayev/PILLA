@@ -32,7 +32,10 @@ Zanjir:
 4. **Hajm.**
    * `Content-Length` majburiy.
    * Har bir yo'lning qat'iy chegarasi bor. Tana e'lon qilingan hajmdan oshsa, o'qish to'xtatiladi.
-   * Caddy 2100 MB dan kattasini umuman qabul qilmaydi.
+   * Caddy so'rov tanasini kirishdan oldin ham cheklaydi: kuzatuv dars videosi yo'lida
+     (`/api/observation/manage/lessons/*/media`) 2100 MB, qolgan barcha yo'llarda 60 MB. Ortig'i — 413.
+   * Admin portfolio yo'llari tanani faqat Admin seansi tekshirilgandan keyin o'qiydi; boshqa yuklash yo'llari avval
+     `Content-Length` va seansni tekshiradi.
    * Storage bucket'larida ham chegara bor (10 MB – 2 GB).
 5. **Tayyorlash** (`prepareUpload`):
    * **Rasm** (JPEG, PNG, WebP). Metama'lumot olib tashlanadi: GPS, qurilma, muallif, sana, izohlar. Tasvirning o'zi

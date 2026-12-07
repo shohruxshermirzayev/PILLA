@@ -48,7 +48,7 @@ Tarmoqlar:
 * **Minimal (sinov serveri, antivirussiz):** 4 vCPU, 8 GB RAM, 80 GB SSD. Konteynerlar xotira chegaralari jami
   ≈ 5.4 GB.
 * **Antivirus bilan:** yana +1.5 GB RAM.
-* **Disk:** Storage (kuzatuv videolari 2 GB gacha, amaliyot videolari 500 MB gacha) va zaxiralar hajmiga qarab oshadi ([BACKUP.md](BACKUP.md)).
+* **Disk:** Storage (kuzatuv videolari 2 GB gacha, amaliyot fayllari 50 MB gacha) va zaxiralar hajmiga qarab oshadi ([BACKUP.md](BACKUP.md)).
 * **OS:** Ubuntu 24.04 LTS yoki Debian 12. Docker Engine va Compose plagini (`docker compose`). BuildKit kerak emas:
   Dockerfile'lar oddiy builder bilan ham yig'iladi.
 * **Joylashuv:** shaxsiy ma'lumotlar bazasi qayerda turishi kerakligi —
