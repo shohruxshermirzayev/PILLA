@@ -1037,7 +1037,7 @@
       "detailsTitle": "Maʼlumotlar",
       "originalTitle": "Asl fayl",
       "originalSize": "PDF, {size} MB",
-      "download": "Asl PDFni yuklab olish",
+      "download": "Asl PDF faylni yuklab olish",
       "replaceLabel": "Boshqa PDF bilan almashtirish",
       "replaceHint": "Almashtirilgach hujjat qoralamaga qaytadi va rasmlar yangi fayldan qayta yaratiladi.",
       "replace": "Almashtirish",
@@ -1050,7 +1050,7 @@
         "errors": {
           "download": "Asl faylni olib boʻlmadi.",
           "password": "PDF parol bilan himoyalangan: parolsiz nusxasini yuklang.",
-          "unreadable": "PDFni ochib boʻlmadi: fayl buzilgan yoki qoʻllab-quvvatlanmaydi.",
+          "unreadable": "PDF faylni ochib boʻlmadi: fayl buzilgan yoki qoʻllab-quvvatlanmaydi.",
           "tooManyPages": "Hujjatda {max} sahifadan koʻp.",
           "tooLarge": "Sahifa rasmi juda katta chiqdi.",
           "upload": "Rasmlarni saqlab boʻlmadi. Qayta urinib koʻring."
