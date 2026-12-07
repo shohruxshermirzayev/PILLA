@@ -3,10 +3,12 @@ import { getTranslations } from "next-intl/server";
 import { AuthPage } from "@/components/auth/auth-page";
 import { RegisterForm } from "@/components/auth/register-form";
 import { Link } from "@/i18n/navigation";
+import { pageAlternates } from "@/lib/seo";
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/[locale]/register">): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getTranslations();
-  return { title: `${t("Auth.register.metaTitle")} — ${t("Common.brand")}` };
+  return { title: `${t("Auth.register.metaTitle")} — ${t("Common.brand")}`, alternates: pageAlternates(locale, "/register") };
 }
 
 /** Sahifa to'liq oldindan tayyorlanadi: forma JavaScript'siz ham ishlaydi (D-55). */

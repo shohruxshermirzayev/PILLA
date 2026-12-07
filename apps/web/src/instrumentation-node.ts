@@ -27,6 +27,9 @@ export function validateEnvironmentAtStartup(): void {
  * rejimdagi server ishga tushmaydi; ogohlantirishlar jurnalga yoziladi. Jurnalda faqat qoida kodi va o'zgaruvchi nomi.
  */
 export function validateDeploymentAtStartup(): void {
+  // `next build` ham instrumentation'ni yuklaydi. Docker yig'ishida DEPLOY_ENV va SITE_URL build argumenti sifatida
+  // beriladi (robots.txt, sitemap va meta teglar uchun), lekin sirlar yo'q — tekshiruv faqat server ishga tushganda.
+  if (process.env.NEXT_PHASE === "phase-production-build") return;
   const findings = deploymentFindings(process.env);
   for (const finding of findings) {
     (finding.level === "error" ? console.error : console.warn)(`[pilla-web] deploy_check ${formatFinding(finding)}`);

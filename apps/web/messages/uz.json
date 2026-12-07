@@ -102,7 +102,8 @@
   },
   "Footer": {
     "rights": "© PILLA. Barcha huquqlar himoyalangan.",
-    "status": "Platforma ishlab chiqilmoqda."
+    "status": "Platforma ishlab chiqilmoqda.",
+    "legal": "Huquqiy hujjatlar"
   },
   "NotFound": {
     "title": "Sahifa topilmadi",
@@ -214,6 +215,12 @@
       "code": {
         "label": "Tiklash kodi",
         "hint": "Administrator bergan kod: XXXX-XXXX-XXXX. U bir marta ishlaydi va 24 soat amal qiladi."
+      },
+      "termsAccepted": {
+        "label": "Maxfiylik siyosati va Foydalanish shartlari bilan tanishdim va ularga roziman",
+        "hint": "Arizani yuborishdan oldin hujjatlarni oʻqing (yangi oynada ochiladi):",
+        "privacy": "Maxfiylik siyosati",
+        "terms": "Foydalanish shartlari"
       }
     },
     "fieldErrors": {
@@ -271,6 +278,9 @@
         "invalid": "Kod 6 ta raqamdan iborat.",
         "expired": "Kod muddati oʻtgan. Yangi kod soʻrang.",
         "locked": "Urinishlar tugadi. Yangi kod soʻrang."
+      },
+      "termsAccepted": {
+        "required": "Ariza yuborish uchun Maxfiylik siyosati va Foydalanish shartlariga rozilik bering"
       }
     },
     "errors": {
@@ -3903,6 +3913,99 @@
     "recovery": {
       "subject": "PILLA: parolni tiklash",
       "body": "Assalomu alaykum!\n\nPILLA platformasidagi «{username}» hisobi uchun parolni tiklash soʻraldi. Yangi parol oʻrnatish uchun havolani oching:\n\n{link}\n\nHavola 1 soat amal qiladi va faqat bir marta ishlaydi. Uni hech kimga bermang: PILLA xodimlari havola yoki parolingizni hech qachon soʻramaydi.\n\nAgar siz tiklashni soʻramagan boʻlsangiz, bu xatni eʼtiborsiz qoldiring — parolingiz oʻzgarmaydi."
+    }
+  },
+  "Legal": {
+    "draftNotice": "Bu hujjat loyiha (versiya {version}). U hali yurist tomonidan tekshirilmagan va operatorning rasmiy maʼlumotlari kiritilmagan. Yakuniy matn eʼlon qilinganda versiya yangilanadi.",
+    "versionLabel": "Versiya: {version}",
+    "otherDocument": "Shuningdek qarang:",
+    "footerPrivacy": "Maxfiylik siyosati",
+    "footerTerms": "Foydalanish shartlari",
+    "privacy": {
+      "metaTitle": "Maxfiylik siyosati",
+      "title": "Maxfiylik siyosati",
+      "description": "PILLA platformasi qanday shaxsiy maʼlumotlarni yigʻadi, nima uchun ishlatadi, kimga uzatadi va qanday himoya qiladi.",
+      "sections": {
+        "operator": {
+          "title": "1. Kim javobgar",
+          "body": "Maʼlumotlarni PILLA taʼlim va tadqiqot platformasi jamoasi qayta ishlaydi. Operatorning rasmiy nomi, manzili va murojaat uchun aloqa maʼlumotlari yakuniy matnda shu yerda koʻrsatiladi."
+        },
+        "collected": {
+          "title": "2. Qanday maʼlumotlar yigʻiladi",
+          "body": "Roʻyxatdan oʻtishda:\n- foydalanuvchi nomi va parol (parol ochiq holda saqlanmaydi, faqat xeshi saqlanadi);\n- familiya, ism, otasining ismi, telefon raqami;\n- taʼlim muassasasi, fakultet, yoʻnalish, kurs, guruh va taʼlim shakli;\n- ixtiyoriy: tugʻilgan sana va joy, email manzil.\n\nPlatformadan foydalanganda:\n- topshiriq javoblari, test natijalari, insholar, loyihalar, portfolio, amaliyot va kuzatuv qaydlari, xabarlar va bildirishnomalar;\n- siz yuklagan fayllar (rasm, PDF, Office hujjatlari, video);\n- xavfsizlik jurnali: kirish vaqti, IP manzil va brauzer maʼlumoti, muhim amallar (masalan, arizani tasdiqlash)."
+        },
+        "purposes": {
+          "title": "3. Nima uchun ishlatiladi",
+          "body": "- Hisob yaratish va arizani administrator koʻrib chiqishi uchun.\n- Oʻquv modullarini ishlatish: natijalar, fikr-mulohaza, mentor va ekspert koʻrib chiqishi.\n- Administrator uchun umumlashtirilgan statistika (sinov hisoblari hisobga olinmaydi).\n- Xavfsizlik: hisobni himoya qilish, suiisteʼmolni aniqlash, soʻrovlar sonini cheklash.\n- Email koʻrsatilgan boʻlsa: tasdiqlash va parolni tiklash kodlarini yuborish.\n\nMaʼlumotlar reklama uchun ishlatilmaydi va sotilmaydi. Maʼlumotlardan ilmiy tadqiqotda foydalanish qoidalari hali tasdiqlanmagan; ular tasdiqlanmaguncha maʼlumotlar tadqiqotga berilmaydi."
+        },
+        "access": {
+          "title": "4. Maʼlumotlarni kim koʻradi",
+          "body": "Har bir foydalanuvchi oʻz maʼlumotlarini koʻradi. Administrator, ekspert va mentor faqat oʻz vazifasi uchun kerakli maʼlumotlarni koʻradi. Bu bazadagi kirish qoidalari bilan cheklangan. Portfolio yutuqlari faqat eʼlon qilinganda ochiq sahifada koʻrinadi."
+        },
+        "processors": {
+          "title": "5. Uchinchi tomon xizmatlari",
+          "body": "- Email: tasdiqlash va tiklash kodlari Google (Gmail) pochta serverlari orqali yuboriladi. Google email manzilingiz va xat matnini koʻradi.\n- AI mentor: siz yozgan savol Google Gemini API ning bepul tarifiga yuboriladi. Ism, telefon va email avtomatik almashtiriladi, lekin bu toʻliq anonimlashtirish emas. Google bepul tarifdagi matnlarni oʻz mahsulotlarini yaxshilashda ishlatishi va ularni inson oʻqishi mumkin. Shuning uchun savolga shaxsiy maʼlumot (ism, telefon, manzil, baholar, sogʻliq) yozmang. Profil, baholar, insholar va fayllar AI xizmatiga yuborilmaydi.\n- Server va zaxira nusxalar: asosiy maʼlumotlar bazasi va fayllarni Oʻzbekistondagi serverda saqlash rejalashtirilgan. Xosting provayderi va zaxira nusxalar joylashuvi ishga tushirishdan oldin shu yerda koʻrsatiladi.\n\nGoogle xizmatlari maʼlumotni Oʻzbekistondan tashqarida qayta ishlashi mumkin. Bunday uzatishning qonunchilikka muvofiqligi hozir huquqiy jihatdan baholanmoqda."
+        },
+        "cookies": {
+          "title": "6. Cookie fayllar va brauzer xotirasi",
+          "body": "Faqat platforma ishlashi uchun kerakli cookie fayllar ishlatiladi:\n- pilla-session — tizimga kirganingizni eslab qolish;\n- pilla-signup — roʻyxatdan oʻtishda emailni tasdiqlash (qisqa muddatli);\n- NEXT_LOCALE va pilla_lg_script — tanlangan til va yozuv.\n\nBrauzer xotirasida mavzu (yorugʻ yoki qorongʻi) va baʼzi interfeys sozlamalari saqlanadi. Reklama yoki kuzatuv cookie fayllari va tashqi analitika xizmatlari ishlatilmaydi."
+        },
+        "retention": {
+          "title": "7. Qancha vaqt saqlanadi",
+          "body": "Aniq saqlash muddatlari hali tasdiqlanmagan. Hozir hisob maʼlumotlari hisob oʻchirilguncha saqlanadi. Shifrlangan zaxira nusxalar 12 oygacha saqlanadi, shuning uchun oʻchirilgan maʼlumot shu muddat davomida zaxira nusxada qolishi mumkin. Yakuniy muddatlar shu yerda koʻrsatiladi."
+        },
+        "security": {
+          "title": "8. Himoya",
+          "body": "Ulanish HTTPS orqali shifrlanadi. Administrator hisoblari ikki bosqichli tasdiqlash bilan himoyalanadi. Maʼlumotlarga kirish bazada rollar boʻyicha cheklangan. Makrosli Office hujjatlari qabul qilinmaydi; rasm va Office hujjatlaridan metamaʼlumotlar (masalan, joylashuv yoki muallif) olib tashlanadi. Zaxira nusxalar shifrlanib, boshqa joyda saqlanadi. Veb-server jurnallarida IP manzilning bir qismi yashiriladi."
+        },
+        "rights": {
+          "title": "9. Huquqlaringiz",
+          "body": "Siz oʻz maʼlumotlaringizni koʻrishingiz, notoʻgʻrisini tuzatishni va hisobingizni oʻchirishni soʻrashingiz mumkin. Buning uchun administratorga murojaat qiling. Qonunchilikda nazarda tutilgan huquqlarning toʻliq roʻyxati va murojaat tartibi yakuniy matnda koʻrsatiladi."
+        },
+        "changes": {
+          "title": "10. Oʻzgarishlar",
+          "body": "Hujjat oʻzgarsa, uning versiyasi yangilanadi. Siz qaysi versiyaga rozilik berganingiz va qachon berganingiz saqlanadi."
+        }
+      }
+    },
+    "terms": {
+      "metaTitle": "Foydalanish shartlari",
+      "title": "Foydalanish shartlari",
+      "description": "PILLA platformasidan foydalanish qoidalari: hisob, ruxsat etilgan foydalanish, kontent, AI mentor va javobgarlik chegaralari.",
+      "sections": {
+        "service": {
+          "title": "1. Platforma haqida",
+          "body": "PILLA — boshlangʻich taʼlim yoʻnalishi talabalari va oʻqituvchilari uchun taʼlim va tadqiqot platformasi. Platforma ishlab chiqilmoqda: baʼzi imkoniyatlar oʻzgarishi yoki vaqtincha ishlamasligi mumkin."
+        },
+        "account": {
+          "title": "2. Hisob",
+          "body": "- Roʻyxatdan oʻtishda oʻzingiz haqingizda toʻgʻri maʼlumot bering.\n- Hisob administrator tasdiqlagandan keyin faollashadi.\n- Parolingizni hech kimga bermang. Hisobingizdan boshqa odam foydalangan deb oʻylasangiz, darhol administratorga xabar bering."
+        },
+        "use": {
+          "title": "3. Ruxsat etilmagan harakatlar",
+          "body": "- Boshqa odamlarning shaxsiy maʼlumotlarini ularning roziligisiz joylash.\n- Qonunga zid, haqoratli yoki mualliflik huquqini buzadigan materiallar yuklash.\n- Zararli dasturlar yoki makrosli hujjatlar yuklash (makrosli hujjatlar qabul qilinmaydi).\n- Platforma himoyasini chetlab oʻtishga yoki boshqa hisobga kirishga urinish."
+        },
+        "content": {
+          "title": "4. Siz yuklagan materiallar",
+          "body": "Siz yaratgan va yuklagan materiallar sizniki boʻlib qoladi. Ularni saqlash va oʻquv jarayoni uchun kerakli rollarga (administrator, ekspert, mentor) koʻrsatishga ruxsat berasiz. Materialni ochiq portfolioda eʼlon qilish alohida amal bilan bajariladi."
+        },
+        "ai": {
+          "title": "5. AI mentor",
+          "body": "AI mentor javoblari avtomatik yaratiladi va xato boʻlishi mumkin. Ular oʻqituvchi yoki mutaxassis fikrining oʻrnini bosmaydi. Savolingiz tashqi AI xizmatiga yuborilishi mumkin, shuning uchun unga shaxsiy maʼlumot yozmang (Maxfiylik siyosatining 5-boʻlimi). Bepul limit tugaganda AI mentor ertasi kungacha ishlamasligi mumkin."
+        },
+        "suspension": {
+          "title": "6. Hisobni cheklash",
+          "body": "Ushbu shartlar buzilsa, administrator hisobni vaqtincha cheklashi yoki bloklashi mumkin."
+        },
+        "liability": {
+          "title": "7. Javobgarlik",
+          "body": "Platforma “boricha” taqdim etiladi. Javobgarlik chegaralari va nizolarni hal qilish tartibi yakuniy matnda yurist bilan kelishilgan holda koʻrsatiladi."
+        },
+        "changes": {
+          "title": "8. Oʻzgarishlar",
+          "body": "Shartlar oʻzgarsa, versiya yangilanadi. Siz qaysi versiyaga rozilik berganingiz saqlanadi."
+        }
+      }
     }
   }
 }

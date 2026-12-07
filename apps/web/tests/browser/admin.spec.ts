@@ -63,6 +63,7 @@ async function registerStudent(browser: Browser, label: string): Promise<{ page:
   await page.getByLabel(f.studyForm.label, { exact: true }).selectOption("full_time");
   await page.getByLabel(f.courseYear.label, { exact: true }).selectOption("2");
   await page.getByLabel(f.groupName.label, { exact: true }).fill("BT-21");
+  await page.getByLabel(f.termsAccepted.label, { exact: true }).check();
   await page.getByRole("button", { name: uz.Auth.register.submit }).click();
   await expect(page.getByRole("heading", { level: 1, name: uz.Account.status.pending.title })).toBeVisible();
   return { page, username };

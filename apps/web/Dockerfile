@@ -9,6 +9,13 @@
 ARG NODE_IMAGE=node:24.22.1-bookworm-slim
 
 FROM ${NODE_IMAGE} AS build
+# Ochiq (sir bo'lmagan) qiymatlar: oldindan tayyorlanadigan robots.txt, sitemap.xml, kanonik va hreflang manzillari shu
+# bilan yoziladi (src/lib/seo.ts). Faqat DEPLOY_ENV=production yig'ishi qidiruv tizimiga ochiq; boshqasi — noindex.
+# Ishga tushishda ham xuddi shu qiymatlar berilishi kerak (compose.yml buni ta'minlaydi).
+ARG SITE_URL=http://localhost:3000
+ARG DEPLOY_ENV=
+ENV SITE_URL=${SITE_URL} \
+    DEPLOY_ENV=${DEPLOY_ENV}
 ENV NEXT_TELEMETRY_DISABLED=1 \
     COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
     NEXT_OUTPUT_STANDALONE=1 \

@@ -79,6 +79,10 @@ services:
     build:
       context: ../..
       dockerfile: apps/web/Dockerfile
+      # Oldindan tayyorlanadigan sahifalar (robots.txt, sitemap, kanonik manzillar) uchun; sir emas.
+      args:
+        SITE_URL: https://${PILLA_DOMAIN}
+        DEPLOY_ENV: ${DEPLOY_ENV}
     image: pilla-web:${PILLA_VERSION:-local}
     depends_on:
       gateway:
@@ -255,7 +259,7 @@ services:
       REGION: stub
       GLOBAL_S3_BUCKET: stub
       # Eng katta bucket chegarasi — kuzatuv (P) dars videosi, 2 GiB (observation-media); har bir bucket o'z
-      # chegarasini bazada saqlaydi (chat 10 MB, loyiha 20 MB, amaliyot 50 MB, maxfiy video 500 MB).
+      # chegarasini bazada saqlaydi (chat 10 MB, loyiha 20 MB, amaliyot 50 MB).
       FILE_SIZE_LIMIT: "2147483648"
       UPLOAD_SIGNED_URL_EXPIRATION_TIME: "7200"
       ENABLE_IMAGE_TRANSFORMATION: "false"
