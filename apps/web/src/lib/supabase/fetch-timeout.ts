@@ -11,11 +11,36 @@
  */
 export const SUPABASE_FETCH_TIMEOUT_MS = 10_000;
 
-/** `fetch` ustiga vaqt chegarasi; chaqiruvchining o'z `signal`i ham saqlanadi (qaysi biri avval bo'lsa). */
-export function fetchWithTimeout(base: typeof fetch = fetch, timeoutMs: number = SUPABASE_FETCH_TIMEOUT_MS): typeof fetch {
-  return (input, init) => {
+/**
+ * Qisqa tanaffus: bir so'rov vaqti o'tgach, keyingi 5 s davomida Supabase'ga so'rovlar darhol `TimeoutError` bilan
+ * tugaydi. Sahifa bir nechta so'rovni ketma-ket yuboradi (proxy, layout, sahifa) — tanaffussiz har biri 10 s kutadi
+ * (lokal o'lchov: 4 sahifada ~47 s). Vaqt chegarasi yoki shlyuz xatosi (502/503/504) ishga tushiradi; boshqa HTTP xatolari va chaqiruvchi
+ * bekor qilishi emas.
+ * Holat jarayon ichida `globalThis`da: proxy (src/proxy.ts) va sahifalar alohida to'plamlarda (bundle) yig'iladi, lekin
+ * bitta Node jarayonida ishlaydi — modul o'zgaruvchisi har to'plamda alohida bo'lardi. Boshqa web nusxalari o'zi aniqlaydi.
+ */
+export const SUPABASE_CIRCUIT_MS = 5_000;
+const circuit = ((globalThis as { [key: symbol]: { openUntil: number } | undefined })[Symbol.for("pilla.supabase.circuit")] ??= { openUntil: 0 });
+
+/** Testlar uchun: tanaffusni bekor qiladi. */
+export function resetSupabaseCircuit(): void {
+  circuit.openUntil = 0;
+}
+
+/** `fetch` ustiga vaqt chegarasi va qisqa tanaffus; chaqiruvchining o'z `signal`i ham saqlanadi (qaysi biri avval bo'lsa). */
+export function fetchWithTimeout(base: typeof fetch = fetch, timeoutMs: number = SUPABASE_FETCH_TIMEOUT_MS, now: () => number = Date.now): typeof fetch {
+  return async (input, init) => {
+    if (now() < circuit.openUntil) throw new DOMException("supabase unavailable", "TimeoutError");
     const timeout = AbortSignal.timeout(timeoutMs);
     const signal = init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
-    return base(input, { ...init, signal });
+    try {
+      const response = await base(input, { ...init, signal });
+      // Shlyuz xatosi: PostgREST/Auth bazaga ulana olmadi (masalan, ulanish hovuzi kutish vaqti) — xuddi javobsizlikdek.
+      if (response.status === 502 || response.status === 503 || response.status === 504) circuit.openUntil = now() + SUPABASE_CIRCUIT_MS;
+      return response;
+    } catch (error) {
+      if (timeout.aborted && !init?.signal?.aborted) circuit.openUntil = now() + SUPABASE_CIRCUIT_MS;
+      throw error;
+    }
   };
 }

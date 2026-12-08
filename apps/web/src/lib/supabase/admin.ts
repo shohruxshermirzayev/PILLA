@@ -19,5 +19,7 @@ export function createSupabaseAdminClient(): SupabaseClient {
   return createClient(serverEnv().SUPABASE_URL, requireSecretKey(), {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     global: { fetch: fetchWithTimeout() },
+    // Serverda qayta urinish (1+2+4 s) baza to'xtaganda sahifani faqat cho'zadi (audit M1): xato darhol qaytsin.
+    db: { retry: false },
   });
 }
