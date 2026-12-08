@@ -73,6 +73,10 @@ dc logs web | grep deploy_check            # ishga tushishdagi sozlama tekshiruv
   * Aks holda OK signali. Signal butunlay kelmay qolsa (server o'chgan bo'lsa), bu ham xabar beradi.
   * Signalga faqat sonlar va eng ko'p uchragan kod nomlari ketadi.
   * Sinov: `bash tools/deploy/log-alert.test.sh`, CI'da ham.
+* **Chek fayllarini o'chirish** (`pilla-receipts-purge.timer`, har kuni) — `log-alert` faqat `web`/`ai` jurnalini o'qiydi,
+  shuning uchun bu vazifa xatosi signalga kirmaydi. O'chmagan fayl yoki xato bo'lsa xizmat systemd'da «failed» holatida
+  qoladi: `systemctl --failed`, `journalctl -u pilla-receipts-purge -n 20` (faqat sonlar va xato kodi). Avtomatik
+  ogohlantirish (healthchecks `OnFailure=`) hali ulanmagan.
 * **Sentry kabi xizmat** ulanmagan. Ulanadigan bo'lsa:
   * PII yuborishni o'chirish (`sendDefaultPii: false`, so'rov tanasi va cookie'siz);
   * ma'lumot qayerda saqlanishini maxfiylik hujjatiga qo'shish ([../legal/AI-PRIVACY-AND-PERSONAL-DATA.md](../legal/AI-PRIVACY-AND-PERSONAL-DATA.md)).

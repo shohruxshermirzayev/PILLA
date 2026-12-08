@@ -73,6 +73,11 @@ grep -q 'STAFF_MFA_NOT_REQUIRED' <<<"$logs"
 # Jurnal JSON ko'rinishida.
 grep -m1 '^{"ts":' <<<"$logs" >/dev/null
 
+echo "== to'lov cheklarini o'chirish (receipts-purge, service_role, ichki tarmoq)"
+purge="$(dc --profile ops run --rm receipts-purge)"
+echo "$purge"
+grep -q '"event":"receipts.purge".*"failed":0' <<<"$purge"
+
 echo "== tashqi port: faqat caddy (bu sinovda ishga tushirilmagan) — boshqa xizmatda port yo'q"
 if dc ps --format '{{.Service}} {{.Publishers}}' | grep -v '^caddy' | grep -qE '[0-9]+->'; then echo "ichki xizmat porti ochiq"; exit 1; fi
 

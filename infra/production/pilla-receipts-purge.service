@@ -1,0 +1,16 @@
+# Har kuni: muddati o'tgan to'lov cheklari fayllarini o'chirish (docs/payments/CARD-RECEIPT-PAYMENTS.md §6). O'rnatish:
+#   sudo cp infra/production/pilla-receipts-purge.{service,timer} /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now pilla-receipts-purge.timer
+# Qo'lda tekshirish: sudo systemctl start pilla-receipts-purge.service && journalctl -u pilla-receipts-purge -n 20
+# Jurnalda bitta JSON qator: due/deleted/marked/failed sonlari. `failed` > 0 bo'lsa xizmat «failed» holatida tugaydi
+# (o'chmagan fayllar keyingi kuni avtomatik qayta urinadi).
+[Unit]
+Description=PILLA — muddati o'tgan to'lov cheklari fayllarini o'chirish
+Wants=network-online.target docker.service
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/pilla
+ExecStart=/usr/bin/docker compose -f infra/production/compose.yml --env-file /opt/pilla/.env.production run --rm receipts-purge
+Nice=10

@@ -560,6 +560,7 @@
       "registrations": "Arizalar",
       "users": "Foydalanuvchilar",
       "portfolio": "Portfolio",
+      "payments": "Toʻlovlar",
       "overview": "Statistika va analitika",
       "institutions": "Muassasalar",
       "audit": "Audit jurnali",
@@ -2759,9 +2760,11 @@
       "providers": {
         "test": "Sinov (pul yechilmaydi)",
         "click": "Click",
-        "payme": "Payme"
+        "payme": "Payme",
+        "card": "Karta (chek orqali)"
       },
-      "refundedNote": "Toʻlov qaytarilgan: yuklab olish huquqi bekor qilingan."
+      "refundedNote": "Toʻlov qaytarilgan: yuklab olish huquqi bekor qilingan.",
+      "receiptsLink": "Karta orqali toʻlov cheklarini tekshirish"
     },
     "manage": {
       "title": "Moderatsiya",
@@ -3829,7 +3832,10 @@
       "experts_assigned": "Sizga «{module}» boʻyicha ishlarni tekshirish biriktirildi.",
       "linguistics_essay_accepted": "Yozma ishingiz qabul qilindi.",
       "linguistics_essay_returned": "Yozma ishingiz izoh bilan qaytarildi. Izohni oʻqib, qayta yozing.",
-      "other": "Sizga taalluqli yangi oʻzgarish bor."
+      "other": "Sizga taalluqli yangi oʻzgarish bor.",
+      "payments_receipt_submitted": "Yangi toʻlov cheki: «{project}», {amount} soʻm. AI xulosasi: {verdict}. AI xato qilishi mumkin — pulni bankda tekshiring.",
+      "payments_receipt_approved": "«{project}» uchun toʻlovingiz tasdiqlandi — fayllarni yuklab olishingiz mumkin.",
+      "payments_receipt_rejected": "«{project}» uchun toʻlov cheki rad etildi. Sababini koʻring va toʻgʻri chekni qayta yuboring."
     },
     "items": {
       "entry": "kundalik yozuvi",
@@ -3846,6 +3852,13 @@
       "project_learning": "Loyiha ishlari",
       "practice_portfolio": "Pedagogik amaliyot",
       "other": "PILLA"
+    },
+    "verdicts": {
+      "ok": "shubhali belgi yoʻq",
+      "suspicious": "shubhali",
+      "unreadable": "chek oʻqilmadi",
+      "unavailable": "AI tekshira olmadi",
+      "other": "nomaʼlum"
     }
   },
   "Mentor": {
@@ -4019,6 +4032,169 @@
           "title": "8. Oʻzgarishlar",
           "body": "Shartlar oʻzgarsa, versiya yangilanadi. Siz qaysi versiyaga rozilik berganingiz saqlanadi."
         }
+      }
+    }
+  },
+  "Payments": {
+    "card": {
+      "open": "Karta orqali toʻlash — {amount}",
+      "openStatus": "Toʻlov holatini koʻrish",
+      "title": "Loyihani yuklab olish uchun toʻlov",
+      "amountLabel": "Toʻlov summasi",
+      "cardLabel": "Administrator kartasi",
+      "holder": "Karta egasi: {name}",
+      "copy": "Karta raqamidan nusxa olish",
+      "copied": "Karta raqami nusxalandi.",
+      "copyFailed": "Nusxa olib boʻlmadi — raqamni qoʻlda yozing.",
+      "stepsTitle": "Qanday toʻlanadi",
+      "step1": "Bank ilovangizda yuqoridagi kartaga aynan {amount} oʻtkazing.",
+      "step2": "Muvaffaqiyatli oʻtkazma chekini saqlang (skrinshot yoki PDF).",
+      "step3": "Chekni shu yerga yuklang. Administrator pul tushganini bankda tekshirgach, yuklab olish ochiladi.",
+      "contactTitle": "Savol boʻlsa — Administrator",
+      "phoneLabel": "Telefon",
+      "telegramLabel": "Telegram",
+      "fileLabel": "Toʻlov cheki",
+      "fileHint": "JPG, PNG yoki PDF, 5 MB gacha. Fayl yopiq saqlanadi va faqat Administrator koʻradi.",
+      "submit": "Chekni yuborish",
+      "submitting": "Yuborilmoqda va tekshirilmoqda…",
+      "resubmit": "Chekni qayta yuborish",
+      "close": "Yopish",
+      "aiNote": "Chekni AI Mentor dastlabki tekshiradi (summa, sana, tranzaksiya). Yakuniy qarorni faqat Administrator chiqaradi.",
+      "statusTitle": "Toʻlov holati",
+      "attemptsLeft": "Qolgan urinishlar: {count}",
+      "noAttempts": "Chek yuborish urinishlari tugadi. Administrator bilan bogʻlaning.",
+      "submitted": "Chek qabul qilindi. Administrator tekshiradi — natija haqida bildirishnoma olasiz.",
+      "rejectedTitle": "Chek rad etildi",
+      "rejectedReason": "Sabab: {reason}"
+    },
+    "stages": {
+      "pending": "Kutilmoqda",
+      "ai_review": "AI dastlabki tekshiruvida",
+      "admin_review": "Administrator tekshiruvida",
+      "approved": "Tasdiqlandi",
+      "rejected": "Rad etildi",
+      "cancelled": "Bekor qilindi"
+    },
+    "stageHints": {
+      "pending": "Buyurtma ochiq, chek hali yuborilmagan.",
+      "ai_review": "Chek qabul qilindi, AI Mentor dastlabki tekshirmoqda.",
+      "admin_review": "Administrator toʻlovni bankda tekshirmoqda. Natija haqida bildirishnoma olasiz.",
+      "approved": "Toʻlov tasdiqlandi — fayllarni yuklab olishingiz mumkin.",
+      "rejected": "Chek rad etildi. Sababini oʻqing va toʻgʻri chekni qayta yuboring.",
+      "cancelled": "Hisob oʻchirilgani uchun chek bekor qilindi."
+    },
+    "errors": {
+      "type": "Faqat JPG, PNG yoki PDF fayl yuklang.",
+      "tooLarge": "Fayl 5 MB dan katta. Kichikroq skrinshot yoki PDF yuklang.",
+      "duplicate": "Bu chek avval yuborilgan. Har bir toʻlov uchun alohida chek kerak.",
+      "active": "Chekingiz allaqachon tekshirilmoqda. Natijani kuting.",
+      "attempts": "Chek yuborish urinishlari tugadi. Administrator bilan bogʻlaning.",
+      "provider": "Karta orqali toʻlov hozir ishlamayapti.",
+      "owned": "Bu loyihani yuklab olish huquqingiz allaqachon bor.",
+      "free": "Bu loyihani siz bepul yuklab olasiz.",
+      "pending": "Sizda boshqa usuldagi ochiq buyurtma bor. Avval uni «Toʻlovlarim» boʻlimida bekor qiling.",
+      "rateLimited": "Juda koʻp urinish. Birozdan keyin qayta urinib koʻring.",
+      "signedOut": "Seans tugagan. Qayta kiring.",
+      "notFound": "Loyiha topilmadi yoki yuklab olish uchun mavjud emas.",
+      "failed": "Chek yuborilmadi. Birozdan keyin qayta urinib koʻring."
+    },
+    "flags": {
+      "amount_mismatch": "Summa kutilgandan farq qiladi",
+      "amount_missing": "Chekda summa topilmadi",
+      "unreadable": "Chek oʻqilmadi (rasm sifati past yoki matn yoʻq)",
+      "no_success_status": "\"Muvaffaqiyatli\" holati topilmadi yoki oʻtkazma rad etilgan",
+      "txn_missing": "Tranzaksiya raqami topilmadi",
+      "date_before_order": "Chek sanasi buyurtmadan oldin — eski chek boʻlishi mumkin",
+      "date_missing": "Chekda sana topilmadi",
+      "date_in_future": "Chek sanasi kelajakda",
+      "recipient_mismatch": "Qabul qiluvchi karta Administrator kartasiga mos emas",
+      "recipient_unverified": "Qabul qiluvchi karta chekda aniqlanmadi",
+      "ai_unavailable": "AI tekshiruvi ishlamadi — chekni qoʻlda tekshiring",
+      "duplicate_txn": "Bu tranzaksiya raqami boshqa chek yoki toʻlovda bor (takroriy chek)"
+    },
+    "verdicts": {
+      "ok": "Shubhali belgi yoʻq",
+      "suspicious": "Shubhali",
+      "unreadable": "Oʻqilmadi",
+      "unavailable": "AI tekshira olmadi",
+      "pending": "AI tekshiruvi kutilmoqda"
+    },
+    "admin": {
+      "title": "Toʻlovlar: cheklar",
+      "detailTitle": "Toʻlov cheki",
+      "intro": "Karta orqali toʻlov cheklari. Har bir chekni bank ilovasida mustaqil tekshirib, keyin tasdiqlang yoki sabab bilan rad eting.",
+      "aiWarning": "AI xulosasi faqat dastlabki tekshiruv va xato boʻlishi mumkin. Pul kartaga tushganini bank ilovasida mustaqil tekshiring.",
+      "filtersLabel": "Cheklar holati boʻyicha",
+      "filters": {
+        "open": "Yangi",
+        "approved": "Tasdiqlangan",
+        "rejected": "Rad etilgan",
+        "all": "Hammasi"
+      },
+      "empty": "Bu boʻlimda chek yoʻq.",
+      "expected": "Kutilgan summa",
+      "amount": "{amount} soʻm",
+      "aiAmount": "Chekdagi summa (AI)",
+      "txn": "Tranzaksiya",
+      "submittedAt": "Yuborilgan",
+      "aiVerdict": "AI xulosasi",
+      "notFound": "topilmadi",
+      "openReceipt": "Chekni koʻrish: {name}",
+      "flagsCount": "{count, plural, one {# belgi} other {# belgi}}",
+      "decidedApproved": "Toʻlov tasdiqlandi, foydalanuvchiga yuklab olish ochildi va xabar yuborildi.",
+      "decidedRejected": "Chek rad etildi, foydalanuvchiga sabab yuborildi.",
+      "back": "Cheklar roʻyxatiga qaytish",
+      "receiptFile": "Chek",
+      "receiptAlt": "{name} yuborgan toʻlov cheki",
+      "openFile": "Chekni yangi oynada ochish",
+      "pdfNote": "Chek PDF faylda ({size}).",
+      "purged": "Chek fayli saqlash muddati tugagani uchun oʻchirilgan. Yozuv va qaror saqlangan.",
+      "orderTitle": "Buyurtma",
+      "user": "Foydalanuvchi",
+      "project": "Loyiha",
+      "orderStatus": "Buyurtma holati",
+      "orderStatuses": {
+        "pending": "Toʻlov kutilmoqda",
+        "paid": "Toʻlangan",
+        "other": "Yopilgan"
+      },
+      "aiTitle": "AI Mentor dastlabki xulosasi",
+      "paidAt": "Chekdagi sana",
+      "recipient": "Qabul qiluvchi karta",
+      "success": "Muvaffaqiyatli holat",
+      "yes": "ha",
+      "no": "yoʻq",
+      "flagsTitle": "Shubhali belgilar",
+      "decisionTitle": "Qaror",
+      "decisionHint": "Tasdiqlash foydalanuvchiga loyihani yuklab olish huquqini ochadi. Avval bank ilovasida pul tushganini, summa va tranzaksiya raqamini tekshiring.",
+      "approveTitle": "Tasdiqlash",
+      "txnLabel": "Tranzaksiya raqami (bankdagi)",
+      "txnHint": "AI topgan raqam oldindan yozilgan — bank ilovasidagi bilan solishtiring. Bitta tranzaksiya faqat bitta toʻlov uchun.",
+      "bankVerified": "Bank ilovasida {amount} kartaga tushganini mustaqil tekshirdim",
+      "approve": "Toʻlovni tasdiqlash",
+      "approving": "Tasdiqlanmoqda…",
+      "approveConfirm": "Toʻlovni tasdiqlaysizmi? Foydalanuvchiga yuklab olish ochiladi.",
+      "rejectTitle": "Rad etish",
+      "reasonLabel": "Rad etish sababi",
+      "reasonHint": "Foydalanuvchi shu matnni koʻradi va toʻgʻri chekni qayta yuboradi (3–500 belgi). Shaxsiy maʼlumot yozmang: ism-familiya, karta yoki telefon raqami, email.",
+      "reject": "Chekni rad etish",
+      "rejecting": "Rad etilmoqda…",
+      "decidedTitle": "Qaror qabul qilingan",
+      "decision": "Qaror",
+      "reviewer": "Administrator",
+      "reviewedAt": "Qaror vaqti",
+      "errors": {
+        "txn": "Tranzaksiya raqamini kiriting (3–100 belgi: harf, raqam, - _ . :).",
+        "bankVerified": "Avval bank ilovasida mustaqil tekshirganingizni belgilang.",
+        "reason": "Rad etish sababini yozing (3–500 belgi).",
+        "reasonPersonal": "Sababda shaxsiy maʼlumot bor (karta yoki telefon raqami, email, @foydalanuvchi). Uni olib tashlang — sabab foydalanuvchiga koʻrinadi va saqlanadi.",
+        "status": "Bu chek boʻyicha qaror allaqachon qabul qilingan yoki buyurtma yopilgan.",
+        "reused": "Bu tranzaksiya raqami boshqa toʻlovda ishlatilgan. Bir toʻlov ikki marta qabul qilinmaydi.",
+        "own": "Oʻz toʻlovingizni oʻzingiz tasdiqlay olmaysiz — boshqa Administrator tekshiradi.",
+        "notFound": "Chek topilmadi yoki sizda ruxsat yoʻq.",
+        "rateLimited": "Juda koʻp urinish. Birozdan keyin qayta urinib koʻring.",
+        "signedOut": "Seans tugagan. Qayta kiring.",
+        "failed": "Amal bajarilmadi. Sahifani yangilab, qayta urinib koʻring."
       }
     }
   }
