@@ -1,0 +1,585 @@
+1
+00:00:00,000 --> 00:00:01,304
+Assalomu alaykum.
+
+2
+00:00:01,304 --> 00:00:05,984
+Bu PILLA platformasidan foydalanish boʻyicha
+video qoʻllanma.
+
+3
+00:00:05,984 --> 00:00:11,508
+Uni koʻrib, shaxsiy kabinet va asosiy
+modullarda oʻzingiz ishlay olasiz.
+
+4
+00:00:11,508 --> 00:00:17,799
+Yozuv faqat koʻrish rejimida qilingan, shuning
+uchun saqlash va yuborish tugmalari
+
+5
+00:00:17,799 --> 00:00:20,178
+koʻrsatiladi, lekin bosilmaydi.
+
+6
+00:00:20,200 --> 00:00:22,822
+Kirish sahifasidan boshlaymiz.
+
+7
+00:00:22,822 --> 00:00:25,179
+Foydalanuvchi nomini yozing.
+
+8
+00:00:25,179 --> 00:00:26,778
+Bizda bu — shohrux.
+
+9
+00:00:26,778 --> 00:00:28,629
+Parolingizni kiriting.
+
+10
+00:00:28,629 --> 00:00:30,733
+U videoda koʻrsatilmaydi.
+
+11
+00:00:30,733 --> 00:00:32,911
+Kirish tugmasini bosing.
+
+12
+00:00:32,911 --> 00:00:37,533
+Hisobingiz tasdiqlangan boʻlsa, shaxsiy
+kabinet ochiladi.
+
+13
+00:00:37,550 --> 00:00:40,128
+Bu sizning shaxsiy kabinetingiz.
+
+14
+00:00:40,128 --> 00:00:43,431
+Bu hisobda talaba va ekspert rollari bor.
+
+15
+00:00:43,431 --> 00:00:48,716
+Rivojlanish yoʻli qurt, pilla va kapalak
+bosqichlarini koʻrsatadi.
+
+16
+00:00:48,716 --> 00:00:49,757
+Bu baho emas.
+
+17
+00:00:49,757 --> 00:00:55,787
+Soʻnggi faollik blokida yangiliklar chiqadi,
+yonida keyingi qadamlar turadi.
+
+18
+00:00:55,787 --> 00:00:59,669
+Modullar kartalaridan kerakli boʻlimga
+oʻtasiz.
+
+19
+00:00:59,669 --> 00:01:02,949
+Qoʻngʻiroqcha belgisi — bildirishnomalar:
+
+20
+00:01:02,949 --> 00:01:06,069
+ariza va ishlaringiz boʻyicha qarorlar.
+
+21
+00:01:06,069 --> 00:01:09,950
+Konvert belgisi — administrator bilan
+xabarlar.
+
+22
+00:01:10,750 --> 00:01:12,854
+Profilingizni koʻramiz.
+
+23
+00:01:12,854 --> 00:01:16,954
+Yuqoridagi profil tugmasini bosing.
+
+24
+00:01:16,954 --> 00:01:19,854
+Shaxsiy maʼlumotlar bandini tanlang.
+
+25
+00:01:19,854 --> 00:01:22,835
+Videoda maʼlumotlar xiralashtirilgan.
+
+26
+00:01:22,835 --> 00:01:26,044
+Pastda parolni almashtirish formasi bor.
+
+27
+00:01:26,044 --> 00:01:29,013
+Yangi parol kamida oʻn belgi boʻlsin.
+
+28
+00:01:29,013 --> 00:01:34,672
+Ikki bosqichli kirish ixtiyoriy, lekin hisobni
+yaxshiroq himoya qiladi.
+
+29
+00:01:35,450 --> 00:01:40,072
+Pedagogik kuzatuvda namuna darsni koʻrib,
+tahlil qilasiz.
+
+30
+00:01:40,072 --> 00:01:42,653
+Birinchi qadam — darsni koʻrish.
+
+31
+00:01:42,653 --> 00:01:45,880
+Videoni toʻxtatib, qayta koʻrish mumkin.
+
+32
+00:01:45,880 --> 00:01:51,020
+Ikkinchi qadam — muhim lahzalarni vaqt belgisi
+bilan qayd etish.
+
+33
+00:01:51,020 --> 00:01:54,739
+Uchinchi qadam — kuzatuv xaritasini
+toʻldirish.
+
+34
+00:01:54,739 --> 00:01:58,457
+Keyin ish topshiriladi va fikr-mulohaza
+olasiz.
+
+35
+00:01:58,457 --> 00:02:03,021
+Darslar kutubxonasida sinf va tur boʻyicha
+saralash mumkin.
+
+36
+00:02:03,021 --> 00:02:09,672
+Hozircha eʼlon qilingan dars yoʻq, shuning
+uchun kuzatuvni amalda koʻrsatib boʻlmaydi.
+
+37
+00:02:10,450 --> 00:02:16,183
+Bu modulda ikki va undan ortiq fanni
+bogʻlaydigan dars rejasini tuzasiz.
+
+38
+00:02:16,183 --> 00:02:19,583
+Yangi reja tugmasini bosing.
+
+39
+00:02:19,583 --> 00:02:21,583
+Dars nomini yozing.
+
+40
+00:02:21,583 --> 00:02:23,583
+Sinfni tanlang.
+
+41
+00:02:23,583 --> 00:02:27,687
+Kamida ikkita, koʻpi bilan beshta fanni
+belgilang.
+
+42
+00:02:27,687 --> 00:02:34,383
+Bosqich qoʻshish tugmasi bilan dars
+bosqichlari, davomiyligi va faoliyatini
+kiriting.
+
+43
+00:02:34,383 --> 00:02:39,450
+Material qoʻshish tugmasi material nomi va
+havolasini qoʻshadi.
+
+44
+00:02:39,450 --> 00:02:44,443
+Qoralamani saqlash rejani keyin davom ettirish
+uchun saqlaydi.
+
+45
+00:02:44,443 --> 00:02:48,334
+Saqlash va topshirish rejani tekshiruvga
+yuboradi.
+
+46
+00:02:48,334 --> 00:02:52,148
+Keyin u tasdiqlanadi yoki izoh bilan
+qaytariladi.
+
+47
+00:02:52,148 --> 00:02:55,806
+Holatini Mening rejalarim sahifasida
+kuzatasiz.
+
+48
+00:02:56,600 --> 00:03:01,296
+Lingvistika boʻlimida ona tilini mavzuma-mavzu
+oʻrganasiz.
+
+49
+00:03:01,296 --> 00:03:02,643
+Yozuvni tanlang:
+
+50
+00:03:02,643 --> 00:03:05,252
+lotin, kirill yoki yangi lotin.
+
+51
+00:03:05,252 --> 00:03:09,352
+Alifbo va yozuv boʻlimini ochamiz.
+
+52
+00:03:09,352 --> 00:03:12,752
+Mavzuni ochamiz.
+
+53
+00:03:12,752 --> 00:03:13,299
+Diqqat:
+
+54
+00:03:13,299 --> 00:03:15,333
+bu DEMO — sinov materiali.
+
+55
+00:03:15,333 --> 00:03:20,809
+U sunʼiy intellekt yordamida yozilgan
+qoralama, ekspert tasdiqlamagan.
+
+56
+00:03:20,809 --> 00:03:24,485
+Mavzuda maqsad, nazariya, mashqlar va test
+bor.
+
+57
+00:03:24,500 --> 00:03:27,665
+Sinovlar sahifasida mavzu testlari bor.
+
+58
+00:03:27,665 --> 00:03:29,937
+Bu test ham sinov materiali.
+
+59
+00:03:29,937 --> 00:03:34,041
+Testni topshirgach, natija shu sahifada
+saqlanadi.
+
+60
+00:03:34,041 --> 00:03:38,141
+Natijani koʻrish tugmasini bosing.
+
+61
+00:03:38,141 --> 00:03:42,974
+Toʻgʻri javoblar soni va boʻlimlar boʻyicha
+natija koʻrinadi.
+
+62
+00:03:42,974 --> 00:03:45,430
+Bu rasmiy sertifikat bali emas.
+
+63
+00:03:45,450 --> 00:03:48,146
+Yana ikkita foydali sahifa bor.
+
+64
+00:03:48,146 --> 00:03:54,737
+Yozma ishlarda topshiriqqa javob yozasiz va
+ekspert uni qabul qiladi yoki qaytaradi.
+
+65
+00:03:54,737 --> 00:03:56,620
+Hozircha topshiriq yoʻq.
+
+66
+00:03:56,620 --> 00:04:01,705
+Xatolar daftarida notoʻgʻri javob bergan
+mashqlaringiz saqlanadi.
+
+67
+00:04:01,705 --> 00:04:05,539
+Toʻgʻri javob bersangiz, mashq daftardan
+chiqadi.
+
+68
+00:04:06,350 --> 00:04:12,389
+Loyihalar boʻlimida metodik qoʻllanma,
+elektron modul yoki dars ssenariysini
+
+69
+00:04:12,389 --> 00:04:13,343
+topshirasiz.
+
+70
+00:04:13,343 --> 00:04:16,743
+Yangi loyiha tugmasini bosing.
+
+71
+00:04:16,743 --> 00:04:18,846
+Loyiha nomini kiriting.
+
+72
+00:04:18,846 --> 00:04:20,846
+Yoʻnalishini tanlang.
+
+73
+00:04:20,846 --> 00:04:25,246
+Qisqacha mazmunni yozing, u topshirish uchun
+majburiy.
+
+74
+00:04:25,246 --> 00:04:31,791
+Loyihani yaratish tugmasidan keyin fayllar va
+hammualliflarni qoʻshib, moderatsiyaga
+
+75
+00:04:31,791 --> 00:04:32,725
+topshirasiz.
+
+76
+00:04:32,725 --> 00:04:36,387
+Holati Mening loyihalarim sahifasida
+koʻrinadi.
+
+77
+00:04:36,387 --> 00:04:40,487
+Tasdiqlangan loyihalar Katalogda chiqadi.
+
+78
+00:04:40,487 --> 00:04:43,887
+Loyihani ochib koʻramiz.
+
+79
+00:04:43,887 --> 00:04:44,989
+Koʻrish bepul.
+
+80
+00:04:44,989 --> 00:04:51,440
+Yuklab olish narxi koʻrsatilgan, ammo Click va
+Payme hali ulanmagan, shuning uchun
+
+81
+00:04:51,440 --> 00:04:53,250
+toʻlov qilib boʻlmaydi.
+
+82
+00:04:53,250 --> 00:04:57,591
+Tanlovlar sahifasida eʼlon qilingan tanlovlar
+chiqadi.
+
+83
+00:04:57,591 --> 00:04:59,280
+Hozircha tanlov yoʻq.
+
+84
+00:04:59,280 --> 00:05:03,505
+Toʻlovlarim sahifasida buyurtmalar tarixi
+koʻrinadi.
+
+85
+00:05:03,505 --> 00:05:04,643
+Hozir u boʻsh.
+
+86
+00:05:05,450 --> 00:05:11,679
+Amaliyot moduli kundalik, kuzatilgan va
+oʻtilgan darslar, topshiriqlar, fayllar,
+
+87
+00:05:11,679 --> 00:05:15,183
+portfolio va yakuniy hisobotni birlashtiradi.
+
+88
+00:05:15,183 --> 00:05:18,351
+Bu hisob hali amaliyotga biriktirilmagan.
+
+89
+00:05:18,351 --> 00:05:24,841
+Administrator biriktirgach, amaliyot shu yerda
+chiqadi va kundalik bilan portfolioni
+
+90
+00:05:24,841 --> 00:05:25,769
+toʻldirasiz.
+
+91
+00:05:25,769 --> 00:05:30,250
+Shu sababli ularni toʻldirish ushbu videoda
+koʻrsatilmadi.
+
+92
+00:05:31,050 --> 00:05:36,265
+AI mentordan oʻqish va metodika boʻyicha
+maslahat soʻrash mumkin.
+
+93
+00:05:36,265 --> 00:05:40,665
+Savolingizni yozing, lekin shaxsiy maʼlumot
+kiritmang.
+
+94
+00:05:40,665 --> 00:05:43,435
+Tushuntirish darajasini tanlang.
+
+95
+00:05:43,435 --> 00:05:45,777
+Savol berish tugmasini bosing.
+
+96
+00:05:45,777 --> 00:05:48,274
+Ushbu videoda savol yuborilmadi.
+
+97
+00:05:48,274 --> 00:05:54,206
+Javobni maslahat deb qabul qiling va muhim
+narsani mutaxassisdan tekshiring.
+
+98
+00:05:55,000 --> 00:05:59,919
+Savol yoki texnik muammo boʻlsa, Xabarlar
+sahifasidan yozing.
+
+99
+00:05:59,919 --> 00:06:02,763
+Eski suhbatlarni qidirish mumkin.
+
+100
+00:06:02,763 --> 00:06:05,830
+Yangi suhbat blokida mavzuni yozing.
+
+101
+00:06:05,830 --> 00:06:08,530
+Xabar matnini kiriting.
+
+102
+00:06:08,530 --> 00:06:11,390
+Suhbatni boshlash tugmasini bosing.
+
+103
+00:06:11,390 --> 00:06:13,596
+Javob shu sahifada chiqadi.
+
+104
+00:06:14,400 --> 00:06:17,541
+Til profil menyusidan almashtiriladi.
+
+105
+00:06:17,541 --> 00:06:21,641
+Menyuni oching.
+
+106
+00:06:21,641 --> 00:06:25,041
+Masalan, rus tilini tanlaymiz.
+
+107
+00:06:25,041 --> 00:06:29,141
+Qaytish uchun menyuni yana ochib,
+
+108
+00:06:29,141 --> 00:06:30,960
+oʻzbek tilini tanlang.
+
+109
+00:06:30,960 --> 00:06:33,689
+Kirill va ingliz tillari ham bor.
+
+110
+00:06:34,500 --> 00:06:37,955
+Telefonda platforma brauzer orqali ochiladi.
+
+111
+00:06:37,955 --> 00:06:41,175
+Modullar ekranning pastki qismida turadi.
+
+112
+00:06:41,175 --> 00:06:44,159
+Quyida telefon oʻlchamidagi koʻrinish.
+
+113
+00:06:44,159 --> 00:06:47,359
+Kuzatuv boʻlimiga oʻtamiz.
+
+114
+00:06:47,359 --> 00:06:50,559
+Lingvistika.
+
+115
+00:06:50,559 --> 00:06:53,759
+Loyihalar.
+
+116
+00:06:53,759 --> 00:06:56,959
+Amaliyot.
+
+117
+00:06:56,959 --> 00:07:00,693
+Yuqoridagi konvert belgisi xabarlarni ochadi.
+
+118
+00:07:00,693 --> 00:07:03,130
+Profil tugmasi menyuni ochadi:
+
+119
+00:07:03,130 --> 00:07:06,056
+bu yerda profil, til va chiqish bor.
+
+120
+00:07:06,850 --> 00:07:13,102
+Parolni unutsangiz, kirish sahifasidagi
+Parolni unutdingizmi havolasini bosing.
+
+121
+00:07:13,102 --> 00:07:17,798
+Tasdiqlangan emailingiz boʻlsa, login yoki
+email kiriting.
+
+122
+00:07:17,798 --> 00:07:20,521
+Havolani yuborish tugmasini bosing.
+
+123
+00:07:20,521 --> 00:07:23,789
+Email yetib borishi bu videoda sinalmagan.
+
+124
+00:07:23,789 --> 00:07:30,168
+Emailingiz boʻlmasa yoki xat kelmasa,
+administratordan bir martalik tiklash kodini
+
+125
+00:07:30,168 --> 00:07:30,791
+soʻrang.
+
+126
+00:07:31,600 --> 00:07:33,603
+Koʻp uchraydigan holatlar.
+
+127
+00:07:33,603 --> 00:07:37,686
+Kirolmasangiz, login va klaviatura tilini
+tekshiring.
+
+128
+00:07:37,686 --> 00:07:42,077
+Koʻp marta xato kiritsangiz, kirish vaqtincha
+cheklanadi.
+
+129
+00:07:42,077 --> 00:07:47,161
+Amaliyot koʻrinmasa yoki dars yoʻq boʻlsa,
+administratorga yozing.
+
+130
+00:07:47,161 --> 00:07:49,700
+Onlayn toʻlov hozircha ulanmagan.
+
+131
+00:07:49,700 --> 00:07:51,350
+Qoʻllanma yakunlandi.
+
+132
+00:07:51,350 --> 00:07:58,185
+Parolingizni hech kimga bermang, umumiy
+qurilmada esa ishni tugatgach tizimdan
+chiqing.
+
+133
+00:07:58,185 --> 00:07:59,285
+Omad tilaymiz.
