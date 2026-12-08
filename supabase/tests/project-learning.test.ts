@@ -665,8 +665,10 @@ describe('L-2: loyihalar, moderatsiya, katalog va to‘lov', () => {
       expect((await leftovers()).length).toBeGreaterThan(50);
       const others = () => db.query<{ n: number }>("select count(*)::int as n from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname ~ '^(po|il|lg)_'");
       const before = await others();
-      // Keyingi migratsiyalar avval (teskari tartibda) qaytariladi: karta to'lovi (20261213100000), Admin sinov qaytarishi
+      // Keyingi migratsiyalar avval (teskari tartibda) qaytariladi: cheklarni o'chirish (20261214100000), karta to'lovi
+      // (20261213100000), Admin sinov qaytarishi
       // (20261207140000).
+      for (const statement of statements('../rollback/20261214100000_card_receipt_purge.down.sql')) await db.query(statement);
       for (const statement of statements('../rollback/20261213100000_card_payments.down.sql')) await db.query(statement);
       for (const statement of statements('../rollback/20261207140000_project_refund_admin.down.sql')) await db.query(statement);
       for (const statement of statements('../rollback/20261205130000_project_learning.down.sql')) await db.query(statement);
@@ -675,6 +677,7 @@ describe('L-2: loyihalar, moderatsiya, katalog va to‘lov', () => {
       for (const statement of statements('../migrations/20261205130000_project_learning.sql')) await db.query(statement);
       for (const statement of statements('../migrations/20261207140000_project_refund_admin.sql')) await db.query(statement);
       for (const statement of statements('../migrations/20261213100000_card_payments.sql')) await db.query(statement);
+      for (const statement of statements('../migrations/20261214100000_card_receipt_purge.sql')) await db.query(statement);
       expect((await leftovers()).length).toBeGreaterThan(50);
     });
 

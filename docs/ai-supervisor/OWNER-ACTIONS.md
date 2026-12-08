@@ -10,7 +10,9 @@ Faqat egasi, preview/production'ga merge va migratsiyadan keyin:
    `PAYMENT_ADMIN_PHONE=+998...`, `PAYMENT_ADMIN_TELEGRAM=@...`; web konteynerini qayta ishga tushirish.
 2. Bazada ikkinchi qulf (service_role): `select public.pj_set_card_payments(true);` — o'chirish: `false`.
 3. Kamida bitta boshqa Administrator bo'lishi tavsiya etiladi (o'z to'lovini o'zi tasdiqlay olmaydi).
-4. Chek fayllarini 180 kundan keyin o'chirish (`pj_card_receipts_purge(180)`) hozircha qo'lda — cron keyingi bosqichda.
+4. Chek fayllarini 180 kundan keyin o'chirish — systemd taymerini o'rnatish (bir marta):
+   `sudo cp infra/production/pilla-receipts-purge.{service,timer} /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now pilla-receipts-purge.timer`.
+   Tekshirish: `systemctl list-timers pilla-receipts-purge.timer`. Batafsil: payments/CARD-RECEIPT-PAYMENTS.md §6.
 
 ## Production bloklovchilari (2026-12-07, `feat/production-readiness`)
 

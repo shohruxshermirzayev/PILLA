@@ -13,6 +13,8 @@
 #   storage  — Supabase Storage (fayllar diskda, `storage-data` volume).
 #   migrate  — bir martalik: migratsiyalarni qo'llash (faqat aniq buyruq bilan, profil `ops`).
 #   backup   — bir martalik: shifrlangan zaxira (systemd taymer, profil `ops`; docs/deploy/BACKUP.md).
+#   receipts-purge — bir martalik: muddati o'tgan to'lov cheklari fayllarini o'chirish (systemd taymer, profil `ops`;
+#              docs/payments/CARD-RECEIPT-PAYMENTS.md §6).
 #   clamav   — ixtiyoriy antivirus (profil `antivirus`; docs/deploy/UPLOAD-SECURITY.md).
 #
 # YO'Q (ataylab): NestJS (apps/api — ishchi serverda ishlatilmaydi), Realtime, Studio, Analytics, Edge Functions,
@@ -334,6 +336,29 @@ services:
       - storage-data:/storage:ro
       - backup-work:/work/out
     networks: [internal, egress]
+
+  # Har kuni (infra/production/pilla-receipts-purge.timer): qarordan 180 kun o'tgan to'lov cheklari fayllari Storage API
+  # orqali o'chiriladi, keyin bazada belgilanadi; o'chmaganlari keyingi kuni qayta urinadi. Faqat service_role kaliti,
+  # faqat ichki tarmoq. Skript repo nusxasidan (tasvir yig'ilmaydi), tashqi bog'liqligi yo'q. Jurnal — faqat sonlar.
+  receipts-purge:
+    profiles: [ops]
+    image: node:24.22.1-bookworm-slim
+    depends_on:
+      gateway:
+        condition: service_healthy
+    command: ["node", "--no-warnings", "/app/purge-receipts.mts"]
+    environment:
+      SUPABASE_URL: http://gateway:8000
+      SUPABASE_SECRET_KEY: ${SERVICE_ROLE_KEY:?SERVICE_ROLE_KEY berilmagan}
+      TZ: Asia/Tashkent
+    volumes:
+      - ../../apps/web/scripts/purge-receipts.mts:/app/purge-receipts.mts:ro
+    user: node
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [internal]
+    mem_limit: 128m
 
   clamav:
     <<: [*restart, *logging]

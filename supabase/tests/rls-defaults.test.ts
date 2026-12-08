@@ -359,7 +359,9 @@ const EXPECTED_FUNCTION_GRANTS = [
   // L-2 karta to'lovi: chekni qayd etish, AI dastlabki natijasi, muddati o'tgan fayllar va yoqish — faqat server.
   'service_role: pj_card_receipt_ai_result(uuid, jsonb)',
   'service_role: pj_card_receipt_register(uuid, uuid, text, text, text, bigint)',
-  'service_role: pj_card_receipts_purge(integer)',
+  'service_role: pj_card_receipts_purge_due(uuid, integer)',
+  'service_role: pj_card_receipts_purge_failed(uuid[], text)',
+  'service_role: pj_card_receipts_purge_mark(uuid[])',
   'service_role: pj_payment_confirm(uuid, text, text, integer, text)',
   'service_role: pj_payment_refund(uuid)',
   'service_role: pj_register_upload(uuid, text, text, text, bigint)',
@@ -656,6 +658,7 @@ describe('standart himoya: RLS va ruxsatlar', () => {
       { table_name: 'known_devices', rls: true },
       { table_name: 'lg_media_uploads', rls: true },
       { table_name: 'mfa_recovery_codes', rls: true },
+      { table_name: 'pj_card_receipt_purge_failures', rls: true },
       { table_name: 'pj_settings', rls: true },
       { table_name: 'pj_uploads', rls: true },
       { table_name: 'pp_settings', rls: true },

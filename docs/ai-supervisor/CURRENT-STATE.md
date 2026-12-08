@@ -5,7 +5,17 @@
 
 **Yangilangan:** 2026-12-08 (+0500).
 
-## 2026-12-08 — Karta orqali to'lov va AI Mentor chek tekshiruvi: `feat/manual-card-payments` (eng so'nggi holat)
+## 2026-12-08 — Chek fayllarini 180 kundan keyin avtomatik o'chirish: `feat/pilla-payment-system` (eng so'nggi holat)
+
+- Migratsiya `20261214100000_card_receipt_purge` (+ rollback): yangi; eski `pj_card_receipts_purge(days)` o'rniga
+  `purge_due` / `purge_mark` / `purge_failed` (faqat service_role). `purged_at` faqat fayl `storage.objects`da yo'q bo'lsa.
+  PGlite va iso bazada qo'llangan; asosiy lokal baza (54322) va production — tegilmagan.
+- Ishga tushirgich `apps/web/scripts/purge-receipts.mts` (100 talik partiyalar, kursor, xato kodi bilan qayta urinish,
+  jurnalda faqat sonlar); compose `receipts-purge` (`[ops]`), systemd `infra/production/pilla-receipts-purge.timer`
+  har kuni 04:30 — serverda o'rnatish egasi amali (OWNER-ACTIONS).
+- Testlar: PGlite 889 (+31 skip), integratsiya (haqiqiy Storage, iso) 39, unit 620. Hujjat: payments/CARD-RECEIPT-PAYMENTS.md §6.
+
+## 2026-12-08 — Karta orqali to'lov va AI Mentor chek tekshiruvi: `feat/manual-card-payments` 
 
 - Branch `feat/manual-card-payments` (worktree PILLA-KOORDINATOR), preview'ga merge qilinMAGAN, deploy yo'q.
   Reja va dizayn: [../payments/CARD-RECEIPT-PAYMENTS.md](../payments/CARD-RECEIPT-PAYMENTS.md).

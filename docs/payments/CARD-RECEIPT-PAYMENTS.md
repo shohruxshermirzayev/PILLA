@@ -68,7 +68,9 @@ Funksiyalar:
 | `pj_card_receipts_admin(status)` | `payments.read` | navbat: foydalanuvchi, loyiha, summa, tranzaksiya, AI xulosasi |
 | `pj_card_receipt_approve(receipt, txn, bank_verified)` | `payments.manage` | `pj_apply_payment(..., 'card', ...)` → `paid` + huquq; audit; foydalanuvchiga xabar |
 | `pj_card_receipt_reject(receipt, reason)` | `payments.manage` | `rejected` + sabab; buyurtma ochiq qoladi (qayta yuborish) |
-| `pj_card_receipts_purge(days)` | service_role | muddati o'tgan chek fayllari ro'yxati va `purged_at` |
+| `pj_card_receipts_purge_due(after, limit≤100)` | service_role | o'chirish navbati: tasdiqlangan/rad etilgan, qarordan 180+ kun, `purged_at` bo'sh (kursor bo'yicha) |
+| `pj_card_receipts_purge_mark(ids)` | service_role | `purged_at` — faqat fayl Storage'da (`storage.objects`) haqiqatan yo'q bo'lsa |
+| `pj_card_receipts_purge_failed(ids, code)` | service_role | o'chmagan fayl: xato kodi va urinishlar soni (`private.pj_card_receipt_purge_failures`) |
 
 AI hech qaysi holatda `approved` qo'ya olmaydi: `pj_card_receipt_ai_result` faqat `ai_review → admin_review` o'tkazadi.
 
@@ -90,9 +92,20 @@ Shubhali belgilar: `amount_mismatch`, `amount_missing`, `unreadable`, `no_succes
 
 ## 6. Saqlash va o'chirish siyosati
 
-- Chek fayli: qaror (tasdiq/rad) dan **180 kun** o'tgach o'chiriladi (`pj_card_receipts_purge(180)` yo'llar ro'yxatini
-  beradi va `purged_at` qo'yadi; fayllarni server maxfiy kalit bilan o'chiradi). Yozuv (summa, tranzaksiya, SHA-256,
-  qaror, audit) buxgalteriya va takror chekni aniqlash uchun saqlanadi.
+- Chek fayli: qaror (tasdiq/rad) dan **180 kun** o'tgach o'chiriladi (migratsiya `20261214100000_card_receipt_purge.sql`,
+  muddat `private.pj_card_receipt_retention()`). Yozuv (summa, tranzaksiya, SHA-256, qaror, audit) buxgalteriya va takror
+  chekni aniqlash uchun saqlanadi. Faol (`ai_review`, `admin_review`) va `duplicate` cheklar navbatga tushmaydi.
+- Ishga tushirish: `apps/web/scripts/purge-receipts.mts` — compose `receipts-purge` xizmati (`[ops]` profili, ichki tarmoq,
+  faqat `SERVICE_ROLE_KEY`), systemd `infra/production/pilla-receipts-purge.timer` har kuni 04:30 (Toshkent) ishga
+  tushiradi; `Persistent=true` — server o'chiq bo'lgan kun keyingi yoqilishda bajariladi.
+- Tartib (100 tadan, kursor bilan): `purge_due` → Storage API `DELETE /storage/v1/object/payment-receipts` → `purge_mark`
+  (fayl `storage.objects`da qolgan bo'lsa belgilanmaydi) → qolganlari `purge_failed` (`storage_http_503`,
+  `still_present`, ...). Belgilanmagan chek keyingi ishga tushishda avtomatik qayta urinadi; ikki marta ishga tushirish
+  zarar qilmaydi (o'chgan fayl = muvaffaqiyat).
+- Jurnal: bitta JSON qator — faqat sonlar (`due`, `deleted`, `marked`, `failed`, `batches`) yoki xato kodi; fayl yo'li,
+  ism, karta, kalit yo'q. Audit: `payments.receipts_purged {count}`, `payments.receipts_purge_failed {count, error}`.
+  Chiqish kodi: 0 — hammasi o'chdi; 1 — o'chmagan fayl yoki xato (systemd «failed» → monitoring); 2 — sozlama yo'q.
+- Qo'lda tekshirish: `sudo systemctl start pilla-receipts-purge.service && journalctl -u pilla-receipts-purge -n 20`.
 - Hisob anonimlashtirilsa — chek fayllari ham o'chirish ro'yxatiga kiradi (keyingi bosqich, 9-bo'lim).
 - OCR to'liq matni saqlanmaydi; loglarda karta raqami, chek matni yoki fayl nomi yo'q.
 
@@ -108,9 +121,12 @@ mo'ljallanmagan — ishlatilmadi.
 Baza (`supabase/tests/card-payments.test.ts`): to'g'ri summa, noto'g'ri summa (belgi), o'qilmaydigan chek, takroriy chek
 fayli, boshqa loyiha chekini qayta ishlatish, takroriy tranzaksiya, boshqa foydalanuvchi chekini ko'rish (jadval, funksiya,
 Storage), Admin tasdig'i, rad etish, raddan keyin qayta yuborish, tasdiqsiz yuklab olish, AI tasdiqlay olmasligi.
+O'chirish (`supabase/tests/card-receipt-purge.test.ts`): 180 kun chegarasi, muddati yetmagan/faol chek, Storage xatosida
+`purged_at` qo'yilmasligi, qayta urinish, 100 talik partiyalar va davom etish, ruxsatsiz rollar, jurnalda faqat sonlar;
+haqiqiy Storage bilan `apps/web/tests/integration/receipts-purge.integration.test.ts`.
 AI (`apps/ai/tests/test_receipts.py`): tahlilchi va manzil. Veb: birlik testlari + brauzer tekshiruvi va videolar.
 
 ## 9. Bajarilmaydigan / keyingi bosqich
 
-- Telegram xabari (7-bo'lim), avtomatik fayl o'chirish vazifasi (cron), anonimlashtirishda chek fayllari.
+- Telegram xabari (7-bo'lim), anonimlashtirishda chek fayllari.
 - Ishchi muhitda yoqish (egasi: karta muhit o'zgaruvchilari + `pj_set_card_payments(true)`).

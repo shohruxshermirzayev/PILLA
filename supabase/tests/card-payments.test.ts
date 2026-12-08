@@ -413,7 +413,7 @@ describe('L-2: karta orqali to‘lov va chek tekshiruvi', () => {
       expect(mine).not.toHaveProperty('receipt.ai_result');
     });
 
-    it('tasdiqsiz yuklab olish yo‘q; chek muddati o‘tgach fayl o‘chirish ro‘yxatiga tushadi (yozuv qoladi)', async () => {
+    it('tasdiqsiz yuklab olish yo‘q; chek muddati o‘tgach o‘chirish navbatiga tushadi (yozuv qoladi)', async () => {
       const w = await world();
       const { project, fileId } = await publish(w);
       await cardMode(true);
@@ -421,12 +421,13 @@ describe('L-2: karta orqali to‘lov va chek tekshiruvi', () => {
       await aiResult(receipt.id, goodAi());
       expect((await expectFailure(db, () => download(w.buyer, fileId))).hint).toBe('payment');
       await approve(w.admin, receipt.id);
-      expect(await service(() => db.query('select * from public.pj_card_receipts_purge(180)'))).toEqual([]);
+      const due = () => service(() => db.query<{ object_path: string }>('select object_path from public.pj_card_receipts_purge_due()'));
+      expect(await due()).toEqual([]);
       await db.query("update public.pj_card_receipts set reviewed_at = now() - interval '181 days' where id = $1", [receipt.id]);
-      expect(await service(() => db.query<{ object_path: string }>('select * from public.pj_card_receipts_purge(180)'))).toEqual([{ object_path: receipt.path }]);
-      expect(await service(() => db.query('select * from public.pj_card_receipts_purge(180)'))).toEqual([]);
-      expect((await receiptRow(receipt.id)).purged_at).not.toBeNull();
-      expect((await expectFailure(db, () => as(w.admin, () => db.query('select * from public.pj_card_receipts_purge(180)'))))).toMatchObject({ code: DENIED });
+      expect(await due()).toEqual([{ object_path: receipt.path }]);
+      // Batafsil (o'chirish, belgilash, qayta urinish): card-receipt-purge.test.ts.
+      expect((await receiptRow(receipt.id)).purged_at).toBeNull();
+      expect((await expectFailure(db, () => as(w.admin, () => db.query('select * from public.pj_card_receipts_purge_due()'))))).toMatchObject({ code: DENIED });
     });
   });
 
@@ -464,10 +465,13 @@ describe('L-2: karta orqali to‘lov va chek tekshiruvi', () => {
     it('rollback faqat karta to‘lovi obyektlarini olib tashlaydi; migratsiya qayta qo‘llanadi', async () => {
       const before = (await leftovers()).length;
       expect(before).toBeGreaterThan(15);
+      // Keyingi migratsiya (avtomatik o'chirish, 20261214100000) avval qaytariladi.
+      for (const statement of statements('../rollback/20261214100000_card_receipt_purge.down.sql')) await db.query(statement);
       for (const statement of statements('../rollback/20261213100000_card_payments.down.sql')) await db.query(statement);
       expect(await leftovers()).toEqual([]);
       expect(await db.query("select count(*)::int as n from pg_proc where proname = 'pj_create_order'")).toEqual([{ n: 1 }]);
       for (const statement of statements('../migrations/20261213100000_card_payments.sql')) await db.query(statement);
+      for (const statement of statements('../migrations/20261214100000_card_receipt_purge.sql')) await db.query(statement);
       expect((await leftovers()).length).toBe(before);
     });
 
@@ -476,6 +480,7 @@ describe('L-2: karta orqali to‘lov va chek tekshiruvi', () => {
       const { project } = await publish(w);
       await cardMode(true);
       await openOrder(w.buyer, project);
+      for (const statement of statements('../rollback/20261214100000_card_receipt_purge.down.sql')) await db.query(statement);
       const failure = await expectFailure(db, async () => {
         for (const statement of statements('../rollback/20261213100000_card_payments.down.sql')) await db.query(statement);
       });
