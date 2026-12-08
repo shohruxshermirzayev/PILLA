@@ -1,6 +1,7 @@
 # Karta orqali to'lov va chekni tekshirish (L-2 «Loyihalar»)
 
-Holat: **amalga oshirish rejasi va dizayn** (branch `feat/manual-card-payments`, 2026-12-08). Ishchi muhitda yoqilmagan.
+Holat: **amalga oshirilgan** (baza, AI tekshiruvi, veb: to'lov oynasi va Admin «To'lovlar» paneli) — branch
+`feat/manual-card-payments`, 2026-12-08. Preview'ga qo'shilmagan, ishchi muhitda yoqilmagan.
 
 Xizmat: katalogdagi tasdiqlangan loyihani yuklab olish — 10 000 so'm (`private.pj_settings.download_price_uzs`).
 Foydalanuvchi Administrator kartasiga o'zi pul o'tkazadi, chekni yuklaydi; AI Mentor chekni **faqat dastlabki** tekshiradi;

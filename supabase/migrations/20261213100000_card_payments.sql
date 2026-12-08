@@ -151,6 +151,16 @@ begin
 end;
 $$;
 
+-- Karta orqali to'lov yoqilganmi (sahifa to'lov oynasini ko'rsatishi uchun). Faol bo'lmagan hisob uchun — false.
+create function public.pj_card_payments_enabled() returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce((select s.card_payments_enabled from private.pj_settings s), false) and private.is_active();
+$$;
+
 -- Karta buyurtmasi (idempotent). Tekshiruvlar `pj_create_order` bilan bir xil: katalogdagi, yuklab olishga ruxsat
 -- berilgan loyiha; muallif, Admin va Expert bepul; huquq bo'lsa qayta sotilmaydi.
 create function public.pj_card_order_open(p_project uuid, p_idempotency_key text)
@@ -428,7 +438,7 @@ $$;
 -- ---------------------------------------------------------------------------------------------
 -- 8. Admin: navbat, fayl, qaror.
 -- ---------------------------------------------------------------------------------------------
-create function public.pj_card_receipts_admin(p_status text default null)
+create function public.pj_card_receipts_admin(p_status text default null, p_receipt uuid default null)
 returns table (
   id uuid, status text, created_at timestamptz, ai_checked_at timestamptz, user_id uuid, user_name text, username text,
   project_id uuid, project_title text, order_id uuid, order_status text, expected_amount_uzs integer,
@@ -451,6 +461,7 @@ as $$
   join public.pj_orders o on o.id = r.order_id
   join public.profiles pr on pr.id = r.user_id
   where private.has_permission('payments.read', 'all')
+    and (p_receipt is null or r.id = p_receipt)
     and (p_status is null
          or (p_status = 'open' and r.status in ('ai_review', 'admin_review'))
          or r.status = p_status)
@@ -569,20 +580,22 @@ revoke all on function private.pj_can_read_receipt(text) from public, anon;
 revoke all on function private.pj_project_title(uuid) from public, anon;
 revoke all on function private.pj_person_name(uuid) from public, anon;
 revoke all on function public.pj_set_card_payments(boolean) from public, anon, authenticated;
+revoke all on function public.pj_card_payments_enabled() from public, anon;
 revoke all on function public.pj_card_order_open(uuid, text) from public, anon;
 revoke all on function public.pj_card_payment_state(uuid) from public, anon;
 revoke all on function public.pj_card_receipt_register(uuid, uuid, text, text, text, bigint) from public, anon, authenticated;
 revoke all on function public.pj_card_receipt_ai_result(uuid, jsonb) from public, anon, authenticated;
-revoke all on function public.pj_card_receipts_admin(text) from public, anon;
+revoke all on function public.pj_card_receipts_admin(text, uuid) from public, anon;
 revoke all on function public.pj_card_receipt_file(uuid) from public, anon;
 revoke all on function public.pj_card_receipt_approve(uuid, text, boolean) from public, anon;
 revoke all on function public.pj_card_receipt_reject(uuid, text) from public, anon;
 revoke all on function public.pj_card_receipts_purge(integer) from public, anon, authenticated;
 
 grant execute on function private.pj_can_read_receipt(text) to authenticated;
+grant execute on function public.pj_card_payments_enabled() to authenticated;
 grant execute on function public.pj_card_order_open(uuid, text) to authenticated;
 grant execute on function public.pj_card_payment_state(uuid) to authenticated;
-grant execute on function public.pj_card_receipts_admin(text) to authenticated;
+grant execute on function public.pj_card_receipts_admin(text, uuid) to authenticated;
 grant execute on function public.pj_card_receipt_file(uuid) to authenticated;
 grant execute on function public.pj_card_receipt_approve(uuid, text, boolean) to authenticated;
 grant execute on function public.pj_card_receipt_reject(uuid, text) to authenticated;

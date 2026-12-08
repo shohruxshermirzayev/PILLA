@@ -210,10 +210,11 @@ const EXPECTED_FUNCTION_GRANTS = [
   // L-2 karta to'lovi: buyurtma va o'z holati (foydalanuvchi); navbat, fayl, qaror (Admin — funksiya ichida ruxsat).
   'authenticated: pj_card_order_open(uuid, text)',
   'authenticated: pj_card_payment_state(uuid)',
+  'authenticated: pj_card_payments_enabled()',
   'authenticated: pj_card_receipt_approve(uuid, text, boolean)',
   'authenticated: pj_card_receipt_file(uuid)',
   'authenticated: pj_card_receipt_reject(uuid, text)',
-  'authenticated: pj_card_receipts_admin(text)',
+  'authenticated: pj_card_receipts_admin(text, uuid)',
   'authenticated: pj_catalog(text, text)',
   'authenticated: pj_catalog_project(uuid)',
   'authenticated: pj_competition_entries_list(uuid)',
