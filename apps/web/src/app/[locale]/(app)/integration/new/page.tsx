@@ -33,7 +33,7 @@ async function NewLesson({ params }: { params: PageProps<"/[locale]/integration/
   return (
     <>
       <IntegrationNav current="mine" canReview={access.canReview} />
-      <Link href="/integration" className="text-sm text-muted underline-offset-4 hover:underline">
+      <Link href="/integration" className="inline-flex min-h-11 items-center text-sm text-muted underline-offset-4 hover:underline">
         ← {t("back")}
       </Link>
       <h1 className={`mt-3 mb-8 ${titleClass}`}>{t("newTitle")}</h1>
