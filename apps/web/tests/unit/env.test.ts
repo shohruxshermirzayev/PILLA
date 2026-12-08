@@ -76,4 +76,25 @@ describe("Server muhit o'zgaruvchilari", () => {
       ]);
     }
   });
+
+  it("umumiy tarmoqlar va ko'paytuvchi (H2): to'g'ri qiymatlar qabul qilinadi", () => {
+    expect(
+      parseServerEnv({ ...valid, RATE_LIMIT_SHARED_NETWORKS: "203.0.113.0/24, 2001:db8::/48", RATE_LIMIT_SHARED_NETWORK_FACTOR: "30" }),
+    ).toMatchObject({ RATE_LIMIT_SHARED_NETWORKS: "203.0.113.0/24, 2001:db8::/48", RATE_LIMIT_SHARED_NETWORK_FACTOR: 30 });
+  });
+
+  it.each([
+    ["RATE_LIMIT_SHARED_NETWORKS", "0.0.0.0/0"],
+    ["RATE_LIMIT_SHARED_NETWORKS", "kampus"],
+    ["RATE_LIMIT_SHARED_NETWORK_FACTOR", "0"],
+    ["RATE_LIMIT_SHARED_NETWORK_FACTOR", "101"],
+    ["RATE_LIMIT_SHARED_NETWORK_FACTOR", "2.5"],
+  ])("umumiy tarmoq sozlamasi noto'g'ri (%s=%s) — xato, nomi bilan", (key, value) => {
+    try {
+      parseServerEnv({ ...valid, [key]: value });
+      expect.unreachable();
+    } catch (error) {
+      expect((error as EnvironmentError).variables).toEqual([key]);
+    }
+  });
 });

@@ -1,7 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createRateLimiter,
+  ipRule,
   RATE_LIMITS,
   rateLimitKey,
   RateLimitUnavailableError,
@@ -54,6 +55,23 @@ describe("urinishlar chegarasi", () => {
     });
   });
 
+  describe("umumiy tarmoq uchun IP chegarasi (H2)", () => {
+    it("chegara ko'paytiriladi; nom va oyna o'zgarmaydi (bazadagi kalit o'sha)", () => {
+      const rule = ipRule(RATE_LIMITS.registerIp, 20);
+      expect(rule).toEqual({ name: "register:ip", windowSeconds: 3600, limit: 1200 });
+      expect(rateLimitKey(rule, "203.0.113.7")).toBe(rateLimitKey(RATE_LIMITS.registerIp, "203.0.113.7"));
+    });
+
+    it("ko'paytuvchi berilmasa yoki 1 bo'lsa — asl qoida", () => {
+      expect(ipRule(RATE_LIMITS.signInIp)).toBe(RATE_LIMITS.signInIp);
+      expect(ipRule(RATE_LIMITS.signInIp, 1)).toBe(RATE_LIMITS.signInIp);
+    });
+
+    it("hisob bo'yicha qoidalar ko'paytirilmaydi", () => {
+      expect(() => ipRule(RATE_LIMITS.signInAccount, 20)).toThrowError(/ip/);
+    });
+  });
+
   describe("oyna tugashiga qolgan vaqt", () => {
     const rule = { name: "test", windowSeconds: 900, limit: 5 };
 
@@ -95,6 +113,25 @@ describe("urinishlar chegarasi", () => {
       const { client, calls } = fakeAdmin({ data: 0 });
       expect(await createRateLimiter(client).count(RATE_LIMITS.signInPair, "aziza_k|203.0.113.7")).toBe(0);
       expect(calls[0]!.args.p_cost).toBe(0);
+    });
+
+    describe("chegaradan oshish jurnalga yoziladi", () => {
+      afterEach(() => vi.restoreAllMocks());
+
+      it("faqat birinchi oshgan urinishda: qoida nomi va chegara; manzil va username yozilmaydi", async () => {
+        const logged: string[] = [];
+        vi.spyOn(console, "error").mockImplementation((...args: unknown[]) => void logged.push(args.join(" ")));
+        const rule = ipRule(RATE_LIMITS.registerIp, 20);
+        for (const data of [1199, 1200, 1201, 1202]) await createRateLimiter(fakeAdmin({ data }).client).record(rule, "203.0.113.7");
+        expect(logged).toEqual(["[pilla-web] auth.rate_limited rule=register:ip limit=1200"]);
+      });
+
+      it("sanash (count) jurnalga yozmaydi", async () => {
+        const logged: string[] = [];
+        vi.spyOn(console, "error").mockImplementation((...args: unknown[]) => void logged.push(args.join(" ")));
+        await createRateLimiter(fakeAdmin({ data: 6 }).client).count(RATE_LIMITS.signInPair, "aziza_k|203.0.113.7");
+        expect(logged).toEqual([]);
+      });
     });
 
     it("baza xato qaytarsa yoki javob son bo'lmasa — hisoblagich ishlamayapti deb hisoblanadi", async () => {

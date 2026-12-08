@@ -69,6 +69,10 @@ export function deploymentFindings(raw: Record<string, string | undefined>): Dep
     warning("TRUSTED_PROXY_COUNT_ZERO", "TRUSTED_PROXY_COUNT");
   }
 
+  // Kampus NAT/proksi: butun auditoriya bitta manzildan chiqsa, IP chegaralari semestr boshida ro'yxatdan o'tishni
+  // to'xtatadi (H2). Universitet tashqi manzillari ma'lum bo'lgach berilishi kerak.
+  if (!env.RATE_LIMIT_SHARED_NETWORKS) warning("RATE_LIMIT_SHARED_NETWORKS_UNSET", "RATE_LIMIT_SHARED_NETWORKS");
+
   if (env.PAYMENTS_TEST_MODE === "on") error("PAYMENTS_TEST_MODE_ON", "PAYMENTS_TEST_MODE");
   if (env.SESSION_COOKIE_SCOPE) strict("SESSION_COOKIE_SCOPE_SET", "SESSION_COOKIE_SCOPE");
 

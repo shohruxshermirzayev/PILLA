@@ -98,6 +98,10 @@ services:
       # Bitta web nusxasi: xotiradagi hisob to'g'ri. Nusxalar ko'paytirilsa — `database` (lib/rate-limit/shared.ts).
       WEB_REPLICAS: "1"
       RATE_LIMIT_STORE: ${RATE_LIMIT_STORE:-memory}
+      # Universitet NAT/proksi tashqi manzillari (CIDR, vergul bilan): bu manzillar uchun auth IP chegaralari
+      # RATE_LIMIT_SHARED_NETWORK_FACTOR marta yuqori (lib/auth/client-ip.ts). Berilmasa deploy_check ogohlantiradi.
+      RATE_LIMIT_SHARED_NETWORKS: ${RATE_LIMIT_SHARED_NETWORKS:-}
+      RATE_LIMIT_SHARED_NETWORK_FACTOR: ${RATE_LIMIT_SHARED_NETWORK_FACTOR:-}
       AI_SERVICE_URL: http://ai:8000
       AI_INTERNAL_SECRET: ${AI_INTERNAL_SECRET:?AI_INTERNAL_SECRET berilmagan}
       SMTP_HOST: ${SMTP_HOST:-}
