@@ -181,20 +181,6 @@ describe("username va parol bilan kirish", () => {
       expect(session.attempts).toEqual([]);
     });
 
-    it("umumiy tarmoq (universitet NAT): IP chegarasi ko'paytuvchi bilan, hisob chegaralari o'zgarmaydi", async () => {
-      const limiter = fakeLimiter();
-      const form = { username: "aziza_k", password: "Kitob-daftar-7" };
-      const deps = () => ({ session: fakeSessionClient({ userId: USER_ID }).client, limiter, clientIp: IP, ipLimitScale: 20 });
-      limiter.set(RATE_LIMITS.signInIp, IP, RATE_LIMITS.signInIp.limit);
-      expect(await signInWithUsername(deps(), form)).toMatchObject({ ok: true });
-      limiter.set(RATE_LIMITS.signInIp, IP, RATE_LIMITS.signInIp.limit * 20);
-      expect(await signInWithUsername(deps(), form)).toMatchObject({ ok: false, code: "RATE_LIMITED" });
-      // Bitta hisobga noto'g'ri parollar (terib topish) — umumiy tarmoqda ham odatdagi chegara.
-      limiter.set(RATE_LIMITS.signInIp, IP, 0);
-      limiter.set(RATE_LIMITS.signInAccount, "aziza_k", RATE_LIMITS.signInAccount.limit);
-      expect(await signInWithUsername(deps(), form)).toMatchObject({ ok: false, code: "RATE_LIMITED" });
-    });
-
     it("chegaraning aynan o'zida (oxirgi ruxsat etilgan urinish) kirish hali mumkin", async () => {
       const limiter = fakeLimiter();
       limiter.set(RATE_LIMITS.signInIp, IP, RATE_LIMITS.signInIp.limit - 1);

@@ -54,16 +54,6 @@ export const RATE_LIMITS = {
   changePasswordAccount: { name: "change-password:account", windowSeconds: 15 * 60, limit: 5 },
 } as const satisfies Record<string, RateLimitRule>;
 
-/**
- * IP bo'yicha qoida umumiy tarmoq (universitet NAT/proksi) uchun: chegara `scale` marta katta, nom va oyna o'sha (bazadagi
- * kalit o'zgarmaydi). `scale` — `clientNetworkFromHeaders` bergan `ipLimitScale`. Hisob bo'yicha qoidalar (parolni terib
- * topishdan himoya) hech qachon ko'paytirilmaydi.
- */
-export function ipRule(rule: RateLimitRule, scale = 1): RateLimitRule {
-  if (!rule.name.endsWith(":ip")) throw new Error(`ipRule faqat IP qoidasi uchun: ${rule.name}`);
-  return scale === 1 ? rule : { ...rule, limit: rule.limit * scale };
-}
-
 /** Hisoblagich ishlamayapti (baza javob bermadi). Bunday holatda amal bajarilmaydi. */
 export class RateLimitUnavailableError extends Error {
   constructor() {
@@ -103,12 +93,6 @@ export function createRateLimiter(admin: SupabaseClient): RateLimiter {
   };
   return {
     count: (rule, subject) => hit(rule, subject, 0),
-    record: async (rule, subject) => {
-      const attempts = await hit(rule, subject, 1);
-      // Oynada bir marta (birinchi rad etilgan urinishda): chegara haqiqiy foydalanuvchilarga tegayotganini ko'rish uchun
-      // (masalan kampus NAT — RATE_LIMIT_SHARED_NETWORKS). Manzil va username jurnalga yozilmaydi.
-      if (attempts === rule.limit + 1) console.error(`[pilla-web] auth.rate_limited rule=${rule.name} limit=${rule.limit}`);
-      return attempts;
-    },
+    record: (rule, subject) => hit(rule, subject, 1),
   };
 }

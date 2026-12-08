@@ -90,18 +90,6 @@ describe("parolni tiklash kodi bilan yangilash", () => {
     expect(admin.calls).toEqual([]);
   });
 
-  it("umumiy tarmoq (universitet NAT): manzil chegarasi ko'paytuvchi bilan", async () => {
-    const limiter = fakeLimiter();
-    limiter.set(RATE_LIMITS.recoverIp, IP, RATE_LIMITS.recoverIp.limit);
-    const admin = fakeAdminClient({ rpc: { consume_recovery_code: { data: USER_ID } } });
-    expect(await recoverPassword({ admin: admin.client, limiter, clientIp: IP, ipLimitScale: 20 }, form)).not.toMatchObject({ code: "RATE_LIMITED" });
-    expect(admin.calls.length).toBeGreaterThan(0);
-    limiter.set(RATE_LIMITS.recoverIp, IP, RATE_LIMITS.recoverIp.limit * 20);
-    const blocked = fakeAdminClient({ rpc: { consume_recovery_code: { data: USER_ID } } });
-    expect(await recoverPassword({ admin: blocked.client, limiter, clientIp: IP, ipLimitScale: 20 }, form)).toMatchObject({ ok: false, code: "RATE_LIMITED" });
-    expect(blocked.calls).toEqual([]);
-  });
-
   it("hisoblagich ishlamasa amal bajarilmaydi", async () => {
     const admin = fakeAdminClient({ rpc: { consume_recovery_code: { data: USER_ID } } });
     const limiter = fakeLimiter();

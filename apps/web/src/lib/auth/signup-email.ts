@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Mailer, MailMessage } from "@/lib/email/mailer";
-import { ipRule, RATE_LIMITS, type RateLimiter, type RateLimitRule, RateLimitUnavailableError, secondsUntilWindowEnds } from "./rate-limit";
+import { RATE_LIMITS, type RateLimiter, type RateLimitRule, RateLimitUnavailableError, secondsUntilWindowEnds } from "./rate-limit";
 import { emailAddress } from "./registration-schema";
 import { type AuthFailure, type AuthResult, fail, logAuthError, succeed } from "./result";
 
@@ -23,8 +23,6 @@ export interface SignupEmailDeps {
   admin: SupabaseClient;
   limiter: RateLimiter;
   clientIp: string | null;
-  /** IP chegarasi ko'paytuvchisi (`clientNetworkFromHeaders`): umumiy tarmoq uchun. Berilmasa 1. */
-  ipLimitScale?: number;
   mailer: Mailer;
   /** Xat matnlari foydalanuvchi tilida (amal tayyorlaydi). */
   compose: (kind: "code" | "taken", data: { code?: string }) => MailMessage | Promise<MailMessage>;
@@ -45,12 +43,8 @@ export function parseSignupEmail(raw: string): AuthResult<string, SignupEmailFie
 }
 
 /** IP bo'yicha chegara; hisoblagich ishlamasa amal bajarilmaydi. `null` — davom etish mumkin. */
-async function limitByIp(
-  deps: Pick<SignupEmailDeps, "limiter" | "clientIp" | "ipLimitScale">,
-  baseRule: RateLimitRule,
-): Promise<AuthFailure<SignupEmailField> | null> {
+async function limitByIp(deps: Pick<SignupEmailDeps, "limiter" | "clientIp">, rule: RateLimitRule): Promise<AuthFailure<SignupEmailField> | null> {
   if (!deps.clientIp) return null;
-  const rule = ipRule(baseRule, deps.ipLimitScale);
   try {
     const attempts = await deps.limiter.record(rule, deps.clientIp);
     if (attempts > rule.limit) return fail("RATE_LIMITED", { retryAfterSeconds: secondsUntilWindowEnds(rule) });

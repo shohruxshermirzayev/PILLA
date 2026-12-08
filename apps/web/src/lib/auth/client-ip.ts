@@ -1,4 +1,4 @@
-import { BlockList, isIP } from "node:net";
+import { isIP } from "node:net";
 
 /**
  * So'rov egasining IP manzili — urinishlar chegarasi uchun (AUTH-11).
@@ -53,61 +53,4 @@ export function ipBucket(value: string): string | null {
     .slice(0, 4)
     .map((group) => Number.parseInt(group, 16).toString(16))
     .join(":")}::/64`;
-}
-
-/**
- * Umumiy tarmoq uchun IP chegaralari ko'paytuvchisi (`RATE_LIMIT_SHARED_NETWORK_FACTOR` berilmasa). Universitet
- * NAT/proksisi ortida butun auditoriya bitta manzildan chiqadi: oddiy chegara semestr boshida ro'yxatdan o'tishni
- * to'xtatib qo'yardi (PRE-PRODUCTION-AUDIT-2026-12-08.md, H2).
- */
-export const DEFAULT_SHARED_NETWORK_FACTOR = 20;
-
-/** Umumiy tarmoqlar ro'yxati. `has` — `ipBucket` qaytargan qiymat (IPv4 manzil yoki IPv6 `/64` guruh) uchun. */
-export interface SharedNetworks {
-  readonly size: number;
-  has(bucket: string): boolean;
-}
-
-/**
- * Prefiks chegaralari. IPv6 manzillar `/64` guruhda sanaladi, shuning uchun undan tor tarmoq ma'nosiz. Juda keng tarmoq
- * (IPv4 `/8` dan, IPv6 `/16` dan keng) — sozlash xatosi: IP chegarasini butun Internet uchun yumshatib qo'yardi.
- */
-const PREFIX = { ipv4: { min: 8, max: 32 }, ipv6: { min: 16, max: 64 } } as const;
-
-/**
- * `RATE_LIMIT_SHARED_NETWORKS` qiymati: vergul bilan ajratilgan tarmoqlar, masalan `203.0.113.0/24, 2001:db8:10::/48`.
- * Prefikssiz IPv4 manzil — bitta manzil (`/32`). Bo'sh yoki berilmagan — umumiy tarmoq yo'q. Yaroqsiz bo'lsa `null`.
- */
-export function parseSharedNetworks(value: string | null | undefined): SharedNetworks | null {
-  const list = new BlockList();
-  let size = 0;
-  for (const raw of (value ?? "").split(",")) {
-    const entry = raw.trim();
-    if (entry === "") continue;
-    const match = /^([^/\s]+)(?:\/(\d{1,3}))?$/.exec(entry);
-    if (!match) return null;
-    const address = match[1]!;
-    const family = isIP(address) === 4 ? "ipv4" : isIP(address) === 6 ? "ipv6" : null;
-    if (!family) return null;
-    if (match[2] === undefined && family === "ipv6") return null;
-    const prefix = match[2] === undefined ? 32 : Number(match[2]);
-    if (prefix < PREFIX[family].min || prefix > PREFIX[family].max) return null;
-    list.addSubnet(address, prefix, family);
-    size += 1;
-  }
-  return {
-    size,
-    has(bucket) {
-      if (size === 0) return false;
-      const address = bucket.endsWith("::/64") ? bucket.slice(0, -"/64".length) : bucket;
-      const version = isIP(address);
-      if (version === 0) return false;
-      return list.check(address, version === 4 ? "ipv4" : "ipv6");
-    },
-  };
-}
-
-/** IP chegaralari uchun ko'paytuvchi: manzil umumiy tarmoqda bo'lsa `factor`, aks holda (yoki aniqlanmasa) 1. */
-export function ipLimitScale(clientIp: string | null, networks: SharedNetworks, factor = DEFAULT_SHARED_NETWORK_FACTOR): number {
-  return clientIp !== null && networks.has(clientIp) ? factor : 1;
 }

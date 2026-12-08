@@ -118,16 +118,6 @@ describe("email orqali tiklash: havola so'rash", () => {
   it("havola yasash: oxiridagi / olib tashlanadi", () => {
     expect(emailRecoveryLink("https://pilla.uz/", "ru", TOKEN)).toBe(`https://pilla.uz/ru/recover/email#token=${TOKEN}`);
   });
-
-  it("umumiy tarmoq (universitet NAT): manzil chegarasi ko'paytuvchi bilan", async () => {
-    const limiter = fakeLimiter();
-    limiter.set(RATE_LIMITS.emailRecoveryIp, IP, RATE_LIMITS.emailRecoveryIp.limit);
-    const admin = fakeAdminClient();
-    const request = () => requestEmailRecovery({ ...deps(admin, fakeMail(), limiter), ipLimitScale: 20 }, { identifier: "aziza_k" });
-    expect(await request()).not.toMatchObject({ code: "RATE_LIMITED" });
-    limiter.set(RATE_LIMITS.emailRecoveryIp, IP, RATE_LIMITS.emailRecoveryIp.limit * 20);
-    expect(await request()).toMatchObject({ ok: false, code: "RATE_LIMITED" });
-  });
 });
 
 describe("email orqali tiklash: yangi parol", () => {
@@ -188,14 +178,5 @@ describe("email orqali tiklash: yangi parol", () => {
     const admin = fakeAdminClient();
     expect(await completeEmailRecovery({ admin: admin.client, limiter, clientIp: IP }, form)).toMatchObject({ ok: false, code: "RATE_LIMITED" });
     expect(admin.calls).toEqual([]);
-  });
-
-  it("umumiy tarmoq (universitet NAT): IP chegarasi ko'paytuvchi bilan", async () => {
-    const limiter = fakeLimiter();
-    limiter.set(RATE_LIMITS.emailRecoveryCompleteIp, IP, RATE_LIMITS.emailRecoveryCompleteIp.limit);
-    const complete = () => completeEmailRecovery({ admin: fakeAdminClient().client, limiter, clientIp: IP, ipLimitScale: 20 }, form);
-    expect(await complete()).not.toMatchObject({ code: "RATE_LIMITED" });
-    limiter.set(RATE_LIMITS.emailRecoveryCompleteIp, IP, RATE_LIMITS.emailRecoveryCompleteIp.limit * 20);
-    expect(await complete()).toMatchObject({ ok: false, code: "RATE_LIMITED" });
   });
 });

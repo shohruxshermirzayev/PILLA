@@ -1,6 +1,6 @@
 import { authIdentifier, DATABASE_ERRORS } from "@pilla/shared";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { ipRule, RATE_LIMITS, type RateLimiter, RateLimitUnavailableError, secondsUntilWindowEnds } from "./rate-limit";
+import { RATE_LIMITS, type RateLimiter, RateLimitUnavailableError, secondsUntilWindowEnds } from "./rate-limit";
 import { TERMS_VERSION } from "../legal";
 import { parseRegistration, type Registration, type RegistrationField } from "./registration-schema";
 import { type AuthResult, fail, logAuthError, succeed } from "./result";
@@ -19,8 +19,6 @@ export interface RegisterDeps {
   limiter: RateLimiter;
   /** So'rov egasining manzili (`clientIpFromForwardedFor`); aniqlanmagan bo'lsa `null`. */
   clientIp: string | null;
-  /** IP chegarasi ko'paytuvchisi (`clientNetworkFromHeaders`): umumiy tarmoq uchun. Berilmasa 1. */
-  ipLimitScale?: number;
 }
 
 export interface Registered {
@@ -57,10 +55,9 @@ export async function registerAccount(
 
   try {
     if (deps.clientIp) {
-      const byIp = ipRule(RATE_LIMITS.registerIp, deps.ipLimitScale);
-      const attempts = await deps.limiter.record(byIp, deps.clientIp);
-      if (attempts > byIp.limit) {
-        return fail("RATE_LIMITED", { retryAfterSeconds: secondsUntilWindowEnds(byIp) });
+      const attempts = await deps.limiter.record(RATE_LIMITS.registerIp, deps.clientIp);
+      if (attempts > RATE_LIMITS.registerIp.limit) {
+        return fail("RATE_LIMITED", { retryAfterSeconds: secondsUntilWindowEnds(RATE_LIMITS.registerIp) });
       }
     }
   } catch (error) {

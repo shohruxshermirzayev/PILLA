@@ -11,7 +11,6 @@ const good: Record<string, string> = {
   SUPABASE_SECRET_KEY: "sb_secret_namuna_kalit_0123456789",
   SITE_URL: "https://pilla.example",
   TRUSTED_PROXY_COUNT: "1",
-  RATE_LIMIT_SHARED_NETWORKS: "203.0.113.0/24",
   SMTP_HOST: "smtp.gmail.com",
   SMTP_PORT: "465",
   SMTP_SECURE: "tls",
@@ -31,11 +30,6 @@ describe("deploymentFindings — ishchi/sinov serveri sozlamasi", () => {
 
   it("to'g'ri ishchi sozlama — topilma yo'q", () => {
     expect(codes(good)).toEqual([]);
-  });
-
-  it("universitet tarmoqlari (RATE_LIMIT_SHARED_NETWORKS) berilmasa — ogohlantirish (H2: kampus NAT)", () => {
-    expect(codes({ ...good, RATE_LIMIT_SHARED_NETWORKS: undefined })).toEqual(["warning:RATE_LIMIT_SHARED_NETWORKS_UNSET"]);
-    expect(codes({ ...good, RATE_LIMIT_SHARED_NETWORKS: "" })).toEqual(["warning:RATE_LIMIT_SHARED_NETWORKS_UNSET"]);
   });
 
   it("noma'lum DEPLOY_ENV — xato", () => {

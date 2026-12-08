@@ -1,6 +1,6 @@
 import { authIdentifier, normalizeUsername, PASSWORD_MAX_BYTES, utf8ByteLength, validateUsername } from "@pilla/shared";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { ipRule, RATE_LIMITS, type RateLimiter, RateLimitUnavailableError, secondsUntilWindowEnds } from "./rate-limit";
+import { RATE_LIMITS, type RateLimiter, RateLimitUnavailableError, secondsUntilWindowEnds } from "./rate-limit";
 import { type AuthResult, fail, logAuthError, succeed } from "./result";
 
 /**
@@ -18,8 +18,6 @@ export interface SignInDeps {
   session: SupabaseClient;
   limiter: RateLimiter;
   clientIp: string | null;
-  /** IP chegarasi ko'paytuvchisi (`clientNetworkFromHeaders`): umumiy tarmoq uchun. Berilmasa 1. */
-  ipLimitScale?: number;
 }
 
 export interface SignedIn {
@@ -47,10 +45,9 @@ export async function signInWithUsername(
   const pair = deps.clientIp ? `${username}|${deps.clientIp}` : username;
   try {
     if (deps.clientIp) {
-      const byIp = ipRule(RATE_LIMITS.signInIp, deps.ipLimitScale);
-      const attempts = await deps.limiter.record(byIp, deps.clientIp);
-      if (attempts > byIp.limit) {
-        return fail("RATE_LIMITED", { retryAfterSeconds: secondsUntilWindowEnds(byIp) });
+      const attempts = await deps.limiter.record(RATE_LIMITS.signInIp, deps.clientIp);
+      if (attempts > RATE_LIMITS.signInIp.limit) {
+        return fail("RATE_LIMITED", { retryAfterSeconds: secondsUntilWindowEnds(RATE_LIMITS.signInIp) });
       }
     }
     // Noto'g'ri urinishlar chegarasiga yetilgan bo'lsa, parol tekshirilmaydi ham — to'g'ri parol bilan ham.

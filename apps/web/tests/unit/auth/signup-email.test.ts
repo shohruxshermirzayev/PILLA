@@ -82,20 +82,6 @@ describe("ro'yxatdan o'tish: email kodi (server qatlami)", () => {
     expect(admin.calls).toEqual([]);
   });
 
-  it("umumiy tarmoq (universitet NAT): kod so'rash va tekshirish chegarasi ko'paytuvchi bilan", async () => {
-    const limiter = fakeLimiter();
-    limiter.set(RATE_LIMITS.signupEmailIp, IP, RATE_LIMITS.signupEmailIp.limit);
-    limiter.set(RATE_LIMITS.signupVerifyIp, IP, RATE_LIMITS.signupVerifyIp.limit);
-    const admin = fakeAdminClient({ rpc: { signup_email_issue: { data: [{ status: "sent", code: "042517", retry_after: null }] } } });
-    const deps = { admin: admin.client, limiter, clientIp: IP, ipLimitScale: 20, mailer: fakeMailer().mailer, compose };
-    expect(await requestSignupCode(deps, { email: "a@b.uz" })).toMatchObject({ ok: true });
-    expect(await verifySignupCode(deps, { email: "a@b.uz", code: "123456" })).not.toMatchObject({ code: "RATE_LIMITED" });
-    limiter.set(RATE_LIMITS.signupEmailIp, IP, RATE_LIMITS.signupEmailIp.limit * 20);
-    limiter.set(RATE_LIMITS.signupVerifyIp, IP, RATE_LIMITS.signupVerifyIp.limit * 20);
-    expect(await requestSignupCode(deps, { email: "a@b.uz" })).toMatchObject({ ok: false, code: "RATE_LIMITED" });
-    expect(await verifySignupCode(deps, { email: "a@b.uz", code: "123456" })).toMatchObject({ ok: false, code: "RATE_LIMITED" });
-  });
-
   it("xat yuborilmasa yoki hisoblagich ishlamasa — UNAVAILABLE; jurnalda manzil ham, kod ham yo'q", async () => {
     const admin = fakeAdminClient({ rpc: { signup_email_issue: { data: [{ status: "sent", code: "123456", retry_after: null }] } } });
     const result = await requestSignupCode({ admin: admin.client, limiter: fakeLimiter(), clientIp: IP, mailer: fakeMailer(true).mailer, compose }, { email: "maxfiy@example.uz" });

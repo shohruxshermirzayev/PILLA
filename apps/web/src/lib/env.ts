@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { parseSharedNetworks } from "@/lib/auth/client-ip";
 
 /**
  * Server muhit o'zgaruvchilari (docs/M5_REPORT.md).
@@ -38,15 +37,6 @@ const serverEnvSchema = z.object({
    * xotirasida, faqat bitta nusxa uchun to'g'ri; `database` — bazada, bir nechta `web` nusxasi uchun shart.
    */
   RATE_LIMIT_STORE: optional(z.enum(["memory", "database"])),
-  /**
-   * Umumiy tarmoqlar (universitet NAT yoki proksi manzillari), vergul bilan: `203.0.113.0/24, 2001:db8:10::/48`.
-   * Bu manzillardan kelgan so'rovlarga kirish, ro'yxatdan o'tish va tiklashning IP chegaralari
-   * `RATE_LIMIT_SHARED_NETWORK_FACTOR` marta yuqori: butun auditoriya bitta manzildan chiqadi. Hisob bo'yicha chegaralar
-   * (parolni terib topishdan himoya) o'zgarmaydi. Qiymatni universitet IT bo'limi beradi (tashqi chiqish manzillari).
-   */
-  RATE_LIMIT_SHARED_NETWORKS: optional(z.string().max(2000).refine((value) => parseSharedNetworks(value) !== null)),
-  /** Umumiy tarmoq uchun IP chegaralari ko'paytuvchisi (1–100). Berilmasa — 20. */
-  RATE_LIMIT_SHARED_NETWORK_FACTOR: optional(z.coerce.number().int().min(1).max(100)),
   /**
    * Seans cookie'sining doirasi (faqat lokal va sinov muhitlari). Berilsa cookie nomi `pilla-<doira>-session`,
    * berilmasa `pilla-session`. Bir brauzerda bir nechta lokal Supabase (asosiy va sinov steki) bilan ishlaganda

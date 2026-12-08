@@ -1,7 +1,7 @@
 import { PASSWORD_MAX_BYTES, utf8ByteLength, validatePassword } from "@pilla/shared";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Mailer, MailMessage } from "@/lib/email/mailer";
-import { ipRule, RATE_LIMITS, type RateLimiter, type RateLimitRule, RateLimitUnavailableError, secondsUntilWindowEnds } from "./rate-limit";
+import { RATE_LIMITS, type RateLimiter, type RateLimitRule, RateLimitUnavailableError, secondsUntilWindowEnds } from "./rate-limit";
 import { type AuthFailure, type AuthResult, fail, logAuthError, succeed } from "./result";
 
 /**
@@ -32,8 +32,6 @@ export interface EmailRecoveryRequestDeps {
   admin: SupabaseClient;
   limiter: RateLimiter;
   clientIp: string | null;
-  /** IP chegarasi ko'paytuvchisi (`clientNetworkFromHeaders`): umumiy tarmoq uchun. Berilmasa 1. */
-  ipLimitScale?: number;
   /** `null` — pochta sozlanmagan. */
   mailer: Mailer | null;
   /** Saytning ommaviy manzili (`SITE_URL`), oxirida `/` siz; `null` — sozlanmagan. */
@@ -80,7 +78,7 @@ export async function requestEmailRecovery(
 
   // Bitta manzildan va bitta hisobga (username/email) — mavjud-mavjud emasligidan qat'i nazar bir xil hisob:
   // chegara javobidan hisob borligini bilib bo'lmaydi; bir odamning pochtasiga xat yog'dirish ham cheklanadi.
-  const byIp = await limit<EmailRecoveryRequestField>(deps.limiter, ipRule(RATE_LIMITS.emailRecoveryIp, deps.ipLimitScale), deps.clientIp);
+  const byIp = await limit<EmailRecoveryRequestField>(deps.limiter, RATE_LIMITS.emailRecoveryIp, deps.clientIp);
   if (byIp) return byIp;
   const byAccount = await limit<EmailRecoveryRequestField>(deps.limiter, RATE_LIMITS.emailRecoveryAccount, identifier);
   if (byAccount) return byAccount;
@@ -124,8 +122,6 @@ export interface EmailRecoveryCompleteDeps {
   admin: SupabaseClient;
   limiter: RateLimiter;
   clientIp: string | null;
-  /** IP chegarasi ko'paytuvchisi (`clientNetworkFromHeaders`): umumiy tarmoq uchun. Berilmasa 1. */
-  ipLimitScale?: number;
 }
 
 export async function completeEmailRecovery(
@@ -149,7 +145,7 @@ export async function completeEmailRecovery(
   if (!fields.password && !fields.passwordConfirm && confirm !== password) fields.passwordConfirm = "mismatch";
   if (Object.keys(fields).length > 0) return fail("INVALID_INPUT", { fields });
 
-  const byIp = await limit<EmailRecoveryCompleteField>(deps.limiter, ipRule(RATE_LIMITS.emailRecoveryCompleteIp, deps.ipLimitScale), deps.clientIp);
+  const byIp = await limit<EmailRecoveryCompleteField>(deps.limiter, RATE_LIMITS.emailRecoveryCompleteIp, deps.clientIp);
   if (byIp) return byIp;
   // Shakli noto'g'ri token bazaga bormaydi; javob «havola yaroqsiz» bilan bir xil.
   if (!TOKEN_PATTERN.test(token)) return fail("RECOVERY_LINK_INVALID");

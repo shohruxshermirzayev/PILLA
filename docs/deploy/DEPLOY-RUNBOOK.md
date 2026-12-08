@@ -116,14 +116,6 @@ Quyidagi hollarda ishchi rejimdagi web umuman ishga tushmaydi:
 
 Jurnalda faqat qoida kodi va o'zgaruvchi nomi yoziladi, qiymat yozilmaydi.
 
-**Universitet tarmog'i (kampus NAT).** Talabalar universitet tarmog'idan bitta tashqi manzil orqali chiqsa, kirish va
-ro'yxatdan o'tishning IP chegaralari (masalan ro'yxat soatiga 60) semestr boshida yetmaydi. IT bo'limidan
-universitetning Internetga chiqish manzillarini (NAT/proksi, IPv4 va IPv6) so'rang va `.env.production` ga yozing:
-`RATE_LIMIT_SHARED_NETWORKS=203.0.113.0/24, 2001:db8:10::/48`. Bu manzillar uchun IP chegaralari
-`RATE_LIMIT_SHARED_NETWORK_FACTOR` (standart 20) marta yuqori; parolni terib topishdan himoya (hisob bo'yicha chegara)
-o'zgarmaydi. Berilmasa `deploy_check` `RATE_LIMIT_SHARED_NETWORKS_UNSET` ogohlantirishini yozadi. Chegaraga urilish
-jurnalda ko'rinadi: `dc logs web | grep auth.rate_limited` — `rule=…:ip` ko'p chiqsa, manzillar ro'yxatini tekshiring.
-
 **Birinchi Admin.** Skript web tasvirida yo'q. U repo nusxasidan, vaqtinchalik Node konteynerida, ichki tarmoqda
 ishlaydi:
 
