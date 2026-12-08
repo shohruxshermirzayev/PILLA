@@ -74,15 +74,15 @@ jobs:
       - name: "Himoya: Supabase sxemasi testlari soni"
         run: |
           pnpm --filter @pilla/supabase test --reporter=default --reporter=github-actions --reporter=json --outputFile.json="$RUNNER_TEMP/supabase-report.json"
-          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/supabase-report.json" 875 "Supabase sxemasi (PGlite)"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/supabase-report.json" 858 "Supabase sxemasi (PGlite)"
 
       # Veb-serverning server qatlami (M5): birlik testlari va yig'ilgan ilova haqiqiy server sifatida.
       - name: "Himoya: veb-server testlari soni"
         run: |
           pnpm --filter @pilla/web test --reporter=default --reporter=github-actions --reporter=json --outputFile.json="$RUNNER_TEMP/web-report.json"
-          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-report.json" 620 "veb-server (birlik)"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-report.json" 611 "veb-server (birlik)"
           pnpm --filter @pilla/web test:e2e --reporter=default --reporter=github-actions --reporter=json --outputFile.json="$RUNNER_TEMP/web-e2e-report.json"
-          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-e2e-report.json" 68 "veb-server (yig'ilgan server)"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-e2e-report.json" 61 "veb-server (yig'ilgan server)"
 
       # Eski tizimning har bir testi yangi tizimda o'z o'rniga ega (docs/M3_REPORT.md, docs/M5_REPORT.md).
       # Kutayotgan test qolmagan: bog'lanmagan eski test paydo bo'lsa bu qadam yiqiladi.
@@ -382,7 +382,7 @@ jobs:
           # Email kodi: lokal Mailpit (supabase/config.jsonc → local_smtp), xat tashqariga chiqmaydi.
           export SMTP_HOST=127.0.0.1 SMTP_PORT=54325 SMTP_SECURE=off SMTP_FROM="PILLA <no-reply@pilla.test>" MAILPIT_URL=http://127.0.0.1:54324
           pnpm --filter @pilla/web test:browser
-          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/browser-report.json" 107 "brauzer testlari"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/browser-report.json" 106 "brauzer testlari"
 
       - name: Brauzer testlari natijasi (xato bo'lsa)
         if: failure()

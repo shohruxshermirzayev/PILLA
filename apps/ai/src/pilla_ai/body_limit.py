@@ -22,22 +22,17 @@ class _BodyTooLarge(BaseException):
 
 
 class BodyLimitMiddleware:
-    """`path_limits` — alohida manzil uchun o'z chegarasi (masalan, to'lov cheki fayli 5 MB gacha);
-    qolganlariga `max_bytes`."""
-
-    def __init__(self, app: ASGIApp, max_bytes: int, path_limits: dict[str, int] | None = None) -> None:
+    def __init__(self, app: ASGIApp, max_bytes: int) -> None:
         self.app = app
         self.max_bytes = max_bytes
-        self.path_limits = dict(path_limits or {})
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
 
-        limit = self.path_limits.get(scope.get("path", ""), self.max_bytes)
         declared = dict(scope["headers"]).get(b"content-length", b"")
-        if declared.isdigit() and int(declared) > limit:
+        if declared.isdigit() and int(declared) > self.max_bytes:
             await JSONResponse(DETAIL, status_code=413)(scope, receive, send)
             return
 
@@ -49,7 +44,7 @@ class BodyLimitMiddleware:
             message = await receive()
             if message["type"] == "http.request":
                 received += len(message.get("body", b""))
-                if received > limit:
+                if received > self.max_bytes:
                     raise _BodyTooLarge
             return message
 

@@ -94,14 +94,13 @@ export async function uploadObject(
   contentType: string,
   contentLength: number,
   signal?: AbortSignal,
-  bucket: string = PROJECT_BUCKET,
 ): Promise<UploadResult> {
   if (signal?.aborted) return "aborted";
   const env = serverEnv();
   const key = requireSecretKey();
   let response: Response;
   try {
-    response = await fetch(`${env.SUPABASE_URL}/storage/v1/object/${bucket}/${encodePath(path)}`, {
+    response = await fetch(`${env.SUPABASE_URL}/storage/v1/object/${PROJECT_BUCKET}/${encodePath(path)}`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${key}`,
@@ -134,10 +133,10 @@ export async function uploadObject(
 }
 
 /** Server yozgan, lekin bazaga biriktirilmagan obyektni o'chirish (maxfiy kalit bilan). */
-export async function removeUnattached(paths: string[], bucket: string = PROJECT_BUCKET): Promise<void> {
+export async function removeUnattached(paths: string[]): Promise<void> {
   if (paths.length === 0) return;
   try {
-    const { error } = await createSupabaseAdminClient().storage.from(bucket).remove(paths);
+    const { error } = await createSupabaseAdminClient().storage.from(PROJECT_BUCKET).remove(paths);
     if (error) console.error("[pilla-web] projects.remove-unattached: failed");
   } catch {
     console.error("[pilla-web] projects.remove-unattached: failed");
@@ -145,13 +144,13 @@ export async function removeUnattached(paths: string[], bucket: string = PROJECT
 }
 
 /** Faylni o'qish (foydalanuvchi tokeni bilan — Storage RLS). Ruxsat yo'q yoki fayl yo'q — null. */
-export async function streamObject(session: SupabaseClient, path: string, signal?: AbortSignal, bucket: string = PROJECT_BUCKET): Promise<Response | null> {
+export async function streamObject(session: SupabaseClient, path: string, signal?: AbortSignal): Promise<Response | null> {
   const token = await accessToken(session);
   if (!token) return null;
   const env = serverEnv();
   let upstream: Response;
   try {
-    upstream = await fetch(`${env.SUPABASE_URL}/storage/v1/object/authenticated/${bucket}/${encodePath(path)}`, {
+    upstream = await fetch(`${env.SUPABASE_URL}/storage/v1/object/authenticated/${PROJECT_BUCKET}/${encodePath(path)}`, {
       headers: { Authorization: `Bearer ${token}`, apikey: env.SUPABASE_PUBLISHABLE_KEY },
       cache: "no-store",
       signal,

@@ -207,14 +207,6 @@ const EXPECTED_FUNCTION_GRANTS = [
   'authenticated: pj_admin_projects(text, text, text)',
   'authenticated: pj_can_upload(uuid)',
   'authenticated: pj_cancel_order(uuid)',
-  // L-2 karta to'lovi: buyurtma va o'z holati (foydalanuvchi); navbat, fayl, qaror (Admin — funksiya ichida ruxsat).
-  'authenticated: pj_card_order_open(uuid, text)',
-  'authenticated: pj_card_payment_state(uuid)',
-  'authenticated: pj_card_payments_enabled()',
-  'authenticated: pj_card_receipt_approve(uuid, text, boolean)',
-  'authenticated: pj_card_receipt_file(uuid)',
-  'authenticated: pj_card_receipt_reject(uuid, text)',
-  'authenticated: pj_card_receipts_admin(text, uuid)',
   'authenticated: pj_catalog(text, text)',
   'authenticated: pj_catalog_project(uuid)',
   'authenticated: pj_competition_entries_list(uuid)',
@@ -356,14 +348,9 @@ const EXPECTED_FUNCTION_GRANTS = [
   'service_role: lg_attach_media(text, text, text, text, text, bigint)',
   'service_role: orphan_auth_user_id(text)',
   // L-2: to'lovni tasdiqlash, sinov to'lovi, qaytarish va sinov rejimi — faqat server.
-  // L-2 karta to'lovi: chekni qayd etish, AI dastlabki natijasi, muddati o'tgan fayllar va yoqish — faqat server.
-  'service_role: pj_card_receipt_ai_result(uuid, jsonb)',
-  'service_role: pj_card_receipt_register(uuid, uuid, text, text, text, bigint)',
-  'service_role: pj_card_receipts_purge(integer)',
   'service_role: pj_payment_confirm(uuid, text, text, integer, text)',
   'service_role: pj_payment_refund(uuid)',
   'service_role: pj_register_upload(uuid, text, text, text, bigint)',
-  'service_role: pj_set_card_payments(boolean)',
   'service_role: pj_set_payment_test_mode(boolean)',
   'service_role: pj_test_payment_complete(uuid, uuid, text)',
   'service_role: pp_can_upload(uuid, boolean, bigint)',
@@ -589,8 +576,6 @@ describe('standart himoya: RLS va ruxsatlar', () => {
       // L-2 moduli: RLS va Storage siyosatlari ichida so'rov egasi nomidan bajariladi.
       'authenticated: pj_can_moderate()',
       'authenticated: pj_can_read_object(text)',
-      // L-2 karta to'lovi: chek faylini o'qish (Storage siyosati) — egasi yoki to'lovlarni ko'radigan Admin.
-      'authenticated: pj_can_read_receipt(text)',
       'authenticated: pj_can_see(uuid)',
       'authenticated: pj_can_see_version(uuid)',
       'authenticated: pj_is_member(uuid)',

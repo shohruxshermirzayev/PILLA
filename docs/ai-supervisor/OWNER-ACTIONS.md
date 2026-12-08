@@ -2,16 +2,6 @@
 
 **Yangilangan:** 2026-12-04 (Q-1: repetitsiya, xavflar, tartib). Claude bu amallarni bajarishga urindi (egasi ruxsat bergan), lekin Claude Code'ning avtomatik xavfsizlik tekshiruvi asosiy bazani o'zgartiradigan buyruqlarni rad etdi. Zaxira tayyor va tekshirilgan — quyidagi buyruqlarni terminalda o'zingiz bajaring (yoki Claude Code sozlamalarida shu buyruqlarga ruxsat qoidasi qo'shing).
 
-## Karta orqali to'lovni yoqish (2026-12-08, `feat/manual-card-payments`, hali preview'da emas)
-
-Faqat egasi, preview/production'ga merge va migratsiyadan keyin:
-
-1. Server `.env` (repoga EMAS): `PAYMENT_CARD_NUMBER=<Administrator kartasi>`, `PAYMENT_CARD_HOLDER=<ism>`,
-   `PAYMENT_ADMIN_PHONE=+998...`, `PAYMENT_ADMIN_TELEGRAM=@...`; web konteynerini qayta ishga tushirish.
-2. Bazada ikkinchi qulf (service_role): `select public.pj_set_card_payments(true);` — o'chirish: `false`.
-3. Kamida bitta boshqa Administrator bo'lishi tavsiya etiladi (o'z to'lovini o'zi tasdiqlay olmaydi).
-4. Chek fayllarini 180 kundan keyin o'chirish (`pj_card_receipts_purge(180)`) hozircha qo'lda — cron keyingi bosqichda.
-
 ## Production bloklovchilari (2026-12-07, `feat/production-readiness`)
 
 Kod tomoni staging uchun tayyorlangan; quyidagilar faqat egasi (yoki egasi ruxsati) bilan bajariladi. Maxfiy qiymatlar

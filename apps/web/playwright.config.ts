@@ -59,15 +59,6 @@ export default defineConfig({
       SMTP_PORT: process.env.SMTP_PORT ?? "",
       SMTP_SECURE: process.env.SMTP_SECURE ?? "",
       SMTP_FROM: process.env.SMTP_FROM ?? "",
-      // Karta orqali to'lov (tests/browser/card-payments.spec.ts): FAQAT soxta rekvizitlar, muhitdan o'qilmaydi — haqiqiy
-      // karta testga yoki videoga tushmaydi. Bazadagi qulfni (`pj_set_card_payments`) test o'zi yoqadi va qaytaradi.
-      PAYMENT_CARD_NUMBER: "4111 1111 1111 1111",
-      PAYMENT_CARD_HOLDER: "PILLA TEST",
-      PAYMENT_ADMIN_PHONE: "+998900000000",
-      PAYMENT_ADMIN_TELEGRAM: "@pilla_test_admin",
-      // Chekni AI dastlabki tekshiruvi (ixtiyoriy): berilmasa ilova «AI tekshira olmadi» deb Administratorga yuboradi.
-      AI_SERVICE_URL: process.env.AI_SERVICE_URL ?? "",
-      AI_INTERNAL_SECRET: process.env.AI_INTERNAL_SECRET ?? "",
       // Xatlardagi havolalar (parolni tiklash) faqat shu manzildan yasaladi.
       SITE_URL: process.env.SITE_URL ?? baseURL,
     },

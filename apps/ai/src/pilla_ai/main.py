@@ -1,7 +1,5 @@
 """FastAPI ilovasi: `/ai/health` (docs/API_SPECIFICATION.md), matn yaratish (`/ai/generate`, generate.py) va
-ko'p agentli mentor (`/ai/mentor`, mentor/) va to'lov chekining dastlabki tekshiruvi
-(`/ai/payments/receipt-check`, receipts/ — lokal OCR, model chaqirilmaydi).
-Model chaqiruvlari `ProviderGateway` orqali.
+ko'p agentli mentor (`/ai/mentor`, mentor/). Model chaqiruvlari `ProviderGateway` orqali.
 """
 
 from __future__ import annotations
@@ -16,8 +14,6 @@ from .generate import register as register_generate
 from .internal_auth import make_dependency
 from .limits import InMemoryUsageStore, SqliteUsageStore, UsageGuard
 from .mentor.endpoint import register as register_mentor
-from .receipts.endpoint import RECEIPT_MAX_BODY, RECEIPT_PATH
-from .receipts.endpoint import register as register_receipts
 from .registry import build_gateway, provider_states
 from .tasks import default_registry
 
@@ -27,10 +23,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Avtomatik hujjat sahifalari o'chiq: bu ichki xizmat, uning sxemasi tashqariga ko'rsatilmaydi.
     app = FastAPI(title="PILLA AI", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = settings
-    # To'lov cheki fayli (5 MB gacha) — alohida chegara; qolgan manzillarga umumiy chegara.
-    app.add_middleware(
-        BodyLimitMiddleware, max_bytes=settings.max_body_bytes, path_limits={RECEIPT_PATH: RECEIPT_MAX_BODY}
-    )
+    app.add_middleware(BodyLimitMiddleware, max_bytes=settings.max_body_bytes)
     app.state.gateway = build_gateway(settings)
     # Himoyalangan manzillar `Depends(app.state.require_caller)` bilan ulanadi.
     secret = settings.internal_secret.get_secret_value() if settings.internal_secret else None
@@ -41,7 +34,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.prompt_registry = default_registry()
     register_generate(app)
     register_mentor(app)
-    register_receipts(app)
 
     @app.get("/ai/health")
     def health() -> dict:

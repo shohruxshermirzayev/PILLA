@@ -163,33 +163,6 @@ describe('sinov hisoblarini tozalash', () => {
     expect(await exists('public.yoq_jadval')).toBe(false);
   });
 
-  it("karta orqali to'lov: sinov xaridorining buyurtmasi, cheki va Admin qarori birga o'chadi; boshqaning cheki qoladi", async () => {
-    const author = await createProfile(db, { status: 'active' });
-    const buyer = await createProfile(db, { status: 'active' });
-    const other = await createProfile(db, { status: 'active' });
-    const project = await db
-      .query<{ id: string }>("insert into public.pj_projects (owner_id, kind, title) values ($1, 'methodical_guide', 'Qo‘llanma') returning id", [author])
-      .then((r) => r[0]!.id);
-    const receipt = async (user: string, n: string) => {
-      const order = await db
-        .query<{ id: string }>("insert into public.pj_orders (user_id, project_id, amount_uzs, provider, is_test, idempotency_key) values ($1, $2, 10000, 'card', false, $3) returning id", [user, project, `kalit${n}`.padEnd(32, n)])
-        .then((r) => r[0]!.id);
-      await db.query(
-        "insert into public.pj_card_receipts (order_id, user_id, project_id, object_path, sha256, mime_type, size_bytes) values ($1, $2, $3, $4, $5, 'image/png', 1000)",
-        [order, user, project, `${user}/${order}/${crypto.randomUUID()}.png`, n.repeat(64)],
-      );
-      return order;
-    };
-    await receipt(buyer, 'a');
-    const kept = await receipt(other, 'b');
-
-    await run([buyer]);
-    expect(await db.query('select 1 from public.pj_card_receipts where user_id = $1', [buyer])).toEqual([]);
-    expect(await db.query('select 1 from public.pj_orders where user_id = $1', [buyer])).toEqual([]);
-    expect(await db.query('select 1 from public.pj_card_receipts where order_id = $1', [kept])).toHaveLength(1);
-    expect(await profileCount(buyer)).toBe(0);
-  });
-
   it("ixtiyoriy jadval yo'q bo'lsa (migratsiyasi qo'llanmagan) shu qadam o'tkazib yuboriladi, qolganlari ishlaydi", async () => {
     const id = await createProfile(db, { status: 'active' });
     await db.query('drop view public.security_events_masked');

@@ -36,9 +36,6 @@ export const NOTIFICATION_KINDS = [
   "experts.assigned",
   "linguistics.essay_accepted",
   "linguistics.essay_returned",
-  "payments.receipt_submitted",
-  "payments.receipt_approved",
-  "payments.receipt_rejected",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 type Underscored<K extends string> = K extends `${infer A}.${infer B}` ? `${A}_${B}` : K;
@@ -54,10 +51,6 @@ export function notificationMessageKey(kind: unknown): NotificationMessageKey {
 /** Matndagi o'zgaruvchilar uchun ma'lumotnoma kalitlari (metadata qiymati ro'yxatda bo'lmasa — `other`). */
 export const PRACTICE_ITEMS = ["entry", "lesson", "submission", "portfolio", "report"] as const;
 export const EXPERT_MODULES = ["pedagogical_observation", "innovative_lessons", "linguistic_knowledge", "project_learning", "practice_portfolio"] as const;
-export const RECEIPT_VERDICTS = ["ok", "suspicious", "unreadable", "unavailable"] as const;
-/** Metadata matni (ism, loyiha nomi): faqat qisqa satr, aks holda bo'sh. */
-const shortText = (value: unknown) => (typeof value === "string" && value.length <= 200 ? value : "");
-const groupedAmount = (value: unknown) => (typeof value === "number" && Number.isInteger(value) && value >= 0 ? String(value).replace(/\B(?=(\d{3})+(?!\d))/g, " ") : "");
 export function pickKey<T extends string>(allowed: readonly T[], value: unknown): T | "other" {
   return typeof value === "string" && (allowed as readonly string[]).includes(value) ? (value as T) : "other";
 }
@@ -84,15 +77,5 @@ export function notificationText(t: NotificationTranslator, kind: string, metada
   const key = notificationMessageKey(kind);
   if (key === "practice_accepted" || key === "practice_returned") return t(`kinds.${key}`, { item: t(`items.${pickKey(PRACTICE_ITEMS, metadata.item)}`) });
   if (key === "experts_assigned") return t(`kinds.${key}`, { module: t(`modules.${pickKey(EXPERT_MODULES, metadata.module)}`) });
-  // Karta to'lovi: Adminga — yangi chek (AI xulosasi faqat dastlabki); foydalanuvchiga — qaror.
-  if (key === "payments_receipt_submitted") {
-    return t(`kinds.${key}`, {
-      user: shortText(metadata.user_name),
-      project: shortText(metadata.project_title),
-      amount: groupedAmount(metadata.amount_uzs),
-      verdict: t(`verdicts.${pickKey(RECEIPT_VERDICTS, metadata.verdict)}`),
-    });
-  }
-  if (key === "payments_receipt_approved" || key === "payments_receipt_rejected") return t(`kinds.${key}`, { project: shortText(metadata.project_title) });
   return t(`kinds.${key}`);
 }

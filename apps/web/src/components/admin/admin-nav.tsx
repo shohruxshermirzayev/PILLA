@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 import { SubNav } from "@/components/sub-nav";
 
-export type AdminSection = "overview" | "registrations" | "users" | "institutions" | "portfolio" | "payments" | "audit";
+export type AdminSection = "overview" | "registrations" | "users" | "institutions" | "portfolio" | "audit";
 
 /** Admin bo'limlari orasida o'tish. Joriy bo'lim `aria-current` bilan belgilanadi; «Xabarlar» — umumiy chat sahifasi. */
 export function AdminNav({ current }: { current: AdminSection }) {
@@ -12,8 +12,6 @@ export function AdminNav({ current }: { current: AdminSection }) {
     { key: "users", href: "/admin/users" },
     { key: "institutions", href: "/admin/institutions" },
     { key: "portfolio", href: "/admin/portfolio" },
-    // Karta to'lovi cheklari (Admin «To'lovlar»): sahifa L-2 bo'limida, ruxsat — `payments.read` / `payments.manage`.
-    { key: "payments", href: "/projects/payments/receipts" },
     { key: "audit", href: "/admin/audit" },
     { key: "messages", href: "/messages" },
   ] as const;

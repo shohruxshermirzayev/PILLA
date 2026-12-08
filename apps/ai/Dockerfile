@@ -16,11 +16,6 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     LOG_FORMAT=json \
     AI_USAGE_DB_PATH=/data/ai-usage.sqlite3
 WORKDIR /app
-# To'lov cheki uchun lokal OCR (receipts/): chek tashqi xizmatga yuborilmaydi. Python paketi emas — tizim vositalari.
-RUN apt-get update \
-  && apt-get install -y --no-install-recommends \
-       tesseract-ocr tesseract-ocr-eng tesseract-ocr-rus tesseract-ocr-uzb tesseract-ocr-uzb-cyrl poppler-utils \
-  && rm -rf /var/lib/apt/lists/*
 COPY apps/ai/requirements-lock.txt ./
 # Lokdagi test vositalari (pytest, ruff) ishchi tasvirga kirmaydi.
 RUN grep -viE '^(pytest|ruff|iniconfig|pluggy|pygments)==' requirements-lock.txt > requirements-runtime.txt \

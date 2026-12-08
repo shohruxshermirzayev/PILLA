@@ -3,27 +3,7 @@
 > Bu fayl ChatGPT nazoratchisi va keyingi Claude Code sessiyasi uchun. Maxfiy qiymatlar yozilmaydi.
 > Ziddiyat bo'lsa Git, kod va testlarning haqiqiy holati asosiy hisoblanadi.
 
-**Yangilangan:** 2026-12-08 (+0500).
-
-## 2026-12-08 — Karta orqali to'lov va AI Mentor chek tekshiruvi: `feat/manual-card-payments` (eng so'nggi holat)
-
-- Branch `feat/manual-card-payments` (worktree PILLA-KOORDINATOR), preview'ga merge qilinMAGAN, deploy yo'q.
-  Reja va dizayn: [../payments/CARD-RECEIPT-PAYMENTS.md](../payments/CARD-RECEIPT-PAYMENTS.md).
-- Migratsiya `20261213100000_card_payments` (+ rollback): PGlite va iso bazada (55622) qo'llangan; asosiy lokal baza
-  (54322) va production — tegilmagan. Bazada karta to'lovi standart O'CHIQ (`card_payments_enabled = false`).
-- Administrator kartasi repoga yozilmaydi: server `.env` dagi `PAYMENT_CARD_NUMBER/HOLDER`, `PAYMENT_ADMIN_PHONE/TELEGRAM`.
-  Testlar va videolar faqat soxta rekvizitlar (4111 1111 1111 1111, +998900000000, @pilla_test_admin).
-- AI chek tekshiruvi — lokal OCR (tesseract + poppler, `apps/ai/src/pilla_ai/receipts/`), tashqi AI yo'q; AI faqat
-  «Administrator tekshiruvida» holatiga o'tkazadi, tasdiq va yuklab olish huquqi faqat Administratorda.
-- Telegram xabari qilinmagan (xavfsiz integratsiya yo'q); Adminlarga ilova ichidagi bildirishnoma.
-- Testlar (lokal): PGlite 875 (+31 skip), unit 620, web e2e 68, AI 398 (+1 skip), brauzer `card-payments.spec.ts` (iso,
-  AI konteyneri bilan) + qo'shni bo'limlar regressiyasi.
-
-## 2026-12-08 — C1/H1 va H2
-
-- C1 (zaxira yangi volume'da) va H1 (tiklash qo'llanmasi) — preview `4127985` ga merge qilingan (egasi OK, CI yashil).
-- H2 (umumiy tarmoq — universitet Wi-Fi — uchun urinish chegaralari x20): `feat/h2-shared-network-limits` `3a3b6ff`,
-  CI yashil; preview'ga merge qilinMAGAN — universitet IP ro'yxati va egasi ruxsati kerak.
+**Yangilangan:** 2026-12-07 (+0500).
 
 ## 2026-12-07 — Production'ga tayyorlash: `feat/production-readiness` (eng so'nggi holat)
 

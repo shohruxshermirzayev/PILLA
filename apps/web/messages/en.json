@@ -110,6 +110,12 @@
     "description": "The page you are looking for does not exist or has been moved.",
     "back": "Back to the home page"
   },
+  "ErrorPage": {
+    "title": "This page could not be opened",
+    "description": "The server or database is not responding right now. Please try again in a moment.",
+    "retry": "Try again",
+    "home": "Back to home"
+  },
   "Auth": {
     "register": {
       "metaTitle": "Register",
@@ -554,7 +560,6 @@
       "registrations": "Applications",
       "users": "Users",
       "portfolio": "Portfolio",
-      "payments": "Payments",
       "overview": "Statistics & analytics",
       "institutions": "Institutions",
       "audit": "Audit log",
@@ -2746,11 +2751,9 @@
       "providers": {
         "test": "Test (no charge)",
         "click": "Click",
-        "payme": "Payme",
-        "card": "Card (receipt)"
+        "payme": "Payme"
       },
-      "refundedNote": "Payment refunded: download access revoked.",
-      "receiptsLink": "Review card payment receipts"
+      "refundedNote": "Payment refunded: download access revoked."
     },
     "manage": {
       "title": "Moderation",
@@ -3818,10 +3821,7 @@
       "experts_assigned": "You were assigned to review work in «{module}».",
       "linguistics_essay_accepted": "Your written work was accepted.",
       "linguistics_essay_returned": "Your written work was returned with feedback. Read it and write again.",
-      "other": "There is a new change that concerns you.",
-      "payments_receipt_submitted": "New payment receipt: {user} — “{project}”, {amount} UZS. AI result: {verdict}. AI can be wrong — verify the money in the bank.",
-      "payments_receipt_approved": "Your payment for “{project}” was approved — you can download the files.",
-      "payments_receipt_rejected": "Your payment receipt for “{project}” was rejected. See the reason and send the correct receipt."
+      "other": "There is a new change that concerns you."
     },
     "items": {
       "entry": "diary entry",
@@ -3838,13 +3838,6 @@
       "project_learning": "Projects",
       "practice_portfolio": "Teaching practice",
       "other": "PILLA"
-    },
-    "verdicts": {
-      "ok": "no suspicious signs",
-      "suspicious": "suspicious",
-      "unreadable": "receipt unreadable",
-      "unavailable": "AI could not check",
-      "other": "unknown"
     }
   },
   "Mentor": {
@@ -4018,166 +4011,6 @@
           "title": "8. Changes",
           "body": "If these terms change, the version is updated. We keep a record of which version you agreed to."
         }
-      }
-    }
-  },
-  "Payments": {
-    "card": {
-      "open": "Pay by card — {amount}",
-      "openStatus": "View payment status",
-      "title": "Payment for downloading the project",
-      "amountLabel": "Amount",
-      "cardLabel": "Administrator's card",
-      "holder": "Card holder: {name}",
-      "copy": "Copy card number",
-      "copied": "Card number copied.",
-      "copyFailed": "Could not copy — type the number manually.",
-      "stepsTitle": "How to pay",
-      "step1": "In your banking app, transfer exactly {amount} to the card above.",
-      "step2": "Save the receipt of the successful transfer (screenshot or PDF).",
-      "step3": "Upload the receipt here. Once the administrator confirms the money in the bank, the download opens.",
-      "contactTitle": "Questions — contact the administrator",
-      "phoneLabel": "Phone",
-      "telegramLabel": "Telegram",
-      "fileLabel": "Payment receipt",
-      "fileHint": "JPG, PNG or PDF, up to 5 MB. The file is stored privately and only the administrator sees it.",
-      "submit": "Send receipt",
-      "submitting": "Sending and checking…",
-      "resubmit": "Send receipt again",
-      "close": "Close",
-      "aiNote": "AI Mentor runs a preliminary check of the receipt (amount, date, transaction). Only the administrator makes the final decision.",
-      "statusTitle": "Payment status",
-      "attemptsLeft": "Attempts left: {count}",
-      "noAttempts": "No receipt attempts left. Please contact the administrator.",
-      "submitted": "Receipt received. The administrator will review it — you will get a notification.",
-      "rejectedTitle": "Receipt rejected",
-      "rejectedReason": "Reason: {reason}"
-    },
-    "stages": {
-      "pending": "Pending",
-      "ai_review": "AI preliminary check",
-      "admin_review": "Administrator review",
-      "approved": "Approved",
-      "rejected": "Rejected"
-    },
-    "stageHints": {
-      "pending": "The order is open; no receipt has been sent yet.",
-      "ai_review": "Receipt received; AI Mentor is running a preliminary check.",
-      "admin_review": "The administrator is checking the payment in the bank. You will be notified of the result.",
-      "approved": "Payment approved — you can download the files.",
-      "rejected": "The receipt was rejected. Read the reason and send the correct receipt."
-    },
-    "errors": {
-      "type": "Upload a JPG, PNG or PDF file.",
-      "tooLarge": "The file is larger than 5 MB. Upload a smaller screenshot or PDF.",
-      "duplicate": "This receipt was already sent. Each payment needs its own receipt.",
-      "active": "Your receipt is already being reviewed. Please wait for the result.",
-      "attempts": "No receipt attempts left. Please contact the administrator.",
-      "provider": "Card payment is not available right now.",
-      "owned": "You already have download access to this project.",
-      "free": "You download this project for free.",
-      "pending": "You have an open order with another method. Cancel it first in “My payments”.",
-      "rateLimited": "Too many attempts. Please try again later.",
-      "signedOut": "Your session has ended. Please sign in again.",
-      "notFound": "Project not found or not available for download.",
-      "failed": "The receipt was not sent. Please try again later."
-    },
-    "flags": {
-      "amount_mismatch": "Amount differs from the expected amount",
-      "amount_missing": "No amount found on the receipt",
-      "unreadable": "Receipt could not be read (low quality or no text)",
-      "no_success_status": "No “successful” status or the transfer was declined",
-      "txn_missing": "No transaction number found",
-      "date_before_order": "Receipt date is before the order — may be an old receipt",
-      "date_missing": "No date found on the receipt",
-      "date_in_future": "Receipt date is in the future",
-      "recipient_mismatch": "Recipient card does not match the administrator's card",
-      "recipient_unverified": "Recipient card not found on the receipt",
-      "ai_unavailable": "AI check did not run — review the receipt manually",
-      "duplicate_txn": "This transaction number appears on another receipt or payment (reused receipt)"
-    },
-    "verdicts": {
-      "ok": "No suspicious signs",
-      "suspicious": "Suspicious",
-      "unreadable": "Unreadable",
-      "unavailable": "AI could not check",
-      "pending": "AI check pending"
-    },
-    "admin": {
-      "title": "Payments: receipts",
-      "detailTitle": "Payment receipt",
-      "intro": "Card payment receipts. Verify each receipt independently in the banking app, then approve it or reject it with a reason.",
-      "aiWarning": "The AI result is only a preliminary check and may be wrong. Independently verify in the banking app that the money arrived.",
-      "filtersLabel": "By receipt status",
-      "filters": {
-        "open": "New",
-        "approved": "Approved",
-        "rejected": "Rejected",
-        "all": "All"
-      },
-      "empty": "No receipts in this section.",
-      "expected": "Expected amount",
-      "amount": "{amount} UZS",
-      "aiAmount": "Amount on receipt (AI)",
-      "txn": "Transaction",
-      "submittedAt": "Submitted",
-      "aiVerdict": "AI result",
-      "notFound": "not found",
-      "openReceipt": "Open receipt: {name}",
-      "flagsCount": "{count, plural, one {# flag} other {# flags}}",
-      "decidedApproved": "Payment approved; the download was opened for the user and they were notified.",
-      "decidedRejected": "Receipt rejected; the reason was sent to the user.",
-      "back": "Back to receipts",
-      "receiptFile": "Receipt",
-      "receiptAlt": "Payment receipt sent by {name}",
-      "openFile": "Open receipt in a new tab",
-      "pdfNote": "Receipt is a PDF file ({size}).",
-      "purged": "The receipt file was deleted after the retention period. The record and decision are kept.",
-      "orderTitle": "Order",
-      "user": "User",
-      "project": "Project",
-      "orderStatus": "Order status",
-      "orderStatuses": {
-        "pending": "Awaiting payment",
-        "paid": "Paid",
-        "other": "Closed"
-      },
-      "aiTitle": "AI Mentor preliminary result",
-      "paidAt": "Date on receipt",
-      "recipient": "Recipient card",
-      "success": "“Successful” status",
-      "yes": "yes",
-      "no": "no",
-      "flagsTitle": "Suspicious signs",
-      "decisionTitle": "Decision",
-      "decisionHint": "Approving opens the project download for the user. First check the money, amount and transaction number in the banking app.",
-      "approveTitle": "Approve",
-      "txnLabel": "Transaction number (from the bank)",
-      "txnHint": "The number found by AI is prefilled — compare it with the banking app. One transaction can only pay once.",
-      "bankVerified": "I independently verified in the banking app that {amount} arrived on the card",
-      "approve": "Approve payment",
-      "approving": "Approving…",
-      "approveConfirm": "Approve this payment? The download will open for the user.",
-      "rejectTitle": "Reject",
-      "reasonLabel": "Reason for rejection",
-      "reasonHint": "The user sees this text and sends the correct receipt (3–500 characters).",
-      "reject": "Reject receipt",
-      "rejecting": "Rejecting…",
-      "decidedTitle": "Decision made",
-      "decision": "Decision",
-      "reviewer": "Administrator",
-      "reviewedAt": "Decided at",
-      "errors": {
-        "txn": "Enter the transaction number (3–100 characters: letters, digits, - _ . :).",
-        "bankVerified": "First confirm that you checked the banking app.",
-        "reason": "Write the reason for rejection (3–500 characters).",
-        "status": "A decision has already been made on this receipt or the order is closed.",
-        "reused": "This transaction number was already used for another payment. One payment cannot count twice.",
-        "own": "You cannot approve your own payment — another administrator will review it.",
-        "notFound": "Receipt not found or no access.",
-        "rateLimited": "Too many attempts. Please try again later.",
-        "signedOut": "Your session has ended. Please sign in again.",
-        "failed": "The action failed. Refresh the page and try again."
       }
     }
   }

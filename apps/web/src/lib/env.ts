@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { luhnValid } from "./payments/card-shared";
 
 /**
  * Server muhit o'zgaruvchilari (docs/M5_REPORT.md).
@@ -50,18 +49,6 @@ const serverEnvSchema = z.object({
    * (`src/lib/projects/payments.ts`). Uchalasi bo'lmasa sinov to'lovi ishlamaydi.
    */
   PAYMENTS_TEST_MODE: optional(z.enum(["on", "off"])),
-  /**
-   * Karta orqali to'lov (Administrator kartasiga o'tkazma, chekni Admin tasdiqlaydi; docs/payments/CARD-RECEIPT-PAYMENTS.md).
-   * Karta raqami faqat shu yerda — repozitoriyda, bazada va loglarda yo'q; faqat to'lov oynasida ko'rsatiladi.
-   * Bo'shliqlar olib tashlanadi, 16 raqam va Luhn tekshiruvi. Berilmasa karta orqali to'lov o'chiq (ikkinchi qulf —
-   * bazadagi `card_payments_enabled`, faqat service_role). Telefon `+998XXXXXXXXX`, Telegram `@nom` (5–32 belgi).
-   */
-  PAYMENT_CARD_NUMBER: optional(
-    z.preprocess((value) => (typeof value === "string" ? value.replace(/[\s-]/g, "") : value), z.string().refine(luhnValid)),
-  ),
-  PAYMENT_CARD_HOLDER: optional(z.string().trim().min(2).max(80)),
-  PAYMENT_ADMIN_PHONE: optional(z.string().regex(/^\+998\d{9}$/)),
-  PAYMENT_ADMIN_TELEGRAM: optional(z.string().regex(/^@?[A-Za-z0-9_]{5,32}$/)),
   /**
    * AI xizmati (`apps/ai`) manzili, masalan `http://127.0.0.1:8000`. Berilmasa AI mentor sahifasi «ulanmagan» holatini
    * ko'rsatadi. Sir — xizmat bilan umumiy HMAC kaliti (kamida 32 belgi): faqat serverda, brauzerga chiqmaydi.

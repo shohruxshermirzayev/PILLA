@@ -54,7 +54,6 @@ Brauzerdan kelgan "to'lov o'tdi" ma'lumotiga ishonilmaydi.
 | `test` | Faqat lokal va sinov muhitida; ishchi muhitda yoqib bo'lmaydi |
 | `click` | Merchant kelgach |
 | `payme` | Merchant kelgach |
-| `card` | Karta orqali qo'lda to'lov: foydalanuvchi chek yuklaydi, AI faqat dastlabki tekshiradi, Admin bankda tekshirib tasdiqlaydi ([payments/CARD-RECEIPT-PAYMENTS.md](payments/CARD-RECEIPT-PAYMENTS.md)). Ikki qulf: server muhitidagi karta + bazadagi `card_payments_enabled` |
 
 ## 5. Ishonchlilik
 
@@ -88,11 +87,3 @@ Qaytarish alohida jadvalda emas: buyurtmaning `refunded` holati va huquqning `re
 | Click, Payme | **Ulanmagan** (B-09). Bazada `pj_payment_confirm` tayyor; hisob-faktura, webhook imzosi va holat so'rash adapterlari kalitlar kelgach yoziladi |
 | Admin | To'lov statistikasi (haqiqiy va sinov alohida) va so'nggi buyurtmalar. Qaytarish — faqat server funksiyasi (interfeys yo'q). Tungi solishtirish yo'q |
 | 5 daqiqalik imzolangan havola | Ishlatilmagan: fayl har so'rovda huquq tekshirilgandan keyin server orqali oqim sifatida beriladi (havola tarqalib ketmaydi) |
-
-## 8. Karta orqali qo'lda to'lov (2026-12-08, `feat/manual-card-payments`)
-
-Provayder emas, qo'lda tasdiqlash yo'li: PILLA pul yechmaydi va bank hisobiga ulanmaydi. Buyurtma yana `pj_orders` da
-(`provider = 'card'`), tasdiq yana `private.pj_apply_payment` orqali — summa, takroriy tranzaksiya va huquq qoidalari
-boshqa provayderlar bilan bir xil. Chek `pj_card_receipts` jadvalida va yopiq `payment-receipts` omborida. Yakuniy qaror
-faqat `payments.manage` ruxsatli Administratorda; AI chekni faqat «Administrator tekshiruvida» holatiga o'tkaza oladi.
-Batafsil: [payments/CARD-RECEIPT-PAYMENTS.md](payments/CARD-RECEIPT-PAYMENTS.md).

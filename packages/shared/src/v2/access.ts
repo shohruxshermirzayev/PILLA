@@ -38,7 +38,6 @@ export const PERMISSIONS = [
   'messages.admin',
   'notifications.broadcast',
   'payments.read',
-  'payments.manage',
   'certificates.manage',
   'research.manage',
   'research.export',

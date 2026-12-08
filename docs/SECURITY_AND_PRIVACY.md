@@ -40,10 +40,6 @@ Holat: talablar CONFIRMED; amalga oshirish Phase 1 dan boshlanadi. Bu hujjat yur
 - Yopiq fayllar faqat imzolangan qisqa muddatli havola orqali; cheklanmagan ochiq havola yo'q.
 - Voyaga yetmaganlar ko'ringan rasm va videolar uchun ota-ona roziligi; rozilik bo'lmasa yuklash yoki AI'ga yuborish taqiqlanadi.
 - Himoyalangan video ekrandan yozib olishni to'liq oldini ololmasligi ochiq aytiladi.
-- To'lov cheklari (karta orqali to'lov): yopiq `payment-receipts` ombori, faqat egasi va `payments.read` ruxsatli Admin
-  ko'radi; fayl qarordan 180 kun keyin o'chiriladi (`pj_card_receipts_purge`), yozuv va qaror qoladi; OCR matni
-  saqlanmaydi; AI'ga faqat fayl, kutilgan summa, buyurtma vaqti va karta oxirgi 4 raqami boradi, tahlil serverning
-  o'zida (tashqi AI yo'q). Administrator kartasi faqat server muhitida. [payments/CARD-RECEIPT-PAYMENTS.md](payments/CARD-RECEIPT-PAYMENTS.md) §2, §6.
 
 ## 5. AI va chet elga uzatish (R-03)
 

@@ -244,8 +244,6 @@ export const CLEANUP_STEPS: readonly CleanupStep[] = [
   // Tarix va to'lov jadvallarida faqat qo'shiladigan himoya triggerlari bor — tozalash paytida o'chiriladi (guarded).
   { table: 'public.pj_downloads', optional: true, guarded: true, sql: 'delete from public.pj_downloads where user_id = any($1::uuid[]) or project_id in (select id from public.pj_projects where owner_id = any($1::uuid[]))' },
   { table: 'public.pj_entitlements', optional: true, guarded: true, sql: 'delete from public.pj_entitlements where user_id = any($1::uuid[]) or project_id in (select id from public.pj_projects where owner_id = any($1::uuid[]))' },
-  // Karta orqali to'lov cheklari (yozuvni o'chirish triggeri bilan taqiqlangan — tozalashda trigger o'chiriladi).
-  { table: 'public.pj_card_receipts', optional: true, guarded: true, sql: 'delete from public.pj_card_receipts where user_id = any($1::uuid[]) or reviewed_by = any($1::uuid[]) or project_id in (select id from public.pj_projects where owner_id = any($1::uuid[])) or order_id in (select id from public.pj_orders where user_id = any($1::uuid[]))' },
   { table: 'public.pj_payment_events', optional: true, guarded: true, sql: 'delete from public.pj_payment_events where actor_id = any($1::uuid[]) or order_id in (select id from public.pj_orders where user_id = any($1::uuid[]) or project_id in (select id from public.pj_projects where owner_id = any($1::uuid[])))' },
   { table: 'public.pj_orders', optional: true, guarded: true, sql: 'delete from public.pj_orders where user_id = any($1::uuid[]) or project_id in (select id from public.pj_projects where owner_id = any($1::uuid[]))' },
   { table: 'public.pj_competition_entries', optional: true, guarded: true, sql: 'delete from public.pj_competition_entries where entered_by = any($1::uuid[]) or project_id in (select id from public.pj_projects where owner_id = any($1::uuid[])) or competition_id in (select id from public.pj_competitions where created_by = any($1::uuid[]))' },
@@ -380,21 +378,6 @@ export async function removeTestAccounts(database: pg.Client, config: ApiConfig,
         body: { prefixes: objects.slice(index, index + 100).map((row) => row.name) },
       });
       if (removed.status !== 200) throw new Error(`project-files cleanup failed: ${removed.status}`);
-    }
-  }
-  // Karta orqali to'lov cheklari (yo'l: <foydalanuvchi id>/<buyurtma id>/<id>.<kengaytma>) — Storage API orqali.
-  if (existing.has('public.pj_card_receipts')) {
-    const { rows: objects } = await database.query<{ name: string }>(
-      "select o.name from storage.objects o where o.bucket_id = 'payment-receipts' and (split_part(o.name, '/', 1) = any($1::uuid[]::text[]) or o.name in (select r.object_path from public.pj_card_receipts r where r.project_id in (select id from public.pj_projects where owner_id = any($1::uuid[]))))",
-      [ids],
-    );
-    for (let index = 0; index < objects.length; index += 100) {
-      const removed = await request(config, '/storage/v1/object/payment-receipts', {
-        method: 'DELETE',
-        key: config.secretKey,
-        body: { prefixes: objects.slice(index, index + 100).map((row) => row.name) },
-      });
-      if (removed.status !== 200) throw new Error(`payment-receipts cleanup failed: ${removed.status}`);
     }
   }
   // A: sinov biriktirishlarining Storage fayllari (yo'l: <biriktirish id>/<fayl id>.<kengaytma>) — xuddi L-2 kabi Storage API orqali.

@@ -71,7 +71,7 @@ async function Payments({
             <li key={order.id} className="card p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <p className="min-w-0 font-semibold break-words">
-                  <Link href={order.status === "pending" && order.provider !== "card" ? `/projects/checkout/${order.id}` : `/projects/catalog/${order.projectId}`} className="underline-offset-4 hover:underline">
+                  <Link href={order.status === "pending" ? `/projects/checkout/${order.id}` : `/projects/catalog/${order.projectId}`} className="underline-offset-4 hover:underline">
                     {order.projectTitle}
                   </Link>
                 </p>
@@ -81,7 +81,7 @@ async function Payments({
                 <dt className="text-muted">{t("payments.amount")}</dt>
                 <dd>{t("checkout.amountValue", { amount: formatUzs(order.amountUzs, locale) })}</dd>
                 <dt className="text-muted">{t("payments.provider")}</dt>
-                <dd>{(["test", "click", "payme", "card"] as const).includes(order.provider as "test") ? t(`payments.providers.${order.provider as "test"}`) : order.provider}</dd>
+                <dd>{(["test", "click", "payme"] as const).includes(order.provider as "test") ? t(`payments.providers.${order.provider as "test"}`) : order.provider}</dd>
                 <dt className="text-muted">{t("payments.date")}</dt>
                 <dd>{format.dateTime(new Date(order.paidAt ?? order.createdAt), { dateStyle: "medium", timeStyle: "short" })}</dd>
               </dl>
@@ -96,11 +96,6 @@ async function Payments({
         <div className="mt-10">
           <Panel id="pj-payments-admin" title={t("refund.adminTitle")}>
             <div className="grid gap-4">
-              <p>
-                <Link href="/projects/payments/receipts" className={quietButton}>
-                  {t("payments.receiptsLink")}
-                </Link>
-              </p>
               <Warning>{t("refund.realBlocked")}</Warning>
               {all.value.length === 0 ? (
                 <p className="text-muted">{t("stats.none")}</p>

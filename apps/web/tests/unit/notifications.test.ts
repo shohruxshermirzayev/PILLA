@@ -7,7 +7,6 @@ import {
   isSafeNotificationLink,
   NOTIFICATION_KINDS,
   notificationMessageKey,
-  notificationText,
   pickKey,
   PRACTICE_ITEMS,
 } from "@/lib/notifications/shared";
@@ -15,8 +14,6 @@ import {
 const MIGRATION = readFileSync(new URL("../../../../supabase/migrations/20261207130000_notifications.sql", import.meta.url), "utf8");
 // L-1 yozma javob qarori bildirishnomasini funksiyaning o'zi yozadi: tur = 'linguistics.essay_' || qaror.
 const ESSAYS = readFileSync(new URL("../../../../supabase/migrations/20261207160000_linguistic_essays.sql", import.meta.url), "utf8");
-// Karta to'lovi cheki: Adminlarga yangi chek, foydalanuvchiga qaror — funksiyalarning o'zi yozadi.
-const CARD = readFileSync(new URL("../../../../supabase/migrations/20261213100000_card_payments.sql", import.meta.url), "utf8");
 
 describe("bildirishnomalar: umumiy yordamchilar", () => {
   it("havola faqat ilova ichidagi nisbiy manzil (bazadagi cheklov bilan bir xil)", () => {
@@ -48,17 +45,7 @@ describe("bildirishnomalar: umumiy yordamchilar", () => {
       fromSql.add("linguistics.essay_accepted");
       fromSql.add("linguistics.essay_returned");
     }
-    for (const match of CARD.matchAll(/'(payments\.receipt_[a-z_]+)'/g)) fromSql.add(match[1]!);
     for (const kind of NOTIFICATION_KINDS) expect(fromSql.has(kind), kind).toBe(true);
-  });
-
-  it("karta to'lovi: Adminga ism, loyiha, summa va AI xulosasi (noma'lum xulosa — umumiy); foydalanuvchiga loyiha nomi", () => {
-    const t = (key: string, values?: Record<string, string>) => `${key}${values ? JSON.stringify(values) : ""}`;
-    expect(notificationText(t, "payments.receipt_submitted", { user_name: "Elyor Xaridorov", project_title: "Qo'llanma", amount_uzs: 10000, verdict: "suspicious" })).toBe(
-      'kinds.payments_receipt_submitted{"user":"Elyor Xaridorov","project":"Qo\'llanma","amount":"10 000","verdict":"verdicts.suspicious"}',
-    );
-    expect(notificationText(t, "payments.receipt_submitted", { verdict: "approved", amount_uzs: "x" })).toContain('"verdict":"verdicts.other"');
-    expect(notificationText(t, "payments.receipt_rejected", { project_title: "Qo'llanma" })).toBe('kinds.payments_receipt_rejected{"project":"Qo\'llanma"}');
   });
 
   it("metadata qiymati ro'yxatda bo'lmasa — `other`", () => {
