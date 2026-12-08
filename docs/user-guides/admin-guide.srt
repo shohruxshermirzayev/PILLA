@@ -530,371 +530,449 @@ Toʻlovlar tarixida administrator barcha
 buyurtmalarni koʻradi.
 
 117
-00:07:56,693 --> 00:07:57,167
-Muhim:
+00:07:56,693 --> 00:08:03,399
+Hozirgi ishchi ilovada Click va Payme
+ulanmagan, ekrandagi buyurtmalar sinov
+yozuvlari.
 
 118
-00:07:57,167 --> 00:07:59,540
-Click va Payme hali ulanmagan.
+00:08:03,399 --> 00:08:07,330
+Yangi karta orqali toʻlov bu yerda hali
+yoqilmagan.
 
 119
-00:07:59,540 --> 00:08:05,315
-Ekrandagi buyurtmalar sinov rejimiga tegishli,
-haqiqiy pul oʻtkazilmagan.
+00:08:07,330 --> 00:08:10,722
+Uni keyingi sahnada sinov muhitida koʻramiz.
 
 120
-00:08:06,100 --> 00:08:09,241
-Beshinchi modul — pedagogik amaliyot.
+00:08:11,500 --> 00:08:12,070
+Diqqat:
 
 121
-00:08:09,241 --> 00:08:16,159
+00:08:12,070 --> 00:08:14,755
+quyidagi kadrlar sinov muhitidan.
+
+122
+00:08:14,755 --> 00:08:17,604
+Karta, chek va foydalanuvchi soxta.
+
+123
+00:08:17,604 --> 00:08:22,670
+Admin panelidagi Toʻlovlar boʻlimida
+yuborilgan cheklar turadi.
+
+124
+00:08:22,670 --> 00:08:25,885
+Chekni koʻrish havolasi chekni ochadi.
+
+125
+00:08:25,885 --> 00:08:31,380
+Chek, buyurtma va AI Mentorning dastlabki
+xulosasi yonma-yon koʻrinadi.
+
+126
+00:08:31,380 --> 00:08:36,875
+Bu misolda summa mos emas, shuning uchun chek
+shubhali deb belgilangan.
+
+127
+00:08:36,875 --> 00:08:38,656
+AI xato qilishi mumkin.
+
+128
+00:08:38,656 --> 00:08:41,726
+Notoʻgʻri chekni sabab yozib rad eting.
+
+129
+00:08:41,726 --> 00:08:46,685
+Foydalanuvchi sababni koʻradi va chekni qayta
+yuborishi mumkin.
+
+130
+00:08:46,685 --> 00:08:50,567
+Chek rad etilgani haqida tasdiq xabari
+chiqadi.
+
+131
+00:08:50,567 --> 00:08:53,078
+Endi toʻgʻri summali chek keldi.
+
+132
+00:08:53,078 --> 00:08:59,041
+Avval bank ilovangizda pul haqiqatan kartaga
+tushganini mustaqil tekshiring.
+
+133
+00:08:59,041 --> 00:09:05,251
+Keyin tranzaksiya raqamini solishtiring,
+tekshirganingizni belgilang va Toʻlovni
+
+134
+00:09:05,251 --> 00:09:07,425
+tasdiqlash tugmasini bosing.
+
+135
+00:09:07,425 --> 00:09:10,996
+Oʻz toʻlovingizni oʻzingiz tasdiqlay olmaysiz.
+
+136
+00:09:10,996 --> 00:09:17,750
+Tasdiqlangan toʻlov alohida roʻyxatga oʻtadi
+va foydalanuvchiga yuklab olish ochiladi.
+
+137
+00:09:17,750 --> 00:09:20,891
+Beshinchi modul — pedagogik amaliyot.
+
+138
+00:09:20,891 --> 00:09:27,809
 Koʻrib chiqish navbatida talabalar yuborgan
 ishlar va tasdiq kutayotgan baholar chiqadi.
 
-122
-00:08:16,159 --> 00:08:19,559
+139
+00:09:27,809 --> 00:09:31,209
 Boshqaruv boʻlimiga oʻtamiz.
 
-123
-00:08:19,559 --> 00:08:23,330
+140
+00:09:31,209 --> 00:09:34,980
 Davrlar blokida amaliyot muddatlari
 yaratiladi.
 
-124
-00:08:23,330 --> 00:08:25,737
+141
+00:09:34,980 --> 00:09:37,387
 Ekrandagi davrlar sinov uchun.
 
-125
-00:08:25,737 --> 00:08:30,433
+142
+00:09:37,387 --> 00:09:42,083
 Amaliyot joylari blokida maktab va muassasalar
 qoʻshiladi.
 
-126
-00:08:30,433 --> 00:08:35,204
+143
+00:09:42,083 --> 00:09:46,854
 Fayl sozlamalarida yuklash va hajm chegaralari
 belgilanadi.
 
-127
-00:08:35,204 --> 00:08:40,048
+144
+00:09:46,854 --> 00:09:51,698
 Baholash mezonlari kafedra tasdiqlagandan
 keyin ishlatiladi.
 
-128
-00:08:40,048 --> 00:08:46,953
+145
+00:09:51,698 --> 00:09:58,603
 Statistika sahifasida guruh va talabalar
 kesimida koʻrsatkichlar bor, ularni CSV
 faylida
 
-129
-00:08:46,953 --> 00:08:48,522
+146
+00:09:58,603 --> 00:10:00,172
 yuklab olish mumkin.
 
-130
-00:08:49,300 --> 00:08:55,857
+147
+00:10:00,950 --> 00:10:07,507
 Admin portfolio sahifasi loyiha
 boshqaruvchisining yutuq va hujjatlarini
 boshqaradi.
 
-131
-00:08:55,857 --> 00:08:58,589
+148
+00:10:07,507 --> 00:10:10,239
 Hujjatlar videoda xiralashtirilgan.
 
-132
-00:08:58,589 --> 00:09:01,054
+149
+00:10:10,239 --> 00:10:12,704
 Hujjatlar guruhlarga boʻlingan:
 
-133
-00:09:01,054 --> 00:09:05,507
+150
+00:10:12,704 --> 00:10:17,157
 mukofotlar, sertifikatlar, malaka oshirish va
 boshqalar.
 
-134
-00:09:05,507 --> 00:09:10,419
+151
+00:10:17,157 --> 00:10:22,069
 Yangi hujjat yuklash formasida nom, turi va
 guruhi kiritiladi.
 
-135
-00:09:10,419 --> 00:09:12,796
+152
+00:10:22,069 --> 00:10:24,446
 Faqat PDF fayl qabul qilinadi.
 
-136
-00:09:12,796 --> 00:09:15,313
+153
+00:10:24,446 --> 00:10:26,963
 Yuklash tugmasi faylni saqlaydi.
 
-137
-00:09:15,313 --> 00:09:20,974
+154
+00:10:26,963 --> 00:10:32,624
 Hujjat administrator eʼlon qilgandan keyingina
 ochiq sahifada koʻrinadi.
 
-138
-00:09:20,974 --> 00:09:27,522
+155
+00:10:32,624 --> 00:10:39,172
 Ochiq sahifani koʻrish havolasi tashrif
 buyuruvchi koʻradigan sahifaga olib boradi.
 
-139
-00:09:28,300 --> 00:09:33,465
+156
+00:10:39,950 --> 00:10:45,115
 Xabarlar boʻlimida foydalanuvchilar bilan
 barcha suhbatlar turadi.
 
-140
-00:09:33,465 --> 00:09:35,813
+157
+00:10:45,115 --> 00:10:47,463
 Suhbatni ochib, javob yozasiz.
 
-141
-00:09:35,813 --> 00:09:38,552
+158
+00:10:47,463 --> 00:10:50,202
 Suhbat mazmuni videoda yashirilgan.
 
-142
-00:09:38,552 --> 00:09:43,100
+159
+00:10:50,202 --> 00:10:54,750
 Hammasi, ochiq yoki yopilgan suhbatlarni
 tanlash mumkin.
 
-143
-00:09:43,100 --> 00:09:47,426
+160
+00:10:54,750 --> 00:10:59,076
 Qidirish maydonida mavzu yoki matndagi soʻzni
 yozing.
 
-144
-00:09:47,426 --> 00:09:53,694
+161
+00:10:59,076 --> 00:11:05,344
 Sahifa boshidagi izohda aytilganidek, yangi
 suhbat Foydalanuvchilar sahifasidan
 
-145
-00:09:53,694 --> 00:09:54,567
+162
+00:11:05,344 --> 00:11:06,217
 boshlanadi.
 
-146
-00:09:54,567 --> 00:10:01,073
+163
+00:11:06,217 --> 00:11:12,723
 Foydalanuvchilar havolasini bosing va kerakli
 odam yonidagi Xabar yozish tugmasini
 
-147
-00:10:01,073 --> 00:10:01,707
+164
+00:11:12,723 --> 00:11:13,357
 tanlang.
 
-148
-00:10:02,500 --> 00:10:09,458
+165
+00:11:14,150 --> 00:11:21,108
 AI mentor ona tili, metodika, dars rejasi,
 test, tadqiqot va portfolio boʻyicha maslahat
 
-149
-00:10:09,458 --> 00:10:10,011
+166
+00:11:21,108 --> 00:11:21,661
 beradi.
 
-150
-00:10:10,011 --> 00:10:12,231
+167
+00:11:21,661 --> 00:11:23,881
 Savolni shu maydonga yozing.
 
-151
-00:10:12,231 --> 00:10:17,226
+168
+00:11:23,881 --> 00:11:28,876
 Ism, telefon, manzil yoki baho kabi shaxsiy
 maʼlumotni yozmang.
 
-152
-00:10:17,226 --> 00:10:19,996
+169
+00:11:28,876 --> 00:11:31,646
 Tushuntirish darajasini tanlang.
 
-153
-00:10:19,996 --> 00:10:22,948
+170
+00:11:31,646 --> 00:11:34,598
 Savol berish tugmasi savolni yuboradi.
 
-154
-00:10:22,948 --> 00:10:28,774
+171
+00:11:34,598 --> 00:11:40,424
 Ushbu videoda savol yuborilmadi, shuning uchun
 javob sifati koʻrsatilmaydi.
 
-155
-00:10:28,774 --> 00:10:31,804
+172
+00:11:40,424 --> 00:11:43,454
 AI javobi maslahat, u rasmiy baho emas.
 
-156
-00:10:32,600 --> 00:10:37,074
+173
+00:11:44,250 --> 00:11:48,724
 Platforma tilini profil menyusidan
 almashtirish mumkin.
 
-157
-00:10:37,074 --> 00:10:41,174
+174
+00:11:48,724 --> 00:11:52,824
 Yuqori oʻng burchakdagi profil tugmasini
 bosing.
 
-158
-00:10:41,174 --> 00:10:43,845
+175
+00:11:52,824 --> 00:11:55,495
 Oʻzbek kirill yozuvini tanlaymiz.
 
-159
-00:10:43,845 --> 00:10:46,759
+176
+00:11:55,495 --> 00:11:58,409
 Interfeys darhol kirillchaga oʻtadi.
 
-160
-00:10:48,350 --> 00:10:52,450
+177
+00:12:00,000 --> 00:12:04,100
 Yana menyuni ochamiz.
 
-161
-00:10:52,450 --> 00:10:55,850
+178
+00:12:04,100 --> 00:12:07,500
 Rus tilini tanlaymiz.
 
-162
-00:10:57,450 --> 00:11:01,550
+179
+00:12:09,100 --> 00:12:13,200
 Xuddi shunday tarzda,
 
-163
-00:11:01,550 --> 00:11:04,163
+180
+00:12:13,200 --> 00:12:15,813
 ingliz tilini ham tanlash mumkin.
 
-164
-00:11:04,163 --> 00:11:08,913
+181
+00:12:15,813 --> 00:12:20,563
 Barcha oʻquv materiallari hamma tillarga
 tarjima qilinmagan.
 
-165
-00:11:10,500 --> 00:11:14,600
+182
+00:12:22,150 --> 00:12:26,250
 Menyuni ochib,
 
-166
-00:11:14,600 --> 00:11:18,000
+183
+00:12:26,250 --> 00:12:29,650
 oʻzbek lotin yozuviga qaytamiz.
 
-167
-00:11:18,000 --> 00:11:22,100
+184
+00:12:29,650 --> 00:12:33,750
 Shu menyuda mavzu ranglari ham bor.
 
-168
-00:11:22,100 --> 00:11:28,130
+185
+00:12:33,750 --> 00:12:39,780
 Ish tugagach, ayniqsa umumiy kompyuterda,
 Tizimdan chiqish tugmasini bosing.
 
-169
-00:11:28,950 --> 00:11:30,941
+186
+00:12:40,600 --> 00:12:42,591
 Endi akkaunt xavfsizligi.
 
-170
-00:11:30,941 --> 00:11:35,720
+187
+00:12:42,591 --> 00:12:47,370
 Bosh sahifaning pastki qismida hisob
 sozlamalari joylashgan.
 
-171
-00:11:35,720 --> 00:11:40,756
+188
+00:12:47,370 --> 00:12:52,406
 Parolni almashtirish uchun joriy parol va
 yangi parolni kiriting.
 
-172
-00:11:40,756 --> 00:11:43,623
+189
+00:12:52,406 --> 00:12:55,273
 Yangi parol kamida oʻn belgi boʻlsin.
 
-173
-00:11:43,623 --> 00:11:48,194
+190
+00:12:55,273 --> 00:12:59,844
 Almashtirilgach, boshqa qurilmalardagi
 seanslar tugatiladi.
 
-174
-00:11:48,194 --> 00:11:53,261
+191
+00:12:59,844 --> 00:13:04,911
 Ikki bosqichli kirishni yoqish administratorga
 tavsiya etiladi.
 
-175
-00:11:53,261 --> 00:11:59,883
+192
+00:13:04,911 --> 00:13:11,533
 Sozlashni boshlash tugmasini bosib,
 telefoningizdagi autentifikator ilovasini
 ulang.
 
-176
-00:12:00,700 --> 00:12:05,977
+193
+00:13:12,350 --> 00:13:17,627
 Audit jurnali muhim amallarni kim va qachon
 bajarganini koʻrsatadi.
 
-177
-00:12:05,977 --> 00:12:08,656
+194
+00:13:17,627 --> 00:13:20,306
 Yozuvlar videoda xiralashtirilgan.
 
-178
-00:12:08,656 --> 00:12:12,685
+195
+00:13:20,306 --> 00:13:24,335
 Amal turi maydoni bilan jurnalni saralash
 mumkin.
 
-179
-00:12:12,685 --> 00:12:16,863
+196
+00:13:24,335 --> 00:13:28,513
 Masalan, registrations — arizalar boʻyicha
 amallar.
 
-180
-00:12:16,863 --> 00:12:19,629
+197
+00:13:28,513 --> 00:13:31,279
 chat — suhbatlar boʻyicha amallar.
 
-181
-00:12:19,629 --> 00:12:22,152
+198
+00:13:31,279 --> 00:13:33,802
 Jurnalni oʻzgartirib boʻlmaydi.
 
-182
-00:12:22,950 --> 00:12:25,530
+199
+00:13:34,600 --> 00:13:37,180
 Kundalik ish tartibi quyidagicha.
 
-183
-00:12:25,530 --> 00:12:27,953
+200
+00:13:37,180 --> 00:13:39,603
 Avval yangi arizalarni koʻring.
 
-184
-00:12:27,953 --> 00:12:32,486
+201
+00:13:39,603 --> 00:13:44,136
 Keyin modullardagi koʻrib chiqish navbatlarini
 tekshiring.
 
-185
-00:12:32,486 --> 00:12:34,831
+202
+00:13:44,136 --> 00:13:46,481
 Soʻng xabarlarga javob bering.
 
-186
-00:12:34,831 --> 00:12:39,898
+203
+00:13:46,481 --> 00:13:51,548
 Haftada bir marta statistika va audit
 jurnalini koʻrib chiqing.
 
-187
-00:12:40,700 --> 00:12:42,687
+204
+00:13:52,350 --> 00:13:54,337
 Koʻp uchraydigan holatlar.
 
-188
-00:12:42,687 --> 00:12:49,028
+205
+00:13:54,337 --> 00:14:00,678
 Foydalanuvchi parolini unutsa, tasdiqlangan
 emaili orqali tiklaydi yoki siz Tiklash
 
-189
-00:12:49,028 --> 00:12:50,174
+206
+00:14:00,678 --> 00:14:01,824
 kodini berasiz.
 
-190
-00:12:50,174 --> 00:12:55,676
+207
+00:14:01,824 --> 00:14:07,326
 Hisob bloklangan boʻlsa, Foydalanuvchilar
 sahifasidan blokdan chiqaring.
 
-191
-00:12:55,676 --> 00:13:00,795
+208
+00:14:07,326 --> 00:14:12,445
 Talabada amaliyot koʻrinmasa, u davrga
 biriktirilganini tekshiring.
 
-192
-00:13:00,795 --> 00:13:07,519
+209
+00:14:12,445 --> 00:14:19,169
 Kuzatuv darslari koʻrinmasa, xarita va rubrika
 tasdiqlanganini va dars eʼlon qilinganini
 
-193
-00:13:07,519 --> 00:13:08,350
+210
+00:14:19,169 --> 00:14:20,000
 tekshiring.
 
-194
-00:13:08,350 --> 00:13:11,234
+211
+00:14:20,000 --> 00:14:22,884
 Administrator qoʻllanmasi yakunlandi.
 
-195
-00:13:11,234 --> 00:13:12,247
+212
+00:14:22,884 --> 00:14:23,897
 Eslab qoling:
 
-196
-00:13:12,247 --> 00:13:18,872
+213
+00:14:23,897 --> 00:14:30,522
 maʼlumotni oʻzgartiradigan har bir tugmani
 bosishdan oldin tekshiring va parolingizni
 
-197
-00:13:18,872 --> 00:13:20,353
+214
+00:14:30,522 --> 00:14:32,003
 hech kimga bermang.
 
-198
-00:13:20,353 --> 00:13:22,380
+215
+00:14:32,003 --> 00:14:34,030
 Eʼtiboringiz uchun rahmat.

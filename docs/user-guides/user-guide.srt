@@ -347,239 +347,306 @@ Tasdiqlangan loyihalar Katalogda chiqadi.
 Loyihani ochib koʻramiz.
 
 79
-00:04:43,887 --> 00:04:44,989
-Koʻrish bepul.
+00:04:43,887 --> 00:04:46,611
+Koʻrish bepul, yuklab olish pullik.
 
 80
-00:04:44,989 --> 00:04:51,440
-Yuklab olish narxi koʻrsatilgan, ammo Click va
-Payme hali ulanmagan, shuning uchun
+00:04:46,611 --> 00:04:50,269
+Hozirgi ishchi ilovada onlayn toʻlov
+ulanmagan.
 
 81
-00:04:51,440 --> 00:04:53,250
-toʻlov qilib boʻlmaydi.
+00:04:50,269 --> 00:04:55,250
+Karta orqali toʻlovni birozdan keyin sinov
+muhitida koʻrsatamiz.
 
 82
-00:04:53,250 --> 00:04:57,591
+00:04:55,250 --> 00:04:59,591
 Tanlovlar sahifasida eʼlon qilingan tanlovlar
 chiqadi.
 
 83
-00:04:57,591 --> 00:04:59,280
+00:04:59,591 --> 00:05:01,280
 Hozircha tanlov yoʻq.
 
 84
-00:04:59,280 --> 00:05:03,505
+00:05:01,280 --> 00:05:05,505
 Toʻlovlarim sahifasida buyurtmalar tarixi
 koʻrinadi.
 
 85
-00:05:03,505 --> 00:05:04,643
+00:05:05,505 --> 00:05:06,643
 Hozir u boʻsh.
 
 86
-00:05:05,450 --> 00:05:11,679
+00:05:07,450 --> 00:05:08,003
+Diqqat:
+
+87
+00:05:08,003 --> 00:05:12,267
+quyidagi kadrlar sinov muhitidan, karta va
+chek soxta.
+
+88
+00:05:12,267 --> 00:05:16,294
+Karta orqali toʻlov ishchi ilovada hali
+yoqilmagan.
+
+89
+00:05:16,294 --> 00:05:22,472
+Yoqilgach, katalogdagi loyiha sahifasida Karta
+orqali toʻlash tugmasi chiqadi.
+
+90
+00:05:22,472 --> 00:05:26,408
+Oynada summa va administrator kartasi
+koʻrsatiladi.
+
+91
+00:05:26,408 --> 00:05:32,581
+Karta raqamidan nusxa olib, oʻz bank
+ilovangizda aynan oʻn ming soʻm oʻtkazasiz.
+
+92
+00:05:32,581 --> 00:05:34,665
+PILLA pulni oʻzi yechmaydi.
+
+93
+00:05:34,665 --> 00:05:37,983
+Ekrandagi karta soxta, unga pul oʻtkazmang.
+
+94
+00:05:37,983 --> 00:05:44,309
+Oʻtkazma chekini JPG, PNG yoki PDF shaklida,
+besh megabaytgacha yuklab yuboring.
+
+95
+00:05:44,309 --> 00:05:48,056
+Holat Administrator tekshiruvida deb
+oʻzgaradi.
+
+96
+00:05:48,056 --> 00:05:51,006
+AI chekni faqat dastlabki tekshiradi.
+
+97
+00:05:51,006 --> 00:05:56,072
+Chek rad etilsa, sababini oʻqib, toʻgʻri
+chekni qayta yuboring.
+
+98
+00:05:56,072 --> 00:05:59,880
+Yangi chek qabul qilindi va tekshiruvga oʻtdi.
+
+99
+00:05:59,880 --> 00:06:04,650
+Administrator tasdiqlagach, Yuklab olish
+havolasi ochiladi.
+
+100
+00:06:04,650 --> 00:06:10,879
 Amaliyot moduli kundalik, kuzatilgan va
 oʻtilgan darslar, topshiriqlar, fayllar,
 
-87
-00:05:11,679 --> 00:05:15,183
+101
+00:06:10,879 --> 00:06:14,383
 portfolio va yakuniy hisobotni birlashtiradi.
 
-88
-00:05:15,183 --> 00:05:18,351
+102
+00:06:14,383 --> 00:06:17,551
 Bu hisob hali amaliyotga biriktirilmagan.
 
-89
-00:05:18,351 --> 00:05:24,841
+103
+00:06:17,551 --> 00:06:24,041
 Administrator biriktirgach, amaliyot shu yerda
 chiqadi va kundalik bilan portfolioni
 
-90
-00:05:24,841 --> 00:05:25,769
+104
+00:06:24,041 --> 00:06:24,969
 toʻldirasiz.
 
-91
-00:05:25,769 --> 00:05:30,250
+105
+00:06:24,969 --> 00:06:29,450
 Shu sababli ularni toʻldirish ushbu videoda
 koʻrsatilmadi.
 
-92
-00:05:31,050 --> 00:05:36,265
+106
+00:06:30,250 --> 00:06:35,465
 AI mentordan oʻqish va metodika boʻyicha
 maslahat soʻrash mumkin.
 
-93
-00:05:36,265 --> 00:05:40,665
+107
+00:06:35,465 --> 00:06:39,865
 Savolingizni yozing, lekin shaxsiy maʼlumot
 kiritmang.
 
-94
-00:05:40,665 --> 00:05:43,435
+108
+00:06:39,865 --> 00:06:42,635
 Tushuntirish darajasini tanlang.
 
-95
-00:05:43,435 --> 00:05:45,777
+109
+00:06:42,635 --> 00:06:44,977
 Savol berish tugmasini bosing.
 
-96
-00:05:45,777 --> 00:05:48,274
+110
+00:06:44,977 --> 00:06:47,474
 Ushbu videoda savol yuborilmadi.
 
-97
-00:05:48,274 --> 00:05:54,206
+111
+00:06:47,474 --> 00:06:53,406
 Javobni maslahat deb qabul qiling va muhim
 narsani mutaxassisdan tekshiring.
 
-98
-00:05:55,000 --> 00:05:59,919
+112
+00:06:54,200 --> 00:06:59,119
 Savol yoki texnik muammo boʻlsa, Xabarlar
 sahifasidan yozing.
 
-99
-00:05:59,919 --> 00:06:02,763
+113
+00:06:59,119 --> 00:07:01,963
 Eski suhbatlarni qidirish mumkin.
 
-100
-00:06:02,763 --> 00:06:05,830
+114
+00:07:01,963 --> 00:07:05,030
 Yangi suhbat blokida mavzuni yozing.
 
-101
-00:06:05,830 --> 00:06:08,530
+115
+00:07:05,030 --> 00:07:07,730
 Xabar matnini kiriting.
 
-102
-00:06:08,530 --> 00:06:11,390
+116
+00:07:07,730 --> 00:07:10,590
 Suhbatni boshlash tugmasini bosing.
 
-103
-00:06:11,390 --> 00:06:13,596
+117
+00:07:10,590 --> 00:07:12,796
 Javob shu sahifada chiqadi.
 
-104
-00:06:14,400 --> 00:06:17,541
+118
+00:07:13,600 --> 00:07:16,741
 Til profil menyusidan almashtiriladi.
 
-105
-00:06:17,541 --> 00:06:21,641
+119
+00:07:16,741 --> 00:07:20,841
 Menyuni oching.
 
-106
-00:06:21,641 --> 00:06:25,041
+120
+00:07:20,841 --> 00:07:24,241
 Masalan, rus tilini tanlaymiz.
 
-107
-00:06:25,041 --> 00:06:29,141
+121
+00:07:24,241 --> 00:07:28,341
 Qaytish uchun menyuni yana ochib,
 
-108
-00:06:29,141 --> 00:06:30,960
+122
+00:07:28,341 --> 00:07:30,160
 oʻzbek tilini tanlang.
 
-109
-00:06:30,960 --> 00:06:33,689
+123
+00:07:30,160 --> 00:07:32,889
 Kirill va ingliz tillari ham bor.
 
-110
-00:06:34,500 --> 00:06:37,955
+124
+00:07:33,700 --> 00:07:37,155
 Telefonda platforma brauzer orqali ochiladi.
 
-111
-00:06:37,955 --> 00:06:41,175
+125
+00:07:37,155 --> 00:07:40,375
 Modullar ekranning pastki qismida turadi.
 
-112
-00:06:41,175 --> 00:06:44,159
+126
+00:07:40,375 --> 00:07:43,359
 Quyida telefon oʻlchamidagi koʻrinish.
 
-113
-00:06:44,159 --> 00:06:47,359
+127
+00:07:43,359 --> 00:07:46,559
 Kuzatuv boʻlimiga oʻtamiz.
 
-114
-00:06:47,359 --> 00:06:50,559
+128
+00:07:46,559 --> 00:07:49,759
 Lingvistika.
 
-115
-00:06:50,559 --> 00:06:53,759
+129
+00:07:49,759 --> 00:07:52,959
 Loyihalar.
 
-116
-00:06:53,759 --> 00:06:56,959
+130
+00:07:52,959 --> 00:07:56,159
 Amaliyot.
 
-117
-00:06:56,959 --> 00:07:00,693
+131
+00:07:56,159 --> 00:07:59,893
 Yuqoridagi konvert belgisi xabarlarni ochadi.
 
-118
-00:07:00,693 --> 00:07:03,130
+132
+00:07:59,893 --> 00:08:02,330
 Profil tugmasi menyuni ochadi:
 
-119
-00:07:03,130 --> 00:07:06,056
+133
+00:08:02,330 --> 00:08:05,256
 bu yerda profil, til va chiqish bor.
 
-120
-00:07:06,850 --> 00:07:13,102
+134
+00:08:06,050 --> 00:08:12,302
 Parolni unutsangiz, kirish sahifasidagi
 Parolni unutdingizmi havolasini bosing.
 
-121
-00:07:13,102 --> 00:07:17,798
+135
+00:08:12,302 --> 00:08:16,998
 Tasdiqlangan emailingiz boʻlsa, login yoki
 email kiriting.
 
-122
-00:07:17,798 --> 00:07:20,521
+136
+00:08:16,998 --> 00:08:19,721
 Havolani yuborish tugmasini bosing.
 
-123
-00:07:20,521 --> 00:07:23,789
+137
+00:08:19,721 --> 00:08:22,989
 Email yetib borishi bu videoda sinalmagan.
 
-124
-00:07:23,789 --> 00:07:30,168
+138
+00:08:22,989 --> 00:08:29,368
 Emailingiz boʻlmasa yoki xat kelmasa,
 administratordan bir martalik tiklash kodini
 
-125
-00:07:30,168 --> 00:07:30,791
+139
+00:08:29,368 --> 00:08:29,991
 soʻrang.
 
-126
-00:07:31,600 --> 00:07:33,603
+140
+00:08:30,800 --> 00:08:32,797
 Koʻp uchraydigan holatlar.
 
-127
-00:07:33,603 --> 00:07:37,686
+141
+00:08:32,797 --> 00:08:36,869
 Kirolmasangiz, login va klaviatura tilini
 tekshiring.
 
-128
-00:07:37,686 --> 00:07:42,077
+142
+00:08:36,869 --> 00:08:41,248
 Koʻp marta xato kiritsangiz, kirish vaqtincha
 cheklanadi.
 
-129
-00:07:42,077 --> 00:07:47,161
+143
+00:08:41,248 --> 00:08:46,319
 Amaliyot koʻrinmasa yoki dars yoʻq boʻlsa,
 administratorga yozing.
 
-130
-00:07:47,161 --> 00:07:49,700
-Onlayn toʻlov hozircha ulanmagan.
+144
+00:08:46,319 --> 00:08:50,237
+Karta orqali toʻlov ishchi ilovada hali
+yoqilmagan.
 
-131
-00:07:49,700 --> 00:07:51,350
+145
+00:08:50,250 --> 00:08:51,900
 Qoʻllanma yakunlandi.
 
-132
-00:07:51,350 --> 00:07:58,185
+146
+00:08:51,900 --> 00:08:58,735
 Parolingizni hech kimga bermang, umumiy
 qurilmada esa ishni tugatgach tizimdan
 chiqing.
 
-133
-00:07:58,185 --> 00:07:59,285
+147
+00:08:58,735 --> 00:08:59,835
 Omad tilaymiz.

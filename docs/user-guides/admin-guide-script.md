@@ -4,7 +4,7 @@
 
 Ovoz yozish: har bir sahna alohida fayl bo‘lsin, nomi sahna kodi (masalan `a01.m4a`). Fayllar kelgach video ovoz uzunligiga moslab qayta yig‘iladi.
 
-Umumiy davomiylik: 13 daq 22 s.
+Umumiy davomiylik: 14 daq 34 s.
 
 ## a00 — PILLA — administrator qoʻllanmasi
 
@@ -164,16 +164,32 @@ Vaqt: 00:07:37–00:07:51 (14 s)
 
 ## a13 — Buyurtmalar va toʻlov holati
 
-Vaqt: 00:07:51–00:08:06 (14 s)
+Vaqt: 00:07:51–00:08:11 (20 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
 | 1 | Sahifa umumiy ko‘rinishi | Toʻlovlar tarixida administrator barcha buyurtmalarni koʻradi. |
-| 2 | Sichqoncha elementga boradi, ajratiladi (bosilmaydi) | Muhim: Click va Payme hali ulanmagan. Ekrandagi buyurtmalar sinov rejimiga tegishli, haqiqiy pul oʻtkazilmagan. |
+| 2 | Sichqoncha elementga boradi, ajratiladi (bosilmaydi) | Hozirgi ishchi ilovada Click va Payme ulanmagan, ekrandagi buyurtmalar sinov yozuvlari. Yangi karta orqali toʻlov bu yerda hali yoqilmagan. Uni keyingi sahnada sinov muhitida koʻramiz. |
+
+## a13b — Karta orqali toʻlov cheklarini tekshirish (sinov muhiti)
+
+Vaqt: 00:08:11–00:09:17 (66 s)
+
+| Kadr | Ekrandagi amal | Diktor matni |
+|---|---|---|
+| 1 | Sinov muhitidagi kadr (soxta rekvizitlar), kerakli element ajratiladi | Diqqat: quyidagi kadrlar sinov muhitidan. Karta, chek va foydalanuvchi soxta. |
+| 2 | Sinov muhitidagi kadr (soxta rekvizitlar), kerakli element ajratiladi | Admin panelidagi Toʻlovlar boʻlimida yuborilgan cheklar turadi. |
+| 3 | Sinov muhitidagi kadr (soxta rekvizitlar), kerakli element ajratiladi | Chekni koʻrish havolasi chekni ochadi. |
+| 4 | Sinov muhitidagi kadr (soxta rekvizitlar), kerakli element ajratiladi | Chek, buyurtma va AI Mentorning dastlabki xulosasi yonma-yon koʻrinadi. Bu misolda summa mos emas, shuning uchun chek shubhali deb belgilangan. AI xato qilishi mumkin. |
+| 5 | Sinov muhitidagi kadr (soxta rekvizitlar), kerakli element ajratiladi | Notoʻgʻri chekni sabab yozib rad eting. Foydalanuvchi sababni koʻradi va chekni qayta yuborishi mumkin. |
+| 6 | Sinov muhitidagi kadr (soxta rekvizitlar), kerakli element ajratiladi | Chek rad etilgani haqida tasdiq xabari chiqadi. |
+| 7 | Sinov muhitidagi kadr (soxta rekvizitlar), kerakli element ajratiladi | Endi toʻgʻri summali chek keldi. Avval bank ilovangizda pul haqiqatan kartaga tushganini mustaqil tekshiring. |
+| 8 | Sinov muhitidagi kadr (soxta rekvizitlar), kerakli element ajratiladi | Keyin tranzaksiya raqamini solishtiring, tekshirganingizni belgilang va Toʻlovni tasdiqlash tugmasini bosing. Oʻz toʻlovingizni oʻzingiz tasdiqlay olmaysiz. |
+| 9 | Sinov muhitidagi kadr (soxta rekvizitlar), kerakli element ajratiladi | Tasdiqlangan toʻlov alohida roʻyxatga oʻtadi va foydalanuvchiga yuklab olish ochiladi. |
 
 ## a14 — A — Amaliyot
 
-Vaqt: 00:08:06–00:08:49 (43 s)
+Vaqt: 00:09:17–00:10:00 (43 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -188,7 +204,7 @@ Vaqt: 00:08:06–00:08:49 (43 s)
 
 ## a15 — Portfolio va hujjatlar
 
-Vaqt: 00:08:49–00:09:28 (39 s)
+Vaqt: 00:10:00–00:10:39 (39 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -200,7 +216,7 @@ Vaqt: 00:08:49–00:09:28 (39 s)
 
 ## a16 — Foydalanuvchilar bilan chat
 
-Vaqt: 00:09:28–00:10:02 (34 s)
+Vaqt: 00:10:39–00:11:14 (34 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -212,7 +228,7 @@ Vaqt: 00:09:28–00:10:02 (34 s)
 
 ## a17 — AI mentor
 
-Vaqt: 00:10:02–00:10:32 (30 s)
+Vaqt: 00:11:14–00:11:44 (30 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -223,7 +239,7 @@ Vaqt: 00:10:02–00:10:32 (30 s)
 
 ## a18 — Til rejimlari: kirill
 
-Vaqt: 00:10:32–00:10:47 (15 s)
+Vaqt: 00:11:44–00:11:59 (15 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -233,7 +249,7 @@ Vaqt: 00:10:32–00:10:47 (15 s)
 
 ## a18b — Til rejimlari: rus tili
 
-Vaqt: 00:10:47–00:10:56 (9 s)
+Vaqt: 00:11:59–00:12:08 (9 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -242,7 +258,7 @@ Vaqt: 00:10:47–00:10:56 (9 s)
 
 ## a18c — Til rejimlari: ingliz tili
 
-Vaqt: 00:10:56–00:11:09 (13 s)
+Vaqt: 00:12:08–00:12:21 (13 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -251,7 +267,7 @@ Vaqt: 00:10:56–00:11:09 (13 s)
 
 ## a18d — Oʻzbek tiliga qaytish va chiqish
 
-Vaqt: 00:11:09–00:11:28 (19 s)
+Vaqt: 00:12:21–00:12:40 (19 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -262,7 +278,7 @@ Vaqt: 00:11:09–00:11:28 (19 s)
 
 ## a19 — Akkauntni himoyalash
 
-Vaqt: 00:11:28–00:12:00 (32 s)
+Vaqt: 00:12:40–00:13:12 (32 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -273,7 +289,7 @@ Vaqt: 00:11:28–00:12:00 (32 s)
 
 ## a20 — Audit jurnali
 
-Vaqt: 00:12:00–00:12:22 (22 s)
+Vaqt: 00:13:12–00:13:34 (22 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -284,7 +300,7 @@ Vaqt: 00:12:00–00:12:22 (22 s)
 
 ## a21 — Administratorning kundalik vazifalari
 
-Vaqt: 00:12:22–00:12:40 (18 s)
+Vaqt: 00:13:34–00:13:52 (18 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -293,7 +309,7 @@ Vaqt: 00:12:22–00:12:40 (18 s)
 
 ## a22 — Koʻp uchraydigan muammolar
 
-Vaqt: 00:12:40–00:13:08 (28 s)
+Vaqt: 00:13:52–00:14:20 (28 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -301,7 +317,7 @@ Vaqt: 00:12:40–00:13:08 (28 s)
 
 ## a99 — Yakun
 
-Vaqt: 00:13:08–00:13:22 (14 s)
+Vaqt: 00:14:20–00:14:34 (14 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|

@@ -4,7 +4,7 @@
 
 Ovoz yozish: har bir sahna alohida fayl bo‘lsin, nomi sahna kodi (masalan `u01.m4a`). Fayllar kelgach video ovoz uzunligiga moslab qayta yig‘iladi.
 
-Umumiy davomiylik: 7 daq 59 s.
+Umumiy davomiylik: 8 daq 59 s.
 
 ## u00 — PILLA — foydalanuvchi qoʻllanmasi
 
@@ -114,7 +114,7 @@ Vaqt: 00:03:45–00:04:06 (21 s)
 
 ## u09 — L — Loyiha yuborish
 
-Vaqt: 00:04:06–00:04:53 (47 s)
+Vaqt: 00:04:06–00:04:55 (49 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -126,20 +126,35 @@ Vaqt: 00:04:06–00:04:53 (47 s)
 | 6 | Sichqoncha elementga boradi, ajratiladi (bosilmaydi) | Loyihani yaratish tugmasidan keyin fayllar va hammualliflarni qoʻshib, moderatsiyaga topshirasiz. Holati Mening loyihalarim sahifasida koʻrinadi. |
 | 7 | Sichqoncha elementga boradi, ajratiladi va bosiladi | Tasdiqlangan loyihalar Katalogda chiqadi. |
 | 8 | Sichqoncha elementga boradi, ajratiladi va bosiladi | Loyihani ochib koʻramiz. |
-| 9 | Natija ko‘rinishi | Koʻrish bepul. Yuklab olish narxi koʻrsatilgan, ammo Click va Payme hali ulanmagan, shuning uchun toʻlov qilib boʻlmaydi. |
+| 9 | Natija ko‘rinishi | Koʻrish bepul, yuklab olish pullik. Hozirgi ishchi ilovada onlayn toʻlov ulanmagan. Karta orqali toʻlovni birozdan keyin sinov muhitida koʻrsatamiz. |
 
 ## u10 — Tanlovlar va toʻlovlar
 
-Vaqt: 00:04:53–00:05:05 (12 s)
+Vaqt: 00:04:55–00:05:07 (12 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
 | 1 | Sahifa umumiy ko‘rinishi | Tanlovlar sahifasida eʼlon qilingan tanlovlar chiqadi. Hozircha tanlov yoʻq. |
 | 2 | Sichqoncha elementga boradi, ajratiladi va bosiladi | Toʻlovlarim sahifasida buyurtmalar tarixi koʻrinadi. Hozir u boʻsh. |
 
+## u10b — Karta orqali toʻlash (sinov muhiti)
+
+Vaqt: 00:05:07–00:06:04 (57 s)
+
+| Kadr | Ekrandagi amal | Diktor matni |
+|---|---|---|
+| 1 | Sinov muhitidagi kadr (soxta rekvizitlar), kerakli element ajratiladi | Diqqat: quyidagi kadrlar sinov muhitidan, karta va chek soxta. Karta orqali toʻlov ishchi ilovada hali yoqilmagan. |
+| 2 | Sinov muhitidagi kadr (soxta rekvizitlar), kerakli element ajratiladi | Yoqilgach, katalogdagi loyiha sahifasida Karta orqali toʻlash tugmasi chiqadi. |
+| 3 | Sinov muhitidagi kadr (soxta rekvizitlar), kerakli element ajratiladi | Oynada summa va administrator kartasi koʻrsatiladi. Karta raqamidan nusxa olib, oʻz bank ilovangizda aynan oʻn ming soʻm oʻtkazasiz. PILLA pulni oʻzi yechmaydi. Ekrandagi karta soxta, unga pul oʻtkazmang. |
+| 4 | Sinov muhitidagi kadr (soxta rekvizitlar), kerakli element ajratiladi | Oʻtkazma chekini JPG, PNG yoki PDF shaklida, besh megabaytgacha yuklab yuboring. |
+| 5 | Sinov muhitidagi kadr (soxta rekvizitlar), kerakli element ajratiladi | Holat Administrator tekshiruvida deb oʻzgaradi. AI chekni faqat dastlabki tekshiradi. |
+| 6 | Sinov muhitidagi kadr (soxta rekvizitlar), kerakli element ajratiladi | Chek rad etilsa, sababini oʻqib, toʻgʻri chekni qayta yuboring. |
+| 7 | Sinov muhitidagi kadr (soxta rekvizitlar), kerakli element ajratiladi | Yangi chek qabul qilindi va tekshiruvga oʻtdi. |
+| 8 | Sinov muhitidagi kadr (soxta rekvizitlar), kerakli element ajratiladi | Administrator tasdiqlagach, Yuklab olish havolasi ochiladi. |
+
 ## u11 — A — Amaliyot, kundalik va portfolio
 
-Vaqt: 00:05:05–00:05:31 (26 s)
+Vaqt: 00:06:04–00:06:30 (26 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -148,7 +163,7 @@ Vaqt: 00:05:05–00:05:31 (26 s)
 
 ## u12 — AI mentor
 
-Vaqt: 00:05:31–00:05:55 (24 s)
+Vaqt: 00:06:30–00:06:54 (24 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -159,7 +174,7 @@ Vaqt: 00:05:31–00:05:55 (24 s)
 
 ## u13 — Administrator bilan bogʻlanish
 
-Vaqt: 00:05:55–00:06:14 (19 s)
+Vaqt: 00:06:54–00:07:13 (19 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -171,7 +186,7 @@ Vaqt: 00:05:55–00:06:14 (19 s)
 
 ## u14 — Tilni almashtirish
 
-Vaqt: 00:06:14–00:06:34 (20 s)
+Vaqt: 00:07:13–00:07:33 (20 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -183,7 +198,7 @@ Vaqt: 00:06:14–00:06:34 (20 s)
 
 ## u15 — Telefonda foydalanish
 
-Vaqt: 00:06:34–00:07:06 (32 s)
+Vaqt: 00:07:33–00:08:06 (32 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -197,7 +212,7 @@ Vaqt: 00:06:34–00:07:06 (32 s)
 
 ## u16 — Parolni tiklash
 
-Vaqt: 00:07:06–00:07:31 (25 s)
+Vaqt: 00:08:06–00:08:30 (25 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -207,15 +222,15 @@ Vaqt: 00:07:06–00:07:31 (25 s)
 
 ## u17 — Muammolar va yechimlar
 
-Vaqt: 00:07:31–00:07:49 (18 s)
+Vaqt: 00:08:30–00:08:50 (19 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
-| 1 | Sarlavha slaydi | Koʻp uchraydigan holatlar. Kirolmasangiz, login va klaviatura tilini tekshiring. Koʻp marta xato kiritsangiz, kirish vaqtincha cheklanadi. Amaliyot koʻrinmasa yoki dars yoʻq boʻlsa, administratorga yozing. Onlayn toʻlov hozircha ulanmagan. |
+| 1 | Sarlavha slaydi | Koʻp uchraydigan holatlar. Kirolmasangiz, login va klaviatura tilini tekshiring. Koʻp marta xato kiritsangiz, kirish vaqtincha cheklanadi. Amaliyot koʻrinmasa yoki dars yoʻq boʻlsa, administratorga yozing. Karta orqali toʻlov ishchi ilovada hali yoqilmagan. |
 
 ## u99 — Yakun
 
-Vaqt: 00:07:49–00:07:59 (10 s)
+Vaqt: 00:08:50–00:08:59 (10 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
