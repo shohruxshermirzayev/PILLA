@@ -49,6 +49,16 @@ dc --profile ops run --rm migrate --apply
 dc --profile ops run --rm migrate | tee "$work/migrate.txt"
 grep -q "qo'llanmagan: 0" "$work/migrate.txt"
 
+echo "== zaxira (backup xizmati, yangi volume)"
+# Haqiqiy `backup` xizmati compose'dagi nomli volume bilan: volume huquqlari, pg_dump, Storage arxivi, age shifrlash va
+# rclone yuklash. Kalit har safar yangi (faqat ochiq qismi ishlatiladi), "tashqi joy" — konteyner ichidagi papka.
+dc --profile ops build backup
+recipient="$(dc --profile ops run --rm --no-deps --entrypoint age-keygen backup 2>&1 >/dev/null | sed -n 's/^Public key: //p')"
+[[ "$recipient" == age1* ]]
+dc --profile ops run --rm -e PILLA_BACKUP_AGE_RECIPIENTS="$recipient" -e RCLONE_CONFIG_OFFSITE_TYPE=local \
+  -e PILLA_BACKUP_REMOTE=offsite:/tmp/offsite -e PILLA_BACKUP_HEALTHCHECK_URL= backup | tee "$work/backup.txt"
+grep -q "PILLA zaxira OK" "$work/backup.txt"
+
 echo "== ilova"
 dc up -d --wait web ai
 health="$(dc exec -T web node -e "fetch('http://127.0.0.1:3000/api/health').then(async r=>{console.log(r.status, await r.text())})")"
