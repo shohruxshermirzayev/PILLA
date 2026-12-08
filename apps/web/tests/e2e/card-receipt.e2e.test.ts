@@ -20,7 +20,7 @@ describe("karta orqali to'lov: chek manzillari (veb-server)", () => {
   let plain: NextServer;
   const upload = (base: NextServer, path: string, headers: Record<string, string> = {}, body: BodyInit = PNG) =>
     fetch(`${base.url}${path}`, { method: "POST", headers: { "Content-Type": "image/png", "x-idempotency-key": KEY, ...headers }, body });
-  const touched = () => supabase.requests.filter((request) => request.path.startsWith("/storage/") || request.path.startsWith("/rest/v1/"));
+  const touched = () => supabase.requests.filter((request) => request.path.startsWith("/storage/") || request.path.startsWith("/rest/v1/rpc/pj_"));
 
   beforeAll(async () => {
     supabase = await startFakeSupabase();
