@@ -7,13 +7,19 @@
 
 ## 2026-12-07 — Production'ga tayyorlash: `feat/production-readiness` (eng so'nggi holat)
 
-- Branch `feat/production-readiness` (worktree PILLA-KOORDINATOR), preview/main'ga merge qilinMAGAN, deploy yo'q.
+- Branch `feat/production-readiness` (worktree PILLA-KOORDINATOR). Egasi ruxsati bilan `preview/p-i-local` ga ikki marta
+  `--no-ff` merge qilingan: `3e93457` (asosiy ish, CI yashil) va `b025422` (`8fb9eed` CI'da pip-audit, `4ef6bc6` kirillchada
+  fayl formatlari lotincha; CI Run 298 yashil). `main`/`develop` ga merge qilinMAGAN, deploy yo'q, production baza tegilmagan.
+- Asosiy lokal baza (54322): zaxiradan keyin (`~/Dev/PILLA-backups/2026-12-07-1934-before-production-readiness/`, tiklash
+  sinovi o'tgan) 3 migratsiya qo'llangan — jami 57; `staff_mfa_required` o'chiq. `~/Dev/PILLA` = `b025422`.
+- 2026-12-07 ~21:30: 3000-portdagi Next dev server osilib qoldi (CPU 0%); egasi ruxsati bilan faqat `next dev` to'xtatildi,
+  buzilgan `.next/dev/prerender-manifest.json` sababli `apps/web/.next/dev` tozalandi va `pnpm dev` qayta ishga tushirildi.
   Commitlar: `0b3b7d7`, `1ac10e1` (Gmail SMTP), `c4b250d` (Gemini Free), `3e67e43` (admin TOTP), `7087f88` (zaxira),
   `851e4fd`, `540f4b2` (Docker/Caddy/monitoring), `5fdd748` (yuklash xavfsizligi), `d64fde9`, `e3e2f83` (CI tuzatish),
   `cf28024` (Caddy tana chegarasi, portfolio auth tartibi), `5a23d7e` (rozilik, Maxfiylik/Shartlar loyihasi, SEO),
   `eb9645c` (huquqiy va sig'im hujjatlari).
-- Yangi migratsiyalar faqat PGlite va iso bazada: `20261212110000_staff_mfa_required`, `20261212120000_terms_consent`.
-  Asosiy lokal baza va production — tegilmagan.
+- Yangi migratsiyalar: `20261212110000_staff_mfa_required`, `20261212120000_terms_consent` — PGlite, iso va asosiy lokal
+  bazada; production — tegilmagan.
 - Testlar (2026-12-07, lokal): unit 611, PGlite 858 (+31 skip), web integratsiya 36, web e2e 61, AI 380 (+1 skip),
   to'liq brauzer 134 / 1 skip. CI `cf28024` — yashil (production-stack bilan).
 - Hujjatlar: `docs/deploy/` (DEPLOY-RUNBOOK, MONITORING, BACKUP, ADMIN-MFA, EMAIL-GMAIL, AI-GEMINI-FREE, UPLOAD-SECURITY,
