@@ -1,6 +1,6 @@
 import { normalizeUsername, PASSWORD_MAX_BYTES, utf8ByteLength, validatePassword, validateUsername } from "@pilla/shared";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { RATE_LIMITS, type RateLimiter, RateLimitUnavailableError, secondsUntilWindowEnds } from "./rate-limit";
+import { ipRule, RATE_LIMITS, type RateLimiter, RateLimitUnavailableError, secondsUntilWindowEnds } from "./rate-limit";
 import { type AuthResult, fail, logAuthError, succeed } from "./result";
 
 /**
@@ -18,6 +18,8 @@ export interface RecoverDeps {
   admin: SupabaseClient;
   limiter: RateLimiter;
   clientIp: string | null;
+  /** IP chegarasi ko'paytuvchisi (`clientNetworkFromHeaders`): umumiy tarmoq uchun. Berilmasa 1. */
+  ipLimitScale?: number;
 }
 
 export type RecoverField = "username" | "code" | "password" | "passwordConfirm";
@@ -58,9 +60,10 @@ export async function recoverPassword(
 
   try {
     if (deps.clientIp) {
-      const attempts = await deps.limiter.record(RATE_LIMITS.recoverIp, deps.clientIp);
-      if (attempts > RATE_LIMITS.recoverIp.limit) {
-        return fail("RATE_LIMITED", { retryAfterSeconds: secondsUntilWindowEnds(RATE_LIMITS.recoverIp) });
+      const byIp = ipRule(RATE_LIMITS.recoverIp, deps.ipLimitScale);
+      const attempts = await deps.limiter.record(byIp, deps.clientIp);
+      if (attempts > byIp.limit) {
+        return fail("RATE_LIMITED", { retryAfterSeconds: secondsUntilWindowEnds(byIp) });
       }
     }
     // Noto'g'ri urinishlar chegarasiga yetilgan bo'lsa, kod tekshirilmaydi ham — to'g'ri kod bilan ham.

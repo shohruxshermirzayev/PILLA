@@ -100,6 +100,15 @@ to'lovlar alohida `/projects/payments` va `/projects/stats` sahifalarida.
   email kodi 20/soat/IP, email tiklash 10/soat/IP. Talabalar kampusdan **bitta NAT IP** orqali chiqsa yoki serverdan
   oldin universitet proksisi bo'lib `TRUSTED_PROXY_COUNT` noto'g'ri bo'lsa, semestr boshida soatiga 60 kishi
   ro'yxatdan o'ta oladi.
+  * ⚠️ **H2 — kod tomoni tuzatildi** (2026-12-08, `feat/h2-shared-network-limits`): `RATE_LIMIT_SHARED_NETWORKS`
+    (universitet NAT/proksi manzillari, CIDR) dan kelgan so'rovlar uchun barcha 9 ta auth IP chegarasi
+    `RATE_LIMIT_SHARED_NETWORK_FACTOR` (standart 20) marta yuqori — masalan ro'yxat soatiga 1200, kirish 15 daqiqada
+    3000, email kodi soatiga 400. Hisob va juftlik chegaralari (parolni terib topishdan himoya) o'zgarmaydi; ko'paytuvchi
+    faqat ishonchli proksi qo'shgan manzilga qarab beriladi (soxta `X-Forwarded-For` bilan chetlab bo'lmaydi). Chegaraga
+    urilish jurnalda `auth.rate_limited rule=… limit=…` (manzilsiz); sozlama berilmasa `deploy_check` ogohlantiradi.
+    GoTrue'ning o'z IP chegarasi tekshirildi: production sozlamasida o'chiq (bitta manzildan 200+200 `/token` so'rovi —
+    429 yo'q), shuning uchun server tomonidagi kirish so'rovlari to'siq emas. **Qolgan qism:** universitetning tashqi
+    manzillarini IT bo'limi berishi va `.env.production` ga yozilishi kerak (C2 — server bilan birga).
 
 ## 6. AI mentor, Gemini Free, maxfiylik
 
@@ -264,7 +273,7 @@ jadval tasdiqlanmaydi; serverda k6/oha bilan o'lchash kerak. CAPACITY-2000.md ch
 | C3 | Critical | Pedagogik kontent tasdiqlanmagan: P xarita/rubrika (dars e'lon qilinmaydi), A rubrika, L-1 faqat DEMO | 2-bo'lim, baza so'rovi |
 | C4 | Critical | Maxfiylik siyosati va Shartlar loyiha; yurist xulosasi yo'q | `docs/legal/README.md` |
 | H1 | ~~High~~ **Hal qilindi (lokal)** | To'liq tiklash qo'llanmasi yozildi va lokal sinovda tekshirildi; haqiqiy server va tashqi provayderda sinov H5 ga kiradi | DISASTER-RECOVERY.md |
-| H2 | High | IP bo'yicha ro'yxat/kirish chegaralari kampus NAT/proksi bilan to'qnashishi mumkin | `rate-limit.ts` |
+| H2 | High → **kod tuzatildi** | IP chegaralari kampus NAT bilan to'qnashardi — `RATE_LIMIT_SHARED_NETWORKS` (x20) qo'shildi; universitet manzillari hali berilmagan | 5-bo'lim |
 | H3 | High | Hisobni o'chirish/anonimlashtirish interfeysi yo'q, saqlash muddatlari belgilanmagan | 10-bo'lim |
 | H4 | High | Xodimlar TOTP'i majburiy emas (standart) | `staff_mfa_required` |
 | H5 | High | Gmail, Gemini, tashqi zaxira, healthchecks, Let's Encrypt real sinalmagan | ⛔ |
@@ -293,7 +302,7 @@ jadval tasdiqlanmaydi; serverda k6/oha bilan o'lchash kerak. CAPACITY-2000.md ch
 | C2 — server, domen, DNS, HTTPS yo'q | Critical | Egasi / universitet IT bo'limi |
 | C3 — pedagogik kontent tasdiqlanmagan (P, A rubrikalari, L-1 DEMO) | Critical | Egasi va ekspertlar |
 | C4 — maxfiylik siyosati va shartlar loyiha, yurist xulosasi yo'q | Critical | Egasi va yurist |
-| H2 — IP chegaralari va kampus NAT | High | Dasturlash (server tarmog'i ma'lum bo'lgach) |
+| H2 — kampus NAT: kod tayyor, universitet tashqi manzillari `RATE_LIMIT_SHARED_NETWORKS` ga yozilishi kerak | High | IT bo'limi (manzillar) + administrator |
 | H3 — hisobni o'chirish interfeysi, saqlash muddatlari | High | Egasi qarori + dasturlash |
 | H4 — xodimlar TOTP majburiy emas | High | Egasi qarori (sozlama) |
 | H5 — Gmail, Gemini, tashqi zaxira, healthchecks, Let's Encrypt real sinalmagan; to'liq tiklash ham shu yerda real serverda takrorlanishi kerak | High | Server tayyor bo'lgach |

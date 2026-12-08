@@ -1,8 +1,8 @@
 import { normalizeUsername, validateUsername } from "@pilla/shared";
 import type { NextRequest } from "next/server";
 import { connection } from "next/server";
-import { createRateLimiter, RATE_LIMITS, RateLimitUnavailableError, secondsUntilWindowEnds } from "@/lib/auth/rate-limit";
-import { clientIpFromHeaders } from "@/lib/auth/request";
+import { createRateLimiter, ipRule, RATE_LIMITS, RateLimitUnavailableError, secondsUntilWindowEnds } from "@/lib/auth/rate-limit";
+import { clientNetworkFromHeaders } from "@/lib/auth/request";
 import { logAuthError } from "@/lib/auth/result";
 import { EnvironmentError } from "@/lib/env";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -29,11 +29,12 @@ export async function GET(request: NextRequest): Promise<Response> {
 
   try {
     const admin = createSupabaseAdminClient();
-    const clientIp = clientIpFromHeaders(request.headers);
+    const { clientIp, ipLimitScale } = clientNetworkFromHeaders(request.headers);
     if (clientIp) {
-      const attempts = await createRateLimiter(admin).record(RATE_LIMITS.usernameCheckIp, clientIp);
-      if (attempts > RATE_LIMITS.usernameCheckIp.limit) {
-        const retryAfter = secondsUntilWindowEnds(RATE_LIMITS.usernameCheckIp);
+      const byIp = ipRule(RATE_LIMITS.usernameCheckIp, ipLimitScale);
+      const attempts = await createRateLimiter(admin).record(byIp, clientIp);
+      if (attempts > byIp.limit) {
+        const retryAfter = secondsUntilWindowEnds(byIp);
         return json({ error: { code: "RATE_LIMITED" } }, 429, { "Retry-After": String(retryAfter) });
       }
     }

@@ -23,7 +23,7 @@ import {
   type EmailRecoveryRequestField,
   requestEmailRecovery,
 } from "@/lib/auth/email-recovery";
-import { clientIpFromHeaders } from "@/lib/auth/request";
+import { clientNetworkFromHeaders } from "@/lib/auth/request";
 import type { AuthFailure } from "@/lib/auth/result";
 import { RECOVER_FIELDS, type RecoverField, recoverPassword } from "@/lib/auth/recover";
 import { type SignInField, signInWithUsername } from "@/lib/auth/sign-in";
@@ -88,7 +88,7 @@ export async function signupAction(previous: SignupState, formData: FormData): P
         {
           admin,
           limiter: createRateLimiter(admin),
-          clientIp: clientIpFromHeaders(await headers()),
+          ...clientNetworkFromHeaders(await headers()),
           mailer: createMailer(),
           compose: (kind, data) => composeSignupMail(locale, kind, data),
         },
@@ -101,7 +101,7 @@ export async function signupAction(previous: SignupState, formData: FormData): P
     if (intent === "verify") {
       const admin = createSupabaseAdminClient();
       const result = await verifySignupCode(
-        { admin, limiter: createRateLimiter(admin), clientIp: clientIpFromHeaders(await headers()) },
+        { admin, limiter: createRateLimiter(admin), ...clientNetworkFromHeaders(await headers()) },
         { email, code: formText(formData, "code") },
       );
       if (!result.ok) return { ...stateFromFailure(previous, result, {}), stage: "code", email };
@@ -132,7 +132,7 @@ async function submitRegistration(previous: SignupState, formData: FormData, loc
   );
   values.institutionId = choice;
 
-  const clientIp = clientIpFromHeaders(await headers());
+  const network = clientNetworkFromHeaders(await headers());
   const cookieStore = await cookies();
   const ticketCookie = signupTicketCookie();
   let username: string;
@@ -142,7 +142,7 @@ async function submitRegistration(previous: SignupState, formData: FormData, loc
     const ticket = verification ? (cookieStore.get(ticketCookie.name)?.value ?? "") : null;
     if (ticket === "") return { attempt: previous.attempt + 1, stage: "email", code: "EMAIL_NOT_VERIFIED", values: { email: raw.email } };
     const admin = createSupabaseAdminClient();
-    const result = await registerAccount({ admin, limiter: createRateLimiter(admin), clientIp }, raw, ticket);
+    const result = await registerAccount({ admin, limiter: createRateLimiter(admin), ...network }, raw, ticket);
     if (!result.ok) {
       if (result.code === "EMAIL_NOT_VERIFIED") {
         cookieStore.delete(ticketCookie.name);
@@ -161,7 +161,7 @@ async function submitRegistration(previous: SignupState, formData: FormData, loc
   try {
     const admin = createSupabaseAdminClient();
     const result = await signInWithUsername(
-      { session: createSupabaseServerClient(cookieStore), limiter: createRateLimiter(admin), clientIp },
+      { session: createSupabaseServerClient(cookieStore), limiter: createRateLimiter(admin), ...network },
       { username, password: raw.password },
     );
     signedIn = result.ok;
@@ -184,7 +184,7 @@ export async function signInAction(previous: FormState<SignInField>, formData: F
       {
         session: createSupabaseServerClient(cookieStore),
         limiter: createRateLimiter(admin),
-        clientIp: clientIpFromHeaders(await headers()),
+        ...clientNetworkFromHeaders(await headers()),
       },
       { username, password: formText(formData, "password") },
     );
@@ -204,7 +204,7 @@ export async function recoverAction(previous: FormState<RecoverField>, formData:
 
   try {
     const admin = createSupabaseAdminClient();
-    const result = await recoverPassword({ admin, limiter: createRateLimiter(admin), clientIp: clientIpFromHeaders(await headers()) }, raw);
+    const result = await recoverPassword({ admin, limiter: createRateLimiter(admin), ...clientNetworkFromHeaders(await headers()) }, raw);
     if (!result.ok) return stateFromFailure(previous, result, values);
   } catch (error) {
     return unavailable(previous, values, error);
@@ -227,7 +227,7 @@ export async function emailRecoveryRequestAction(
       {
         admin,
         limiter: createRateLimiter(admin),
-        clientIp: clientIpFromHeaders(await headers()),
+        ...clientNetworkFromHeaders(await headers()),
         mailer: ready ? createMailer() : null,
         siteUrl: ready ? (serverEnv().SITE_URL ?? null) : null,
         locale,
@@ -252,7 +252,7 @@ export async function emailRecoveryCompleteAction(
   const raw: Record<string, string> = Object.fromEntries(EMAIL_RECOVERY_COMPLETE_FIELDS.map((field) => [field, formText(formData, field)]));
   try {
     const admin = createSupabaseAdminClient();
-    const result = await completeEmailRecovery({ admin, limiter: createRateLimiter(admin), clientIp: clientIpFromHeaders(await headers()) }, raw);
+    const result = await completeEmailRecovery({ admin, limiter: createRateLimiter(admin), ...clientNetworkFromHeaders(await headers()) }, raw);
     if (!result.ok) return stateFromFailure(previous, result, {});
   } catch (error) {
     return unavailable(previous, {}, error);

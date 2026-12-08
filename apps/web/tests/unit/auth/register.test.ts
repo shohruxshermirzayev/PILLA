@@ -244,6 +244,15 @@ describe("ro'yxatdan o'tkazish", () => {
       expect(admin.calls).toEqual([]);
     });
 
+    it("umumiy tarmoq (universitet NAT): chegara ko'paytuvchi bilan", async () => {
+      const limiter = fakeLimiter();
+      limiter.set(RATE_LIMITS.registerIp, IP, RATE_LIMITS.registerIp.limit);
+      const deps = () => ({ admin: fakeAdminClient().client, limiter, clientIp: IP, ipLimitScale: 20 });
+      expect((await registerAccount(deps(), form())).ok).toBe(true);
+      limiter.set(RATE_LIMITS.registerIp, IP, RATE_LIMITS.registerIp.limit * 20);
+      expect(await registerAccount(deps(), form())).toMatchObject({ ok: false, code: "RATE_LIMITED" });
+    });
+
     it("chegaraning aynan o'zida (oxirgi ruxsat etilgan urinish) ro'yxatdan o'tish mumkin", async () => {
       const limiter = fakeLimiter();
       limiter.set(RATE_LIMITS.registerIp, IP, RATE_LIMITS.registerIp.limit - 1);
