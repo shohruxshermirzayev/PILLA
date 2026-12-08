@@ -527,7 +527,7 @@ test("Administrator: arizalar, foydalanuvchilar, moderatsiya, cheklar, audit", a
     await page.waitForTimeout(800);
     await page.mouse.wheel(0, 200);
   });
-  const reason = page.getByLabel(P.admin.reasonLabel);
+  const reason = page.getByLabel(P.admin.reasonLabel).filter({ visible: true });
   await narrator.say("a12", async () => {
     await point(page, reason);
     await reason.pressSequentially("Pul 4111 1111 1111 1111 kartadan kelgan", { delay: 40 });
@@ -546,14 +546,14 @@ test("Administrator: arizalar, foydalanuvchilar, moderatsiya, cheklar, audit", a
     await page.waitForTimeout(1500);
     await point(page, page.getByRole("heading", { name: P.admin.aiTitle }));
   });
-  const txn = page.getByLabel(P.admin.txnLabel);
+  const txn = page.getByLabel(P.admin.txnLabel).filter({ visible: true });
   await narrator.say("a15", async () => {
     if (!(await txn.inputValue())) await txn.fill("7781236666");
     await point(page, txn);
   });
   await narrator.say("a16", async () => {
     page.on("dialog", (confirm) => void confirm.accept());
-    await click(page, page.getByLabel(fill(P.admin.bankVerified, { amount })));
+    await click(page, page.getByLabel(fill(P.admin.bankVerified, { amount })).filter({ visible: true }));
     await page.waitForTimeout(1200);
     await click(page, page.getByRole("button", { name: P.admin.approve }));
     await expect(page.getByText(P.admin.decidedApproved)).toBeVisible();
