@@ -156,16 +156,18 @@ const overlay = () => {
     const box = document.createElement("div");
     box.id = "guide-caption";
     box.setAttribute("aria-hidden", "true");
+    box.popover = "manual";
     box.style.cssText =
-      "position:fixed;left:50%;bottom:22px;transform:translateX(-50%);max-width:1120px;width:max-content;z-index:2147483647;pointer-events:none;" +
+      "position:fixed;inset:auto;margin:0;border:0;overflow:visible;left:50%;bottom:22px;transform:translateX(-50%);max-width:1120px;width:max-content;z-index:2147483647;pointer-events:none;" +
       "background:rgba(10,12,16,.82);color:#fff;font:500 21px/1.38 system-ui,-apple-system,'Segoe UI',sans-serif;padding:10px 20px;border-radius:12px;text-align:center;";
     box.textContent = sessionStorage.getItem("guide-caption") ?? "";
     box.style.display = box.textContent ? "block" : "none";
     document.body.appendChild(box);
     const dot = document.createElement("div");
     dot.id = "guide-cursor";
+    dot.popover = "manual";
     dot.style.cssText =
-      "position:fixed;left:0;top:0;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;z-index:2147483647;pointer-events:none;" +
+      "position:fixed;inset:auto;padding:0;overflow:visible;left:0;top:0;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;z-index:2147483647;pointer-events:none;" +
       "background:rgba(255,196,0,.55);border:2px solid rgba(20,20,20,.75);transition:transform .12s;";
     const at = sessionStorage.getItem("guide-cursor");
     if (at) dot.style.translate = at;
@@ -177,6 +179,15 @@ const overlay = () => {
     }, true);
     document.addEventListener("mousedown", () => (dot.style.transform = "scale(.6)"), true);
     document.addEventListener("mouseup", () => (dot.style.transform = ""), true);
+    // Modal oyna (<dialog>) brauzerning yuqori qatlamida: subtitr va kursor ham u yerda, har ochilishda tepaga.
+    const raise = () => {
+      for (const node of [box, dot]) {
+        if (node.matches(":popover-open")) node.hidePopover();
+        node.showPopover();
+      }
+    };
+    raise();
+    new MutationObserver(raise).observe(document.body, { attributes: true, attributeFilter: ["open"], subtree: true });
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", draw);
   else draw();
