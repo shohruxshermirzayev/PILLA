@@ -108,6 +108,11 @@ services:
       SMTP_FROM: ${SMTP_FROM:-}
       CLAMAV_HOST: ${CLAMAV_HOST:-}
       CLAMAV_PORT: ${CLAMAV_PORT:-}
+      # Karta orqali to'lov rekvizitlari: faqat server .env dan (bo'sh — karta to'lovi o'chiq).
+      PAYMENT_CARD_NUMBER: ${PAYMENT_CARD_NUMBER:-}
+      PAYMENT_CARD_HOLDER: ${PAYMENT_CARD_HOLDER:-}
+      PAYMENT_ADMIN_PHONE: ${PAYMENT_ADMIN_PHONE:-}
+      PAYMENT_ADMIN_TELEGRAM: ${PAYMENT_ADMIN_TELEGRAM:-}
     networks: [internal, egress]
     mem_limit: 1536m
 

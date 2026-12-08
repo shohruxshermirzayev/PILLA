@@ -132,8 +132,8 @@ describe('L-2: karta orqali to‘lov va chek tekshiruvi', () => {
     as(adminId, () => db.query('select public.pj_card_receipt_reject($1, $2)', [receipt, reason]));
   const state = (userId: string, project: string) =>
     as(userId, () => db.query<{ s: Record<string, unknown> | null }>('select public.pj_card_payment_state($1) as s', [project]).then((r) => r[0]!.s));
-  const queue = (userId: string, status: string | null = null) =>
-    as(userId, () => db.query<Record<string, unknown>>('select * from public.pj_card_receipts_admin($1)', [status]));
+  const queue = (userId: string, status: string | null = null, receipt: string | null = null) =>
+    as(userId, () => db.query<Record<string, unknown>>('select * from public.pj_card_receipts_admin($1, $2)', [status, receipt]));
   const download = (userId: string, file: string) =>
     as(userId, () => db.query<{ object_path: string }>('select * from public.pj_file_for_download($1)', [file]).then((r) => r[0]!));
   const audit = (action: string) => db.query<{ n: number }>('select count(*)::int as n from public.audit_logs where action = $1', [action]).then((r) => r[0]!.n);
@@ -149,7 +149,10 @@ describe('L-2: karta orqali to‘lov va chek tekshiruvi', () => {
       const w = await world();
       const { project } = await publish(w);
       expect((await expectFailure(db, () => openOrder(w.buyer, project))).hint).toBe('provider');
+      const enabled = (userId: string) => as(userId, () => db.query<{ e: boolean }>('select public.pj_card_payments_enabled() as e').then((r) => r[0]!.e));
+      expect(await enabled(w.buyer)).toBe(false);
       await cardMode(true);
+      expect(await enabled(w.buyer)).toBe(true);
       const viaOld = await expectFailure(db, () => as(w.buyer, () => db.query("select * from public.pj_create_order($1, 'card', $2)", [project, key()])));
       expect(viaOld.hint).toBe('provider');
     });
@@ -228,6 +231,8 @@ describe('L-2: karta orqali to‘lov va chek tekshiruvi', () => {
           [unreadable.id, 'unreadable', ['unreadable']],
         ]),
       );
+      expect((await queue(w.admin, null, wrong.id)).map((r) => r.id)).toEqual([wrong.id]);
+      expect(await queue(w.admin, 'approved')).toEqual([]);
       expect(rows.find((r) => r.id === wrong.id)).toMatchObject({ user_name: 'Elyor Xaridorov', expected_amount_uzs: 10000, ai_amount_uzs: 1000, ai_txn_id: 'TXN-100200300' });
       expect(await notes(w.admin).then((n) => n.map((x) => x.metadata.verdict))).toEqual(['suspicious', 'unreadable']);
     });

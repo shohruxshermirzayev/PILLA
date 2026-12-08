@@ -261,3 +261,29 @@ def test_order_created_with_small_clock_skew_is_tolerated() -> None:
     early = UZ_OK.replace("08.12.2026 14:12", "08.12.2026 12:00")
     assert "date_before_order" in analyze(early, order_created_at=ORDER_AT)["flags"]
     assert NOW - ORDER_AT == timedelta(minutes=30)
+
+
+def _jpeg(*segments: bytes) -> bytes:
+    return b"\xff\xd8" + b"".join(segments) + b"\xff\xd9"
+
+
+def _sof(width: int, height: int) -> bytes:
+    return (
+        b"\xff\xc0\x00\x11\x08" + height.to_bytes(2, "big") + width.to_bytes(2, "big") + b"\x03" + b"\x00" * 9
+    )
+
+
+def test_image_guard_fails_closed() -> None:
+    app0 = b"\xff\xe0\x00\x10" + b"JFIF\x00" + b"\x00" * 9
+    # Oddiy JPEG: o'lcham o'qiladi.
+    assert image_too_large(_jpeg(app0, _sof(1080, 2400)), "image/jpeg") is False
+    assert image_too_large(_jpeg(app0, _sof(20000, 20000)), "image/jpeg") is True
+    # 0xFF to'ldiruvchi baytlar va mustaqil markerlar (RST) — libjpeg kabi o'tkazib yuboriladi.
+    assert (
+        image_too_large(_jpeg(app0, b"\xff\xff\xff", b"\xff\xd0", _sof(20000, 20000)), "image/jpeg") is True
+    )
+    # SOF topilmadi yoki sarlavha buzuq — katta deb hisoblanadi (OCR ishlamaydi).
+    assert image_too_large(_jpeg(app0), "image/jpeg") is True
+    assert image_too_large(b"\xff\xd8\xff\xe0\x00", "image/jpeg") is True
+    assert image_too_large(b"\x89PNG\r\n\x1a\n" + b"\x00" * 20, "image/png") is True
+    assert image_too_large(b"%PDF-1.7", "image/gif") is True
