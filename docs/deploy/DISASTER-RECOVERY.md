@@ -4,9 +4,10 @@
   har qadam buyruq bilan yozilgan.
 * **Bog'liq hujjatlar:** zaxirani sozlash — [BACKUP.md](BACKUP.md); serverni noldan o'rnatish —
   [DEPLOY-RUNBOOK.md](DEPLOY-RUNBOOK.md); xodimlar TOTP — [ADMIN-MFA.md](ADMIN-MFA.md).
-* **Sinalgan:** 2026-12-08, lokal Docker (colima) da `infra/production/compose.yml` bilan — bo'sh to'plamdan zaxira
-  olindi va ikkinchi, butunlay bo'sh to'plamga shu hujjatdagi buyruqlar bilan tiklandi (8-bo'lim). Haqiqiy serverda va
-  haqiqiy tashqi saqlash joyida hali sinalmagan.
+* **Sinalgan:** 2026-12-08, lokal Docker (colima) da `infra/production/compose.yml` bilan: yangi to'plamdan `backup`
+  xizmati bilan zaxira olindi, manba to'plam volume'lari bilan o'chirildi va ikkinchi, butunlay bo'sh to'plamga shu
+  hujjatdagi buyruqlar bilan tiklandi (natija — 8-bo'lim oxirida). Haqiqiy serverda va haqiqiy tashqi saqlash joyida
+  (S3/SFTP) hali sinalmagan.
 
 Barcha buyruqlar serverda, `/opt/pilla` papkasida bajariladi:
 
@@ -144,9 +145,23 @@ dc logs web | grep deploy_check               # [error] bo'lmasligi kerak
 6. Vaqtinchalik fayllarni o'chiring: `shred -u /root/dr/identity.txt && rm -rf /root/dr`.
 7. Yozib qo'ying: qaysi arxiv, qancha ma'lumot yo'qoldi (zaxira vaqtidan nosozlikkacha), tiklash qancha davom etdi.
 
-**2026-12-08 lokal sinov natijasi** (bo'sh to'plam → zaxira → ikkinchi bo'sh to'plamga tiklash, shu hujjat
-buyruqlari): 90 jadvalda qatorlar soni va har jadval mazmunining nazorat yig'indisi (md5) bir xil, Storage'dagi har
-bir fayl SHA256 bo'yicha bir xil, Admin eski paroli bilan kirdi. Natijalar — PRE-PRODUCTION-AUDIT-2026-12-08.md.
+**2026-12-08 lokal sinov natijasi** (C1 tuzatilgan `backup` tasviri, toza `--no-cache` yig'ilgan; shu hujjat
+buyruqlari; 19/19 tekshiruv o'tdi):
+
+* Manba: 57 migratsiya, Admin + Admin nomidan 4 hisob, 10 bucket'ga 20 fayl. `backup` xizmati **yangi** `backup-work`
+  volume bilan, qo'lda huquq bermasdan: `PILLA zaxira OK … 90 jadval / 85 qator, storage 20 fayl`; volume egasi
+  `backup:backup`. Ikkinchi zaxira ham OK.
+* Manba to'plam volume'lari bilan o'chirildi — faqat tashqi nusxa qoldi.
+* Tiklash: SHA256SUMS 3/3 OK; `pg_restore` — faqat 14 ta kutilgan `extensions` xatosi; `rows.tsv` 90 jadval, farq 0.
+* Yaxlitlik: 95 jadval (`public` va `private` dagi 90 ta, `auth.users`, `auth.identities`, `storage.objects`,
+  `storage.buckets`, `supabase_migrations.schema_migrations`) — qatorlar soni va mazmunining md5 yig'indisi zaxiradan
+  oldingi holat bilan bir xil; xizmatlar ishga tushgandan keyin ham `public`/`private` o'zgarmadi.
+* Fayllar: volume'dagi 20 fayl SHA256 bo'yicha bir xil; 20 faylning hammasi Storage API orqali yuklab olindi va
+  yuklangan asl nusxa bilan SHA256 mos.
+* `db` ko'tarishdan `dc up -d --wait` gacha 36 s; `/api/health` 200 (Caddy orqali), `deploy_check` xatosiz; Admin eski
+  paroli bilan brauzerda kirdi va 4 hisobni ro'yxatda ko'rdi; tiklangan to'plamda yangi zaxira OK.
+
+Batafsil — PRE-PRODUCTION-AUDIT-2026-12-08.md, 11-bo'lim.
 
 ## 9. Favqulodda vaziyatlar
 
@@ -162,7 +177,10 @@ bir fayl SHA256 bo'yicha bir xil, Admin eski paroli bilan kirdi. Natijalar — P
 ## 10. Ma'lum cheklovlar
 
 * Kunlik zaxira: RPO 24 soat. Soatlik RPO uchun WAL arxivi kerak — hozir yo'q.
-* Tiklash vaqti (RTO) hajmga bog'liq: lokal sinovda bo'sh baza bilan bir necha daqiqa; real hajm bilan staging'da
-  o'lchash kerak.
+* Tiklash vaqti (RTO) hajmga bog'liq: lokal sinovda kichik baza (2,9 MB arxiv) bilan baza va xizmatlar 36 s, arxivni
+  olish va ochish bilan birga bir necha daqiqa. Real hajm bilan staging'da o'lchash kerak.
+* `server-backup.sh` da `pg_dump -Fc --no-owner` yozilgan, lekin custom formatda `--no-owner` e'tiborsiz qoldiriladi
+  (PostgreSQL hujjati: arxiv formatlarida bu parametr faqat `pg_restore` da ishlaydi) — egalar dump'da saqlanadi va
+  7.1 shunga tayanadi. Shuning uchun 7.1 da `--no-owner` ishlatilmaydi.
 * Zaxira ichida o'chirilgan foydalanuvchi ma'lumotlari 12 oygacha qoladi (saqlash siyosati) — huquqiy jihati
   `docs/legal/README.md`.

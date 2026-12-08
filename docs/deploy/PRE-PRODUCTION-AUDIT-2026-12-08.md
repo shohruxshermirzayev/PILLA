@@ -7,8 +7,12 @@
 * **Qayerda:** lokal Mac (Apple Silicon), Docker/colima VM (4 vCPU, 8 GB). **Universitet serveri yo'q** — serverga
   moslik tasdiqlanmagan. Yuklama raqamlari lokal o'lchov, server o'lchovi emas.
 * **O'zgartirilmagan:** production, `main`/`develop`, asosiy lokal baza (faqat o'qish; statistika funksiyasi
-  `BEGIN … ROLLBACK` ichida chaqirildi). Kod o'zgartirilmagan. Sinovlar alohida iso stekida va bir martalik
-  `pilla-audit` / `pilla-dr` Docker to'plamlarida o'tkazildi va ular o'chirildi.
+  `BEGIN … ROLLBACK` ichida chaqirildi). Audit paytida kod o'zgartirilmagan. Sinovlar alohida iso stekida va bir
+  martalik `pilla-audit` / `pilla-dr` Docker to'plamlarida o'tkazildi va ular o'chirildi.
+* **Audit'dan keyin (egasi ruxsati bilan, `feat/production-readiness`):** faqat C1 tuzatildi
+  (`infra/backup/Dockerfile`, CI regressiya testi `tools/ci/production-stack-smoke.sh`) va H1 qo'llanmasi yozildi
+  (`docs/deploy/DISASTER-RECOVERY.md`). Qayta sinov — bir martalik `pilla-c1src` / `pilla-c1dst` to'plamlarida,
+  keyin o'chirildi. Boshqa modullar, `main`/`develop`/`preview`, production va real zaxiralar o'zgartirilmagan.
 
 Belgilar: ✅ tekshirildi va ishladi · ❌ tekshirildi, muammo bor · ⚠️ qisman · ⛔ tekshirib bo'lmadi (sabab yozilgan).
 
@@ -155,19 +159,39 @@ to'lovlar alohida `/projects/payments` va `/projects/stats` sahifalarida.
 
 Lokal production to'plamida (`infra/production/compose.yml`, `86d47fd` obrazlari) sinaldi:
 
-* ❌ (**Critical**) **`backup` xizmati yangi o'rnatishda ishlamaydi:** `mktemp: … /work/out/.work-XXXXXX: Permission
-  denied`. Sabab: obraz `backup` (uid 10001) bilan ishlaydi, `/work/out` obrazda yo'q, Docker yaratgan nomli volume
-  `root:root`. CI bu xizmatni ishga tushirmaydi, kechagi sinov boshqa ulanish bilan bo'lgan. Tuzatish:
-  `infra/backup/Dockerfile` da `USER` dan oldin `mkdir -p /work/out && chown backup:backup /work/out`.
-* ✅ Volume egaligi qo'lda berilgach: zaxira OK (age bilan shifrlangan, `age-encryption.org/v1`), 90 jadval, Storage
-  1 fayl, rclone orqali «tashqi» papkaga.
-* ✅ Deshifrlash (`restore-archive.sh`): SHA256 3/3 OK.
-* ✅ **To'liq falokatdan tiklash** — yangi, bo'sh to'plamga: `pg_restore --clean --if-exists` (egalik saqlangan),
-  90/90 jadvalda qatorlar soni mos; Storage arxivi yangi volume'ga; barcha xizmatlar sog'lom; Storage'dan olingan fayl
-  SHA256 asl bilan bir xil; Admin eski paroli bilan brauzerda kirdi.
-* ❌ (High) To'liq tiklash tartibi **hujjatda yo'q** (faqat vaqtinchalik bazaga drill). Muhim: `--no-owner` bilan
-  tiklansa Auth xizmati ishga tushmaydi (sinovda ko'rildi); 14 ta `extensions` xatosi zararsiz; `.env.production`
-  sirlari zaxiraga kirmaydi — alohida saqlanishi kerak.
+* ✅ (**C1 — tuzatildi**, avval Critical) **`backup` xizmati yangi o'rnatishda ishlamas edi:** `mktemp: …
+  /work/out/.work-XXXXXX: Permission denied`. Sabab: obraz `backup` (uid 10001) bilan ishlaydi, `/work/out` obrazda
+  yo'q edi, Docker yaratgan nomli volume `root:root` bo'lardi. **Tuzatish:** `infra/backup/Dockerfile` da `USER` dan
+  oldin `mkdir -p /work/out && chown -R backup:backup /work` — Docker yangi volume'ga papka egaligini ko'chiradi.
+  **Regressiya testi:** `tools/ci/production-stack-smoke.sh` endi haqiqiy `backup` xizmatini compose'dagi yangi
+  volume bilan ishga tushiradi (CI `production-stack` ishi). Dalil (2026-12-08):
+  * tasvir toza yig'ildi (`--no-cache`; colima DNS beqarorligi sababli faqat apk CDN manzili `--add-host` bilan
+    berildi, tasvir tarkibiga ta'sir qilmaydi; bazaviy `alpine:3.22` lokal nusxa, 2026-11-05);
+  * tasvirda `/work` va `/work/out` — `backup:backup 755`; yangi bo'sh volume → `backup:backup`, yozish OK;
+    taqqoslash: papkasiz tasvirda yangi volume `root:root`, yozish «Permission denied» (xato qayta tasdiqlandi);
+  * smoke sinovi (lokal): `PILLA zaxira OK … 90 jadval`, «OK: ishchi to'plam sinovi o'tdi».
+* ✅ **Yangi, bo'sh muhitda zaxira → falokat → to'liq tiklash** (C1 tuzatilgan tasvir, vaqtinchalik chown'siz,
+  DISASTER-RECOVERY.md buyruqlari; 19/19 tekshiruv o'tdi):
+  * manba to'plam: 57/57 migratsiya; `bootstrap_admin` + Admin nomidan `admin_create_account` bilan 4 hisob (talaba,
+    talaba, ekspert, texnik admin); 10 bucket'ning har biriga 2 tadan, jami 20 fayl;
+  * `backup` xizmati: `PILLA zaxira OK: … 2 881 841 bayt, 90 jadval / 85 qator, storage 20 fayl`; `backup-work`
+    volume egasi `backup:backup`; ikkinchi zaxira (mavjud volume) ham OK;
+  * manba to'plam **volume'lari bilan o'chirildi**, faqat tashqi nusxa (rclone `local` — alohida volume) qoldi;
+  * ikkinchi bo'sh to'plam: rclone orqali olish, `restore-archive.sh` — SHA256 3/3 OK; `pg_restore --clean
+    --if-exists` — faqat 14 ta kutilgan `extensions` xatosi; `rows.tsv` 90/90 jadval mos;
+  * **yaxlitlik:** 95 jadval — `public`+`private` 90 ta va `auth.users`, `auth.identities`, `storage.objects`,
+    `storage.buckets`, `supabase_migrations.schema_migrations` — har birida qatorlar soni **va** butun mazmunning md5
+    yig'indisi zaxiradan oldingi holat bilan bir xil; barcha xizmatlar ishga tushgach ham `public`/`private` o'zgarmadi;
+  * **fayllar:** Storage volume'dagi 20 fayl SHA256 bo'yicha bir xil; 20/20 fayl Storage API orqali yuklab olindi,
+    SHA256 yuklangan asl fayl bilan mos (metama'lumot ham tiklangan);
+  * `db` dan `up -d --wait` gacha 36 s; `/api/health` 200 (Caddy orqali), `deploy_check` xatosiz; **Admin eski paroli
+    bilan brauzerda kirdi**, 4 hisob ro'yxatda, konsol xatosi yo'q; tiklangan to'plamda yangi zaxira OK;
+  * sinov to'plamlari, volume'lar, vaqtinchalik sirlar va age kaliti sinovdan keyin o'chirildi.
+* ✅ (**H1 — hujjatlashtirildi**, avval High) To'liq tiklash qo'llanmasi: `docs/deploy/DISASTER-RECOVERY.md` —
+  nima zaxiralanadi/zaxiralanmaydi (`.env.production` va age yopiq kaliti alohida, ikki joyda), zaxira olish, saqlash,
+  qaysi holatda qaysi yo'l, tayyorgarlik, arxivni olish va ochish, baza/fayllar/xizmatlarni tiklash (`--no-owner`
+  ishlatilmaydi — aks holda Auth ishga tushmaydi), tekshirish ro'yxati, favqulodda vaziyatlar (buzib kirish → barcha
+  sirlarni almashtirish), cheklovlar. BACKUP.md dan havola. Qo'llanma yuqoridagi sinovda buyruqma-buyruq tekshirildi.
 * ✅ Ogohlantirish skripti testi 3/3, zaxira saqlash muddati testi OK (Linux konteynerida).
 * ⛔ Haqiqiy tashqi provayder (S3/SFTP), healthchecks signal, systemd taymerlari — server yo'q.
 * ⚠️ (Medium) Disk, CPU, xotira uchun avtomatik ogohlantirish yo'q (MONITORING.md: `df -h` qo'lda); Sentry yo'q.
@@ -235,11 +259,11 @@ jadval tasdiqlanmaydi; serverda k6/oha bilan o'lchash kerak. CAPACITY-2000.md ch
 
 | # | Daraja | Topilma | Dalil |
 |---|---|---|---|
-| C1 | Critical | Backup xizmati yangi serverda ishlamaydi (volume huquqi) | 11-bo'lim, qayta takrorlandi |
+| C1 | ~~Critical~~ **Tuzatildi** | Backup xizmati yangi serverda ishlamas edi (volume huquqi) — Dockerfile tuzatildi, CI regressiya testi, yangi muhitda zaxira→tiklash 19/19 | 11-bo'lim |
 | C2 | Critical | Universitet serveri, domen, HTTPS, DNS yo'q — joylash va moslik tekshirilmagan | — |
 | C3 | Critical | Pedagogik kontent tasdiqlanmagan: P xarita/rubrika (dars e'lon qilinmaydi), A rubrika, L-1 faqat DEMO | 2-bo'lim, baza so'rovi |
 | C4 | Critical | Maxfiylik siyosati va Shartlar loyiha; yurist xulosasi yo'q | `docs/legal/README.md` |
-| H1 | High | To'liq falokatdan tiklash tartibi hujjatda yo'q (`--no-owner` bilan Auth buziladi; `.env` zaxirada yo'q) | 11-bo'lim |
+| H1 | ~~High~~ **Hal qilindi (lokal)** | To'liq tiklash qo'llanmasi yozildi va lokal sinovda tekshirildi; haqiqiy server va tashqi provayderda sinov H5 ga kiradi | DISASTER-RECOVERY.md |
 | H2 | High | IP bo'yicha ro'yxat/kirish chegaralari kampus NAT/proksi bilan to'qnashishi mumkin | `rate-limit.ts` |
 | H3 | High | Hisobni o'chirish/anonimlashtirish interfeysi yo'q, saqlash muddatlari belgilanmagan | 10-bo'lim |
 | H4 | High | Xodimlar TOTP'i majburiy emas (standart) | `staff_mfa_required` |
@@ -259,3 +283,23 @@ jadval tasdiqlanmaydi; serverda k6/oha bilan o'lchash kerak. CAPACITY-2000.md ch
 | L1 | Low | Taqiqlangan sahifalar 404 o'rniga 200 (mazmun «topilmadi») | 3-bo'lim |
 | L2 | Low | Analitika eksporti `format` xatosida auth'dan oldin 400 | `export/route.ts` |
 | L3 | Low | uz-Cyrl: «Эмаил» transliteratsiyasi | `uz-Cyrl.json` |
+
+## 17. Yangilangan baho (C1 tuzatilgandan va H1 hujjatlashtirilgandan keyin)
+
+**NO-GO** — production'ga chiqarish hali mumkin emas. C1 va H1 yopildi, lekin quyidagilar ochiq:
+
+| Qolgan | Daraja | Kim hal qiladi |
+|---|---|---|
+| C2 — server, domen, DNS, HTTPS yo'q | Critical | Egasi / universitet IT bo'limi |
+| C3 — pedagogik kontent tasdiqlanmagan (P, A rubrikalari, L-1 DEMO) | Critical | Egasi va ekspertlar |
+| C4 — maxfiylik siyosati va shartlar loyiha, yurist xulosasi yo'q | Critical | Egasi va yurist |
+| H2 — IP chegaralari va kampus NAT | High | Dasturlash (server tarmog'i ma'lum bo'lgach) |
+| H3 — hisobni o'chirish interfeysi, saqlash muddatlari | High | Egasi qarori + dasturlash |
+| H4 — xodimlar TOTP majburiy emas | High | Egasi qarori (sozlama) |
+| H5 — Gmail, Gemini, tashqi zaxira, healthchecks, Let's Encrypt real sinalmagan; to'liq tiklash ham shu yerda real serverda takrorlanishi kerak | High | Server tayyor bo'lgach |
+| H6 — server yuklamasi o'lchanmagan | High | Server tayyor bo'lgach |
+| H7 — Gemini Free kvotasi | High | Egasi qarori |
+| H8 — kod `main` da yo'q | High | Egasi qarori |
+
+GO uchun minimal shart: C2–C4 yopilgan, H5 va H6 haqiqiy serverda bajarilgan (to'liq tiklash sinovi
+DISASTER-RECOVERY.md bo'yicha), H2, H4, H7 va H8 bo'yicha egasining qarori yozilgan.
