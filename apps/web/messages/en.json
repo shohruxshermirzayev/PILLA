@@ -110,6 +110,12 @@
     "description": "The page you are looking for does not exist or has been moved.",
     "back": "Back to the home page"
   },
+  "ErrorPage": {
+    "title": "This page could not be opened",
+    "description": "The server or database is not responding right now. Please try again in a moment.",
+    "retry": "Try again",
+    "home": "Back to home"
+  },
   "Auth": {
     "register": {
       "metaTitle": "Register",
@@ -650,7 +656,13 @@
       },
       "markTest": "Mark as test account",
       "unmarkTest": "Remove test mark",
-      "testBadge": "Test account — excluded from statistics"
+      "testBadge": "Test account — excluded from statistics",
+      "anonymize": {
+        "open": "Delete account",
+        "warning": "Irreversible: name, phone, email and study data are erased, roles and sessions are revoked, sign-in is disabled, private videos are deleted. The audit trail remains. Files in other sections (lessons, portfolio, chat) are kept until the retention rules are approved.",
+        "confirmLabel": "Type the username to confirm: {username}",
+        "submit": "Delete account permanently"
+      }
     },
     "statuses": {
       "pending": "Under review",
@@ -667,7 +679,9 @@
       "ownAccount": "This cannot be done to your own account.",
       "lastAdmin": "At least one active administrator must remain.",
       "failed": "The action failed. Try again.",
-      "assignmentFailed": "Couldn't assign: the user isn't an active expert, or this assignment already exists."
+      "assignmentFailed": "Couldn't assign: the user isn't an active expert, or this assignment already exists.",
+      "confirmMismatch": "Type the username exactly to confirm.",
+      "cleanupFailed": "The profile was anonymized, but cleaning up the sign-in account or videos did not finish. Press the button again."
     },
     "overview": {
       "title": "Statistics and analytics",
