@@ -49,6 +49,11 @@ Savol bo'lsa — oynadagi Administrator telefoni yoki Telegram manzili.
      «Bank ilovasida … mustaqil tekshirdim» belgisini qo'ying. Belgisiz tasdiqlanmaydi. Bitta tranzaksiya faqat bitta
      to'lov uchun; o'z to'lovingizni o'zingiz tasdiqlay olmaysiz.
    - **Rad etish** — foydalanuvchi ko'radigan sababni yozing (3–500 belgi). Foydalanuvchi qayta yuborishi mumkin.
+     Sababga **shaxsiy ma'lumot yozmang**: ism-familiya, karta yoki telefon raqami, email, @foydalanuvchi nomi (tizim
+     karta/telefon/email/@nomni qabul qilmaydi). Yaxshi misol: «Chekdagi summa 1 000 so'm, buyurtma 10 000 so'm» yoki
+     «Chek o'qilmaydi — aniqroq skrinshot yuboring». Tranzaksiya raqamini yozish mumkin.
+   - **Bekor qilindi** holati — foydalanuvchi hisobini o'chirgan; bunday chek bo'yicha qaror qilinmaydi, fayli avtomatik
+     o'chadi.
 
    ![To'g'ri chek: shubhali belgi yo'q, tasdiqlash](images/admin-receipt-ok.jpg)
 

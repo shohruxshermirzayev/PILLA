@@ -40,7 +40,7 @@ describe.skipIf(!config)("cheklarni o'chirish: haqiqiy Supabase Storage bilan", 
   const othersDue = () =>
     database
       .query<{ n: number }>(
-        "select count(*)::int as n from public.pj_card_receipts where status in ('approved','rejected') and purged_at is null and reviewed_at <= now() - private.pj_card_receipt_retention() and not (id = any($1::uuid[]))",
+        "select count(*)::int as n from public.pj_card_receipts r where private.pj_card_receipt_purgeable(r) and not (r.id = any($1::uuid[]))",
         [receipts.map((r) => r.id)],
       )
       .then((result) => result.rows[0]!.n);
@@ -58,6 +58,16 @@ describe.skipIf(!config)("cheklarni o'chirish: haqiqiy Supabase Storage bilan", 
     return id;
   }
 
+  const upload = async (path: string) => {
+    const response = await fetch(storageUrl(path), {
+      method: "POST",
+      headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "image/png", "x-upsert": "false" },
+      body: PNG,
+    });
+    expect(response.status).toBe(200);
+  };
+  let context: { admin: string; project: string };
+
   beforeAll(async () => {
     database = new pg.Client({ connectionString: process.env.SUPABASE_DB_URL });
     await database.connect();
@@ -74,12 +84,7 @@ describe.skipIf(!config)("cheklarni o'chirish: haqiqiy Supabase Storage bilan", 
     // Uchta chek: ikkitasi qarordan 181 va 400 kun o'tgan, bittasi 10 kunlik (o'chmasligi kerak).
     for (const age of ["181 days", "400 days", "10 days"]) {
       const path = `${buyer}/${order}/${randomUUID()}.png`;
-      const upload = await fetch(storageUrl(path), {
-        method: "POST",
-        headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "image/png", "x-upsert": "false" },
-        body: PNG,
-      });
-      expect(upload.status).toBe(200);
+      await upload(path);
       const inserted = await database.query<{ id: string }>(
         `insert into public.pj_card_receipts (order_id, user_id, project_id, object_path, sha256, mime_type, size_bytes, status, reject_reason,
            reviewed_by, reviewed_at)
@@ -88,6 +93,7 @@ describe.skipIf(!config)("cheklarni o'chirish: haqiqiy Supabase Storage bilan", 
       );
       receipts.push({ id: inserted.rows[0]!.id, path, old: age !== "10 days" });
     }
+    context = { admin, project };
     if ((await othersDue()) > 0) throw new Error("Bazada boshqa muddati o'tgan chek bor: bu test faqat toza sinov bazasida ishlaydi");
   });
 
@@ -127,6 +133,49 @@ describe.skipIf(!config)("cheklarni o'chirish: haqiqiy Supabase Storage bilan", 
   it("qayta ishga tushirish hech narsa o'zgartirmaydi; maxfiy bo'lmagan kalit bilan ishlamaydi", async () => {
     expect(await purgeReceipts({ url: api.url, key })).toEqual({ due: 0, deleted: 0, marked: 0, failed: 0, batches: 0 });
     await expect(purgeReceipts({ url: api.url, key: api.publicKey })).rejects.toMatchObject({ code: expect.stringMatching(/^rpc_http_4\d\d$/) });
+    expect(await exists(receipts.find((r) => !r.old)!.path)).toBe(true);
+  });
+
+  it("hisob anonimlashtirilsa: tekshiruvdagi chek bekor qilinadi va yangi cheklar fayllari ham darhol o'chadi", async () => {
+    const buyer = await account("anon", "Anonim");
+    const order = (
+      await database.query<{ id: string }>(
+        "insert into public.pj_orders (user_id, project_id, amount_uzs, provider, is_test, idempotency_key) values ($1, $2, 10000, 'card', false, $3) returning id",
+        [buyer, context.project, randomUUID().replaceAll("-", "")],
+      )
+    ).rows[0]!.id;
+    const own: { id: string; path: string }[] = [];
+    for (const status of ["rejected", "admin_review"] as const) {
+      const path = `${buyer}/${order}/${randomUUID()}.png`;
+      await upload(path);
+      const decided = status === "rejected";
+      const inserted = await database.query<{ id: string }>(
+        `insert into public.pj_card_receipts (order_id, user_id, project_id, object_path, sha256, mime_type, size_bytes, status, reject_reason,
+           reviewed_by, reviewed_at)
+         values ($1, $2, $3, $4, $5, 'image/png', $6, $7, $8, $9, case when $10 then now() - interval '5 days' end) returning id`,
+        [order, buyer, context.project, path, randomBytes(32).toString("hex"), PNG.length, status, decided ? "Summa mos emas." : null, decided ? context.admin : null, decided],
+      );
+      own.push({ id: inserted.rows[0]!.id, path });
+    }
+    expect(await purgeReceipts({ url: api.url, key })).toEqual({ due: 0, deleted: 0, marked: 0, failed: 0, batches: 0 });
+
+    // Anonimlashtirish — ishchi serverdagi yo'l: service_role bilan REST orqali.
+    const anonymized = await fetch(`${api.url}/rest/v1/rpc/anonymize_profile`, {
+      method: "POST",
+      headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_user_id: buyer }),
+    });
+    expect(anonymized.status).toBeLessThan(300);
+    await anonymized.body?.cancel();
+    const states = await database.query<{ id: string; status: string }>("select id, status from public.pj_card_receipts where id = any($1::uuid[])", [own.map((r) => r.id)]);
+    expect(Object.fromEntries(states.rows.map((r) => [r.id, r.status]))).toEqual({ [own[0]!.id]: "rejected", [own[1]!.id]: "cancelled" });
+
+    expect(await purgeReceipts({ url: api.url, key })).toEqual({ due: 2, deleted: 2, marked: 2, failed: 0, batches: 1 });
+    for (const receipt of own) {
+      expect(await exists(receipt.path)).toBe(false);
+      expect((await row(receipt.id)).purged_at).not.toBeNull();
+    }
+    // Boshqa foydalanuvchining 10 kunlik cheki tegilmagan.
     expect(await exists(receipts.find((r) => !r.old)!.path)).toBe(true);
   });
 });

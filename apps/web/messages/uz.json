@@ -3819,7 +3819,7 @@
       "linguistics_essay_accepted": "Yozma ishingiz qabul qilindi.",
       "linguistics_essay_returned": "Yozma ishingiz izoh bilan qaytarildi. Izohni oʻqib, qayta yozing.",
       "other": "Sizga taalluqli yangi oʻzgarish bor.",
-      "payments_receipt_submitted": "Yangi toʻlov cheki: {user} — «{project}», {amount} soʻm. AI xulosasi: {verdict}. AI xato qilishi mumkin — pulni bankda tekshiring.",
+      "payments_receipt_submitted": "Yangi toʻlov cheki: «{project}», {amount} soʻm. AI xulosasi: {verdict}. AI xato qilishi mumkin — pulni bankda tekshiring.",
       "payments_receipt_approved": "«{project}» uchun toʻlovingiz tasdiqlandi — fayllarni yuklab olishingiz mumkin.",
       "payments_receipt_rejected": "«{project}» uchun toʻlov cheki rad etildi. Sababini koʻring va toʻgʻri chekni qayta yuboring."
     },
@@ -4058,14 +4058,16 @@
       "ai_review": "AI dastlabki tekshiruvida",
       "admin_review": "Administrator tekshiruvida",
       "approved": "Tasdiqlandi",
-      "rejected": "Rad etildi"
+      "rejected": "Rad etildi",
+      "cancelled": "Bekor qilindi"
     },
     "stageHints": {
       "pending": "Buyurtma ochiq, chek hali yuborilmagan.",
       "ai_review": "Chek qabul qilindi, AI Mentor dastlabki tekshirmoqda.",
       "admin_review": "Administrator toʻlovni bankda tekshirmoqda. Natija haqida bildirishnoma olasiz.",
       "approved": "Toʻlov tasdiqlandi — fayllarni yuklab olishingiz mumkin.",
-      "rejected": "Chek rad etildi. Sababini oʻqing va toʻgʻri chekni qayta yuboring."
+      "rejected": "Chek rad etildi. Sababini oʻqing va toʻgʻri chekni qayta yuboring.",
+      "cancelled": "Hisob oʻchirilgani uchun chek bekor qilindi."
     },
     "errors": {
       "type": "Faqat JPG, PNG yoki PDF fayl yuklang.",
@@ -4160,7 +4162,7 @@
       "approveConfirm": "Toʻlovni tasdiqlaysizmi? Foydalanuvchiga yuklab olish ochiladi.",
       "rejectTitle": "Rad etish",
       "reasonLabel": "Rad etish sababi",
-      "reasonHint": "Foydalanuvchi shu matnni koʻradi va toʻgʻri chekni qayta yuboradi (3–500 belgi).",
+      "reasonHint": "Foydalanuvchi shu matnni koʻradi va toʻgʻri chekni qayta yuboradi (3–500 belgi). Shaxsiy maʼlumot yozmang: ism-familiya, karta yoki telefon raqami, email.",
       "reject": "Chekni rad etish",
       "rejecting": "Rad etilmoqda…",
       "decidedTitle": "Qaror qabul qilingan",
@@ -4171,6 +4173,7 @@
         "txn": "Tranzaksiya raqamini kiriting (3–100 belgi: harf, raqam, - _ . :).",
         "bankVerified": "Avval bank ilovasida mustaqil tekshirganingizni belgilang.",
         "reason": "Rad etish sababini yozing (3–500 belgi).",
+        "reasonPersonal": "Sababda shaxsiy maʼlumot bor (karta yoki telefon raqami, email, @foydalanuvchi). Uni olib tashlang — sabab foydalanuvchiga koʻrinadi va saqlanadi.",
         "status": "Bu chek boʻyicha qaror allaqachon qabul qilingan yoki buyurtma yopilgan.",
         "reused": "Bu tranzaksiya raqami boshqa toʻlovda ishlatilgan. Bir toʻlov ikki marta qabul qilinmaydi.",
         "own": "Oʻz toʻlovingizni oʻzingiz tasdiqlay olmaysiz — boshqa Administrator tekshiradi.",

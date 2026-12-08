@@ -6,6 +6,7 @@ import { getPathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { EnvironmentError } from "@/lib/env";
 import { allowProjectsRequest, PROJECT_LIMITS, sessionSubject } from "@/lib/projects/rate-limit";
+import { hasPersonalData } from "@/lib/payments/card-shared";
 import { isUuid } from "@/lib/projects/shared";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -14,7 +15,7 @@ import { getSupabaseServerClient } from "@/lib/supabase/server";
  * ishlatilmagani va summa — bazada tekshiriladi (`pj_card_receipt_approve` / `pj_card_receipt_reject`); ikkalasi audit
  * jurnaliga yoziladi va foydalanuvchiga bildirishnoma boradi. Tasdiqlash faqat «bankda mustaqil tekshirdim» belgisi bilan.
  */
-export type DecisionError = "txn" | "bankVerified" | "reason" | "status" | "reused" | "own" | "notFound" | "rateLimited" | "signedOut" | "failed";
+export type DecisionError = "txn" | "bankVerified" | "reason" | "reasonPersonal" | "status" | "reused" | "own" | "notFound" | "rateLimited" | "signedOut" | "failed";
 export interface DecisionState {
   attempt: number;
   error?: DecisionError;
@@ -34,7 +35,7 @@ function mapError(code: string | undefined, hint: string | null | undefined): De
   if (code === "PL001" || code === "42501") return "notFound";
   if (code === "PL003") return "own";
   if (code === "PL002") return hint === "reused" ? "reused" : "status";
-  if (code === "22023") return hint === "txn" || hint === "bankVerified" || hint === "reason" ? hint : "failed";
+  if (code === "22023") return hint === "txn" || hint === "bankVerified" || hint === "reason" || hint === "reasonPersonal" ? hint : "failed";
   return "failed";
 }
 
@@ -72,6 +73,7 @@ export async function rejectReceiptAction(previous: DecisionState, formData: For
   if (!isUuid(receiptId)) return next(previous, "notFound");
   const reason = text(formData, "reason");
   if (reason.length < 3 || reason.length > 500) return next(previous, "reason");
+  if (hasPersonalData(reason)) return next(previous, "reasonPersonal");
   const error = await decide("pj_card_receipt_reject", { p_receipt: receiptId, p_reason: reason });
   if (error) return next(previous, error);
   redirect(getPathname({ href: `/projects/payments/receipts?decided=rejected`, locale: localeOf(formData) }));

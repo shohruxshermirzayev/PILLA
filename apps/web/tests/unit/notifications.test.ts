@@ -55,7 +55,7 @@ describe("bildirishnomalar: umumiy yordamchilar", () => {
   it("karta to'lovi: Adminga ism, loyiha, summa va AI xulosasi (noma'lum xulosa — umumiy); foydalanuvchiga loyiha nomi", () => {
     const t = (key: string, values?: Record<string, string>) => `${key}${values ? JSON.stringify(values) : ""}`;
     expect(notificationText(t, "payments.receipt_submitted", { user_name: "Elyor Xaridorov", project_title: "Qo'llanma", amount_uzs: 10000, verdict: "suspicious" })).toBe(
-      'kinds.payments_receipt_submitted{"user":"Elyor Xaridorov","project":"Qo\'llanma","amount":"10 000","verdict":"verdicts.suspicious"}',
+      'kinds.payments_receipt_submitted{"project":"Qo\'llanma","amount":"10 000","verdict":"verdicts.suspicious"}',
     );
     expect(notificationText(t, "payments.receipt_submitted", { verdict: "approved", amount_uzs: "x" })).toContain('"verdict":"verdicts.other"');
     expect(notificationText(t, "payments.receipt_rejected", { project_title: "Qo'llanma" })).toBe('kinds.payments_receipt_rejected{"project":"Qo\'llanma"}');

@@ -3819,7 +3819,7 @@
       "linguistics_essay_accepted": "Your written work was accepted.",
       "linguistics_essay_returned": "Your written work was returned with feedback. Read it and write again.",
       "other": "There is a new change that concerns you.",
-      "payments_receipt_submitted": "New payment receipt: {user} — “{project}”, {amount} UZS. AI result: {verdict}. AI can be wrong — verify the money in the bank.",
+      "payments_receipt_submitted": "New payment receipt: “{project}”, {amount} UZS. AI result: {verdict}. AI can be wrong — verify the money in the bank.",
       "payments_receipt_approved": "Your payment for “{project}” was approved — you can download the files.",
       "payments_receipt_rejected": "Your payment receipt for “{project}” was rejected. See the reason and send the correct receipt."
     },
@@ -4058,14 +4058,16 @@
       "ai_review": "AI preliminary check",
       "admin_review": "Administrator review",
       "approved": "Approved",
-      "rejected": "Rejected"
+      "rejected": "Rejected",
+      "cancelled": "Cancelled"
     },
     "stageHints": {
       "pending": "The order is open; no receipt has been sent yet.",
       "ai_review": "Receipt received; AI Mentor is running a preliminary check.",
       "admin_review": "The administrator is checking the payment in the bank. You will be notified of the result.",
       "approved": "Payment approved — you can download the files.",
-      "rejected": "The receipt was rejected. Read the reason and send the correct receipt."
+      "rejected": "The receipt was rejected. Read the reason and send the correct receipt.",
+      "cancelled": "The receipt was cancelled because the account was deleted."
     },
     "errors": {
       "type": "Upload a JPG, PNG or PDF file.",
@@ -4160,7 +4162,7 @@
       "approveConfirm": "Approve this payment? The download will open for the user.",
       "rejectTitle": "Reject",
       "reasonLabel": "Reason for rejection",
-      "reasonHint": "The user sees this text and sends the correct receipt (3–500 characters).",
+      "reasonHint": "The user will see this text and resubmit the correct receipt (3–500 characters). Do not include personal data: full name, card or phone number, email.",
       "reject": "Reject receipt",
       "rejecting": "Rejecting…",
       "decidedTitle": "Decision made",
@@ -4171,6 +4173,7 @@
         "txn": "Enter the transaction number (3–100 characters: letters, digits, - _ . :).",
         "bankVerified": "First confirm that you checked the banking app.",
         "reason": "Write the reason for rejection (3–500 characters).",
+        "reasonPersonal": "The reason contains personal data (card or phone number, email, @username). Remove it — the reason is shown to the user and stored.",
         "status": "A decision has already been made on this receipt or the order is closed.",
         "reused": "This transaction number was already used for another payment. One payment cannot count twice.",
         "own": "You cannot approve your own payment — another administrator will review it.",

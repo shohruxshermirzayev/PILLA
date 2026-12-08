@@ -228,7 +228,7 @@ test("karta orqali to'lov: chek → AI dastlabki tekshiruv → Admin rad etadi �
   // --- Admin: bildirishnoma (AI ogohlantirishi bilan), «To'lovlar» paneli, chek, rad etish ---
   const admin = await signedIn(browser, adminName, "admin");
   await admin.goto("/uz/notifications");
-  const notice = admin.getByText(new RegExp(`^${escape(fill(N.kinds.payments_receipt_submitted, { user: "Elyor Xaridorov", project: title }).split(", ")[0]!)}`));
+  const notice = admin.getByText(new RegExp(`^${escape(fill(N.kinds.payments_receipt_submitted, { project: title }).split(", ")[0]!)}`));
   await expect(notice.first()).toBeVisible();
   await pause(admin, 1500);
   await admin.goto("/uz/projects/payments/receipts");
@@ -253,7 +253,11 @@ test("karta orqali to'lov: chek → AI dastlabki tekshiruv → Admin rad etadi �
   // Izohsiz rad etib bo'lmaydi; sabab bilan rad etiladi.
   await admin.getByRole("button", { name: P.admin.reject }).click();
   await expect(admin.getByText(P.admin.errors.reason)).toBeVisible();
-  const reason = "Chekdagi summa 1 000 soʻm. 10 000 soʻm oʻtkazib, yangi chekni yuboring.";
+  // Sababda shaxsiy ma'lumot (soxta karta raqami) — qabul qilinmaydi.
+  await admin.getByLabel(P.admin.reasonLabel).fill("Pul 4111 1111 1111 1111 kartadan kelgan");
+  await admin.getByRole("button", { name: P.admin.reject }).click();
+  await expect(admin.getByText(P.admin.errors.reasonPersonal)).toBeVisible();
+  const reason ="Chekdagi summa 1 000 soʻm. 10 000 soʻm oʻtkazib, yangi chekni yuboring.";
   await admin.getByLabel(P.admin.reasonLabel).fill(reason);
   await pause(admin);
   await admin.getByRole("button", { name: P.admin.reject }).click();

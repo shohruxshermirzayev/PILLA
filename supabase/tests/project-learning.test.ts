@@ -668,6 +668,7 @@ describe('L-2: loyihalar, moderatsiya, katalog va to‘lov', () => {
       // Keyingi migratsiyalar avval (teskari tartibda) qaytariladi: cheklarni o'chirish (20261214100000), karta to'lovi
       // (20261213100000), Admin sinov qaytarishi
       // (20261207140000).
+      for (const statement of statements('../rollback/20261215100000_card_receipt_privacy.down.sql')) await db.query(statement);
       for (const statement of statements('../rollback/20261214100000_card_receipt_purge.down.sql')) await db.query(statement);
       for (const statement of statements('../rollback/20261213100000_card_payments.down.sql')) await db.query(statement);
       for (const statement of statements('../rollback/20261207140000_project_refund_admin.down.sql')) await db.query(statement);
@@ -678,6 +679,7 @@ describe('L-2: loyihalar, moderatsiya, katalog va to‘lov', () => {
       for (const statement of statements('../migrations/20261207140000_project_refund_admin.sql')) await db.query(statement);
       for (const statement of statements('../migrations/20261213100000_card_payments.sql')) await db.query(statement);
       for (const statement of statements('../migrations/20261214100000_card_receipt_purge.sql')) await db.query(statement);
+      for (const statement of statements('../migrations/20261215100000_card_receipt_privacy.sql')) await db.query(statement);
       expect((await leftovers()).length).toBeGreaterThan(50);
     });
 

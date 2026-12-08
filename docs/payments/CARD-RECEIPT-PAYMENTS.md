@@ -106,7 +106,16 @@ Shubhali belgilar: `amount_mismatch`, `amount_missing`, `unreadable`, `no_succes
   ism, karta, kalit yo'q. Audit: `payments.receipts_purged {count}`, `payments.receipts_purge_failed {count, error}`.
   Chiqish kodi: 0 — hammasi o'chdi; 1 — o'chmagan fayl yoki xato (systemd «failed» → monitoring); 2 — sozlama yo'q.
 - Qo'lda tekshirish: `sudo systemctl start pilla-receipts-purge.service && journalctl -u pilla-receipts-purge -n 20`.
-- Hisob anonimlashtirilsa — chek fayllari ham o'chirish ro'yxatiga kiradi (keyingi bosqich, 9-bo'lim).
+- Hisob anonimlashtirilsa (migratsiya `20261215100000_card_receipt_privacy.sql`, `profiles.status → deleted` triggeri):
+  tekshiruvdagi (`ai_review`, `admin_review`) cheklar `cancelled` holatiga o'tadi (Admin endi qaror qila olmaydi), ochiq
+  `card` buyurtma `cancelled`; shu hisobning BARCHA cheklari 180 kunni kutmay keyingi `receipts-purge` ishga tushishida
+  o'chiriladi. Yozuv (summa, tranzaksiya, SHA-256, qaror) qoladi, lekin profil anonim — shaxsga bog'lanmaydi. Auditda
+  `payments.account_deleted {receipts_cancelled, orders_cancelled}` — faqat sonlar.
+- Admin bildirishnomasida foydalanuvchi ismi yozilmaydi (loyiha, summa, AI xulosasi, havola); anonimlashtirishda eski
+  bildirishnomalardagi `user_name` ham olib tashlanadi.
+- Rad etish sababi foydalanuvchiga ko'rinadi va saqlanadi, shuning uchun unda shaxsiy ma'lumot taqiqlangan: karta raqami
+  (13–19 raqam), telefon (+998… yoki «90 123 45 67»), email, @foydalanuvchi — server va baza rad etadi (`reasonPersonal`).
+  Tranzaksiya raqami va summa yozish mumkin. Audit jurnalida sabab matni emas, faqat uzunligi saqlanadi.
 - OCR to'liq matni saqlanmaydi; loglarda karta raqami, chek matni yoki fayl nomi yo'q.
 
 ## 7. Telegram
@@ -128,5 +137,7 @@ AI (`apps/ai/tests/test_receipts.py`): tahlilchi va manzil. Veb: birlik testlari
 
 ## 9. Bajarilmaydigan / keyingi bosqich
 
-- Telegram xabari (7-bo'lim), anonimlashtirishda chek fayllari.
+- Telegram xabari (7-bo'lim).
+- Anonim hisobning tasdiqlangan cheki faylini darhol o'chirish buxgalteriya talablariga mosligi — yurist/buxgalter
+  tasdig'i kerak (yozuv va summa saqlanadi, faqat fayl o'chadi).
 - Ishchi muhitda yoqish (egasi: karta muhit o'zgaruvchilari + `pj_set_card_payments(true)`).

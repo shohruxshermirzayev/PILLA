@@ -87,7 +87,6 @@ export function notificationText(t: NotificationTranslator, kind: string, metada
   // Karta to'lovi: Adminga — yangi chek (AI xulosasi faqat dastlabki); foydalanuvchiga — qaror.
   if (key === "payments_receipt_submitted") {
     return t(`kinds.${key}`, {
-      user: shortText(metadata.user_name),
       project: shortText(metadata.project_title),
       amount: groupedAmount(metadata.amount_uzs),
       verdict: t(`verdicts.${pickKey(RECEIPT_VERDICTS, metadata.verdict)}`),

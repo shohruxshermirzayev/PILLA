@@ -348,9 +348,11 @@ describe('chek fayllarini muddati o‘tgach o‘chirish', () => {
         'pj_card_receipts_purge_failed',
         'pj_card_receipts_purge_mark',
       ]);
+      for (const statement of statements('../rollback/20261215100000_card_receipt_privacy.down.sql')) await db.query(statement);
       for (const statement of statements('../rollback/20261214100000_card_receipt_purge.down.sql')) await db.query(statement);
       expect((await objects()).map((o) => o.name)).toEqual(['pj_card_receipts_purge']);
       for (const statement of statements('../migrations/20261214100000_card_receipt_purge.sql')) await db.query(statement);
+      for (const statement of statements('../migrations/20261215100000_card_receipt_privacy.sql')) await db.query(statement);
       expect(await objects()).toEqual(before);
     });
   });

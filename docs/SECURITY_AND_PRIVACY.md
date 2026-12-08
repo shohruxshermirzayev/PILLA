@@ -42,7 +42,9 @@ Holat: talablar CONFIRMED; amalga oshirish Phase 1 dan boshlanadi. Bu hujjat yur
 - Himoyalangan video ekrandan yozib olishni to'liq oldini ololmasligi ochiq aytiladi.
 - To'lov cheklari (karta orqali to'lov): yopiq `payment-receipts` ombori, faqat egasi va `payments.read` ruxsatli Admin
   ko'radi; fayl qarordan 180 kun keyin har kungi `receipts-purge` vazifasi bilan o'chiriladi (`purged_at` faqat fayl
-  Storage'dan haqiqatan o'chgandan keyin), yozuv va qaror qoladi; OCR matni
+  Storage'dan haqiqatan o'chgandan keyin), yozuv va qaror qoladi; hisob
+  anonimlashtirilsa faol cheklar bekor qilinadi va barcha chek fayllari darhol o'chirish navbatiga tushadi, Admin
+  bildirishnomalarida ism saqlanmaydi, rad etish sababida karta/telefon/email taqiqlangan; OCR matni
   saqlanmaydi; AI'ga faqat fayl, kutilgan summa, buyurtma vaqti va karta oxirgi 4 raqami boradi, tahlil serverning
   o'zida (tashqi AI yo'q). Administrator kartasi faqat server muhitida. [payments/CARD-RECEIPT-PAYMENTS.md](payments/CARD-RECEIPT-PAYMENTS.md) §2, §6.
 

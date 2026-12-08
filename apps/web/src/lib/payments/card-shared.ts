@@ -9,10 +9,24 @@ export type ReceiptMime = (typeof RECEIPT_MIMES)[number];
 export const RECEIPT_EXTENSION: Record<ReceiptMime, "jpg" | "png" | "pdf"> = { "image/jpeg": "jpg", "image/png": "png", "application/pdf": "pdf" };
 export const RECEIPT_ACCEPT = ".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf";
 
-export const RECEIPT_STATUSES = ["ai_review", "admin_review", "approved", "rejected"] as const;
+/** `cancelled` — hisob anonimlashtirilganda tekshiruvdagi chek bekor qilinadi (20261215100000_card_receipt_privacy.sql). */
+export const RECEIPT_STATUSES = ["ai_review", "admin_review", "approved", "rejected", "cancelled"] as const;
 export type ReceiptStatus = (typeof RECEIPT_STATUSES)[number];
 /** Foydalanuvchiga ko'rinadigan bosqich: `pending` — buyurtma ochiq, chek hali yuborilmagan («Kutilmoqda»). */
 export type CardStage = "none" | "pending" | ReceiptStatus;
+
+/**
+ * Rad etish sababida shaxsiy ma'lumot: karta (13–19 raqam), telefon (+998/998 yoki «90 123 45 67»), email, @foydalanuvchi.
+ * Tranzaksiya raqami (9–12 raqam) va summa ruxsat. Bazadagi `private.pj_text_has_personal_data` bilan bir xil.
+ */
+const PERSONAL_DATA = [
+  /[0-9](?:[ -]?[0-9]){12,18}/,
+  /\+?998[ -]?\(?[0-9]{2}\)?[ -]?[0-9]{3}[ -]?[0-9]{2}[ -]?[0-9]{2}/,
+  /\(?[0-9]{2}\)?[ -][0-9]{3}[ -][0-9]{2}[ -][0-9]{2}/,
+  /[a-z0-9._%+-]+@[a-z0-9-]+\.[a-z]{2,}/i,
+  /(?:^|[^A-Za-z0-9_])@[A-Za-z0-9_]{4,}/,
+];
+export const hasPersonalData = (text: string) => PERSONAL_DATA.some((pattern) => pattern.test(text));
 
 /** Shubhali belgilar (AI va baza). Matn: `Payments.flags.<belgi>`. */
 export const RECEIPT_FLAGS = [

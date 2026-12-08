@@ -187,14 +187,16 @@ describe('L-2: karta orqali to‘lov va chek tekshiruvi', () => {
       expect(await state(w.buyer, project)).toMatchObject({ order_status: 'pending', receipt: { status: 'admin_review', reject_reason: null } });
       expect((await expectFailure(db, () => download(w.buyer, fileId))).hint).toBe('payment');
       expect(await db.query('select count(*)::int as n from public.pj_entitlements')).toEqual([{ n: 0 }]);
-      // Ikkala Adminga ham xabar: foydalanuvchi, loyiha, kutilgan summa, AI xulosasi va panel havolasi.
+      // Ikkala Adminga ham xabar: loyiha, kutilgan summa, AI xulosasi va panel havolasi. Foydalanuvchi ismi YO'Q
+      // (20261215100000: hisob anonimlashtirilgach bildirishnomada ism qolmasin; Admin uni havola orqali ko'radi).
       for (const admin of [w.admin, w.admin2]) {
         const [note] = await notes(admin);
         expect(note).toMatchObject({
           kind: 'payments.receipt_submitted',
           link: `/projects/payments/receipts/${receipt.id}`,
-          metadata: { user_name: 'Elyor Xaridorov', project_title: 'Ona tili darslari uchun qo‘llanma', amount_uzs: 10000, verdict: 'ok', flags: 0 },
+          metadata: { project_title: 'Ona tili darslari uchun qo‘llanma', amount_uzs: 10000, verdict: 'ok', flags: 0 },
         });
+        expect(note!.metadata).not.toHaveProperty('user_name');
       }
       expect(await notes(w.buyer)).toEqual([]);
       expect(await audit('payments.receipt_submitted')).toBe(1);
@@ -432,6 +434,94 @@ describe('L-2: karta orqali to‘lov va chek tekshiruvi', () => {
   });
 
   // ---------------------------------------------------------------------------------------------------------------
+  describe('[maxfiylik] hisob anonimlashtirilganda va rad etish sababi (20261215100000)', () => {
+    const anonymize = (userId: string) => service(() => db.query('select public.anonymize_profile($1)', [userId]));
+    const dueIds = () => service(() => db.query<{ id: string }>('select id from public.pj_card_receipts_purge_due()').then((r) => r.map((x) => x.id).sort()));
+    const mark = (ids: string[]) => service(() => db.query<{ id: string }>('select * from public.pj_card_receipts_purge_mark($1::uuid[])', [ids]));
+
+    it('faol chek bekor qilinadi, ochiq buyurtma yopiladi, cheklar darhol o‘chirish navbatiga tushadi; boshqalarniki tegilmaydi', async () => {
+      const w = await world();
+      const { project } = await publish(w);
+      const { project: project2 } = await publish(w, 'Ikkinchi qo‘llanma');
+      await cardMode(true);
+      const order = await openOrder(w.buyer, project);
+      const rejected = await submitReceipt(w.buyer, order.id);
+      await aiResult(rejected.id, goodAi());
+      await reject(w.admin, rejected.id);
+      const active = await submitReceipt(w.buyer, order.id);
+      await aiResult(active.id, goodAi({ txn_id: 'TXN-555666777' }));
+      const other = await submitReceipt(w.stranger, (await openOrder(w.stranger, project2)).id);
+      await aiResult(other.id, goodAi({ txn_id: 'TXN-888999000' }));
+      await approve(w.admin, other.id, 'TXN-888999000');
+      expect(await dueIds()).toEqual([]);
+
+      await anonymize(w.buyer);
+      expect(await receiptRow(active.id)).toMatchObject({ status: 'cancelled', reviewed_by: null, reject_reason: null, purged_at: null });
+      expect((await receiptRow(active.id)).reviewed_at).not.toBeNull();
+      expect(await receiptRow(rejected.id)).toMatchObject({ status: 'rejected', purged_at: null });
+      expect(await receiptRow(other.id)).toMatchObject({ status: 'approved' });
+      expect(await db.query('select status from public.pj_orders where id = $1', [order.id])).toEqual([{ status: 'cancelled' }]);
+      // Anonim hisob cheklari 180 kunni kutmaydi; boshqa foydalanuvchining yangi cheki navbatda emas.
+      expect(await dueIds()).toEqual([active.id, rejected.id].sort());
+      // Fayl hali Storage'da — belgi qo'yilmaydi (o'chirish runner'da: card-receipt-purge.test.ts).
+      expect(await mark([active.id, rejected.id])).toEqual([]);
+      // Audit: faqat sonlar.
+      const rows = await db.query<{ metadata: unknown }>("select metadata from public.audit_logs where action = 'payments.account_deleted' order by created_at desc limit 1");
+      expect(rows.map((r) => r.metadata)).toEqual([{ receipts_cancelled: 1, orders_cancelled: 1 }]);
+      // Bekor qilingan chekni Admin endi tasdiqlay yoki rad eta olmaydi; navbatda «cancelled» holati bilan ko'rinadi.
+      expect((await expectFailure(db, () => approve(w.admin, active.id, 'TXN-555666777'))).hint).toBe('status');
+      expect((await queue(w.admin, 'cancelled')).map((r) => r.id)).toEqual([active.id]);
+    });
+
+    it('Admin bildirishnomalarida anonimlashtirilgan foydalanuvchi ismi qolmaydi; boshqalarniki o‘zgarmaydi', async () => {
+      const w = await world();
+      const note = (actor: string, name: string) =>
+        db.query(
+          `insert into public.notifications (recipient_id, kind, entity_type, entity_id, link, actor_id, metadata)
+           values ($1, 'payments.receipt_submitted', 'card_receipt', $2, '/projects/payments/receipts', $3, $4::jsonb)`,
+          [w.admin, randomUUID(), actor, JSON.stringify({ user_name: name, project_title: 'Qo‘llanma', amount_uzs: 10000 })],
+        );
+      await note(w.buyer, 'Elyor Xaridorov');
+      await note(w.stranger, 'Sardor Begona');
+      await anonymize(w.buyer);
+      const rows = await db.query<{ actor_id: string; metadata: Record<string, unknown> }>(
+        "select actor_id, metadata from public.notifications where kind = 'payments.receipt_submitted' order by actor_id = $1 desc",
+        [w.buyer],
+      );
+      expect(rows).toEqual([
+        { actor_id: w.buyer, metadata: { project_title: 'Qo‘llanma', amount_uzs: 10000 } },
+        { actor_id: w.stranger, metadata: { user_name: 'Sardor Begona', project_title: 'Qo‘llanma', amount_uzs: 10000 } },
+      ]);
+      expect(JSON.stringify(await db.query('select metadata from public.notifications'))).not.toContain('Elyor');
+    });
+
+    it('rad etish sababida karta, telefon, email yoki @foydalanuvchi bo‘lsa rad etiladi; auditda sabab matni yo‘q', async () => {
+      const w = await world();
+      const { project } = await publish(w);
+      await cardMode(true);
+      const receipt = await submitReceipt(w.buyer, (await openOrder(w.buyer, project)).id);
+      await aiResult(receipt.id, goodAi());
+      for (const reason of [
+        'Pul 4111 1111 1111 1111 kartadan kelgan',
+        'Pul 4111111111111111 kartadan kelgan',
+        'Qo‘ng‘iroq qiling: +998 90 000 00 00',
+        'Qo‘ng‘iroq qiling: 998900000000',
+        'Qo‘ng‘iroq qiling: 90 000-00-00',
+        'Yozing: sinov@pilla.test',
+        'Telegram: @pilla_test_user',
+      ]) {
+        expect(await expectFailure(db, () => reject(w.admin, receipt.id, reason))).toMatchObject({ code: '22023', hint: 'reasonPersonal' });
+      }
+      const reason = 'Summa 1 000 so‘m, buyurtma 10 000 so‘m. Tranzaksiya 123456789012 boshqa to‘lovga tegishli (2026-12-08).';
+      await reject(w.admin, receipt.id, reason);
+      expect(await receiptRow(receipt.id)).toMatchObject({ status: 'rejected', reject_reason: reason });
+      const [row] = await db.query<{ metadata: Record<string, unknown> }>("select metadata from public.audit_logs where action = 'payments.receipt_rejected' order by created_at desc limit 1");
+      expect(row!.metadata).toMatchObject({ reason_length: reason.length });
+      expect(row!.metadata).not.toHaveProperty('reason');
+    });
+  });
+
+  // ---------------------------------------------------------------------------------------------------------------
   describe('migratsiyani qaytarish', () => {
     const statements = (file: string) => {
       const sql = readFileSync(new URL(file, import.meta.url), 'utf8');
@@ -466,12 +556,14 @@ describe('L-2: karta orqali to‘lov va chek tekshiruvi', () => {
       const before = (await leftovers()).length;
       expect(before).toBeGreaterThan(15);
       // Keyingi migratsiya (avtomatik o'chirish, 20261214100000) avval qaytariladi.
+      for (const statement of statements('../rollback/20261215100000_card_receipt_privacy.down.sql')) await db.query(statement);
       for (const statement of statements('../rollback/20261214100000_card_receipt_purge.down.sql')) await db.query(statement);
       for (const statement of statements('../rollback/20261213100000_card_payments.down.sql')) await db.query(statement);
       expect(await leftovers()).toEqual([]);
       expect(await db.query("select count(*)::int as n from pg_proc where proname = 'pj_create_order'")).toEqual([{ n: 1 }]);
       for (const statement of statements('../migrations/20261213100000_card_payments.sql')) await db.query(statement);
       for (const statement of statements('../migrations/20261214100000_card_receipt_purge.sql')) await db.query(statement);
+      for (const statement of statements('../migrations/20261215100000_card_receipt_privacy.sql')) await db.query(statement);
       expect((await leftovers()).length).toBe(before);
     });
 
@@ -480,6 +572,7 @@ describe('L-2: karta orqali to‘lov va chek tekshiruvi', () => {
       const { project } = await publish(w);
       await cardMode(true);
       await openOrder(w.buyer, project);
+      for (const statement of statements('../rollback/20261215100000_card_receipt_privacy.down.sql')) await db.query(statement);
       for (const statement of statements('../rollback/20261214100000_card_receipt_purge.down.sql')) await db.query(statement);
       const failure = await expectFailure(db, async () => {
         for (const statement of statements('../rollback/20261213100000_card_payments.down.sql')) await db.query(statement);

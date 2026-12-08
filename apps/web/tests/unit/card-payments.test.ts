@@ -7,6 +7,7 @@ import { cardPaymentConfig } from "../../src/lib/payments/card";
 import {
   cardStage,
   formatCardNumber,
+  hasPersonalData,
   isReceiptFlag,
   luhnValid,
   RECEIPT_MAX_BYTES,
@@ -139,5 +140,27 @@ describe("AI dastlabki tekshiruvi (faqat tavsiya)", () => {
     expect(sanitizeAiResult({ verdict: "ok", summary: "a".repeat(900), flags: [] })!.summary).toHaveLength(500);
     expect(isReceiptFlag("duplicate_txn")).toBe(true);
     expect(isReceiptFlag("approve_now")).toBe(false);
+  });
+});
+
+describe("rad etish sababida shaxsiy ma'lumot (bazadagi private.pj_text_has_personal_data bilan bir xil)", () => {
+  it.each([
+    "Pul 4111 1111 1111 1111 kartadan kelgan",
+    "Pul 4111111111111111 kartadan kelgan",
+    "Qo‘ng‘iroq qiling: +998 90 000 00 00",
+    "Qo‘ng‘iroq qiling: 998900000000",
+    "Qo‘ng‘iroq qiling: 90 000-00-00",
+    "Yozing: sinov@pilla.test",
+    "Telegram: @pilla_test_user",
+  ])("rad etiladi: %s", (reason) => {
+    expect(hasPersonalData(reason)).toBe(true);
+  });
+
+  it.each([
+    "Summa 1 000 so‘m, buyurtma 10 000 so‘m. Tranzaksiya 123456789012 boshqa to‘lovga tegishli (2026-12-08).",
+    "Chek o‘qilmaydi — aniqroq skrinshot yuboring.",
+    "Kartaning oxirgi 4 raqami 1234 mos emas",
+  ])("ruxsat: %s", (reason) => {
+    expect(hasPersonalData(reason)).toBe(false);
   });
 });
