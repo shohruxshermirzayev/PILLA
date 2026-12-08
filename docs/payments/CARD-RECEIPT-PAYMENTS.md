@@ -9,6 +9,8 @@ yuklab olish huquqini **faqat Administrator** bank ilovasida pul tushganini must
 
 PILLA pul yechmaydi, bank hisobiga ulanmaydi va to'lovni avtomatik tasdiqlamaydi.
 
+Foydalanuvchi va Administrator qo'llanmasi (rasmlar, videolar, videolarni saqlash taklifi): [guides/README.md](guides/README.md).
+
 ## 1. Audit xulosasi (mavjud kod)
 
 | Qism | Holat | Qayta ishlatiladi |
