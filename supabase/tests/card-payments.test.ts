@@ -113,7 +113,7 @@ describe('L-2: karta orqali to‘lov va chek tekshiruvi', () => {
   const openOrder = (userId: string, project: string, idem = key()) =>
     as(userId, () => db.query<{ id: string; status: string; amount_uzs: number }>('select * from public.pj_card_order_open($1, $2)', [project, idem]).then((r) => r[0]!));
   /** Server: chekni yopiq bucket'ga yozadi (maxfiy kalit) va qayd etadi. Fayl nomi — xavfsiz identifikator. */
-  const submitReceipt = async (userId: string, order: string, content = randomUUID(), mime = PNG, size = 40_000) => {
+  const submitReceipt = async (userId: string, order: string, content: string = randomUUID(), mime = PNG, size = 40_000) => {
     const ext = mime === PDF ? 'pdf' : mime === PNG ? 'png' : 'jpg';
     const path = `${userId}/${order}/${randomUUID()}.${ext}`;
     await service(() =>
