@@ -1,14 +1,12 @@
 # PILLA — foydalanuvchi qoʻllanmasi — diktor matni va storyboard
 
-**Holat: video ovozsiz qoralama.** Diktor ovozi hali yozilmagan.
+**Diktor ovozi:** o‘zbekcha AI neyron ovozi (edge-tts). Matn o‘zgarsa, ovoz bo‘lagi qayta yaratiladi.
 
-Ovoz yozish: har bir sahna alohida fayl bo‘lsin, nomi sahna kodi (masalan `u01.m4a`). Fayllar kelgach video ovoz uzunligiga moslab qayta yig‘iladi.
-
-Umumiy davomiylik: 8 daq 59 s.
+Umumiy davomiylik: 9 daq 14 s.
 
 ## u00 — PILLA — foydalanuvchi qoʻllanmasi
 
-Vaqt: 00:00:00–00:00:20 (20 s)
+Vaqt: 00:00:00–00:00:19 (19 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -16,7 +14,7 @@ Vaqt: 00:00:00–00:00:20 (20 s)
 
 ## u01 — Platformaga kirish
 
-Vaqt: 00:00:20–00:00:37 (17 s)
+Vaqt: 00:00:19–00:00:40 (21 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -28,7 +26,7 @@ Vaqt: 00:00:20–00:00:37 (17 s)
 
 ## u02 — Shaxsiy kabinet
 
-Vaqt: 00:00:37–00:01:10 (33 s)
+Vaqt: 00:00:40–00:01:14 (34 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -41,7 +39,7 @@ Vaqt: 00:00:37–00:01:10 (33 s)
 
 ## u03 — Profil maʼlumotlari
 
-Vaqt: 00:01:10–00:01:35 (25 s)
+Vaqt: 00:01:14–00:01:40 (26 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -53,7 +51,7 @@ Vaqt: 00:01:10–00:01:35 (25 s)
 
 ## u04 — P — Pedagogik kuzatuv
 
-Vaqt: 00:01:35–00:02:10 (35 s)
+Vaqt: 00:01:40–00:02:15 (35 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -65,7 +63,7 @@ Vaqt: 00:01:35–00:02:10 (35 s)
 
 ## u05 — I — Fanlararo integratsiya
 
-Vaqt: 00:02:10–00:02:56 (46 s)
+Vaqt: 00:02:15–00:03:01 (47 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -81,7 +79,7 @@ Vaqt: 00:02:10–00:02:56 (46 s)
 
 ## u06 — L — Lingvistika: oʻqish
 
-Vaqt: 00:02:56–00:03:24 (28 s)
+Vaqt: 00:03:01–00:03:30 (29 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -93,7 +91,7 @@ Vaqt: 00:02:56–00:03:24 (28 s)
 
 ## u07 — Sinovlar va natijalar
 
-Vaqt: 00:03:24–00:03:45 (21 s)
+Vaqt: 00:03:30–00:03:52 (22 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -104,7 +102,7 @@ Vaqt: 00:03:24–00:03:45 (21 s)
 
 ## u08 — Yozma ishlar va xatolar daftari
 
-Vaqt: 00:03:45–00:04:06 (21 s)
+Vaqt: 00:03:52–00:04:14 (21 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -114,7 +112,7 @@ Vaqt: 00:03:45–00:04:06 (21 s)
 
 ## u09 — L — Loyiha yuborish
 
-Vaqt: 00:04:06–00:04:55 (49 s)
+Vaqt: 00:04:14–00:05:03 (49 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -130,7 +128,7 @@ Vaqt: 00:04:06–00:04:55 (49 s)
 
 ## u10 — Tanlovlar va toʻlovlar
 
-Vaqt: 00:04:55–00:05:07 (12 s)
+Vaqt: 00:05:03–00:05:16 (14 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -139,7 +137,7 @@ Vaqt: 00:04:55–00:05:07 (12 s)
 
 ## u10b — Karta orqali toʻlash (sinov muhiti)
 
-Vaqt: 00:05:07–00:06:04 (57 s)
+Vaqt: 00:05:16–00:06:14 (58 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -154,7 +152,7 @@ Vaqt: 00:05:07–00:06:04 (57 s)
 
 ## u11 — A — Amaliyot, kundalik va portfolio
 
-Vaqt: 00:06:04–00:06:30 (26 s)
+Vaqt: 00:06:14–00:06:39 (24 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -163,7 +161,7 @@ Vaqt: 00:06:04–00:06:30 (26 s)
 
 ## u12 — AI mentor
 
-Vaqt: 00:06:30–00:06:54 (24 s)
+Vaqt: 00:06:39–00:07:03 (24 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -174,7 +172,7 @@ Vaqt: 00:06:30–00:06:54 (24 s)
 
 ## u13 — Administrator bilan bogʻlanish
 
-Vaqt: 00:06:54–00:07:13 (19 s)
+Vaqt: 00:07:03–00:07:24 (21 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -186,7 +184,7 @@ Vaqt: 00:06:54–00:07:13 (19 s)
 
 ## u14 — Tilni almashtirish
 
-Vaqt: 00:07:13–00:07:33 (20 s)
+Vaqt: 00:07:24–00:07:46 (21 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -198,7 +196,7 @@ Vaqt: 00:07:13–00:07:33 (20 s)
 
 ## u15 — Telefonda foydalanish
 
-Vaqt: 00:07:33–00:08:06 (32 s)
+Vaqt: 00:07:46–00:08:19 (33 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -212,7 +210,7 @@ Vaqt: 00:07:33–00:08:06 (32 s)
 
 ## u16 — Parolni tiklash
 
-Vaqt: 00:08:06–00:08:30 (25 s)
+Vaqt: 00:08:19–00:08:44 (25 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -222,7 +220,7 @@ Vaqt: 00:08:06–00:08:30 (25 s)
 
 ## u17 — Muammolar va yechimlar
 
-Vaqt: 00:08:30–00:08:50 (19 s)
+Vaqt: 00:08:44–00:09:04 (20 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -230,7 +228,7 @@ Vaqt: 00:08:30–00:08:50 (19 s)
 
 ## u99 — Yakun
 
-Vaqt: 00:08:50–00:08:59 (10 s)
+Vaqt: 00:09:04–00:09:14 (10 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|

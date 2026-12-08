@@ -1,14 +1,12 @@
 # PILLA — administrator qoʻllanmasi — diktor matni va storyboard
 
-**Holat: video ovozsiz qoralama.** Diktor ovozi hali yozilmagan.
+**Diktor ovozi:** o‘zbekcha AI neyron ovozi (edge-tts). Matn o‘zgarsa, ovoz bo‘lagi qayta yaratiladi.
 
-Ovoz yozish: har bir sahna alohida fayl bo‘lsin, nomi sahna kodi (masalan `a01.m4a`). Fayllar kelgach video ovoz uzunligiga moslab qayta yig‘iladi.
-
-Umumiy davomiylik: 14 daq 34 s.
+Umumiy davomiylik: 14 daq 29 s.
 
 ## a00 — PILLA — administrator qoʻllanmasi
 
-Vaqt: 00:00:00–00:00:23 (23 s)
+Vaqt: 00:00:00–00:00:22 (23 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -16,7 +14,7 @@ Vaqt: 00:00:00–00:00:23 (23 s)
 
 ## a01 — Platformaga kirish
 
-Vaqt: 00:00:23–00:00:51 (29 s)
+Vaqt: 00:00:22–00:00:53 (30 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -28,7 +26,7 @@ Vaqt: 00:00:23–00:00:51 (29 s)
 
 ## a02 — Admin bosh sahifasi
 
-Vaqt: 00:00:51–00:01:29 (38 s)
+Vaqt: 00:00:53–00:01:30 (38 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -41,7 +39,7 @@ Vaqt: 00:00:51–00:01:29 (38 s)
 
 ## a03 — Statistika va analitika
 
-Vaqt: 00:01:29–00:02:17 (48 s)
+Vaqt: 00:01:30–00:02:15 (45 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -54,7 +52,7 @@ Vaqt: 00:01:29–00:02:17 (48 s)
 
 ## a04 — Roʻyxatdan oʻtish arizalari
 
-Vaqt: 00:02:17–00:02:56 (39 s)
+Vaqt: 00:02:15–00:02:53 (38 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -66,7 +64,7 @@ Vaqt: 00:02:17–00:02:56 (39 s)
 
 ## a05 — Foydalanuvchilarni boshqarish
 
-Vaqt: 00:02:56–00:04:04 (68 s)
+Vaqt: 00:02:53–00:03:59 (66 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -83,7 +81,7 @@ Vaqt: 00:02:56–00:04:04 (68 s)
 
 ## a06 — Muassasalar
 
-Vaqt: 00:04:04–00:04:31 (27 s)
+Vaqt: 00:03:59–00:04:26 (27 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -94,7 +92,7 @@ Vaqt: 00:04:04–00:04:31 (27 s)
 
 ## a07 — P — Pedagogik kuzatuv
 
-Vaqt: 00:04:31–00:05:20 (49 s)
+Vaqt: 00:04:26–00:05:14 (48 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -107,7 +105,7 @@ Vaqt: 00:04:31–00:05:20 (49 s)
 
 ## a08 — I — Fanlararo integratsiya
 
-Vaqt: 00:05:20–00:05:54 (34 s)
+Vaqt: 00:05:14–00:05:48 (34 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -119,7 +117,7 @@ Vaqt: 00:05:20–00:05:54 (34 s)
 
 ## a09 — L — Lingvistik bilimlar
 
-Vaqt: 00:05:54–00:06:45 (51 s)
+Vaqt: 00:05:48–00:06:41 (53 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -134,7 +132,7 @@ Vaqt: 00:05:54–00:06:45 (51 s)
 
 ## a10 — L — Loyihalarni tekshirish
 
-Vaqt: 00:06:45–00:07:24 (39 s)
+Vaqt: 00:06:41–00:07:19 (38 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -146,7 +144,7 @@ Vaqt: 00:06:45–00:07:24 (39 s)
 
 ## a11 — Loyihalar statistikasi
 
-Vaqt: 00:07:24–00:07:37 (13 s)
+Vaqt: 00:07:19–00:07:32 (12 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -155,7 +153,7 @@ Vaqt: 00:07:24–00:07:37 (13 s)
 
 ## a12 — Tanlovlar
 
-Vaqt: 00:07:37–00:07:51 (14 s)
+Vaqt: 00:07:32–00:07:46 (14 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -164,7 +162,7 @@ Vaqt: 00:07:37–00:07:51 (14 s)
 
 ## a13 — Buyurtmalar va toʻlov holati
 
-Vaqt: 00:07:51–00:08:11 (20 s)
+Vaqt: 00:07:46–00:08:06 (20 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -173,7 +171,7 @@ Vaqt: 00:07:51–00:08:11 (20 s)
 
 ## a13b — Karta orqali toʻlov cheklarini tekshirish (sinov muhiti)
 
-Vaqt: 00:08:11–00:09:17 (66 s)
+Vaqt: 00:08:06–00:09:12 (66 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -189,7 +187,7 @@ Vaqt: 00:08:11–00:09:17 (66 s)
 
 ## a14 — A — Amaliyot
 
-Vaqt: 00:09:17–00:10:00 (43 s)
+Vaqt: 00:09:12–00:09:55 (43 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -204,7 +202,7 @@ Vaqt: 00:09:17–00:10:00 (43 s)
 
 ## a15 — Portfolio va hujjatlar
 
-Vaqt: 00:10:00–00:10:39 (39 s)
+Vaqt: 00:09:55–00:10:33 (38 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -216,7 +214,7 @@ Vaqt: 00:10:00–00:10:39 (39 s)
 
 ## a16 — Foydalanuvchilar bilan chat
 
-Vaqt: 00:10:39–00:11:14 (34 s)
+Vaqt: 00:10:33–00:11:07 (34 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -228,7 +226,7 @@ Vaqt: 00:10:39–00:11:14 (34 s)
 
 ## a17 — AI mentor
 
-Vaqt: 00:11:14–00:11:44 (30 s)
+Vaqt: 00:11:07–00:11:39 (31 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -239,7 +237,7 @@ Vaqt: 00:11:14–00:11:44 (30 s)
 
 ## a18 — Til rejimlari: kirill
 
-Vaqt: 00:11:44–00:11:59 (15 s)
+Vaqt: 00:11:39–00:11:55 (16 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -249,7 +247,7 @@ Vaqt: 00:11:44–00:11:59 (15 s)
 
 ## a18b — Til rejimlari: rus tili
 
-Vaqt: 00:11:59–00:12:08 (9 s)
+Vaqt: 00:11:55–00:12:04 (9 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -258,7 +256,7 @@ Vaqt: 00:11:59–00:12:08 (9 s)
 
 ## a18c — Til rejimlari: ingliz tili
 
-Vaqt: 00:12:08–00:12:21 (13 s)
+Vaqt: 00:12:04–00:12:17 (13 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -267,7 +265,7 @@ Vaqt: 00:12:08–00:12:21 (13 s)
 
 ## a18d — Oʻzbek tiliga qaytish va chiqish
 
-Vaqt: 00:12:21–00:12:40 (19 s)
+Vaqt: 00:12:17–00:12:36 (19 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -278,7 +276,7 @@ Vaqt: 00:12:21–00:12:40 (19 s)
 
 ## a19 — Akkauntni himoyalash
 
-Vaqt: 00:12:40–00:13:12 (32 s)
+Vaqt: 00:12:36–00:13:08 (32 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -289,7 +287,7 @@ Vaqt: 00:12:40–00:13:12 (32 s)
 
 ## a20 — Audit jurnali
 
-Vaqt: 00:13:12–00:13:34 (22 s)
+Vaqt: 00:13:08–00:13:31 (24 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -300,7 +298,7 @@ Vaqt: 00:13:12–00:13:34 (22 s)
 
 ## a21 — Administratorning kundalik vazifalari
 
-Vaqt: 00:13:34–00:13:52 (18 s)
+Vaqt: 00:13:31–00:13:49 (18 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -309,7 +307,7 @@ Vaqt: 00:13:34–00:13:52 (18 s)
 
 ## a22 — Koʻp uchraydigan muammolar
 
-Vaqt: 00:13:52–00:14:20 (28 s)
+Vaqt: 00:13:49–00:14:15 (26 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
@@ -317,7 +315,7 @@ Vaqt: 00:13:52–00:14:20 (28 s)
 
 ## a99 — Yakun
 
-Vaqt: 00:14:20–00:14:34 (14 s)
+Vaqt: 00:14:15–00:14:29 (14 s)
 
 | Kadr | Ekrandagi amal | Diktor matni |
 |---|---|---|
