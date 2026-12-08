@@ -8,6 +8,10 @@ RUN apk add --no-cache bash coreutils findutils tar gzip curl tzdata postgresql1
 
 COPY tools/backup/server-backup.sh tools/backup/retention.sh tools/backup/restore-archive.sh /usr/local/bin/
 RUN chmod 0755 /usr/local/bin/server-backup.sh /usr/local/bin/retention.sh /usr/local/bin/restore-archive.sh
+# /work/out — compose'dagi `backup-work` nomli volume ulanadigan joy. Papka tasvirda `backup` egaligida bo'lishi shart:
+# Docker yangi, bo'sh volume'ga shu egalikni ko'chiradi. Aks holda volume root:root bo'lib, zaxira birinchi
+# ishga tushishdayoq «Permission denied» bilan to'xtaydi (PRE-PRODUCTION-AUDIT-2026-12-08.md, C1).
+RUN mkdir -p /work/out && chown -R backup:backup /work
 
 USER backup
 WORKDIR /work

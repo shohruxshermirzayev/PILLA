@@ -54,6 +54,9 @@ tartib.
 
 ## Tiklash sinovi (oylik, majburiy)
 
+Bu — vaqtinchalik bazaga tekshiruv (ishlayotgan bazaga tegmaydi). Server yo'qolganda yoki baza buzilganda **to'liq
+tiklash** tartibi: [DISASTER-RECOVERY.md](DISASTER-RECOVERY.md).
+
 ```bash
 # 1. Oxirgi nusxani tashqi joydan yuklab olish (serverda yoki alohida kompyuterda)
 rclone copy offsite:pilla-backups/pilla-YYYYMMDDTHHMMSSZ.tar.age ./drill/
