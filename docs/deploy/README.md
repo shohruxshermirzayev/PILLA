@@ -25,6 +25,7 @@ migratsiya faqat egasining alohida ruxsati bilan. Yakuniy baho: [PRE-PRODUCTION-
 | Fayl yuklash va antivirus | [UPLOAD-SECURITY.md](UPLOAD-SECURITY.md) |
 | Karta orqali to'lov va chek fayllarini tozalash (180 kun) | `docs/payments/CARD-RECEIPT-PAYMENTS.md` (`feat/pilla-payment-system` shoxchasida) |
 | Xavfsizlik tekshiruvi (CSP, RLS, sirlar) | [SECURITY-REVIEW-2026-12-07.md](SECURITY-REVIEW-2026-12-07.md) |
+| Shoxchalarni birlashtirish tartibi | [INTEGRATION-PLAN-2026-12-09.md](INTEGRATION-PLAN-2026-12-09.md) |
 
 ## 2. Birinchi joylash tartibi (qisqa)
 
