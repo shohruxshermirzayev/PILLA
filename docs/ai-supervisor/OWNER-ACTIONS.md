@@ -2,6 +2,25 @@
 
 **Yangilangan:** 2026-12-04 (Q-1: repetitsiya, xavflar, tartib). Claude bu amallarni bajarishga urindi (egasi ruxsat bergan), lekin Claude Code'ning avtomatik xavfsizlik tekshiruvi asosiy bazani o'zgartiradigan buyruqlarni rad etdi. Zaxira tayyor va tekshirilgan — quyidagi buyruqlarni terminalda o'zingiz bajaring (yoki Claude Code sozlamalarida shu buyruqlarga ruxsat qoidasi qo'shing).
 
+## Serverga tayyorlash: yangi amallar (2026-12-09)
+
+1. **Birlashtirish:** `feat/pilla-payment-system` va `feat/production-blockers` preview'ga merge qilindi.
+   * 2026-12-09, `cdfba6c`, egasi ruxsati bilan.
+   * Asosiy lokal baza (60 migratsiya) va `~/Dev/PILLA` (cdfba6c) yangilandi. Zaxira: `~/Dev/PILLA-backups/2026-12-09-before-payment-merge/`.
+   * Reja: [../deploy/INTEGRATION-PLAN-2026-12-09.md](../deploy/INTEGRATION-PLAN-2026-12-09.md).
+2. **Watchdog** (server bo'lgach, bir marta): nosog' konteynerlarni qayta ishga tushiradi, bazaga tegmaydi.
+   ```bash
+   sudo cp infra/production/pilla-watchdog.{service,timer} /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now pilla-watchdog.timer
+   ```
+   Batafsil: [../deploy/RESILIENCE.md](../deploy/RESILIENCE.md).
+3. **Qo'llanma videolari** (foydalanuvchi 3:19, Administrator 3:28) `~/Dev/PILLA-media/guides-2026-12-08/` da, repoda
+   emas.
+   * Ovoz mashina nutqi: e'londan oldin tinglab chiqing.
+   * GitHub Release'ga yuklash buyrug'i shu papkadagi `RELEASE-NOTES.md` da. Ochiq repo: nashr qilish egasining qarori.
+4. **Hisobni o'chirish** endi Admin → Foydalanuvchilar → «Hisobni o'chirish» orqali. Qaytarib bo'lmaydi.
+   Saqlash muddatlari (boshqa modullar fayllari, tasdiqlangan chekni darhol o'chirish) — yurist va buxgalter qarori.
+5. Production bazaga migratsiyalar soni birlashmadan keyin **60 ta** (preview'da 57 + to'lovning 3 tasi).
+
 ## Karta orqali to'lovni yoqish (2026-12-08, `feat/manual-card-payments`, hali preview'da emas)
 
 Faqat egasi, preview/production'ga merge va migratsiyadan keyin:
@@ -26,7 +45,7 @@ faqat serverdagi `/opt/pilla/.env.production` ga yoziladi — chatga, repoga, ti
 | 3 | Gemini API kaliti, billing'siz loyiha, `AI_GLOBAL_*` limitlari | Egasi; real Gemini bilan sinov qilinmagan | AI-GEMINI-FREE.md |
 | 4 | Tashqi zaxira joyi, `age` kaliti, healthchecks (zaxira + jurnal ogohlantirishi) | Egasi; real tashqi provayder bilan sinalmagan | BACKUP.md, MONITORING.md |
 | 5 | Birinchi Admin TOTP, keyin `staff_mfa_required` ni yoqish | Egasi | ADMIN-MFA.md |
-| 6 | Production bazaga 57 migratsiya (`migrate.sh --apply`; avval `--dry-run`) | Faqat egasi ruxsati bilan | DEPLOY-RUNBOOK.md |
+| 6 | Production bazaga 60 migratsiya (birlashmadan keyin; `migrate.sh --apply`; avval `--dry-run`) | Faqat egasi ruxsati bilan | DEPLOY-RUNBOOK.md |
 | 7 | Yurist: Maxfiylik siyosati, Shartlar, rozilik, saqlash muddatlari, Gmail/Gemini transchegaraviy uzatish, video va biometrik savol | Egasi yuristga beradi | ../legal/README.md, ../legal/AI-PRIVACY-AND-PERSONAL-DATA.md |
 | 8 | ClamAV profili (+1.5 GB RAM) yoqiladimi | Egasi qarori | UPLOAD-SECURITY.md |
 | 9 | `feat/production-readiness` → preview ✅ (`b025422`); main merge va deploy | Faqat egasi ruxsati bilan | — |
