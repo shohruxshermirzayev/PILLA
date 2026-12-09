@@ -5,7 +5,6 @@ import { cookies } from "next/headers";
 import { refresh } from "next/cache";
 import { formText } from "@/lib/auth/form-state";
 import { ADMIN_ACCOUNT_FIELDS, type AdminAccountError, type AdminAccountField, createAdminAccount } from "@/lib/auth/admin-accounts";
-import { anonymizeAccount } from "@/lib/auth/anonymize-account";
 import { logAuthError } from "@/lib/auth/result";
 import { EnvironmentError } from "@/lib/env";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -18,7 +17,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
  */
 export interface AdminActionState {
   attempt: number;
-  error?: "reasonRequired" | "notFound" | "invalidState" | "ownAccount" | "lastAdmin" | "assignmentFailed" | "confirmMismatch" | "cleanupFailed" | "failed";
+  error?: "reasonRequired" | "notFound" | "invalidState" | "ownAccount" | "lastAdmin" | "assignmentFailed" | "failed";
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -193,26 +192,4 @@ export async function createAccountAction(previous: CreateAccountState, formData
     console.error(`[pilla-web] ${error.message}`);
     return next({ error: "UNAVAILABLE", values });
   }
-}
-
-/**
- * Hisobni o'chirish — anonimlashtirish (audit H3). Qaytarib bo'lmaydi, shuning uchun Admin foydalanuvchi nomini qo'lda
- * yozib tasdiqlaydi. Ruxsat va cheklovlar bazada (`anonymize_profile`); Auth va yopiq videolarni server tozalaydi
- * (`lib/auth/anonymize-account.ts`). Tozalash bajarilmasa, tugmani qayta bosish xavfsiz.
- */
-export async function anonymizeAccountAction(previous: AdminActionState, formData: FormData): Promise<AdminActionState> {
-  const userId = formText(formData, "userId");
-  const username = formText(formData, "username");
-  if (!UUID.test(userId) || username === "") return { attempt: previous.attempt + 1, error: "failed" };
-  if (formText(formData, "confirm").trim() !== username) return { attempt: previous.attempt + 1, error: "confirmMismatch" };
-  try {
-    const result = await anonymizeAccount({ session: createSupabaseServerClient(await cookies()), admin: createSupabaseAdminClient() }, userId);
-    if (!result.ok) return { attempt: previous.attempt + 1, error: result.error };
-  } catch (error) {
-    if (!(error instanceof EnvironmentError)) throw error;
-    console.error(`[pilla-web] ${error.message}`);
-    return { attempt: previous.attempt + 1, error: "failed" };
-  }
-  refresh();
-  return { attempt: previous.attempt + 1 };
 }

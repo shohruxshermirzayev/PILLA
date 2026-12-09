@@ -1,7 +1,6 @@
 import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { requireSecretKey, serverEnv } from "@/lib/env";
-import { fetchWithTimeout } from "./fetch-timeout";
 
 /**
  * Maxfiy kalitli Supabase mijozi (D-30). Bazada `service_role` nomidan ishlaydi va RLS'ni chetlab o'tadi.
@@ -18,8 +17,5 @@ import { fetchWithTimeout } from "./fetch-timeout";
 export function createSupabaseAdminClient(): SupabaseClient {
   return createClient(serverEnv().SUPABASE_URL, requireSecretKey(), {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-    global: { fetch: fetchWithTimeout() },
-    // Serverda qayta urinish (1+2+4 s) baza to'xtaganda sahifani faqat cho'zadi (audit M1): xato darhol qaytsin.
-    db: { retry: false },
   });
 }

@@ -32,7 +32,7 @@ async function NewAccount({ params }: { params: PageProps<"/[locale]/admin/users
   const t = await getTranslations("Admin.users");
   return (
     <section aria-labelledby="new-account-title" className="mt-8">
-      <Link href="/admin/users" className="inline-flex min-h-11 items-center text-[0.95rem] text-muted underline-offset-4 hover:text-ink hover:underline">
+      <Link href="/admin/users" className="text-[0.95rem] text-muted underline-offset-4 hover:text-ink hover:underline">
         {t("create.back")}
       </Link>
       <h1 id="new-account-title" className="mt-3 font-serif text-[clamp(1.75rem,4vw,2.25rem)] leading-tight font-medium">

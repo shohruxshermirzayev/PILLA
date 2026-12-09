@@ -164,7 +164,7 @@ export async function ModuleActivity({ a, links = true }: { a: Analytics; links?
                     <span className="flex items-start gap-2">
                       <span aria-hidden="true" className="mt-1 inline-block size-3 shrink-0 rounded-[3px]" style={{ background: MODULE_COLORS[key] }} />
                       {links ? (
-                        <Link href={hrefs[key]} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
+                        <Link href={hrefs[key]} className="underline-offset-4 hover:underline">
                           {t(`modules.${key}`)}
                         </Link>
                       ) : (

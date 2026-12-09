@@ -265,13 +265,13 @@ jadval tasdiqlanmaydi; serverda k6/oha bilan o'lchash kerak. CAPACITY-2000.md ch
 | C4 | Critical | Maxfiylik siyosati va Shartlar loyiha; yurist xulosasi yo'q | `docs/legal/README.md` |
 | H1 | ~~High~~ **Hal qilindi (lokal)** | To'liq tiklash qo'llanmasi yozildi va lokal sinovda tekshirildi; haqiqiy server va tashqi provayderda sinov H5 ga kiradi | DISASTER-RECOVERY.md |
 | H2 | High | IP bo'yicha ro'yxat/kirish chegaralari kampus NAT/proksi bilan to'qnashishi mumkin | `rate-limit.ts` |
-| H3 | High → **qisman hal qilindi** (`feat/production-blockers`) | Admin «Hisobni o'chirish» (foydalanuvchi nomi bilan tasdiq): `anonymize_profile` + Auth yumshoq o'chirish + `private-videos` fayllari; haqiqiy stekda sinalgan. Qolgan: boshqa modullar fayllari va saqlash muddatlari — egasi/yurist qarori | 10-bo'lim |
+| H3 | High | Hisobni o'chirish/anonimlashtirish interfeysi yo'q, saqlash muddatlari belgilanmagan | 10-bo'lim |
 | H4 | High | Xodimlar TOTP'i majburiy emas (standart) | `staff_mfa_required` |
 | H5 | High | Gmail, Gemini, tashqi zaxira, healthchecks, Let's Encrypt real sinalmagan | ⛔ |
 | H6 | High | Bitta web nusxasi lokal ~35 kirishli so'rov/s; serverda yuklama o'lchanmagan | 14-bo'lim |
 | H7 | High | Gemini Free kvotasi 2000 foydalanuvchi uchun yetmasligi kutiladi | CAPACITY-2000.md |
 | H8 | High | Kod `main` da yo'q; release jarayoni egasi qarorini kutmoqda | GitHub |
-| M1 | Medium → **hal qilindi** (`feat/production-blockers`) | Baza to'xtaganda: Supabase so'rovlariga 10 s chegara, 5 s tanaffus (502/503/504 yoki javobsizlik), serverda qayta urinish o'chiq; umumiy xato sahifasi. O'lchov (lokal, `docker pause`): birinchi sahifa 10,1 s, keyingilari ~0,1 s (oldin: baza qaytguncha osilardi; oraliq o'lchov 47 s) | 13-bo'lim, `tests/browser/db-outage.spec.ts` |
+| M1 | Medium | Baza javob bermasa kirishli sahifalar 15 s+ osiladi | 13-bo'lim |
 | M2 | Medium | Admin analitikasida to'lovlar kesimi yo'q | 4-bo'lim |
 | M3 | Medium | Click/Payme ulanmagan — pullik yuklab olish production'da ishlamaydi | `payments.ts` |
 | M4 | Medium | Mobil: 7 sahifada 44 px dan kichik elementlar; kirishli sahifalar uchun avtomatik mobil test yo'q | 8-bo'lim |

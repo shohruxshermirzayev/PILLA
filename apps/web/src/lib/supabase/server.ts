@@ -2,7 +2,6 @@ import { createServerClient } from "@supabase/ssr";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { serverEnv } from "@/lib/env";
-import { fetchWithTimeout } from "./fetch-timeout";
 import { sessionCookieOptions } from "./session-cookie";
 
 /**
@@ -29,9 +28,6 @@ export function createSupabaseServerClient(cookieStore: CookieStore): SupabaseCl
   const env = serverEnv();
   return createServerClient(env.SUPABASE_URL, env.SUPABASE_PUBLISHABLE_KEY, {
     cookieOptions: sessionCookieOptions(),
-    global: { fetch: fetchWithTimeout() },
-    // Serverda qayta urinish (1+2+4 s) baza to'xtaganda sahifani faqat cho'zadi (audit M1): xato darhol qaytsin.
-    db: { retry: false },
     cookies: {
       getAll: () => cookieStore.getAll(),
       setAll: (cookiesToSet) => {
@@ -58,8 +54,5 @@ export function createSupabaseAnonClient(): SupabaseClient {
   const env = serverEnv();
   return createClient(env.SUPABASE_URL, env.SUPABASE_PUBLISHABLE_KEY, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-    global: { fetch: fetchWithTimeout() },
-    // Serverda qayta urinish (1+2+4 s) baza to'xtaganda sahifani faqat cho'zadi (audit M1): xato darhol qaytsin.
-    db: { retry: false },
   });
 }
