@@ -14,8 +14,24 @@
 
 `main`/`develop` ga merge yo'q. Deploy yo'q. Production bazasi va Storage tegilmagan.
 
-**Asosiy lokal baza (54322) va `~/Dev/PILLA` (3000-port).** Hali 4127985 da. 3 yangi migratsiya (20261213/14/15)
-qo'llanmagan: avval zaxira va egasi ruxsati, keyin papkani yangilash. Busiz to'lov sahifalari lokal saytda ishlamaydi.
+Preview CI Run 351 yashil.
+
+**Asosiy lokal baza (54322) va `~/Dev/PILLA` (3000-port) yangilandi** (egasi ruxsati, 2026-12-09):
+
+* Avval zaxira: `~/Dev/PILLA-backups/2026-12-09-before-payment-merge/pilla-20261209T030716Z`. Tiklash sinovi: 90 jadval,
+  2154 qator mos.
+* 3 migratsiya qo'llandi — jami 60. Mavjud qatorlar o'zgarmadi: faqat 2 ta yangi bo'sh jadval va 1 ta ruxsat qo'shildi.
+* Karta to'lovi bazada o'chiq. `staff_mfa_required` o'chiq.
+* `~/Dev/PILLA` → cdfba6c (fast-forward). Bog'liqliklar o'zgarmagan.
+* Xizmatlar qayta ishga tushirildi: web 3000 (`PAYMENTS_TEST_MODE=on`), AI 8000, API 4000.
+* Brauzerda tekshirildi (`FAQAT SINOV` hisoblari, 1280 va 360 px): Admin to'lovlar, foydalanuvchilar («Hisobni
+  o'chirish»), audit, statistika; talaba bosh sahifa, katalog, to'lovlar, lingvistika. Hammasi 200, brauzer xatosi yo'q.
+
+**Diqqat.**
+
+* `~/Dev/PILLA` da 32 ta kuzatilmagan fayl (`_pilla_shots/`, `docs/user-guides/`, `package-lock.json`) — egasi qarori.
+* Ulardan real ma'lumotlilari `origin/backup/auto-sync` da ochiq.
+* Uy papkasi (`/Users/macbook`) — `carlink.git` remote'li git repo (oldindan bor).
 
 **Shoxchalar:**
 
