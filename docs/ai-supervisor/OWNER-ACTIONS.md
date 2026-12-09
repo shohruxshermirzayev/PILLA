@@ -6,7 +6,7 @@
 
 1. **Birlashtirish:** `feat/pilla-payment-system` va `feat/production-blockers` preview'ga merge qilindi.
    * 2026-12-09, `cdfba6c`, egasi ruxsati bilan.
-   * Keyingisi: asosiy lokal bazaga 3 migratsiya va `~/Dev/PILLA` ni yangilash (zaxiradan keyin, ruxsat bilan).
+   * Asosiy lokal baza (60 migratsiya) va `~/Dev/PILLA` (cdfba6c) yangilandi. Zaxira: `~/Dev/PILLA-backups/2026-12-09-before-payment-merge/`.
    * Reja: [../deploy/INTEGRATION-PLAN-2026-12-09.md](../deploy/INTEGRATION-PLAN-2026-12-09.md).
 2. **Watchdog** (server bo'lgach, bir marta): nosog' konteynerlarni qayta ishga tushiradi, bazaga tegmaydi.
    ```bash
