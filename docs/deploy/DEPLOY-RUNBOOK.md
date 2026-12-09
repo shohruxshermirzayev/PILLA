@@ -141,6 +141,9 @@ Bayroq o'chiq bo'lsa, web jurnalida `deploy_check [warning] STAFF_MFA_NOT_REQUIR
 
 **Kuzatuv:** [MONITORING.md](MONITORING.md).
 
+**Nosog' konteynerlarni qayta ishga tushirish va uzilishlarda xatti-harakat:** [RESILIENCE.md](RESILIENCE.md)
+(`pilla-watchdog.timer`).
+
 ## 5. Yangilash va qaytarish
 
 ```bash

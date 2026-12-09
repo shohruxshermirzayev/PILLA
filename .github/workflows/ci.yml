@@ -117,6 +117,8 @@ jobs:
         run: bash tools/backup/retention.test.sh
       - name: "Kuzatuv: xatolar signali"
         run: bash tools/deploy/log-alert.test.sh
+      - name: "Kuzatuv: nosog' konteynerlarni qayta ishga tushirish"
+        run: bash tools/deploy/restart-unhealthy.test.sh
       - name: "Joylash: migratsiya skripti sintaksisi"
         run: bash -n tools/deploy/migrate.sh
 
