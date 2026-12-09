@@ -2,7 +2,7 @@ import { accessV2 } from "@pilla/shared";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
-import { BlockForm, ExpertAssignments, RecoveryCodeForm, RoleForms, TestAccountForm } from "@/components/admin/admin-forms";
+import { AnonymizeForm, BlockForm, ExpertAssignments, RecoveryCodeForm, RoleForms, TestAccountForm } from "@/components/admin/admin-forms";
 import { AdminNav } from "@/components/admin/admin-nav";
 import { FormSkeleton } from "@/components/auth/auth-page";
 import { inputClass } from "@/components/forms/fields";
@@ -227,6 +227,7 @@ async function Users({
                     {(user.status === "active" || user.status === "pending" || user.status === "info_requested") && (
                       <RecoveryCodeForm userId={user.id} label={label} />
                     )}
+                    {user.status !== "deleted" && <AnonymizeForm userId={user.id} username={user.username} label={label} />}
                   </div>
                 )}
               </li>

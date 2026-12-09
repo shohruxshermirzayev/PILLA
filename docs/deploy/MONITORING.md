@@ -13,8 +13,9 @@ shunga o'xshash tashqi SDK ulanmagan: xatolar o'z jurnalimizda qoladi, tashqarig
 
 Konteynerlar `restart: unless-stopped` bilan ishlaydi: jarayon yiqilsa Docker uni qayta ishga tushiradi.
 
-**Diqqat:** Docker `unhealthy` konteynerni o'zi qayta ishga tushirmaydi. Bu holat tashqi uptime signali orqali
-bilinadi (2-bo'lim).
+**Diqqat:** Docker `unhealthy` konteynerni o'zi qayta ishga tushirmaydi. Buni `pilla-watchdog.timer` bajaradi: baza
+sog' bo'lsa holatsiz xizmatlarni qayta ishga tushiradi, bazaga tegmaydi va signal beradi
+([RESILIENCE.md](RESILIENCE.md)). Sayt butunlay ochilmasa, bu tashqi uptime signali orqali bilinadi (2-bo'lim).
 
 ## 2. Uptime (tashqi) kuzatuv
 
@@ -73,6 +74,10 @@ dc logs web | grep deploy_check            # ishga tushishdagi sozlama tekshiruv
   * Aks holda OK signali. Signal butunlay kelmay qolsa (server o'chgan bo'lsa), bu ham xabar beradi.
   * Signalga faqat sonlar va eng ko'p uchragan kod nomlari ketadi.
   * Sinov: `bash tools/deploy/log-alert.test.sh`, CI'da ham.
+* **Chek fayllarini o'chirish** (`pilla-receipts-purge.timer`, har kuni) — `log-alert` faqat `web`/`ai` jurnalini o'qiydi,
+  shuning uchun bu vazifa xatosi signalga kirmaydi. O'chmagan fayl yoki xato bo'lsa xizmat systemd'da «failed» holatida
+  qoladi: `systemctl --failed`, `journalctl -u pilla-receipts-purge -n 20` (faqat sonlar va xato kodi). Avtomatik
+  ogohlantirish (healthchecks `OnFailure=`) hali ulanmagan.
 * **Sentry kabi xizmat** ulanmagan. Ulanadigan bo'lsa:
   * PII yuborishni o'chirish (`sendDefaultPii: false`, so'rov tanasi va cookie'siz);
   * ma'lumot qayerda saqlanishini maxfiylik hujjatiga qo'shish ([../legal/AI-PRIVACY-AND-PERSONAL-DATA.md](../legal/AI-PRIVACY-AND-PERSONAL-DATA.md)).

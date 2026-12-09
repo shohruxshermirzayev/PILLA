@@ -141,7 +141,7 @@ dc logs web | grep deploy_check               # [error] bo'lmasligi kerak
    qiymatga mos (zaxira vaqtigacha).
 3. Bitta talaba fayli (portfolio yoki chat) ochiladi va yuklab olinadi.
 4. **Darhol yangi zaxira:** `dc --profile ops run --rm backup` — `PILLA zaxira OK`.
-5. Taymerlar: `systemctl status pilla-backup.timer pilla-log-alert.timer`.
+5. Taymerlar: `systemctl status pilla-backup.timer pilla-log-alert.timer pilla-receipts-purge.timer`.
 6. Vaqtinchalik fayllarni o'chiring: `shred -u /root/dr/identity.txt && rm -rf /root/dr`.
 7. Yozib qo'ying: qaysi arxiv, qancha ma'lumot yo'qoldi (zaxira vaqtidan nosozlikkacha), tiklash qancha davom etdi.
 

@@ -1,0 +1,14 @@
+# Nosog' konteynerlarni qayta ishga tushirish (docs/deploy/RESILIENCE.md). O'rnatish:
+#   sudo cp infra/production/pilla-watchdog.{service,timer} /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now pilla-watchdog.timer
+# PILLA_ALERT_URL /opt/pilla/.env.production da (log-alert bilan bir xil «check»; ixtiyoriy).
+[Unit]
+Description=PILLA nosog' konteynerlarni qayta ishga tushirish (baza bundan mustasno)
+Wants=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/pilla
+EnvironmentFile=/opt/pilla/.env.production
+ExecStart=/opt/pilla/tools/deploy/restart-unhealthy.sh

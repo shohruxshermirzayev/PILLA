@@ -74,15 +74,15 @@ jobs:
       - name: "Himoya: Supabase sxemasi testlari soni"
         run: |
           pnpm --filter @pilla/supabase test --reporter=default --reporter=github-actions --reporter=json --outputFile.json="$RUNNER_TEMP/supabase-report.json"
-          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/supabase-report.json" 858 "Supabase sxemasi (PGlite)"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/supabase-report.json" 892 "Supabase sxemasi (PGlite)"
 
       # Veb-serverning server qatlami (M5): birlik testlari va yig'ilgan ilova haqiqiy server sifatida.
       - name: "Himoya: veb-server testlari soni"
         run: |
           pnpm --filter @pilla/web test --reporter=default --reporter=github-actions --reporter=json --outputFile.json="$RUNNER_TEMP/web-report.json"
-          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-report.json" 611 "veb-server (birlik)"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-report.json" 644 "veb-server (birlik)"
           pnpm --filter @pilla/web test:e2e --reporter=default --reporter=github-actions --reporter=json --outputFile.json="$RUNNER_TEMP/web-e2e-report.json"
-          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-e2e-report.json" 61 "veb-server (yig'ilgan server)"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-e2e-report.json" 68 "veb-server (yig'ilgan server)"
 
       # Eski tizimning har bir testi yangi tizimda o'z o'rniga ega (docs/M3_REPORT.md, docs/M5_REPORT.md).
       # Kutayotgan test qolmagan: bog'lanmagan eski test paydo bo'lsa bu qadam yiqiladi.
@@ -117,6 +117,8 @@ jobs:
         run: bash tools/backup/retention.test.sh
       - name: "Kuzatuv: xatolar signali"
         run: bash tools/deploy/log-alert.test.sh
+      - name: "Kuzatuv: nosog' konteynerlarni qayta ishga tushirish"
+        run: bash tools/deploy/restart-unhealthy.test.sh
       - name: "Joylash: migratsiya skripti sintaksisi"
         run: bash -n tools/deploy/migrate.sh
 
@@ -354,12 +356,12 @@ jobs:
           export SUPABASE_DB_URL="$DB_URL" SUPABASE_API_URL="$API_URL"
           export SUPABASE_PUBLISHABLE_KEY="${PUBLISHABLE_KEY:-$ANON_KEY}" SUPABASE_SECRET_KEY="${SECRET_KEY:-$SERVICE_ROLE_KEY}"
           pnpm --filter @pilla/supabase test --reporter=default --reporter=github-actions --reporter=json --outputFile.json="$RUNNER_TEMP/supabase-report.json"
-          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/supabase-report.json" 816 "Supabase sxemasi va rollar (haqiqiy Supabase)"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/supabase-report.json" 833 "Supabase sxemasi va rollar (haqiqiy Supabase)"
           # Veb-serverning kirish qismi (ro'yxatdan o'tish, kirish, chiqish, seansni yangilash) haqiqiy Auth bilan.
           # Email orqali tiklash: xat haqiqiy SMTP bilan lokal Mailpit'ga ketadi (tashqariga chiqmaydi).
           export SMTP_HOST=127.0.0.1 SMTP_PORT=54325 SMTP_SECURE=off SMTP_FROM="PILLA <no-reply@pilla.test>" MAILPIT_URL=http://127.0.0.1:54324
           pnpm --filter @pilla/web test:integration --reporter=default --reporter=github-actions --reporter=json --outputFile.json="$RUNNER_TEMP/web-integration-report.json"
-          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-integration-report.json" 36 "veb-server va haqiqiy Supabase"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/web-integration-report.json" 41 "veb-server va haqiqiy Supabase"
 
       # Butun zanjir: Next.js /api/health → Supabase API shlyuzi → REST xizmati → baza (M5).
       - name: Yig'ish (veb-ilova)
@@ -382,7 +384,7 @@ jobs:
           # Email kodi: lokal Mailpit (supabase/config.jsonc → local_smtp), xat tashqariga chiqmaydi.
           export SMTP_HOST=127.0.0.1 SMTP_PORT=54325 SMTP_SECURE=off SMTP_FROM="PILLA <no-reply@pilla.test>" MAILPIT_URL=http://127.0.0.1:54324
           pnpm --filter @pilla/web test:browser
-          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/browser-report.json" 106 "brauzer testlari"
+          node tools/ci/assert-test-count.mjs "$RUNNER_TEMP/browser-report.json" 109 "brauzer testlari"
 
       - name: Brauzer testlari natijasi (xato bo'lsa)
         if: failure()

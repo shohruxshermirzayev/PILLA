@@ -56,7 +56,7 @@ async function Portfolio({
           <h1 id="portfolio-title" className="font-serif text-[clamp(1.75rem,4vw,2.25rem)] leading-tight font-medium">
             {t("admin.title")}
           </h1>
-          <Link href="/portfolio" className="text-[0.95rem] text-primary underline-offset-4 hover:underline">
+          <Link href="/portfolio" className="inline-flex min-h-11 items-center text-[0.95rem] text-primary underline-offset-4 hover:underline">
             {t("admin.viewPublic")}
           </Link>
         </div>

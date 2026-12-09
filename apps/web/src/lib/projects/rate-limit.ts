@@ -21,6 +21,10 @@ export const PROJECT_LIMITS = {
   download: { name: "pj-download", limit: 120, windowMs: MINUTE },
   /** Buyurtma ochish, sinov to'lovi, bekor qilish. */
   payment: { name: "pj-payment", limit: 20, windowMs: MINUTE },
+  /** Karta to'lovi cheki yuborish (har biri AI tekshiruvini chaqiradi). */
+  receipt: { name: "pj-receipt", limit: 10, windowMs: 10 * MINUTE },
+  /** Admin: chek faylini ko'rish, qaror. */
+  receiptReview: { name: "pj-receipt-review", limit: 120, windowMs: MINUTE },
 } as const satisfies Record<string, LimitRule>;
 
 const holder = globalThis as unknown as { __pillaProjectsLimiter?: SlidingWindowLimiter };

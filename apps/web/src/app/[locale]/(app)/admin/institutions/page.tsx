@@ -66,7 +66,7 @@ async function Institutions({ params }: { params: PageProps<"/[locale]/admin/ins
                   {row.archived && <span className="rounded-full border border-line px-2.5 py-0.5 text-sm">{t("archived")}</span>}
                 </p>
                 <details className="mt-2">
-                  <summary className="cursor-pointer text-[0.95rem] text-muted">{t("edit")}</summary>
+                  <summary className="flex min-h-11 cursor-pointer items-center text-[0.95rem] text-muted">{t("edit")}</summary>
                   <div className="mt-3">
                     <InstitutionForm id={row.id} names={row.name} label={`${t("edit")}: ${row.label}`} />
                   </div>

@@ -5,8 +5,11 @@ import { Suspense } from "react";
 import { FormSkeleton } from "@/components/auth/auth-page";
 import { ActionForm } from "@/components/projects/forms";
 import { KindChip, Notice, pageClass, Panel, Paragraphs, primaryButton, ProjectsNav, titleClass, Warning } from "@/components/projects/ui";
+import { CardPayment } from "@/components/payments/card-payment";
 import { ProjectsUnavailable } from "@/components/projects/unavailable";
 import { Link } from "@/i18n/navigation";
+import { cardPaymentConfig } from "@/lib/payments/card";
+import { cardPaymentsEnabled, loadCardState } from "@/lib/payments/card-server";
 import { activeProvider } from "@/lib/projects/payments";
 import { loadCatalogProject, loadSettings, requireProjectsUser } from "@/lib/projects/server";
 import { formatBytes, formatUzs, isUuid, PLACEHOLDER_ID } from "@/lib/projects/shared";
@@ -46,7 +49,13 @@ async function CatalogProjectView({
   if (!isUuid(id)) notFound();
   const access = await requireProjectsUser(requested);
   if ("unavailable" in access) return <ProjectsUnavailable />;
-  const [loaded, settings] = await Promise.all([loadCatalogProject(access.session, id), loadSettings(access.session)]);
+  const card = cardPaymentConfig();
+  const [loaded, settings, cardEnabled, cardState] = await Promise.all([
+    loadCatalogProject(access.session, id),
+    loadSettings(access.session),
+    card ? cardPaymentsEnabled(access.session) : Promise.resolve(false),
+    card ? loadCardState(access.session, id) : Promise.resolve({ ok: true as const, value: null }),
+  ]);
   if (!loaded.ok) return <ProjectsUnavailable />;
   if (!loaded.value) notFound();
   const project = loaded.value;
@@ -59,6 +68,8 @@ async function CatalogProjectView({
   // Buyurtma ochish uchun: server qulfi (muhit) va bazadagi sinov rejimi ikkalasi yoqilgan bo'lishi kerak.
   const provider = activeProvider();
   const canBuy = provider !== null && settings.ok && settings.value.testMode;
+  // Karta orqali to'lov: server muhitida karta va bazadagi qulf. Karta raqami faqat to'lov kerak bo'lganda beriladi.
+  const cardOn = card !== null && cardEnabled && cardState.ok;
 
   return (
     <>
@@ -79,6 +90,7 @@ async function CatalogProjectView({
         {search.payment === "paid" && <Notice>{t("project.paid")}</Notice>}
         {search.payment === "failed" && <Warning>{t("project.failed")}</Warning>}
         {search.payment === "cancelled" && <Notice tone="info">{t("project.cancelled")}</Notice>}
+        {project.access === "purchased" && cardState.ok && cardState.value?.receipt?.status === "approved" && <Notice>{t("project.paid")}</Notice>}
         {!project.listed && <Warning>{t("project.unlisted")}</Warning>}
       </div>
 
@@ -135,7 +147,16 @@ async function CatalogProjectView({
               {project.access === "payment" && (
                 <>
                   <p className="font-medium">{t("project.price", { amount })}</p>
-                  {project.pendingOrder ? (
+                  {cardOn && card ? (
+                    <CardPayment
+                      projectId={project.id}
+                      amountText={t("checkout.amountValue", { amount })}
+                      card={{ display: card.cardDisplay, digits: card.cardNumber, holder: card.holder, phone: card.phone, telegram: card.telegram, telegramUrl: card.telegramUrl }}
+                      state={cardState.ok ? cardState.value : null}
+                      // Takroriy bosishda bitta buyurtma: kalit sahifa chizilganda bir marta yaratiladi.
+                      idempotencyKey={crypto.randomUUID().replaceAll("-", "")}
+                    />
+                  ) : project.pendingOrder ? (
                     <Link href={`/projects/checkout/${project.pendingOrder}`} className={primaryButton}>
                       {t("project.continuePayment")}
                     </Link>
