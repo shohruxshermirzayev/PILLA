@@ -7,7 +7,15 @@
 
 ## 2026-12-09 — Serverga tayyorlash: to'lov, blokerlar, videolar (eng so'nggi holat)
 
-**Hech narsa `main`/`develop`/`preview` ga merge qilinmagan.** Deploy yo'q. Production bazasi va Storage tegilmagan.
+**Preview'ga merge (egasi ruxsati, 2026-12-09):** `preview/p-i-local` 4127985 → `cdfba6c`.
+
+* `44ff561` — `feat/pilla-payment-system`.
+* `cdfba6c` — `feat/production-blockers`; ci.yml ziddiyati `feat/guide-videos` dagi sinalgan birlashma bilan hal qilindi.
+
+`main`/`develop` ga merge yo'q. Deploy yo'q. Production bazasi va Storage tegilmagan.
+
+**Asosiy lokal baza (54322) va `~/Dev/PILLA` (3000-port).** Hali 4127985 da. 3 yangi migratsiya (20261213/14/15)
+qo'llanmagan: avval zaxira va egasi ruxsati, keyin papkani yangilash. Busiz to'lov sahifalari lokal saytda ishlamaydi.
 
 **Shoxchalar:**
 

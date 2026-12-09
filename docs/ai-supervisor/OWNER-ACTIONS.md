@@ -4,9 +4,10 @@
 
 ## Serverga tayyorlash: yangi amallar (2026-12-09)
 
-1. **Birlashtirish tartibi** (PR orqali, egasi ruxsati bilan): `feat/pilla-payment-system` → preview, keyin
-   `feat/production-blockers` → preview. Birlashma `feat/guide-videos` da sinalgan. Reja:
-   [../deploy/INTEGRATION-PLAN-2026-12-09.md](../deploy/INTEGRATION-PLAN-2026-12-09.md).
+1. **Birlashtirish:** `feat/pilla-payment-system` va `feat/production-blockers` preview'ga merge qilindi.
+   * 2026-12-09, `cdfba6c`, egasi ruxsati bilan.
+   * Keyingisi: asosiy lokal bazaga 3 migratsiya va `~/Dev/PILLA` ni yangilash (zaxiradan keyin, ruxsat bilan).
+   * Reja: [../deploy/INTEGRATION-PLAN-2026-12-09.md](../deploy/INTEGRATION-PLAN-2026-12-09.md).
 2. **Watchdog** (server bo'lgach, bir marta): nosog' konteynerlarni qayta ishga tushiradi, bazaga tegmaydi.
    ```bash
    sudo cp infra/production/pilla-watchdog.{service,timer} /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now pilla-watchdog.timer
