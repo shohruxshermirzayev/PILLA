@@ -1,12 +1,12 @@
 # CHATGPT-HANDOFF — PILLA (P, I, auth, Admin, koordinator)
 
-**Yangilangan:** 2026-12-04 (+0500), CP-19. Batafsil: [CHECKPOINTS.md](CHECKPOINTS.md) CP-14…CP-16. Yakuniy hisobot: [FINAL-OVERNIGHT-REPORT.md](FINAL-OVERNIGHT-REPORT.md) 3-qism.
+**Yangilangan:** 2026-12-04 (+0500), CP-20. Batafsil: [CHECKPOINTS.md](CHECKPOINTS.md) CP-14…CP-16. Yakuniy hisobot: [FINAL-OVERNIGHT-REPORT.md](FINAL-OVERNIGHT-REPORT.md) 3-qism.
 **Belgilar:** ✅ haqiqiy, tekshirilgan · ⏳ kutilmoqda · ❌ bajarilmagan · 🔮 reja.
 
 ## 1. Loyihaning joriy holati
 
 - ✅ **P moduli ishlaydi** (egasi brauzerda tasdiqladi, 2026-12-04). Q-1 egasining tasdig'i bilan asosiy lokal bazaga qo'llandi (zaxiralar tiklanib tekshirilgan). Funksional audit: 4 rol × 11 sahifa, Expert baholash va Admin boshqaruvi brauzerda (`fix/p-functional-audit`). Tayyorlik 8/14 ([launch-readiness.md](../modules/pedagogical-observation/docs/launch-readiness.md)).
-- ✅ **I moduli (Fanlararo integratsiya)** — ishlaydigan MVP (AI'siz), funksional audit (5 rol × 7 sahifa), Admin boshqaruvi: qarorlar filtri va sahifalash; CI ✅. ✅ Asosiy lokal bazaga migratsiya qo'llandi (2026-12-04, CP-18); versiyalar tarixi; Expert talaba ismini ko'radi. Ko'rish: `localhost:3001` (koordinator papkasi).
+- ✅ **I moduli (Fanlararo integratsiya)** — ishlaydigan MVP (AI'siz), funksional audit (5 rol × 7 sahifa), Admin boshqaruvi: qarorlar filtri va sahifalash; CI ✅. ✅ Asosiy lokal bazaga migratsiya qo'llandi (2026-12-04, CP-18); versiyalar tarixi; Expert talaba ismini ko'radi. Ko'rish: `localhost:3000` (`preview/p-i-local` — P va I bitta saytda, CP-20).
 - ✅ **Ekspert biriktirish interfeysi** (Admin → Foydalanuvchilar) — `feat/admin-expert-assignments`, migratsiyasiz, CI ✅. Oldin bu interfeys yo'q edi, hujjatlarda esa «bor» deyilgan edi (tuzatildi, CP-12). P va I ekspert oqimi shunga tayanadi.
 - ✅ **Auth** — login muammosi tushuntirildi (sayt sinov bazasiga ulangan edi); «seans eskirgan» holati; muhitlar ajratildi; testlar asosiy bazaga ulanmaydi.
 - ✅ **Umumiy `FormMessage` kontrasti** tuzatildi (alohida branch).
@@ -23,6 +23,7 @@
 | `fix/form-message-contrast` | PL | `436e1c7` | 136 ✅ |
 | `feat/admin-expert-assignments` | PL | `b27a121` | 142 ✅ |
 | `fix/scroll-behavior` | PL | `b885acc` | 165 ✅ |
+| `preview/p-i-local` | PL | `c38f517` | 172 ✅ |
 | `docs/coordinator-audit` | `develop` | `410a857` | 143 ✅ |
 
 `develop` `885d22f`, `main` `ab905be` — o'zgarmagan (2026-12-04 `git fetch`).
