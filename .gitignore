@@ -54,3 +54,7 @@ playwright-report/
 /backups/
 pilla-20*/
 pilla-20*.tar.gpg
+
+# Video qo'llanmalar Git tarixiga yozilmaydi (GitHub Release yoki tashqi ombor, docs/payments/guides/README.md).
+docs/**/*.mp4
+docs/**/*.webm
