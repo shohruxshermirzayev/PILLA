@@ -13,8 +13,9 @@ shunga o'xshash tashqi SDK ulanmagan: xatolar o'z jurnalimizda qoladi, tashqarig
 
 Konteynerlar `restart: unless-stopped` bilan ishlaydi: jarayon yiqilsa Docker uni qayta ishga tushiradi.
 
-**Diqqat:** Docker `unhealthy` konteynerni o'zi qayta ishga tushirmaydi. Bu holat tashqi uptime signali orqali
-bilinadi (2-bo'lim).
+**Diqqat:** Docker `unhealthy` konteynerni o'zi qayta ishga tushirmaydi. Buni `pilla-watchdog.timer` bajaradi: baza
+sog' bo'lsa holatsiz xizmatlarni qayta ishga tushiradi, bazaga tegmaydi va signal beradi
+([RESILIENCE.md](RESILIENCE.md)). Sayt butunlay ochilmasa, bu tashqi uptime signali orqali bilinadi (2-bo'lim).
 
 ## 2. Uptime (tashqi) kuzatuv
 
