@@ -47,15 +47,17 @@ describe('Admin analitika markazi', () => {
   const member = async (role: string | null, profile: ProfileInput = {}, createdDaysAgo = 0) => {
     const id = await createProfile(db, { status: 'active', ...profile });
     if (role) await db.query('insert into public.user_roles (user_id, role_code) values ($1, $2)', [id, role]);
-    // Toshkent kuni o'rtasi — kun chegarasidagi farqlarsiz.
-    await db.query("update public.profiles set created_at = ((now() at time zone 'Asia/Tashkent')::date - $2::int + time '12:00') at time zone 'Asia/Tashkent' where id = $1", [id, createdDaysAgo]);
+    // O'tgan kunlar — Toshkent kuni o'rtasi (kun chegarasidagi farqlarsiz); bugun — hozir (tushgacha 12:00 kelajak bo'ladi).
+    await db.query("update public.profiles set created_at = case when $2::int = 0 then now() else ((now() at time zone 'Asia/Tashkent')::date - $2::int + time '12:00') at time zone 'Asia/Tashkent' end where id = $1", [id, createdDaysAgo]);
     return id;
   };
   const analytics = (admin: string, from: string, to: string, bucket: string | null = null, filters: Record<string, unknown> = {}) =>
     as(admin, () => db.query<{ a: Analytics }>('select public.admin_analytics($1, $2, $3, $4) as a', [from, to, bucket, JSON.stringify(filters)])).then((r) => r[0]!.a);
+  // O'tgan kunlar — o'sha kuni 10:00 (Toshkent). Bugun — hozir: «bugun 10:00» ertalab soat 10 gacha kelajak bo'ladi va
+  // jonli hisobga (hozirgacha bo'lgan faollik) kirmaydi — test 00:00–10:00 oralig'ida yiqilardi.
   const login = (userId: string, daysAgo: number) =>
     db.query(
-      "insert into auth.audit_log_entries (id, payload, created_at) values ($1, json_build_object('action', 'login', 'actor_id', $2::text), ((now() at time zone 'Asia/Tashkent')::date - $3::int + time '10:00') at time zone 'Asia/Tashkent')",
+      "insert into auth.audit_log_entries (id, payload, created_at) values ($1, json_build_object('action', 'login', 'actor_id', $2::text), case when $3::int = 0 then now() else ((now() at time zone 'Asia/Tashkent')::date - $3::int + time '10:00') at time zone 'Asia/Tashkent' end)",
       [randomUUID(), userId, daysAgo],
     );
 
