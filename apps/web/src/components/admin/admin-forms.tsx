@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useActionState, useId } from "react";
 import {
   type AdminActionState,
+  anonymizeAccountAction,
   assignExpertAction,
   type RecoveryCodeState,
   recoveryCodeAction,
@@ -98,6 +99,37 @@ export function BlockForm({ profileId, blocked, label }: { profileId: string; bl
       </button>
       {error && <p className="text-sm text-danger">{error}</p>}
     </form>
+  );
+}
+
+/**
+ * Hisobni o'chirish (anonimlashtirish, audit H3): yopiq bo'limda, qaytarib bo'lmasligi aytiladi, foydalanuvchi nomini
+ * yozib tasdiqlanadi.
+ */
+export function AnonymizeForm({ userId, username, label }: { userId: string; username: string; label: string }) {
+  const t = useTranslations("Admin.users.anonymize");
+  const [state, action, pending] = useActionState(anonymizeAccountAction, { attempt: 0 } as AdminActionState);
+  const hydrated = useHydrated();
+  const busy = pending || !hydrated;
+  const error = useAdminError(state);
+  const id = useId();
+  return (
+    <details className="rounded-xl border border-line px-3">
+      <summary className="flex min-h-11 cursor-pointer items-center text-[0.95rem] text-danger">{t("open")}</summary>
+      <form action={action} className="grid gap-2 pb-3">
+        <p className="text-sm text-muted">{t("warning")}</p>
+        <input type="hidden" name="userId" value={userId} />
+        <input type="hidden" name="username" value={username} />
+        <label htmlFor={`${id}-confirm`} className="text-sm font-medium">
+          {t("confirmLabel", { username })}
+        </label>
+        <input id={`${id}-confirm`} name="confirm" autoComplete="off" spellCheck={false} className={inputClass} />
+        <button type="submit" disabled={busy} className={dangerButton} aria-label={`${t("submit")}: ${label}`}>
+          {t("submit")}
+        </button>
+        {error && <p className="text-sm text-danger">{error}</p>}
+      </form>
+    </details>
   );
 }
 

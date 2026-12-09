@@ -218,6 +218,7 @@ Lokal production to'plamida (`infra/production/compose.yml`, `86d47fd` obrazlari
 | Butun to'plam to'xtatilib qayta ko'tarilishi | ✅ 35 s; ma'lumot va seans saqlandi |
 | Eski versiyaga qaytish (web obrazi) | ✅ 3 s (eski obrazda `/privacy` yo'qligi — haqiqatan almashganining dalili); oldinga 2 s |
 | Docker demoni/serverning haqiqiy qayta yuklanishi | ⛔ lokal muhitda egasining boshqa xizmatlari sababli bajarilmadi |
+| Osilib qolgan konteyner (`unhealthy`), watchdog bilan (2026-12-08, alohida sinov loyihasi) | ✅ baza sog': web qayta ishga tushdi; baza nosog': hech narsa qayta ishga tushmadi, signal ([RESILIENCE.md](RESILIENCE.md)) |
 
 Eslatma: `docker kill` Docker uchun qo'lda to'xtatish — `unless-stopped` uni qayta ishga tushirmaydi (sinovda
 ko'rildi). Haqiqiy nosozlik `kill -9` bilan sinaldi.
@@ -265,21 +266,22 @@ jadval tasdiqlanmaydi; serverda k6/oha bilan o'lchash kerak. CAPACITY-2000.md ch
 | C4 | Critical | Maxfiylik siyosati va Shartlar loyiha; yurist xulosasi yo'q | `docs/legal/README.md` |
 | H1 | ~~High~~ **Hal qilindi (lokal)** | To'liq tiklash qo'llanmasi yozildi va lokal sinovda tekshirildi; haqiqiy server va tashqi provayderda sinov H5 ga kiradi | DISASTER-RECOVERY.md |
 | H2 | High | IP bo'yicha ro'yxat/kirish chegaralari kampus NAT/proksi bilan to'qnashishi mumkin | `rate-limit.ts` |
-| H3 | High | Hisobni o'chirish/anonimlashtirish interfeysi yo'q, saqlash muddatlari belgilanmagan | 10-bo'lim |
+| H3 | High → **qisman hal qilindi** (`feat/production-blockers`) | Admin «Hisobni o'chirish» (foydalanuvchi nomi bilan tasdiq): `anonymize_profile` + Auth yumshoq o'chirish + `private-videos` fayllari; haqiqiy stekda sinalgan. Qolgan: boshqa modullar fayllari va saqlash muddatlari — egasi/yurist qarori | 10-bo'lim |
 | H4 | High | Xodimlar TOTP'i majburiy emas (standart) | `staff_mfa_required` |
 | H5 | High | Gmail, Gemini, tashqi zaxira, healthchecks, Let's Encrypt real sinalmagan | ⛔ |
 | H6 | High | Bitta web nusxasi lokal ~35 kirishli so'rov/s; serverda yuklama o'lchanmagan | 14-bo'lim |
 | H7 | High | Gemini Free kvotasi 2000 foydalanuvchi uchun yetmasligi kutiladi | CAPACITY-2000.md |
 | H8 | High | Kod `main` da yo'q; release jarayoni egasi qarorini kutmoqda | GitHub |
-| M1 | Medium | Baza javob bermasa kirishli sahifalar 15 s+ osiladi | 13-bo'lim |
+| M1 | Medium → **hal qilindi** (`feat/production-blockers`) | Baza to'xtaganda: Supabase so'rovlariga 10 s chegara, 5 s tanaffus (502/503/504 yoki javobsizlik), serverda qayta urinish o'chiq; umumiy xato sahifasi. O'lchov (lokal, `docker pause`): birinchi sahifa 10,1 s, keyingilari ~0,1 s (oldin: baza qaytguncha osilardi; oraliq o'lchov 47 s) | 13-bo'lim, `tests/browser/db-outage.spec.ts` |
 | M2 | Medium | Admin analitikasida to'lovlar kesimi yo'q | 4-bo'lim |
 | M3 | Medium | Click/Payme ulanmagan — pullik yuklab olish production'da ishlamaydi | `payments.ts` |
-| M4 | Medium | Mobil: 7 sahifada 44 px dan kichik elementlar; kirishli sahifalar uchun avtomatik mobil test yo'q | 8-bo'lim |
+| M4 | Medium → **hal qilindi** (`feat/production-blockers`) | Mobil: 44 px dan kichik elementlar tuzatildi (8 ta); talaba (11) va Admin (10) kirishli sahifalari 360 px da avtomatik tekshiriladi | `tests/browser/mobile-targets.spec.ts` |
 | M5 | Medium | P xarita/rubrika xom JSON bilan tahrirlanadi | 8-bo'lim |
 | M6 | Medium | ClamAV ixtiyoriy, x86_64 obraz, +1.5 GB | 7-bo'lim |
 | M7 | Medium | Disk/CPU/xotira ogohlantirishi va xato kuzatuvi (Sentry) yo'q | MONITORING.md |
 | M8 | Medium | Sxema o'zgargan relizda orqaga qaytish faqat zaxiradan | 12-bo'lim |
 | M9 | Medium | CAPACITY-2000.md chat polling'ni hisobga olmagan | 15-bo'lim |
+| M10 | Medium → **hal qilindi** (`feat/production-blockers`) | Osilib qolgan (`unhealthy`) konteynerni Docker qayta ishga tushirmasdi. Endi `pilla-watchdog.timer` holatsiz xizmatlarni qayta ishga tushiradi, faqat baza sog' bo'lsa; bazaga tegmaydi, signal beradi | [RESILIENCE.md](RESILIENCE.md) |
 | L1 | Low | Taqiqlangan sahifalar 404 o'rniga 200 (mazmun «topilmadi») | 3-bo'lim |
 | L2 | Low | Analitika eksporti `format` xatosida auth'dan oldin 400 | `export/route.ts` |
 | L3 | Low | uz-Cyrl: «Эмаил» transliteratsiyasi | `uz-Cyrl.json` |
@@ -294,7 +296,7 @@ jadval tasdiqlanmaydi; serverda k6/oha bilan o'lchash kerak. CAPACITY-2000.md ch
 | C3 — pedagogik kontent tasdiqlanmagan (P, A rubrikalari, L-1 DEMO) | Critical | Egasi va ekspertlar |
 | C4 — maxfiylik siyosati va shartlar loyiha, yurist xulosasi yo'q | Critical | Egasi va yurist |
 | H2 — IP chegaralari va kampus NAT | High | Dasturlash (server tarmog'i ma'lum bo'lgach) |
-| H3 — hisobni o'chirish interfeysi, saqlash muddatlari | High | Egasi qarori + dasturlash |
+| H3 — saqlash muddatlari (hisobni o'chirish interfeysi `feat/production-blockers` da tayyor) | High | Egasi va yurist qarori |
 | H4 — xodimlar TOTP majburiy emas | High | Egasi qarori (sozlama) |
 | H5 — Gmail, Gemini, tashqi zaxira, healthchecks, Let's Encrypt real sinalmagan; to'liq tiklash ham shu yerda real serverda takrorlanishi kerak | High | Server tayyor bo'lgach |
 | H6 — server yuklamasi o'lchanmagan | High | Server tayyor bo'lgach |
