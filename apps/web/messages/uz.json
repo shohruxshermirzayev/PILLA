@@ -110,6 +110,12 @@
     "description": "Siz qidirgan sahifa mavjud emas yoki koʻchirilgan.",
     "back": "Bosh sahifaga qaytish"
   },
+  "ErrorPage": {
+    "title": "Sahifa hozir ochilmadi",
+    "description": "Server yoki baza vaqtincha javob bermayapti. Birozdan keyin qayta urinib koʻring.",
+    "retry": "Qayta urinish",
+    "home": "Bosh sahifaga qaytish"
+  },
   "Auth": {
     "register": {
       "metaTitle": "Roʻyxatdan oʻtish",
@@ -651,7 +657,13 @@
       },
       "markTest": "Sinov hisobi deb belgilash",
       "unmarkTest": "Sinov belgisini olib tashlash",
-      "testBadge": "Sinov hisobi — statistikaga kirmaydi"
+      "testBadge": "Sinov hisobi — statistikaga kirmaydi",
+      "anonymize": {
+        "open": "Hisobni oʻchirish",
+        "warning": "Qaytarib boʻlmaydi: ism, telefon, email va oʻquv maʼlumotlari oʻchiriladi, rollar va seanslar bekor qilinadi, kirib boʻlmaydi, yopiq videolar oʻchiriladi. Audit izi qoladi. Boshqa boʻlimlardagi fayllar (darslar, portfolio, chat) saqlash qoidasi tasdiqlangunga qadar qoladi.",
+        "confirmLabel": "Tasdiqlash uchun foydalanuvchi nomini yozing: {username}",
+        "submit": "Hisobni butunlay oʻchirish"
+      }
     },
     "statuses": {
       "pending": "Koʻrib chiqilmoqda",
@@ -668,7 +680,9 @@
       "ownAccount": "Oʻz hisobingiz ustida bu amalni bajarib boʻlmaydi.",
       "lastAdmin": "Tizimda kamida bitta faol Admin qolishi kerak.",
       "failed": "Amal bajarilmadi. Qayta urinib koʻring.",
-      "assignmentFailed": "Biriktirib boʻlmadi: foydalanuvchi faol ekspert emas yoki bu biriktirish allaqachon bor."
+      "assignmentFailed": "Biriktirib boʻlmadi: foydalanuvchi faol ekspert emas yoki bu biriktirish allaqachon bor.",
+      "confirmMismatch": "Tasdiqlash uchun foydalanuvchi nomini aynan yozing.",
+      "cleanupFailed": "Profil anonimlashtirildi, lekin kirish hisobi yoki videolarni tozalash tugamadi. Tugmani qayta bosing."
     },
     "overview": {
       "title": "Statistika va analitika",

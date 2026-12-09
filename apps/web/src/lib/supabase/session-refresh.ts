@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import type { NextRequest, NextResponse } from "next/server";
 import { EnvironmentError, serverEnv } from "@/lib/env";
+import { fetchWithTimeout } from "./fetch-timeout";
 import { isSessionCookie, sessionCookieOptions } from "./session-cookie";
 
 /**
@@ -34,6 +35,9 @@ export async function refreshSession(request: NextRequest): Promise<(response: N
   const headersToWrite: Record<string, string> = {};
   const supabase = createServerClient(env.SUPABASE_URL, env.SUPABASE_PUBLISHABLE_KEY, {
     cookieOptions: sessionCookieOptions(),
+    global: { fetch: fetchWithTimeout() },
+    // Serverda qayta urinish (1+2+4 s) baza to'xtaganda sahifani faqat cho'zadi (audit M1): xato darhol qaytsin.
+    db: { retry: false },
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (cookies, headers) => {

@@ -3,7 +3,55 @@
 > Bu fayl ChatGPT nazoratchisi va keyingi Claude Code sessiyasi uchun. Maxfiy qiymatlar yozilmaydi.
 > Ziddiyat bo'lsa Git, kod va testlarning haqiqiy holati asosiy hisoblanadi.
 
-**Yangilangan:** 2026-12-08 (+0500).
+**Yangilangan:** 2026-12-09 (+0500).
+
+## 2026-12-09 — Serverga tayyorlash: to'lov, blokerlar, videolar (eng so'nggi holat)
+
+**Hech narsa `main`/`develop`/`preview` ga merge qilinmagan.** Deploy yo'q. Production bazasi va Storage tegilmagan.
+
+**Shoxchalar:**
+
+- `feat/pilla-payment-system` 2bdb397. Tarkibi:
+  * karta to'lovi (20261213100000);
+  * 180 kunlik tozalash (20261214100000);
+  * anonimlashtirishda maxfiylik (20261215100000): faol cheklar bekor qilinadi, bildirishnomada ism yo'q, rad etish
+    sababida shaxsiy ma'lumot bloklanadi, auditda sabab matni yo'q.
+- `feat/production-blockers` afbdd52. Tarkibi:
+  * M1 — baza uzilganda 10 s chegara va tanaffus;
+  * M4 — mobil 44 px va avtomatik tekshiruv;
+  * H3 — Admin «Hisobni o'chirish» interfeysi;
+  * M10 — watchdog;
+  * joylash hujjatlari: deploy/README, RESILIENCE, INTEGRATION-PLAN.
+- `feat/guide-videos`: ikkala shoxcha birlashmasi, video ssenariysi va vositalari. Videolar repoda emas:
+  `~/Dev/PILLA-media/guides-2026-12-08/`.
+
+**Topilgan va tuzatilgan test xatosi.** `supabase/tests/admin-analytics.test.ts` Toshkent vaqti bilan 00:00–10:00 orasida
+yiqilardi: «bugun 10:00» kirish yozuvi kelajakda qolardi. Uchala shoxchada tuzatildi (c114ac0). Mahsulot kodi to'g'ri.
+
+**Iso stek (55622).** 60 migratsiya. Asosiy lokal baza (54322) — 57, yangi 3 ta qo'llanmagan (egasi ruxsati bilan).
+
+**Testlar (birlashma, lokal).**
+
+| Suite | Natija |
+|---|---|
+| Unit | 644 |
+| PGlite | 892 (+31 skip) |
+| Integratsiya | 41 |
+| Brauzer | 109 |
+
+Alohida shoxchalarda to'liq brauzer to'plami 134/2 skip. Brauzerdagi jami son CI chegarasidan katta, chunki chegara —
+minimal son.
+
+**Hali ochiq (NO-GO):**
+
+* C2 — server va domen;
+* C3 — kontent tasdig'i;
+* C4 — huquqiy matnlar;
+* H2 — universitet IP'lari;
+* H5–H7 — real Gmail, Gemini, zaxira, yuklama;
+* H8 — `main`.
+
+Batafsil: [OWNER-ACTIONS.md](OWNER-ACTIONS.md).
 
 ## 2026-12-08 — Chek fayllarini 180 kundan keyin avtomatik o'chirish: `feat/pilla-payment-system` (eng so'nggi holat)
 
