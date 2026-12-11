@@ -5,7 +5,7 @@ description = "PILLA AI xizmati: provayder qatlami (Gemini, OpenAI, Claude); key
 requires-python = ">=3.12"
 # To'g'ridan-to'g'ri bog'liqliklar. Barcha (bilvosita ham) paketlarning aniq versiyalari: requirements-lock.txt.
 dependencies = [
-  "fastapi==0.165.0",
+  "fastapi==0.165.2",
   "pydantic==2.14.4",
   "httpx==0.29.0",
   "anthropic==2.14.0",
