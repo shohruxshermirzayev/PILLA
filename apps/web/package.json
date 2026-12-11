@@ -46,7 +46,7 @@
     "eslint-config-next": "16.5.0",
     "pg": "^8.23.1",
     "tailwindcss": "4.3.5",
-    "typescript": "^5",
+    "typescript": "^7",
     "vitest": "^4.1.12"
   },
   "description": "PILLA veb-ilovasi: interfeys va server tomoni biznes amallari"
