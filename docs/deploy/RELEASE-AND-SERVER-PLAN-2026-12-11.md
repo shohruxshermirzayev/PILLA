@@ -33,18 +33,22 @@ Tekshirish usuli: har bir lokal va GitHub branchi uchun `git rev-list --count or
 | `docs/user-guides` (lokal, 3 commit) | 1 | Birlashtirilmaydi. Uning 6 ta fayli `main` da **aynan bir xil** (`git diff` bo'sh): mazmuni allaqachon `main` da |
 | `phase-1` (lokal, 1 commit, "TUGALLANMAGAN, yig'ilmaydi") | 1 | Birlashtirilmaydi: tugallanmagan, build buziladi |
 | `wip/web-02` (lokal, 1 commit, "tugallanmagan ish zaxirasi") | 1 | Birlashtirilmaydi: tugallanmagan |
-| Dependabot (GitHub, har biri 1 commit) | 14 | Hozircha birlashtirilmaydi (pastda) |
+| Dependabot (GitHub, har biri 1 commit) | 13 | 8 tasi birlashtirildi, 5 tasi yo'q (pastda) |
 
-**Dependabot branchlari.** CI natijasini ko'rib bo'lmadi: autentifikatsiyasiz GitHub API soatiga 60 so'rov
-chegarasiga yetdi, `gh` CLI o'rnatilmagan. Tavsiya:
+**Dependabot branchlari (yangilangan 2026-12-11).** CI natijasi har bir branchning GitHub Actions sahifasidan olindi
+(API chegarasi tugagani uchun). Yashil patch/minor va CI-actions yangilanishlari `deps/2026-12-11` branchida
+birlashtirildi. U branchda CI yashil bo'ldi (run 48726166918, 11/11), keyin `main` ga fast-forward qilindi (`a8052e6`).
 
-| Branch | Turi | Tavsiya |
-|---|---|---|
-| `pip/apps/ai/fastapi-0.165.2`, `pip/apps/ai/httpcore2-2.18.0` | patch | CI yashil bo'lsa — birlashtirish |
-| `pip/apps/ai/anthropic-2.17.0`, `pip/apps/ai/opentelemetry-api-1.46.1` | minor | CI yashil bo'lsa — birlashtirish |
-| `npm_and_yarn/minor-and-patch-…` (14 paket) | minor/patch | CI yashil bo'lsa va lokal build o'tsa — birlashtirish |
-| `typescript-7.0.2`, `eslint-10.16.0`, `vitest-5.1.2`, `types/node-26.6.11` | **major** | Alohida vazifa: lokal build, typecheck va testlar bilan tekshirish. Ko'r-ko'rona birlashtirilmaydi |
-| `actions/checkout-7`, `setup-node-7`, `setup-python-7`, `upload-artifact-7` | **major** (CI) | CI yashil bo'lsa — birlashtirish. Ular faqat CI ni o'zgartiradi |
+| Branch | Turi | O'z CI | Qaror |
+|---|---|---|---|
+| `actions/checkout-7`, `setup-node-7`, `setup-python-7`, `upload-artifact-7` | major (faqat CI) | yashil | **Birlashtirildi** |
+| `npm_and_yarn/minor-and-patch-…` (Next 16.5.0, React 19.3.1, Tailwind 4.3.5 va boshqalar) | minor/patch | yashil | **Birlashtirildi** |
+| `pip/apps/ai/fastapi-0.165.2`, `httpcore2-2.18.0`, `opentelemetry-api-1.46.1` | patch/minor | yashil | **Birlashtirildi** |
+| `npm_and_yarn/typescript-7.0.2` | major | **qizil** | Birlashtirilmadi: CI yiqilish sababi alohida vazifada aniqlanadi |
+| `npm_and_yarn/types/node-26.6.11` | major | **qizil** | Birlashtirilmadi: CI yiqilish sababi alohida vazifada aniqlanadi (loyiha Node 24 da ishlaydi) |
+| `pip/apps/ai/anthropic-2.17.0` | minor | **qizil** | Birlashtirilmadi: xato AI testlarida emas, Supabase/web e2e ishlarida ko'rindi — tasodifiy (flaky) bo'lishi mumkin. Dependabot'da qayta ishga tushirib tekshirish kerak |
+| `npm_and_yarn/eslint-10.16.0` | major | yashil | Birlashtirilmadi: major, lint qoidalari o'zgarishini alohida ko'rib chiqish kerak |
+| `npm_and_yarn/vitest-5.1.2` | major | yashil | Birlashtirilmadi: major, testlar soni kamaymaganini alohida tekshirish kerak |
 
 Ikkinchi worktree `PILLA-KOORDINATOR` (`feat/guide-videos`): branch `main` da bor, saqlanmagan o'zgarish yo'q.
 
@@ -148,7 +152,6 @@ Bu reja server paydo bo'lgandan keyin bajariladi. Har bir qadamda to'xtash nuqta
 | Domen sotib olish va DNS yozuvi | Egasi | B-12 |
 | 9 ta mentor promptini Expert tasdiqlashi | Expert / egasi | §4 |
 | Gemini kalitini yangilash (chatda ochiq yozilgan) | Egasi | §4 |
-| Dependabot CI natijalarini ko'rish va patch/minor'larni birlashtirish | Claude (GitHub tokeni yoki `gh` bo'lsa) | §2 |
-| Major yangilanishlar (TypeScript 7, ESLint 10, Vitest 5, @types/node 26) | Claude, alohida vazifa | §2 |
+| Qolgan 5 ta Dependabot yangilanishi (TypeScript 7, @types/node 26, anthropic 2.17.0, ESLint 10, Vitest 5) | Claude, alohida vazifalar | §2 |
 | `main` uchun GitHub himoya qoidasi (CI yashil bo'lmasa merge yo'q) | Egasi | B-13 |
 | Huquqshunos xulosasi | Egasi | B-05 |
