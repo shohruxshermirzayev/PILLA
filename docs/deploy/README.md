@@ -26,6 +26,7 @@ migratsiya faqat egasining alohida ruxsati bilan. Yakuniy baho: [PRE-PRODUCTION-
 | Karta orqali to'lov va chek fayllarini tozalash (180 kun) | `docs/payments/CARD-RECEIPT-PAYMENTS.md` (`feat/pilla-payment-system` shoxchasida) |
 | Xavfsizlik tekshiruvi (CSP, RLS, sirlar) | [SECURITY-REVIEW-2026-12-07.md](SECURITY-REVIEW-2026-12-07.md) |
 | Shoxchalarni birlashtirish tartibi | [INTEGRATION-PLAN-2026-12-09.md](INTEGRATION-PLAN-2026-12-09.md) |
+| `main` ga jamlash tartibi, branchlar tekshiruvi, serverni yangilash rejasi (2026-12-11) | [RELEASE-AND-SERVER-PLAN-2026-12-11.md](RELEASE-AND-SERVER-PLAN-2026-12-11.md) |
 
 ## 2. Birinchi joylash tartibi (qisqa)
 
