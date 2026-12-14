@@ -2423,17 +2423,17 @@
       "down": "«{title}» — pastga surish"
     },
     "media": {
-      "title": "Rasmlar va materiallar",
+      "title": "Rasmlar, audio va materiallar",
       "openFull": "(toʻliq oʻlchamda ochish)",
       "filesLabel": "Yuklab olinadigan fayllar",
       "download": "Yuklab olish",
-      "manageTitle": "Rasmlar va fayllar",
-      "manageIntro": "Talaba ularni mavzu matnidan keyin koʻradi. PNG, JPEG, PDF, DOCX, PPTX yoki XLSX, 10 MB gacha; mavzuda 30 tagacha.",
+      "manageTitle": "Rasmlar, audio va fayllar",
+      "manageIntro": "Talaba ularni mavzu matnidan keyin koʻradi: audio va video sahifada ijro etiladi, qolganini ochadi yoki yuklab oladi. Mavzuda 30 tagacha.",
       "readOnly": "Materiallarni faqat qoralama mavzuda oʻzgartirish mumkin. Avval mavzuni qoralamaga qaytaring.",
       "empty": "Hali rasm yoki fayl yoʻq.",
       "listLabel": "Mavzu materiallari",
       "file": "Fayl",
-      "fileHint": "Rasmdagi joylashuv va qurilma maʼlumoti saqlashda olib tashlanadi.",
+      "fileHint": "Rasm (PNG, JPEG) va hujjat (PDF, DOCX, PPTX, XLSX) — 10 MB gacha; audio (MP3, M4A, WAV) va video (MP4) — 50 MB gacha. Rasmdagi joylashuv va qurilma maʼlumoti saqlashda olib tashlanadi.",
       "alt": "Rasm tavsifi",
       "required": "majburiy",
       "altHint": "Rasmda nima borligini bir-ikki gapda yozing — koʻrmaydigan talaba ham tushunsin. Fayl uchun ixtiyoriy.",
@@ -2453,8 +2453,8 @@
         "notFound": "Mavzu yoki material topilmadi yoki uni oʻzgartirishga ruxsatingiz yoʻq.",
         "notDraft": "Mavzu qoralama emas. Materiallarni oʻzgartirish uchun avval uni qoralamaga qaytaring.",
         "limit": "Mavzuda 30 ta material bor — bu eng koʻpi. Yangisini qoʻshish uchun keraksizini oʻchiring.",
-        "type": "Bu turdagi fayl qabul qilinmaydi yoki fayl buzilgan. PNG, JPEG, PDF, DOCX, PPTX yoki XLSX yuklang.",
-        "size": "Fayl 10 MB dan katta. Kichikroq fayl tanlang.",
+        "type": "Bu turdagi fayl qabul qilinmaydi yoki fayl buzilgan. PNG, JPEG, PDF, DOCX, PPTX, XLSX, MP3, M4A, WAV yoki MP4 yuklang.",
+        "size": "Fayl juda katta: rasm va hujjat — 10 MB gacha, audio va video — 50 MB gacha.",
         "name": "Fayl nomini tekshiring: u boʻsh boʻlmasin va kengaytmasi turiga mos kelsin.",
         "alt": "Rasm tavsifini yozing.",
         "rateLimited": "Juda koʻp yuklash. Birozdan keyin qayta urinib koʻring.",
@@ -2464,7 +2464,8 @@
         "cancelled": "Yuklash toʻxtatildi."
       },
       "choose": "Fayl tanlash",
-      "noFile": "Fayl tanlanmagan"
+      "noFile": "Fayl tanlanmagan",
+      "playersLabel": "Audio va video materiallar"
     },
     "sectionsAdmin": {
       "link": "Boʻlimlarni boshqarish",

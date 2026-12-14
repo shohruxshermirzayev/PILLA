@@ -2423,17 +2423,17 @@
       "down": "Move \"{title}\" down"
     },
     "media": {
-      "title": "Images and materials",
+      "title": "Images, audio and materials",
       "openFull": "(open full size)",
       "filesLabel": "Files to download",
       "download": "Download",
-      "manageTitle": "Images and files",
-      "manageIntro": "Students see them after the topic text. PNG, JPEG, PDF, DOCX, PPTX or XLSX, up to 10 MB; up to 30 per topic.",
+      "manageTitle": "Images, audio and files",
+      "manageIntro": "Students see them after the topic text: audio and video play on the page, everything else opens or downloads. Up to 30 per topic.",
       "readOnly": "Materials can only be changed while the topic is a draft. Move the topic back to draft first.",
       "empty": "No images or files yet.",
       "listLabel": "Topic materials",
       "file": "File",
-      "fileHint": "Location and device data are removed from images when saved.",
+      "fileHint": "Images (PNG, JPEG) and documents (PDF, DOCX, PPTX, XLSX) up to 10 MB; audio (MP3, M4A, WAV) and video (MP4) up to 50 MB. Location and device data are removed from images when saved.",
       "alt": "Image description",
       "required": "required",
       "altHint": "Describe what the image shows in a sentence or two so that blind students understand it too. Optional for files.",
@@ -2453,8 +2453,8 @@
         "notFound": "The topic or material wasn't found, or you don't have permission to change it.",
         "notDraft": "The topic isn't a draft. Move it back to draft to change materials.",
         "limit": "This topic has 30 materials, the maximum. Delete one to add another.",
-        "type": "This file type isn't accepted or the file is damaged. Upload PNG, JPEG, PDF, DOCX, PPTX or XLSX.",
-        "size": "The file is larger than 10 MB. Choose a smaller file.",
+        "type": "This file type isn't accepted or the file is damaged. Upload PNG, JPEG, PDF, DOCX, PPTX, XLSX, MP3, M4A, WAV or MP4.",
+        "size": "The file is too large: images and documents up to 10 MB, audio and video up to 50 MB.",
         "name": "Check the file name: it can't be empty and its extension must match the file type.",
         "alt": "Add an image description.",
         "rateLimited": "Too many uploads. Try again a little later.",
@@ -2464,7 +2464,8 @@
         "cancelled": "The upload was interrupted."
       },
       "choose": "Choose a file",
-      "noFile": "No file chosen"
+      "noFile": "No file chosen",
+      "playersLabel": "Audio and video materials"
     },
     "sectionsAdmin": {
       "link": "Manage sections",
