@@ -1776,6 +1776,44 @@
       "materials": "Check the materials: the title can't be empty and the link must start with https://.",
       "comment": "Write a comment when returning (10–2000 characters).",
       "decision": "Choose a decision."
+    },
+    "files": {
+      "title": "Files",
+      "hint": "Upload a lesson plan, presentation, handout, spreadsheet, image or short video from your computer or phone. Up to 50 MB each, {count} files in total.",
+      "readonlyHint": "Files attached to the plan.",
+      "empty": "No files uploaded yet.",
+      "open": "Open",
+      "download": "Download",
+      "remove": "Remove",
+      "removing": "Removing…",
+      "confirmRemove": "Remove the file “{name}”?",
+      "uploading": "Uploading “{name}”: {percent}%",
+      "progress": "Upload progress",
+      "choose": "Choose file",
+      "full": "File limit reached",
+      "formats": "Accepted: PDF, Word (DOCX), PowerPoint (PPTX), Excel (XLSX), JPG, PNG, MP4. On a phone you can pick a photo or video from the gallery.",
+      "uploaded": "File uploaded.",
+      "removed": "File removed.",
+      "sizeMb": "{size} MB",
+      "sizeKb": "{size} KB",
+      "kinds": {
+        "pdf": "PDF",
+        "word": "Word document",
+        "slides": "Presentation",
+        "sheet": "Spreadsheet",
+        "image": "Image",
+        "video": "Video",
+        "other": "File"
+      },
+      "errors": {
+        "type": "This file type is not accepted. Choose PDF, DOCX, PPTX, XLSX, JPG, PNG or MP4.",
+        "tooLarge": "The file is too large: the limit is 50 MB.",
+        "denied": "Files can’t be added to or removed from this plan now (it is under review or approved).",
+        "duplicate": "This file has already been uploaded.",
+        "quota": "A plan can have at most 10 files.",
+        "fileName": "The file name does not match its type. Rename the file and try again.",
+        "failed": "Upload failed. Check your connection and try again."
+      }
     }
   },
   "Linguistics": {

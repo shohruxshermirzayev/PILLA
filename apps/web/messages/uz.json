@@ -1776,6 +1776,44 @@
       "materials": "Materiallarni tekshiring: nomi boʻsh boʻlmasin, havola https:// bilan boshlansin.",
       "comment": "Qaytarishda izoh yozing (10–2000 belgi).",
       "decision": "Qarorni tanlang."
+    },
+    "files": {
+      "title": "Fayllar",
+      "hint": "Dars ishlanmasi, taqdimot, tarqatma, jadval, rasm yoki qisqa videoni kompyuter yoki telefondan yuklang. Har biri 50 MB gacha, jami {count} tagacha.",
+      "readonlyHint": "Rejaga biriktirilgan fayllar.",
+      "empty": "Hali fayl yuklanmagan.",
+      "open": "Ochish",
+      "download": "Yuklab olish",
+      "remove": "Oʻchirish",
+      "removing": "Oʻchirilmoqda…",
+      "confirmRemove": "«{name}» faylini oʻchirasizmi?",
+      "uploading": "«{name}» yuklanmoqda: {percent}%",
+      "progress": "Yuklash jarayoni",
+      "choose": "Fayl tanlash",
+      "full": "Fayllar soni chegarasiga yetildi",
+      "formats": "Qabul qilinadi: PDF, Word (DOCX), PowerPoint (PPTX), Excel (XLSX), JPG, PNG, MP4. Telefonda galereyadan rasm yoki video tanlash mumkin.",
+      "uploaded": "Fayl yuklandi.",
+      "removed": "Fayl oʻchirildi.",
+      "sizeMb": "{size} MB",
+      "sizeKb": "{size} KB",
+      "kinds": {
+        "pdf": "PDF",
+        "word": "Word hujjati",
+        "slides": "Taqdimot",
+        "sheet": "Jadval",
+        "image": "Rasm",
+        "video": "Video",
+        "other": "Fayl"
+      },
+      "errors": {
+        "type": "Bu turdagi fayl qabul qilinmaydi. PDF, DOCX, PPTX, XLSX, JPG, PNG yoki MP4 tanlang.",
+        "tooLarge": "Fayl juda katta: 50 MB gacha boʻlishi kerak.",
+        "denied": "Bu rejaga hozir fayl qoʻshib yoki oʻchirib boʻlmaydi (reja koʻrib chiqilmoqda yoki tasdiqlangan).",
+        "duplicate": "Bu fayl allaqachon yuklangan.",
+        "quota": "Bitta rejaga koʻpi bilan 10 ta fayl yuklash mumkin.",
+        "fileName": "Fayl nomi turiga mos emas. Nomini oʻzgartirib qayta urinib koʻring.",
+        "failed": "Yuklab boʻlmadi. Internetni tekshirib, qayta urinib koʻring."
+      }
     }
   },
   "Linguistics": {

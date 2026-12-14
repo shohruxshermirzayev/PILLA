@@ -8,6 +8,7 @@ import { routing } from "@/i18n/routing";
 import { loadMfaState, mfaSatisfied } from "@/lib/auth/mfa";
 import { EnvironmentError } from "@/lib/env";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
+import type { LessonFile } from "./files";
 import { isUuid, type LessonFields, type LessonStatus, LESSON_STATUSES, type Material, type Method, type Stage, type Subject } from "./shared";
 
 export { type IntegrationError, mapDatabaseError } from "./shared";
@@ -169,6 +170,28 @@ export async function loadLesson(session: SupabaseClient, id: string): Promise<L
   const { data, error } = await session.from("il_lessons").select(COLUMNS).eq("id", id).maybeSingle();
   if (error) return failed("loadLesson", error);
   return { ok: true, value: data ? toLesson(data as Record<string, unknown>) : null };
+}
+
+/** Rejaning faol fayllari (RLS: muallif yoki ko'rib chiquvchi). */
+export async function loadLessonFiles(session: SupabaseClient, lessonId: string): Promise<Loaded<LessonFile[]>> {
+  const { data, error } = await session
+    .from("il_lesson_files")
+    .select("id, file_name, mime_type, size_bytes, created_at")
+    .eq("lesson_id", lessonId)
+    .is("removed_at", null)
+    .order("created_at", { ascending: true })
+    .limit(50);
+  if (error) return failed("loadLessonFiles", error);
+  return {
+    ok: true,
+    value: ((data ?? []) as Record<string, unknown>[]).map((row) => ({
+      id: String(row.id),
+      name: String(row.file_name),
+      mime: String(row.mime_type),
+      size: Number(row.size_bytes),
+      createdAt: String(row.created_at),
+    })),
+  };
 }
 
 export interface QueueItem {
