@@ -116,8 +116,10 @@ foydalanuvchi jurnalga yozilmaydi.
   emas. Imzosi tekshiriladi va fayl `nosniff` bilan beriladi.
 * **Fayl yo'llaridagi `Content-Security-Policy: sandbox` amalda ishlamaydi.** `next.config.ts` barcha manzillarga umumiy
   CSP qo'yadi va u yo'l (route) sarlavhasini almashtiradi (2026-12-14 jonli tekshiruvda topildi). Umumiy CSP tashqi
-  manbalarni yopadi. `sandbox` qo'shishdan oldin PDF'ning Chrome va Safari'da ochilishini sinash kerak (Chrome
-  sandbox ostida PDF ko'rsatkichini to'sishi ma'lum).
+  manbalarni yopadi; fayl turi ro'yxat bilan cheklangan va `nosniff` bilan beriladi, shuning uchun yuklangan fayl HTML
+  sifatida ochilmaydi. 2026-12-14 sinovi: Chrome 159 PDF'ni umumiy CSP, qat'iy CSP (`default-src 'none'`) va
+  `sandbox` ostida ham ko'rsatdi. Safari hali sinalmagan (WebDriver uchun «Allow remote automation» o'chiq). Safari
+  sinovidan keyin `/api/:path*` uchun alohida qat'iy CSP qo'shish mumkin.
 * **PDF ichidagi JavaScript yoki havolalar** olib tashlanmaydi. PDF brauzerning o'z ko'rsatkichida yoki yuklab olinib
   ochiladi. ClamAV ma'lum zararli PDF'larni topadi, yangi turdagisini topmasligi mumkin.
 * **Office hujjati ichidagi ma'lumot tozalanmaydi.** Bularga kiradi:
