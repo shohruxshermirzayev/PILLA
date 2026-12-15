@@ -2,6 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireSecretKey, serverEnv } from "@/lib/env";
+import { forwardableRange } from "@/lib/files/range";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { FileExtension } from "./shared";
 
@@ -144,22 +145,35 @@ export async function removeUnattached(paths: string[], bucket: string = PROJECT
   }
 }
 
-/** Faylni o'qish (foydalanuvchi tokeni bilan — Storage RLS). Ruxsat yo'q yoki fayl yo'q — null. */
-export async function streamObject(session: SupabaseClient, path: string, signal?: AbortSignal, bucket: string = PROJECT_BUCKET): Promise<Response | null> {
+/**
+ * Faylni o'qish (foydalanuvchi tokeni bilan — Storage RLS). Ruxsat yo'q yoki fayl yo'q — null.
+ * `range` (faqat bitta oraliq, `forwardableRange`) berilsa Storage'ga uzatiladi: video/audio oldinga-orqaga o'tishi va
+ * iPhone Safari'da ijro uchun kerak. Javob 206 yoki 416 bo'lishi mumkin.
+ */
+export async function streamObject(
+  session: SupabaseClient,
+  path: string,
+  signal?: AbortSignal,
+  bucket: string = PROJECT_BUCKET,
+  range: string | null = null,
+): Promise<Response | null> {
   const token = await accessToken(session);
   if (!token) return null;
   const env = serverEnv();
+  const headers: Record<string, string> = { Authorization: `Bearer ${token}`, apikey: env.SUPABASE_PUBLISHABLE_KEY };
+  const forwarded = forwardableRange(range);
+  if (forwarded) headers.Range = forwarded;
   let upstream: Response;
   try {
     upstream = await fetch(`${env.SUPABASE_URL}/storage/v1/object/authenticated/${bucket}/${encodePath(path)}`, {
-      headers: { Authorization: `Bearer ${token}`, apikey: env.SUPABASE_PUBLISHABLE_KEY },
+      headers,
       cache: "no-store",
       signal,
     });
   } catch {
     return null;
   }
-  if (upstream.status !== 200) {
+  if (upstream.status !== 200 && !(forwarded && (upstream.status === 206 || upstream.status === 416))) {
     await upstream.body?.cancel();
     return null;
   }

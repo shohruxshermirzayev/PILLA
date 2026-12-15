@@ -5,15 +5,17 @@
 export const MEDIA_BUCKET = "lg-media";
 
 export const MEDIA_LIMITS = {
-  /** Bitta fayl (bucket va baza bilan bir xil). */
+  /** Rasm va hujjat (baza bilan bir xil). */
   fileBytes: 10 * 1024 * 1024,
+  /** Audio va video (fonetika namunalari, nutq mashqlari; bucket chegarasi). */
+  mediaBytes: 50 * 1024 * 1024,
   /** Bitta mavzuda. */
   perLecture: 30,
   alt: 300,
   name: 200,
 } as const;
 
-/** Ruxsat etilgan turlar: kengaytma → MIME (video yo'q). */
+/** Ruxsat etilgan turlar: kengaytma → MIME. */
 export const MEDIA_TYPES = {
   png: "image/png",
   jpg: "image/jpeg",
@@ -21,11 +23,15 @@ export const MEDIA_TYPES = {
   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
   xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  mp3: "audio/mpeg",
+  m4a: "audio/mp4",
+  wav: "audio/wav",
+  mp4: "video/mp4",
 } as const;
 export type MediaExtension = keyof typeof MEDIA_TYPES;
 
 /** `<input accept>` uchun. */
-export const MEDIA_ACCEPT = [".png", ".jpg", ".jpeg", ".pdf", ".docx", ".pptx", ".xlsx", ...Object.values(MEDIA_TYPES)].join(",");
+export const MEDIA_ACCEPT = [".png", ".jpg", ".jpeg", ".pdf", ".docx", ".pptx", ".xlsx", ".mp3", ".m4a", ".wav", ".mp4", ...Object.values(MEDIA_TYPES)].join(",");
 
 export function mediaExtensionForMime(mime: string): MediaExtension | null {
   const entry = (Object.entries(MEDIA_TYPES) as [MediaExtension, string][]).find(([, value]) => value === mime);
@@ -40,6 +46,11 @@ export function mediaMimeForFileName(name: string): string | null {
 }
 
 export const isImageMime = (mime: string) => mime === MEDIA_TYPES.png || mime === MEDIA_TYPES.jpg;
+export const isAudioMime = (mime: string) => mime === MEDIA_TYPES.mp3 || mime === MEDIA_TYPES.m4a || mime === MEDIA_TYPES.wav;
+export const isVideoMime = (mime: string) => mime === MEDIA_TYPES.mp4;
+
+/** Tur bo'yicha eng katta hajm (baza `private.lg_media_max_bytes` bilan bir xil). */
+export const maxMediaBytes = (mime: string) => (isAudioMime(mime) || isVideoMime(mime) ? MEDIA_LIMITS.mediaBytes : MEDIA_LIMITS.fileBytes);
 
 /** Muqobil matn: boshqaruv belgilarisiz, bo'shliqlar bittaga, 300 belgigacha. */
 export function cleanAlt(raw: string): string {

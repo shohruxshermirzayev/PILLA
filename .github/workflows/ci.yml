@@ -333,8 +333,22 @@ jobs:
 
       # Boshqaruv paneli va ishlatilmaydigan xizmatlar CI'da kerak emas.
       # Ishga tushishda supabase/migrations dagi migratsiyalar qo'llanadi.
+      # Tasvirlarni yuklash tarmoq yoki registr chegarasi sabab vaqti-vaqti bilan yiqiladi (2026-12-14: konteyner
+      # yaratilmasdan to'xtadi). 3 urinish; har yiqilishda CLI xabari ochiq annotatsiyaga chiqadi (logga kirish shart emas).
       - name: Ishga tushirish
-        run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta
+        run: |
+          # `| tee` bilan ham supabase'ning chiqish kodi saqlansin (shell ko'rsatilmaganda pipefail yo'q).
+          set -o pipefail
+          for attempt in 1 2 3; do
+            if supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta 2>&1 | tee "$RUNNER_TEMP/supabase-start.log"; then
+              exit 0
+            fi
+            echo "::warning title=supabase start: urinish ${attempt}::$(tail -n 15 "$RUNNER_TEMP/supabase-start.log" | tr '\n' ' ' | tr -d '%' | cut -c1-900)"
+            supabase stop --no-backup > /dev/null 2>&1 || true
+            sleep $((attempt * 20))
+          done
+          echo "::error title=supabase start::3 urinishda ham ishga tushmadi: $(tail -n 15 "$RUNNER_TEMP/supabase-start.log" | tr '\n' ' ' | tr -d '%' | cut -c1-900)"
+          exit 1
 
       - name: Sozlamalar amal qilishini tekshirish
         run: node tools/ci/supabase-stack-check.mjs

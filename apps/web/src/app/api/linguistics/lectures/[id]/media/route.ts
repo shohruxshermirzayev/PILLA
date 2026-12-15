@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { EnvironmentError } from "@/lib/env";
 import { prepareUpload } from "@/lib/files/image-metadata";
 import { allowMediaRequest, MEDIA_RATE } from "@/lib/linguistics/media";
-import { cleanAlt, isImageMime, MEDIA_BUCKET, MEDIA_LIMITS, mapMediaError, mediaExtensionForMime, mediaMimeForFileName, mediaStatus } from "@/lib/linguistics/media-shared";
+import { cleanAlt, isImageMime, MEDIA_BUCKET, MEDIA_LIMITS, mapMediaError, maxMediaBytes, mediaExtensionForMime, mediaMimeForFileName, mediaStatus } from "@/lib/linguistics/media-shared";
 import { isSameOrigin, json, NO_STORE } from "@/lib/observation/http";
 import { cleanFileName, isUuid } from "@/lib/practice/shared";
 import { inspectUpload, removeUnattached, uploadObject } from "@/lib/practice/storage";
@@ -32,9 +32,11 @@ export async function POST(request: NextRequest, { params }: Context): Promise<R
   const contentType = (request.headers.get("content-type") ?? "").split(";")[0]!.trim().toLowerCase();
   const length = Number(request.headers.get("content-length"));
   if (!Number.isInteger(length) || length <= 0) return json({ error: "lengthRequired" }, 411);
-  if (length > MEDIA_LIMITS.fileBytes) return json({ error: "size" }, 413);
+  if (length > MEDIA_LIMITS.mediaBytes) return json({ error: "size" }, 413);
   const ext = mediaExtensionForMime(contentType);
   if (!ext) return json({ error: "type" }, 415);
+  // Rasm va hujjat — 10 MB, audio va video — 50 MB (baza ham tekshiradi).
+  if (length > maxMediaBytes(contentType)) return json({ error: "size" }, 413);
   let rawName = "";
   let rawAlt = "";
   try {

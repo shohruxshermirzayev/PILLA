@@ -13,6 +13,7 @@ Barcha yuklash yo'llari bitta zanjirdan o'tadi. Yo'llar:
 * amaliyot portfoliosi;
 * chat;
 * lingvistika materiallari;
+* fanlararo integratsiya dars rejasi fayllari;
 * kuzatuv darsi media'si.
 
 Zanjir:
@@ -21,7 +22,8 @@ Zanjir:
 2. **Ruxsat — fayl o'qilishidan oldin.** Bazada tekshiriladi (masalan, `pj_can_upload`).
 3. **Ruxsat etilgan turlar ro'yxati** (kengaytma ↔ MIME):
    * PDF, DOCX, PPTX, XLSX, PNG, JPEG;
-   * MP4 (amaliyot va kuzatuv);
+   * MP4 (amaliyot, integratsiya, lingvistika va kuzatuv);
+   * MP3, M4A, WAV — audio (faqat lingvistika: Fonetika talaffuz namunalari);
    * WebP (kuzatuv muqovasi).
 
    Fayl nomining kengaytmasi e'lon qilingan turga mos bo'lishi shart. Boshqa tur `415` bilan rad etiladi. Quyidagilar
@@ -48,11 +50,27 @@ Zanjir:
      * Makros loyihasi (`vbaProject.bin`) yoki `macroEnabled` turi bo'lsa, fayl **rad etiladi**.
      * Shifrlangan, ZIP64 yoki buzuq arxiv ham rad etiladi.
    * **PDF.** Antivirus yoqilgan bo'lsa, tekshiruv uchun to'liq o'qiladi. Aks holda oqim holida o'tadi.
-   * **Video** (MP4) doim oqim holida o'tadi (2 GB gacha). Antivirus tekshirmaydi (3-bo'lim).
+   * **Video** (MP4) va **audio** (MP3, M4A, WAV) doim oqim holida o'tadi. Antivirus tekshirmaydi (3-bo'lim).
 6. **Tur imzosi** (birinchi baytlar) va **SHA-256** saqlash paytida hisoblanadi (`inspectUpload`, `signatureGuard`).
    Imzo turga mos kelmasa, fayl saqlanmaydi. Xesh, tur va hajm bazaga faqat server (service_role) tomonidan yoziladi.
 7. **Yuklab berish.** Fayl `Content-Disposition` va `X-Content-Type-Options: nosniff` bilan beriladi. Fayl brauzerda
-   sayt nomidan HTML yoki skript sifatida ishga tushmaydi.
+   sayt nomidan HTML yoki skript sifatida ishga tushmaydi. Sahifada ochiladigan turlar (PDF, PNG, JPEG, audio, video)
+   ro'yxat bilan cheklangan; audio va video uchun bitta `Range` oralig'i uzatiladi (206/416) — oldinga-orqaga o'tish
+   va iPhone Safari shuni talab qiladi.
+
+### Modullar bo'yicha turlar va chegaralar
+
+| Modul | Kim yuklaydi | Turlar | Bitta fayl | Soni |
+|---|---|---|---|---|
+| Loyihalar (L-2) | loyiha a'zosi | PDF, DOCX, PPTX, XLSX, PNG, JPEG | 20 MB | loyiha qoidasi |
+| Amaliyot portfoliosi (A) | talaba | PDF, DOCX, PPTX, XLSX, PNG, JPEG, MP4 | 50 MB | davr qoidasi |
+| Fanlararo integratsiya (I) | reja muallifi (qoralama yoki qaytarilgan) | PDF, DOCX, PPTX, XLSX, PNG, JPEG, MP4 | 50 MB | rejada 10 ta |
+| Lingvistika, jumladan Fonetika (L) | muharrir (qoralama mavzu) | PNG, JPEG, PDF, DOCX, PPTX, XLSX — 10 MB; MP3, M4A, WAV, MP4 — 50 MB | turga qarab | mavzuda 30 ta |
+| Chat | suhbat ishtirokchisi | chat qoidasi | 10 MB | — |
+| Pedagogik kuzatuv (P) | Admin (dars videosi va muqovasi) | MP4; JPEG, PNG, WebP | 2 GB | — |
+
+Talaba ham, o'qituvchi ham telefondan yuklay oladi: maydon `accept` ro'yxati bilan oddiy fayl tanlash — telefon fayl,
+galereya yoki diktofon yozuvini taklif qiladi. Havola (URL) integratsiya rejasida alohida «Dars materiallari» maydoni sifatida qoladi.
 
 Foydalanuvchiga qaytadigan xatolar:
 
@@ -94,8 +112,14 @@ foydalanuvchi jurnalga yozilmaydi.
 
 ## 3. Nima tekshirilmaydi (qolgan xavf)
 
-* **Video antivirus tekshiruvidan o'tmaydi.** Sabablari: hajmi katta (2 GB gacha) va MP4 bajariladigan tur emas.
-  Imzosi tekshiriladi va fayl `nosniff` bilan beriladi.
+* **Video va audio antivirus tekshiruvidan o'tmaydi.** Sabablari: hajmi katta va MP4/MP3/M4A/WAV bajariladigan tur
+  emas. Imzosi tekshiriladi va fayl `nosniff` bilan beriladi.
+* **Fayl yo'llaridagi `Content-Security-Policy: sandbox` amalda ishlamaydi.** `next.config.ts` barcha manzillarga umumiy
+  CSP qo'yadi va u yo'l (route) sarlavhasini almashtiradi (2026-12-14 jonli tekshiruvda topildi). Umumiy CSP tashqi
+  manbalarni yopadi; fayl turi ro'yxat bilan cheklangan va `nosniff` bilan beriladi, shuning uchun yuklangan fayl HTML
+  sifatida ochilmaydi. 2026-12-14 sinovi: Chrome 159 PDF'ni umumiy CSP, qat'iy CSP (`default-src 'none'`) va
+  `sandbox` ostida ham ko'rsatdi. Safari hali sinalmagan (WebDriver uchun «Allow remote automation» o'chiq). Safari
+  sinovidan keyin `/api/:path*` uchun alohida qat'iy CSP qo'shish mumkin.
 * **PDF ichidagi JavaScript yoki havolalar** olib tashlanmaydi. PDF brauzerning o'z ko'rsatkichida yoki yuklab olinib
   ochiladi. ClamAV ma'lum zararli PDF'larni topadi, yangi turdagisini topmasligi mumkin.
 * **Office hujjati ichidagi ma'lumot tozalanmaydi.** Bularga kiradi:
