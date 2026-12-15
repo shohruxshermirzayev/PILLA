@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useId, useRef, useState } from "react";
 import { FormMessage, inputClass } from "@/components/forms/fields";
-import { cleanAlt, formatBytes, isImageMime, MEDIA_ACCEPT, MEDIA_LIMITS, type MediaItem, mediaMimeForFileName, mediaUrl } from "@/lib/linguistics/media-shared";
+import { cleanAlt, formatBytes, isImageMime, MEDIA_ACCEPT, MEDIA_LIMITS, type MediaItem, maxMediaBytes, mediaMimeForFileName, mediaUrl } from "@/lib/linguistics/media-shared";
 import { mediaTypeLabel } from "./lecture-media";
 import { primaryButton, smallButton } from "./ui";
 
@@ -40,7 +40,7 @@ export function MediaManager({ lectureId, items, editable, locale }: { lectureId
     if (!selected || busy) return;
     const mime = mediaMimeForFileName(selected.name);
     if (!mime) return say({ tone: "error", text: t("errors.type") });
-    if (selected.size > MEDIA_LIMITS.fileBytes) return say({ tone: "error", text: t("errors.size") });
+    if (selected.size > maxMediaBytes(mime)) return say({ tone: "error", text: t("errors.size") });
     const description = cleanAlt(alt);
     if (isImageMime(mime) && !description) return say({ tone: "error", text: t("errors.alt") });
     setBusy(true);

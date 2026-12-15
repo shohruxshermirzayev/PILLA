@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { serverEnv } from "@/lib/env";
+import { forwardableRange } from "@/lib/files/range";
 import { MEDIA_BUCKET } from "./server";
 
 /**
@@ -16,13 +17,7 @@ async function accessToken(session: SupabaseClient): Promise<string | null> {
   return data.session?.access_token ?? null;
 }
 
-/**
- * Storage'ga uzatiladigan `Range`: faqat bitta oraliq — `bytes=100-`, `bytes=100-199` yoki oxiri `bytes=-500`.
- * Bo'sh (`bytes=-`), bir nechta oraliq yoki boshqa birlik — null (to'liq fayl beriladi; HTTP buni ruxsat etadi).
- */
-export function forwardableRange(range: string | null): string | null {
-  return range && /^bytes=(\d+-\d*|-\d+)$/.test(range) ? range : null;
-}
+export { forwardableRange } from "@/lib/files/range";
 
 /** Faylni o'qish (Range qo'llab-quvvatlanadi). Ruxsat yo'q yoki fayl yo'q — null. */
 export async function streamObject(session: SupabaseClient, path: string, range: string | null, signal?: AbortSignal): Promise<Response | null> {

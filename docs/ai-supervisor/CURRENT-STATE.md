@@ -3,7 +3,79 @@
 > Bu fayl ChatGPT nazoratchisi va keyingi Claude Code sessiyasi uchun. Maxfiy qiymatlar yozilmaydi.
 > Ziddiyat bo'lsa Git, kod va testlarning haqiqiy holati asosiy hisoblanadi.
 
-**Yangilangan:** 2026-12-08 (+0500).
+**Yangilangan:** 2026-12-09 (+0500).
+
+## 2026-12-09 — Serverga tayyorlash: to'lov, blokerlar, videolar (eng so'nggi holat)
+
+**Preview'ga merge (egasi ruxsati, 2026-12-09):** `preview/p-i-local` 4127985 → `cdfba6c`.
+
+* `44ff561` — `feat/pilla-payment-system`.
+* `cdfba6c` — `feat/production-blockers`; ci.yml ziddiyati `feat/guide-videos` dagi sinalgan birlashma bilan hal qilindi.
+
+`main`/`develop` ga merge yo'q. Deploy yo'q. Production bazasi va Storage tegilmagan.
+
+Preview CI Run 351 yashil.
+
+**Asosiy lokal baza (54322) va `~/Dev/PILLA` (3000-port) yangilandi** (egasi ruxsati, 2026-12-09):
+
+* Avval zaxira: `~/Dev/PILLA-backups/2026-12-09-before-payment-merge/pilla-20261209T030716Z`. Tiklash sinovi: 90 jadval,
+  2154 qator mos.
+* 3 migratsiya qo'llandi — jami 60. Mavjud qatorlar o'zgarmadi: faqat 2 ta yangi bo'sh jadval va 1 ta ruxsat qo'shildi.
+* Karta to'lovi bazada o'chiq. `staff_mfa_required` o'chiq.
+* `~/Dev/PILLA` → cdfba6c (fast-forward). Bog'liqliklar o'zgarmagan.
+* Xizmatlar qayta ishga tushirildi: web 3000 (`PAYMENTS_TEST_MODE=on`), AI 8000, API 4000.
+* Brauzerda tekshirildi (`FAQAT SINOV` hisoblari, 1280 va 360 px): Admin to'lovlar, foydalanuvchilar («Hisobni
+  o'chirish»), audit, statistika; talaba bosh sahifa, katalog, to'lovlar, lingvistika. Hammasi 200, brauzer xatosi yo'q.
+
+**Diqqat.**
+
+* `~/Dev/PILLA` da 32 ta kuzatilmagan fayl (`_pilla_shots/`, `docs/user-guides/`, `package-lock.json`) — egasi qarori.
+* Ulardan real ma'lumotlilari `origin/backup/auto-sync` da ochiq.
+* Uy papkasi (`/Users/macbook`) — `carlink.git` remote'li git repo (oldindan bor).
+
+**Shoxchalar:**
+
+- `feat/pilla-payment-system` 2bdb397. Tarkibi:
+  * karta to'lovi (20261213100000);
+  * 180 kunlik tozalash (20261214100000);
+  * anonimlashtirishda maxfiylik (20261215100000): faol cheklar bekor qilinadi, bildirishnomada ism yo'q, rad etish
+    sababida shaxsiy ma'lumot bloklanadi, auditda sabab matni yo'q.
+- `feat/production-blockers` afbdd52. Tarkibi:
+  * M1 — baza uzilganda 10 s chegara va tanaffus;
+  * M4 — mobil 44 px va avtomatik tekshiruv;
+  * H3 — Admin «Hisobni o'chirish» interfeysi;
+  * M10 — watchdog;
+  * joylash hujjatlari: deploy/README, RESILIENCE, INTEGRATION-PLAN.
+- `feat/guide-videos`: ikkala shoxcha birlashmasi, video ssenariysi va vositalari. Videolar repoda emas:
+  `~/Dev/PILLA-media/guides-2026-12-08/`.
+
+**Topilgan va tuzatilgan test xatosi.** `supabase/tests/admin-analytics.test.ts` Toshkent vaqti bilan 00:00–10:00 orasida
+yiqilardi: «bugun 10:00» kirish yozuvi kelajakda qolardi. Uchala shoxchada tuzatildi (c114ac0). Mahsulot kodi to'g'ri.
+
+**Iso stek (55622).** 60 migratsiya. Asosiy lokal baza (54322) — 57, yangi 3 ta qo'llanmagan (egasi ruxsati bilan).
+
+**Testlar (birlashma, lokal).**
+
+| Suite | Natija |
+|---|---|
+| Unit | 644 |
+| PGlite | 892 (+31 skip) |
+| Integratsiya | 41 |
+| Brauzer | 109 |
+
+Alohida shoxchalarda to'liq brauzer to'plami 134/2 skip. Brauzerdagi jami son CI chegarasidan katta, chunki chegara —
+minimal son.
+
+**Hali ochiq (NO-GO):**
+
+* C2 — server va domen;
+* C3 — kontent tasdig'i;
+* C4 — huquqiy matnlar;
+* H2 — universitet IP'lari;
+* H5–H7 — real Gmail, Gemini, zaxira, yuklama;
+* H8 — `main`.
+
+Batafsil: [OWNER-ACTIONS.md](OWNER-ACTIONS.md).
 
 ## 2026-12-08 — Chek fayllarini 180 kundan keyin avtomatik o'chirish: `feat/pilla-payment-system` (eng so'nggi holat)
 
@@ -182,11 +254,12 @@
 | `fix/form-message-contrast` (PL ustida) | `436e1c7` | Umumiy `FormMessage` muvaffaqiyat kontrasti | Run 136 ✅ |
 | `feat/admin-expert-assignments` (PL ustida) | `b27a121` | Admin → Foydalanuvchilar: ekspertni modul/muassasa/guruhga biriktirish (migratsiyasiz) | Run 142 ✅ |
 | `fix/scroll-behavior` (PL ustida) | `b885acc` | `<html data-scroll-behavior="smooth">` (Next.js 16) | Run 165 ✅ |
+| `preview/p-i-local` (PL ustida; lokal ko'rish uchun) | `c38f517` | 7 branchning amaliy birlashmasi + «Ochish» havolalari aria-label | Run 172 ✅ |
 
 ## Muhit
 
-- **Asosiy papka** (`/Users/macbook/Dev/PILLA`) — dev server shu yerdan: doim P branchida (`fix/p-functional-audit`). Boshqa modul ishi — koordinator papkasida (`/Users/macbook/Dev/PILLA-KOORDINATOR`); koordinator papkasi turli branchlar orasida almashadi (I ishi — `feat/i-integration`).
-- Dev server (3000) — asosiy lokal stek `pilla` (`.env.local` zaxiradan tiklangan, A variant). P migratsiyalari asosiy bazaga qo'llangan (Q-1, 2026-12-04; zaxiralar `2026-12-04-0832-before-q1`, `2026-12-04-0839-after-q1` — ikkalasi tiklanib tekshirilgan). I migratsiyalari ham qo'llangan (2026-12-04; zaxira `2026-12-04-1021-before-i`). ⚠ 3001-port sinovidan qolgan 4 FAQAT-SINOV hisobi va 2 reja — tozalash skripti egasida (CP-19). I interfeysi: `http://localhost:3001` (koordinator papkasi, `feat/i-integration`).
+- **Asosiy papka** (`/Users/macbook/Dev/PILLA`) — dev server (3000) shu yerdan: `preview/p-i-local` (barcha branchlarning lokal birlashmasi — P va I bitta saytda; modul branchi o'zgarsa, preview'ga qayta birlashtiriladi). Boshqa modul ishi — koordinator papkasida (`/Users/macbook/Dev/PILLA-KOORDINATOR`); koordinator papkasi turli branchlar orasida almashadi (I ishi — `feat/i-integration`).
+- Dev server (3000) — asosiy lokal stek `pilla` (`.env.local` zaxiradan tiklangan, A variant). P migratsiyalari asosiy bazaga qo'llangan (Q-1, 2026-12-04; zaxiralar `2026-12-04-0832-before-q1`, `2026-12-04-0839-after-q1` — ikkalasi tiklanib tekshirilgan). I migratsiyalari ham qo'llangan (2026-12-04; zaxira `2026-12-04-1021-before-i`). ⚠ 3001-port sinovidan qolgan 4 FAQAT-SINOV hisobi va 2 reja — tozalash skripti egasida (CP-19). I interfeysi: `http://localhost:3000/uz/integration` (preview branch; 3001 to'xtatilgan).
 - Sinov steki `pilla_iso`: o'z JWT imzo kaliti (asosiy stekniki o'zgarmagan); sun'iy `sinov_admin` hisobi. Sozlamalar doimiy papkada: `/Users/macbook/Dev/PILLA-sinov-steki/` ([OWNER-ACTIONS.md](OWNER-ACTIONS.md) 4).
 - Asosiy baza: o'zgarmagan. To'liq zaxira olingan va tiklanishi tekshirilgan: `~/Dev/PILLA-backups/2026-12-03-before-q1/`. 26 ta test qoldig'ini o'chirish va Q-1 — egasi ruxsat bergan, lekin Claude Code'ning avtomatik xavfsizlik tekshiruvi rad etdi; tayyor buyruqlar — [OWNER-ACTIONS.md](OWNER-ACTIONS.md).
 

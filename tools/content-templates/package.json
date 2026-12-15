@@ -8,7 +8,7 @@
     "generate": "node src/generate.mjs"
   },
   "dependencies": {
-    "docx": "9.16.1",
+    "docx": "9.16.2",
     "exceljs": "^4.4.0"
   }
 }

@@ -1,8 +1,9 @@
 import type { NextRequest } from "next/server";
 import { connection } from "next/server";
 import { EnvironmentError } from "@/lib/env";
+import { rangeHeaders } from "@/lib/files/range";
 import { allowMediaRequest, MEDIA_RATE } from "@/lib/linguistics/media";
-import { cleanAlt, MEDIA_BUCKET, mapMediaError, mediaStatus } from "@/lib/linguistics/media-shared";
+import { cleanAlt, isAudioMime, isVideoMime, MEDIA_BUCKET, mapMediaError, mediaStatus } from "@/lib/linguistics/media-shared";
 import { isSameOrigin, json, NO_STORE } from "@/lib/observation/http";
 import { cleanFileName, isUuid } from "@/lib/practice/shared";
 import { removeUnattached, streamObjectAsServer } from "@/lib/practice/storage";
@@ -36,7 +37,7 @@ function unavailable(error: unknown): Response {
 }
 
 /**
- * GET /api/linguistics/media/{id} — materialni ochish (rasm, PDF) yoki yuklab olish (`?download=1`). Ruxsat foydalanuvchi
+ * GET /api/linguistics/media/{id} — materialni ochish (rasm, PDF, audio, video) yoki yuklab olish (`?download=1`). Ruxsat foydalanuvchi
  * seansi bilan bazada: `lg_media` qatori faqat mavzuni ko'ra olganga ko'rinadi (chop etilgan mavzu — faol foydalanuvchiga,
  * qoralama — muharrirga). Shundan keyingina obyekt server kaliti bilan o'qiladi (bucketda foydalanuvchi siyosati yo'q).
  * Ko'ra olmaydiganga — 404.
@@ -54,21 +55,32 @@ export async function GET(request: NextRequest, { params }: Context): Promise<Re
     if (error) console.error(`[pilla-web] linguistics.media.download: ${String(error.code).slice(0, 40)}`);
     const row = data as { object_path?: string; file_name?: string; mime_type?: string } | null;
     if (!row?.object_path) return new Response(null, { status: 404, headers: NO_STORE });
-    const upstream = await streamObjectAsServer(row.object_path, MEDIA_BUCKET, request.signal);
-    if (!upstream?.body) return new Response(null, { status: 404, headers: NO_STORE });
     const mime = row.mime_type ?? "application/octet-stream";
-    const inline = request.nextUrl.searchParams.get("download") !== "1" && /^(image\/(png|jpeg)|application\/pdf)$/.test(mime);
+    const wantsInline = request.nextUrl.searchParams.get("download") !== "1";
+    // Audio va video (Fonetika talaffuz namunalari, dars yozuvlari) sahifada ijro etiladi: oldinga-orqaga o'tish va
+    // iPhone Safari uchun bitta oraliq (Range) uzatiladi.
+    const media = wantsInline && (isAudioMime(mime) || isVideoMime(mime));
+    const inline = media || (wantsInline && /^(image\/(png|jpeg)|application\/pdf)$/.test(mime));
+    const upstream = await streamObjectAsServer(row.object_path, MEDIA_BUCKET, request.signal, media ? request.headers.get("range") : null);
+    if (!upstream) return new Response(null, { status: 404, headers: NO_STORE });
+    if (upstream.status === 416) {
+      await upstream.body?.cancel();
+      const size = /^bytes \*\/\d+$/.test(upstream.headers.get("content-range") ?? "") ? upstream.headers.get("content-range")! : null;
+      return new Response(null, { status: 416, headers: { ...NO_STORE, ...(size ? { "Content-Range": size } : {}) } });
+    }
+    if (!upstream.body) return new Response(null, { status: 404, headers: NO_STORE });
     return new Response(upstream.body, {
-      status: 200,
+      status: upstream.status,
       headers: {
         // Ruxsat o'zgarishi mumkin (mavzu nashrdan olinsa) — brauzer ham saqlamaydi, har safar bazadan tekshiriladi.
         ...NO_STORE,
         "Content-Type": mime,
-        ...(upstream.headers.get("content-length") ? { "Content-Length": upstream.headers.get("content-length")! } : {}),
+        ...rangeHeaders(upstream),
+        ...(media ? { "Accept-Ranges": "bytes" } : {}),
         "Content-Disposition": disposition(row.file_name ?? "file", inline),
         "X-Content-Type-Options": "nosniff",
         "Cross-Origin-Resource-Policy": "same-origin",
-        "Content-Security-Policy": "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox",
+        "Content-Security-Policy": "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; sandbox",
       },
     });
   } catch (error) {

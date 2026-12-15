@@ -2,6 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireSecretKey, serverEnv } from "@/lib/env";
+import { forwardableRange } from "@/lib/files/range";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { FileExtension } from "./shared";
 
@@ -21,8 +22,14 @@ async function accessToken(session: SupabaseClient): Promise<string | null> {
   return data.session?.access_token ?? null;
 }
 
-/** Fayl turi birinchi baytlardan: PDF, ZIP (Office Open XML), PNG, JPEG, MP4 (`ftyp` 4–7 baytlarda). */
-export function signatureMatches(ext: FileExtension, head: Uint8Array): boolean {
+/** Imzo tekshiriladigan turlar: amaliyot fayllari va L moduli audio materiallari. */
+export type SignatureExtension = FileExtension | "mp3" | "m4a" | "wav";
+
+/**
+ * Fayl turi birinchi baytlardan: PDF, ZIP (Office Open XML), PNG, JPEG, MP4/M4A (`ftyp` 4–7 baytlarda),
+ * MP3 (ID3 teg yoki MPEG kadr sinxroni), WAV (`RIFF` … `WAVE`).
+ */
+export function signatureMatches(ext: SignatureExtension, head: Uint8Array): boolean {
   const at = (offset: number, bytes: number[]) => bytes.every((byte, index) => head[offset + index] === byte);
   switch (ext) {
     case "pdf":
@@ -36,7 +43,12 @@ export function signatureMatches(ext: FileExtension, head: Uint8Array): boolean 
     case "jpg":
       return at(0, [0xff, 0xd8, 0xff]);
     case "mp4":
+    case "m4a":
       return at(4, [0x66, 0x74, 0x79, 0x70]);
+    case "mp3":
+      return at(0, [0x49, 0x44, 0x33]) || (head[0] === 0xff && head[1] !== undefined && (head[1] & 0xe0) === 0xe0);
+    case "wav":
+      return at(0, [0x52, 0x49, 0x46, 0x46]) && at(8, [0x57, 0x41, 0x56, 0x45]);
   }
 }
 
@@ -44,7 +56,7 @@ export function signatureMatches(ext: FileExtension, head: Uint8Array): boolean 
  * Oqimni tekshiradi: fayl imzosi, e'lon qilingan o'lcham (ortiq ham, kam ham emas) va SHA-256 (mijozga ishonilmaydi).
  * Mos kelmasa oqim xato bilan to'xtaydi — Storage'ga yarim fayl yozilmaydi.
  */
-export function inspectUpload(ext: FileExtension, expectedLength: number): { stream: TransformStream<Uint8Array, Uint8Array>; digest: () => string } {
+export function inspectUpload(ext: SignatureExtension, expectedLength: number): { stream: TransformStream<Uint8Array, Uint8Array>; digest: () => string } {
   const hash = createHash("sha256");
   let head = new Uint8Array(0);
   let checked = false;
@@ -63,7 +75,8 @@ export function inspectUpload(ext: FileExtension, expectedLength: number): { str
         merged.set(head);
         merged.set(chunk, head.byteLength);
         head = merged;
-        if (head.byteLength < 8 && seen < expectedLength) return;
+        // WAV imzosi 12 baytda (`RIFF` + o'lcham + `WAVE`); qolgan turlarga 8 bayt yetadi.
+        if (head.byteLength < 12 && seen < expectedLength) return;
         if (!signatureMatches(ext, head)) {
           controller.error(new Error("unexpected file signature"));
           return;
@@ -173,20 +186,24 @@ export async function streamObject(session: SupabaseClient, path: string, signal
  * Obyektni server nomidan o'qish (maxfiy kalit). Faqat ruxsat bazada (foydalanuvchi seansi bilan) tasdiqlangandan
  * keyin chaqiriladi — masalan, ichki chat fayli (`ch_file_for_download`), uning bucket'ida o'qish siyosati yo'q.
  */
-export async function streamObjectAsServer(path: string, bucket: string, signal?: AbortSignal): Promise<Response | null> {
+export async function streamObjectAsServer(path: string, bucket: string, signal?: AbortSignal, range: string | null = null): Promise<Response | null> {
   const env = serverEnv();
   const key = requireSecretKey();
+  const headers: Record<string, string> = { Authorization: `Bearer ${key}`, apikey: key };
+  // Audio/video ijrosi uchun bitta oraliq uzatiladi (206 yoki 416 ham qabul qilinadi).
+  const forwarded = forwardableRange(range);
+  if (forwarded) headers.Range = forwarded;
   let upstream: Response;
   try {
     upstream = await fetch(`${env.SUPABASE_URL}/storage/v1/object/authenticated/${bucket}/${encodePath(path)}`, {
-      headers: { Authorization: `Bearer ${key}`, apikey: key },
+      headers,
       cache: "no-store",
       signal,
     });
   } catch {
     return null;
   }
-  if (upstream.status !== 200) {
+  if (upstream.status !== 200 && !(forwarded && (upstream.status === 206 || upstream.status === 416))) {
     await upstream.body?.cancel();
     return null;
   }

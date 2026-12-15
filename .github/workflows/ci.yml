@@ -23,9 +23,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
           # v5 package.json dagi packageManager maydonini ko'rib pnpm keshini o'zi yoqadi,
@@ -99,7 +99,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           # To'liq tarix va teglar: f0-final bilan solishtirish uchun.
           fetch-depth: 0
@@ -146,9 +146,9 @@ jobs:
       DATABASE_URL: postgresql://pilla:pilla-ci@localhost:5432/pilla
       TEST_DATABASE_URL: postgresql://pilla:pilla-ci@localhost:5432/pilla
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
           # v5 package.json dagi packageManager maydonini ko'rib pnpm keshini o'zi yoqadi,
@@ -197,9 +197,9 @@ jobs:
     env:
       COMPOSE: docker compose -f infra/docker/compose.dev.yml --env-file .env
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
           package-manager-cache: false
@@ -282,9 +282,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
           package-manager-cache: false
@@ -313,9 +313,9 @@ jobs:
     # to'xtatildi (test yiqilmagan). Chegara — osilib qolgan jobni to'xtatish uchun, testlarni qisqartirish uchun emas.
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
           package-manager-cache: false
@@ -333,8 +333,22 @@ jobs:
 
       # Boshqaruv paneli va ishlatilmaydigan xizmatlar CI'da kerak emas.
       # Ishga tushishda supabase/migrations dagi migratsiyalar qo'llanadi.
+      # Tasvirlarni yuklash tarmoq yoki registr chegarasi sabab vaqti-vaqti bilan yiqiladi (2026-12-14: konteyner
+      # yaratilmasdan to'xtadi). 3 urinish; har yiqilishda CLI xabari ochiq annotatsiyaga chiqadi (logga kirish shart emas).
       - name: Ishga tushirish
-        run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta
+        run: |
+          # `| tee` bilan ham supabase'ning chiqish kodi saqlansin (shell ko'rsatilmaganda pipefail yo'q).
+          set -o pipefail
+          for attempt in 1 2 3; do
+            if supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta 2>&1 | tee "$RUNNER_TEMP/supabase-start.log"; then
+              exit 0
+            fi
+            echo "::warning title=supabase start: urinish ${attempt}::$(tail -n 15 "$RUNNER_TEMP/supabase-start.log" | tr '\n' ' ' | tr -d '%' | cut -c1-900)"
+            supabase stop --no-backup > /dev/null 2>&1 || true
+            sleep $((attempt * 20))
+          done
+          echo "::error title=supabase start::3 urinishda ham ishga tushmadi: $(tail -n 15 "$RUNNER_TEMP/supabase-start.log" | tr '\n' ' ' | tr -d '%' | cut -c1-900)"
+          exit 1
 
       - name: Sozlamalar amal qilishini tekshirish
         run: node tools/ci/supabase-stack-check.mjs
@@ -388,7 +402,7 @@ jobs:
 
       - name: Brauzer testlari natijasi (xato bo'lsa)
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-natija
           path: apps/web/test-results/browser
@@ -416,9 +430,9 @@ jobs:
       run:
         working-directory: apps/ai
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
 
@@ -454,10 +468,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       # Faqat Node (maxfiy qiymatlar generatori uchun): pnpm kerak emas, shuning uchun avtomatik pnpm keshi o'chiq.
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
           package-manager-cache: false

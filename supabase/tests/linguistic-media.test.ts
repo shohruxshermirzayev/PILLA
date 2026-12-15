@@ -71,7 +71,7 @@ describe('L-1 mavzu materiallari', () => {
     const w = await world();
     await fails(() => reserve(w.student, w.lecture), NOT_FOUND);
     await fails(() => reserve(w.outsider, w.lecture), NOT_FOUND);
-    await fails(() => reserve(w.expert, w.lecture, 'mp4'), INVALID, 'type');
+    await fails(() => reserve(w.expert, w.lecture, 'webm'), INVALID, 'type');
     await fails(() => reserve(w.expert, w.lecture, 'exe'), INVALID, 'type');
     await fails(() => reserve(w.expert, w.lecture, 'png', 10485761), INVALID, 'size');
     await fails(() => reserve(w.expert, '00000000-0000-0000-0000-000000000000'), NOT_FOUND);
@@ -109,6 +109,32 @@ describe('L-1 mavzu materiallari', () => {
     await fails(() => attach(old), NOT_FOUND);
 
     expect(await db.query("select 1 from public.audit_logs where action = 'linguistics.media_attached'")).toHaveLength(1);
+  });
+
+  it("audio va video (Fonetika): MP3, M4A, WAV, MP4 — 50 MB gacha; rasm va hujjat chegarasi 10 MB qoladi", async () => {
+    const w = await world();
+    const big = 52428800;
+    for (const ext of ['mp3', 'm4a', 'wav', 'mp4']) {
+      await fails(() => reserve(w.expert, w.lecture, ext, big + 1), INVALID, 'size');
+      expect(await reserve(w.expert, w.lecture, ext, big)).toMatch(new RegExp(`\\.${ext}$`));
+    }
+    await fails(() => reserve(w.expert, w.lecture, 'pdf', 10485761), INVALID, 'size');
+    await fails(() => reserve(w.expert, w.lecture, 'ogg'), INVALID, 'type');
+
+    const audio = await reserve(w.expert, w.lecture, 'mp3', 4000);
+    await stored(audio, 4000, 'audio/mpeg');
+    // Kengaytma va tur mos bo'lishi shart: .mp3 yo'liga video/mp4 yozilmaydi.
+    await fails(() => attach(audio, { name: 'unli.mp3', mime: 'video/mp4', size: 4000 }), INVALID, 'file');
+    const voice = await reserve(w.expert, w.lecture, 'm4a', 4000);
+    await stored(voice, 4000, 'audio/mp4');
+    const id = await attach(voice, { name: 'talaffuz.m4a', alt: 'Unli tovushlar talaffuzi', mime: 'audio/mp4', size: 4000 });
+    const [row] = await db.query<{ mime_type: string; size_bytes: number | string }>('select mime_type, size_bytes from public.lg_media where id = $1', [id]);
+    expect([row!.mime_type, Number(row!.size_bytes)]).toEqual(['audio/mp4', 4000]);
+    // Bazadagi cheklov ham turga bog'liq: hujjat 10 MB dan oshmaydi, audio 50 MB gacha.
+    await fails(() => db.query('update public.lg_media set mime_type = $2, size_bytes = 20000000 where id = $1', [id, 'application/pdf']), '23514');
+    const [bucket] = await db.query<{ file_size_limit: string; allowed_mime_types: string[] }>("select file_size_limit, allowed_mime_types from storage.buckets where id = 'lg-media'");
+    expect(Number(bucket!.file_size_limit)).toBe(big);
+    expect(bucket!.allowed_mime_types).toEqual(expect.arrayContaining(['audio/mpeg', 'audio/mp4', 'audio/wav', 'video/mp4']));
   });
 
   it("ko'rinish mavzu bilan bir xil: talaba faqat chop etilgan mavzu materialini ko'radi; chop etilgandan keyin o'zgartirilmaydi", async () => {
@@ -235,9 +261,13 @@ describe('L-1 mavzu materiallari', () => {
         .then((rows) => rows.map((row) => row.name));
     const after = await objects();
     expect(after).toContain('tbl:public.lg_media');
+    // Keyingi migratsiya (audio/video) avval qaytariladi, so'ng asosiysi; qayta qo'llash — teskari tartibda.
+    await run('../rollback/20261216110000_linguistic_audio_video.down.sql');
+    expect(await objects()).not.toContain('fn:lg_media_max_bytes');
     await run('../rollback/20261210110000_linguistic_media.down.sql');
     expect(await objects()).toEqual([]);
     await run('../migrations/20261210110000_linguistic_media.sql');
+    await run('../migrations/20261216110000_linguistic_audio_video.sql');
     expect(await objects()).toEqual(after);
   });
 });
